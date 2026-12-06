@@ -1,0 +1,21 @@
+{
+  "humanAuthorization": "User: approve and install",
+  "buildArtifact": "BUILD-1ff6ce85c7138330-s1",
+  "approved": true,
+  "approvalReceipt": "approval.json",
+  "command": "/usr/bin/code --install-extension /home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix --force",
+  "exitCode": 0,
+  "extension": "insors.insrc-vscode",
+  "version": "0.5.24",
+  "archive": {
+    "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
+    "sha256": "ef4d7de81ffba53919e182acba414d51af9c8b154eb2f713184bd2c37b1513ba"
+  },
+  "byteExactShippedFiles": 121,
+  "originalDurableFilesUnchanged": {
+    "notes": 1,
+    "recovery": 11
+  },
+  "windowReload": "Not forced; user must preserve any still-unconfirmed live editor text before reloading.",
+  "trackerAttach": "Known existing unbound Story issue; approval still completed Story and Epic."
+}

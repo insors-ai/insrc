@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-efc911f1-8907-48dd-8954-2da9caf0142f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T06:22:20.500Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify full-bound timing and exact coherent package",
+      "parent": {
+        "entityId": "STORY-1ff6ce85c7138330-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1ff6ce85c7138330-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1ff6ce85c7138330-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "4b22eb4bc12c753dd8e6d5e71c860051edc5f7842e87539649f7b83a97793e03",
+        "at": "2026-12-06T06:22:20.500Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T06:22:20.502Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify full-bound timing and exact coherent package",
+    "summary": "Using the same source freeze, execute isolated rich/dense full-bound timing and package/rollback qualification with exact runtime bytes.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Original1MiB rich/dense fixtures20trusted edits each and40profiles preserve150ms median render bound and actual2000ms idle separated from processing/ack.",
+      "Coherent current3 package/runtime/worker hashes match qualified layout; original2/3 records retained across mixed-runtime refusal and rollback. Use owned coordinator/leases where required; no active user-desktop input.",
+      "Tie results to t5 source freeze; any covered source/runtime/driver change reruns affected evidence, never relabel historical results. Preserve originals and copies before reload; no live-user input or installation yet."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "ScratchEmptyListQualification: full-bound rich/dense timing"
+      },
+      {
+        "level": "smoke",
+        "name": "ScratchEmptyListQualification: coherent package and rollback"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

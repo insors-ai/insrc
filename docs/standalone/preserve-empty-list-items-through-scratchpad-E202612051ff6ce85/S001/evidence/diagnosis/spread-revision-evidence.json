@@ -1,0 +1,164 @@
+{
+  "purpose": "Read-only design evidence; existing codec2 and actual trusted baseline, not a proof of the proposed revision.",
+  "existingFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+  "schemaFingerprint": "03ccd81d528fce6ef04ffb566c35f0bc46689ec9fa9565619d2154f31b7b7888",
+  "proposedRevision3Fingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+  "actualTypedItemSpread": true,
+  "reparsedItemSpread": false,
+  "existingEquivalent": false,
+  "sourceExamples": [
+    {
+      "source": "* one\n",
+      "nodes": [
+        {
+          "type": "bullet_list",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "list_item"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "1. one\n",
+      "nodes": [
+        {
+          "type": "ordered_list",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "list_item"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "* one\n\n* two\n",
+      "nodes": [
+        {
+          "type": "bullet_list",
+          "spread": true,
+          "children": 2,
+          "childTypes": [
+            "list_item",
+            "list_item"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "paragraph"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "* first\n\n  second\n",
+      "nodes": [
+        {
+          "type": "bullet_list",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "list_item"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": true,
+          "children": 2,
+          "childTypes": [
+            "paragraph",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "* [ ] one\n",
+      "nodes": [
+        {
+          "type": "bullet_list",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "list_item"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "* outer\n  * inner\n",
+      "nodes": [
+        {
+          "type": "bullet_list",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "list_item"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": false,
+          "children": 2,
+          "childTypes": [
+            "paragraph",
+            "bullet_list"
+          ]
+        },
+        {
+          "type": "bullet_list",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "list_item"
+          ]
+        },
+        {
+          "type": "list_item",
+          "spread": false,
+          "children": 1,
+          "childTypes": [
+            "paragraph"
+          ]
+        }
+      ]
+    }
+  ]
+}

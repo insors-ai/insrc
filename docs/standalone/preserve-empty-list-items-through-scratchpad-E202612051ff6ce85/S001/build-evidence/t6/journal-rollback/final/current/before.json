@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "vscode": "1.148.0",
+  "role": "before",
+  "checked": [
+    {
+      "codec": 2,
+      "sourceUnchanged": true,
+      "journalBytesUnchanged": true,
+      "durableThroughSeq": 3,
+      "mixedRuntimeRefused": false,
+      "explicitExactCopy": false
+    },
+    {
+      "codec": 3,
+      "sourceUnchanged": true,
+      "journalBytesUnchanged": true,
+      "durableThroughSeq": 3,
+      "mixedRuntimeRefused": false,
+      "explicitExactCopy": false
+    }
+  ],
+  "warnings": [
+    "Pending scratchpad edits are available. The source file will remain unchanged.",
+    "Pending scratchpad edits are available. The source file will remain unchanged."
+  ]
+}

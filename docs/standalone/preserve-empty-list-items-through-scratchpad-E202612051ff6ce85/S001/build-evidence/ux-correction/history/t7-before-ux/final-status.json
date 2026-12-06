@@ -1,0 +1,41 @@
+{
+  "story": "1ff6ce85c7138330/s1",
+  "registeredTasks": [
+    {
+      "id": "t1",
+      "passed": true
+    },
+    {
+      "id": "t2",
+      "passed": true
+    },
+    {
+      "id": "t3",
+      "passed": true
+    },
+    {
+      "id": "t4",
+      "passed": true
+    },
+    {
+      "id": "t5",
+      "passed": true
+    },
+    {
+      "id": "t6",
+      "passed": true
+    },
+    {
+      "id": "t7",
+      "passed": true
+    }
+  ],
+  "allTasksPassed": true,
+  "sourceInputsVerified": 407,
+  "humanBuildApproval": "pending",
+  "installationStarted": false,
+  "archive": {
+    "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
+    "sha256": "aa9ce4f78d744d08a5abf04d60e9e3a7916d44ac3f418ed99483d3a9f29e5ac2"
+  }
+}

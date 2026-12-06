@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: ScratchListCanonicalIntent: only unrepresentable boolean spread canonicalizes with no document mutation
+not ok 1 - ScratchListCanonicalIntent: only unrepresentable boolean spread canonicalizes with no document mutation
+  ---
+  duration_ms: 15.634025
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:1:1480'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    compare (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:33:12)
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:39:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchListCanonicalIntent: semantic revision3 preserves actual schema and historical2 fingerprint framing
+ok 2 - ScratchListCanonicalIntent: semantic revision3 preserves actual schema and historical2 fingerprint framing
+  ---
+  duration_ms: 4.658488
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection
+ok 3 - ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection
+  ---
+  duration_ms: 12.548921
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported
+ok 4 - ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported
+  ---
+  duration_ms: 3.727407
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent
+ok 5 - ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent
+  ---
+  duration_ms: 69.84936
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document
+ok 6 - ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document
+  ---
+  duration_ms: 3127.926765
+  type: 'test'
+  ...
+# Retained trusted empty-list evidence: /tmp/scratch-empty-list-input-YjOuRQ
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3742.617405

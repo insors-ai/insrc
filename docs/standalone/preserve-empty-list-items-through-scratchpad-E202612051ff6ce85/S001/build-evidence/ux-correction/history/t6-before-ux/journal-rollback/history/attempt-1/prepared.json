@@ -1,0 +1,22 @@
+{
+  "runId": "d9fe2990-6cc5-4f43-b4e5-bc9e3f29b13e",
+  "canonicalRoot": "/home/subho/work/dev/insors/insrc",
+  "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-06T08:32:35.895Z",
+  "inputFingerprint": "9884a27caf79f235e991df46a37c21b33d6f257ae0d124b858ea8d249e3e4a88",
+  "outputFingerprint": "89ab44de47b3b8f57a7de1d8c0035b7a52b4ae16f8a6f02bbd9e31c52ba9861d",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js"
+  ]
+}

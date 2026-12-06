@@ -1,0 +1,177 @@
+{
+  "runId": "b644db4f-2114-4be0-ac31-f2456a6fd30a",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-native.test.ts",
+      "childId": "b6e00a9c-2579-49de-8635-909c370e616c",
+      "log": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/0-vscode-plugin_src_panels___tests___scratch-dated-creation-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts",
+      "childId": "98653292-6fc3-4716-87cd-a066c757b309",
+      "log": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/1-vscode-plugin_src_panels___tests___scratch-dated-guard-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts",
+      "childId": "7e57c54b-8f1d-4713-891f-95fa1131fb4e",
+      "log": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/2-vscode-plugin_src_panels___tests___scratch-dated-rollback-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list-native.test.ts",
+      "childId": "57f3f355-bee0-4d79-a89a-b71a3a73e78d",
+      "log": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/3-vscode-plugin_src_panels___tests___scratch-empty-list-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts",
+      "childId": "9c7e9081-5581-4cfc-87fe-08b4e0acf566",
+      "log": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/4-vscode-plugin_src_panels___tests___scratch-find-native-edges-live.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts",
+      "childId": "ce8d3270-952c-41c4-a48e-ac701fee2f28",
+      "log": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/5-vscode-plugin_src_panels___tests___scratch-find-performance-live.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts",
+      "childId": "daedf03d-5953-4bc2-b331-0eb03357a95f",
+      "log": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/6-vscode-plugin_src_panels___tests___scratch-list-native-live.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/b644db4f-2114-4be0-ac31-f2456a6fd30a/cleanup.json",
+  "incomplete": false
+}

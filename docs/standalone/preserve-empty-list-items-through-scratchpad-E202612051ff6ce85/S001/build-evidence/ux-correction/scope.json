@@ -1,0 +1,14 @@
+{
+  "owner": "1ff6ce85c7138330/s1/t7",
+  "authorizedFeedback": "User requested fixing the failure-state recovery UX in the still-open BUILD.",
+  "changes": [
+    "Move existing recovery/fallback actions into the fixed bottom message rail.",
+    "Use existing monochrome theme-aware icon button styling.",
+    "Retain a separate pending-edit notice through status replacement.",
+    "Preserve a reconstructed copy across repeated failures; remove stale recovery affordances after exact late acknowledgement."
+  ],
+  "unchangedAuthority": "Original handlers, copy-only compiler purpose, source/fingerprint/schema/proof authority and native storage unchanged.",
+  "designEvidence": "S001/UX-recovery actual DOM/CSS captures and screenshots beside approved LLD. No hand-authored managed companion or lifecycle metadata patch.",
+  "qualification": "All changed source/runtime/driver evidence invalidated; fresh complete cohorts and replacement VSIX required.",
+  "humanDecision": "Prior approval request superseded by UX feedback; updated BUILD will be presented after qualification."
+}

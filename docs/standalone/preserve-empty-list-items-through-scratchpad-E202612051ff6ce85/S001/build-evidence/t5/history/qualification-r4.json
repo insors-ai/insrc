@@ -1,0 +1,62 @@
+{
+  "story": "1ff6ce85c7138330/s1",
+  "task": "t5",
+  "passed": true,
+  "frozenCommit": "6667d71eef57d61706cb5eea8ef66b92ca4c6289",
+  "sourceFreezeSha256": "3cd2bd2f2505a927a3a81a945d182c090e06762f5c86a2152584650fd3f2fbc0",
+  "sourceInputs": 402,
+  "cohorts": {
+    "offline": {
+      "runId": "077933b2-462b-4bc5-83f3-91ae5297d94c",
+      "files": 95,
+      "counts": {
+        "tests": 414,
+        "pass": 414,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "summarySha256": "620e445ab0f9444d5299e550b04a88a54aab1dea98f06612d4e78638acfa0bab"
+    },
+    "current": {
+      "runId": "00b5b649-eb74-43f1-9492-4a604215e3f0",
+      "files": 7,
+      "counts": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "summarySha256": "2a3e8fae19a1734c04c348230102f016737162a950856004ffbc189dad1b4f8d"
+    },
+    "floor": {
+      "runId": "b4aaead4-ce42-46f9-b884-929f0e098cf7",
+      "files": 3,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "summarySha256": "8c37a47c04667a98bdf7dafbe3b2415189edeaf217a5e2c9a593d9d3549acc75"
+    }
+  },
+  "audits": {
+    "runId": "1a859355-4234-49c3-91a9-9bf927f33853",
+    "tests": 4,
+    "passed": 4,
+    "skipped": 0,
+    "confirmedClosed": true
+  },
+  "publication": {
+    "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/refresh-evidence.py",
+    "sha256": "b1be376a63a6fcdde1ce4622c70d520d9234dd42e5385a9975766c4fb1a34d12",
+    "aggregateFreezeUnmodified": true,
+    "unchangedVendorInput": "Independently authenticated by exact pin in frozen verifier and 16 actual native/VSIX bundle receipts; see active T10 independentlyPinnedVendorProvenance. No changed source exemption."
+  }
+}

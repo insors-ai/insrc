@@ -1,0 +1,1287 @@
+{
+  "target": "floor",
+  "version": "1.141.0",
+  "executableSha": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+  "sourceHashes": {
+    "scratch-markdown.ts": "908c61cf25ee1a71e46c49e136f94583a0f0858f83d3b19475470682ba4e8499",
+    "scratch-markdown-codec.ts": "1875148ede80bfb0f54b2a7bc611832da92bdbaa5b5495246f0054d7133f3f0d",
+    "scratch-validation-client.ts": "68f349b28cc0c85d4dba30e5c8aceeb1e70310f3720f438a1bcc584cb083f93b",
+    "scratch-compile-client.ts": "2aa75b954add3868c36fa28596ee159dee18d2c9e9cc67c67eebb6f0f3ea8ae1",
+    "scratch-compile-engine.ts": "020888d2545dd7b11500eefcd90c996c7db7f5521822ca9dbee667f40b316d7e",
+    "scratch-compile-protocol.ts": "43dbaa9dbf56b5ac20098d31937d023a89f93a1900fb92381a4ecbed152a1177",
+    "scratch-editor-webview.ts": "f6f9c81e6fbc31466727f7379d4780429de3b4348daa09babc07d4b9a31c18b2",
+    "scratch-editor-native.ts": "43065dd9c18906fa15160606acf2a9578a3ff1b721531f52a829f1dc878ce2bd"
+  },
+  "result": {
+    "passed": true,
+    "role": "empty-list",
+    "vscode": "1.141.0",
+    "privateDisplay": true,
+    "warnings": [],
+    "proof": [
+      {
+        "phase": "discard",
+        "at": 1149.835604
+      },
+      {
+        "phase": "discard",
+        "at": 1161.379832
+      },
+      {
+        "phase": "discard",
+        "at": 1164.218078
+      },
+      {
+        "phase": "discard",
+        "at": 3172.669381
+      },
+      {
+        "phase": "start",
+        "at": 3174.102064,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 3183.660311,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 3187.76495,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 3189.854725
+      },
+      {
+        "phase": "confirm",
+        "at": 3191.420645,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 3232.443697
+      },
+      {
+        "phase": "discard",
+        "at": 5238.391206
+      },
+      {
+        "phase": "start",
+        "at": 5239.321075,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 5240.945304,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 5241.966101,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 5242.837501
+      },
+      {
+        "phase": "confirm",
+        "at": 5243.093847,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 5275.111701
+      },
+      {
+        "phase": "discard",
+        "at": 5279.69499
+      },
+      {
+        "phase": "discard",
+        "at": 5282.826971
+      },
+      {
+        "phase": "discard",
+        "at": 7287.998208
+      },
+      {
+        "phase": "start",
+        "at": 7288.942924,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 7290.188289,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "accept",
+        "at": 7290.579857,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "discard",
+        "at": 7291.36183
+      },
+      {
+        "phase": "confirm",
+        "at": 7291.610032,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "discard",
+        "at": 7313.595207
+      },
+      {
+        "phase": "discard",
+        "at": 7327.998358
+      },
+      {
+        "phase": "discard",
+        "at": 7368.879496
+      },
+      {
+        "phase": "discard",
+        "at": 7405.286578
+      },
+      {
+        "phase": "discard",
+        "at": 9441.463947
+      },
+      {
+        "phase": "start",
+        "at": 9442.408613,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 11,
+          "editId": "edit_11",
+          "baseVersion": 4,
+          "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 9444.56954,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 11,
+          "editId": "edit_11",
+          "baseVersion": 4,
+          "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "accept",
+        "at": 9445.678541,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 11,
+          "editId": "edit_11",
+          "baseVersion": 4,
+          "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "discard",
+        "at": 9447.053827
+      },
+      {
+        "phase": "confirm",
+        "at": 9447.295837,
+        "identity": {
+          "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+          "draftSeq": 11,
+          "editId": "edit_11",
+          "baseVersion": 4,
+          "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "invalidate",
+        "at": 9981.711992
+      },
+      {
+        "phase": "invalidate",
+        "at": 10364.511069
+      }
+    ],
+    "timings": [
+      {
+        "kind": "native-apply",
+        "start": 3188.015015,
+        "elapsedMs": 3.284334999999828
+      },
+      {
+        "kind": "native-apply",
+        "start": 5242.026694,
+        "elapsedMs": 1.03262900000027
+      },
+      {
+        "kind": "native-apply",
+        "start": 7290.639197,
+        "elapsedMs": 0.9463989999994737
+      },
+      {
+        "kind": "native-apply",
+        "start": 9445.719457,
+        "elapsedMs": 1.5422470000012254
+      }
+    ],
+    "selections": [
+      "Sel"
+    ],
+    "openMs": 608.732199,
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash",
+        "crypto-digest"
+      ],
+      "passed": true
+    },
+    "emptyList": {
+      "trusted": true,
+      "idleMs": 2005.5999999940395,
+      "source": "# Native UI\n\nSelectable body.\n\n* <br />\n\n```typescript\nconst value = 1;\n```\n",
+      "observed": {
+        "inputs": [
+          {
+            "type": "keydown",
+            "key": "End",
+            "trusted": true,
+            "at": 519.0999999940395
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "trusted": true,
+            "at": 522.8999999761581
+          },
+          {
+            "type": "beforeinput",
+            "data": "-",
+            "trusted": true,
+            "at": 534.5999999940395
+          },
+          {
+            "type": "keydown",
+            "key": " ",
+            "trusted": true,
+            "at": 538.3999999761581
+          },
+          {
+            "type": "beforeinput",
+            "data": " ",
+            "trusted": true,
+            "at": 538.5999999940395
+          }
+        ],
+        "trace": {
+          "calls": [
+            {
+              "kind": "parse",
+              "at": 281.7999999821186,
+              "phase": "opening"
+            },
+            {
+              "kind": "serialize",
+              "at": 286.7999999821186,
+              "phase": "opening"
+            },
+            {
+              "kind": "parse",
+              "at": 426.09999999403954,
+              "phase": "opening"
+            },
+            {
+              "kind": "serialize",
+              "at": 426.59999999403954,
+              "phase": "opening"
+            },
+            {
+              "kind": "hash",
+              "at": 427.5,
+              "phase": "opening"
+            },
+            {
+              "kind": "crypto-digest",
+              "bytes": 6544,
+              "at": 427.5,
+              "phase": "opening"
+            },
+            {
+              "kind": "hash",
+              "at": 427.59999999403954,
+              "phase": "opening"
+            },
+            {
+              "kind": "crypto-digest",
+              "bytes": 66,
+              "at": 427.59999999403954,
+              "phase": "opening"
+            },
+            {
+              "kind": "parse",
+              "at": 498.5,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "serialize",
+              "at": 498.89999997615814,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "document-json",
+              "at": 499.19999998807907,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "intent",
+              "at": 499.19999998807907,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "hash",
+              "at": 499.19999998807907,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "crypto-digest",
+              "bytes": 16,
+              "at": 499.19999998807907,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "compile",
+              "at": 2544.199999988079,
+              "phase": "waiting"
+            },
+            {
+              "kind": "proof",
+              "at": 2548.2999999821186,
+              "phase": "idle-work"
+            }
+          ],
+          "samples": [],
+          "messages": [
+            {
+              "type": "begin",
+              "at": 430
+            },
+            {
+              "type": "mirror",
+              "at": 527.1999999880791
+            },
+            {
+              "type": "mirror",
+              "at": 538.0999999940395
+            },
+            {
+              "type": "mirror",
+              "at": 541.7999999821186
+            },
+            {
+              "type": "compile",
+              "at": 2544.199999988079,
+              "sequence": 3
+            },
+            {
+              "type": "validate",
+              "at": 2548.2999999821186
+            },
+            {
+              "type": "begin",
+              "at": 2578.0999999940395
+            }
+          ],
+          "inputs": [
+            {
+              "type": "insertText",
+              "trusted": true,
+              "composing": false,
+              "at": 534.5
+            },
+            {
+              "type": "insertText",
+              "trusted": true,
+              "composing": false,
+              "at": 538.5999999940395
+            }
+          ],
+          "compositions": [],
+          "positive": {
+            "observed": [
+              "parse",
+              "serialize",
+              "document-json",
+              "intent",
+              "hash",
+              "crypto-digest"
+            ],
+            "passed": true
+          },
+          "state": {
+            "sequence": 3,
+            "pending": false,
+            "phase": "applied",
+            "failed": false,
+            "epochChanging": false
+          }
+        }
+      },
+      "continueAndExit": true
+    },
+    "carets": [
+      {
+        "rects": [
+          {
+            "x": 190.75,
+            "y": 131,
+            "width": 2,
+            "height": 19,
+            "top": 131,
+            "right": 192.75,
+            "bottom": 150,
+            "left": 190.75
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 587,
+          "top": 53,
+          "right": 1115,
+          "bottom": 640,
+          "left": 12
+        },
+        "range": {
+          "x": 191.75,
+          "y": 131,
+          "width": 0,
+          "height": 19,
+          "top": 131,
+          "right": 191.75,
+          "bottom": 150,
+          "left": 191.75
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 206.75,
+            "y": 131,
+            "width": 2,
+            "height": 19,
+            "top": 131,
+            "right": 208.75,
+            "bottom": 150,
+            "left": 206.75
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 587,
+          "top": 53,
+          "right": 1115,
+          "bottom": 640,
+          "left": 12
+        },
+        "range": {
+          "x": 207.75,
+          "y": 131,
+          "width": 0,
+          "height": 19,
+          "top": 131,
+          "right": 207.75,
+          "bottom": 150,
+          "left": 207.75
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 206.75,
+            "y": 131,
+            "width": 2,
+            "height": 19,
+            "top": 131,
+            "right": 208.75,
+            "bottom": 150,
+            "left": 206.75
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 587,
+          "top": 53,
+          "right": 1115,
+          "bottom": 640,
+          "left": 12
+        },
+        "range": {
+          "x": 207.75,
+          "y": 131,
+          "width": 0,
+          "height": 19,
+          "top": 131,
+          "right": 207.75,
+          "bottom": 150,
+          "left": 207.75
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 248.875,
+            "y": 270,
+            "width": 1,
+            "height": 19,
+            "top": 270,
+            "right": 249.875,
+            "bottom": 289,
+            "left": 248.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 587,
+          "top": 53,
+          "right": 1115,
+          "bottom": 640,
+          "left": 12
+        },
+        "range": {
+          "x": 249.453125,
+          "y": 270,
+          "width": 0,
+          "height": 19,
+          "top": 270,
+          "right": 249.453125,
+          "bottom": 289,
+          "left": 249.453125
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 264.875,
+            "y": 270,
+            "width": 1,
+            "height": 19,
+            "top": 270,
+            "right": 265.875,
+            "bottom": 289,
+            "left": 264.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 587,
+          "top": 53,
+          "right": 1115,
+          "bottom": 640,
+          "left": 12
+        },
+        "range": {
+          "x": 265.453125,
+          "y": 270,
+          "width": 0,
+          "height": 19,
+          "top": 270,
+          "right": 265.453125,
+          "bottom": 289,
+          "left": 265.453125
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 264.875,
+            "y": 270,
+            "width": 1,
+            "height": 19,
+            "top": 270,
+            "right": 265.875,
+            "bottom": 289,
+            "left": 264.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 587,
+          "top": 53,
+          "right": 1115,
+          "bottom": 640,
+          "left": 12
+        },
+        "range": {
+          "x": 265.453125,
+          "y": 270,
+          "width": 0,
+          "height": 19,
+          "top": 270,
+          "right": 265.453125,
+          "bottom": 289,
+          "left": 265.453125
+        }
+      }
+    ],
+    "uiStep": "native keyboard selection and explicit Send",
+    "lastCursor": {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 270,
+          "width": 1,
+          "height": 19,
+          "top": 270,
+          "right": 265.875,
+          "bottom": 289,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 587,
+        "top": 53,
+        "right": 1115,
+        "bottom": 640,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 270,
+        "width": 0,
+        "height": 19,
+        "top": 270,
+        "right": 265.453125,
+        "bottom": 289,
+        "left": 265.453125
+      }
+    },
+    "sendSelection": {
+      "text": "Sel",
+      "phase": {
+        "sequence": 11,
+        "pending": false,
+        "phase": "applied",
+        "failed": false,
+        "epochChanging": false
+      }
+    },
+    "trace": {
+      "calls": [
+        {
+          "kind": "parse",
+          "at": 281.7999999821186,
+          "phase": "opening"
+        },
+        {
+          "kind": "serialize",
+          "at": 286.7999999821186,
+          "phase": "opening"
+        },
+        {
+          "kind": "parse",
+          "at": 426.09999999403954,
+          "phase": "opening"
+        },
+        {
+          "kind": "serialize",
+          "at": 426.59999999403954,
+          "phase": "opening"
+        },
+        {
+          "kind": "hash",
+          "at": 427.5,
+          "phase": "opening"
+        },
+        {
+          "kind": "crypto-digest",
+          "bytes": 6544,
+          "at": 427.5,
+          "phase": "opening"
+        },
+        {
+          "kind": "hash",
+          "at": 427.59999999403954,
+          "phase": "opening"
+        },
+        {
+          "kind": "crypto-digest",
+          "bytes": 66,
+          "at": 427.59999999403954,
+          "phase": "opening"
+        },
+        {
+          "kind": "parse",
+          "at": 498.5,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "serialize",
+          "at": 498.89999997615814,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "document-json",
+          "at": 499.19999998807907,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "intent",
+          "at": 499.19999998807907,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "hash",
+          "at": 499.19999998807907,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "crypto-digest",
+          "bytes": 16,
+          "at": 499.19999998807907,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "compile",
+          "at": 2544.199999988079,
+          "phase": "waiting"
+        },
+        {
+          "kind": "proof",
+          "at": 2548.2999999821186,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "compile",
+          "at": 4612.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "proof",
+          "at": 4614.0999999940395,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "compile",
+          "at": 6662.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "proof",
+          "at": 6663.5999999940395,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "compile",
+          "at": 8815.699999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "proof",
+          "at": 8817.09999999404,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9365.299999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 9366.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9369.699999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9747.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 9748.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9752.299999982119,
+          "phase": "idle-work"
+        }
+      ],
+      "samples": [],
+      "messages": [
+        {
+          "type": "begin",
+          "at": 430
+        },
+        {
+          "type": "mirror",
+          "at": 527.1999999880791
+        },
+        {
+          "type": "mirror",
+          "at": 538.0999999940395
+        },
+        {
+          "type": "mirror",
+          "at": 541.7999999821186
+        },
+        {
+          "type": "compile",
+          "at": 2544.199999988079,
+          "sequence": 3
+        },
+        {
+          "type": "validate",
+          "at": 2548.2999999821186
+        },
+        {
+          "type": "begin",
+          "at": 2578.0999999940395
+        },
+        {
+          "type": "mirror",
+          "at": 2609.399999976158
+        },
+        {
+          "type": "compile",
+          "at": 4612.5,
+          "sequence": 4
+        },
+        {
+          "type": "validate",
+          "at": 4614.0999999940395
+        },
+        {
+          "type": "begin",
+          "at": 4622.199999988079
+        },
+        {
+          "type": "mirror",
+          "at": 4653
+        },
+        {
+          "type": "mirror",
+          "at": 4656.699999988079
+        },
+        {
+          "type": "mirror",
+          "at": 4659.699999988079
+        },
+        {
+          "type": "compile",
+          "at": 6662.5,
+          "sequence": 7
+        },
+        {
+          "type": "validate",
+          "at": 6663.5999999940395
+        },
+        {
+          "type": "begin",
+          "at": 6670.399999976158
+        },
+        {
+          "type": "mirror",
+          "at": 6690.399999976158
+        },
+        {
+          "type": "mirror",
+          "at": 6704.299999982119
+        },
+        {
+          "type": "mirror",
+          "at": 6745.5
+        },
+        {
+          "type": "mirror",
+          "at": 6781.899999976158
+        },
+        {
+          "type": "compile",
+          "at": 8815.699999988079,
+          "sequence": 11
+        },
+        {
+          "type": "validate",
+          "at": 8817.09999999404
+        },
+        {
+          "type": "begin",
+          "at": 8827
+        },
+        {
+          "type": "begin",
+          "at": 9375.899999976158
+        },
+        {
+          "type": "begin",
+          "at": 9755.59999999404
+        }
+      ],
+      "inputs": [
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 534.5
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 538.5999999940395
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 2606.7999999821186
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 4657.799999982119
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 6688.5999999940395
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 6699.399999976158
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 6712.5999999940395
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 6741.0999999940395
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 6777.899999976158
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 6814.799999982119
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 9905.5
+        }
+      ],
+      "compositions": [
+        {
+          "type": "compositionstart",
+          "trusted": true,
+          "code": false,
+          "at": 6699.299999982119
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": false,
+          "at": 6699.399999976158
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": false,
+          "at": 6712.5999999940395
+        },
+        {
+          "type": "compositionend",
+          "trusted": false,
+          "code": false,
+          "at": 6712.799999982119
+        },
+        {
+          "type": "compositionstart",
+          "trusted": true,
+          "code": true,
+          "at": 6777.799999982119
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": true,
+          "at": 6777.899999976158
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": true,
+          "at": 6814.699999988079
+        },
+        {
+          "type": "compositionend",
+          "trusted": false,
+          "code": true,
+          "at": 6814.899999976158
+        }
+      ],
+      "positive": {
+        "observed": [
+          "parse",
+          "serialize",
+          "document-json",
+          "intent",
+          "hash",
+          "crypto-digest"
+        ],
+        "passed": true
+      },
+      "state": {
+        "sequence": 11,
+        "pending": false,
+        "phase": "applied",
+        "failed": false,
+        "epochChanging": false
+      }
+    },
+    "footer": {
+      "before": {
+        "height": 48,
+        "bottom": 688,
+        "root": 688,
+        "title": {
+          "x": 28,
+          "y": 65,
+          "width": 1071,
+          "height": 32,
+          "top": 65,
+          "right": 1099,
+          "bottom": 97,
+          "left": 28
+        },
+        "scroll": 0
+      },
+      "after": {
+        "height": 48,
+        "bottom": 688,
+        "root": 688,
+        "title": {
+          "x": 28,
+          "y": 65,
+          "width": 1071,
+          "height": 32,
+          "top": 65,
+          "right": 1099,
+          "bottom": 97,
+          "left": 28
+        },
+        "scroll": 0
+      },
+      "keyboardScroll": true
+    },
+    "saveUndoRedo": true,
+    "explicitSend": true,
+    "lockUnlock": true,
+    "actualClose": true,
+    "legacyRecovery": {
+      "explicitCopy": true,
+      "exactCopy": true,
+      "sourceUnchanged": true,
+      "recordsUnchanged": true
+    },
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "13fe32b6dd1e112a325d7b8631d48c5c90553be8fe2f22a588a580436fe0d31a",
+      "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+      "scratch-editor/editor.js": "1aa69865e930415ee9598b9e6d1aedb40758fe8ed0772c001fe79ff6600f0db2",
+      "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+      "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+      "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-zxaiAq",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-06 12:24:59.178 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-06 12:24:59.180 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-06 12:24:59.561 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-06 12:24:59.563 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "6T06:55:02.629Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-06T06:55:02.629Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-06T06:55:02.633Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2488822]: received exit event with code 0\n\u001b[90m[main 2026-12-06T06:55:02.633Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:32867/devtools/browser/84fa551b-41b8-4381-8340-c89175de445c\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n(node:2488857) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  },
+  "limitations": "Owned Linux private-display VS Code only. Explicit recovery choice uses the existing controlled native API choice fixture; no automatic migration, user-desktop input, OS IME or other-platform claim. Broader lifecycle/performance qualification remains separate."
+}

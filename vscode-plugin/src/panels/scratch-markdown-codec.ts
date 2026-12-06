@@ -80,12 +80,24 @@ export async function configureScratchSchema(ctx: Ctx): Promise<void> {
   }));
 }
 
-/** Exact comparison semantics of the live transaction, including its sole
- * presentation exception. JSON is data, never evaluated as worker code. */
+/** Markdown cannot encode internal spacing in a one-paragraph item, or
+ * inter-item spacing in a one-item list. Never mutate the editor document. */
+function scratchComparableAttrs(node: ProseNode): Record<string, unknown> {
+  const attrs = { ...node.attrs }, model = node.type.schema;
+  if (node.type === model.nodes['heading']) delete attrs['id'];
+  const singleParagraph = (item: ProseNode): boolean => item.type === model.nodes['list_item'] &&
+    item.childCount === 1 && item.firstChild?.type === model.nodes['paragraph'];
+  const list = node.type === model.nodes['bullet_list'] || node.type === model.nodes['ordered_list'];
+  if (typeof attrs['spread'] === 'boolean' && (singleParagraph(node) ||
+    (list && node.childCount === 1 && singleParagraph(node.firstChild!)))) attrs['spread'] = false;
+  return attrs;
+}
+
+/** Shared versioned comparison projection. JSON is data, never worker code. */
 export function scratchDocumentIntent(document: ProseNode, expectedSchema: Schema): string {
   const value = (node: ProseNode): unknown => {
     if (node.type !== expectedSchema.nodes[node.type.name]) throw new Error('Document belongs to a different configured schema.');
-    const attrs = { ...node.attrs }; if (node.type.name === 'heading') delete attrs['id'];
+    const attrs = scratchComparableAttrs(node);
     const content: unknown[] = []; node.forEach(child => content.push(value(child)));
     return [node.type.name, attrs, node.text ?? null, node.marks.map(mark => mark.toJSON()), content];
   };
@@ -108,8 +120,7 @@ function sameScratchDocument(left: ProseNode, right: ProseNode): boolean {
   while (pending.length) {
     const [a, b] = pending.pop()!;
     if (a.type !== b.type || a.text !== b.text || a.childCount !== b.childCount) return false;
-    const aa = { ...a.attrs }, ba = { ...b.attrs };
-    if (a.type.name === 'heading') { delete aa['id']; delete ba['id']; }
+    const aa = scratchComparableAttrs(a), ba = scratchComparableAttrs(b);
     if (JSON.stringify(aa) !== JSON.stringify(ba) || JSON.stringify(a.marks.map(m => m.toJSON())) !== JSON.stringify(b.marks.map(m => m.toJSON()))) return false;
     for (let i = 0; i < a.childCount; i++) pending.push([a.child(i), b.child(i)]);
   }
@@ -124,8 +135,9 @@ export async function scratchSchemaFingerprint(model: Schema): Promise<string> {
 }
 /** Journal compatibility includes the configured-codec semantic revision as well
  * as declarative schema flags. Bump SCRATCH_CODEC_VERSION for codec changes. */
-export async function scratchJournalCodecFingerprint(model: Schema): Promise<string> {
-  return digestText(`${SCRATCH_CODEC_VERSION}:${await scratchSchemaFingerprint(model)}`);
+export async function scratchJournalCodecFingerprint(model: Schema, codecVersion: 2 | 3 = SCRATCH_CODEC_VERSION): Promise<string> {
+  if (codecVersion !== 2 && codecVersion !== 3) throw new Error('Unsupported scratch codec revision.');
+  return digestText(`${codecVersion}:${await scratchSchemaFingerprint(model)}`);
 }
 export async function scratchCodecProof(codec: ScratchMarkdownCodec<ProseNode>, source: string, actualDraft: ProseNode): Promise<ScratchCodecProof> {
   const parsedSource = codec.parse(source), model = parsedSource.type.schema;

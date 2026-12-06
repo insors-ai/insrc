@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-75787146-36a7-4edd-9489-b6db698133e5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:29:24.625Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "f65d9bee8ccca6fc808c8399aff042fb6758dd82e83f24098a18851e0ee87fc7",
+        "at": "2026-12-06T15:29:24.626Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-7",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc13",
+      "field": {
+        "name": "AcceptanceSuiteFactory.create(parts?: AcceptanceParts)",
+        "type": "AcceptanceParts",
+        "optional": true,
+        "purpose": "The parts the suite builds each example's isolated audit from: the factories of the registry, settings store, settler, gatherer, permission gate, advisory client, version comparers, stop evaluator, reporter, audit runner and snapshot builder, the availability check for tools, the optional real model, a temporary folder, a case time limit and a clock. Without it the suite uses the shipped factories of those Stories. With it, the third argument of AcceptanceSuite.run (parts: AuditRunnerParts) is no longer read, because the suite must build the registry, the settings store, the settler's model and the advisory client itself to isolate an example, see its prompts and count what the stand-in transport received; run is called as run(unit, fixtures). No Story consumes sc13 yet, so nothing else changes."
+      },
+      "breaking": false
+    },
+    "rationale": "A built AuditRunnerParts holds a settler that already owns its model, an advisory client that already owns its transport and a registry and settings store the caller chose, so the suite could neither isolate an example from the user's settings, nor see the prompts the settler sends (ac61), nor use its own stand-in advisory transport (the Story boundary), and a language epic would have to repeat the composition (ac72). Passing the factories instead gives the suite those controls. The amendment is additive; the superseded third argument of run is recorded as an HLD wording back-flow in the open questions.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796570390637-4oqcs0",
+      "storyId": "s10",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-06T15:29:24.620Z"
+  },
+  "citations": []
+}

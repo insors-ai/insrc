@@ -1,0 +1,1247 @@
+{
+  "passed": true,
+  "role": "empty-list",
+  "vscode": "1.141.0",
+  "privateDisplay": true,
+  "warnings": [],
+  "proof": [
+    {
+      "phase": "discard",
+      "at": 1149.835604
+    },
+    {
+      "phase": "discard",
+      "at": 1161.379832
+    },
+    {
+      "phase": "discard",
+      "at": 1164.218078
+    },
+    {
+      "phase": "discard",
+      "at": 3172.669381
+    },
+    {
+      "phase": "start",
+      "at": 3174.102064,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 3183.660311,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "accept",
+      "at": 3187.76495,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 3189.854725
+    },
+    {
+      "phase": "confirm",
+      "at": 3191.420645,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 3232.443697
+    },
+    {
+      "phase": "discard",
+      "at": 5238.391206
+    },
+    {
+      "phase": "start",
+      "at": 5239.321075,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 2,
+        "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 5240.945304,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 2,
+        "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+      },
+      "allowed": true,
+      "requestId": 2
+    },
+    {
+      "phase": "accept",
+      "at": 5241.966101,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 2,
+        "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+      },
+      "allowed": true,
+      "requestId": 2
+    },
+    {
+      "phase": "discard",
+      "at": 5242.837501
+    },
+    {
+      "phase": "confirm",
+      "at": 5243.093847,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 2,
+        "baseDigest": "b8890e09c07b931b28219b2c71a16c75b950ca4a0877bc85c18797b5dee6be2f"
+      },
+      "allowed": true,
+      "requestId": 2
+    },
+    {
+      "phase": "discard",
+      "at": 5275.111701
+    },
+    {
+      "phase": "discard",
+      "at": 5279.69499
+    },
+    {
+      "phase": "discard",
+      "at": 5282.826971
+    },
+    {
+      "phase": "discard",
+      "at": 7287.998208
+    },
+    {
+      "phase": "start",
+      "at": 7288.942924,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 7,
+        "editId": "edit_7",
+        "baseVersion": 3,
+        "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 7290.188289,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 7,
+        "editId": "edit_7",
+        "baseVersion": 3,
+        "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+      },
+      "allowed": true,
+      "requestId": 3
+    },
+    {
+      "phase": "accept",
+      "at": 7290.579857,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 7,
+        "editId": "edit_7",
+        "baseVersion": 3,
+        "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+      },
+      "allowed": true,
+      "requestId": 3
+    },
+    {
+      "phase": "discard",
+      "at": 7291.36183
+    },
+    {
+      "phase": "confirm",
+      "at": 7291.610032,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 7,
+        "editId": "edit_7",
+        "baseVersion": 3,
+        "baseDigest": "a65c60cc96bbef5615a9fe6cafce3fb20cfeabf1f91440fd20c33fcaefa977c5"
+      },
+      "allowed": true,
+      "requestId": 3
+    },
+    {
+      "phase": "discard",
+      "at": 7313.595207
+    },
+    {
+      "phase": "discard",
+      "at": 7327.998358
+    },
+    {
+      "phase": "discard",
+      "at": 7368.879496
+    },
+    {
+      "phase": "discard",
+      "at": 7405.286578
+    },
+    {
+      "phase": "discard",
+      "at": 9441.463947
+    },
+    {
+      "phase": "start",
+      "at": 9442.408613,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 11,
+        "editId": "edit_11",
+        "baseVersion": 4,
+        "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 9444.56954,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 11,
+        "editId": "edit_11",
+        "baseVersion": 4,
+        "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+      },
+      "allowed": true,
+      "requestId": 4
+    },
+    {
+      "phase": "accept",
+      "at": 9445.678541,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 11,
+        "editId": "edit_11",
+        "baseVersion": 4,
+        "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+      },
+      "allowed": true,
+      "requestId": 4
+    },
+    {
+      "phase": "discard",
+      "at": 9447.053827
+    },
+    {
+      "phase": "confirm",
+      "at": 9447.295837,
+      "identity": {
+        "paneSessionId": "0313f5c0-cd22-423b-9b0b-e90316c613d8",
+        "draftSeq": 11,
+        "editId": "edit_11",
+        "baseVersion": 4,
+        "baseDigest": "7844c0c98dc405617771e175f065c12026191829b0869525a9afbf715d1603c4"
+      },
+      "allowed": true,
+      "requestId": 4
+    },
+    {
+      "phase": "invalidate",
+      "at": 9981.711992
+    },
+    {
+      "phase": "invalidate",
+      "at": 10364.511069
+    }
+  ],
+  "timings": [
+    {
+      "kind": "native-apply",
+      "start": 3188.015015,
+      "elapsedMs": 3.284334999999828
+    },
+    {
+      "kind": "native-apply",
+      "start": 5242.026694,
+      "elapsedMs": 1.03262900000027
+    },
+    {
+      "kind": "native-apply",
+      "start": 7290.639197,
+      "elapsedMs": 0.9463989999994737
+    },
+    {
+      "kind": "native-apply",
+      "start": 9445.719457,
+      "elapsedMs": 1.5422470000012254
+    }
+  ],
+  "selections": [
+    "Sel"
+  ],
+  "openMs": 608.732199,
+  "positive": {
+    "observed": [
+      "parse",
+      "serialize",
+      "document-json",
+      "intent",
+      "hash",
+      "crypto-digest"
+    ],
+    "passed": true
+  },
+  "emptyList": {
+    "trusted": true,
+    "idleMs": 2005.5999999940395,
+    "source": "# Native UI\n\nSelectable body.\n\n* <br />\n\n```typescript\nconst value = 1;\n```\n",
+    "observed": {
+      "inputs": [
+        {
+          "type": "keydown",
+          "key": "End",
+          "trusted": true,
+          "at": 519.0999999940395
+        },
+        {
+          "type": "keydown",
+          "key": "Enter",
+          "trusted": true,
+          "at": 522.8999999761581
+        },
+        {
+          "type": "beforeinput",
+          "data": "-",
+          "trusted": true,
+          "at": 534.5999999940395
+        },
+        {
+          "type": "keydown",
+          "key": " ",
+          "trusted": true,
+          "at": 538.3999999761581
+        },
+        {
+          "type": "beforeinput",
+          "data": " ",
+          "trusted": true,
+          "at": 538.5999999940395
+        }
+      ],
+      "trace": {
+        "calls": [
+          {
+            "kind": "parse",
+            "at": 281.7999999821186,
+            "phase": "opening"
+          },
+          {
+            "kind": "serialize",
+            "at": 286.7999999821186,
+            "phase": "opening"
+          },
+          {
+            "kind": "parse",
+            "at": 426.09999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "serialize",
+            "at": 426.59999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "hash",
+            "at": 427.5,
+            "phase": "opening"
+          },
+          {
+            "kind": "crypto-digest",
+            "bytes": 6544,
+            "at": 427.5,
+            "phase": "opening"
+          },
+          {
+            "kind": "hash",
+            "at": 427.59999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "crypto-digest",
+            "bytes": 66,
+            "at": 427.59999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "parse",
+            "at": 498.5,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "serialize",
+            "at": 498.89999997615814,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "document-json",
+            "at": 499.19999998807907,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "intent",
+            "at": 499.19999998807907,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "hash",
+            "at": 499.19999998807907,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "crypto-digest",
+            "bytes": 16,
+            "at": 499.19999998807907,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "compile",
+            "at": 2544.199999988079,
+            "phase": "waiting"
+          },
+          {
+            "kind": "proof",
+            "at": 2548.2999999821186,
+            "phase": "idle-work"
+          }
+        ],
+        "samples": [],
+        "messages": [
+          {
+            "type": "begin",
+            "at": 430
+          },
+          {
+            "type": "mirror",
+            "at": 527.1999999880791
+          },
+          {
+            "type": "mirror",
+            "at": 538.0999999940395
+          },
+          {
+            "type": "mirror",
+            "at": 541.7999999821186
+          },
+          {
+            "type": "compile",
+            "at": 2544.199999988079,
+            "sequence": 3
+          },
+          {
+            "type": "validate",
+            "at": 2548.2999999821186
+          },
+          {
+            "type": "begin",
+            "at": 2578.0999999940395
+          }
+        ],
+        "inputs": [
+          {
+            "type": "insertText",
+            "trusted": true,
+            "composing": false,
+            "at": 534.5
+          },
+          {
+            "type": "insertText",
+            "trusted": true,
+            "composing": false,
+            "at": 538.5999999940395
+          }
+        ],
+        "compositions": [],
+        "positive": {
+          "observed": [
+            "parse",
+            "serialize",
+            "document-json",
+            "intent",
+            "hash",
+            "crypto-digest"
+          ],
+          "passed": true
+        },
+        "state": {
+          "sequence": 3,
+          "pending": false,
+          "phase": "applied",
+          "failed": false,
+          "epochChanging": false
+        }
+      }
+    },
+    "continueAndExit": true
+  },
+  "carets": [
+    {
+      "rects": [
+        {
+          "x": 190.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 192.75,
+          "bottom": 150,
+          "left": 190.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 587,
+        "top": 53,
+        "right": 1115,
+        "bottom": 640,
+        "left": 12
+      },
+      "range": {
+        "x": 191.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 191.75,
+        "bottom": 150,
+        "left": 191.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 587,
+        "top": 53,
+        "right": 1115,
+        "bottom": 640,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 587,
+        "top": 53,
+        "right": 1115,
+        "bottom": 640,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 248.875,
+          "y": 270,
+          "width": 1,
+          "height": 19,
+          "top": 270,
+          "right": 249.875,
+          "bottom": 289,
+          "left": 248.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 587,
+        "top": 53,
+        "right": 1115,
+        "bottom": 640,
+        "left": 12
+      },
+      "range": {
+        "x": 249.453125,
+        "y": 270,
+        "width": 0,
+        "height": 19,
+        "top": 270,
+        "right": 249.453125,
+        "bottom": 289,
+        "left": 249.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 270,
+          "width": 1,
+          "height": 19,
+          "top": 270,
+          "right": 265.875,
+          "bottom": 289,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 587,
+        "top": 53,
+        "right": 1115,
+        "bottom": 640,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 270,
+        "width": 0,
+        "height": 19,
+        "top": 270,
+        "right": 265.453125,
+        "bottom": 289,
+        "left": 265.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 270,
+          "width": 1,
+          "height": 19,
+          "top": 270,
+          "right": 265.875,
+          "bottom": 289,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 587,
+        "top": 53,
+        "right": 1115,
+        "bottom": 640,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 270,
+        "width": 0,
+        "height": 19,
+        "top": 270,
+        "right": 265.453125,
+        "bottom": 289,
+        "left": 265.453125
+      }
+    }
+  ],
+  "uiStep": "native keyboard selection and explicit Send",
+  "lastCursor": {
+    "rects": [
+      {
+        "x": 264.875,
+        "y": 270,
+        "width": 1,
+        "height": 19,
+        "top": 270,
+        "right": 265.875,
+        "bottom": 289,
+        "left": 264.875
+      }
+    ],
+    "colors": [
+      "rgb(187, 190, 191)"
+    ],
+    "expected": "rgb(187, 190, 191)",
+    "native": "rgba(0, 0, 0, 0)",
+    "port": {
+      "x": 12,
+      "y": 53,
+      "width": 1103,
+      "height": 587,
+      "top": 53,
+      "right": 1115,
+      "bottom": 640,
+      "left": 12
+    },
+    "range": {
+      "x": 265.453125,
+      "y": 270,
+      "width": 0,
+      "height": 19,
+      "top": 270,
+      "right": 265.453125,
+      "bottom": 289,
+      "left": 265.453125
+    }
+  },
+  "sendSelection": {
+    "text": "Sel",
+    "phase": {
+      "sequence": 11,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "trace": {
+    "calls": [
+      {
+        "kind": "parse",
+        "at": 281.7999999821186,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 286.7999999821186,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 426.09999999403954,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 426.59999999403954,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 427.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 6544,
+        "at": 427.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 427.59999999403954,
+        "phase": "opening"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 66,
+        "at": 427.59999999403954,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 498.5,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "serialize",
+        "at": 498.89999997615814,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "document-json",
+        "at": 499.19999998807907,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "intent",
+        "at": 499.19999998807907,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "hash",
+        "at": 499.19999998807907,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 16,
+        "at": 499.19999998807907,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "compile",
+        "at": 2544.199999988079,
+        "phase": "waiting"
+      },
+      {
+        "kind": "proof",
+        "at": 2548.2999999821186,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "compile",
+        "at": 4612.5,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "proof",
+        "at": 4614.0999999940395,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "compile",
+        "at": 6662.5,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "proof",
+        "at": 6663.5999999940395,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "compile",
+        "at": 8815.699999988079,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "proof",
+        "at": 8817.09999999404,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 9365.299999982119,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 9366.199999988079,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 9369.699999988079,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 9747.399999976158,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 9748.199999988079,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 9752.299999982119,
+        "phase": "idle-work"
+      }
+    ],
+    "samples": [],
+    "messages": [
+      {
+        "type": "begin",
+        "at": 430
+      },
+      {
+        "type": "mirror",
+        "at": 527.1999999880791
+      },
+      {
+        "type": "mirror",
+        "at": 538.0999999940395
+      },
+      {
+        "type": "mirror",
+        "at": 541.7999999821186
+      },
+      {
+        "type": "compile",
+        "at": 2544.199999988079,
+        "sequence": 3
+      },
+      {
+        "type": "validate",
+        "at": 2548.2999999821186
+      },
+      {
+        "type": "begin",
+        "at": 2578.0999999940395
+      },
+      {
+        "type": "mirror",
+        "at": 2609.399999976158
+      },
+      {
+        "type": "compile",
+        "at": 4612.5,
+        "sequence": 4
+      },
+      {
+        "type": "validate",
+        "at": 4614.0999999940395
+      },
+      {
+        "type": "begin",
+        "at": 4622.199999988079
+      },
+      {
+        "type": "mirror",
+        "at": 4653
+      },
+      {
+        "type": "mirror",
+        "at": 4656.699999988079
+      },
+      {
+        "type": "mirror",
+        "at": 4659.699999988079
+      },
+      {
+        "type": "compile",
+        "at": 6662.5,
+        "sequence": 7
+      },
+      {
+        "type": "validate",
+        "at": 6663.5999999940395
+      },
+      {
+        "type": "begin",
+        "at": 6670.399999976158
+      },
+      {
+        "type": "mirror",
+        "at": 6690.399999976158
+      },
+      {
+        "type": "mirror",
+        "at": 6704.299999982119
+      },
+      {
+        "type": "mirror",
+        "at": 6745.5
+      },
+      {
+        "type": "mirror",
+        "at": 6781.899999976158
+      },
+      {
+        "type": "compile",
+        "at": 8815.699999988079,
+        "sequence": 11
+      },
+      {
+        "type": "validate",
+        "at": 8817.09999999404
+      },
+      {
+        "type": "begin",
+        "at": 8827
+      },
+      {
+        "type": "begin",
+        "at": 9375.899999976158
+      },
+      {
+        "type": "begin",
+        "at": 9755.59999999404
+      }
+    ],
+    "inputs": [
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 534.5
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 538.5999999940395
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 2606.7999999821186
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 4657.799999982119
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 6688.5999999940395
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 6699.399999976158
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 6712.5999999940395
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 6741.0999999940395
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 6777.899999976158
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 6814.799999982119
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 9905.5
+      }
+    ],
+    "compositions": [
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": false,
+        "at": 6699.299999982119
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 6699.399999976158
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 6712.5999999940395
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": false,
+        "at": 6712.799999982119
+      },
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": true,
+        "at": 6777.799999982119
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 6777.899999976158
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 6814.699999988079
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": true,
+        "at": 6814.899999976158
+      }
+    ],
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash",
+        "crypto-digest"
+      ],
+      "passed": true
+    },
+    "state": {
+      "sequence": 11,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "footer": {
+    "before": {
+      "height": 48,
+      "bottom": 688,
+      "root": 688,
+      "title": {
+        "x": 28,
+        "y": 65,
+        "width": 1071,
+        "height": 32,
+        "top": 65,
+        "right": 1099,
+        "bottom": 97,
+        "left": 28
+      },
+      "scroll": 0
+    },
+    "after": {
+      "height": 48,
+      "bottom": 688,
+      "root": 688,
+      "title": {
+        "x": 28,
+        "y": 65,
+        "width": 1071,
+        "height": 32,
+        "top": 65,
+        "right": 1099,
+        "bottom": 97,
+        "left": 28
+      },
+      "scroll": 0
+    },
+    "keyboardScroll": true
+  },
+  "saveUndoRedo": true,
+  "explicitSend": true,
+  "lockUnlock": true,
+  "actualClose": true,
+  "legacyRecovery": {
+    "explicitCopy": true,
+    "exactCopy": true,
+    "sourceUnchanged": true,
+    "recordsUnchanged": true
+  }
+}

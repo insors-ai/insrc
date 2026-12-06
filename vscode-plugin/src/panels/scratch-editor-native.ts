@@ -601,7 +601,11 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
         for(const pane of [...entry.panes.values()]){
           if(pane.disposed||!pane.ready)continue;
           const sequence=entry.controller.latestSequence(pane.id);
-          if(!await requestRendererFlush(entry,pane,true)||entry.controller.latestSequence(pane.id)!==sequence||entry.controller.hasPending||entry.controller.conflicted)warn('Orderly close could not confirm pending edits; recovery is retained.');
+          const confirmed=await requestRendererFlush(entry,pane,true);
+          // apply-ack can reach the renderer before durable draft cleanup has
+          // completed. Keep the bridge/proof owner alive through that drain.
+          await entry.controller.flush();
+          if(!confirmed||entry.controller.latestSequence(pane.id)!==sequence||entry.controller.hasPending||entry.controller.conflicted)warn('Orderly close could not confirm pending edits; recovery is retained.');
         }
       }
       stopped=true;

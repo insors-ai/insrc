@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-7790103f-6986-4a72-94f4-7c79353ab620",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T10:30:59.562Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "f4e967aadc244e7eae21dea393cc87b4708c5b489491e6a22c461043385615d8",
+        "at": "2026-12-06T10:30:59.563Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-6",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc2",
+      "field": {
+        "name": "heldToolVersionKey",
+        "type": "string",
+        "optional": true,
+        "purpose": "Set by the gatherer on an entry in the 'held' state: the tool version key of the held pattern version the entry refers to. It lets the stop decision name the exact approve-patterns remedy; an entry with no key gets no approve-patterns remedy and its own toResolve text carries the instruction."
+      },
+      "breaking": false
+    },
+    "rationale": "The ledger records a held scope but not which tool version's patterns are held, and the gatherer copies generated patterns to the ledger only for ready scopes, so the stop decision cannot find the held tool version key that its approve-patterns remedy (sc9) must carry. Without the key the remedy would be empty for the one cause that is resolved by an approval. The key is one optional string on one state, so it is additive and changes no reader.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796552598118-etmpkq",
+      "storyId": "s6",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-06T10:30:59.557Z"
+  },
+  "citations": []
+}

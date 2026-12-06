@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-35c17b88-007f-4c04-9b03-46ba406882f7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T06:50:53.582Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "7841f46fd66f7e66ba86b7e51f22d31b7ac2667d9f0cb8069befac27dbe58c0d",
+        "at": "2026-12-06T06:50:53.582Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-2",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc6",
+      "field": {
+        "name": "files",
+        "type": "RepositoryFiles",
+        "optional": false,
+        "purpose": "On SettleRequest: the read-only view of the files in the review's scope, after the walk's skip rules, that the language inspects and that the default and generated patterns are compared over. The caller owns which files are in scope; the settler reads no file the view does not list."
+      },
+      "breaking": false
+    },
+    "rationale": "The settler must compare what the default and generated patterns match over exactly the files the review will account for. SettleRequest names only the root, so the settler would have to walk the root itself and apply the ignore and never-entered rules that the walk Story owns; any difference between the two would hold a project for files the review never looks at, or miss ones it does. Passing the walk's own view keeps one statement of which files are in scope.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796539287766-dvvoae",
+      "storyId": "s3",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-06T06:50:53.577Z"
+  },
+  "citations": []
+}

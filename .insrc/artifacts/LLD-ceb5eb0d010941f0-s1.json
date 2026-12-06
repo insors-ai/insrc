@@ -1,0 +1,1265 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796543786202-xj0g72",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T08:03:06.559Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 396616,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "hldEffectiveHash": "f5839fc48dbc0d8f7725c5588871cf6256c76b0d870e7070ece2a56a8400cc0a",
+    "hldAmendmentsApplied": [
+      "AMD-ceb5eb0d010941f0-1"
+    ],
+    "storyTitle": "Add a language by providing its handlers",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "170b80763bcb41fdeca54d689c0134f0cef3f3b5ee8bf6471c0206239595abb5",
+        "at": "2026-12-06T08:03:07.852Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 2
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story turns the draft language module into the contract every other Story builds on: a language is a description plus a set of required handlers, and the registry refuses one that lacks any part, naming it. The shared list of ecosystem file names is removed, the coverage and dependency vocabularies are brought to the approved shapes, and each repository gets one typed, daemon-written record of its review settings and generated patterns. The writer refuses an approval of a not-source pattern that is empty or starts with '!', because those patterns are gitignore-style, and an approval of generated patterns that names a different generation than the one the person was shown. Nothing calls the module yet and no language is shipped."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description plus required handlers, held in one shipped registry that refuses a unit lacking any required part. The shared framework decides nothing about languages. Each language inspects the tools and versions in use, produces its own search patterns where it needs to (building its own model prompt), answers whether a file is relevant, claims its projects, reads their dependency graphs and compares its versions. The framework stores generated patterns and approvals in the repository's own settings entry, holds a project whose new patterns would drop files the defaults match until the user approves, and accounts for every file in scope: claimed by a language, ignored, in a folder it must not enter, or matched by a user-approved not-source pattern. Anything else fails the review. Project tooling runs only in a permission-gated sandbox, only public-registry coordinates are sent to the advisory service, and the security review runs the whole pipeline over a private copy of the latest commit plus the named files. The build gate, package tool and analyzer read the same registry once TypeScript support is fully built.",
+      "ownedContracts": [
+        {
+          "id": "sc1",
+          "name": "Language unit and handlers",
+          "purpose": "The one description of a language and the handlers it must implement, so every language decision is made by the language. Also the base types later Stories share: pattern sets, the read-only file view, tool probing, tooling sessions, the model service and the registry.",
+          "interfaceSketch": "interface PatternGroup { readonly groupId: string; readonly role: 'source' | 'manifest' | 'lockfile' | 'test' | 'other'; readonly defaults: readonly string[] }   // regular-expression sources over a repository-relative '/' path\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly graphTimeoutMs: number }\ninterface ReadableFormat { readonly fileKind: string; readonly versions: readonly string[] }\ninterface CommandDefault { readonly tool: string; readonly version: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }\ninterface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly patternGroups: readonly PatternGroup[];      // the 'test' role is the one statement of test-file naming\n  readonly neverEnteredFolders: readonly string[];      // folder names; apply inside this language's own projects only\n  readonly lockfileLookalikes: readonly string[];       // regular-expression sources over a file name\n  readonly readableFormats: readonly ReadableFormat[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly commandDefaults: readonly CommandDefault[];  // listed tool versions only\n  readonly versionScheme: VersionSchemeId;              // sc3\n}\ninterface GroupPatterns { readonly groupId: string; readonly patterns: readonly string[]; readonly origin: 'default' | 'generated' }\ninterface PatternSet { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface ChangeSet { readonly changed: readonly string[]; readonly removed: readonly string[] }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }\ninterface ToolProbe { machine(request: ToolingRequest): Promise<ToolingResult>; repository(directory: string): Promise<ToolingSession | ToolingRefusal> }   // machine runs outside the repository\ninterface InspectedTool { readonly name: string; readonly version: string | null; readonly from: 'machine' | 'pinned' | 'repository' }\ninterface ToolInspection { readonly directory: string; readonly toolVersionKey: string; readonly tools: readonly InspectedTool[] }\ninterface PatternModel { ask(prompt: string, responseSchema: object): Promise<unknown> }\ninterface GeneratedGroup { readonly groupId: string; readonly patterns: readonly string[] }\ninterface LanguageHandlers {\n  inspectTools(files: RepositoryFiles, probe: ToolProbe): Promise<readonly ToolInspection[]>;\n  generatePatterns(inspection: ToolInspection, defaults: readonly PatternGroup[], files: RepositoryFiles, model: PatternModel): Promise<readonly GeneratedGroup[] | null>;   // null: the defaults serve this version\n  searchPatterns(files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly { readonly groupId: string; readonly pattern: string }[]>;\n  relevantFiles(changes: ChangeSet, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly string[]>;\n  isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>;\n  claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>;\n  readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>;   // sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;   // required when a project kind's graphSource is 'tooling'\n  compareVersions?(a: string, b: string): VersionOrder;   // required when the version scheme is not one the framework provides\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly handlers: LanguageHandlers }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[]; refusals(): readonly RegistrationRefusal[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c26",
+            "c33"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what was skipped, what is held for approval, what is unaccounted and which generated patterns were used.",
+          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, source, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph handler answers including the inputs it could not read, and how versions are compared, including 'uncomparable'.",
+          "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';   // semver, go-module and custom are provided here\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }   // ecosystem: the advisory service's name\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface UnreadInput { readonly path: string; readonly why: 'lockfile-lookalike' | 'format-not-listed' | 'not-understood' | 'lockfile-not-in-scope'; readonly statedVersion?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly unread: readonly UnreadInput[]; readonly reason?: string }\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }\ninterface VersionComparersFactory { create(): VersionComparers }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s7",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c10",
+            "c11",
+            "c23"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Per-repository review settings",
+          "purpose": "The one typed record of what a repository's owner has permitted, declared and approved, and of the patterns generated for it, with one writer. It is owned by the first Story because Stories in separate branches read and change it.",
+          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c29",
+            "c30",
+            "c34"
+          ]
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4"
+        ],
+        "depends": [],
+        "internal": "Reworking the existing module and its draft test units to the handler contract, including removal of the shared marker catalogue and any shared file-name rule; the description schema and its checker; the registry's refusal messages; the shipped list of units; the schema-version rule; the semver, Go module and custom orderings; how the review settings record is stored under the repository's own entry in the daemon's settings file, validated on read and written on the existing serialised writer queue with a new typed writer beside the flat key writer."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The private copy tooling runs in and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms and how each platform is proven on a real machine before it is recorded, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Running machine tools from outside the repository and reading pinned versions; the model service behind PatternModel and which model role it uses; the check that each generated pattern is a valid, bounded pattern; the comparison of default and generated matches and the hold; when new patterns are generated; and the trial of generation against a real model that must succeed before generated patterns are relied on, with the design reworked if it fails."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "How the walk visits a root; how the .gitignore and committed-file rules, the source-control folders, the per-project never-entered folders and the link rules are applied and recorded; how projects found only by generated patterns are settled before they are checked; how approved not-source patterns are matched; how a handler is guarded, bounded in time, abandoned and cancelled."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content and generated patterns, the all-covered line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc8"
+          ],
+          "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The advisory service and batching, the source-to-outcome rules including private name patterns and how an undeclared registry is explained, matching a version against a range with the language's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout; how links, submodules and large-file pointers are materialised or recorded as unavailable; how named files are checked and copied; how left-out content is listed; where the folder lives and how abandoned ones are removed; keeping the registered repository's path on the copy so that repository's settings apply; keeping the freshness pause for named files; the translation of the analyze tools' paths and the confirmation of findings against the snapshot's files."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc12",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals."
+        },
+        {
+          "storyId": "s11",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7"
+          ],
+          "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        }
+      ],
+      "rolloutPhase": "Phase A: the language contract",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
+        "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "LanguageRegistry.register",
+          "signature": "register(unit: LanguageUnit): RegistrationOutcome",
+          "parameters": [
+            {
+              "name": "unit",
+              "type": "LanguageUnit",
+              "purpose": "The description and handlers of one language.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RegistrationOutcome",
+            "meaning": "Registered under its languageId, or a refusal listing every missing part and every broken rule."
+          },
+          "errors": [],
+          "preconditions": [
+            "None: any value may be passed, because code that is not type-checked can register anything."
+          ],
+          "postconditions": [
+            "Never throws.",
+            "The registry stores a deep frozen copy of the descriptor and the declared handlers bound to the object they were given on; keys that are not declared handlers are dropped.",
+            "A unit is refused when anything is missing or inconsistent, including a languageId already registered; a refused unit never appears in units().",
+            "Every refusal is kept and returned by refusals().",
+            "Two units whose patterns or claims overlap are both registered; the registry ranks none above another."
+          ]
+        },
+        {
+          "name": "LanguageRegistry.refusals",
+          "signature": "refusals(): readonly RegistrationRefusal[]",
+          "parameters": [],
+          "returns": {
+            "type": "readonly RegistrationRefusal[]",
+            "meaning": "Every refused registration of this registry, in the order the units were offered."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A missing part is named by its path, such as 'patternGroups' or 'handlers.relevantFiles'.",
+            "Empty when every offered unit was registered."
+          ]
+        },
+        {
+          "name": "LanguageRegistryFactory.shipped",
+          "signature": "shipped(): LanguageRegistry",
+          "parameters": [],
+          "returns": {
+            "type": "LanguageRegistry",
+            "meaning": "A fresh registry holding the units this release ships; the shipped list is empty until a language epic adds one."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Does not throw for a refused shipped unit: it is left out of units() and listed by refusals(), so the audit can record it as a language that is not supported. This changes today's behaviour, which throws.",
+            "A test requires that every shipped unit registers."
+          ]
+        },
+        {
+          "name": "checkUnit",
+          "signature": "checkUnit(candidate: unknown): RegistrationRefusal",
+          "parameters": [
+            {
+              "name": "candidate",
+              "type": "unknown",
+              "purpose": "The copied unit to examine.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RegistrationRefusal",
+            "meaning": "All missing parts and broken rules found in one pass; both lists empty when the unit may be registered."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Pure; does not guard against a property read that throws, which the registry does.",
+            "Required: descriptor, handlers, languageId (lower-case letters, digits, hyphens), schemaVersion (only 1 is known; the refusal names the known versions).",
+            "patternGroups: at least one group; groupId non-empty and unique; role one of source, manifest, lockfile, test, other; defaults a non-empty list of strings that compile as regular expressions; at least one group of role source and one of role test.",
+            "neverEnteredFolders: a list, possibly empty, of plain folder names (no separator, not '.' or '..').",
+            "lockfileLookalikes: a list, possibly empty, of strings that compile as regular expressions.",
+            "readableFormats: a list, possibly empty; each fileKind non-empty and unique, versions a list of non-empty strings, possibly empty for a format that states no version.",
+            "projects: at least one; projectKind non-empty and unique; graphSource files or tooling; graphTimeoutMs a whole number from 1 to 2147483647, the largest delay a Node timer honours (a larger one fires at once).",
+            "commandDefaults: at least one; tool and version non-empty; each (tool, version) pair listed once; typecheck and test each null or a non-empty list of non-empty words; resultFormat tap or exit-code.",
+            "versionScheme: a known VersionSchemeId; any scheme other than semver and go-module requires the compareVersions handler.",
+            "Handlers required: inspectTools, generatePatterns, searchPatterns, relevantFiles, isRelevant, claimProjects, readGraph. resolveWithTooling is required when any project kind's graphSource is tooling. A handler key that is present must hold a function.",
+            "The check applies no rule about what a language's file names look like."
+          ]
+        },
+        {
+          "name": "LanguageHandlers",
+          "signature": "interface LanguageHandlers { inspectTools; generatePatterns; searchPatterns; relevantFiles; isRelevant; claimProjects; readGraph; resolveWithTooling?; compareVersions? }  // signatures exactly as in sc1",
+          "parameters": [],
+          "returns": {
+            "type": "LanguageHandlers",
+            "meaning": "The behaviour a language must supply; it answers every question about what its files mean."
+          },
+          "errors": [],
+          "preconditions": [
+            "A handler reads the repository only through the RepositoryFiles, ToolProbe, ToolingSession and PatternModel it is given."
+          ],
+          "postconditions": [
+            "The module adds no filtering to what a handler is given or returns: the change set reaches relevantFiles unchanged and its answer is returned as given.",
+            "A handler's failure, time limit and cancellation are the caller's to guard (the walk, pattern settlement and advisory Stories). Handlers take no abort signal, so a caller that stops waiting abandons the call."
+          ]
+        },
+        {
+          "name": "VersionComparers.comparerFor",
+          "signature": "comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder",
+          "parameters": [
+            {
+              "name": "unit",
+              "type": "LanguageUnit",
+              "purpose": "The language whose version rules apply.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "(a: string, b: string) => VersionOrder",
+            "meaning": "An ordering that answers less, equal, greater or uncomparable."
+          },
+          "errors": [],
+          "preconditions": [
+            "The unit was accepted by a registry."
+          ],
+          "postconditions": [
+            "semver and go-module are ordered by the framework, at any length, as today.",
+            "Every other scheme calls the unit's compareVersions; a throw, a promise or an answer outside the four values is uncomparable.",
+            "Never throws and never guesses."
+          ]
+        },
+        {
+          "name": "ReviewSettingsStore.read",
+          "signature": "read(repoPath: string): ReviewSettings | SettingUnreadable",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository whose settings are read.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ReviewSettings | SettingUnreadable",
+            "meaning": "The typed record, with every absent field off or empty, or the reason it cannot be read."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A missing file, entry or review key gives the defaults.",
+            "An unreadable or malformed file or entry, a review value that is not an object, or any present field of the wrong shape gives SettingUnreadable naming the field; it is never answered with defaults.",
+            "A not-source pattern must be a non-empty string. The reader does not judge its gitignore syntax, so a record written by hand with a pattern the writer would refuse (for instance one starting with '!') is still read; the gatherer guards such a pattern when it uses it.",
+            "Unknown keys are ignored and are not removed.",
+            "Never writes and never throws."
+          ]
+        },
+        {
+          "name": "ReviewSettingsStore.apply",
+          "signature": "apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository; the daemon method that calls this checks registration.",
+              "optional": false
+            },
+            {
+              "name": "change",
+              "type": "ReviewSettingsChange",
+              "purpose": "One of the five changes; validated at run time because it arrives from a client.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ ok: true } | { ok: false; detail: string }>",
+            "meaning": "Whether the change is now stored."
+          },
+          "errors": [],
+          "preconditions": [
+            "Called only in the daemon, the file's single writer."
+          ],
+          "postconditions": [
+            "Never rejects.",
+            "The change is computed from the current file inside the existing serialised, verified write, so concurrent changes do not overwrite each other.",
+            "A record that is already unreadable is refused and left untouched.",
+            "An invalid change is refused and nothing is written.",
+            "set-tooling-permission and set-provenance replace that one field.",
+            "set-not-source replaces the list of approvals. Each pattern is gitignore-style; the change is refused, naming the pattern, when a pattern is empty or only blanks or starts with '!'. Whether a pattern covers any file is not checked here: matching is the gatherer's, and the preview of the files a pattern covers belongs to the settings screen.",
+            "put-patterns refuses a version that carries approvedAt, a held version with no left-over file, and an active version with one; it adds or replaces the version of that tool version key. When the stored defaultsDigest differs, the language's other versions are dropped, because they were generated against other defaults.",
+            "put-patterns leaves an approved stored version as it is when the incoming groups and left-over files are the same, so a repeated generation does not undo a person's approval.",
+            "approve-patterns turns a held version into an active one, records the time and keeps its left-over files; it refuses an unknown language or tool version, a version that was never held, and a version whose generatedAt is not the shownGeneratedAt the change carries (AMD-ceb5eb0d010941f0-1, approved).",
+            "Every other key of the entry, of the file and unknown keys of the review record and of a language record are kept."
+          ]
+        },
+        {
+          "name": "ReviewSettingsStoreFactory.create",
+          "signature": "create(): ReviewSettingsStore",
+          "parameters": [],
+          "returns": {
+            "type": "ReviewSettingsStore",
+            "meaning": "The store over the daemon's settings file."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The file's location follows repoConfigPath, including its test override.",
+            "A second factory over a given path and file operations exists for tests."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "LanguageDescriptor",
+        "change": "field-modify",
+        "details": "Replaced by the sc1 shape: patternGroups, neverEnteredFolders, lockfileLookalikes, readableFormats, projects and commandDefaults take the place of claims, sourceSuffixes, skipDirectoryNames, testFileNaming, typecheckCommand, testCommand and resultFormat; ClaimRule and the auditable flag are removed. The pattern groups of role test are the one statement of test-file naming and commandDefaults the one statement of typecheck and test commands. DESCRIPTOR_SCHEMA_VERSION stays 1: no earlier shape was released.",
+        "callSites": [
+          "src/workflow/language-coverage/unit.ts",
+          "src/workflow/language-coverage/descriptor-check.ts",
+          "src/workflow/language-coverage/registry.ts",
+          "src/workflow/language-coverage/__tests__/fixtures.ts",
+          "src/workflow/language-coverage/__tests__/draft-units.test.ts"
+        ]
+      },
+      {
+        "entity": "LanguageUnit",
+        "change": "field-modify",
+        "details": "hooks becomes handlers, with seven required handlers and two conditional ones. The sc1 base types are declared beside it: GroupPatterns, PatternSet, RepositoryFiles, ChangeSet, ClaimedProject, tooling request, result, session, refusal and provider (now asked by directory), ToolProbe, InspectedTool, ToolInspection, PatternModel and GeneratedGroup. SettingUnreadable moves to the settings types. The registry gains refusals().",
+        "callSites": [
+          "src/workflow/language-coverage/unit.ts",
+          "src/workflow/language-coverage/registry.ts"
+        ]
+      },
+      {
+        "entity": "CoverageLedger",
+        "change": "field-modify",
+        "details": "Replaced by the sc2 vocabulary: new causes and states (unaccounted, held, skipped with a SkipReason), NotCheckedReason without 'ignored', GeneratedPatternUse and generatedPatterns in place of unclaimedFiles. The states recognised-not-audited and not-recognised are removed.",
+        "callSites": [
+          "src/workflow/language-coverage/coverage.ts",
+          "src/workflow/language-coverage/__type-tests__/coverage.typecheck.ts"
+        ]
+      },
+      {
+        "entity": "GraphOutcome",
+        "change": "field-add",
+        "details": "Gains the required unread list of UnreadInput entries, as in sc3. Coordinate, ResolvedDependency, SourceKind, VersionSchemeId and the comparer types are unchanged.",
+        "callSites": [
+          "src/workflow/language-coverage/graph.ts",
+          "src/workflow/language-coverage/__tests__/fixtures.ts"
+        ]
+      },
+      {
+        "entity": "MarkerCatalogue",
+        "change": "field-remove",
+        "details": "markers.ts, marker-catalogue.ts and their tests are deleted; no shared list of ecosystem file names or folder names remains in the module. The default tooling provider that refuses every session (tooling-provider.ts) and its test are deleted too: nothing calls it, and the permission gate of the tooling Story supplies sessions.",
+        "callSites": [
+          "src/workflow/language-coverage/markers.ts",
+          "src/workflow/language-coverage/marker-catalogue.ts",
+          "src/workflow/language-coverage/tooling-provider.ts",
+          "src/workflow/language-coverage/__type-tests__/graph-and-markers.typecheck.ts"
+        ]
+      },
+      {
+        "entity": "ReviewSettings",
+        "change": "new",
+        "details": "The sc4 record, declared in a new types file of the module and stored as repos[repoPath].review in the daemon's repository settings file. Its parser and store live beside the settings writer in src/workflow/config; the writer module gains one exported typed update of a single entry key that runs on the same queue and read-merge-write-verify loop, and the flat key writer is unchanged. Stored rules: a held version has at least one left-over file and no approvedAt; an active version with left-over files has approvedAt. Language ids are unique in the record and tool version keys unique within a language. Whether a stored generated pattern is a valid, bounded expression and how the defaults digest is computed belong to the pattern Story, and how a private name pattern is matched to the advisory Story; here they are non-empty strings.",
+        "callSites": [
+          "src/workflow/config/repo-config-store.ts",
+          "src/workflow/config/repo-config.ts"
+        ]
+      },
+      {
+        "entity": "NotSourceApproval",
+        "change": "new",
+        "details": "One approved not-source pattern with its approval time and an optional reason. The pattern is gitignore-style (decision of 2026-12-06): the gatherer matches it with the `ignore` package, and the settings screen previews the files it covers. This Story owns only the stored shape and the writer's refusal of a pattern that is empty or only blanks or starts with '!'; the reader requires a non-empty string and leaves the rest to the gatherer's guard.",
+        "callSites": []
+      },
+      {
+        "entity": "ReviewSettingsChange",
+        "change": "new",
+        "details": "The five changes of sc4. approve-patterns carries the shownGeneratedAt of the stored version the person was shown, as AMD-ceb5eb0d010941f0-1 (approved) adds to sc4; the writer refuses the approval when the stored generatedAt differs.",
+        "callSites": []
+      },
+      {
+        "entity": "RepoConfigEntry",
+        "change": "field-add",
+        "details": "Gains an optional review value. It is not one of the flat repository fields the settings list offers, so repo.settings.set cannot write it. An older daemon keeps it, because the flat writer keeps keys it is not given. No schema migration step is needed: absent means off and empty.",
+        "callSites": [
+          "src/workflow/config/repo-config.ts",
+          "src/daemon/repo-settings.ts",
+          "src/config/repo-fields.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "implements",
+        "howDetails": "Declares the description, handler, unit, base and registry types as sketched; rewrites the checker and registry to them; refuses a unit missing any required part, naming it; ships an empty unit list."
+      },
+      {
+        "contractId": "sc2",
+        "role": "implements",
+        "howDetails": "Declares the ledger vocabulary as sketched; types only."
+      },
+      {
+        "contractId": "sc3",
+        "role": "implements",
+        "howDetails": "Declares the coordinate, source, graph and version types with unread inputs; keeps the semver and Go module ordering and calls the language's compareVersions for every other scheme."
+      },
+      {
+        "contractId": "sc4",
+        "role": "implements",
+        "howDetails": "Declares the settings types and implements the strict reader and the single typed writer over the daemon's repository settings file, including the shown generation time on approve-patterns (AMD-ceb5eb0d010941f0-1, approved). The writer refuses a not-source approval whose gitignore-style pattern is empty or starts with '!'; the settings screen of Story s6 checks and previews it the same way, and the gatherer of Story s4 matches it with the `ignore` package."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A unit lacks a required part, such as a required handler, a pattern group of role test or a command default.",
+          "detection": "checkUnit looks for every required descriptor field and handler on the registry's copy of the unit and collects the paths of those that are absent or empty.",
+          "response": "register returns a refusal naming each missing part; the unit is not stored and the refusal is kept in refusals().",
+          "userImpact": "The language is not supported; the message says what its author must add.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit states something broken: a default or lockfile pattern that is not a regular expression, a repeated group or project kind, a tooling project kind with no resolveWithTooling, a scheme other than semver or go-module with no compareVersions, a time limit above 2147483647, a repeated (tool, version) command entry, or a languageId already registered.",
+          "detection": "checkUnit applies each rule in one pass; the registry adds the already-registered check.",
+          "response": "register refuses and lists every broken rule under inconsistent.",
+          "userImpact": "The language is not supported until its author fixes each listed item.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Reading the unit itself throws, for example a getter on the descriptor.",
+          "detection": "The registry catches around the copy and the check.",
+          "response": "A refusal saying the unit could not be read, with the languageId when it can still be read.",
+          "userImpact": "The language is not supported; the error text is reported.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit in the shipped list is refused.",
+          "detection": "shipped() sees the refused outcome while building the registry.",
+          "response": "The unit is left out of units() and listed by refusals(); shipped() does not throw. A test over the real shipped list fails the build.",
+          "userImpact": "In a release that slipped through, an audit can report that language as not supported instead of crashing.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language's compareVersions throws, answers with a promise or answers something outside the four values.",
+          "detection": "The comparer guards the call and checks the answer against the four values.",
+          "response": "The comparison is uncomparable; a rejected promise is caught.",
+          "userImpact": "The version is reported as unavailable rather than guessed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The settings file cannot be read, is not valid JSON, or the top level, repos or the repository's entry is not an object.",
+          "detection": "The strict snapshot reader used by the settings store reports the failing level.",
+          "response": "read answers SettingUnreadable with that message; apply answers ok false and writes nothing.",
+          "userImpact": "Reviews and settings changes name the file problem; nothing is treated as off or empty.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The review value is not an object, or a present field has the wrong shape or breaks a stored rule, such as a held version carrying approvedAt or a not-source pattern that is not a non-empty string.",
+          "detection": "The settings parser checks every present field and the stored rules, and keeps the path of the first fault.",
+          "response": "read answers SettingUnreadable naming the field; apply refuses and leaves the record as it is.",
+          "userImpact": "The user is told which setting to correct by hand.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A change from a client is malformed or of an unknown kind.",
+          "detection": "apply validates the change at run time before the write is queued.",
+          "response": "ok false with a detail naming the fault; nothing is written.",
+          "userImpact": "The client shows why the change was not saved.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A set-not-source change carries a pattern that is empty or only blanks, or starts with '!'.",
+          "detection": "apply checks every approval's pattern, before the write is queued, against the two rules of the gitignore-style syntax this record uses: not empty, no leading '!'.",
+          "response": "ok false with a detail naming the first offending pattern and the rule; the stored list is unchanged, so no part of the change is applied.",
+          "userImpact": "The person sees which pattern was refused and why, instead of an approval that would never cover a file or would be read as a negation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A caller tries to store patterns that carry an approval, a held version that drops nothing, or an active version that drops files.",
+          "detection": "The put-patterns rules are applied to the incoming version.",
+          "response": "The change is refused; only approve-patterns can record an approval.",
+          "userImpact": "Generated patterns can never approve themselves.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An approval names an unknown language or tool version, a version that was never held, or patterns generated at another time than the ones shown.",
+          "detection": "approve-patterns compares the change, including its shownGeneratedAt, with the stored record inside the queued write.",
+          "response": "ok false saying which of these applies; the stored version is unchanged.",
+          "userImpact": "The person reads the current patterns and decides again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The settings file keeps changing under the writer, or the write itself fails.",
+          "detection": "The existing verified write reports file-changed or write-failed.",
+          "response": "apply answers ok false with that message; the queue goes on to the next write.",
+          "userImpact": "The change was not saved and can be retried.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "No settings file, no entry for the repository, or no review key.",
+          "expected": "read gives tooling off and every list empty."
+        },
+        {
+          "input": "A repository entry holding other settings, and unknown keys inside the review record or a language record.",
+          "expected": "All are kept across every apply; unknown keys do not make the record unreadable."
+        },
+        {
+          "input": "Two units with the same default patterns, both able to claim one directory.",
+          "expected": "Both register and both claims stand; neither is ranked above the other."
+        },
+        {
+          "input": "A unit with empty neverEnteredFolders, lockfileLookalikes and readableFormats.",
+          "expected": "It registers; the three lists are required to be present but may be empty."
+        },
+        {
+          "input": "A project kind with graphTimeoutMs of 2147483647, and one with 2147483648.",
+          "expected": "The first registers; the second is refused."
+        },
+        {
+          "input": "A unit declaring a scheme such as pep440 with a compareVersions handler.",
+          "expected": "It registers and its handler orders its versions."
+        },
+        {
+          "input": "put-patterns with the same groups and left-over files as an approved version.",
+          "expected": "Nothing changes; the approval stands."
+        },
+        {
+          "input": "put-patterns with a different defaultsDigest than the one stored for the language.",
+          "expected": "The new version is the language's only version under the new digest; other languages are untouched."
+        },
+        {
+          "input": "approve-patterns repeated for a version already approved, naming its generation time.",
+          "expected": "ok true and nothing is written."
+        },
+        {
+          "input": "Two apply calls made at the same moment for different fields or repositories.",
+          "expected": "Both are stored; the second is computed from the file the first wrote."
+        },
+        {
+          "input": "A change set holding only removed paths, or paths no shared rule would expect.",
+          "expected": "relevantFiles receives it unchanged and its answer is returned unchanged."
+        },
+        {
+          "input": "A stored language record for a language this release does not ship.",
+          "expected": "It is read and kept; nothing removes it."
+        },
+        {
+          "input": "set-not-source with an empty list.",
+          "expected": "It is accepted and clears the approvals; the field is then empty, which is also the default."
+        },
+        {
+          "input": "A not-source pattern of an ordinary gitignore form: a folder such as 'docs/', a glob such as '*.md', an anchored name such as '/LICENSE' or a path with '**'.",
+          "expected": "It is stored exactly as given; whether and which files it covers is the gatherer's matching, and the settings screen previews it."
+        },
+        {
+          "input": "A not-source pattern that starts with '#', which gitignore reads as a comment.",
+          "expected": "The writer accepts it, since only an empty pattern or a leading '!' is refused; it matches no file, so the files stay unaccounted and the preview on the settings screen shows that it covers nothing."
+        },
+        {
+          "input": "A record written by hand holding a not-source pattern that starts with '!'.",
+          "expected": "read returns it, since the reader requires only a non-empty string, and the gatherer's guard reports it as a failed entry when it uses it; a later set-not-source through the writer replaces the list."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Registering never throws; the registry holds a deep frozen copy of the description and handlers bound to the object they came from, so what it holds is what passed the check.",
+          "source": "c41"
+        },
+        {
+          "text": "The shipped list of units is a frozen list that is empty until a language epic adds a unit.",
+          "source": "c41"
+        },
+        {
+          "text": "semver and Go module versions are ordered at any length, and a version that cannot be read is uncomparable.",
+          "source": "c41"
+        },
+        {
+          "text": "The flat settings writer changes only the keys it is given and keeps other repositories, the default entry and unknown keys; the new typed writer does the same for the review key.",
+          "source": "c44"
+        },
+        {
+          "text": "All writes of the settings file run one at a time on the daemon's single queue, verify the file before replacing it, and never reject or stall the writes behind them.",
+          "source": "c44"
+        },
+        {
+          "text": "The settings file keeps its shape of schemaVersion, default and repos; adding the review key changes no schema version and needs no migration.",
+          "source": "c45"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, TypeScript run through tsx by the repository's test coordinator (npm test with file selectors)",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the registry, the unit checker, the version comparers and the settings parser rules on in-memory values.",
+          "subjects": [
+            "checkUnit: each required descriptor field and handler removed in turn is named in missing",
+            "checkUnit: each broken rule is listed under inconsistent, including a pattern that does not compile, no source or test group, a repeated groupId, projectKind or (tool, version), the time limit boundary, tooling without resolveWithTooling, and a non-semver, non-go-module scheme without compareVersions",
+            "LanguageRegistry: frozen copy, bound handlers, undeclared keys dropped, repeated languageId refused, a throwing getter refused, refusals() in offer order, units() free of refused units",
+            "LanguageRegistryFactory: shipped() over a list holding a refused unit does not throw and reports it; the real shipped list has no refusal",
+            "VersionComparers: semver and go-module ordering unchanged; other schemes call compareVersions; a throw, a promise or a foreign answer is uncomparable",
+            "Settings parser: defaults when absent; each wrong-shaped field and each broken stored rule gives SettingUnreadable naming the field, including a not-source pattern that is not a non-empty string; a not-source pattern starting with '!' is read, not rejected",
+            "Not-source rule of the writer: an empty pattern, a pattern of only blanks and a pattern starting with '!' are each refused naming the pattern, while 'docs/', '*.md', '/LICENSE', '**/fixtures/**' and a '#' pattern are accepted",
+            "Handler pass-through: a recording test unit receives the change set, repository view and single file unchanged and its answers come back unchanged"
+          ],
+          "fixturesNeeded": [
+            "validDescriptor, stubHandlers and validUnit rewritten to the sc1 shape",
+            "draft Gradle and Go units rewritten with pattern groups, never-entered folders, project kinds and command defaults",
+            "a recording unit whose handlers keep what they were called with"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Prove the declared types are the approved sc1 to sc4 shapes and that code that breaks them does not compile.",
+          "subjects": [
+            "unit type fixture: a unit missing a required handler fails to compile; the registry interface offers register, units and refusals",
+            "coverage type fixture: the sc2 causes, states and not-checked reasons; the removed states do not compile",
+            "graph type fixture: a graph outcome without unread inputs does not compile (replaces the graph-and-markers fixture)",
+            "settings type fixture: the five changes, with the shown generation time (shownGeneratedAt, approved in AMD-ceb5eb0d010941f0-1) required on approve-patterns; a change without it does not compile",
+            "every fixture file in __type-tests__ is compiled",
+            "the module holds no marker catalogue, marker or tooling-provider file and exports no shared list of ecosystem file names"
+          ],
+          "fixturesNeeded": [
+            "__type-tests__ files compiled by types.test.ts over a throwaway project"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove the settings store against a real file in a temporary directory, through the same queue and verified write as the flat settings writer.",
+          "subjects": [
+            "read on a missing file, entry and review key",
+            "read and apply on an unreadable file, bad JSON and non-object levels, with the file left byte for byte as it was",
+            "each of the five changes, and every put-patterns and approve-patterns rule, including the refusal of an approval whose shownGeneratedAt differs from the stored generatedAt",
+            "set-not-source refused for an offending pattern with the stored list left as it was, and accepted for an empty list",
+            "other repositories, the default entry, other entry keys and unknown keys of the review and language records kept",
+            "a nested review record kept by writeRepoEntryKeys",
+            "concurrent apply calls and flat writes both stored",
+            "a file changed under the writer retried, and refused after the last attempt; a failed write answered ok false with the queue still working",
+            "a refusal found on a retry replaces the refusal of the earlier attempt"
+          ],
+          "fixturesNeeded": [
+            "a temporary settings file per test",
+            "injected StoreSeams to change the file after the temp write and to fail a write or rename"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "relevantFiles of a registered unit receives the change set unchanged, including removed paths, and its answer is returned unchanged",
+            "checkUnit refuses nothing on the grounds of what a unit's file names look like"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "searchPatterns of a registered unit receives the repository view and its patterns are returned unchanged"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "isRelevant of a registered unit receives one file path and its yes or no is returned unchanged"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "each required descriptor field and handler removed in turn is refused with that part named",
+            "a refused unit is absent from units() and listed by refusals()",
+            "shipped() over a list holding a refused unit lists the refusal without throwing"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "two units with the same default patterns both register and each claimProjects answers the same directory with nothing ranked or dropped by the registry"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "each project kind keeps its graphSource and graphTimeoutMs in the registered copy",
+            "a tooling project kind without resolveWithTooling is refused",
+            "a time limit above the timer maximum is refused and the maximum is accepted"
+          ]
+        },
+        {
+          "criterionId": "ac7",
+          "provingTests": [
+            "semver and go-module versions are ordered at any length",
+            "a unit with another scheme is ordered by its compareVersions",
+            "a throw, a promise or a foreign answer from compareVersions is uncomparable",
+            "a scheme other than semver and go-module without compareVersions is refused"
+          ]
+        },
+        {
+          "criterionId": "ac8",
+          "provingTests": [
+            "the registered descriptor states test-file naming only in pattern groups of role test and commands only in commandDefaults",
+            "a unit without a test group or without a command default is refused",
+            "the old testFileNaming, typecheckCommand and testCommand fields do not compile"
+          ]
+        },
+        {
+          "criterionId": "ac73",
+          "provingTests": [
+            "a unit's neverEnteredFolders is kept as declared in the registered copy and a folder name holding a separator is refused",
+            "the module exports no shared list of folder or ecosystem file names",
+            "the settings record offers no field that adds a never-entered folder"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "src/workflow/language-coverage holds a draft contract that nothing outside the module imports (analyze bundle 'Whether anything outside the module depends on it'): file-name claim rules, optional hooks, a registry whose shipped() throws on a refused unit, an older coverage ledger, a graph outcome without unread inputs, a shared catalogue of ecosystem file names and a provider that refuses every tooling session (bundles on unit.ts and registry.ts, on the checker and comparers, and on the shared files). No unit is shipped. The repository settings file holds flat fields per repository, written through one serialised, verified writer, and no review record (bundle 'The repository settings file').",
+      "stateAfter": "The module declares the approved sc1 to sc4 shapes: a language is a description with pattern groups and a set of required handlers, an incomplete unit is refused with every missing part named, the registry reports refusals, and no shared list of ecosystem file names remains. A repository entry may carry one nested review record, read strictly and written only by the daemon's typed writer, which refuses an approval of generated patterns that names another generation than the stored one and a not-source pattern that is empty or starts with '!'. No unit is shipped and no daemon method or client calls the new types yet.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Replace the declarations of the unit, the graph and the coverage ledger with the sc1, sc3 and sc2 shapes and add the settings types of sc4 in their own file, moving the unreadable-setting type there. The approve-patterns change carries the shown generation time, as sc4 now states.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Rewrite the unit checker to the new required parts and rules, and the registry to copy handlers, keep refusals and leave a refused shipped unit out instead of throwing; point the version comparers at the handlers and call the language's comparison for every scheme other than semver and Go modules.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Delete the marker types, the marker catalogue, the default tooling provider and their tests, and replace the graph-and-markers type fixture with a graph fixture.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Rewrite the test fixtures, the draft Gradle and Go units, the remaining unit tests and type fixtures to the new shapes.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Add the optional review value to the repository entry type, export one typed single-key update from the settings writer on its existing queue, and add the strict parser and the settings store beside it with their tests. The flat key writer keeps its behaviour. The strict reader requires a not-source pattern to be a non-empty string and does not judge its syntax.",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "In the store's writer, refuse an approve-patterns change whose shown generation time differs from the stored one, and refuse a set-not-source change holding a pattern that is empty, only blanks or starting with '!', naming the pattern and leaving the stored list as it was.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The module's exported shapes change incompatibly, and nothing outside the module imports it, so no caller is kept compatible and no shim is written. The settings file stays readable by earlier daemons: the review record is one optional key, the flat writer keeps keys it is not given, and no schema version changes. Rolling the code back leaves any stored review record in place and unused. The existing flat settings reads and writes, and repo.settings.set, behave as before.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Rework in place, hand-written checks, one nested review record",
+        "oneLineSummary": "Rewrite the module's types to the HLD sketches, keep the existing registry, checker and comparer machinery, and store the review settings as one nested 'review' object in the repository's entry.",
+        "approach": "src/workflow/language-coverage keeps its layout. unit.ts, graph.ts and coverage.ts are rewritten to sc1, sc3 and sc2, a new settings.ts declares the sc4 types, and markers.ts, marker-catalogue.ts and the unused refusing tooling provider are removed. descriptor-check.ts stays a pure hand-written check that reports every missing part and broken rule in one pass; registry.ts keeps its frozen copy and bound handlers and gains refusals(), with shipped() recording a refused unit instead of throwing. The review settings are one object under repos[repoPath].review, validated by a hand-written parser, and written by a typed writer in the repository settings store that runs on the existing serialised, verified queue. The typed writer also checks a not-source approval before it writes: the pattern is gitignore-style, so an empty pattern or one that starts with '!' is refused.",
+        "pros": [
+          "Smallest change that meets every criterion; keeps tested copy, refusal and version-ordering behaviour including the earlier long-version fix",
+          "Refusal messages stay in this codebase's own words and can name the missing part exactly",
+          "One key in the entry, so an older daemon keeps the whole record and the flat settings writer cannot disturb it"
+        ],
+        "cons": [
+          "The checker and the settings parser are code that must be kept in step with the types by hand",
+          "One invalid part makes the whole record unreadable"
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Schema-declared descriptor and settings record",
+        "oneLineSummary": "Declare the descriptor and the review record as JSON Schemas validated with ajv, with a small second pass for cross-field rules.",
+        "approach": "Same module and storage as a1, but a JSON Schema is written for LanguageDescriptor and for ReviewSettings; ajv validates shape and a second hand-written pass checks the rules a schema cannot express (a tooling project kind needs resolveWithTooling, a custom scheme needs compareVersions, a held pattern version carries no approval, a not-source pattern is not empty and does not start with '!'). Handler presence stays a hand-written check because handlers are functions.",
+        "pros": [
+          "Shape rules are declared as data and cover nested lists uniformly",
+          "The settings schema could be reused to validate an IDE client's input"
+        ],
+        "cons": [
+          "Two places state each type (TypeScript and schema) plus a third pass for cross-field rules",
+          "Validator messages have to be translated to name the missing part as the acceptance criterion asks",
+          "Replaces a working, tested checker for no behaviour the Story asks for"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Also workable, but states every type twice and still needs hand-written cross-field rules, for no behaviour the Story asks for."
+      },
+      {
+        "id": "a3",
+        "name": "Rework in place, review settings as separate entry keys",
+        "oneLineSummary": "As a1, but the review settings are four separate keys of the repository's entry, each validated on its own.",
+        "approach": "The module is reworked as in a1. The entry gains reviewAllowProjectTooling (boolean), reviewProvenance, reviewNotSource and reviewLanguages; the permission goes through the existing flat writer and the three structured values through the new typed writer on the same queue. The reader assembles ReviewSettings from the four and reports unreadable when any of them is invalid.",
+        "pros": [
+          "The tooling permission uses the existing writer unchanged",
+          "A hand edit of one key is easier to locate"
+        ],
+        "cons": [
+          "The flat generic writer can then set a review value without the review checks",
+          "One record is spread over four keys that must be read from one snapshot and kept consistent",
+          "Adds four keys to an entry shape instead of one"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Splitting the record lets the generic flat writer set a review value without its checks and weakens the one-record, one-writer contract."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "erDefinition": {
+      "narrative": "The review settings record stored under one repository's entry: what a person permitted, declared and approved, and the patterns generated per language and tool version.",
+      "classes": {
+        "ReviewSettings": {
+          "description": "One per repository entry, stored under its review key; every field defaults to off or empty.",
+          "attributes": {
+            "allowProjectTooling": {
+              "description": "Whether project tooling may run for this repository.",
+              "range": "boolean",
+              "required": true
+            },
+            "provenance": {
+              "description": "Declared mirrors and private name patterns.",
+              "range": "ProvenanceSetting",
+              "required": true
+            },
+            "notSource": {
+              "description": "Patterns a person approved as not source.",
+              "range": "NotSourceApproval",
+              "multivalued": true
+            },
+            "languages": {
+              "description": "Generated patterns per language; language ids are unique.",
+              "range": "LanguagePatternRecord",
+              "multivalued": true
+            }
+          }
+        },
+        "ProvenanceSetting": {
+          "description": "Where this repository's packages may come from.",
+          "attributes": {
+            "mirrors": {
+              "description": "Registry hosts declared as mirrors of a public registry.",
+              "range": "MirrorDeclaration",
+              "multivalued": true
+            },
+            "privateNamePatterns": {
+              "description": "Package name patterns that are never sent out.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        },
+        "MirrorDeclaration": {
+          "description": "One declared mirror.",
+          "attributes": {
+            "registryHost": {
+              "description": "The mirror's host.",
+              "range": "string",
+              "required": true
+            },
+            "mirrorOf": {
+              "description": "Always the public registry.",
+              "range": "string",
+              "required": true
+            }
+          }
+        },
+        "NotSourceApproval": {
+          "description": "One approved not-source pattern.",
+          "attributes": {
+            "pattern": {
+              "description": "A gitignore-style pattern matched against repository-relative paths; the writer refuses one that is empty or starts with '!'.",
+              "range": "string",
+              "required": true
+            },
+            "approvedAt": {
+              "description": "When it was approved.",
+              "range": "string",
+              "required": true
+            },
+            "reason": {
+              "description": "Why, when given.",
+              "range": "string"
+            }
+          }
+        },
+        "LanguagePatternRecord": {
+          "description": "The generated patterns of one language.",
+          "attributes": {
+            "languageId": {
+              "description": "The language.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "defaultsDigest": {
+              "description": "Which default groups the versions were generated against.",
+              "range": "string",
+              "required": true
+            },
+            "versions": {
+              "description": "One per tool version key.",
+              "range": "StoredPatternVersion",
+              "multivalued": true
+            }
+          }
+        },
+        "StoredPatternVersion": {
+          "description": "The patterns of one tool version and whether they are in use or held for approval.",
+          "attributes": {
+            "toolVersionKey": {
+              "description": "The language's key for the tools and versions in use; unique within the language.",
+              "range": "string",
+              "required": true
+            },
+            "groups": {
+              "description": "The patterns of each group.",
+              "range": "GroupPatterns",
+              "multivalued": true
+            },
+            "generatedAt": {
+              "description": "When they were generated.",
+              "range": "string",
+              "required": true
+            },
+            "state": {
+              "description": "active or held.",
+              "range": "string",
+              "required": true
+            },
+            "leftOver": {
+              "description": "Files the defaults match that these patterns do not.",
+              "range": "LeftOverFiles",
+              "multivalued": true
+            },
+            "approvedAt": {
+              "description": "When a person approved the left-over files being dropped.",
+              "range": "string"
+            }
+          }
+        },
+        "GroupPatterns": {
+          "description": "The patterns of one pattern group.",
+          "attributes": {
+            "groupId": {
+              "description": "The group.",
+              "range": "string",
+              "required": true
+            },
+            "patterns": {
+              "description": "Regular-expression sources.",
+              "range": "string",
+              "multivalued": true
+            },
+            "origin": {
+              "description": "default or generated.",
+              "range": "string",
+              "required": true
+            }
+          }
+        },
+        "LeftOverFiles": {
+          "description": "The files one group's patterns no longer match.",
+          "attributes": {
+            "groupId": {
+              "description": "The group.",
+              "range": "string",
+              "required": true
+            },
+            "files": {
+              "description": "Repository-relative paths.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        }
+      }
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S001/er-model.html",
+        "title": "ER model"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c10",
+      "kind": "stakeholder",
+      "ref": "user statement in chat while defining 'private package'",
+      "quotedText": "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
+    },
+    {
+      "id": "c11",
+      "kind": "stakeholder",
+      "ref": "user decision in chat on git-URL dependencies and private proxies",
+      "quotedText": "I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code"
+    },
+    {
+      "id": "c23",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:171",
+      "quotedText": "**Unknown file format versions are refused:**"
+    },
+    {
+      "id": "c26",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:198",
+      "quotedText": "**The review framework takes no language decisions:**"
+    },
+    {
+      "id": "c29",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:216",
+      "quotedText": "**Pattern groups with defaults:**"
+    },
+    {
+      "id": "c30",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:222",
+      "quotedText": "**Files that would drop out hold the review:**"
+    },
+    {
+      "id": "c33",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:241",
+      "quotedText": "**A language that is not fully supported is an error:**"
+    },
+    {
+      "id": "c34",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:247",
+      "quotedText": "**Every file must be accounted for:**"
+    },
+    {
+      "id": "c41",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/registry.ts:19",
+      "quotedText": "export const SHIPPED_LANGUAGE_UNITS: readonly LanguageUnit[] = Object.freeze([]);"
+    },
+    {
+      "id": "c44",
+      "kind": "code",
+      "ref": "src/workflow/config/repo-config-store.ts:46",
+      "quotedText": "export type EntryPatch = Readonly<Record<string, string | boolean | null>>;"
+    },
+    {
+      "id": "c45",
+      "kind": "code",
+      "ref": "src/workflow/config/repo-config.ts:82",
+      "quotedText": "export interface RepoConfigFile {"
+    }
+  ]
+}

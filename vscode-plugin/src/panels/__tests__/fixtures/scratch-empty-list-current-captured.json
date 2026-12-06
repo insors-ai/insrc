@@ -1,0 +1,146 @@
+{
+  "provenance": {
+    "capture": "Actual codec3 trusted Enter/dash/Space prefix retained by final current native empty-list run. Only fixture source and owned test identities; no user note data.",
+    "qualifiedReport": "/tmp/insrc-scratch-host-X4HkyO/empty-list-qualification.json",
+    "qualifiedReportSha256": "86d6534faf045b82ae740c06010c6ac6d229d19357411f557fab05fb2b32bd7a",
+    "originalRecordFiles": {
+      "v2-97966dafa30416903fb5f186a827a67b014b9309714bcffe1b095acde48aa54a-a39515212533833f2c4f0544791c48ac3141a77553fb218067a4cbc4009f1c1d-base-fa4322eba488f52d1c399120770c22e0857e39922266e917e2045a96248222d4.json": "fa4322eba488f52d1c399120770c22e0857e39922266e917e2045a96248222d4",
+      "v2-97966dafa30416903fb5f186a827a67b014b9309714bcffe1b095acde48aa54a-a39515212533833f2c4f0544791c48ac3141a77553fb218067a4cbc4009f1c1d-1-7d3e07bebb614399c1918f374c3cf23213aa7cfc43b55dbc7dd6ae1971e44a4f.json": "7d3e07bebb614399c1918f374c3cf23213aa7cfc43b55dbc7dd6ae1971e44a4f",
+      "v2-97966dafa30416903fb5f186a827a67b014b9309714bcffe1b095acde48aa54a-a39515212533833f2c4f0544791c48ac3141a77553fb218067a4cbc4009f1c1d-2-a1a075497b797795181750610f507a6f8845575a753ea3785cb27ce76d8099fe.json": "a1a075497b797795181750610f507a6f8845575a753ea3785cb27ce76d8099fe",
+      "v2-97966dafa30416903fb5f186a827a67b014b9309714bcffe1b095acde48aa54a-a39515212533833f2c4f0544791c48ac3141a77553fb218067a4cbc4009f1c1d-3-047c34ba80e945ac9840625f1c6a5f49023679e3ee3f28a0dd2e3533193217de.json": "047c34ba80e945ac9840625f1c6a5f49023679e3ee3f28a0dd2e3533193217de"
+    }
+  },
+  "record": {
+    "header": {
+      "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+      "baseVersion": 1,
+      "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+      "documentUri": "file:///tmp/insrc-scratch-host-X4HkyO/empty-list/scratches/20261206-133034-historical-empty-list-3.md",
+      "epoch": "4daccc93-fc75-4892-9daa-82f390c060b8",
+      "markdown": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n```typescript\nconst value = 1;\n```\n",
+      "paneSessionId": "3da9df3b-86c7-40e3-91e7-9698096a3912",
+      "schemaVersion": 2,
+      "startSeq": 0,
+      "type": "journal-open",
+      "windowSessionId": "c4a1eaf2-32d2-41df-963b-074e90ac4092"
+    },
+    "frames": [
+      {
+        "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+        "baseVersion": 1,
+        "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+        "documentUri": "file:///tmp/insrc-scratch-host-X4HkyO/empty-list/scratches/20261206-133034-historical-empty-list-3.md",
+        "editId": "edit_1",
+        "epoch": "4daccc93-fc75-4892-9daa-82f390c060b8",
+        "fromSeq": 0,
+        "paneSessionId": "3da9df3b-86c7-40e3-91e7-9698096a3912",
+        "schemaVersion": 2,
+        "steps": [
+          {
+            "from": 71,
+            "slice": {
+              "content": [
+                {
+                  "type": "paragraph"
+                },
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "openEnd": 1,
+              "openStart": 1
+            },
+            "stepType": "replace",
+            "structure": true,
+            "to": 71
+          }
+        ],
+        "toSeq": 1,
+        "type": "journal-frame",
+        "windowSessionId": "c4a1eaf2-32d2-41df-963b-074e90ac4092"
+      },
+      {
+        "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+        "baseVersion": 1,
+        "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+        "documentUri": "file:///tmp/insrc-scratch-host-X4HkyO/empty-list/scratches/20261206-133034-historical-empty-list-3.md",
+        "editId": "edit_2",
+        "epoch": "4daccc93-fc75-4892-9daa-82f390c060b8",
+        "fromSeq": 1,
+        "paneSessionId": "3da9df3b-86c7-40e3-91e7-9698096a3912",
+        "schemaVersion": 2,
+        "steps": [
+          {
+            "from": 73,
+            "slice": {
+              "content": [
+                {
+                  "text": "-",
+                  "type": "text"
+                }
+              ]
+            },
+            "stepType": "replace",
+            "to": 73
+          }
+        ],
+        "toSeq": 2,
+        "type": "journal-frame",
+        "windowSessionId": "c4a1eaf2-32d2-41df-963b-074e90ac4092"
+      },
+      {
+        "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+        "baseVersion": 1,
+        "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+        "documentUri": "file:///tmp/insrc-scratch-host-X4HkyO/empty-list/scratches/20261206-133034-historical-empty-list-3.md",
+        "editId": "edit_3",
+        "epoch": "4daccc93-fc75-4892-9daa-82f390c060b8",
+        "fromSeq": 2,
+        "paneSessionId": "3da9df3b-86c7-40e3-91e7-9698096a3912",
+        "schemaVersion": 2,
+        "steps": [
+          {
+            "from": 73,
+            "stepType": "replace",
+            "to": 74
+          },
+          {
+            "from": 72,
+            "gapFrom": 72,
+            "gapTo": 74,
+            "insert": 2,
+            "slice": {
+              "content": [
+                {
+                  "attrs": {
+                    "spread": false
+                  },
+                  "content": [
+                    {
+                      "attrs": {
+                        "checked": null,
+                        "label": "\u2022",
+                        "listType": "bullet",
+                        "spread": true
+                      },
+                      "type": "list_item"
+                    }
+                  ],
+                  "type": "bullet_list"
+                }
+              ]
+            },
+            "stepType": "replaceAround",
+            "structure": true,
+            "to": 74
+          }
+        ],
+        "toSeq": 3,
+        "type": "journal-frame",
+        "windowSessionId": "c4a1eaf2-32d2-41df-963b-074e90ac4092"
+      }
+    ],
+    "durableThroughSeq": 3
+  },
+  "expectedMarkdown": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* <br />\n\n```typescript\nconst value = 1;\n```\n"
+}

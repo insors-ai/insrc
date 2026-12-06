@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0498aad0-959b-4e22-991b-abe5bc716e22",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T06:22:20.496Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Requalify frozen-source regressions and compatibility",
+      "parent": {
+        "entityId": "STORY-1ff6ce85c7138330-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1ff6ce85c7138330-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1ff6ce85c7138330-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "6ee28a858751e36f3d115c0a9fe4933342fccdc3f99501e2b3f586999876d3b1",
+        "at": "2026-12-06T06:22:20.497Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T06:22:20.498Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Requalify frozen-source regressions and compatibility",
+    "summary": "Freeze final affected inputs and run full affected offline/browser/worker and current/floor lifecycle/compatibility plus provenance audits.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "All affected source/codec/worker/browser/protocol/recovery suites and required current/floor lifecycle/Find/history/dated/package/rollback audits pass with genuine results.",
+      "Every changed covered source/runtime/driver invalidates old qualification; only exact matching final-source evidence reusable, no hash/version exemptions.",
+      "Record exact frozen source/runtime/driver hashes, authentic coordinator results and actor closure; use required owned launch/lease support. No further source mutations during active qualification."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "ScratchEmptyListQualification: frozen regressions and compatibility"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

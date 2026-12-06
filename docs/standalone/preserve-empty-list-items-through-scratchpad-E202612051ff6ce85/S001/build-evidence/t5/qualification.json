@@ -1,0 +1,57 @@
+{
+  "story": "1ff6ce85c7138330/s1",
+  "ownerTask": "t7 UX correction",
+  "passed": true,
+  "frozenCommit": "bb0ab8008d1ffcaf6d2c8ad83dbb2e7b697ca57c",
+  "sourceFreezeSha256": "ab99329d4f643e01e87eb5cf29cb4ae50a5ba5a2620c0250fae0b5a4e3377fdd",
+  "sourceInputs": 407,
+  "cohorts": {
+    "offline": {
+      "runId": "58e6fb5a-1fe4-46fc-b24a-d52af14fcd53",
+      "files": 95,
+      "counts": {
+        "tests": 414,
+        "pass": 414,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "summarySha256": "776e2c10ddfefdf50958674a438e22fc6a3c05cc82a6ff545ef92795209c830d"
+    },
+    "current": {
+      "runId": "5639dbe5-1f50-4eb3-9924-fdebc49ecae0",
+      "files": 8,
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "summarySha256": "5aa3c1880c7f4b470daf8389ef09e41324748be45badac892828175edcddf962"
+    },
+    "floor": {
+      "runId": "dc1acae7-521b-4ff4-8376-b0c02c42ac51",
+      "files": 3,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "summarySha256": "8240ab55ae185aa082dacd6a22cdbbf87f1581b1bdd2339bddd6e6f9cfa38029"
+    }
+  },
+  "audits": {
+    "runId": "62d0a53f-7217-4041-8ad2-d0fb55a20ab6",
+    "tests": 4,
+    "pass": 4,
+    "skipped": 0,
+    "confirmedClosed": true
+  },
+  "vendorProvenance": "Included in407-input freeze; exact frozen verifier pin and16actual native/VSIX receipts additionally match. No missing-input/hash exemptions."
+}

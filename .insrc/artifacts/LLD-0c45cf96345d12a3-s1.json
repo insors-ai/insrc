@@ -30,7 +30,7 @@
     "triageRationale": "One cohesive scratchpad UX story has three related changes with a real safety boundary: serialization currently runs inside transaction admission, idle validation uses300ms, and native recovery/actions assume immediate string-backed draft staging. Moving compilation behind a2000ms typing deadline must preserve dirty/recovery/action ownership rather than merely changing a timer. Reuse the existing observer, scheduler, native proof/action flush and message surfaces; no new subsystem or external provider.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "7844dd6075f9adcb97339f2334df427843f213d7875d8e0570f324841a52e7bb",

@@ -1,0 +1,1342 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796570390637-4oqcs0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:29:24.450Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 569518,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s10",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "hldEffectiveHash": "f5839fc48dbc0d8f7725c5588871cf6256c76b0d870e7070ece2a56a8400cc0a",
+    "hldAmendmentsApplied": [
+      "AMD-ceb5eb0d010941f0-1"
+    ],
+    "storyTitle": "Prove a language's support is complete with one shared suite",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "f2a1a3f0936749620b1a55be37b8d6e9220a19e2aeb28c74137336980489cfcb",
+        "at": "2026-12-06T15:29:26.104Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "prose": "This Story builds the one acceptance suite every language epic runs against its own example repositories. For each example it makes an isolated audit setup, runs six required cases (file relevance, review integration, direct auditing, transitive auditing, failure on a coverage gap and no credential in the generation prompt) and reports each as passed, failed or skipped. A case that needs a tool or a model the machine lacks is skipped, a missing case is a failure that names it, and a language is declared complete only when every case of every example passed.",
+      "audience": "product"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description plus required handlers, held in one shipped registry that refuses a unit lacking any required part. The shared framework decides nothing about languages. Each language inspects the tools and versions in use, produces its own search patterns where it needs to (building its own model prompt), answers whether a file is relevant, claims its projects, reads their dependency graphs and compares its versions. The framework stores generated patterns and approvals in the repository's own settings entry, holds a project whose new patterns would drop files the defaults match until the user approves, and accounts for every file in scope: claimed by a language, ignored, in a folder it must not enter, or matched by a user-approved not-source pattern. Anything else fails the review. Project tooling runs only in a permission-gated sandbox, only public-registry coordinates are sent to the advisory service, and the security review runs the whole pipeline over a private copy of the latest commit plus the named files. The build gate, package tool and analyzer read the same registry once TypeScript support is fully built.",
+      "ownedContracts": [
+        {
+          "id": "sc13",
+          "name": "Shared acceptance suite",
+          "purpose": "The one set of cases each language epic runs against its own examples; a language is declared complete only when every case passed and none was skipped.",
+          "interfaceSketch": "interface AcceptanceFixture { readonly ecosystem: string; readonly repositoryRoot: string; readonly needsTool?: string; readonly needsModel?: boolean }\ninterface AcceptanceCaseResult { readonly caseId: string; readonly status: 'passed' | 'failed' | 'skipped'; readonly detail: string }\ninterface AcceptanceReport { readonly languageId: string; readonly results: readonly AcceptanceCaseResult[]; readonly declaredComplete: boolean }   // true only when every result passed\ninterface AcceptanceSuite { run(unit: LanguageUnit, fixtures: readonly AcceptanceFixture[], parts: AuditRunnerParts): Promise<AcceptanceReport> }\ninterface AcceptanceSuiteFactory { create(): AcceptanceSuite }",
+          "ownedByStory": "s10",
+          "consumedByStories": [],
+          "assumptions": [
+            "c20",
+            "c32"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Language unit and handlers",
+          "purpose": "The one description of a language and the handlers it must implement, so every language decision is made by the language. Also the base types later Stories share: pattern sets, the read-only file view, tool probing, tooling sessions, the model service and the registry.",
+          "interfaceSketch": "interface PatternGroup { readonly groupId: string; readonly role: 'source' | 'manifest' | 'lockfile' | 'test' | 'other'; readonly defaults: readonly string[] }   // regular-expression sources over a repository-relative '/' path\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly graphTimeoutMs: number }\ninterface ReadableFormat { readonly fileKind: string; readonly versions: readonly string[] }\ninterface CommandDefault { readonly tool: string; readonly version: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }\ninterface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly patternGroups: readonly PatternGroup[];      // the 'test' role is the one statement of test-file naming\n  readonly neverEnteredFolders: readonly string[];      // folder names; apply inside this language's own projects only\n  readonly lockfileLookalikes: readonly string[];       // regular-expression sources over a file name\n  readonly readableFormats: readonly ReadableFormat[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly commandDefaults: readonly CommandDefault[];  // listed tool versions only\n  readonly versionScheme: VersionSchemeId;              // sc3\n}\ninterface GroupPatterns { readonly groupId: string; readonly patterns: readonly string[]; readonly origin: 'default' | 'generated' }\ninterface PatternSet { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface ChangeSet { readonly changed: readonly string[]; readonly removed: readonly string[] }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }\ninterface ToolProbe { machine(request: ToolingRequest): Promise<ToolingResult>; repository(directory: string): Promise<ToolingSession | ToolingRefusal> }   // machine runs outside the repository\ninterface InspectedTool { readonly name: string; readonly version: string | null; readonly from: 'machine' | 'pinned' | 'repository' }\ninterface ToolInspection { readonly directory: string; readonly toolVersionKey: string; readonly tools: readonly InspectedTool[] }\ninterface PatternModel { ask(prompt: string, responseSchema: object): Promise<unknown> }\ninterface GeneratedGroup { readonly groupId: string; readonly patterns: readonly string[] }\ninterface LanguageHandlers {\n  inspectTools(files: RepositoryFiles, probe: ToolProbe): Promise<readonly ToolInspection[]>;\n  generatePatterns(inspection: ToolInspection, defaults: readonly PatternGroup[], files: RepositoryFiles, model: PatternModel): Promise<readonly GeneratedGroup[] | null>;   // null: the defaults serve this version\n  searchPatterns(files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly { readonly groupId: string; readonly pattern: string }[]>;\n  relevantFiles(changes: ChangeSet, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly string[]>;\n  isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>;\n  claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>;\n  readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>;   // sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;   // required when a project kind's graphSource is 'tooling'\n  compareVersions?(a: string, b: string): VersionOrder;   // required when the version scheme is not one the framework provides\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly handlers: LanguageHandlers }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[]; refusals(): readonly RegistrationRefusal[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c26",
+            "c33"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what was skipped, what is held for approval, what is unaccounted and which generated patterns were used.",
+          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, source, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph handler answers including the inputs it could not read, and how versions are compared, including 'uncomparable'.",
+          "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';   // semver, go-module and custom are provided here\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }   // ecosystem: the advisory service's name\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface UnreadInput { readonly path: string; readonly why: 'lockfile-lookalike' | 'format-not-listed' | 'not-understood' | 'lockfile-not-in-scope'; readonly statedVersion?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly unread: readonly UnreadInput[]; readonly reason?: string }\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }\ninterface VersionComparersFactory { create(): VersionComparers }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s7",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c10",
+            "c11",
+            "c23"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Per-repository review settings",
+          "purpose": "The one typed record of what a repository's owner has permitted, declared and approved, and of the patterns generated for it, with one writer. It is owned by the first Story because Stories in separate branches read and change it.",
+          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c29",
+            "c30",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc5",
+          "name": "Tooling permission gate",
+          "purpose": "The per-repository permission, off by default, and the sandboxed tooling sessions over a given root, on proven platforms only.",
+          "interfaceSketch": "type ToolingPlatform = 'linux' | 'macos' | 'wsl2';\ninterface ToolingScope { readonly settingsRepo: string; readonly root: string }   // the registered repository, and the tree the private copy is made from\ninterface PermissionGate extends ToolingSessionProvider { readonly permitted: boolean | SettingUnreadable }\ninterface PermissionGateFactory { forScope(scope: ToolingScope): PermissionGate; provenPlatforms(): readonly ToolingPlatform[] }\ninterface PermissionGateFactoryProvider { create(parts: { readonly settings: ReviewSettingsStore }): PermissionGateFactory }",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s6",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c6",
+            "c21"
+          ]
+        },
+        {
+          "id": "sc6",
+          "name": "Pattern settlement",
+          "purpose": "How the patterns in force for a language in a repository are decided: tool inspection, reuse of stored patterns, generation, validity checks, and the hold when files the defaults match would drop out.",
+          "interfaceSketch": "interface SettleRequest { readonly settingsRepo: string; readonly root: string; readonly unit: LanguageUnit; readonly tooling: ToolingSessionProvider; readonly mode: 'settle' | 'stored-only' | 'regenerate'; readonly signal?: AbortSignal }\ninterface SettledScope { readonly directory: string; readonly set: PatternSet; readonly status: 'ready' | 'held' | 'unavailable'; readonly leftOver: readonly LeftOverFiles[]; readonly detail?: string }\ninterface PatternSettler { settle(request: SettleRequest): Promise<readonly SettledScope[]> }   // rejects when cancelled\ninterface PatternSettlerFactory { create(parts: { readonly settings: ReviewSettingsStore; readonly model: PatternModel }): PatternSettler }",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4",
+            "s6",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c27",
+            "c28",
+            "c29",
+            "c30"
+          ]
+        },
+        {
+          "id": "sc7",
+          "name": "Gathering and file accounting",
+          "purpose": "How a whole root is walked, claimed and run: every language is asked, no order decides anything, skip, ignore and link rules are applied, every file ends accounted or unaccounted, a failed or over-time language is recorded and a call can be cancelled.",
+          "interfaceSketch": "// 'gitignore': the root is a git working tree and its .gitignore files apply; 'none': no .gitignore rules, as for a review snapshot. The other skip and link rules apply to both\ninterface GatherRequest { readonly settingsRepo: string; readonly root: string; readonly ignoreRules: 'gitignore' | 'none'; readonly patterns: 'settle' | 'stored-only'; readonly graphs: boolean; readonly signal?: AbortSignal }\ninterface ProjectGraph { readonly project: ClaimedProject; readonly graph: GraphOutcome }\ninterface UnitRun { readonly languageId: string; readonly scopes: readonly SettledScope[]; readonly projects: readonly ClaimedProject[]; readonly graphs: readonly ProjectGraph[]; readonly outcome: 'completed' | 'failed' | 'could-not-run'; readonly failure?: string }\ninterface GatherResult { readonly units: readonly UnitRun[]; readonly ledger: CoverageLedger }\ninterface Gatherer { gather(request: GatherRequest): Promise<GatherResult> }   // rejects when cancelled\ninterface GathererFactory { create(parts: { readonly registry: LanguageRegistry; readonly settings: ReviewSettingsStore; readonly settler: PatternSettler; readonly gates: PermissionGateFactory }): Gatherer }",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34",
+            "c42",
+            "c43"
+          ]
+        },
+        {
+          "id": "sc8",
+          "name": "Coverage report",
+          "purpose": "The single report section built from a coverage ledger, naming skipped content and generated patterns, counting what was not checked per undeclared registry host, and the one way repository and service text is shown.",
+          "interfaceSketch": "type CoverageHeading = 'audited' | 'in-repository' | 'skipped' | 'not-checked' | 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed';\ninterface RegistryTally { readonly host: string; readonly notChecked: number; readonly howToDeclare: string }\ninterface CoverageSection { readonly allCovered: boolean; readonly groups: readonly { readonly heading: CoverageHeading; readonly entries: readonly CoverageEntry[] }[]; readonly registries: readonly RegistryTally[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }\ninterface CoverageReporter { build(ledger: CoverageLedger): CoverageSection; render(section: CoverageSection): string; plainText(value: string): string }\ninterface CoverageReporterFactory { create(): CoverageReporter }",
+          "ownedByStory": "s5",
+          "consumedByStories": [
+            "s6",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c33",
+            "c43"
+          ]
+        },
+        {
+          "id": "sc9",
+          "name": "Stop decision",
+          "purpose": "The one rule that turns a coverage ledger into complete or a named failure, with what would resolve each reason. There is no setting that weakens it.",
+          "interfaceSketch": "type StopCause = Exclude<CoverageCause, 'declared-limit'>;\ntype ResolveBy =\n  | { readonly kind: 'change-setting'; readonly setting: 'tooling-permission' | 'provenance' | 'not-source' }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string }\n  | { readonly kind: 'change-repository' }\n  | { readonly kind: 'needs-language-support' }\n  | { readonly kind: 'retry' };\ninterface StopReason { readonly cause: StopCause; readonly subject: string; readonly path: string; readonly missing: string; readonly toResolve: string; readonly resolveBy: readonly ResolveBy[] }\ntype CoverageDecision = { readonly kind: 'complete'; readonly limits: readonly CoverageEntry[] } | { readonly kind: 'stopped'; readonly stops: readonly StopReason[] };\ninterface StopEvaluator { evaluate(ledger: CoverageLedger): CoverageDecision }\ninterface StopEvaluatorFactory { create(): StopEvaluator }",
+          "ownedByStory": "s6",
+          "consumedByStories": [
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c33",
+            "c12"
+          ]
+        },
+        {
+          "id": "sc10",
+          "name": "Advisory client",
+          "purpose": "The one path advisories are looked up through: it classifies every dependency with the repository's declared mirrors and private name patterns, sends only public coordinates, gives every dependency exactly one outcome and can be cancelled.",
+          "interfaceSketch": "interface AdvisoryMatch { readonly advisoryId: string; readonly affectedRange: string; readonly severity: string; readonly advisoryDestination: string }\ntype AdvisoryOutcome =\n  | { readonly kind: 'matched'; readonly matches: readonly AdvisoryMatch[] }\n  | { readonly kind: 'clean' }\n  | { readonly kind: 'in-repository' }\n  | { readonly kind: 'not-checked'; readonly reason: NotCheckedReason }\n  | { readonly kind: 'unavailable'; readonly detail: string }\n  | { readonly kind: 'version-uncomparable'; readonly detail: string };\ninterface AdvisoryResult { readonly dependency: ResolvedDependency; readonly outcome: AdvisoryOutcome }\ninterface AdvisoryClient { lookup(unit: LanguageUnit, dependencies: readonly ResolvedDependency[], provenance: ProvenanceSetting, signal?: AbortSignal): Promise<readonly AdvisoryResult[]> }   // one result per dependency, in order; rejects when cancelled\ninterface AdvisoryTransport { send(url: string, init: { readonly method: 'GET' | 'POST'; readonly body?: string }, signal: AbortSignal): Promise<{ readonly status: number; readonly body: string }> }\ninterface AdvisoryClientFactory { create(parts: { readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }): AdvisoryClient }",
+          "ownedByStory": "s7",
+          "consumedByStories": [
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c7",
+            "c10",
+            "c11",
+            "c18"
+          ]
+        },
+        {
+          "id": "sc11",
+          "name": "Review snapshot",
+          "purpose": "The private copy a security review runs on: what it holds, what it left out, its identity, the translation of paths between it and the registered repository, and its removal.",
+          "interfaceSketch": "interface SnapshotRequest { readonly repoPath: string; readonly namedPaths: readonly string[] }   // repoPath: the registered repository\ntype LeftOutKind = 'uncommitted-change' | 'ignored-directory' | 'ignored-link' | 'content-unavailable';\ninterface LeftOutPath { readonly path: string; readonly kind: LeftOutKind; readonly detail: string }\ninterface NamedFile { readonly path: string; readonly digest: string | null }   // null: named and no longer present\ninterface ReviewSnapshot {\n  readonly repoPath: string;\n  readonly root: string;\n  readonly commit: string;\n  readonly named: readonly NamedFile[];\n  readonly leftOut: readonly LeftOutPath[];\n  readonly identity: string;                                   // over the commit and the named files\n  toSnapshotPath(repositoryPath: string): string | undefined;  // undefined: the snapshot does not hold it\n  toRepositoryPath(snapshotPath: string): string | undefined;\n  remove(): Promise<void>;\n}\ninterface SnapshotBuilder { create(request: SnapshotRequest, signal?: AbortSignal): Promise<ReviewSnapshot> }\ninterface SnapshotBuilderFactory { create(parts: { readonly temporaryParent: string }): SnapshotBuilder }",
+          "ownedByStory": "s8",
+          "consumedByStories": [
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c14",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc12",
+          "name": "Audit runner",
+          "purpose": "The security review's only dependency audit: it gathers the snapshot, looks up advisories, merges every outcome and the snapshot's left-out content into one ledger, reports and decides, using the registered repository's settings, and can be cancelled.",
+          "interfaceSketch": "interface AuditRequest { readonly snapshot: ReviewSnapshot }   // settings come from snapshot.repoPath, content from snapshot.root\ninterface AuditScope { readonly commit: string; readonly named: readonly NamedFile[] }\ntype AuditOutcome =\n  | { readonly kind: 'complete'; readonly scope: AuditScope; readonly coverage: CoverageSection; readonly advisories: readonly AdvisoryResult[]; readonly limits: readonly CoverageEntry[] }\n  | { readonly kind: 'stopped'; readonly scope: AuditScope; readonly coverage: CoverageSection; readonly stops: readonly StopReason[] };\ninterface AuditRunner { run(request: AuditRequest, signal?: AbortSignal): Promise<AuditOutcome> }   // rejects when cancelled\ninterface AuditRunnerParts {\n  readonly registry: LanguageRegistry; readonly settings: ReviewSettingsStore; readonly gatherers: GathererFactory; readonly settler: PatternSettler;\n  readonly gates: PermissionGateFactory; readonly advisories: AdvisoryClient; readonly evaluator: StopEvaluator; readonly reporter: CoverageReporter;\n}\ninterface AuditRunnerFactory { create(parts: AuditRunnerParts): AuditRunner }",
+          "ownedByStory": "s9",
+          "consumedByStories": [
+            "s10"
+          ],
+          "assumptions": [
+            "c6",
+            "c12",
+            "c13",
+            "c19",
+            "c20"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s10",
+        "owns": [
+          "sc13"
+        ],
+        "depends": [
+          "sc1",
+          "sc10",
+          "sc11",
+          "sc12",
+          "sc2",
+          "sc3",
+          "sc4",
+          "sc5",
+          "sc6",
+          "sc7",
+          "sc8",
+          "sc9"
+        ],
+        "internal": "The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "Reworking the existing module and its draft test units to the handler contract, including removal of the shared marker catalogue and any shared file-name rule; the description schema and its checker; the registry's refusal messages; the shipped list of units; the schema-version rule; the semver, Go module and custom orderings; how the review settings record is stored under the repository's own entry in the daemon's settings file, validated on read and written on the existing serialised writer queue with a new typed writer beside the flat key writer."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The private copy tooling runs in and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms and how each platform is proven on a real machine before it is recorded, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Running machine tools from outside the repository and reading pinned versions; the model service behind PatternModel and which model role it uses; the check that each generated pattern is a valid, bounded pattern; the comparison of default and generated matches and the hold; when new patterns are generated; and the trial of generation against a real model that must succeed before generated patterns are relied on, with the design reworked if it fails."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "How the walk visits a root; how the .gitignore and committed-file rules, the source-control folders, the per-project never-entered folders and the link rules are applied and recorded; how projects found only by generated patterns are settled before they are checked; how approved not-source patterns are matched; how a handler is guarded, bounded in time, abandoned and cancelled."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content and generated patterns, the all-covered line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc8"
+          ],
+          "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The advisory service and batching, the source-to-outcome rules including private name patterns and how an undeclared registry is explained, matching a version against a range with the language's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout; how links, submodules and large-file pointers are materialised or recorded as unavailable; how named files are checked and copied; how left-out content is listed; where the folder lives and how abandoned ones are removed; keeping the registered repository's path on the copy so that repository's settings apply; keeping the freshness pause for named files; the translation of the analyze tools' paths and the confirmation of findings against the snapshot's files."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s11",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7"
+          ],
+          "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        }
+      ],
+      "rolloutPhase": "Phase F: the shared proof",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
+        "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "AcceptanceSuiteFactory.create",
+          "signature": "create(parts?: AcceptanceParts): AcceptanceSuite",
+          "parameters": [
+            {
+              "name": "parts",
+              "type": "AcceptanceParts",
+              "purpose": "The factories and stand-ins each example's audit is built from. Absent means the shipped ones.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "AcceptanceSuite",
+            "meaning": "A suite that holds the parts and nothing between runs."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Exported as acceptanceSuiteFactory from a new suite module in a new acceptance folder of the language-coverage module.",
+            "Nothing is read, run or sent until run is called, so the suite's own behaviour is tested with scripted parts."
+          ]
+        },
+        {
+          "name": "shippedAcceptanceSuite",
+          "signature": "shippedAcceptanceSuite(): AcceptanceSuite",
+          "parameters": [],
+          "returns": {
+            "type": "AcceptanceSuite",
+            "meaning": "The suite a language epic runs, built from the shipped factory each owning Story exports."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Takes no argument: a language epic supplies its unit and its examples and nothing else (ac72).",
+            "Builds AcceptanceParts from the shipped registry factory, an isolated settings factory, the settler, gatherer, permission gate, advisory client, version comparers, stop evaluator, reporter, audit runner and snapshot builder factories, each from the factory its Story exports, a tool check that asks the machine, no real model unless one is configured for pattern generation, the operating system's temporary folder, a five-minute case time limit and the system clock.",
+            "It is the only place in this Story that names a neighbouring Story's export, so wiring a neighbour is a one-line change when that Story is built."
+          ]
+        },
+        {
+          "name": "AcceptanceSuite.run",
+          "signature": "run(unit: LanguageUnit, fixtures: readonly AcceptanceFixture[]): Promise<AcceptanceReport>",
+          "parameters": [
+            {
+              "name": "unit",
+              "type": "LanguageUnit",
+              "purpose": "The language under test.",
+              "optional": false
+            },
+            {
+              "name": "fixtures",
+              "type": "readonly AcceptanceFixture[]",
+              "purpose": "One example per ecosystem of the language's pinned roster.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<AcceptanceReport>",
+            "meaning": "One result per required case of every example, named '<ecosystem>:<caseId>', and declaredComplete."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Never rejects for a fault of the language or of an example: a handler that throws, hangs past the case time limit or returns an invalid answer fails its case with the reason as detail, and an example whose files cannot be read or whose temporary setup fails fails every one of its cases.",
+            "Each example is read from its own acceptance.json first; every required case without an entry is a failed result named '<ecosystem>:<caseId>' saying the entry is missing (ac60); an unreadable, invalid or duplicate-ecosystem example fails its '<ecosystem>:layout' result and its other cases are not run.",
+            "No fixtures at all gives one failed result 'no-examples'; the report is never complete without an example.",
+            "A unit the registry refuses (a missing or inconsistent part) fails every case of every example, naming the refusal.",
+            "A case is skipped, never passed, when the example needs a tool (needsTool) the machine does not have or a model (needsModel) that is not available; the detail names which. Layout results are never skipped.",
+            "declaredComplete is true only when there is at least one result and every result passed; a skipped or failed result makes it false.",
+            "Each example gets a new registry holding only the unit, an empty settings store, a settler over a recording model, an advisory client over the suite's own stand-in transport and an audit runner built from them; nothing is shared between examples and nothing touches the user's repository settings or the network.",
+            "Examples run one after another and cases one after another, so nothing reaches a model or the temporary folder at the same time.",
+            "The suite cannot know a language's pinned roster; it reports on the examples it is given, and a language epic's own test asserts that the ecosystems of its examples equal its pinned roster."
+          ]
+        },
+        {
+          "name": "REQUIRED_CASE_IDS",
+          "signature": "readonly ['relevance', 'review-integration', 'direct-audit', 'transitive-audit', 'coverage-gap', 'prompt-credentials']",
+          "parameters": [],
+          "returns": {
+            "type": "readonly string[]",
+            "meaning": "The one list of cases every example must hold; no example is excepted."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "relevance: for the example's changes, relevantFiles returns exactly the listed relevant files and isRelevant answers true for each of them and false for each listed file that is not relevant, over the pattern sets the settler settled.",
+            "review-integration: a real git repository made from the example's repo folder, a real snapshot of it, and the audit runner give a complete outcome whose scope states the commit and the named files and whose coverage lists every dependency subject the example names as audited.",
+            "direct-audit: the example's direct dependency has an advisory result that is matched with the stated advisory id and a dependency marked direct.",
+            "transitive-audit: the example's transitive dependency has an advisory result that is matched with the stated advisory id and a dependency not marked direct.",
+            "coverage-gap: with the example's gap overlay laid over the repository the audit is stopped, and one of its stop reasons has the stated cause and path.",
+            "prompt-credentials: every prompt (and response schema) the recording model saw while the settler worked on the example holds none of the example's planted credentials, which must themselves be present in the example's own files; the example states whether a prompt is expected (expectsPrompt), and a prompt that was expected but not built, or built when none was expected, fails the case."
+          ]
+        },
+        {
+          "name": "readAcceptanceExample",
+          "signature": "readAcceptanceExample(fixture: AcceptanceFixture): Promise<{ readonly manifest: ExampleManifest; readonly missing: readonly RequiredCaseId[] } | { readonly invalid: string }>",
+          "parameters": [
+            {
+              "name": "fixture",
+              "type": "AcceptanceFixture",
+              "purpose": "The example whose acceptance.json is read.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ manifest; missing } | { invalid }>",
+            "meaning": "The parsed manifest and the required cases it lacks, or why it cannot be used."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Never throws; an absent, unreadable or invalid file, an unknown schema version, an unknown case key or a path that leaves the example's folder is returned as invalid with the reason.",
+            "A case entry that names a file the example does not hold is invalid, not missing."
+          ]
+        },
+        {
+          "name": "standInAdvisoryTransport",
+          "signature": "standInAdvisoryTransport(records: readonly AdvisoryRecord[]): { readonly transport: AdvisoryTransport; readonly sent: readonly { readonly url: string; readonly method: string; readonly body: string | undefined }[] }",
+          "parameters": [
+            {
+              "name": "records",
+              "type": "readonly AdvisoryRecord[]",
+              "purpose": "The advisory records an example's advisories.json holds, in the advisory service's own record shape.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ transport; sent }",
+            "meaning": "A transport that answers from the records with no network, and the list of every request it received."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Answers every coordinate the records name with its matching advisories and every other coordinate with no advisory, in the shape the shipped advisory client expects.",
+            "Never opens a socket; a request to a url other than the advisory service's is answered with a failure and recorded.",
+            "The sent list lets a case prove that no coordinate was sent beyond the example's public ones."
+          ]
+        },
+        {
+          "name": "recordingPatternModel",
+          "signature": "recordingPatternModel(inner?: PatternModel): { readonly model: PatternModel; readonly prompts: readonly { readonly prompt: string; readonly responseSchema: object }[] }",
+          "parameters": [
+            {
+              "name": "inner",
+              "type": "PatternModel",
+              "purpose": "The real model to forward to when the example needs one; absent means the model answers an empty object.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "{ model; prompts }",
+            "meaning": "A model that records every prompt and schema it is asked and then answers."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Records before it forwards, so a prompt is kept even when the real model fails.",
+            "Without an inner model it answers an empty object and sends nothing anywhere; the prompt-credentials case reads only the prompts it records, never the answers."
+          ]
+        },
+        {
+          "name": "findPlantedSecrets",
+          "signature": "findPlantedSecrets(prompts: readonly { readonly prompt: string; readonly responseSchema: object }[], secrets: readonly string[]): readonly { readonly secret: string; readonly promptIndex: number }[]",
+          "parameters": [
+            {
+              "name": "prompts",
+              "type": "readonly { prompt; responseSchema }[]",
+              "purpose": "What the recording model saw.",
+              "optional": false
+            },
+            {
+              "name": "secrets",
+              "type": "readonly string[]",
+              "purpose": "The credential values the example planted in its files.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "readonly { secret; promptIndex }[]",
+            "meaning": "Each planted value found in a prompt or schema and where; empty means none leaked."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Pure and never throws; compares the exact planted text, not a shape.",
+            "Its callers report a leak by the value's index in the manifest and the prompt number and never write the value into a detail, a report or a log."
+          ]
+        },
+        {
+          "name": "renderAcceptanceReport",
+          "signature": "renderAcceptanceReport(report: AcceptanceReport): string",
+          "parameters": [
+            {
+              "name": "report",
+              "type": "AcceptanceReport",
+              "purpose": "The suite's result for one language.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "The text a language epic attaches to its approvals."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Pure. States the language, whether it is declared complete, every case with its status, and the detail of each failed or skipped case; a skipped case is never worded as passed.",
+            "Repository and service text in the details is shown through the coverage reporter's plain-text escaping."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "AcceptanceParts and AcceptanceAvailability",
+        "change": "new",
+        "details": "The factories and stand-ins a suite builds an example's audit from, plus the tool check, the optional real model, a temporary folder, a case time limit and a clock. A new type of the acceptance folder; the sc13 sketch does not name it (amendment proposed).",
+        "schemaDiff": "interface AcceptanceAvailability { toolAvailable(tool: string): Promise<boolean> }\ninterface AcceptanceParts { readonly registryFactory: LanguageRegistryFactory; readonly settingsFactory: ReviewSettingsStoreFactory; readonly settlerFactory: PatternSettlerFactory; readonly gathererFactory: GathererFactory; readonly gateProvider: PermissionGateFactoryProvider; readonly advisoryFactory: AdvisoryClientFactory; readonly comparersFactory: VersionComparersFactory; readonly evaluatorFactory: StopEvaluatorFactory; readonly reporterFactory: CoverageReporterFactory; readonly auditRunnerFactory: AuditRunnerFactory; readonly snapshotBuilderFactory: SnapshotBuilderFactory; readonly availability: AcceptanceAvailability; readonly model?: PatternModel | undefined; readonly temporaryParent: string; readonly caseTimeoutMs: number; readonly now: () => number }",
+        "callSites": [
+          "src/workflow/language-coverage/registry.ts:19"
+        ]
+      },
+      {
+        "entity": "example layout and acceptance.json",
+        "change": "new",
+        "details": "An example is a folder holding acceptance.json, a repo folder (the example repository), an optional gap folder (files laid over repo to make a coverage gap) and advisories.json (the stand-in service's records). acceptance.json has schemaVersion 1 and one optional entry per required case: relevance (changes, relevant, notRelevant), reviewIntegration (namedPaths, auditedSubjects), directAudit and transitiveAudit (coordinate, advisoryId), coverageGap (overlay folder, cause, path) and promptCredentials (secrets and whether a prompt is expected). Paths stay inside the example's folder. A missing entry is a missing case; an entry naming an absent file is invalid.",
+        "schemaDiff": "interface ExampleManifest { readonly schemaVersion: 1; readonly relevance?: { readonly changes: ChangeSet; readonly relevant: readonly string[]; readonly notRelevant: readonly string[] }; readonly reviewIntegration?: { readonly namedPaths: readonly string[]; readonly auditedSubjects: readonly string[] }; readonly directAudit?: ExpectedAdvisory; readonly transitiveAudit?: ExpectedAdvisory; readonly coverageGap?: { readonly overlay: string; readonly cause: StopCause; readonly path: string }; readonly promptCredentials?: { readonly secrets: readonly string[]; readonly expectsPrompt: boolean } }\ninterface ExpectedAdvisory { readonly coordinate: Coordinate; readonly advisoryId: string }\ntype RequiredCaseId = typeof REQUIRED_CASE_IDS[number]",
+        "callSites": [
+          "src/workflow/language-coverage/__tests__/fixtures.ts"
+        ]
+      },
+      {
+        "entity": "AcceptanceCaseResult.caseId",
+        "change": "invariant-change",
+        "details": "The sketch leaves caseId free text. Here it is '<ecosystem>:<caseId>' with a caseId from the required list, or 'layout' for an unusable example, or the single 'no-examples', so a failure always names the example and the case.",
+        "schemaDiff": "caseId: `${string}:${RequiredCaseId | 'layout'}` | 'no-examples'",
+        "callSites": []
+      },
+      {
+        "entity": "acceptance folder of the language-coverage module",
+        "change": "new",
+        "details": "New files under src/workflow/language-coverage/acceptance/: the suite and its factories, the case runners, the example reader, the stand-in transport and recording model, the report renderer and the shipped composition. They are ordinary source files (not test files) because each language epic's tests import them. Nothing in the daemon imports them.",
+        "schemaDiff": "export const acceptanceSuiteFactory: AcceptanceSuiteFactory; export function shippedAcceptanceSuite(): AcceptanceSuite",
+        "callSites": [
+          "src/workflow/language-coverage/registry.ts:19",
+          "src/workflow/language-coverage/__tests__/fixtures.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc13",
+        "role": "implements",
+        "howDetails": "Implements the suite, its factory, the report and fixture types as the HLD sketches them, with run called as run(unit, fixtures) and the factory taking the optional parts (the amendment proposed in the contract step), plus the required case list, the example reader, the stand-in transport, the recording model, the planted-secret check and the report renderer."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Calls the unit's handlers (relevantFiles, isRelevant, inspectTools, generatePatterns through the settler) and registers only the unit under test in a new registry; takes no language decision."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Reads stop causes and ledger entry states when a case compares what the audit recorded with the example's expectation."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Reads each dependency's direct flag and coordinate to prove direct and transitive auditing, and builds the version comparers the advisory client needs."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Gives each example its own empty settings store, so no user setting is read or written."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Builds the permission gate from its provider over the example's settings store; project tooling stays off unless the example's settings turn it on."
+      },
+      {
+        "contractId": "sc6",
+        "role": "consumes",
+        "howDetails": "Builds the settler over the recording model and reads its settled scopes as the pattern sets the relevance case uses."
+      },
+      {
+        "contractId": "sc7",
+        "role": "consumes",
+        "howDetails": "Builds the gatherer from its factory for the audit runner; the suite never walks the example itself."
+      },
+      {
+        "contractId": "sc8",
+        "role": "consumes",
+        "howDetails": "Builds the reporter for the audit and renders case details through its plain-text escaping."
+      },
+      {
+        "contractId": "sc9",
+        "role": "consumes",
+        "howDetails": "Builds the stop evaluator for the audit; the coverage-gap case reads its stop reasons through the audit outcome."
+      },
+      {
+        "contractId": "sc10",
+        "role": "consumes",
+        "howDetails": "Builds the advisory client over the suite's own stand-in transport and reads what the transport received."
+      },
+      {
+        "contractId": "sc11",
+        "role": "consumes",
+        "howDetails": "Makes a real snapshot of the example's git repository with the builder factory for the audit and removes it afterwards."
+      },
+      {
+        "contractId": "sc12",
+        "role": "consumes",
+        "howDetails": "Builds the audit runner from the composed parts and runs it on the snapshot; the review-integration, audit and gap cases read its outcome."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A language handler throws, rejects, or returns an answer of the wrong shape while a case runs (relevantFiles, isRelevant, inspectTools, generatePatterns or, through the audit, readGraph).",
+          "detection": "Every call into the unit is wrapped in a guard that catches a throw or rejection and checks the shape of the answer against the sc1 type before the case uses it.",
+          "response": "The case fails with a detail naming the handler and the reason; the other cases of the example still run and the report is not complete.",
+          "userImpact": "The language epic sees which handler of which example broke, never a crash of the suite.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A handler or the audit never settles.",
+          "detection": "Each case races its work against the case time limit (a part, five minutes by default) with a timer that is cleared when the case ends.",
+          "response": "The case fails with 'timed out after <limit>' naming the case; the abandoned work is not waited for, and the temporary folders of the example are still removed.",
+          "userImpact": "A hanging language fails one case with a clear reason and the suite goes on, though an abandoned handler may keep running until the process exits.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An example is unusable: its folder is missing, acceptance.json is absent, unreadable, not valid, of an unknown schema version or holds an unknown case key, a path in it leaves the example's folder or names a file the example lacks, or two fixtures name the same ecosystem.",
+          "detection": "readAcceptanceExample reads and validates the example before anything runs and returns invalid with the reason.",
+          "response": "One failed result '<ecosystem>:layout' with the reason; the example's other cases are not run, and no other example is affected.",
+          "userImpact": "The language epic fixes its example and is told exactly which file and why.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An example's acceptance.json lacks the entry for a required case.",
+          "detection": "readAcceptanceExample compares the manifest's entries with REQUIRED_CASE_IDS and returns the missing ones.",
+          "response": "Each missing case is a failed result '<ecosystem>:<caseId>' saying the entry is missing; the entries that are present still run.",
+          "userImpact": "The suite fails naming the missing case and the language is not declared complete (ac60).",
+          "recoverable": true
+        },
+        {
+          "scenario": "The unit under test is refused by the registry because a required part is missing or inconsistent.",
+          "detection": "register returns { registered: false, refusal }.",
+          "response": "Every case of every example fails with the refusal's missing and inconsistent parts as detail; no example is run.",
+          "userImpact": "A language that cannot register can never be called complete, and the epic sees what is missing.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The example's temporary setup fails: the temporary folder or the git repository cannot be made, git is not installed, or the snapshot builder refuses or fails.",
+          "detection": "The setup step rejects, or the builder rejects with its refusal or failure error.",
+          "response": "Every case of that example that needs the setup fails with the cause as detail (not skipped, because the machine's tools are what the example declared); what was made is removed.",
+          "userImpact": "An infrastructure fault is reported as a failure, never hidden as a pass or a skip.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The real model the example needs is configured but fails when a case asks it.",
+          "detection": "The inner model rejects or returns nothing usable; the recording model has already kept the prompt.",
+          "response": "The case fails with the model's error as detail. The suite cannot tell an absent model from a broken one once configured, so it does not skip.",
+          "userImpact": "A broken model stops the language being declared complete; the epic fixes the model setup and runs again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The audit runner rejects, or its outcome does not match the example's expectation (stopped when complete was expected, a different advisory id, a dependency with the wrong direct flag, no stop with the stated cause and path).",
+          "detection": "The case compares the outcome with the manifest entry and the runner's rejection is caught.",
+          "response": "The case fails with the expected and the found values as detail.",
+          "userImpact": "The language epic sees which expectation was not met.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The stand-in advisory transport receives a request for a url that is not the advisory service, or for a coordinate the example does not hold.",
+          "detection": "The transport records every request and answers an unknown url with a failure; the case reads the sent list.",
+          "response": "The audit records the dependency as unavailable and the case fails with the first unexpected request as detail.",
+          "userImpact": "A language that makes the audit send something unexpected is caught without any network use.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The prompt check cannot prove anything: a planted credential does not appear in the example's own files, or the manifest lists no credential.",
+          "detection": "The case reads each planted value from the example's files before it looks at any prompt.",
+          "response": "The case fails saying the example plants no credential the language could have leaked.",
+          "userImpact": "An example that cannot test the rule never counts as a pass.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A planted credential appears in a prompt or response schema the language built.",
+          "detection": "findPlantedSecrets compares each planted value with every recorded prompt and schema.",
+          "response": "The case fails naming the index of the planted value in the manifest and the number of the prompt, never the value itself.",
+          "userImpact": "The leak is reported (ac61) and the report that is attached to an approval holds no credential.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A temporary folder or snapshot cannot be removed after an example.",
+          "detection": "remove or the folder removal rejects.",
+          "response": "The failure is logged and the example's results are unchanged; a later run's temporary folder has its own name.",
+          "userImpact": "A private folder may remain in the temporary area until the system cleans it.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "No fixtures are given.",
+          "expected": "One failed result 'no-examples'; declaredComplete is false."
+        },
+        {
+          "input": "An example needs a tool (needsTool) that the machine does not have.",
+          "expected": "Every case of that example except layout is skipped, naming the tool; declaredComplete is false and no case is marked passed."
+        },
+        {
+          "input": "An example needs a model (needsModel) and none is configured.",
+          "expected": "Its cases that settle patterns are skipped, naming the model; the prompt-credentials case still runs over the recording model alone, since it reads only the prompts the language builds."
+        },
+        {
+          "input": "needsModel is not set, but a case that is not the prompt check asks the model.",
+          "expected": "That case fails saying the language asked a model the example did not declare it needed."
+        },
+        {
+          "input": "The language builds no prompt for an example whose promptCredentials entry says expectsPrompt is false.",
+          "expected": "The case passes with a detail saying no prompt was built, as declared; with expectsPrompt true and no prompt it fails, because it proved nothing."
+        },
+        {
+          "input": "Two examples of one language, one passing and one with a skipped case.",
+          "expected": "Both are reported in full; declaredComplete is false."
+        },
+        {
+          "input": "A case passes on every example but the report holds a skipped case from one example.",
+          "expected": "Not complete: a skipped case is never counted as passed and nothing excepts it."
+        },
+        {
+          "input": "A gap overlay holding a link or a file no language claims.",
+          "expected": "The overlay is laid over the repository with links kept as links and never followed; the audit is stopped and the case compares the stop with the stated cause and path."
+        },
+        {
+          "input": "A transitive dependency that the language reads only from a lockfile the example commits.",
+          "expected": "The transitive-audit case passes when that dependency is matched and not marked direct; if the lockfile were absent the audit would stop and the case would fail with the reason."
+        },
+        {
+          "input": "The same unit run twice over the same examples.",
+          "expected": "The same results: each run builds new parts and temporary folders and shares nothing with the other."
+        },
+        {
+          "input": "The suite's own tests run with scripted parts that make a case skipped, missing or leaking.",
+          "expected": "The report shows exactly that status for that case and declaredComplete is false, with no real tool, model or network."
+        },
+        {
+          "input": "A language with more than one ecosystem in its roster.",
+          "expected": "One example per ecosystem; results are named '<ecosystem>:<caseId>' so a failure names both."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A language is declared complete only when there is at least one result and every result passed; a skipped or failed result, a missing case, an unusable example or a missing example makes it false, and no setting or argument weakens this.",
+          "source": "c20"
+        },
+        {
+          "text": "A case that needs a tool or a model the machine lacks is reported as skipped and never as passed.",
+          "source": "c6"
+        },
+        {
+          "text": "No credential value, planted or real, is written into a case detail, the rendered report or a log; a leak is named by its index and the prompt number only.",
+          "source": "c32"
+        },
+        {
+          "text": "The suite never reads or writes a user's repository settings or any registered repository, and never opens a network connection: every example runs on its own empty settings store, a temporary git repository and a stand-in advisory transport.",
+          "source": "c6"
+        },
+        {
+          "text": "Model calls and temporary-folder work run one after another, never together, and the suite changes nothing the language-coverage module exports today.",
+          "source": "c32"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through the repository's test coordinator and tsx as in src/workflow/language-coverage/__tests__; live tests gated by INSRC_LIVE_TESTS=1 with skip set to a reason string when unset",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the pure and near-pure pieces: reading and validating an example, the planted-credential check, the recording model, the stand-in transport, the report text and the completeness rule.",
+          "subjects": [
+            "example-reader.test.ts: a manifest with every entry gives no missing case; one lacking an entry names exactly that case; an absent, unreadable or invalid file, an unknown schema version, an unknown case key, a path leaving the example's folder and an entry naming an absent file are each invalid with the reason",
+            "stand-ins.test.ts: findPlantedSecrets finds an exact planted value in a prompt and in a response schema, reports its index and the prompt number, finds nothing in clean text, and is pure",
+            "stand-ins.test.ts: recordingPatternModel keeps every prompt and schema before it forwards, keeps a prompt even when the inner model rejects, and sends nothing anywhere without an inner model",
+            "stand-ins.test.ts: standInAdvisoryTransport answers a named coordinate with its advisories and an unnamed one with none, records every request, answers an unknown url with a failure and opens no socket",
+            "report.test.ts: renderAcceptanceReport states the language, whether it is complete, every case with its status and the detail of each failed or skipped case; a skipped case is never worded as passed; the detail text is escaped and holds no planted credential",
+            "report.test.ts: declaredComplete is true only for a non-empty result list in which every result passed, and false for a skipped, a failed or an empty list",
+            "report.test.ts: caseId is '<ecosystem>:<caseId>' for a required case, '<ecosystem>:layout' for an unusable example and 'no-examples' for none"
+          ],
+          "fixturesNeeded": [
+            "A builder of temporary example folders (acceptance.json, repo, gap, advisories.json) that can omit or corrupt any one part",
+            "Prompt and schema lists with and without a planted value"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Run the real suite over scripted parts and real temporary git repositories to prove each required case, each status and the completeness rule, with stand-ins only for the neighbours' factories, the tool check and the model.",
+          "subjects": [
+            "cases.test.ts: relevance passes when relevantFiles returns exactly the listed files and isRelevant answers true and false as listed, and fails naming the extra or missing file",
+            "cases.test.ts: review-integration passes when the audit is complete with the example's named files in its scope and every listed subject audited, and fails with the found outcome when it is stopped",
+            "cases.test.ts: direct-audit and transitive-audit pass when the stated dependency is matched with the stated advisory id and has the right direct flag, and fail naming what was found otherwise",
+            "cases.test.ts: coverage-gap passes when the audit over the repository with the gap overlay is stopped with the stated cause and path, and fails when it completes or stops for another reason",
+            "cases.test.ts: prompt-credentials passes when every recorded prompt is free of the planted values, fails naming the manifest index and prompt number and never the value when one leaks, fails when no planted value is present in the example's files, and with no prompt passes only when the manifest says none is expected",
+            "suite.test.ts: a language that passes every case of every example is declared complete",
+            "suite.test.ts: an example whose tool is missing has every case except layout skipped, naming the tool, and the language is not declared complete",
+            "suite.test.ts: an example that needs a model when none is configured skips the cases that settle patterns and still runs the prompt-credentials case",
+            "suite.test.ts: a language asking a model the example did not declare fails that case",
+            "suite.test.ts: an acceptance.json lacking an entry fails '<ecosystem>:<caseId>' naming the missing case, runs the other entries, and the language is not declared complete",
+            "suite.test.ts: no fixtures gives 'no-examples' failed and not complete; two fixtures with one ecosystem fail layout",
+            "suite.test.ts: a unit the registry refuses fails every case of every example with the refusal's parts",
+            "suite.test.ts: a handler that throws, one that returns the wrong shape and one that never settles each fail their case with the reason and the suite goes on",
+            "suite.test.ts: a setup failure (no temporary folder, git failing, the builder refusing) fails the cases that need it, removes what was made, and is never a skip or a pass",
+            "suite.test.ts: each example gets its own registry, empty settings store, recording model, stand-in transport and temporary folders; nothing of the user's settings or the network is touched and two runs give equal results",
+            "suite.test.ts: a second stand-in language with its own examples runs through the same suite module with no change to it, with examples as its only input",
+            "suite.test.ts: examples, cases and model calls run one after another"
+          ],
+          "fixturesNeeded": [
+            "A stand-in LanguageUnit factory from src/workflow/language-coverage/__tests__/fixtures.ts with scripted handlers (relevance answers, graph outcomes, a prompt that does or does not hold a secret, a throw, a hang)",
+            "A scripted AcceptanceParts whose factories return stand-in registry, settings, settler, gatherer, gate, advisory client, evaluator, reporter, audit runner and snapshot builder with scripted outcomes",
+            "A real temporary git repository builder with committed files and an overlay, with git configuration isolated from the machine's",
+            "A scripted availability check and a scripted real model that answers or rejects",
+            "A fake clock and a short case time limit"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Pin the exported shapes and the rules language epics rely on.",
+          "subjects": [
+            "acceptance.typecheck.ts (type fixture): AcceptanceFixture, AcceptanceCaseResult, AcceptanceReport and AcceptanceSuite match the sc13 sketch with run(unit, fixtures); AcceptanceSuiteFactory.create takes optional AcceptanceParts; a caller passing no parts compiles",
+            "REQUIRED_CASE_IDS is exactly relevance, review-integration, direct-audit, transitive-audit, coverage-gap and prompt-credentials, in that order",
+            "shippedAcceptanceSuite takes no argument and is the only module of the acceptance folder that names a neighbouring Story's export",
+            "The suite and its files are imported by no daemon, workflow or MCP module, and the module's existing exports and tests are unchanged"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Run the shipped suite once for real on this machine, with INSRC_LIVE_TESTS=1.",
+          "subjects": [
+            "suite.live.test.ts: the shipped suite over a stand-in language and a small committed example, with the real git, snapshot builder, settings store, gatherer, stop evaluator, reporter and audit runner and the stand-in advisory transport, passes every case and is declared complete",
+            "suite.live.test.ts: the same run with a real model configured for pattern generation passes the prompt-credentials case and records every prompt, or is skipped with the reason when no model is configured"
+          ],
+          "fixturesNeeded": [
+            "A stand-in language unit and a small example folder committed in the repository's test fixtures",
+            "A machine with git; a configured pattern model for the second subject"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac58",
+          "provingTests": [
+            "cases.test.ts: relevance passes when relevantFiles returns exactly the listed files and isRelevant answers true and false as listed, and fails naming the extra or missing file",
+            "cases.test.ts: review-integration passes when the audit is complete with the example's named files in its scope and every listed subject audited, and fails with the found outcome when it is stopped",
+            "cases.test.ts: direct-audit and transitive-audit pass when the stated dependency is matched with the stated advisory id and has the right direct flag, and fail naming what was found otherwise",
+            "cases.test.ts: coverage-gap passes when the audit over the repository with the gap overlay is stopped with the stated cause and path, and fails when it completes or stops for another reason",
+            "suite.test.ts: a language that passes every case of every example is declared complete",
+            "suite.test.ts: a handler that throws, one that returns the wrong shape and one that never settles each fail their case with the reason and the suite goes on"
+          ]
+        },
+        {
+          "criterionId": "ac59",
+          "provingTests": [
+            "suite.test.ts: an example whose tool is missing has every case except layout skipped, naming the tool, and the language is not declared complete",
+            "suite.test.ts: an example that needs a model when none is configured skips the cases that settle patterns and still runs the prompt-credentials case",
+            "report.test.ts: renderAcceptanceReport states the language, whether it is complete, every case with its status and the detail of each failed or skipped case; a skipped case is never worded as passed; the detail text is escaped and holds no planted credential",
+            "report.test.ts: declaredComplete is true only for a non-empty result list in which every result passed, and false for a skipped, a failed or an empty list"
+          ]
+        },
+        {
+          "criterionId": "ac60",
+          "provingTests": [
+            "example-reader.test.ts: a manifest with every entry gives no missing case; one lacking an entry names exactly that case; an absent, unreadable or invalid file, an unknown schema version, an unknown case key, a path leaving the example's folder and an entry naming an absent file are each invalid with the reason",
+            "suite.test.ts: an acceptance.json lacking an entry fails '<ecosystem>:<caseId>' naming the missing case, runs the other entries, and the language is not declared complete",
+            "suite.test.ts: no fixtures gives 'no-examples' failed and not complete; two fixtures with one ecosystem fail layout"
+          ]
+        },
+        {
+          "criterionId": "ac61",
+          "provingTests": [
+            "cases.test.ts: prompt-credentials passes when every recorded prompt is free of the planted values, fails naming the manifest index and prompt number and never the value when one leaks, fails when no planted value is present in the example's files, and with no prompt passes only when the manifest says none is expected",
+            "stand-ins.test.ts: findPlantedSecrets finds an exact planted value in a prompt and in a response schema, reports its index and the prompt number, finds nothing in clean text, and is pure",
+            "stand-ins.test.ts: recordingPatternModel keeps every prompt and schema before it forwards, keeps a prompt even when the inner model rejects, and sends nothing anywhere without an inner model",
+            "suite.live.test.ts: the same run with a real model configured for pattern generation passes the prompt-credentials case and records every prompt, or is skipped with the reason when no model is configured"
+          ]
+        },
+        {
+          "criterionId": "ac72",
+          "provingTests": [
+            "suite.test.ts: a second stand-in language with its own examples runs through the same suite module with no change to it, with examples as its only input",
+            "acceptance.typecheck.ts (type fixture): AcceptanceFixture, AcceptanceCaseResult, AcceptanceReport and AcceptanceSuite match the sc13 sketch with run(unit, fixtures); AcceptanceSuiteFactory.create takes optional AcceptanceParts; a caller passing no parts compiles",
+            "suite.live.test.ts: the shipped suite over a stand-in language and a small committed example, with the real git, snapshot builder, settings store, gatherer, stop evaluator, reporter and audit runner and the stand-in advisory transport, passes every case and is declared complete"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The language-coverage module holds the draft language description, its registry (an empty shipped list at src/workflow/language-coverage/registry.ts:19) and its test units, with tests in src/workflow/language-coverage/__tests__ run by node:test through the repository's test coordinator; __tests__/fixtures.ts builds a stand-in unit. Nothing outside the module imports it and no acceptance suite exists. Live tests elsewhere in the repository are skipped with a reason when INSRC_LIVE_TESTS is not 1, which is the only signal a run gives about a missing service. A language epic therefore has no shared way to prove a language is supported, no required case list, no example layout and no check that a generation prompt holds no credential.",
+      "stateAfter": "A new acceptance folder of the language-coverage module holds the shared suite. A language epic calls shippedAcceptanceSuite().run(unit, fixtures) with its unit and one example folder per ecosystem of its roster, and gets a report with one result per required case of every example, named '<ecosystem>:<caseId>', each passed, failed or skipped, and declaredComplete, which is true only when every result passed. Each example is a folder with acceptance.json, a repo folder, an optional gap overlay and advisories.json. The suite builds each example's isolated audit from the neighbouring Stories' factories with its own stand-in advisory transport and recording model, so no settings, repository or network is touched. A rendered report text is attached to the epic's approvals. Nothing in the daemon, the workflow or the MCP server imports the suite; the module's existing exports and tests are unchanged.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the example reader, the example manifest types and the required case list as new files of a new acceptance folder, with their unit tests. Nothing imports them yet.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the stand-in advisory transport, the recording pattern model and the planted-credential check, with their unit tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the report text renderer and the completeness rule, with their unit tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Add the six case runners and the suite with its factory over the AcceptanceParts type, with the integration tests over scripted parts and real temporary git repositories, and the type fixture that pins the sc13 shapes.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Add the shipped composition as the one module that names the neighbouring Stories' exports and the stand-in language example used by the suite's own live test; wire each neighbour's export when that Story is built.",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "Run the live test (INSRC_LIVE_TESTS=1) once on this machine and record the dated result in the program's plan documents.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Purely additive. New files and tests are added to the language-coverage module; no existing exported name, type, behaviour or test changes, and nothing outside the module imports the suite, so no caller is affected. The sc13 contract is reshaped by the proposed amendment (the suite is made with optional parts and run takes the unit and the examples), and no Story consumes sc13 yet. A language epic's own tests are the first callers and must supply only their unit and their example folders. The suite's neighbours are consumed through the factories their Stories export, so it can be built and tested with scripted parts before they exist, and only the shipped composition waits for them. Reverting the change removes the suite and its fixtures and leaves every language and review untouched.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Sketch as written: the caller supplies the audit parts",
+        "oneLineSummary": "run(unit, fixtures, parts: AuditRunnerParts) exactly as sc13 sketches it; the caller builds the parts and the suite only exports helpers.",
+        "approach": "Keep sc13 unchanged. A language epic builds an AuditRunnerParts value itself: a registry holding its unit, an isolated settings store, a settler made with a model, an advisory client made over the suite's exported stand-in transport, and the shipped gatherer, gate, evaluator and reporter. The suite exports the stand-in transport and a recording model as helpers, checks that parts.registry holds exactly the unit under test, and runs each case through AuditRunnerFactory.create(parts). An example is a folder with one sub-folder per required case under cases/<caseId>/, each holding the files the case needs and an expect.json; a missing sub-folder is a missing case. The credential check calls the unit's inspectTools and generatePatterns directly with a recording model, since the settler inside parts cannot be wrapped.",
+        "pros": [
+          "Matches the HLD sketch and amends nothing.",
+          "The smallest change: no composition code in the suite, and the neighbouring Stories' factory names are not needed here.",
+          "The case-per-folder layout is easy to read and to diff."
+        ],
+        "cons": [
+          "Every language epic must repeat the same composition of parts, so a new language needs more than its own examples (weakens ac72).",
+          "Nothing makes the caller's parts isolated: the settings store could be the real one and write to the user's repository settings, and the suite cannot tell.",
+          "The settler inside parts already holds its model, so the suite cannot see the prompt the settler path sends; the credential check proves only the direct handler call, not the path the framework uses.",
+          "The advisory client inside parts is built by the caller, so the suite cannot prove the transport was the stand-in or count what was sent."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "It is partial on ac58, ac61 and ac72 and partial on sc4, sc6 and sc10: a caller-built AuditRunnerParts holds a settler that already owns its model and an advisory client that already owns its transport, so the suite cannot isolate an example from the user's settings, see the prompts the framework's path sends, or use its own stand-in transport, and every language epic would repeat the composition."
+      },
+      {
+        "id": "a2",
+        "name": "Amend sc13: the caller passes the shipped factories and the suite builds the parts",
+        "oneLineSummary": "run(unit, fixtures, parts: AcceptanceParts) where AcceptanceParts is a bundle of the shipped factories; the suite composes an isolated AuditRunnerParts for each example.",
+        "approach": "Amend sc13 so the third argument is AcceptanceParts, a bundle of the factories each neighbouring Story exports (registry, settings store, settler, gatherer, permission gate, advisory client, comparers, evaluator, reporter, audit runner) plus an availability check for tools and a model. For each example the suite makes a new registry holding only the unit, an in-memory settings store, a settler over a recording model, an advisory client over its own stand-in transport and an audit runner from them. An example is one acceptance.json at its root that lists each required case with its inputs and expected results and names the planted credentials; the suite reads it, reports a missing case by name and runs each case on the composed parts. The credential check reads every prompt the recording model saw while the real settler ran.",
+        "pros": [
+          "The suite owns isolation, the recording model and the stand-in transport, so what it proves is the path the framework uses.",
+          "One manifest holds every expectation, so a missing case is one missing entry and is named exactly.",
+          "The caller passes the same factory bundle for every language."
+        ],
+        "cons": [
+          "Changes the sc13 sketch, so an amendment to the HLD is needed (no Story consumes sc13 yet).",
+          "The language epic still has to pass the factory bundle; a new language needs its examples and one line of wiring for the bundle.",
+          "A manifest is more to author than folders, and a wrong expectation is as likely as a wrong example."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "It is partial on ac72 because the language epic still passes the whole factory bundle, which is wiring beyond its own examples, and it makes the same amendment to sc13 as a3 while adding a burden a3 removes."
+      },
+      {
+        "id": "a3",
+        "name": "Amend sc13: the suite takes the shipped factories itself and tests get a parts override",
+        "oneLineSummary": "run(unit, fixtures) with the shipped composition built inside the suite, as shippedAuditRunner is; a second constructor takes stand-in parts so the suite's own failures can be tested.",
+        "approach": "Amend sc13 to AcceptanceSuite.run(unit, fixtures) and AcceptanceSuiteFactory.create(parts?: AcceptanceParts). With no argument the suite uses the shipped factory of every neighbouring Story, composed in one module that is the only place their export names appear, as shippedAuditRunner does in the audit design; with an argument the suite uses the stand-ins it is given, so its own negative behaviour (a skipped case, a missing case, a credential in a prompt) is tested with scripted parts. Per example it builds the same isolated parts as a2. The example layout is a2's single acceptance.json. A language epic therefore calls shippedAcceptanceSuite().run(unit, fixtures) with its own examples and nothing else.",
+        "pros": [
+          "A new language needs only its own examples and a call with two arguments (ac72 in full).",
+          "Same isolation and observability as a2, with no wiring for the language epic to get wrong.",
+          "The suite's own failure paths are testable without any real tool or model."
+        ],
+        "cons": [
+          "Amends sc13 more than a2 does: the run signature and the factory both change.",
+          "The suite module depends on every neighbouring Story's export names, fixed only when those Stories are built, so wiring is a one-line change per Story at that time.",
+          "Hides the composition behind a default, so a reader must open the module to see what the suite proves with."
+        ],
+        "costEstimate": "L"
+      }
+    ],
+    "chosenAlternative": "a3",
+    "openQuestions": [
+      "HLD amendment and wording back-flow (not applied): the contract step proposes one additive sc13 amendment, AcceptanceSuiteFactory.create(parts?: AcceptanceParts). The HLD sketch of AcceptanceSuite.run still shows a third argument, parts: AuditRunnerParts, which this design no longer reads; the sketch needs that argument removed, and no amendment type removes it cleanly, so it is raised here. No Story consumes sc13 yet.",
+      "Decided in this design and open to change: a prompt-credentials entry states expectsPrompt. A language that never builds a prompt for an example passes only when the example says none is expected, so the check can never pass having proved nothing. The HLD does not state this.",
+      "Decided in this design and open to change: a real model that is configured but fails makes its case fail, not skip, because the suite cannot tell an absent model from a broken one.",
+      "The suite cannot know a language's pinned roster, so it reports on the examples it is given; each language epic's own test must assert that its examples' ecosystems equal its pinned roster (k12). Whether run should take the roster is open.",
+      "The isolated settings store: sc4 gives only the interface and the daemon-file store. If Story s1 exports no isolated store, the suite needs its own small in-memory one, which would repeat Story s1's change rules; to settle at the build of s1 and s10.",
+      "The stand-in advisory transport answers in the request shape the shipped advisory client of Story s7 sends; the exact shape is settled at s7's build, using its recording transport.",
+      "The factory export names of the neighbouring Stories (registry, settings, settler, gatherer, permission gate, advisory client, comparers, evaluator, reporter, audit runner, snapshot builder) are fixed when those Stories are built; only shippedAcceptanceSuite names them and wiring is a one-line change each.",
+      "One live run on one platform is enough (decision 18): the suite's own live test runs once here; each language epic records its own dated run in its approvals.",
+      "Loose invariant citations: the five invariants cite the HLD assumptions c20, c6 and c32 because the step schema takes only a cN id; several match them loosely.",
+      "Self-audit gaps (partial): cd1 (new names that appear in no HLD sketch), dm1 (the cited call sites come from the module's neighbours, not from this run's bundles), ep3 (invariants cite assumptions, not bundles), alt2 (Epic constraints are scored through the acceptance criteria), sbdry3 (run's signature departs from the HLD sketch, raised as an amendment) and sbdry5 (the isolated settings store and the transport's request shape depend on Stories s1 and s7)."
+    ],
+    "sequenceDefinition": {
+      "id": "seq-s10-acceptance",
+      "narrative": "Shows how one language's examples are run: each example is read and checked for its required cases first, then an isolated audit setup is built for it, then each case runs in turn and its status is recorded, and the report says complete only when every result passed.",
+      "participants": [
+        {
+          "id": "epic",
+          "label": "Language epic test",
+          "description": "Calls the shipped suite with its unit and one example folder per ecosystem of its roster."
+        },
+        {
+          "id": "suite",
+          "label": "Acceptance suite",
+          "description": "Runs examples and cases one after another and builds the report."
+        },
+        {
+          "id": "reader",
+          "label": "Example reader",
+          "description": "Reads and validates acceptance.json and names any missing required case."
+        },
+        {
+          "id": "setup",
+          "label": "Isolated audit setup",
+          "description": "A new registry holding only the unit, an empty settings store, a settler over the recording model, an advisory client over the stand-in transport, and a real git repository and snapshot of the example."
+        },
+        {
+          "id": "runner",
+          "label": "Audit runner (s9)",
+          "description": "Gathers the snapshot, looks up advisories on the stand-in transport and decides complete or stopped."
+        },
+        {
+          "id": "unit",
+          "label": "Language unit under test",
+          "description": "Its handlers answer relevance, claims, graphs and its generation prompt."
+        }
+      ],
+      "messages": [
+        {
+          "from": "epic",
+          "to": "suite",
+          "label": "run(unit, fixtures)",
+          "kind": "call",
+          "description": "The language epic supplies only its unit and its examples."
+        },
+        {
+          "from": "suite",
+          "to": "reader",
+          "label": "readAcceptanceExample(fixture)",
+          "kind": "call",
+          "description": "Each example is checked before anything runs."
+        },
+        {
+          "from": "reader",
+          "to": "suite",
+          "label": "manifest and missing cases, or invalid",
+          "kind": "return",
+          "description": "A missing case becomes a failed result that names it; an unusable example fails its layout result."
+        },
+        {
+          "from": "suite",
+          "to": "suite",
+          "label": "skip when the tool or model is missing",
+          "kind": "recurse",
+          "description": "Cases of an example needing a tool or model the machine lacks are skipped, never passed."
+        },
+        {
+          "from": "suite",
+          "to": "setup",
+          "label": "build isolated parts for the example",
+          "kind": "call",
+          "description": "No user setting, registered repository or network is touched."
+        },
+        {
+          "from": "suite",
+          "to": "unit",
+          "label": "relevance case: relevantFiles, isRelevant",
+          "kind": "call",
+          "description": "Each handler call is guarded and bounded by the case time limit."
+        },
+        {
+          "from": "unit",
+          "to": "suite",
+          "label": "files and answers",
+          "kind": "return",
+          "description": "Compared with the example's expected files."
+        },
+        {
+          "from": "suite",
+          "to": "runner",
+          "label": "audit the example, then the example with its gap overlay",
+          "kind": "call",
+          "note": "review-integration, direct, transitive and gap cases",
+          "description": "The runner is built from the isolated parts and runs on a real snapshot."
+        },
+        {
+          "from": "runner",
+          "to": "suite",
+          "label": "complete or stopped outcome",
+          "kind": "return",
+          "description": "Compared with the example's expected advisories, flags, stop cause and path."
+        },
+        {
+          "from": "suite",
+          "to": "unit",
+          "label": "prompt-credentials case: settle patterns on the recording model",
+          "kind": "call",
+          "description": "Every prompt the language builds is recorded."
+        },
+        {
+          "from": "suite",
+          "to": "suite",
+          "label": "look for planted values in every prompt",
+          "kind": "recurse",
+          "description": "A leak fails the case and is named by index and prompt number, never by value."
+        },
+        {
+          "from": "suite",
+          "to": "epic",
+          "label": "AcceptanceReport with declaredComplete",
+          "kind": "return",
+          "description": "True only when there is a result and every result passed."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone Story run: no other Story of this Epic has an approved BUILD yet, so there is nothing already built to analyse.",
+      "storiesCovered": [],
+      "findings": "Not applicable.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S010/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md:13",
+      "quotedText": "Unsupported ecosystems or unresolved coverage gaps stop the review."
+    },
+    {
+      "id": "c20",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:77",
+      "quotedText": "18. A language is declared complete only when every acceptance case passed and none was"
+    },
+    {
+      "id": "c32",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:235",
+      "quotedText": "37. **Each language builds its own generation prompt:** the language handler works out from the"
+    },
+    {
+      "id": "c90",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/registry.ts:19",
+      "quotedText": "export const SHIPPED_LANGUAGE_UNITS: readonly LanguageUnit[] = Object.freeze([]);"
+    },
+    {
+      "id": "c91",
+      "kind": "code",
+      "ref": "src/daemon/__tests__/model-check-vibe-live.test.ts:31",
+      "quotedText": "const LIVE = process.env['INSRC_LIVE_TESTS'] === '1';"
+    },
+    {
+      "id": "c92",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/__tests__/fixtures.ts:29",
+      "quotedText": "export function validUnit(changes: Partial<LanguageDescriptor> = {}, hooks: LanguageHooks = stubHooks()): LanguageUnit {"
+    },
+    {
+      "id": "c93",
+      "kind": "doc",
+      "ref": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/HLD.md:369",
+      "quotedText": "### 5.13 sc13: Shared acceptance suite"
+    }
+  ]
+}

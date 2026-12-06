@@ -1,0 +1,108 @@
+{
+  "stage": "floor",
+  "runId": "dc1acae7-521b-4ff4-8376-b0c02c42ac51",
+  "files": 3,
+  "counts": {
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "incomplete": false,
+  "closure": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "evidence": [
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/results.json",
+      "sha256": "aa013db53714cb1d7546247f62b7360e95b7ab78325a883800a70f040cab7b26"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/cleanup.json",
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/prepared.json",
+      "sha256": "e0c11327e11b98d70c9bb03223d3bdbc06c829f67fa01f4b6a7fcd8fbb0fc7bb"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/child-results.jsonl",
+      "sha256": "6cb7f3bd116c7259d41885270ed34319fa7718107d3ed61f9340b665f95e5ceb"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/test-0.tap.txt",
+      "sha256": "0fdfd615185cf6945a108f2e1c83c026a200e13f284ca70fde1536222ec93960"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/test-1.tap.txt",
+      "sha256": "d0443d337db33698984b2a39f363dc4f9a23b98b0d91889629dfdb9df8c9db83"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/test-2.tap.txt",
+      "sha256": "4296b66de9ee8988200a3c164fd480c857bbe548b137880df5b2f4a79c0ee809"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-VympBQ-S002-native-result.json",
+      "sha256": "4369851f72a40b69fc801e2548ca2906b0c3f87bc0ff1de456ca8901e6a8fa12"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-b4F6X6-S002-native-result.json",
+      "sha256": "e9109a5df0e0b62ba095a1d2f1932021ff61c978b3d9bfbed3b0a1e82f206405"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-ID7SiW-S002-native-result.json",
+      "sha256": "1c269bb66f1c3b7cd172aa608c35c2b98f2330892af6545092b2a7b885beb4f9"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-DEg5xT-S003-find-edges-result.json",
+      "sha256": "a362a5ec46ba3152239ca3a4f1cf96a8e5d857c5f960446fb7a1ea89de56eca7"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-P7yYPt-S003-performance-result.json",
+      "sha256": "6c490ffe099a7cfc6d06d0d1db4b3c89821f1ceae4a5e19532405bedbf1a18b6"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-GcIFaB-S003-performance-result.json",
+      "sha256": "cdd8a2cc83090f7811e862c5c77b003b50fc09893ce120bb7ae7830bb72bd693"
+    }
+  ],
+  "bindings": [
+    {
+      "root": "/tmp/insrc-scratch-host-VympBQ",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-VympBQ-S002-native-result.json",
+      "sha256": "4369851f72a40b69fc801e2548ca2906b0c3f87bc0ff1de456ca8901e6a8fa12"
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-b4F6X6",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-b4F6X6-S002-native-result.json",
+      "sha256": "e9109a5df0e0b62ba095a1d2f1932021ff61c978b3d9bfbed3b0a1e82f206405"
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-ID7SiW",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-ID7SiW-S002-native-result.json",
+      "sha256": "1c269bb66f1c3b7cd172aa608c35c2b98f2330892af6545092b2a7b885beb4f9"
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-DEg5xT",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-DEg5xT-S003-find-edges-result.json",
+      "sha256": "a362a5ec46ba3152239ca3a4f1cf96a8e5d857c5f960446fb7a1ea89de56eca7"
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-P7yYPt",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-P7yYPt-S003-performance-result.json",
+      "sha256": "6c490ffe099a7cfc6d06d0d1db4b3c89821f1ceae4a5e19532405bedbf1a18b6"
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-GcIFaB",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/floor/dc1acae7-521b-4ff4-8376-b0c02c42ac51/insrc-scratch-host-GcIFaB-S003-performance-result.json",
+      "sha256": "cdd8a2cc83090f7811e862c5c77b003b50fc09893ce120bb7ae7830bb72bd693"
+    }
+  ],
+  "exitCode": 0
+}

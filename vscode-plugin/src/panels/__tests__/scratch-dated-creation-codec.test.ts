@@ -44,12 +44,15 @@ test('canonical root empty bodies preserve exact intent and closed independent a
   }
 });
 
-test('empty body exception never admits HTML aliases or nested and inline markers', () => {
-  for (const bad of ['<br>', '<br/>', '<BR />', '<br  />', '<br class="x" />', '<script>x</script>', '<!--x-->', ' <br />', '<br /> ', 'a <br /> b', '> <br />', '- <br />']) {
+test('empty body exception retains HTML alias inline and non-list nesting guards alongside canonical list carriers', () => {
+  for (const bad of ['<br>', '<br/>', '<BR />', '<br  />', '<br class="x" />', '<script>x</script>', '<!--x-->', ' <br />', '<br /> ', 'a <br /> b', '> <br />', '- <br /> trailing', '- text <br />']) {
     const source = '# Title\n\n' + bad + '\n';
     assert.equal(checkScratchMarkdown(source, codec).allowed, false, source);
     assert.equal(checkScratchMarkdown(source, scratchSourceCodec).allowed, false, source);
   }
   assert.equal(checkScratchMarkdown('<br />\n', codec).allowed, false);
   assert.equal(checkScratchMarkdown('<br />\n', scratchSourceCodec).allowed, false);
+  const list = '# Title\n\n- <br />\n';
+  assert.equal(checkScratchMarkdown(list, codec).allowed, true, 'Approved narrow list carrier, not general HTML support');
+  assert.equal(checkScratchMarkdown(list, scratchSourceCodec).allowed, true);
 });

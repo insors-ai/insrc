@@ -1,0 +1,90 @@
+TAP version 13
+# Subtest: ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection
+not ok 1 - ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection
+  ---
+  duration_ms: 7.338427
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:1:1060'
+  failureType: 'testCodeFailure'
+  error: |-
+    "Body\n\n* <br />\n"
+    + actual - expected
+    
+    + [
+    +   'html'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'html'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:22:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported
+ok 2 - ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported
+  ---
+  duration_ms: 11.764802
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent
+not ok 3 - ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent
+  ---
+  duration_ms: 12.976333
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:1:2719'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"base":"Body\n\n* target\n","draft":"Body\n\n* <br />\n","result":{"allowed":false,"source":"Body\n\n* <br />\n","reason":"This note contains markup without verified rich-editor preservation support. Use the text editor to edit it."}}
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:59:65)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document
+not ok 4 - ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document
+  ---
+  duration_ms: 1055.73192
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:1:4288'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(result.inputs.filter((event: any) => event.type === 'beforeinput').length >= 3)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts:91:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Retained trusted empty-list evidence: /tmp/scratch-empty-list-input-chz3m3
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1636.517712

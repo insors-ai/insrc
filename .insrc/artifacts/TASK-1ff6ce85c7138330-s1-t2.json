@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-204286d3-5324-47e3-b12b-9e11ebc4451a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T13:05:04.970Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Bind compiler session purpose and legacy recovery identity",
+      "parent": {
+        "entityId": "STORY-1ff6ce85c7138330-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1ff6ce85c7138330-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1ff6ce85c7138330-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "e3d30894b3b6b1b477d8c8e955c4b4a67748458fa3364b4c27401007993c72cf",
+        "at": "2026-12-06T06:22:20.491Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T13:05:04.970Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Bind compiler session purpose and legacy recovery identity",
+    "summary": "Extend private readiness/begin/begun and client/worker enforcement coherently, keeping ready Promise<string>. Editing3 and recovery2/3 remain separate authority.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Strict readiness allows current plus at most one distinct valid actual same-schema2 digest; unknown fields/counts/identities refused.",
+      "Begin/begun purpose binds exact request/epoch/sequence; purpose immutable during epoch, transitions require successful new begin and no in-flight jobs.",
+      "Both client and worker reject compile/preferred-Markdown operations in recovery; failed begin, stale/forged/downgraded acknowledgements cannot promote authority.",
+      "Current3-only editing handshakes/proof remain intact; coherent client/worker tests cover rejection, timeout, failure and old-frame isolation."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchRecoveryOnlyCodecCompatibility"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

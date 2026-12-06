@@ -229,7 +229,12 @@ export async function run() {
     await until(async()=>readFile(resolved.filePath).then(()=>false,()=>true),'Clean browse delete unlinked note');assert.equal([...documents.values()].filter(p=>p.uri===uri.toString()).length,0);
     assert.ok(vscode.window.tabGroups.all.some(g=>g.tabs.some(t=>t.input instanceof vscode.TabInputText&&t.input.uri.toString()===unrelatedUri.toString())));
     const listState=await observe('#scratch-cards', `return [...el.querySelectorAll('.scratch-card[data-id]')].map(r=>r.dataset.id);`);assert.ok(!listState.includes(note.id));
-    const menuState=await observe('#insrc-scratchmenu', `return !!el.querySelector('[data-id="${note.id}"]');`);assert.equal(menuState,false);checks['cleanBrowseDelete']={allMatchingGroupsClosed:true,unrelatedTabRetained:true,browseAndMenuRefreshed:true};
+    const menuState=await observe('#insrc-scratchmenu', `return !!el.querySelector('[data-id="${note.id}"]');`);assert.equal(menuState,false);
+    // Source unlink and list invalidation precede the action's final response.
+    // Finish this real UI action before starting the next sequential scenario;
+    // otherwise its row/focus reconciliation races the next editor's opening.
+    await until(async()=>await observe('#scratch-notice','return el.textContent;')==='Note deleted.','Clean browse deletion UI action completed');
+    checks['cleanBrowseDelete']={allMatchingGroupsClosed:true,unrelatedTabRetained:true,browseAndMenuRefreshed:true,finalUiActionCompleted:true};
     // Dirty cancellation is observable through the real browse control.
     const dirty=await store.createScratch('Dirty cancellation','# Dirty\n');const dirtyResolved=await store.resolveScratch(dirty.id);const dirtyPane=await open(dirty.id);await vscode.commands.executeCommand('workbench.action.evenEditorWidths');await act(`${dirtyPane} .ProseMirror h1`,{click:true,text:'Retain dirty '});const dirtyDoc=await vscode.workspace.openTextDocument(vscode.Uri.file(dirtyResolved.filePath));await until(()=>dirtyDoc.isDirty,'Actual dirty edit');await refresh.request();await panels.openBrowse();const beforeWarnings=warnings.length;await act(`.scratch-delete[data-id="${dirty.id}"]`,{click:true});await until(()=>warnings.length>beforeWarnings,'Dirty native delete cancelled');assert.match(dirtyDoc.getText(),/Retain dirty/);assert.ok(await readFile(dirtyResolved.filePath));checks['dirtyDeleteCancelled']=true;
     // A delete queued behind an actual renderer edit must drain then cancel

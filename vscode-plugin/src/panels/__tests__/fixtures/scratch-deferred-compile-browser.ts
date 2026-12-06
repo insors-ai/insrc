@@ -39,9 +39,12 @@ void(async()=>{
    const view=crepe!.editor.action(ctx=>ctx.get(editorViewCtx)),dispatch=view.props.dispatchTransaction;
    view.setProps({dispatchTransaction:transaction=>{const before=view.state.doc;if(dispatch)dispatch.call(view,transaction);else view.updateState(view.state.applyTransaction(transaction).state);if(view.state.doc!==before)mirror(transaction);}});ensure(await scratchJournalCodecFingerprint(view.state.schema)===fingerprint,'live configured schema fingerprint');
    await compiler.begin(header);await production.begin(header);await validator.ready;pane['state']!.beginPendingEpoch(header);
+   await wait(()=>audit.some(a=>a.after==='begun'),'initialization audit');
+   const initialized=audit.filter(a=>a.after==='begun').at(-1).counts;
+   ensure(initialized.parse===1&&initialized.serialize===0&&initialized.equivalent===0&&initialized.intent===0,'bounded epoch initialization');
    active=true;Object.assign(globalThis,{compileReady:index,compileDone:-1});await wait(()=>(globalThis as any).compileDone===index,'trusted body code and table inputs');
    for(const job of pending)await job;await wait(()=>audit.some(a=>a.after==='mirrored'&&a.throughSeq===sequence),'all mirrors audited');
-   const before=audit.filter(a=>a.after==='mirrored').at(-1).counts;ensure(before.parse===1&&before.serialize===0&&before.equivalent===0&&before.intent===0&&before.digest===3,'zero full-document work during mirrors '+JSON.stringify(before));
+   const before=audit.filter(a=>a.after==='mirrored').at(-1).counts;ensure(JSON.stringify(before)===JSON.stringify(initialized),'zero full-document work during mirrors '+JSON.stringify({initialized,before}));
    const checkpoint={...identity,type:'journal-checkpoint' as const,draftSeq:sequence,editId:`edit_${sequence}`,admissionVersion:1,admissionDigest:header.baseDigest};
    ensure(pane['state']!.compiledMarkdown===undefined,'reserved candidate has no old Markdown recovery snapshot');
    let requested:ReturnType<typeof compiler.compile>|undefined;

@@ -1,0 +1,45 @@
+{
+  "ownerTask": "t7 UX correction",
+  "allTasksPassed": true,
+  "tasks": [
+    {
+      "id": "t1",
+      "passed": true
+    },
+    {
+      "id": "t2",
+      "passed": true
+    },
+    {
+      "id": "t3",
+      "passed": true
+    },
+    {
+      "id": "t4",
+      "passed": true
+    },
+    {
+      "id": "t5",
+      "passed": true
+    },
+    {
+      "id": "t6",
+      "passed": true
+    },
+    {
+      "id": "t7",
+      "passed": true
+    }
+  ],
+  "sourceInputsVerified": 407,
+  "registeredValidation": "registered-validation-final.json",
+  "archive": {
+    "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
+    "sha256": "ef4d7de81ffba53919e182acba414d51af9c8b154eb2f713184bd2c37b1513ba"
+  },
+  "humanApproval": "approved via registered MCP tool on explicit user instruction",
+  "installationStarted": true,
+  "installed": true,
+  "installedVerification": "approval-and-install/installed-verification.json",
+  "livePaneActivation": "Reload window after preserving pending text; no forced reload."
+}

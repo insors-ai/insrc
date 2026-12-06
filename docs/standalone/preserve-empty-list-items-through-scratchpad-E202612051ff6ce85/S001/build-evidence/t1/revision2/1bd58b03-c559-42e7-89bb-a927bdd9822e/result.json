@@ -1,0 +1,148 @@
+{
+  "source": "# Notes\n\nBody.\n",
+  "draft": "# Notes\n\nBody.\n\n* <br />\n\n<br />\n",
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "id": "notes",
+          "level": 1
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Notes"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Body."
+          }
+        ]
+      },
+      {
+        "type": "bullet_list",
+        "attrs": {
+          "spread": false
+        },
+        "content": [
+          {
+            "type": "list_item",
+            "attrs": {
+              "label": "•",
+              "listType": "bullet",
+              "spread": true,
+              "checked": null
+            },
+            "content": [
+              {
+                "type": "paragraph"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph"
+      }
+    ]
+  },
+  "parsed": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "id": "",
+          "level": 1
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Notes"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Body."
+          }
+        ]
+      },
+      {
+        "type": "bullet_list",
+        "attrs": {
+          "spread": false
+        },
+        "content": [
+          {
+            "type": "list_item",
+            "attrs": {
+              "label": "•",
+              "listType": "bullet",
+              "spread": false,
+              "checked": null
+            },
+            "content": [
+              {
+                "type": "paragraph"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "type": "keydown",
+      "trusted": true,
+      "key": "End"
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "key": "Enter"
+    },
+    {
+      "type": "beforeinput",
+      "trusted": true,
+      "data": "-"
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "key": " "
+    },
+    {
+      "type": "beforeinput",
+      "trusted": true,
+      "data": " "
+    }
+  ],
+  "unsupported": [],
+  "equivalent": true,
+  "admission": {
+    "allowed": true,
+    "source": "# Notes\n\nBody.\n",
+    "draft": "# Notes\n\nBody.\n\n* <br />\n\n<br />\n"
+  },
+  "assets": {
+    "fixture.js": "022cb64adc53b325996b1f4944902fae57af8170cdc86a6cc14ea59f11c09532",
+    "editor.js": "21888ac10f858d42aa74e7e0d8de43b4dc4632bca7f24e7a38a3e2425abdb86d",
+    "validator.js": "b7c8b337b48742e1bcb3ac4b87a8118812dab0ac01c541d7d5ce97a6d019541c",
+    "find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+  }
+}

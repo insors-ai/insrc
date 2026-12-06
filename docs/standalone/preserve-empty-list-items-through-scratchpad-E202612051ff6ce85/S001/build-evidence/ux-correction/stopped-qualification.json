@@ -1,0 +1,12 @@
+{
+  "runId": "27ee9037-2219-4387-bb9d-bba9ca80c1c3",
+  "reason": "Stopped intentionally before modifying frozen input to cover nonterminal unconfirmed-lock pending recovery. No interrupted result counted as pass.",
+  "cancellation": "SIGINT delivered to the single coordinator identified under this task-owned qualification driver parent, not test children or unrelated processes.",
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": true,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  }
+}

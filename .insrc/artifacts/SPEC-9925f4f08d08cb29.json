@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "brainstorm",
+    "runId": "wf-1796568568939-5rcs67",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T14:50:12.320Z",
+    "epicCreatedAt": "2026-12-06T14:50:12.320Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 43381,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "specHash": "9925f4f08d08cb29",
+    "epicSlug": "present-structured-q-insrc-chat",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "3da9843445ba4b264c5a45377b21da97bf2c727eded0d5619d30bee35e575fad",
+        "at": "2026-12-06T14:50:12.330Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T14:50:56.630Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Present structured Q&A in insrc chat",
+    "category": "requirements",
+    "intent": "Provide structured, navigable Q&A widgets in insrc chat so agents can present questions and collect explicit user responses rather than relying on prose-only chat.\n\nSupported question forms are single yes/no with feedback, radio-button single selection, checkbox multiple selection, standalone freeform questions, and multiple questions navigable in tabs. Agents author requests through a typed JSON schema with clearly defined properties. Per question, the agent chooses the selection type, required or optional status, and whether feedback accompanies a selection or serves as an alternative answer.\n\nUsers may navigate and revise draft answers before explicitly clicking Submit. Submit sends the entire question group together as one response; the agent then continues using those responses. Submitted answers remain fixed. Users correct them through new chat messages.\n\nThe UX includes explicit Reject/Cancel actions that notify the agent without implying answers or approval. Pending questions and draft answers automatically persist and restore as ordinary chat-widget state, without automatic submission.\n\nUsers can send ordinary chat messages while Q&A is pending, but those messages queue. Sending a message does not cancel the Q&A or discard drafts. Agent interactions must not overlap. After Submit, Reject, or Cancel resolves the pending Q&A, queued messages are processed serially.",
+    "scopeBoundary": "This artifact records the completed requirements brainstorm and the user's settled interaction choices. It covers question types, agent configuration through a typed JSON schema, tab navigation, group submission, requiredness, feedback, correction, rejection/cancellation, automatic draft restoration, and queueing ordinary chat without overlapping agent interactions. Layout mocks and technical integration are resolved during subsequent design. The user's go-ahead authorizes consolidation of this specification; artifact approval and implementation remain separate governed steps.",
+    "nonGoals": [
+      "Implementation at this stage.",
+      "Artifact approval implied by the user's 'go ahead'.",
+      "Additional product elicitation questions.",
+      "Layout mocks or technical integration decisions during spec consolidation.",
+      "Automatic submission of restored drafts.",
+      "Editing submitted answers in place.",
+      "Overlapping agent interactions while Q&A is pending.",
+      "Treating ordinary chat messages as form cancellation.",
+      "Treating Reject/Cancel as answers or approval."
+    ],
+    "decisions": [],
+    "openItems": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "step-output",
+      "ref": "s1",
+      "quotedText": "Agents request widgets through a typed JSON schema with clearly defined properties and choose selection type, required/optional status, and whether feedback accompanies selection or serves as an alternative."
+    },
+    {
+      "id": "c2",
+      "kind": "step-output",
+      "ref": "s1",
+      "quotedText": "Ordinary chat remains sendable but queues while Q&A is pending; messages do not cancel the form, agent interactions cannot overlap, and queued messages process serially after Submit, Reject, or Cancel."
+    }
+  ]
+}

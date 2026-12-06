@@ -1,0 +1,48 @@
+TAP version 13
+# Subtest: real saved-daemon authoring qualification on supported floor or current VSCode
+not ok 1 - real saved-daemon authoring qualification on supported floor or current VSCode
+  ---
+  duration_ms: 45722.519173
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts:1:673'
+  failureType: 'testCodeFailure'
+  error: |-
+    Native authoring failed: Error: Scratchpad editor did not initialize; the file is retained.; retained at /tmp/insrc-scratch-host-hcx0Jd
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    launch (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts:30:16)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts:35:19)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained floor authoring evidence: /tmp/insrc-scratch-host-hcx0Jd
+# Subtest: real saved-daemon native qualification on supported floor or current VSCode
+ok 2 - real saved-daemon native qualification on supported floor or current VSCode
+  ---
+  duration_ms: 11038.539955
+  type: 'test'
+  ...
+# Retained floor native evidence: /tmp/insrc-scratch-host-EY0PNZ
+# Subtest: real saved-daemon lifecycle qualification on supported floor or current VSCode
+ok 3 - real saved-daemon lifecycle qualification on supported floor or current VSCode
+  ---
+  duration_ms: 83536.006644
+  type: 'test'
+  ...
+# Retained floor lifecycle evidence: /tmp/insrc-scratch-host-tHGULE
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140450.34602

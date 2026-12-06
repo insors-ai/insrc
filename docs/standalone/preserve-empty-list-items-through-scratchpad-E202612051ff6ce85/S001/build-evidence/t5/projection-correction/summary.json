@@ -1,0 +1,13 @@
+{
+  "finding": "Dense scan4.262923/4.228389ms repeated in complete cohorts; no longer treated as isolated jitter. Source trace finds redundant discovery pass after decisive opt-in, not evidence of unyielded finalization or a proven GC cause.",
+  "fix": "Stop discovery after its first matching day/entry; second pass still checks every marker/range/order and malformed tails. Signature/shape/cancellation/2ms yield target/4ms slice bound unchanged.",
+  "redRun": "7db3a48c-08c6-45f3-81ea-62eb0868bd3f",
+  "greenRun": "9df674e1-ad86-4ed4-beab-609bd839d550",
+  "deterministicReads": {
+    "before": 258,
+    "after": 131
+  },
+  "greenScanMaxMs": 2.5608899999997448,
+  "greenMappingMaxMs": 3.5623610000002373,
+  "qualification": "New source freeze and complete offline/current/floor/native empty-list reruns required; older native results not relabelled."
+}

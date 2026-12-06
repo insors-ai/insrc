@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-f2f5ae80-1167-48f1-a88f-848d88b9a1b7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T08:28:19.669Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "64d86e5a44cd294527e746026219fb4d8f287a6d571b8f8c0c62c087077ebb25",
+        "at": "2026-12-06T08:28:19.669Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-5",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "storyBoundary.addConsumer",
+      "contractId": "sc7",
+      "consumer": "s6"
+    },
+    "rationale": "The settings screen previews which files a not-source pattern covers by running the real gatherer (sc7) with the candidate as the only approved pattern, so the preview and the review cannot disagree. The HLD lists sc1, sc2, sc4, sc5, sc6 and sc8 as the contracts Story s6 depends on and does not list sc7. A second matcher in each client would be the alternative, and it could list different files than the review skips.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796544923075-upl20e",
+      "storyId": "s6",
+      "stepId": "s5"
+    },
+    "proposedAt": "2026-12-06T08:28:19.666Z"
+  },
+  "citations": []
+}

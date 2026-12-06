@@ -1,0 +1,124 @@
+{
+  "task": "t4",
+  "runId": "9a68af1b-ff61-49e7-a9c6-f1ba5df0b22f",
+  "passed": true,
+  "round": 2,
+  "rows": [
+    {
+      "target": "current",
+      "version": "1.148.0",
+      "idleMs": 2002,
+      "legacySha256": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
+      "modelSnapshots": 5,
+      "exactHistory": {
+        "before": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "after": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "undo": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "redo": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n"
+      },
+      "findAndDate": {
+        "find": {
+          "before": "",
+          "phase": "ready",
+          "query": "After list",
+          "count": "1 of 1"
+        },
+        "labels": [
+          "06, December 2026",
+          "06, December 2026 10:00"
+        ],
+        "collapseExpand": true,
+        "sourceUnchanged": true
+      },
+      "runtimeAssets": {
+        "fixture.cjs": "2b84942cb719a2bd37ce53cbc88fcb8cec267a0386409eaaf87f6828d82ec26f",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "1aa69865e930415ee9598b9e6d1aedb40758fe8ed0772c001fe79ff6600f0db2",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "versionedRecovery": [
+        {
+          "codec": 2,
+          "explicitCopy": true,
+          "exactCopy": true,
+          "sourceUnchanged": true,
+          "recordsUnchanged": true
+        },
+        {
+          "codec": 3,
+          "explicitCopy": true,
+          "exactCopy": true,
+          "sourceUnchanged": true,
+          "recordsUnchanged": true
+        }
+      ],
+      "retainedRoot": "/tmp/insrc-scratch-host-LXmkPY",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t4/round2/current"
+    },
+    {
+      "target": "floor",
+      "version": "1.141.0",
+      "idleMs": 2002.199999988079,
+      "legacySha256": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
+      "modelSnapshots": 5,
+      "exactHistory": {
+        "before": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "after": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "undo": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "redo": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n"
+      },
+      "findAndDate": {
+        "find": {
+          "before": "",
+          "phase": "ready",
+          "query": "After list",
+          "count": "1 of 1"
+        },
+        "labels": [
+          "06, December 2026",
+          "06, December 2026 10:00"
+        ],
+        "collapseExpand": true,
+        "sourceUnchanged": true
+      },
+      "runtimeAssets": {
+        "fixture.cjs": "2b84942cb719a2bd37ce53cbc88fcb8cec267a0386409eaaf87f6828d82ec26f",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "1aa69865e930415ee9598b9e6d1aedb40758fe8ed0772c001fe79ff6600f0db2",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "versionedRecovery": [
+        {
+          "codec": 2,
+          "explicitCopy": true,
+          "exactCopy": true,
+          "sourceUnchanged": true,
+          "recordsUnchanged": true
+        },
+        {
+          "codec": 3,
+          "explicitCopy": true,
+          "exactCopy": true,
+          "sourceUnchanged": true,
+          "recordsUnchanged": true
+        }
+      ],
+      "retainedRoot": "/tmp/insrc-scratch-host-dm5KuC",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t4/round2/floor"
+    }
+  ],
+  "priorEvidence": "Original successful runs retained in current/floor; registered validation found insufficient exact history, Find/date, model and external fixture coverage. Round2 closes all those gaps with real native assertions, including actual captured current3 prefix.",
+  "limitations": "Owned Linux private display; controlled explicit recovery API choice, no user desktop/other-platform claim. Exact uninstrumented checkout-root reference retained, no namespace/hash exemption."
+}

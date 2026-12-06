@@ -1,0 +1,140 @@
+{
+  "provenance": {
+    "capture": "Actual codec2 durable three-frame Enter/dash/Space journal from the reported defect.",
+    "sanitization": "Replace all alphanumeric source/text content with equal UTF16-length x characters; replace document/session identities and rehash sanitized base. Preserve actual Step JSON structure, offsets, flags and sequence. Original source/recovery files read only. Preserve canonical <br /> syntax and all Markdown punctuation/whitespace.",
+    "golden": "Enter/dash/Space creates an empty bullet before the remaining empty root paragraph, preserving both dated sections and every surrounding character."
+  },
+  "record": {
+    "header": {
+      "baseDigest": "7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6",
+      "baseVersion": 1,
+      "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+      "documentUri": "file:///historical-empty-list.md",
+      "epoch": "historical_epoch",
+      "markdown": "# xxxx xxxxxxxxxx\n\n## xxxx-xx-xx\n\n### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx\n\nxxx'x xxxxxxx xxxx xxxxx:\n\nxxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:\n\n<br />\n\n## xxxx-xx-xx\n\n### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx\n\nxx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.\n",
+      "paneSessionId": "historical_pane",
+      "schemaVersion": 2,
+      "startSeq": 0,
+      "type": "journal-open",
+      "windowSessionId": "historical_window"
+    },
+    "frames": [
+      {
+        "baseDigest": "7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6",
+        "baseVersion": 1,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///historical-empty-list.md",
+        "editId": "edit_1",
+        "epoch": "historical_epoch",
+        "fromSeq": 0,
+        "paneSessionId": "historical_pane",
+        "schemaVersion": 2,
+        "steps": [
+          {
+            "from": 175,
+            "slice": {
+              "content": [
+                {
+                  "type": "paragraph"
+                },
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "openEnd": 1,
+              "openStart": 1
+            },
+            "stepType": "replace",
+            "structure": true,
+            "to": 175
+          }
+        ],
+        "toSeq": 1,
+        "type": "journal-frame",
+        "windowSessionId": "historical_window"
+      },
+      {
+        "baseDigest": "7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6",
+        "baseVersion": 1,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///historical-empty-list.md",
+        "editId": "edit_2",
+        "epoch": "historical_epoch",
+        "fromSeq": 1,
+        "paneSessionId": "historical_pane",
+        "schemaVersion": 2,
+        "steps": [
+          {
+            "from": 177,
+            "slice": {
+              "content": [
+                {
+                  "text": "-",
+                  "type": "text"
+                }
+              ]
+            },
+            "stepType": "replace",
+            "to": 177
+          }
+        ],
+        "toSeq": 2,
+        "type": "journal-frame",
+        "windowSessionId": "historical_window"
+      },
+      {
+        "baseDigest": "7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6",
+        "baseVersion": 1,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///historical-empty-list.md",
+        "editId": "edit_3",
+        "epoch": "historical_epoch",
+        "fromSeq": 2,
+        "paneSessionId": "historical_pane",
+        "schemaVersion": 2,
+        "steps": [
+          {
+            "from": 177,
+            "stepType": "replace",
+            "to": 178
+          },
+          {
+            "from": 176,
+            "gapFrom": 176,
+            "gapTo": 178,
+            "insert": 2,
+            "slice": {
+              "content": [
+                {
+                  "attrs": {
+                    "spread": false
+                  },
+                  "content": [
+                    {
+                      "attrs": {
+                        "checked": null,
+                        "label": "\u2022",
+                        "listType": "bullet",
+                        "spread": true
+                      },
+                      "type": "list_item"
+                    }
+                  ],
+                  "type": "bullet_list"
+                }
+              ]
+            },
+            "stepType": "replaceAround",
+            "structure": true,
+            "to": 178
+          }
+        ],
+        "toSeq": 3,
+        "type": "journal-frame",
+        "windowSessionId": "historical_window"
+      }
+    ],
+    "durableThroughSeq": 3
+  },
+  "expectedMarkdown": "# xxxx xxxxxxxxxx\n\n## xxxx-xx-xx\n\n### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx\n\nxxx'x xxxxxxx xxxx xxxxx:\n\nxxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:\n\n* <br />\n\n<br />\n\n## xxxx-xx-xx\n\n### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx\n\nxx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.\n"
+}

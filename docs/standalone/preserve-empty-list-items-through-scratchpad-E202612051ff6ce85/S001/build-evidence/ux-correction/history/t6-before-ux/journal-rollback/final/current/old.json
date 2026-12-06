@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "vscode": "1.148.0",
+  "role": "old",
+  "checked": [
+    {
+      "codec": 2,
+      "sourceUnchanged": true,
+      "journalBytesUnchanged": true,
+      "durableThroughSeq": 3,
+      "mixedRuntimeRefused": true,
+      "refusalKind": "open",
+      "explicitExactCopy": false
+    },
+    {
+      "codec": 3,
+      "sourceUnchanged": true,
+      "journalBytesUnchanged": true,
+      "durableThroughSeq": 3,
+      "mixedRuntimeRefused": true,
+      "refusalKind": "recovery",
+      "explicitExactCopy": false
+    }
+  ],
+  "warnings": [
+    "Pending scratchpad edits are available. The source file will remain unchanged.",
+    "The rich scratchpad editor could not open. The file is retained.",
+    "Pending scratchpad edits are available. The source file will remain unchanged.",
+    "Recovery copy timed out; original records retained.",
+    "A Markdown copy could not be reconstructed. The recorded formatting remains retained.",
+    "Orderly close could not confirm pending edits; recovery is retained."
+  ]
+}

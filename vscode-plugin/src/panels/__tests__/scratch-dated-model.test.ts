@@ -94,3 +94,18 @@ test('explicit creation captures one coherent instant and offset including backw
   class ImpossibleOffset extends Date { override getTimezoneOffset() { return -841; } }
   assert.throws(() => captureScratchDatedStamp(new ImpossibleOffset(instant)), RangeError);
 });
+test('dated discovery stops after decisive opt-in while the validation pass still checks every entry and malformed tail', () => {
+  const header = '## 2026-12-01\n\n', entry = '### 2026-12-01T20:15:00.000+05:30\n\nBody.\n\n';
+  const document = codec.parse(header + entry.repeat(64));
+  let reads = 0;
+  const observed = new Proxy(document, { get(target, key) {
+    if (key === 'child') return (index: number) => { reads++; return target.child(index); };
+    return Reflect.get(target, key, target);
+  } });
+  const scan = scanScratchDated(observed); let step = scan.next(); while (!step.done) step = scan.next();
+  assert.equal(step.value.kind, 'dated');
+  if (step.value.kind === 'dated') assert.equal(step.value.days[0]!.entries.length, 64);
+  assert.equal(reads, document.childCount + 2, 'One decisive day/entry discovery and a complete validation pass, without redundant timestamp parsing');
+  const invalid = inspect(header + entry.repeat(64) + '### 2026-12-01T25:15:00.000+05:30\n\nBad.\n');
+  assert.equal(invalid.kind, 'invalid', 'Early discovery must never skip later malformed markers');
+});

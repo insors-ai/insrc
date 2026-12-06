@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-52f12fe3-8dae-440f-af76-a64fcf5f5b25",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T13:05:04.973Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prove real empty-list typing and action behavior",
+      "parent": {
+        "entityId": "STORY-1ff6ce85c7138330-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1ff6ce85c7138330-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1ff6ce85c7138330-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "bbf53e728c64f660562ba7a735dd0899307f7a2a3ef3301848505645c7036cfe",
+        "at": "2026-12-06T06:22:20.496Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T13:05:04.975Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Prove real empty-list typing and action behavior",
+    "summary": "Extend existing private-display native harness for actual Enter/dash/Space and coherent3 recovery/actions on current and floor runtimes.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Trusted actual Enter, dash text and Space settle after2000ms and pass independent compile/browser/native proof and exact application ack; no error.",
+      "Continue and exit empty bullet, Save/Undo/Redo/Send/lock/close and explicit old2 recovery copy retain exact intended content/history and source safety.",
+      "Caret/footer/Find/date behavior and bounded capture remain; no automatic Save/Send, no unsupported IME/platform claims.",
+      "Retain real events, model/source snapshots, screenshots, logs and owned actor closure on current/floor; fixtures hash-bound."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "ScratchEmptyListTyping"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

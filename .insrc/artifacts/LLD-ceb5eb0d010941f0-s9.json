@@ -1,0 +1,1679 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796569197177-8vx6ef",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:14:53.461Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 891864,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s9",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "hldEffectiveHash": "f5839fc48dbc0d8f7725c5588871cf6256c76b0d870e7070ece2a56a8400cc0a",
+    "hldAmendmentsApplied": [
+      "AMD-ceb5eb0d010941f0-1"
+    ],
+    "storyTitle": "Run a complete audit in one step",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "5a71576de2a4ee1a3553eee3e5d3d4e312711205a151f034dc31e5ddee465438",
+        "at": "2026-12-06T15:14:55.081Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 2
+  },
+  "body": {
+    "summary": {
+      "prose": "This Story makes the security review's dependency audit one step that either completes or stops and says why. The review makes the fixed copy, gathers every project in it, looks up each language's dependencies once, and writes every outcome, every unread file, every graph a language could not establish and everything the copy left out into one list of what was and was not covered. If anything required is missing the review answers 'stopped', gives no findings and no verdict, and writes the full detail of every reason to a managed temp folder the caller supplied, for the caller to use in its own review record; otherwise the two code rounds run on the copy and the report states the commit, the named files and the coverage. The previous dependency audit is no longer used by the review.",
+      "audience": "product"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description plus required handlers, held in one shipped registry that refuses a unit lacking any required part. The shared framework decides nothing about languages. Each language inspects the tools and versions in use, produces its own search patterns where it needs to (building its own model prompt), answers whether a file is relevant, claims its projects, reads their dependency graphs and compares its versions. The framework stores generated patterns and approvals in the repository's own settings entry, holds a project whose new patterns would drop files the defaults match until the user approves, and accounts for every file in scope: claimed by a language, ignored, in a folder it must not enter, or matched by a user-approved not-source pattern. Anything else fails the review. Project tooling runs only in a permission-gated sandbox, only public-registry coordinates are sent to the advisory service, and the security review runs the whole pipeline over a private copy of the latest commit plus the named files. The build gate, package tool and analyzer read the same registry once TypeScript support is fully built.",
+      "ownedContracts": [
+        {
+          "id": "sc12",
+          "name": "Audit runner",
+          "purpose": "The security review's only dependency audit: it gathers the snapshot, looks up advisories, merges every outcome and the snapshot's left-out content into one ledger, reports and decides, using the registered repository's settings, and can be cancelled.",
+          "interfaceSketch": "interface AuditRequest { readonly snapshot: ReviewSnapshot }   // settings come from snapshot.repoPath, content from snapshot.root\ninterface AuditScope { readonly commit: string; readonly named: readonly NamedFile[] }\ntype AuditOutcome =\n  | { readonly kind: 'complete'; readonly scope: AuditScope; readonly coverage: CoverageSection; readonly advisories: readonly AdvisoryResult[]; readonly limits: readonly CoverageEntry[] }\n  | { readonly kind: 'stopped'; readonly scope: AuditScope; readonly coverage: CoverageSection; readonly stops: readonly StopReason[] };\ninterface AuditRunner { run(request: AuditRequest, signal?: AbortSignal): Promise<AuditOutcome> }   // rejects when cancelled\ninterface AuditRunnerParts {\n  readonly registry: LanguageRegistry; readonly settings: ReviewSettingsStore; readonly gatherers: GathererFactory; readonly settler: PatternSettler;\n  readonly gates: PermissionGateFactory; readonly advisories: AdvisoryClient; readonly evaluator: StopEvaluator; readonly reporter: CoverageReporter;\n}\ninterface AuditRunnerFactory { create(parts: AuditRunnerParts): AuditRunner }",
+          "ownedByStory": "s9",
+          "consumedByStories": [
+            "s10"
+          ],
+          "assumptions": [
+            "c6",
+            "c12",
+            "c13",
+            "c19",
+            "c20"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Language unit and handlers",
+          "purpose": "The one description of a language and the handlers it must implement, so every language decision is made by the language. Also the base types later Stories share: pattern sets, the read-only file view, tool probing, tooling sessions, the model service and the registry.",
+          "interfaceSketch": "interface PatternGroup { readonly groupId: string; readonly role: 'source' | 'manifest' | 'lockfile' | 'test' | 'other'; readonly defaults: readonly string[] }   // regular-expression sources over a repository-relative '/' path\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly graphTimeoutMs: number }\ninterface ReadableFormat { readonly fileKind: string; readonly versions: readonly string[] }\ninterface CommandDefault { readonly tool: string; readonly version: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }\ninterface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly patternGroups: readonly PatternGroup[];      // the 'test' role is the one statement of test-file naming\n  readonly neverEnteredFolders: readonly string[];      // folder names; apply inside this language's own projects only\n  readonly lockfileLookalikes: readonly string[];       // regular-expression sources over a file name\n  readonly readableFormats: readonly ReadableFormat[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly commandDefaults: readonly CommandDefault[];  // listed tool versions only\n  readonly versionScheme: VersionSchemeId;              // sc3\n}\ninterface GroupPatterns { readonly groupId: string; readonly patterns: readonly string[]; readonly origin: 'default' | 'generated' }\ninterface PatternSet { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface ChangeSet { readonly changed: readonly string[]; readonly removed: readonly string[] }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }\ninterface ToolProbe { machine(request: ToolingRequest): Promise<ToolingResult>; repository(directory: string): Promise<ToolingSession | ToolingRefusal> }   // machine runs outside the repository\ninterface InspectedTool { readonly name: string; readonly version: string | null; readonly from: 'machine' | 'pinned' | 'repository' }\ninterface ToolInspection { readonly directory: string; readonly toolVersionKey: string; readonly tools: readonly InspectedTool[] }\ninterface PatternModel { ask(prompt: string, responseSchema: object): Promise<unknown> }\ninterface GeneratedGroup { readonly groupId: string; readonly patterns: readonly string[] }\ninterface LanguageHandlers {\n  inspectTools(files: RepositoryFiles, probe: ToolProbe): Promise<readonly ToolInspection[]>;\n  generatePatterns(inspection: ToolInspection, defaults: readonly PatternGroup[], files: RepositoryFiles, model: PatternModel): Promise<readonly GeneratedGroup[] | null>;   // null: the defaults serve this version\n  searchPatterns(files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly { readonly groupId: string; readonly pattern: string }[]>;\n  relevantFiles(changes: ChangeSet, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly string[]>;\n  isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>;\n  claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>;\n  readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>;   // sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;   // required when a project kind's graphSource is 'tooling'\n  compareVersions?(a: string, b: string): VersionOrder;   // required when the version scheme is not one the framework provides\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly handlers: LanguageHandlers }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[]; refusals(): readonly RegistrationRefusal[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c26",
+            "c33"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what was skipped, what is held for approval, what is unaccounted and which generated patterns were used.",
+          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, source, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph handler answers including the inputs it could not read, and how versions are compared, including 'uncomparable'.",
+          "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';   // semver, go-module and custom are provided here\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }   // ecosystem: the advisory service's name\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface UnreadInput { readonly path: string; readonly why: 'lockfile-lookalike' | 'format-not-listed' | 'not-understood' | 'lockfile-not-in-scope'; readonly statedVersion?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly unread: readonly UnreadInput[]; readonly reason?: string }\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }\ninterface VersionComparersFactory { create(): VersionComparers }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s7",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c10",
+            "c11",
+            "c23"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Per-repository review settings",
+          "purpose": "The one typed record of what a repository's owner has permitted, declared and approved, and of the patterns generated for it, with one writer. It is owned by the first Story because Stories in separate branches read and change it.",
+          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c29",
+            "c30",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc5",
+          "name": "Tooling permission gate",
+          "purpose": "The per-repository permission, off by default, and the sandboxed tooling sessions over a given root, on proven platforms only.",
+          "interfaceSketch": "type ToolingPlatform = 'linux' | 'macos' | 'wsl2';\ninterface ToolingScope { readonly settingsRepo: string; readonly root: string }   // the registered repository, and the tree the private copy is made from\ninterface PermissionGate extends ToolingSessionProvider { readonly permitted: boolean | SettingUnreadable }\ninterface PermissionGateFactory { forScope(scope: ToolingScope): PermissionGate; provenPlatforms(): readonly ToolingPlatform[] }\ninterface PermissionGateFactoryProvider { create(parts: { readonly settings: ReviewSettingsStore }): PermissionGateFactory }",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s6",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c6",
+            "c21"
+          ]
+        },
+        {
+          "id": "sc6",
+          "name": "Pattern settlement",
+          "purpose": "How the patterns in force for a language in a repository are decided: tool inspection, reuse of stored patterns, generation, validity checks, and the hold when files the defaults match would drop out.",
+          "interfaceSketch": "interface SettleRequest { readonly settingsRepo: string; readonly root: string; readonly unit: LanguageUnit; readonly tooling: ToolingSessionProvider; readonly mode: 'settle' | 'stored-only' | 'regenerate'; readonly signal?: AbortSignal }\ninterface SettledScope { readonly directory: string; readonly set: PatternSet; readonly status: 'ready' | 'held' | 'unavailable'; readonly leftOver: readonly LeftOverFiles[]; readonly detail?: string }\ninterface PatternSettler { settle(request: SettleRequest): Promise<readonly SettledScope[]> }   // rejects when cancelled\ninterface PatternSettlerFactory { create(parts: { readonly settings: ReviewSettingsStore; readonly model: PatternModel }): PatternSettler }",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4",
+            "s6",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c27",
+            "c28",
+            "c29",
+            "c30"
+          ]
+        },
+        {
+          "id": "sc7",
+          "name": "Gathering and file accounting",
+          "purpose": "How a whole root is walked, claimed and run: every language is asked, no order decides anything, skip, ignore and link rules are applied, every file ends accounted or unaccounted, a failed or over-time language is recorded and a call can be cancelled.",
+          "interfaceSketch": "// 'gitignore': the root is a git working tree and its .gitignore files apply; 'none': no .gitignore rules, as for a review snapshot. The other skip and link rules apply to both\ninterface GatherRequest { readonly settingsRepo: string; readonly root: string; readonly ignoreRules: 'gitignore' | 'none'; readonly patterns: 'settle' | 'stored-only'; readonly graphs: boolean; readonly signal?: AbortSignal }\ninterface ProjectGraph { readonly project: ClaimedProject; readonly graph: GraphOutcome }\ninterface UnitRun { readonly languageId: string; readonly scopes: readonly SettledScope[]; readonly projects: readonly ClaimedProject[]; readonly graphs: readonly ProjectGraph[]; readonly outcome: 'completed' | 'failed' | 'could-not-run'; readonly failure?: string }\ninterface GatherResult { readonly units: readonly UnitRun[]; readonly ledger: CoverageLedger }\ninterface Gatherer { gather(request: GatherRequest): Promise<GatherResult> }   // rejects when cancelled\ninterface GathererFactory { create(parts: { readonly registry: LanguageRegistry; readonly settings: ReviewSettingsStore; readonly settler: PatternSettler; readonly gates: PermissionGateFactory }): Gatherer }",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34",
+            "c42",
+            "c43"
+          ]
+        },
+        {
+          "id": "sc8",
+          "name": "Coverage report",
+          "purpose": "The single report section built from a coverage ledger, naming skipped content and generated patterns, counting what was not checked per undeclared registry host, and the one way repository and service text is shown.",
+          "interfaceSketch": "type CoverageHeading = 'audited' | 'in-repository' | 'skipped' | 'not-checked' | 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed';\ninterface RegistryTally { readonly host: string; readonly notChecked: number; readonly howToDeclare: string }\ninterface CoverageSection { readonly allCovered: boolean; readonly groups: readonly { readonly heading: CoverageHeading; readonly entries: readonly CoverageEntry[] }[]; readonly registries: readonly RegistryTally[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }\ninterface CoverageReporter { build(ledger: CoverageLedger): CoverageSection; render(section: CoverageSection): string; plainText(value: string): string }\ninterface CoverageReporterFactory { create(): CoverageReporter }",
+          "ownedByStory": "s5",
+          "consumedByStories": [
+            "s6",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c33",
+            "c43"
+          ]
+        },
+        {
+          "id": "sc9",
+          "name": "Stop decision",
+          "purpose": "The one rule that turns a coverage ledger into complete or a named failure, with what would resolve each reason. There is no setting that weakens it.",
+          "interfaceSketch": "type StopCause = Exclude<CoverageCause, 'declared-limit'>;\ntype ResolveBy =\n  | { readonly kind: 'change-setting'; readonly setting: 'tooling-permission' | 'provenance' | 'not-source' }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string }\n  | { readonly kind: 'change-repository' }\n  | { readonly kind: 'needs-language-support' }\n  | { readonly kind: 'retry' };\ninterface StopReason { readonly cause: StopCause; readonly subject: string; readonly path: string; readonly missing: string; readonly toResolve: string; readonly resolveBy: readonly ResolveBy[] }\ntype CoverageDecision = { readonly kind: 'complete'; readonly limits: readonly CoverageEntry[] } | { readonly kind: 'stopped'; readonly stops: readonly StopReason[] };\ninterface StopEvaluator { evaluate(ledger: CoverageLedger): CoverageDecision }\ninterface StopEvaluatorFactory { create(): StopEvaluator }",
+          "ownedByStory": "s6",
+          "consumedByStories": [
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c33",
+            "c12"
+          ]
+        },
+        {
+          "id": "sc10",
+          "name": "Advisory client",
+          "purpose": "The one path advisories are looked up through: it classifies every dependency with the repository's declared mirrors and private name patterns, sends only public coordinates, gives every dependency exactly one outcome and can be cancelled.",
+          "interfaceSketch": "interface AdvisoryMatch { readonly advisoryId: string; readonly affectedRange: string; readonly severity: string; readonly advisoryDestination: string }\ntype AdvisoryOutcome =\n  | { readonly kind: 'matched'; readonly matches: readonly AdvisoryMatch[] }\n  | { readonly kind: 'clean' }\n  | { readonly kind: 'in-repository' }\n  | { readonly kind: 'not-checked'; readonly reason: NotCheckedReason }\n  | { readonly kind: 'unavailable'; readonly detail: string }\n  | { readonly kind: 'version-uncomparable'; readonly detail: string };\ninterface AdvisoryResult { readonly dependency: ResolvedDependency; readonly outcome: AdvisoryOutcome }\ninterface AdvisoryClient { lookup(unit: LanguageUnit, dependencies: readonly ResolvedDependency[], provenance: ProvenanceSetting, signal?: AbortSignal): Promise<readonly AdvisoryResult[]> }   // one result per dependency, in order; rejects when cancelled\ninterface AdvisoryTransport { send(url: string, init: { readonly method: 'GET' | 'POST'; readonly body?: string }, signal: AbortSignal): Promise<{ readonly status: number; readonly body: string }> }\ninterface AdvisoryClientFactory { create(parts: { readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }): AdvisoryClient }",
+          "ownedByStory": "s7",
+          "consumedByStories": [
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c7",
+            "c10",
+            "c11",
+            "c18"
+          ]
+        },
+        {
+          "id": "sc11",
+          "name": "Review snapshot",
+          "purpose": "The private copy a security review runs on: what it holds, what it left out, its identity, the translation of paths between it and the registered repository, and its removal.",
+          "interfaceSketch": "interface SnapshotRequest { readonly repoPath: string; readonly namedPaths: readonly string[] }   // repoPath: the registered repository\ntype LeftOutKind = 'uncommitted-change' | 'ignored-directory' | 'ignored-link' | 'content-unavailable';\ninterface LeftOutPath { readonly path: string; readonly kind: LeftOutKind; readonly detail: string }\ninterface NamedFile { readonly path: string; readonly digest: string | null }   // null: named and no longer present\ninterface ReviewSnapshot {\n  readonly repoPath: string;\n  readonly root: string;\n  readonly commit: string;\n  readonly named: readonly NamedFile[];\n  readonly leftOut: readonly LeftOutPath[];\n  readonly identity: string;                                   // over the commit and the named files\n  toSnapshotPath(repositoryPath: string): string | undefined;  // undefined: the snapshot does not hold it\n  toRepositoryPath(snapshotPath: string): string | undefined;\n  remove(): Promise<void>;\n}\ninterface SnapshotBuilder { create(request: SnapshotRequest, signal?: AbortSignal): Promise<ReviewSnapshot> }\ninterface SnapshotBuilderFactory { create(parts: { readonly temporaryParent: string }): SnapshotBuilder }",
+          "ownedByStory": "s8",
+          "consumedByStories": [
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c14",
+            "c15"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s9",
+        "owns": [
+          "sc12"
+        ],
+        "depends": [
+          "sc1",
+          "sc10",
+          "sc11",
+          "sc2",
+          "sc3",
+          "sc4",
+          "sc5",
+          "sc6",
+          "sc7",
+          "sc8",
+          "sc9"
+        ],
+        "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "Reworking the existing module and its draft test units to the handler contract, including removal of the shared marker catalogue and any shared file-name rule; the description schema and its checker; the registry's refusal messages; the shipped list of units; the schema-version rule; the semver, Go module and custom orderings; how the review settings record is stored under the repository's own entry in the daemon's settings file, validated on read and written on the existing serialised writer queue with a new typed writer beside the flat key writer."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The private copy tooling runs in and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms and how each platform is proven on a real machine before it is recorded, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Running machine tools from outside the repository and reading pinned versions; the model service behind PatternModel and which model role it uses; the check that each generated pattern is a valid, bounded pattern; the comparison of default and generated matches and the hold; when new patterns are generated; and the trial of generation against a real model that must succeed before generated patterns are relied on, with the design reworked if it fails."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "How the walk visits a root; how the .gitignore and committed-file rules, the source-control folders, the per-project never-entered folders and the link rules are applied and recorded; how projects found only by generated patterns are settled before they are checked; how approved not-source patterns are matched; how a handler is guarded, bounded in time, abandoned and cancelled."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content and generated patterns, the all-covered line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc8"
+          ],
+          "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The advisory service and batching, the source-to-outcome rules including private name patterns and how an undeclared registry is explained, matching a version against a range with the language's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout; how links, submodules and large-file pointers are materialised or recorded as unavailable; how named files are checked and copied; how left-out content is listed; where the folder lives and how abandoned ones are removed; keeping the registered repository's path on the copy so that repository's settings apply; keeping the freshness pause for named files; the translation of the analyze tools' paths and the confirmation of findings against the snapshot's files."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc12",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals."
+        },
+        {
+          "storyId": "s11",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7"
+          ],
+          "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        }
+      ],
+      "rolloutPhase": "Phase E: the audit goes live",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
+        "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "AuditRunnerFactory.create",
+          "signature": "create(parts: AuditRunnerParts): AuditRunner",
+          "parameters": [
+            {
+              "name": "parts",
+              "type": "AuditRunnerParts",
+              "purpose": "The registry, settings store, gatherer factory, pattern settler, permission gate factory, advisory client, stop evaluator and reporter the audit joins, exactly the sc12 parts.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "AuditRunner",
+            "meaning": "A runner that holds the parts and nothing between runs."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Exported as auditRunnerFactory from a new audit-runner module in the language-coverage folder.",
+            "Nothing is read, run or sent until run is called, so the acceptance suite can give it stand-in parts."
+          ]
+        },
+        {
+          "name": "shippedAuditRunner",
+          "signature": "shippedAuditRunner(): AuditRunner",
+          "parameters": [],
+          "returns": {
+            "type": "AuditRunner",
+            "meaning": "The runner the security review uses, built from the shipped registry and the implementation each owning Story exports."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Takes no argument, setting or switch: the review cannot be given another registry, another stop rule or a way to skip the audit.",
+            "Builds the parts from the shipped registry, the review settings store, the gatherer factory, the pattern settler (made with the pattern model service), the permission gate factory, the advisory client (made with the default advisory transport, the version comparers and the clock), the stop evaluator and the reporter, each from the factory its Story exports."
+          ]
+        },
+        {
+          "name": "AuditRunner.run",
+          "signature": "run(request: AuditRequest, signal?: AbortSignal): Promise<AuditOutcome>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "AuditRequest",
+              "purpose": "The review's snapshot; settings come from snapshot.repoPath and content from snapshot.root.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Cancels the audit.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<AuditOutcome>",
+            "meaning": "A complete audit with its scope, coverage section, every advisory result and the declared limits, or a stopped one with its scope, coverage section and every stop reason."
+          },
+          "errors": [
+            {
+              "type": "the signal's abort reason",
+              "condition": "The audit is cancelled; gathering and any running tool session have ended and no further request is sent."
+            },
+            {
+              "type": "Error",
+              "condition": "Gathering, the advisory client, the stop evaluator or the reporter fail in a way their contracts do not allow, including a ledger the evaluator refuses."
+            }
+          ],
+          "preconditions": [
+            "The snapshot exists and is not removed while run is working. The runner asks and checks no registration: the review step has admitted the repository, and a repository with no settings entry is read as having the defaults."
+          ],
+          "postconditions": [
+            "The copy is gathered exactly once, with ignore rules 'none', patterns 'settle' and graphs true, for settings repository snapshot.repoPath and root snapshot.root, and the named files never narrow what is covered.",
+            "Each unit run that completed and holds at least one established graph with a dependency is looked up once, in registry order and one language at a time, over its distinct dependencies (made distinct by ecosystem, name, version, source and registry host), with the provenance setting read for snapshot.repoPath; a unit that failed or could not run is not looked up, because its own failure already stops the review.",
+            "Results are matched by position: a result answers its place only when its coordinate and source equal that dependency's; a different count of results, or a result that does not answer its place, makes every dependency left without an accepted result unavailable with cause advisory-unavailable.",
+            "While the provenance setting cannot be read nothing is looked up: local-path and workspace dependencies are still recorded in-repository, every other dependency is unavailable with cause advisory-unavailable saying it was not looked up, and one unavailable entry with cause settings-unreadable names the setting.",
+            "The ledger is the gatherer's entries and generated patterns plus the entries composeAuditLedger writes; when the composed ledger holds no entry at all, one unaccounted entry with cause walk-incomplete, path '.' and the detail that the copy holds no file to audit is added, so the stop evaluator is never given an empty ledger.",
+            "The evaluator decides. A stop gives kind 'stopped' with every stop reason and no advisory results or limits; otherwise the outcome is 'complete' with the evaluator's declared limits and every advisory result, flattened in registry order then dependency order.",
+            "scope is { commit: snapshot.commit, named: snapshot.named }; coverage is the reporter's section built from the whole ledger, uncut.",
+            "No program, request or write happens except through the gatherer, its permission gate and the advisory client; the previous collector is not called and no content identity is computed."
+          ]
+        },
+        {
+          "name": "composeAuditLedger",
+          "signature": "composeAuditLedger(input: AuditLedgerInput): CoverageLedger",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "AuditLedgerInput",
+              "purpose": "The gatherer's result, one lookup result list per language that was looked up, the provenance readability, and the snapshot's left-out list and named files.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "CoverageLedger",
+            "meaning": "The gatherer's entries followed by the audit's own, and the gatherer's generated patterns."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Pure: it reads nothing, never throws for a well-typed input, and gives equal ledgers for equal inputs.",
+            "A dependency is covered by one entry under its project's directory with subject '<ecosystem>:<name>@<version>', languageId its language: matched or clean is audited; in-repository is in-repository; not-checked is not-checked as a declared limit with its reason, the result's registry host when it has one and what would resolve it; unavailable is unavailable with cause advisory-unavailable; version-uncomparable is unavailable with cause version-uncomparable. Every entry that is not audited names what would resolve it.",
+            "There is one entry for each directory, language and subject: when the same coordinate occurs there more than once the entry takes the most serious state in the order unavailable, not-checked, in-repository, audited, and its detail names the outcome of each source.",
+            "An established graph with no dependency has one audited entry whose subject is its project kind.",
+            "A graph with established false gets one unavailable entry with cause graph-not-established whose detail is the graph's own reason, whatever entry the gatherer already wrote for that project; this holds for a refusal or a timeout too, so a project is never silent (the user kept the resulting second entry, 2026-12-06).",
+            "Each unread input gets one unavailable entry for its path: lockfile-lookalike gives cause lockfile-unread; format-not-listed and not-understood give cause format-not-readable, naming any stated version; lockfile-not-in-scope gives cause lockfile-not-in-scope. The detail of a lockfile-not-in-scope entry says, from the snapshot, whether the file is an uncommitted change that was not named (to be committed or named), a named file that is gone (to be restored) or neither (to be committed or named).",
+            "Each left-out path of the snapshot is one entry: uncommitted-change, ignored-directory and ignored-link are skipped with skip 'snapshot-left-out' and the snapshot's detail; content-unavailable is unavailable with cause walk-incomplete and the snapshot's detail as what would resolve it.",
+            "A unit whose run failed or could not run is given no dependency entries."
+          ]
+        },
+        {
+          "name": "cutCoverageForReply",
+          "signature": "cutCoverageForReply(section: CoverageSection, stops: readonly StopReason[], limits: ReplyLimits): CutCoverage",
+          "parameters": [
+            {
+              "name": "section",
+              "type": "CoverageSection",
+              "purpose": "The whole coverage section.",
+              "optional": false
+            },
+            {
+              "name": "stops",
+              "type": "readonly StopReason[]",
+              "purpose": "Every stop reason, or an empty list for a complete audit.",
+              "optional": false
+            },
+            {
+              "name": "limits",
+              "type": "ReplyLimits",
+              "purpose": "The caps: entries per heading, stop reasons in all and stop reasons listed in the text per cause.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "CutCoverage",
+            "meaning": "The section with at most the capped entries per heading, the stops cut the same way, and the full totals."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Pure and never throws. Nothing is changed in what it is given.",
+            "The totals are the counts before the cut, so a reader can see how much was left out; the detail file holds everything whole."
+          ]
+        },
+        {
+          "name": "writeReviewDetail",
+          "signature": "writeReviewDetail(folder: string | undefined, repoPath: string, detail: ReviewDetail): Promise<{ readonly detailPath: string } | { readonly notSaved: string }>",
+          "parameters": [
+            {
+              "name": "folder",
+              "type": "string | undefined",
+              "purpose": "The managed temp entry folder the caller allocated and passed in its request; undefined when none was given.",
+              "optional": false
+            },
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository whose managed temp scope the folder must belong to.",
+              "optional": false
+            },
+            {
+              "name": "detail",
+              "type": "ReviewDetail",
+              "purpose": "The review id, the outcome kind (stopped or complete), the scope, the whole coverage section, every stop reason, the limits and the degraded flag.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ detailPath: string } | { notSaved: string }>",
+            "meaning": "The absolute path of review-detail-<reviewId>.json inside the folder, or why nothing was saved."
+          },
+          "errors": [],
+          "preconditions": [
+            "The review id satisfies the review identifier rule used for review records (letters, digits, '_' and '-', at most 128, starting with a letter or digit); the step makes a new id for an answer that has none yet."
+          ],
+          "postconditions": [
+            "Saves nothing and returns notSaved when folder is undefined, when it is not an existing real folder (a link is refused) that is a direct entry of the managed temp root of repoPath's checkout, or when it is not owned by the current user; the daemon's managed temp resolution decides the root, and the writer allocates, renews, pins and releases nothing.",
+            "Writes one JSON file with owner-only permission, created exclusively and without following a link, and published whole (written under a temporary name inside the folder and renamed), so a reader never sees half a file; a file of the same name already there is replaced only by the same review id's own earlier write.",
+            "Never throws: every failure is returned as notSaved with a reason the reply states, and the review's own answer is unchanged.",
+            "Writes nothing in the repository and nothing outside the given folder."
+          ]
+        },
+        {
+          "name": "handleSecurityReviewStep",
+          "signature": "handleSecurityReviewStep(request: SecurityReviewStepRequest, signal?: AbortSignal): Promise<SecurityReviewStepResponse>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "SecurityReviewStepRequest",
+              "purpose": "A fresh or resumed request; the fresh request gains one optional field, detailFolder (the absolute path of a managed temp entry folder the caller allocated), which the daemon holds with a paused request's state so a resumed call writes to the same folder.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Cancellation, passed to the snapshot builder and the audit.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<SecurityReviewStepResponse>",
+            "meaning": "confirm_wait as today, done, or the new stopped."
+          },
+          "errors": [
+            {
+              "type": "SecurityReviewCancelledError",
+              "condition": "Cancellation is seen while the copy is made, while the audit runs or before the rounds."
+            },
+            {
+              "type": "SnapshotRefusedError",
+              "condition": "The copy cannot be made for a reason of the request (an unsafe named path, not a git repository, a repository path holding '?', '{', '}' or a backslash); the message, naming the cause, reaches the caller through the existing error reply."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "The freshness decision, the registration check and the target containment checks run as today; a named target that does not exist in the working tree no longer makes the freshness check throw: it is left out of the freshness comparison and the snapshot builder judges it (present, committed, or neither). A path that is neither present nor committed is refused by the builder as an error reply, with no detail file.",
+            "After the freshness decision the copy is made from the registered repository and the named paths written repository-relative with '/' separators; the audit runs on it; only a complete audit leads to resolving the security model and running the rounds. An unavailable model is therefore reported only after the audit has run (confirmed by the user).",
+            "A stopped audit answers { next: 'stopped' } with the cut stop reasons, their full count, markdown, the degraded flag and detailPath (or detailNotSaved with its reason); no model is resolved, no round runs, no receipt or finding is written, and nothing is written to the repository.",
+            "The stopped markdown says that no findings and no verdict are given, states the commit and the named files, lists the reasons grouped by cause with at most 20 lines per cause and a count of the rest, then the coverage rendered from the cut section, preceded by a line saying its counts are of the entries shown with the full totals and where the detail file is, or that the detail was not saved and why.",
+            "A complete audit that goes on to a finished review answers done as today, with the report's coverage cut for the reply and detailPath (or detailNotSaved) beside it.",
+            "The calling agent reads the detail file and decides what it puts in its own REVIEW record; the step writes no REVIEW file for a stop. A finished review's existing durable REVIEW copy (finalizeAndCleanup) is unchanged.",
+            "Only a stop leads to an answer that is a functional failure; the copy, the disk, the model, the temp folder and cancellation are infrastructure failures: each is handled (the copy removed, a clear error or a not-saved line given) and a review can be run again safely, with no record of the failed attempt.",
+            "The copy is removed in every ending (stopped, done, refused, cancelled or failed); a failure to remove it is logged and never replaces the review's own answer; a cancelled review writes no detail file.",
+            "A repository path holding '?', '{', '}' or a backslash is refused with an error reply naming the character and saying to review from a path without it.",
+            "There is no flag, setting or argument that skips the audit or ignores a stop, and the previous dependency collector is not called."
+          ]
+        },
+        {
+          "name": "runSecurityReview",
+          "signature": "runSecurityReview(repoPath: string, targets: ReviewTargets, opts: { readonly reviewId: string; readonly modelSelection: SecurityModelSelection; readonly audit: Extract<AuditOutcome, { kind: 'complete' }>; readonly snapshot: ReviewSnapshot; readonly now: string; readonly epicHash?: string; readonly storyId?: string; readonly degraded?: boolean }): Promise<SecurityReviewReport>",
+          "parameters": [
+            {
+              "name": "audit",
+              "type": "Extract<AuditOutcome, { kind: 'complete' }>",
+              "purpose": "The complete audit for this snapshot, in place of the previous collector's evidence.",
+              "optional": false
+            },
+            {
+              "name": "snapshot",
+              "type": "ReviewSnapshot",
+              "purpose": "The copy the rounds read and findings are confirmed against.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<SecurityReviewReport>",
+            "meaning": "The report of the two rounds with the audit's findings, scope, coverage and limits."
+          },
+          "errors": [
+            {
+              "type": "SecurityModelUnavailableError",
+              "condition": "As today."
+            }
+          ],
+          "preconditions": [
+            "audit is the complete outcome for this same snapshot."
+          ],
+          "postconditions": [
+            "Only a complete audit can be passed, so a stopped audit starts no round and writes no receipt.",
+            "No content identity is computed or compared and no ContentIdentityMismatchError is raised; the copy cannot change under the review.",
+            "After each round, its findings are run through confirmAgainstSnapshot: kept findings carry the round's receipt id as today, those the copy does not hold are returned apart as out-of-scope, and the ids of findings with no file location are listed as unconfirmed.",
+            "Receipts, the checkpoint, reconciliation, the base report and the durable copy are as today; the cancellation signal is not passed to the rounds, which cancel as they do today."
+          ]
+        },
+        {
+          "name": "runSecurityCodePass",
+          "signature": "runSecurityCodePass(repoPath: string, targets: ReviewTargets, modelSelection: SecurityModelSelection & { readonly status: 'configured' }, round: number, reviewId?: string, snapshot?: ReviewSnapshot): Promise<readonly SecurityFinding[]>",
+          "parameters": [
+            {
+              "name": "snapshot",
+              "type": "ReviewSnapshot",
+              "purpose": "When given, the session reads this copy: its working folder is the copy's root and it is given the repository view.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<readonly SecurityFinding[]>",
+            "meaning": "As today."
+          },
+          "errors": [
+            {
+              "type": "RepositoryViewUnsupportedError",
+              "condition": "The selected provider cannot enforce the view; the review is refused and no session is tried instead."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Without a snapshot the call is exactly today's.",
+            "With a snapshot, the read-only session starts in the copy's root with the view {repoPath, root}, the prompt names the named files by their repository-relative paths and says the copy holds the commit's content, and a finding's file location stays '<path>:<line>' relative to the repository.",
+            "buildSecurityRoundHooks takes the same optional snapshot and passes it through."
+          ]
+        },
+        {
+          "name": "assembleSecurityReport",
+          "signature": "assembleSecurityReport(audit: Extract<AuditOutcome, { kind: 'complete' }>, codeFindings: readonly SecurityFinding[], reconciliation: readonly ReconciliationResult[], receipts: { readonly round1: VerificationReceipt; readonly round2: VerificationReceipt }, modelSelection: SecurityModelSelection & { readonly status: 'configured' }, baseReport: { readonly path: string; readonly markdown: string }, confirmation: { readonly outOfScopeFindings: readonly SecurityFinding[]; readonly unconfirmedFindingIds: readonly string[] }, degraded?: boolean): SecurityReviewReport",
+          "parameters": [
+            {
+              "name": "audit",
+              "type": "Extract<AuditOutcome, { kind: 'complete' }>",
+              "purpose": "The advisory results, scope, coverage and limits.",
+              "optional": false
+            },
+            {
+              "name": "confirmation",
+              "type": "{ outOfScopeFindings; unconfirmedFindingIds }",
+              "purpose": "What finding confirmation set apart.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "SecurityReviewReport",
+            "meaning": "The whole report."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "There is one finding per affected package version and advisory across all languages and projects, with checkId dependency-advisory, evidence naming the coordinate, enforcement advisory and no receipt id.",
+            "The supplemental markdown is the reporter's coverage text, the table of affected dependencies with each advisory's destination, and the limits, with all repository and service text passed through the reporter's plain-text escaping; the previous 'Unverified coverage' section is gone.",
+            "The report's scope states the commit and the named files, a named file that is gone being shown as such."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "AuditRequest, AuditScope, AuditOutcome, AuditRunner, AuditRunnerParts and AuditRunnerFactory (sc12)",
+        "change": "new",
+        "details": "The sc12 types exactly as the HLD sketches them, in a new audit-runner module of the language-coverage folder with auditRunnerFactory and shippedAuditRunner as its exports; AuditLedgerInput, ReplyLimits, CutCoverage and ReviewDetail are new types of the same module family.",
+        "schemaDiff": "export const auditRunnerFactory: AuditRunnerFactory; export function shippedAuditRunner(): AuditRunner",
+        "callSites": [
+          "src/workflow/security-review/handle-security-review-step.ts:342",
+          "src/workflow/security-review/run-security-review.ts:205"
+        ]
+      },
+      {
+        "entity": "ledger composition",
+        "change": "new",
+        "details": "The one pure mapping from the gatherer's result, the advisory results, unread inputs, graphs that could not be established and the snapshot's left-out content to the audit's ledger entries, with one dependency entry per directory, language and subject. It is the only place the audit's own entries are written.",
+        "schemaDiff": "composeAuditLedger(input: AuditLedgerInput): CoverageLedger",
+        "callSites": [
+          "src/workflow/security-review/collect-dependency-advisories.ts:56",
+          "src/workflow/security-review/run-security-review.ts:124"
+        ]
+      },
+      {
+        "entity": "review detail file",
+        "change": "new",
+        "details": "review-detail-<reviewId>.json inside the managed temp folder the caller allocated: the review id, the outcome kind ('stopped' or 'complete'), the scope, the whole coverage section, every stop reason, the limits, the degraded flag and the time, with no findings, receipts or verdict. It is written once per answer, only when a folder was given, and nothing is written to the repository. The calling agent reads it and decides what goes into its own review record.",
+        "schemaDiff": "{ kind: 'stopped' | 'complete'; reviewId: string; scope: AuditScope; coverage: CoverageSection; stops: readonly StopReason[]; limits: readonly CoverageEntry[]; degraded: boolean; at: string }",
+        "callSites": [
+          "src/daemon/managed-temp-rpc.ts:52",
+          "src/shared/managed-temp-ipc.ts:10"
+        ]
+      },
+      {
+        "entity": "SecurityReviewReport",
+        "change": "field-modify",
+        "details": "unresolvedDependencies and unavailableSources are removed; scope, coverage, limits, outOfScopeFindings and unconfirmedFindingIds are added. A finished review's durable REVIEW copy holds the whole report; a reply carries the report with its coverage cut.",
+        "schemaDiff": "- unresolvedDependencies\n- unavailableSources\n+ scope: AuditScope\n+ coverage: CoverageSection\n+ limits: readonly CoverageEntry[]\n+ outOfScopeFindings: readonly SecurityFinding[]\n+ unconfirmedFindingIds: readonly string[]",
+        "callSites": [
+          "src/workflow/security-review/run-security-review.ts:56",
+          "src/workflow/security-review/run-security-review.ts:144"
+        ]
+      },
+      {
+        "entity": "SecurityReviewStepResponse",
+        "change": "field-add",
+        "details": "A third member, stopped, and on done the path of the detail file or the reason it was not saved, with the totals of what a cut left out. Both replies are cut to the stated limits and carry full totals.",
+        "schemaDiff": "+ | { next: 'stopped'; stops: readonly StopReason[]; stopCount: number; markdown: string; degraded: boolean; detailPath?: string; detailNotSaved?: string }\ndone: + detailPath?: string; + detailNotSaved?: string; + totals: { entriesByHeading; limits; leftOut }",
+        "callSites": [
+          "src/workflow/security-review/handle-security-review-step.ts:74",
+          "src/workflow/security-review/handle-security-review-step.ts:83",
+          "src/daemon/steps/security-review-step.ts:79"
+        ]
+      },
+      {
+        "entity": "SecurityReviewStepDeps",
+        "change": "field-modify",
+        "details": "The collectDependencyAdvisories dependency is removed; an audit runner and a snapshot builder are added beside the freshness and model dependencies, so tests give stand-ins and production takes shippedAuditRunner and snapshotBuilderFactory.",
+        "schemaDiff": "- readonly collectDependencyAdvisories?: typeof collectDependencyAdvisories\n+ readonly auditRunner?: AuditRunner\n+ readonly snapshotBuilder?: SnapshotBuilder",
+        "callSites": [
+          "src/workflow/security-review/handle-security-review-step.ts:259",
+          "src/workflow/security-review/handle-security-review-step.ts:271"
+        ]
+      },
+      {
+        "entity": "the security review's dependency audit and the order of the step",
+        "change": "invariant-change",
+        "details": "Today the model is resolved first, the previous collector audits the named targets only, and nothing about a dependency can stop a review. The audit now runs on the copy before the model is resolved, covers the whole copy and can stop the review. An unavailable model is learnt only after the audit. The previous collector, its evidence type and the content identity stay in the repository, unused by the review.",
+        "schemaDiff": "stale-index decision -> copy -> audit -> (stopped: write the detail file to the caller's folder, answer) | (complete: model -> rounds on the copy -> confirm -> report, detail file written); the copy is removed in every ending",
+        "callSites": [
+          "src/workflow/security-review/handle-security-review-step.ts:342",
+          "src/workflow/security-review/collect-dependency-advisories.ts:664",
+          "src/workflow/security-review/run-security-review.ts:205"
+        ]
+      },
+      {
+        "entity": "the code pass prompt and session options",
+        "change": "field-modify",
+        "details": "When a snapshot is given, the read-only session's working folder is the copy's root and it carries the repository view; the prompt lists the named files and states the copy's scope. Without a snapshot nothing changes.",
+        "schemaDiff": "+ snapshot?: ReviewSnapshot on runSecurityCodePass and buildSecurityRoundHooks",
+        "callSites": [
+          "src/workflow/security-review/security-round-hooks.ts:41",
+          "src/workflow/security-review/security-round-hooks.ts:69",
+          "src/workflow/security-review/security-round-hooks.ts:107"
+        ]
+      },
+      {
+        "entity": "the insrc_security_review_step tool description and input",
+        "change": "field-modify",
+        "details": "The description names the third reply, stopped, says the review no longer gives a verdict when its audit cannot complete, and describes the optional detailFolder input and where the detail file is written.",
+        "schemaDiff": "description text; input gains optional detailFolder",
+        "callSites": [
+          "src/mcp/server.ts:782"
+        ]
+      },
+      {
+        "entity": "SecurityReviewStepFreshRequest",
+        "change": "field-add",
+        "details": "One optional field, detailFolder: the absolute path of a managed temp entry folder the calling agent allocated beforehand with the existing insrc_temp_* tools. The step writes the review detail file there and allocates, renews and releases nothing. The folder is held with a paused request's daemon-held state. A request without it is unchanged and its reply says the detail was not saved. The MCP tool's input gains the same optional field.",
+        "schemaDiff": "+ readonly detailFolder?: string | undefined",
+        "callSites": [
+          "src/workflow/security-review/handle-security-review-step.ts:52",
+          "src/workflow/security-review/handle-security-review-step.ts:66",
+          "src/mcp/server.ts:773"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc12",
+        "role": "implements",
+        "howDetails": "Implements the runner, its factory and the shipped composition exactly as the HLD sketches them, plus the ledger composer, the reply cut, the review detail file and the review step's use of them as its only dependency audit. The runner asks no registration, so the acceptance suite can audit a temporary repository."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Reads the registry's units to find each language's unit and its dependencies; takes no language decision."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Composes the ledger in its states, causes, skip reasons and not-checked reasons, using the existing snapshot-left-out skip reason."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Reads resolved dependencies, graph outcomes and unread inputs, and passes each unit to the advisory client."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Reads the provenance setting for the registered repository."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Gives the permission gate factory to the gatherer; the audit holds no gate of its own."
+      },
+      {
+        "contractId": "sc6",
+        "role": "consumes",
+        "howDetails": "Gives the settler to the gatherer."
+      },
+      {
+        "contractId": "sc7",
+        "role": "consumes",
+        "howDetails": "Gathers the copy once, with no ignore rules and the signal."
+      },
+      {
+        "contractId": "sc8",
+        "role": "consumes",
+        "howDetails": "Builds the whole section for the detail file and cuts it for a reply; passes every shown repository and service text through its plain-text escaping."
+      },
+      {
+        "contractId": "sc9",
+        "role": "consumes",
+        "howDetails": "Asks the stop rule for the decision; it adds no stop rule of its own."
+      },
+      {
+        "contractId": "sc10",
+        "role": "consumes",
+        "howDetails": "Looks up each language's distinct dependencies with the repository's provenance setting and the signal, and accepts results by position."
+      },
+      {
+        "contractId": "sc11",
+        "role": "consumes",
+        "howDetails": "Makes the copy through the snapshot builder, audits its root, reads settings for its repository, records its left-out content and named files, states its scope, runs the code rounds on it with its view and confirmation, and removes it in every ending."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The copy cannot be made: the repository is not a git working tree, a named path is unsafe or neither present nor committed, or git or the disk fails.",
+          "detection": "The snapshot builder rejects with SnapshotRefusedError or SnapshotFailedError before anything else of the review has run.",
+          "response": "The step rethrows it; the daemon wrapper turns it into the existing error reply carrying the message; no audit, model, round, detail file or receipt follows. The builder removes what it made.",
+          "userImpact": "The review gives no answer but the error, and the user corrects the request or the repository.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Gathering, the advisory client, the stop evaluator or the reporter fails in a way their contracts do not allow, including a ledger the evaluator refuses.",
+          "detection": "The call inside run rejects with an error that is not the signal's abort reason.",
+          "response": "The error leaves run and the step as an error reply; no round starts, no detail file is written and the copy is removed.",
+          "userImpact": "The review fails with an error and gives no verdict; a bug in composing the ledger is loud, never read as complete.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The advisory client throws for a reason other than cancellation, returns a different number of results, or returns a result that does not answer its place.",
+          "detection": "The call is guarded; the count of results is compared with what was asked, and at each place the result's coordinate and source are compared with the dependency's (a difference in the registry host alone is accepted).",
+          "response": "Every dependency left without an accepted result is unavailable with cause advisory-unavailable, which stops the review.",
+          "userImpact": "A faulty lookup is never read as clean, and a correct one for a private registry is not mistaken for a faulty one.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The advisory service is unreachable or answers unreadably, or a version cannot be compared.",
+          "detection": "The client returns unavailable or version-uncomparable for the dependency.",
+          "response": "An unavailable entry with the matching cause; the stop rule stops.",
+          "userImpact": "The stop names each package and what would resolve it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The review settings cannot be read when the audit starts.",
+          "detection": "The gatherer reads them first and records one failed entry with cause settings-unreadable at path '.', every unit being could-not-run.",
+          "response": "Nothing is looked up and the stop rule stops with that reason.",
+          "userImpact": "The user repairs the settings; nothing was run or sent on a guess.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The provenance setting becomes unreadable after gathering, before the lookup.",
+          "detection": "The runner's own read of the setting for the registered repository returns the unreadable marker.",
+          "response": "Nothing is sent; local-path and workspace dependencies are recorded in-repository, every other dependency is unavailable (not looked up) and one unavailable entry with cause settings-unreadable names the setting.",
+          "userImpact": "The review stops and names the setting to repair; no coordinate was sent without its mirrors and private name patterns.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language cannot establish a project's graph: it reports established false, or the gatherer recorded a refusal, a timeout or a changed copy for it.",
+          "detection": "A ProjectGraph with established false, with or without a gatherer entry for the same project.",
+          "response": "One unavailable entry with cause graph-not-established carrying the graph's reason is written for the project in every case, beside any entry the gatherer wrote.",
+          "userImpact": "A project is never silent: the stop names it, its reason and how to resolve it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language reports an input it could not read: a lockfile look-alike no reader reads, a format version it does not list, something it does not understand where no version is stated, or a lockfile that is not in the copy.",
+          "detection": "An UnreadInput in the graph outcome.",
+          "response": "One unavailable entry for its path with cause lockfile-unread, format-not-readable (naming any stated version) or lockfile-not-in-scope, never an audited entry for that project's dependencies from that input.",
+          "userImpact": "The project is not checked and is never reported as clean; the file is named.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A lockfile the language needs is not in scope: uncommitted and not named, named and deleted, or absent altogether.",
+          "detection": "The unread input's path is looked for in the snapshot's left-out list and named files.",
+          "response": "The entry says which of the three it is and what to do: commit or name it, restore it, or commit or name it.",
+          "userImpact": "The user is told the exact file and the exact fix.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The review detail cannot be saved: the caller gave no detailFolder, the folder is not an existing real folder directly under the managed temp root of the repository's checkout (a link, a folder of another checkout or another owner, an expired or removed entry), or the write fails.",
+          "detection": "The detail writer checks the folder against the daemon's managed temp resolution before writing and guards the write; every failure is returned, never thrown.",
+          "response": "The reply is still given, cut as usual, with a line and a detailNotSaved reason saying the full detail was not saved and what to do (allocate a managed temp entry and pass its folder); the failure is logged; nothing is written outside the folder and nothing in the repository, and the stop is not changed.",
+          "userImpact": "The stop is still given and the shown reasons are the cut ones; to see the rest the caller runs the review again with a valid folder. An infrastructure problem never turns a stop into a completion.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The caller cancels while the copy is made or the audit runs.",
+          "detection": "The signal given to the builder and the runner; both reject with its reason, and the step checks it between its stages.",
+          "response": "The step throws SecurityReviewCancelledError; a running tool session is ended, no further request is sent, no detail file, model or round follows and the copy is removed.",
+          "userImpact": "Cancellation takes effect without waiting for the audit to finish; only a program a tool run deliberately detached on macOS may still be running.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The security model is unavailable after the audit completed.",
+          "detection": "Resolving the model fails or returns unavailable.",
+          "response": "Refused as today with no fallback; no round starts and the copy is removed.",
+          "userImpact": "The user learns of it only after the audit has run and repeats the review once a model is available.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The selected provider cannot enforce the repository view, or a round fails after a complete audit.",
+          "detection": "The code pass rejects with RepositoryViewUnsupportedError, or the round rejects as today.",
+          "response": "The failing receipt is recorded as today, the review rejects and the copy is removed; no session is tried without the view.",
+          "userImpact": "No verdict; the user configures a provider that can enforce the view or runs the review again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The copy cannot be removed after the review.",
+          "detection": "remove rejects with SnapshotFailedError.",
+          "response": "The failure is logged and the review's own answer is returned unchanged; a later build removes the abandoned folder.",
+          "userImpact": "A private folder may remain on disk until the next review.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The composed ledger holds no entry at all, so the stop evaluator would refuse it.",
+          "detection": "The runner checks the entry count before evaluating.",
+          "response": "One unaccounted entry with cause walk-incomplete at path '.' says the copy holds no file to audit and what would resolve it.",
+          "userImpact": "An empty scope stops with a reason and is never reported as covered.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language is not fully supported, or none is registered (TypeScript before its support is built).",
+          "detection": "The gatherer records a refused entry with cause language-not-supported for the registry's refusal, or every file is unaccounted when no unit exists.",
+          "response": "The stop rule stops; no model, round or previous collector runs and the detail file is written when a folder was given.",
+          "userImpact": "The review fails with an error naming what is missing and no verdict.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A named path is neither in the working tree nor committed, or lies outside the repository.",
+          "detection": "The snapshot builder refuses it; the freshness check no longer throws for a missing named target but still rejects one outside the repository.",
+          "response": "SnapshotRefusedError with the path and the reason reaches the caller as the error reply.",
+          "userImpact": "The user corrects the request.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The repository path holds a character the copy or the session view cannot carry ('?', '{', '}' or a backslash).",
+          "detection": "The snapshot builder or the view refuses it before anything is written.",
+          "response": "The step answers with the existing error reply naming the character and saying to review from a path without it; no audit, model, round or detail file follows and the builder removes what it made.",
+          "userImpact": "Such a repository cannot be reviewed until it is reached by another path; this follows from Story s8's view and is accepted.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An infrastructure failure other than the detail file: the copy cannot be made or removed, the disk fails, the security model is unavailable, or the review is cancelled.",
+          "detection": "The builder, the model resolution or the signal reports it; none of these is a coverage gap.",
+          "response": "It is handled where it happens: the copy is removed, the review answers with a clear error (or SecurityReviewCancelledError), no detail file and no repository record is written, and nothing is left that blocks a new run.",
+          "userImpact": "The user runs the review again once the cause is fixed; only a functional failure, a stop, produces detail for the caller.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A repository whose files are all accounted for and whose languages are fully supported.",
+          "expected": "Complete: every dependency of every project has an advisory entry, the report states the commit and the named files, and the rounds run on the copy."
+        },
+        {
+          "input": "A repository with a package.json, requirements.txt or Cargo.toml and no registered language.",
+          "expected": "Stopped, naming each file as unaccounted and what would make it supported; nothing is sent and the previous collector is not called."
+        },
+        {
+          "input": "A repository with no files in the copy.",
+          "expected": "Stopped with the one walk-incomplete entry; never complete."
+        },
+        {
+          "input": "An established graph with no dependencies.",
+          "expected": "One audited entry for the project; nothing is sent for it."
+        },
+        {
+          "input": "The same dependency in many projects of one language.",
+          "expected": "Sent once; each project directory gets its own entry; one finding per advisory."
+        },
+        {
+          "input": "The same coordinate in one directory once from the public registry and once from an undeclared registry.",
+          "expected": "Looked up as two dependencies; one entry for the directory, taking the more serious state (not-checked when the public one is clean), its detail naming both."
+        },
+        {
+          "input": "A dependency from a private registry that declaring would not make public, so the client returns it without its host.",
+          "expected": "Accepted at its place and recorded as not checked; the review is not stopped on its account."
+        },
+        {
+          "input": "Only private, git, tarball and in-repository dependencies.",
+          "expected": "Complete; each is not checked or in-repository with its reason."
+        },
+        {
+          "input": "A project of a language that establishes its graph without a lockfile.",
+          "expected": "No lockfile entry and no stop on its account."
+        },
+        {
+          "input": "An uncommitted lockfile that the request does not name, of a language that cannot establish its graph without it.",
+          "expected": "Stopped, naming the file and saying to commit it or name it."
+        },
+        {
+          "input": "A lockfile the request names that has been deleted from the working tree.",
+          "expected": "Stopped, saying it was named and is deleted and is to be restored."
+        },
+        {
+          "input": "A lockfile or manifest stating a format version the language does not list.",
+          "expected": "The project is not checked, naming the file and the stated version; stopped."
+        },
+        {
+          "input": "A handler reports an unread input and also lists dependencies.",
+          "expected": "The dependencies keep their entries and the unread input has its own; the stop names the unread file."
+        },
+        {
+          "input": "A request naming two files of a large repository.",
+          "expected": "The whole copy is audited, not only the named files."
+        },
+        {
+          "input": "Hundreds of untracked files in a few folders.",
+          "expected": "One skipped entry per path, none stopping the review; the reply cuts the group and gives the total."
+        },
+        {
+          "input": "Thousands of ignored folders and links.",
+          "expected": "The detail file holds every one; the reply shows at most 200 entries of the group with the full total and the detail file's path."
+        },
+        {
+          "input": "A submodule or large file whose content is not on the machine.",
+          "expected": "Stopped by an unavailable entry with cause walk-incomplete naming it and how to fetch it."
+        },
+        {
+          "input": "Thousands of stop reasons.",
+          "expected": "The reply lists at most 200, at most 20 per cause in the text, with the count; the detail file holds all."
+        },
+        {
+          "input": "A named file deleted from the working tree but committed.",
+          "expected": "Admitted: the freshness check does not throw, the copy holds the committed version removed as s8 states, and the report's scope shows it as gone."
+        },
+        {
+          "input": "A temporary git repository with no settings entry, audited directly through the runner.",
+          "expected": "Audited with the default settings; nothing asks whether it is registered."
+        },
+        {
+          "input": "A review resumed with proceed:false (degraded).",
+          "expected": "The audit is the same; the degraded flag concerns only the graph and is carried on the report and the detail file."
+        },
+        {
+          "input": "A round finding that names a file the copy does not hold.",
+          "expected": "Set apart as out of scope in the report, not counted among the findings."
+        },
+        {
+          "input": "A language whose unit failed.",
+          "expected": "Its dependencies are not looked up; its own failed entry stops the review."
+        },
+        {
+          "input": "Two reviews of the same repository at the same time.",
+          "expected": "Each has its own copy, review id, detail file and answer; neither removes the other's folder."
+        },
+        {
+          "input": "A stopped review with no detailFolder in the request.",
+          "expected": "The reply is cut as usual and says the detail was not saved because no folder was given; nothing else changes."
+        },
+        {
+          "input": "A detailFolder that is not a direct entry of the checkout's managed temp root, or is a link, or has expired.",
+          "expected": "Nothing is written there; the reply says the detail was not saved and why."
+        },
+        {
+          "input": "A detailFolder given on a request that pauses with confirm_wait and is later resumed.",
+          "expected": "The daemon holds the folder with the paused request's state, so the resumed call writes to the same folder; the resumed request carries no folder of its own."
+        },
+        {
+          "input": "A complete audit and a finished review with a detailFolder.",
+          "expected": "The detail file of kind 'complete' holds the whole coverage and limits, the reply carries its path and the cut coverage, and the durable REVIEW copy of the finished review is written as today."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "There is no flag, setting or argument that skips the audit or ignores a stop, and no stop is turned into a completion by anything the step does after it.",
+          "source": "c12"
+        },
+        {
+          "text": "The previous dependency collector, its evidence type, the content identity and their tests are left in the repository and working; the review simply no longer calls them.",
+          "source": "c13"
+        },
+        {
+          "text": "A failed round still records its failing receipt, an unavailable model is refused with no fallback, and dependency findings carry the check id dependency-advisory and no receipt id.",
+          "source": "c13"
+        },
+        {
+          "text": "confirm_wait, the stale-index pause and the existing request shapes and done fields keep their meaning (the one new optional request field, detailFolder, changes none of them); a single-use state token still cannot be replayed.",
+          "source": "c12"
+        },
+        {
+          "text": "A cancelled review sends no further advisory request and gives no findings or verdict, and the copy is removed in every ending.",
+          "source": "c19"
+        },
+        {
+          "text": "The step writes no review record to the repository for a stop and writes its detail only into a managed temp folder the caller allocated and that belongs to the checkout; a finished review's REVIEW copy still goes only through the guarded durable copy; and project tooling runs only through the permission gate the gatherer holds.",
+          "source": "c6"
+        },
+        {
+          "text": "An infrastructure failure never turns a stop into a completion and never leaves a copy behind, and only a stop produces a detail file of kind 'stopped'.",
+          "source": "c12"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict (the daemon's convention, as handle-security-review-step.test.ts uses); live-service tests gated by INSRC_LIVE_TESTS=1",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the ledger composition, the reply cut, the review detail file and the runner's order, over stand-in parts and hand-made inputs.",
+          "subjects": [
+            "composeAuditLedger dependency entries: matched and clean are audited, in-repository, not-checked with reason and host, unavailable and version-uncomparable, each with what would resolve it",
+            "composeAuditLedger gives one entry per directory, language and subject and takes the most serious state, its detail naming each source",
+            "composeAuditLedger: an established graph with no dependency has one audited entry named by the project kind",
+            "composeAuditLedger required test (the 2026-12-06 decision): a graph with established false and no gatherer entry gets a graph-not-established entry carrying the handler's reason; the same graph with the gatherer's refusal or timeout entry gets both",
+            "composeAuditLedger unread inputs: lockfile-lookalike gives lockfile-unread naming the file, format-not-listed and not-understood give format-not-readable naming any stated version, lockfile-not-in-scope gives lockfile-not-in-scope, and none is ever audited",
+            "composeAuditLedger lockfile wording: an uncommitted unnamed file is to be committed or named, a named deleted file is to be restored, an absent file is to be committed or named",
+            "composeAuditLedger left-out content: uncommitted-change, ignored-directory and ignored-link are skipped as snapshot-left-out and content-unavailable is unavailable with walk-incomplete and its fetch command",
+            "composeAuditLedger gives a failed or could-not-run unit no dependency entries and never throws for a well-typed input",
+            "audit runner: gathers once with ignore rules none, patterns settle and graphs true, for the registered repository's settings and the copy's root",
+            "audit runner: one lookup per language over distinct dependencies in registry order, results accepted by position, a wrong count or a result that does not answer its place makes the dependency unavailable",
+            "audit runner: an unreadable provenance setting sends nothing, records local-path and workspace as in-repository and the rest as unavailable, and adds a settings-unreadable entry",
+            "audit runner: an empty composed ledger gets the one walk-incomplete entry and stops",
+            "audit runner: a stop gives stops, scope and coverage and no advisories; a complete audit gives every advisory result in order and the evaluator's limits",
+            "audit runner: the signal aborted before gathering, during gathering, between languages and during a lookup rejects with its reason and no later request is sent",
+            "cutCoverageForReply: at most 200 entries per heading, at most 200 stops and 20 per cause in the text, full totals, input unchanged, never throws",
+            "writeReviewDetail: writes review-detail-<reviewId>.json into a folder that is a direct entry of the checkout's managed temp root, owner-only, whole and without following a link; returns its path; returns notSaved (never throws) for no folder, a link, a folder of another checkout, another owner, an expired or missing folder or a failed write; writes nothing in the repository or outside the folder"
+          ],
+          "fixturesNeeded": [
+            "A stand-in language unit and registry with scripted graph outcomes, unread inputs and refusals",
+            "A stand-in advisory client and a stand-in advisory transport with scripted answers, call counts and an abortable wait",
+            "A scripted gatherer factory returning a fixed GatherResult",
+            "A snapshot stand-in with named files and left-out entries of every kind",
+            "A temporary managed temp root with allocated entry folders (own, another checkout's, a link, expired) standing in for the daemon's managed temp resolution"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Run the real step handler with the real audit runner, the real snapshot builder and the real ledger over a temporary git repository, with stand-ins only for the model, the advisory service and the code sessions.",
+          "subjects": [
+            "A complete audit resolves the model, runs both rounds on the copy with its root as the session's working folder and the repository view, confirms findings against the copy and reports the commit, the named files, the coverage and the limits",
+            "A repository with no registered language answers stopped: no model is resolved, no round runs, no receipt is written, the previous collector is never called, nothing is written to the repository, and the detail file in the caller's folder holds every reason",
+            "A stopped answer carries the cut reasons with their full count and the detail file's path, the text states no findings and no verdict are given, and the copy's folder is gone afterwards",
+            "A stopped answer with no detailFolder, or with a folder that is not a managed temp entry of the checkout, still answers and says the detail was not saved and why; the stop is unchanged",
+            "A named file that is deleted but committed is admitted: the freshness check does not throw and the report's scope shows the file as gone; a path that is neither present nor committed is refused with the builder's message",
+            "The step order: stale index pause first, then the copy, then the audit, then the model; an unavailable model after a complete audit is refused with no fallback and the copy removed",
+            "A round that fails after a complete audit records its failing receipt as today and the copy is removed; a provider that cannot enforce the view is refused with no session started",
+            "Cancelling while the copy is made, while the audit runs and before the rounds throws SecurityReviewCancelledError, writes no detail file, resolves no model, and removes the copy",
+            "The audit sends no coordinate beyond the advisory client and runs no program beyond the gatherer's permission gate; the previous collector is not called",
+            "The report holds one finding per affected package version and advisory across projects and languages, with check id dependency-advisory and no receipt id, and its supplemental text escapes repository and service text through the reporter",
+            "Two reviews of one repository at the same time each answer their own detail file and copy",
+            "A detailFolder given on a request that pauses with confirm_wait is held with the paused state, so the resumed call writes the detail file to the same folder",
+            "A finished review with a detailFolder writes a detail file of kind 'complete' beside the unchanged durable REVIEW copy, and the reply carries the cut coverage and its path",
+            "An infrastructure failure (copy cannot be made, model unavailable, cancellation) writes no detail file, leaves no copy behind, and the same review can be run again at once",
+            "A repository path holding '?', '{', '}' or a backslash is refused with an error reply naming the character"
+          ],
+          "fixturesNeeded": [
+            "A temporary git repository with committed, uncommitted, named, deleted and ignored files and a lockfile of each kind",
+            "A scripted model selection and a scripted read-only session that returns findings naming copy and absent files",
+            "The daemon's step state store test seam for the stale-index pause"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Pin the exported sc12 shapes and the behaviour existing callers rely on.",
+          "subjects": [
+            "The exported types match the sc12 sketch, the stopped member of the step response and the optional detailFolder request field",
+            "The step's request shapes, confirm_wait and the done reply's existing fields are unchanged, and the existing handle-security-review-step tests for registration, containment, the freshness pause and degraded runs pass with only their dependency stand-ins changed",
+            "The step's deps and the tool's input offer no flag, setting or argument that skips the audit or ignores a stop",
+            "The previous collector and its tests pass unchanged and nothing in the review imports it",
+            "The daemon wrapper serialises a stopped reply, accepts the optional detailFolder, and the MCP tool description and input name them",
+            "A read-only session without a snapshot builds exactly today's arguments and prompt"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "A real daemon, a real repository and a real code session, run only with INSRC_LIVE_TESTS=1.",
+          "subjects": [
+            "A real review of a registered temporary repository holding a package.json and no registered language, given a managed temp folder the test allocated with the insrc_temp_* tools, stops, names the file, writes the detail file there and leaves no folder behind",
+            "Cancelling a real review while its audit runs ends the audit, sends no further request and returns no findings or verdict"
+          ],
+          "fixturesNeeded": [
+            "A running daemon with a registered temporary repository",
+            "An installed claude CLI for the round check"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac51",
+          "provingTests": [
+            "audit-ledger.test.ts: composeAuditLedger dependency entries: matched and clean are audited, in-repository, not-checked with reason and host, unavailable and version-uncomparable, each with what would resolve it",
+            "audit-runner.test.ts: audit runner: a stop gives stops, scope and coverage and no advisories; a complete audit gives every advisory result in order and the evaluator's limits",
+            "handle-security-review-step-audit.test.ts: A complete audit resolves the model, runs both rounds on the copy with its root as the session's working folder and the repository view, confirms findings against the copy and reports the commit, the named files, the coverage and the limits"
+          ]
+        },
+        {
+          "criterionId": "ac52",
+          "provingTests": [
+            "handle-security-review-step-audit.test.ts: A repository with no registered language answers stopped: no model is resolved, no round runs, no receipt is written, the previous collector is never called, nothing is written to the repository, and the detail file in the caller's folder holds every reason",
+            "handle-security-review-step-audit.test.ts: The step's deps and the tool's input offer no flag, setting or argument that skips the audit or ignores a stop",
+            "audit-runner.test.ts: audit runner: an empty composed ledger gets the one walk-incomplete entry and stops"
+          ]
+        },
+        {
+          "criterionId": "ac53",
+          "provingTests": [
+            "review-detail.test.ts: writeReviewDetail: writes review-detail-<reviewId>.json into a folder that is a direct entry of the checkout's managed temp root, owner-only, whole and without following a link; returns its path; returns notSaved (never throws) for no folder, a link, a folder of another checkout, another owner, an expired or missing folder or a failed write; writes nothing in the repository or outside the folder",
+            "handle-security-review-step-audit.test.ts: A stopped answer carries the cut reasons with their full count and the detail file's path, the text states no findings and no verdict are given, and the copy's folder is gone afterwards",
+            "handle-security-review-step-audit.test.ts: A stopped answer with no detailFolder, or with a folder that is not a managed temp entry of the checkout, still answers and says the detail was not saved and why; the stop is unchanged"
+          ]
+        },
+        {
+          "criterionId": "ac54",
+          "provingTests": [
+            "audit-ledger.test.ts: composeAuditLedger lockfile wording: an uncommitted unnamed file is to be committed or named, a named deleted file is to be restored, an absent file is to be committed or named"
+          ]
+        },
+        {
+          "criterionId": "ac55",
+          "provingTests": [
+            "audit-ledger.test.ts: composeAuditLedger unread inputs: lockfile-lookalike gives lockfile-unread naming the file, format-not-listed and not-understood give format-not-readable naming any stated version, lockfile-not-in-scope gives lockfile-not-in-scope, and none is ever audited"
+          ]
+        },
+        {
+          "criterionId": "ac56",
+          "provingTests": [
+            "audit-ledger.test.ts: composeAuditLedger unread inputs: lockfile-lookalike gives lockfile-unread naming the file, format-not-listed and not-understood give format-not-readable naming any stated version, lockfile-not-in-scope gives lockfile-not-in-scope, and none is ever audited",
+            "audit-ledger.test.ts: composeAuditLedger required test (the 2026-12-06 decision): a graph with established false and no gatherer entry gets a graph-not-established entry carrying the handler's reason; the same graph with the gatherer's refusal or timeout entry gets both"
+          ]
+        },
+        {
+          "criterionId": "ac57",
+          "provingTests": [
+            "audit-runner.test.ts: audit runner: the signal aborted before gathering, during gathering, between languages and during a lookup rejects with its reason and no later request is sent",
+            "handle-security-review-step-audit.test.ts: Cancelling while the copy is made, while the audit runs and before the rounds throws SecurityReviewCancelledError, writes no detail file, resolves no model, and removes the copy",
+            "audit-runner.live.test.ts: Cancelling a real review while its audit runs ends the audit, sends no further request and returns no findings or verdict"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "A security review resolves its model first, then calls the previous dependency collector over the named targets only (handle-security-review-step.ts:353), then runs two code rounds in the live checkout with a content identity it recomputes before each round (run-security-review.ts:205). The collector audits only npm, cargo and the Python managers and nothing about a dependency can stop a review; unresolved and unavailable sources are two string lists on the report. The step answers confirm_wait or done only, and refuses a named file that is deleted but committed (handle-security-review-step.ts:313). A finished review is copied to REVIEW-<reviewId>.json by finalizeAndCleanup (checkpoint.ts:640); a failed one writes no detail for its caller. The code pass starts its read-only session in the repository (security-round-hooks.ts:69) and findings are not confirmed against any copy.",
+      "stateAfter": "The review makes a private copy after the freshness decision and runs the audit on it before the model is resolved. The audit gathers the whole copy through the registered languages, looks up each language's dependencies once, writes every outcome, unread input, graph that could not be established and left-out path into one ledger, and the stop rule decides. A stop answers { next: 'stopped' } with the cut reasons and gives no findings or verdict; the whole coverage and every reason are written as one detail file into a managed temp folder the calling agent allocated and passed as the optional detailFolder, the reply carries the file's path (or says it was not saved), and the calling agent writes its own REVIEW file from it; the step writes nothing to the repository for a stop. A complete audit resolves the model and runs both rounds on the copy with the session view and finding confirmation, and the report states the commit, the named files, the coverage and the limits. A named file deleted but committed is admitted. The copy is removed in every ending, and an infrastructure failure writes no detail and can be run again at once. The previous collector, its evidence type and the content identity stay in the repository, unused by the review. While no language unit is registered, every review of a repository with files stops.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the audit runner, its factory, the shipped composition, the ledger composer and the reply cut as new modules of the language-coverage folder, with their tests over stand-in parts. Nothing imports them yet.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the review detail writer beside the security review: it checks a caller-supplied folder against the daemon's managed temp resolution and writes one owner-only JSON file there without following a link, with its tests. It allocates, renews and releases no managed temp entry and writes nothing in the repository.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Give the code pass and the round hooks an optional snapshot; with one, the session starts in the copy's root with the repository view and the prompt states the scope. Calls without a snapshot stay exactly as they are.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Change runSecurityReview, assembleSecurityReport and the report type to take the complete audit and the snapshot, drop the content-identity checks and the two old string lists, add scope, coverage, limits and the confirmation results, and update the report and orchestrator tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Switch the step handler: stop throwing for a missing named target during the freshness check, add the optional detailFolder to the fresh request (held with a paused request's state) and to the MCP tool's input, make the copy after the freshness decision, run the audit before the model, answer stopped with the detail file's path on a stop, run the rounds on the copy on a complete audit, remove the copy in every ending, replace the collector dependency with the audit runner and the snapshot builder, and name the third reply and the new input in the daemon wrapper's tests and the MCP tool description. Update the existing handler tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "Run the live checks (a real review that stops with a folder allocated through the insrc_temp_* tools, and a cancelled one) and record the result.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The review's behaviour changes on purpose and with no flag (ac52, k15, k16): from this release the previous dependency audit is not used, a repository with a language that is not fully supported, or with files no language accounts for, fails with a stopped answer, and until language units are registered that is every repository with files. Callers see one new reply member, stopped, beside confirm_wait and done, and one new optional request field, detailFolder; the request shapes, confirm_wait and the done reply's existing fields keep their meaning, and the done reply gains the detail file's path (or the reason it was not saved) and totals. A caller that does not pass a folder still gets the stop and the cut reasons but not the full detail. The calling agent, not the step, writes the REVIEW file for a stop. SecurityReviewReport loses unresolvedDependencies and unavailableSources (only the review itself read them) and gains scope, coverage, limits and the confirmation results. The previous collector, its tests and the content identity module are untouched and still pass. Code that calls runSecurityReview or buildSecurityRoundHooks directly must pass the audit and the snapshot; in this repository only the step handler and the tests do. Reverting the change restores today's behaviour; detail files already written stay in their temp folders until the caller's lease ends and are read by nothing else.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "One runner that gathers the copy once, looks up once per language, composes one ledger and hands the review a complete audit or a stop, with the stop's full detail passed to the caller through a caller-allocated managed temp folder",
+        "oneLineSummary": "The sketched sc12 runner, with the step making the copy, running the audit before any model or round, and answering a stop with a cut reply plus a detail file in the caller's managed temp folder.",
+        "approach": "Add the audit runner and its factory exactly as the HLD sketches them. run gathers the snapshot's root once with ignore rules 'none' and the stored patterns settled, then for each language in registry order looks up the distinct dependencies of its established graphs once through the advisory client with the repository's provenance setting, and composes one ledger from the gatherer's entries, every dependency's advisory outcome, each unread input, each established:false graph (always, beside any refusal or timeout entry the gatherer wrote) and the snapshot's left-out content (skipped as snapshot-left-out, or unavailable with cause walk-incomplete). The stop evaluator decides; the reporter builds the section. The step makes the copy after the freshness decision, runs the audit, and only a complete audit resolves the model and runs the two rounds on the copy with the session view and finding confirmation. A stop is answered with a new 'stopped' reply cut to fixed limits with full totals; the whole coverage and every stop reason are written as one JSON detail file into a managed temp folder the CALLER allocated beforehand and passed in the request as one new optional field, and the reply carries that file's path. The calling agent reads it and writes its own REVIEW file; the step writes no repository record. With no folder given, or a folder that cannot be written, the reply says the detail was not saved and nothing else changes. The copy is removed in every ending. The previous collector is no longer called and is left in the repository. runSecurityReview takes the complete audit and the snapshot in place of the old evidence, and the report gains scope, coverage and limits.",
+        "pros": [
+          "Meets ac51 to ac57 with the parts the neighbouring Stories already build, and nothing is decided twice",
+          "A stop costs no model call and writes no receipt, finding, verdict or repository record (ac52, ac53)",
+          "One lookup per language over distinct coordinates sends the fewest requests and matches the advisory client's serial batches",
+          "Cancellation has one path: the signal goes to the builder and the runner, and the rounds never start after it",
+          "The detail file uses the existing managed temp ownership unchanged: the caller owns the lease, so no new ownership rule is added and the caller controls how long the file lives"
+        ],
+        "cons": [
+          "Reshapes three existing exports at once: the step handler, runSecurityReview and SecurityReviewReport",
+          "The model's availability is learnt only after the audit has run",
+          "The ledger composer is a large pure function with many source mappings to test",
+          "The caller must allocate a managed temp entry before the review to receive the detail, and the request gains one optional field"
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Look up project by project inside the gathering loop",
+        "oneLineSummary": "Ask the advisory client for each project's dependencies as its graph is read, instead of once per language.",
+        "approach": "Keep the sc12 shapes, but call the advisory client from inside the per-project loop right after a project's graph is read, so each project is looked up on its own and its entries are written as they arrive. The same ledger, stop rule, step order, detail file and removal apply. Distinct coordinates are not shared between projects, so the same package in many projects is asked again for each.",
+        "pros": [
+          "Entries for a project are final as soon as its graph is read, so progress could be reported per project",
+          "No cross-project grouping step to design or test"
+        ],
+        "cons": [
+          "The same coordinate is sent once per project, multiplying requests on a monorepo against a service limited to serial batches of 100",
+          "Gathering and lookup become interleaved, so a cancellation or a failed lookup can leave a partly written ledger",
+          "The advisory client is written to take a language's whole dependency list (sc10), so per-project calls waste its batching"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "It is partial on ac51: a coordinate shared by projects is asked once per project, so two projects could record different outcomes for the same coordinate if the service answers differently between calls. It is partial on ac53 for the same wording gap as a1, partial on ac57 because interleaving gathering and lookup sends more requests before a cancel, and partial on sc12 because the advisory client (sc10) is written for a language's whole dependency list and the HLD's performance target is one serial request flow, which per-project calls multiply."
+      },
+      {
+        "id": "a3",
+        "name": "Translate the audit into the previous evidence type and keep the review's interface",
+        "oneLineSummary": "Run the new audit but hand the rounds a SecurityAdvisoryEvidence built from it, leaving runSecurityReview and the report unchanged.",
+        "approach": "Build SecurityAdvisoryEvidence from the audit outcome (matches from matched advisories, unresolvedDependencies and unavailableSources from the ledger) and pass it to the unchanged runSecurityReview, with the step still resolving the model first and making the copy only for the audit. The report keeps its current fields and the coverage section is appended to the markdown by the step.",
+        "pros": [
+          "The smallest change to run-security-review.ts and the report type",
+          "The content-identity checks and their tests are untouched"
+        ],
+        "cons": [
+          "The report would carry no scope, no coverage and no limits, so ac51 and ac53 cannot be shown from the report or the detail the caller receives",
+          "Content identity is computed over the live files, not the copy, so it would refuse a review for a change the copy is protected from",
+          "The evidence type has no place for a declared limit, a skipped path or a held pattern, so the translation is lossy and a clean-looking report could hide what was not checked",
+          "The old collector's manager list and 'unsupported' managers stay in the evidence shape the report keeps describing"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "It violates sc12 and is partial on ac51, ac52, ac53, ac55 and ac56: the previous evidence type cannot carry limits, skipped paths or held patterns, so the report could look clean while hiding what was not checked, the model would still be resolved before the audit decides, and the detail the caller receives would hold the translated evidence and not the whole coverage."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "Settled by the user (2026-12-06): the audit runs before the model, so an unavailable model is learnt only after the audit; only a stop writes detail for the caller, infrastructure failures (copy, disk, model, temp folder, cancellation) are handled, clean up and can be run again with no detail; a deleted-but-committed named file is admitted and a path neither present nor committed is an error reply; an empty copy stops with one walk-incomplete entry at '.'; the second graph-not-established entry beside a gatherer refusal or timeout entry stays; no lookups for a failed unit; neighbour factory export names are not pinned here; cancellation covers the copy and the audit only; paths holding '?', '{', '}' or a backslash stay unreviewable with a clear error.",
+      "HLD back-flow (not an amendment type the schema offers, so raised here): ac53 and the HLD's sc12 boundary and observability wording say a stopped review keeps a record in the repository; by the user's decision of 2026-12-06 the calling agent writes the REVIEW file and this step only hands it the full detail through a managed temp folder. The HLD's boundary.internal ('the failed answer and the record kept in the repository'), its observability sentence ('is kept as a record') and ac53 need rewording to match; this LLD is written to the decision.",
+      "The request gains one optional field, detailFolder, on the fresh step request and the MCP tool input. The caller allocates the managed temp entry first with the insrc_temp_* tools (the entry belongs to the caller's process with a five-minute renewable lease); a caller that passes none still gets the stop and the cut reasons, with a line saying the detail was not saved. Confirm that an optional field, not a required one, is what is wanted.",
+      "The detail writer checks the folder against the daemon's managed temp resolution (a real folder, a direct entry of the checkout's managed root, owned by the current user) before writing. Whether the daemon-side check can use admitManagedTempProject and daemonTempAuthority from the request path of a step, or needs a small new helper in the daemon's managed temp module, is for the build to settle; the behaviour (write only into a valid caller-owned entry, never allocate) is fixed here.",
+      "The reply limits (200 entries per heading, 200 stop reasons, 20 per cause in the text) are starting values carried from the earlier audit design and are not measured; the detail file always holds everything whole. They are to be tuned after real runs.",
+      "The production composition (shippedAuditRunner) uses the factory each neighbouring Story exports; only some designs name their export (advisoryClientFactory and httpAdvisoryTransport, permissionGateFactoryProvider, patternSettlerFactory, snapshotBuilderFactory). The names for the gatherer, reporter, stop evaluator, settings store, registry and version comparers are fixed when those Stories are built and wiring them is a one-line change here.",
+      "The security review is disabled today and nobody calls it (c13), so the new stopped reply, the new request field and the removed report fields break no caller. This Story keeps the old collector and its tests unchanged.",
+      "Still open between Stories: the build order of the shared daemon parts between Story s6 and this Story, to be settled when they are planned.",
+      "The seven invariants cite the HLD assumptions c12, c13, c19 and c6, the ids this Story rests on, because the step schema takes only a cN id; several match them loosely.",
+      "Self-audit gaps (partial): cd1 (shippedAuditRunner, composeAuditLedger, cutCoverageForReply, writeReviewDetail and their types are new names that appear in no HLD sketch), dm1 (the new modules have no caller until this Story's step change), ep3 (invariants cite assumptions, not bundles), alt2 (Epic constraints and consumed contracts are scored through the acceptance criteria), sbdry3 (the stop-detail wording departs from the HLD's repository-record wording by the user's decision) and sbdry5 (the step also decides admission of a deleted committed file, which Story s8 left to it)."
+    ],
+    "sequenceDefinition": {
+      "id": "seq-s9-audit",
+      "narrative": "Shows the order of one security review: the stale-index pause, the private copy, the audit that either stops the review (the full detail going to the caller's managed temp folder) or completes it, and only then the model and the two code rounds on the copy; the copy is removed in every ending.",
+      "participants": [
+        {
+          "id": "caller",
+          "label": "Caller (MCP tool or daemon step)",
+          "description": "Sends a fresh or resumed request and an optional cancel signal, and receives confirm_wait, stopped or done."
+        },
+        {
+          "id": "step",
+          "label": "Review step",
+          "description": "handleSecurityReviewStep: admits the repository, decides freshness, then orders the copy, the audit, the model and the rounds."
+        },
+        {
+          "id": "builder",
+          "label": "SnapshotBuilder (s8)",
+          "description": "Makes and removes the private copy of the latest commit plus the named files."
+        },
+        {
+          "id": "runner",
+          "label": "AuditRunner",
+          "description": "Gathers the copy once, looks up each language's dependencies, composes one ledger, applies the stop rule and builds the coverage section."
+        },
+        {
+          "id": "gatherer",
+          "label": "Gatherer (s4)",
+          "description": "Walks the copy, runs each language and records files, graphs and failures as ledger entries."
+        },
+        {
+          "id": "advisory",
+          "label": "AdvisoryClient (s7)",
+          "description": "Looks up only public coordinates, one language at a time."
+        },
+        {
+          "id": "detail",
+          "label": "Review detail writer",
+          "description": "Writes review-detail-<reviewId>.json into the managed temp folder the caller allocated, after checking the folder; the calling agent reads it and writes its own REVIEW file."
+        },
+        {
+          "id": "rounds",
+          "label": "Model and code rounds",
+          "description": "Resolve the security model and run two read-only rounds on the copy with its view; findings are confirmed against the copy."
+        }
+      ],
+      "messages": [
+        {
+          "from": "caller",
+          "to": "step",
+          "label": "start (repoPath, targets, detailFolder?) or resume (state, proceed)",
+          "kind": "call",
+          "description": "The request gains one optional field, detailFolder, a managed temp entry folder the caller allocated; other shapes are unchanged."
+        },
+        {
+          "from": "step",
+          "to": "step",
+          "label": "admit, check containment, decide freshness",
+          "kind": "recurse",
+          "description": "A stale index pauses with confirm_wait as today; a missing named target no longer throws here."
+        },
+        {
+          "from": "step",
+          "to": "builder",
+          "label": "create(repoPath, named paths, signal)",
+          "kind": "call",
+          "description": "The copy is made after the freshness decision and never held in the state token."
+        },
+        {
+          "from": "builder",
+          "to": "step",
+          "label": "ReviewSnapshot",
+          "kind": "return",
+          "description": "Refusal or failure leaves the step as an error reply."
+        },
+        {
+          "from": "step",
+          "to": "runner",
+          "label": "run({ snapshot }, signal)",
+          "kind": "call",
+          "description": "Settings are read for the registered repository; content only from the copy."
+        },
+        {
+          "from": "runner",
+          "to": "gatherer",
+          "label": "gather(ignore rules none, settle, graphs)",
+          "kind": "call",
+          "description": "Once for the whole copy."
+        },
+        {
+          "from": "gatherer",
+          "to": "runner",
+          "label": "units and ledger",
+          "kind": "return",
+          "description": "Includes refused, failed and unaccounted entries."
+        },
+        {
+          "from": "runner",
+          "to": "advisory",
+          "label": "lookup(unit, distinct dependencies, provenance, signal)",
+          "kind": "call",
+          "note": "once per completed language, in registry order",
+          "description": "Results are accepted by position."
+        },
+        {
+          "from": "advisory",
+          "to": "runner",
+          "label": "one result per dependency",
+          "kind": "return",
+          "description": "Unavailable and uncomparable results become stop reasons."
+        },
+        {
+          "from": "runner",
+          "to": "runner",
+          "label": "compose ledger, evaluate stop rule, build coverage",
+          "kind": "recurse",
+          "description": "One entry per directory, language and subject; the audit's own entries are written only here."
+        },
+        {
+          "from": "runner",
+          "to": "step",
+          "label": "complete or stopped outcome",
+          "kind": "return",
+          "description": "Rejects with the signal's reason when cancelled."
+        },
+        {
+          "from": "step",
+          "to": "detail",
+          "label": "stopped (or complete): write the detail file",
+          "kind": "call",
+          "description": "Only the caller's own folder is written; with no valid folder the reply says the detail was not saved. Nothing is written to the repository."
+        },
+        {
+          "from": "step",
+          "to": "rounds",
+          "label": "complete: resolve model, run rounds on the copy",
+          "kind": "call",
+          "description": "No model is resolved and no round runs after a stop."
+        },
+        {
+          "from": "step",
+          "to": "builder",
+          "label": "remove the copy",
+          "kind": "call",
+          "description": "In every ending; a failure to remove is logged only."
+        },
+        {
+          "from": "step",
+          "to": "caller",
+          "label": "stopped (cut reasons, detail file path) or done (report)",
+          "kind": "return",
+          "description": "Replies are cut to fixed limits with full totals; the detail file holds everything."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S009/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md",
+      "quotedText": "Unsupported ecosystems or unresolved coverage gaps stop the review."
+    },
+    {
+      "id": "c12",
+      "kind": "stakeholder",
+      "ref": "user decision in chat on when the stop is enforced",
+      "quotedText": "go with option 1"
+    },
+    {
+      "id": "c13",
+      "kind": "stakeholder",
+      "ref": "user decision in chat that the security review needs no legacy support",
+      "quotedText": "review is disabled, no one calls the security review till the review orchestration is built"
+    },
+    {
+      "id": "c19",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:71",
+      "quotedText": "**Cancellable.**"
+    },
+    {
+      "id": "c80",
+      "kind": "code",
+      "ref": "src/workflow/security-review/handle-security-review-step.ts:353",
+      "quotedText": "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+    },
+    {
+      "id": "c81",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:205",
+      "quotedText": "export function runSecurityReview("
+    },
+    {
+      "id": "c82",
+      "kind": "code",
+      "ref": "src/workflow/security-review/security-round-hooks.ts:69",
+      "quotedText": "export async function runSecurityCodePass("
+    },
+    {
+      "id": "c83",
+      "kind": "code",
+      "ref": "src/workflow/review-round/checkpoint.ts:640",
+      "quotedText": "export async function finalizeAndCleanup(reviewId: string, finalOutput: unknown): Promise<void> {"
+    },
+    {
+      "id": "c84",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:664",
+      "quotedText": "export async function collectDependencyAdvisories(\n"
+    }
+  ]
+}

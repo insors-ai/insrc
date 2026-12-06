@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
+not ok 1 - ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
+  ---
+  duration_ms: 6514.41063
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:1:7848'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: zero full-document work during mirrors {"parse":1,"serialize":0,"equivalent":0,"intent":0,"digest":5}
+        at ensure (http://127.0.0.1:46681/fixture.js:142346:23)
+        at http://127.0.0.1:46681/fixture.js:142435:9</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:46681/fixture.js:142346:23)
+    http://127.0.0.1:46681/fixture.js:142435:9</pre>
+    runScratchBrowser (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async qualify (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:24:16)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:75:160)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
+not ok 2 - ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
+  ---
+  duration_ms: 0.414741
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:1:8375'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: zero full-document work during mirrors {"parse":1,"serialize":0,"equivalent":0,"intent":0,"digest":5}
+        at ensure (http://127.0.0.1:46681/fixture.js:142346:23)
+        at http://127.0.0.1:46681/fixture.js:142435:9</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:46681/fixture.js:142346:23)
+    http://127.0.0.1:46681/fixture.js:142435:9</pre>
+    runScratchBrowser (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async qualify (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:24:16)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:75:160)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement
+not ok 3 - ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement
+  ---
+  duration_ms: 0.095648
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:1:8808'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: zero full-document work during mirrors {"parse":1,"serialize":0,"equivalent":0,"intent":0,"digest":5}
+        at ensure (http://127.0.0.1:46681/fixture.js:142346:23)
+        at http://127.0.0.1:46681/fixture.js:142435:9</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:46681/fixture.js:142346:23)
+    http://127.0.0.1:46681/fixture.js:142435:9</pre>
+    runScratchBrowser (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async qualify (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:24:16)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:75:160)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6688.333013

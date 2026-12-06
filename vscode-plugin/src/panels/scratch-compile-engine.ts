@@ -8,7 +8,7 @@ import { checkScratchMarkdownEdit, preserveScratchEol } from './scratch-markdown
 import { SCRATCH_CODEC_VERSION } from './scratch-validation-client.js';
 import { SCRATCH_NOTE_BYTES, scratchUtf8Bytes } from './scratch-editor-protocol.js';
 
-import { SCRATCH_COMPILE_CHANNEL, SCRATCH_RECOVERY_COPY_BYTES, scratchCompileMessageFits, type ScratchCompiledCandidate, type ScratchRecoveryCopy } from './scratch-compile-protocol.js';
+import { SCRATCH_COMPILE_CHANNEL, SCRATCH_RECOVERY_COPY_BYTES, scratchCompileMessageFits, type ScratchCompiledCandidate, type ScratchRecoveryCopy, type ScratchCompilePurpose } from './scratch-compile-protocol.js';
 const token = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 const digest = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const fields = (value: Record<string, unknown>, names: readonly string[]): boolean => Object.keys(value).length === names.length && names.every(name => Object.hasOwn(value, name));
@@ -18,6 +18,7 @@ async function hash(text: string): Promise<string> { const bytes = await crypto.
 export function scratchCompileEngine(createCodec: () => Promise<ScratchConfiguredMarkdownCodec>, post: (value: unknown) => void,
   intent: (document: ProseNode, schema: Schema) => Promise<string> = scratchIntentDigest): (value: unknown) => Promise<void> {
   let workerEpoch: string | undefined, codec: ScratchConfiguredMarkdownCodec | undefined, fingerprint: string | undefined;
+  let legacyFingerprint: string | undefined, purpose: ScratchCompilePurpose | undefined;
   let journal: ScratchPendingJournal | undefined, document: ProseNode | undefined, active = false;
   let initializing = false, opening = false;
   const send = (requestId: number, type: string, value: Record<string, unknown> = {}): void => {
@@ -40,21 +41,24 @@ export function scratchCompileEngine(createCodec: () => Promise<ScratchConfigure
       if (workerEpoch || initializing || requestId !== 0 || !fields(message, [...common,'codecVersion']) || message.codecVersion !== SCRATCH_CODEC_VERSION) throw new Error('Invalid compiler startup');
       initializing = true; workerEpoch = message.workerEpoch;
       codec = await createCodec(); fingerprint = await scratchJournalCodecFingerprint(codec.schema);
-      initializing = false; send(0,'ready',{codecVersion:SCRATCH_CODEC_VERSION,fingerprint}); return;
+      legacyFingerprint = await scratchJournalCodecFingerprint(codec.schema,2);
+      initializing = false; send(0,'ready',{codecVersion:SCRATCH_CODEC_VERSION,fingerprint,recoveryFingerprints:[legacyFingerprint]}); return;
     }
     if (!codec || !fingerprint || initializing || message.workerEpoch !== workerEpoch || requestId < 1) throw new Error('Compiler is not ready');
     try {
       if (message.type === 'begin') {
-        if (active || !fields(message,[...common,'header'])) throw new Error('Compiler epoch cannot reset during compilation');
+        if (active || !fields(message,[...common,'header','purpose'])) throw new Error('Compiler epoch cannot reset during compilation');
+        if(message.purpose!=='editing'&&message.purpose!=='recovery')throw new Error('Invalid compiler purpose');
         if (opening) throw new Error('Compiler epoch is already opening');
         opening = true;
         try {
           const header = parseScratchJournalHeader(message.header);
-          if (!header || header.codecFingerprint !== fingerprint || await hash(header.markdown) !== header.baseDigest) throw new Error('Compiler base or codec fingerprint mismatch');
+          if (!header || (header.codecFingerprint !== fingerprint && !(message.purpose==='recovery'&&header.codecFingerprint===legacyFingerprint)) || await hash(header.markdown) !== header.baseDigest) throw new Error('Compiler base or codec fingerprint mismatch');
+          if(journal?.header.epoch===header.epoch&&purpose!==message.purpose)throw new Error('Compiler purpose is immutable within an epoch');
           const next = codec.parse(header.markdown); // one explicit epoch initialization
           if (next.type.schema !== codec.schema) throw new Error('Foreign configured base schema');
-          journal = new ScratchPendingJournal(header); document = next;
-          send(requestId,'begun',{epoch:header.epoch,throughSeq:header.startSeq}); return;
+          journal = new ScratchPendingJournal(header); document = next; purpose = message.purpose;
+          send(requestId,'begun',{epoch:header.epoch,throughSeq:header.startSeq,purpose}); return;
         } finally { opening = false; }
       }
       if (opening) throw new Error('Compiler epoch is not ready');
@@ -76,6 +80,7 @@ export function scratchCompileEngine(createCodec: () => Promise<ScratchConfigure
         send(requestId,'mirrored',{epoch:journal.header.epoch,throughSeq:journal.throughSeq}); return;
       }
       if (!['compile','recover'].includes(String(message.type)) || !fields(message, [...common,'checkpoint', ...(message.type === 'recover' ? ['format'] : Object.hasOwn(message,'preferredMarkdown')?['preferredMarkdown']:[])])) throw new Error('Unknown compiler operation');
+      if(message.type==='compile'&&purpose==='recovery')throw new Error('Recovery-only compiler cannot compile live candidates');
       if(Object.hasOwn(message,'preferredMarkdown')&&(typeof message.preferredMarkdown!=='string'||scratchUtf8Bytes(message.preferredMarkdown)>SCRATCH_NOTE_BYTES))throw new Error('Invalid explicit Markdown');
       if (active) throw new Error('Only one compiler job may be active');
       const checkpoint = currentCheckpoint(message.checkpoint), capturedDoc = document!, capturedJournal = journal!, executingCodec = codec;

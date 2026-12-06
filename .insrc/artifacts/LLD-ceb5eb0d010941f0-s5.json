@@ -1,0 +1,816 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796544483276-y1u4uv",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T08:14:06.799Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 359740,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s5",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "hldEffectiveHash": "f5839fc48dbc0d8f7725c5588871cf6256c76b0d870e7070ece2a56a8400cc0a",
+    "hldAmendmentsApplied": [
+      "AMD-ceb5eb0d010941f0-1"
+    ],
+    "storyTitle": "Reviews say what was and was not covered",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "ff5ff63ad0e88e1078d06f00375d1fd099e1aad4eb06cc084b22ffba9b6f3e99",
+        "at": "2026-12-06T08:14:08.333Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story builds the one coverage section of a review and the one way repository and service text is shown. A reporter turns a coverage ledger into a section that puts every entry under exactly one heading, names everything skipped, counts the packages not checked for each undeclared registry host with how to declare it, lists the generated patterns used, and says in its first line either that everything is covered or what is not. It renders that section as markdown, and every piece of repository or service text in it goes through one escaping function that the reporter also exports for other Stories. It reads nothing and writes nothing: Story s9 puts the text into the review report and Story s6 shows the same section in the settings screen."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description plus required handlers, held in one shipped registry that refuses a unit lacking any required part. The shared framework decides nothing about languages. Each language inspects the tools and versions in use, produces its own search patterns where it needs to (building its own model prompt), answers whether a file is relevant, claims its projects, reads their dependency graphs and compares its versions. The framework stores generated patterns and approvals in the repository's own settings entry, holds a project whose new patterns would drop files the defaults match until the user approves, and accounts for every file in scope: claimed by a language, ignored, in a folder it must not enter, or matched by a user-approved not-source pattern. Anything else fails the review. Project tooling runs only in a permission-gated sandbox, only public-registry coordinates are sent to the advisory service, and the security review runs the whole pipeline over a private copy of the latest commit plus the named files. The build gate, package tool and analyzer read the same registry once TypeScript support is fully built.",
+      "ownedContracts": [
+        {
+          "id": "sc8",
+          "name": "Coverage report",
+          "purpose": "The single report section built from a coverage ledger, naming skipped content and generated patterns, counting what was not checked per undeclared registry host, and the one way repository and service text is shown.",
+          "interfaceSketch": "type CoverageHeading = 'audited' | 'in-repository' | 'skipped' | 'not-checked' | 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed';\ninterface RegistryTally { readonly host: string; readonly notChecked: number; readonly howToDeclare: string }\ninterface CoverageSection { readonly allCovered: boolean; readonly groups: readonly { readonly heading: CoverageHeading; readonly entries: readonly CoverageEntry[] }[]; readonly registries: readonly RegistryTally[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }\ninterface CoverageReporter { build(ledger: CoverageLedger): CoverageSection; render(section: CoverageSection): string; plainText(value: string): string }\ninterface CoverageReporterFactory { create(): CoverageReporter }",
+          "ownedByStory": "s5",
+          "consumedByStories": [
+            "s6",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c33",
+            "c43"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what was skipped, what is held for approval, what is unaccounted and which generated patterns were used.",
+          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s5",
+        "owns": [
+          "sc8"
+        ],
+        "depends": [
+          "sc2"
+        ],
+        "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content and generated patterns, the all-covered line, the rendered text and its escaping."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "Reworking the existing module and its draft test units to the handler contract, including removal of the shared marker catalogue and any shared file-name rule; the description schema and its checker; the registry's refusal messages; the shipped list of units; the schema-version rule; the semver, Go module and custom orderings; how the review settings record is stored under the repository's own entry in the daemon's settings file, validated on read and written on the existing serialised writer queue with a new typed writer beside the flat key writer."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The private copy tooling runs in and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms and how each platform is proven on a real machine before it is recorded, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Running machine tools from outside the repository and reading pinned versions; the model service behind PatternModel and which model role it uses; the check that each generated pattern is a valid, bounded pattern; the comparison of default and generated matches and the hold; when new patterns are generated; and the trial of generation against a real model that must succeed before generated patterns are relied on, with the design reworked if it fails."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "How the walk visits a root; how the .gitignore and committed-file rules, the source-control folders, the per-project never-entered folders and the link rules are applied and recorded; how projects found only by generated patterns are settled before they are checked; how approved not-source patterns are matched; how a handler is guarded, bounded in time, abandoned and cancelled."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc8"
+          ],
+          "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The advisory service and batching, the source-to-outcome rules including private name patterns and how an undeclared registry is explained, matching a version against a range with the language's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout; how links, submodules and large-file pointers are materialised or recorded as unavailable; how named files are checked and copied; how left-out content is listed; where the folder lives and how abandoned ones are removed; keeping the registered repository's path on the copy so that repository's settings apply; keeping the freshness pause for named files; the translation of the analyze tools' paths and the confirmation of findings against the snapshot's files."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc12",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals."
+        },
+        {
+          "storyId": "s11",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7"
+          ],
+          "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        }
+      ],
+      "rolloutPhase": "Phase D: report, failure and settings surface",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
+        "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "CoverageReporterFactory.create",
+          "signature": "create(): CoverageReporter",
+          "parameters": [],
+          "returns": {
+            "type": "CoverageReporter",
+            "meaning": "A reporter. It holds no state, so any two reporters answer alike."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Never throws.",
+            "The reporter performs no I/O, reads no clock, reads no settings and calls no model."
+          ]
+        },
+        {
+          "name": "CoverageReporter.build",
+          "signature": "build(ledger: CoverageLedger): CoverageSection",
+          "parameters": [
+            {
+              "name": "ledger",
+              "type": "CoverageLedger",
+              "purpose": "The ledger the audit recorded, in the sc2 shape.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "CoverageSection",
+            "meaning": "The section: whether everything is covered, the entries grouped by heading, the per-host tally and the generated patterns used."
+          },
+          "errors": [
+            {
+              "type": "CoverageLedgerError",
+              "condition": "The entries are not a list, an entry is not an object, or an entry's state is none of the nine sc2 states. The error names the entry's position and its state; nothing is dropped or relabelled to avoid it."
+            }
+          ],
+          "preconditions": [
+            "The ledger has the sc2 shape. Only the entry list and each entry's state are checked at run time, because every entry must land under exactly one heading; any other field is taken as typed."
+          ],
+          "postconditions": [
+            "Every entry appears in exactly one group, the group of its state, and the entries of all groups add up to the entries of the ledger. Nothing is merged, dropped or capped.",
+            "Only headings that hold an entry have a group. The groups come in one fixed order: unaccounted, held, unavailable, refused, failed, not-checked, skipped, in-repository, audited, so what stops a review comes first.",
+            "Within a group, entries are ordered by path, then subject, then language id (none first), compared by UTF-16 code unit, with ties kept in ledger order, so the same ledger always gives the same section.",
+            "registries holds one tally for each registry host among the not-checked entries whose notCheckedReason is undeclared-proxy; notChecked is the number of such entries for that host. Such an entry with no registryHost is counted under the host '(not recorded)'. Tallies are ordered by host; howToDeclare is one fixed sentence pointing to the mirrors setting of the repository's Review settings. Not-checked entries of any other reason are listed under not-checked but are not counted per host.",
+            "generatedPatterns is the ledger's list, in the ledger's order, unchanged.",
+            "allCovered is true only when the ledger has at least one entry and no entry is unaccounted, held, unavailable, refused, failed or not-checked. Skipped entries are accounted for and do not clear it; an empty ledger is never reported as covered.",
+            "The ledger is not changed. Pure and deterministic."
+          ]
+        },
+        {
+          "name": "CoverageReporter.render",
+          "signature": "render(section: CoverageSection): string",
+          "parameters": [
+            {
+              "name": "section",
+              "type": "CoverageSection",
+              "purpose": "A section from build.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "The coverage section as markdown, ending in one line break."
+          },
+          "errors": [],
+          "preconditions": [
+            "None beyond the type: a section built by hand is rendered as given."
+          ],
+          "postconditions": [
+            "Never throws and never returns an empty string: the first line is the heading '## Coverage' and the line after it is always a statement, so the section is never absent.",
+            "The statement is derived from the groups, not from allCovered. With no entries it says that no coverage was recorded. With only audited, in-repository and skipped entries it says all projects were audited and every file is accounted for. Otherwise it says not everything is covered and gives the count under each heading that is not covered, so a section whose flag says covered but which lists a failure never prints the all-covered line.",
+            "Each non-empty heading is written with its count, one bullet per entry, none collapsed. A bullet names the path and the subject; for anything not audited it adds the cause detail and what would resolve it; for a skipped entry it adds the skip reason in words, so each skipped folder and link is named, including an ignored uncommitted link.",
+            "After the groups it writes each registry tally (host, count, how to declare it) and the generated patterns used (language, folder, tool version key, group and each pattern), or states that none were used.",
+            "Every piece of repository, language or service text in the output goes through plainText, and each use follows authored text on its line, never starts a line.",
+            "The same section always gives the same text."
+          ]
+        },
+        {
+          "name": "CoverageReporter.plainText",
+          "signature": "plainText(value: string): string",
+          "parameters": [
+            {
+              "name": "value",
+              "type": "string",
+              "purpose": "Text from a repository, a language handler or a service.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "One line of text that a markdown viewer shows as the characters given and does not act on."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Never throws. A value that is not a string comes back as '[not text]'.",
+            "Every line break (CR, LF, CR LF, U+0085, U+2028, U+2029) and tab becomes one space, so the result is one line.",
+            "Every other control character, every bidirectional control (U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), every zero-width character (U+200B to U+200D, U+2060, U+FEFF) and every unpaired surrogate is written visibly as \\u{HEX}, so it cannot hide or reorder text.",
+            "A backslash, backtick, asterisk, underscore, square bracket, angle bracket, ampersand, vertical bar and tilde is preceded by a backslash, so no link, image, emphasis, code span, raw HTML, entity, table cell or strikethrough is formed from it.",
+            "The result is meant to follow authored text on its line; a caller that puts it at the start of a line adds its own prefix. A viewer that turns bare web addresses into links may still do so; no markdown link syntax is formed.",
+            "No length limit is applied: the text is shown whole."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "CoverageHeading",
+        "change": "new",
+        "details": "The nine headings, one for each ledger state of sc2 and spelled the same, so a state decides its heading and an entry cannot sit under two. Declared in a new coverage-report.ts in src/workflow/language-coverage.",
+        "callSites": []
+      },
+      {
+        "entity": "CoverageSection",
+        "change": "new",
+        "details": "allCovered, the groups (a heading with its entries, declared as CoverageGroup, structurally the inline shape the HLD sketches), the registry tallies and the generated patterns used. Its groups refer to the ledger's own entry objects; they are not copied and not changed.",
+        "callSites": []
+      },
+      {
+        "entity": "RegistryTally",
+        "change": "new",
+        "details": "A registry host, the number of packages not checked that came from it, and how to declare it.",
+        "callSites": []
+      },
+      {
+        "entity": "CoverageLedgerError",
+        "change": "new",
+        "details": "The one error build raises, for a ledger whose entries are not a list or hold an entry with no valid state. It carries the entry's position and the state found. It is declared in the same file.",
+        "callSites": []
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc8",
+        "role": "implements",
+        "howDetails": "Declares the heading, tally and section types and the reporter and its factory as sketched, in one new file of the language-coverage module, with the section builder, the markdown rendering and the exported text escaping. Adds the wording of the headings and statements, the fixed order and the empty-ledger rule inside the boundary the HLD gives this Story."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Reads the ledger, its entries, their states, skip reasons, not-checked reasons, registry hosts, details and what would resolve them, and the generated pattern uses, exactly as Story s1 declares them. Adds no field, state or cause and decides none: which causes stop a review and which are declared limits is Story s6's, and the section only shows what the ledger holds."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The ledger given to build is not what sc2 declares: its entries are not a list, an entry is not an object, or an entry's state is none of the nine states.",
+          "detection": "build checks that the entries are an array and, for each entry, that it is an object whose state is one of the nine headings, before it groups anything.",
+          "response": "build throws a CoverageLedgerError that names the position and the state it found. It drops, relabels and defaults nothing, because that would break the rule that every entry is under exactly one heading.",
+          "userImpact": "The step that called build fails with a message naming the broken entry; no report with a hidden or mislabelled outcome is written.",
+          "recoverable": false
+        },
+        {
+          "scenario": "A field that is meant to hold text does not: a detail, a what-would-resolve-it, a path, a subject, a host or a pattern is missing or is another type, as can happen for a record read back from disk or built by hand.",
+          "detection": "plainText checks the type of what it is given before it escapes anything, and every piece of text in a rendered line goes through plainText.",
+          "response": "The place shows '[not text]' instead of failing, and the entry stays under its heading.",
+          "userImpact": "The reader sees that a reason is missing rather than a gap that looks complete.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A section built by hand says allCovered but lists an entry that is not covered, or says it is not covered while listing only covered entries.",
+          "detection": "render does not read allCovered: it derives its statement from the headings of the groups it is given.",
+          "response": "The statement follows the groups, so the all-covered line is never printed over a listed failure.",
+          "userImpact": "A reader cannot be told that everything is covered while the same section lists what is not.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A hand-built section holds a group heading outside the nine, or an entry holds a skip reason or a not-checked reason outside the sc2 vocabulary, so render has no wording for it.",
+          "detection": "render looks each heading and reason up in its wording tables and finds no match.",
+          "response": "The value is shown as given through plainText, marked as unrecognised, and a heading outside the nine counts as not covered. Nothing is left out of the output.",
+          "userImpact": "An unexpected value is visible in the report instead of being hidden or guessed at.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A ledger with no entries.",
+          "expected": "build gives no groups and allCovered false; render says that no coverage was recorded. It never says everything is covered."
+        },
+        {
+          "input": "A ledger whose entries are all audited, in-repository or skipped.",
+          "expected": "allCovered is true and the statement says all projects were audited and every file is accounted for, with the counts of audited, in-repository and skipped entries beside it, so a ledger of only skipped entries is visibly one where nothing was audited."
+        },
+        {
+          "input": "A ledger with audited projects, a not-checked package and an unaccounted file.",
+          "expected": "Each is under its own heading only, the not-checked and unaccounted entries carry their detail and what would resolve them, and the statement counts what is not covered."
+        },
+        {
+          "input": "The same path in two entries of different states, for example from two languages claiming one folder.",
+          "expected": "Each entry sits under the heading of its own state, once; neither is dropped or merged."
+        },
+        {
+          "input": "Two entries equal in path and subject.",
+          "expected": "Both are listed, in the order the ledger holds them."
+        },
+        {
+          "input": "An entry with no language id.",
+          "expected": "It sorts before entries that have one and is shown as having no language."
+        },
+        {
+          "input": "Skipped folders, an ignored uncommitted link and a never-entered folder.",
+          "expected": "Each is its own bullet naming its path and its skip reason in words; none is collapsed into a count."
+        },
+        {
+          "input": "Not-checked entries of reason undeclared-proxy for two hosts, and one with no registryHost, plus one of reason git-url.",
+          "expected": "Three tallies ordered by host, the one with no host under '(not recorded)'; the git-url entry is listed under not-checked but is not in any tally."
+        },
+        {
+          "input": "Hosts that differ only in letter case.",
+          "expected": "They are counted separately, because the host is taken as recorded; making hosts alike is the advisory Story's to do when it records them."
+        },
+        {
+          "input": "A path or detail that holds a line break, a tab, an escape character, a right-to-left override or a zero-width character.",
+          "expected": "It becomes one line, with the line break and tab as spaces and the others written as visible \\u{HEX}, so it cannot hide or reorder text in the report."
+        },
+        {
+          "input": "Text that looks like markdown, such as [x](https://example.invalid), <script>, `code`, a table bar or an entity like &lt;.",
+          "expected": "It is shown as the characters given. A viewer that makes links of bare web addresses may still do so."
+        },
+        {
+          "input": "A generated pattern that is a regular expression with backslashes and brackets.",
+          "expected": "Each active character is escaped, so the rendered report shows the pattern as written."
+        },
+        {
+          "input": "A ledger with no generated patterns used.",
+          "expected": "render says that no generated patterns were used, rather than leaving the part out."
+        },
+        {
+          "input": "A ledger with tens of thousands of entries.",
+          "expected": "Every entry is listed; nothing is capped, because a cap would hide an outcome. The text is large but built in one pass over the entries."
+        },
+        {
+          "input": "The same ledger given to build twice, or build then render run twice.",
+          "expected": "The same section and the same text come out each time."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "An outcome that is not audited is never shown as covered: unaccounted, held, unavailable, refused, failed and not-checked entries stay visible with their cause and what would resolve them, and a review does not present a language gap or an unaccounted file as covered.",
+          "source": "c33"
+        },
+        {
+          "text": "Every file in a review's scope is accounted for in the report: claimed by a language, ignored, or approved as not source; anything left over is named, never dropped.",
+          "source": "c34"
+        },
+        {
+          "text": "Skipped and never-entered folders, and ignored uncommitted links, are named in the report; a folder the ignore rules skip is reported, not silently absent.",
+          "source": "c43"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, TypeScript run through tsx by the repository's test coordinator (npm test with file selectors)",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove grouping, the per-host tally, the all-covered rule, the rendered text and the text escaping on in-memory ledgers.",
+          "subjects": [
+            "build: every entry of a ledger holding all nine states lands under exactly one group, the group of its state, and the entry count of the groups equals the ledger's",
+            "build: groups appear only for headings that hold an entry, in the fixed order unaccounted, held, unavailable, refused, failed, not-checked, skipped, in-repository, audited",
+            "build: entries within a group are ordered by path, then subject, then language id with none first, by UTF-16 code unit; entries equal in all three keep ledger order; the ledger is not changed",
+            "build: allCovered is true for audited, in-repository and skipped entries only, false for an empty ledger and false for each of unaccounted, held, unavailable, refused, failed and not-checked taken alone",
+            "build: tallies are one per host among undeclared-proxy not-checked entries, counted, ordered by host, with an entry that names no host under '(not recorded)'; a git-url entry is in not-checked but in no tally; hosts differing in case are separate",
+            "build: generatedPatterns is the ledger's list in the ledger's order, unchanged",
+            "build: a ledger whose entries are not a list, an entry that is not an object and an entry with a state outside the nine each raise a CoverageLedgerError naming the position and the state",
+            "render: the first line is '## Coverage' and the second is a statement, for an empty ledger, an all-covered ledger and a ledger with gaps",
+            "render: the statement follows the groups, so a hand-built section with allCovered true over a failed entry never prints the all-covered line, and an all-skipped ledger shows its counts beside the all-covered wording",
+            "render: every entry has its own bullet with its path and subject; not-audited entries show the detail and what would resolve them; skipped entries show the skip reason in words, including a link and a never-entered folder; none is collapsed",
+            "render: each tally shows host, count and how to declare it; generated patterns used are listed with language, folder, tool version key and group, and a ledger with none says so",
+            "render: a group heading, skip reason or not-checked reason outside the vocabulary is shown through plainText as unrecognised and counted as not covered; the same section renders to the same text twice",
+            "plainText: line breaks (CR, LF, CR LF, U+0085, U+2028, U+2029) and tab become one space; other control, bidirectional, zero-width and unpaired surrogate characters appear as \\u{HEX}; a non-string gives '[not text]'; the empty string stays empty",
+            "plainText: backslash, backtick, asterisk, underscore, square bracket, angle bracket, ampersand, vertical bar and tilde each get a backslash, and text without them is returned as given"
+          ],
+          "fixturesNeeded": [
+            "entry builders for each of the nine states, with skip reasons and not-checked reasons, added to the module's fixtures.ts",
+            "a ledger holding one entry of every state, an all-covered ledger and a ledger of only skipped entries"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove, with a real markdown parser, that hostile repository and service text in a rendered section forms no link, image, HTML, code, emphasis, strikethrough or table, and that the section reads as the headings it was built from.",
+          "subjects": [
+            "marked parses the rendered section of a ledger whose paths, subjects, details, hosts and patterns hold link syntax, an image, raw HTML, backticks, asterisks, underscores, vertical bars, tildes, entities and line breaks, and the token tree has no link, image, html, codespan, em, strong, del or table token from that text",
+            "the same ledger without the hostile text parses to one level-two heading, the level-three headings of its non-empty groups, and one list item for each entry",
+            "the rendered statement line is the first paragraph after the heading in every case, so the section is never absent"
+          ],
+          "fixturesNeeded": [
+            "a ledger of hostile text built from the cases above",
+            "the marked package already used by the repository"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Prove the declared types are the approved sc8 shapes and that code that breaks them does not compile.",
+          "subjects": [
+            "coverage report type fixture: CoverageHeading is exactly the nine sc2 states; a section group with another heading does not compile",
+            "CoverageSection requires allCovered, groups, registries and generatedPatterns; a RegistryTally requires host, notChecked and howToDeclare",
+            "CoverageReporter offers build, render and plainText and nothing else; the factory offers create",
+            "the fixture file is in __type-tests__ and is compiled by types.test.ts, which already requires every fixture file to be compiled",
+            "coverage-report.ts imports only the coverage types of the module and no file outside the module, and holds no clock, file, network or settings call"
+          ],
+          "fixturesNeeded": [
+            "a new coverage-report.typecheck.ts in src/workflow/language-coverage/__type-tests__"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac29",
+          "provingTests": [
+            "build: every entry of a ledger holding all nine states lands under exactly one group, the group of its state, and the entry count of the groups equals the ledger's",
+            "render: not-audited entries show the detail and what would resolve them",
+            "build: a ledger with audited projects, a not-checked package and an unaccounted file groups each under its own heading only"
+          ]
+        },
+        {
+          "criterionId": "ac30",
+          "provingTests": [
+            "build: allCovered is true for audited, in-repository and skipped entries only",
+            "render: the first line is '## Coverage' and the second is a statement, for an empty ledger, an all-covered ledger and a ledger with gaps",
+            "render: the statement follows the groups, so a hand-built section with allCovered true over a failed entry never prints the all-covered line",
+            "integration: the rendered statement line is the first paragraph after the heading in every case"
+          ]
+        },
+        {
+          "criterionId": "ac31",
+          "provingTests": [
+            "render: skipped entries show the skip reason in words, including a link and a never-entered folder; none is collapsed",
+            "build: tallies are one per host among undeclared-proxy not-checked entries, counted, ordered by host, with the unrecorded host and git-url cases",
+            "render: each tally shows host, count and how to declare it"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "src/workflow/language-coverage holds a types-only coverage vocabulary (coverage.ts, bundle 'The coverage vocabulary as it stands today') and nothing that groups, counts or renders a ledger. Nothing outside the module imports it (bundle 'What depends on src/workflow/language-coverage'). The report code beside it, the security review's supplemental markdown, writes coordinates, advisory ids and dependency names into table cells and bullets without escaping, and no shared function makes repository or service text safe for markdown (bundle 'How a review report is rendered today').",
+      "stateAfter": "The module also holds one new file, coverage-report.ts, that declares the sc8 types and a reporter which builds a coverage section from a ledger, renders it as markdown and exports the text escaping. It is pure, reads and writes nothing, and nothing calls it yet: Story s9 puts its text into the review report and Story s6 shows its section in the settings screen. coverage.ts and the security review are unchanged by this Story.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Check that Story s1's build has put the sc2 ledger vocabulary in coverage.ts (nine states, skip reasons, generated pattern uses). This Story only reads it and changes none of it.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "Story s1 build of sc2 complete"
+          ]
+        },
+        {
+          "order": 2,
+          "action": "Add coverage-report.ts to the module with the heading, group, tally and section types, the ledger error and the reporter factory, with the one-pass grouping, the fixed heading order and entry order, the per-host tally and the all-covered rule.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the markdown rendering to the same file, with the statement line, the wording tables for headings, skip reasons and not-checked reasons, the registry tallies and the generated patterns, and the text escaping that every piece of repository or service text goes through.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Add entry builders for the nine states to the module's test fixtures and write the unit tests, the markdown-parser integration test and the type fixture in the type-test folder, which the existing types test already compiles.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Purely additive. One new file and new tests are added; no existing exported name, type or behaviour changes, and nothing outside the module imports it, so no caller is affected and no shim is written. The security review's own supplemental markdown is left as it is: moving it onto the shared escaping is Story s9's, as it changes the review report. Removing the file again leaves the module as it was.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "One pure reporter module in the language-coverage folder",
+        "oneLineSummary": "A single new file builds the section from the ledger, renders it as markdown and exports the text escaping, all as pure functions behind the sc8 factory.",
+        "approach": "Add coverage-report.ts to src/workflow/language-coverage, exporting the CoverageHeading, RegistryTally and CoverageSection types and a reporter factory exactly as sc8 sketches. build() puts every entry under the one heading named by its state, in one fixed heading order and a stable entry order (path, then subject); counts the not-checked entries of reason undeclared-proxy per registry host (entries with no host are counted under a fixed 'unknown host' tally); copies the ledger's generated patterns; and sets allCovered true only when nothing sits under not-checked, unaccounted, held, unavailable, refused or failed. render() returns markdown: a one-line statement first (the all-covered line, or the count of what is not covered), then each non-empty heading with its entries, the reason and what would resolve it for anything not audited, the skipped folders and links by name, the per-host counts with how to declare the host, and the generated patterns used. plainText() turns any repository or service text into one line of inert text and is the only way render() writes such text. Pure: no I/O, no clock, no settings read, no model call.",
+        "pros": [
+          "Smallest shape that meets ac29 to ac31 and the sc8 sketch exactly",
+          "Pure functions are tested on in-memory ledgers with no fixtures beyond entry builders",
+          "One file to own, and Stories s6, s9 and s10 import one name for both the section and the escaping",
+          "No dependency on the security review module, which Story s9 changes"
+        ],
+        "cons": [
+          "Rendering and escaping share one file, so a caller that needs only the escaping imports the reporter too",
+          "The wording of headings and the fixed order live in code, so a wording change is a code change"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Escaping in its own file, reporter beside it",
+        "oneLineSummary": "The text escaping is a separate small module that the reporter imports, with the same sc8 surface re-exported from the reporter.",
+        "approach": "Add coverage-text.ts holding only the plain-text function and its rules, and coverage-report.ts holding the section builder and the markdown rendering, which calls the escaping for every piece of repository or service text. The reporter factory still exposes plainText so the sc8 surface is unchanged; a consumer that needs only the escaping may import the smaller file. All other behaviour is as in a1.",
+        "pros": [
+          "The escaping can be reused by another report without loading the reporter",
+          "A test of the escaping rules stands alone"
+        ],
+        "cons": [
+          "Two files and two exports of the same function for no caller that needs the split: the HLD names one surface, CoverageReporter.plainText",
+          "Invites a second escape rule to grow beside the first",
+          "More to keep in step for a Story of size M"
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Behaves as a1 but adds a file and a second export of the same function for no caller that needs it."
+      },
+      {
+        "id": "a3",
+        "name": "Extend the security review's supplemental markdown",
+        "oneLineSummary": "Render the coverage section inside run-security-review.ts next to the existing advisory tables, with the grouping done there.",
+        "approach": "Extend renderSupplementalMarkdown in src/workflow/security-review/run-security-review.ts to take a coverage ledger, group its entries and write the section, and add an escape helper in the same file. The language-coverage module would export only the types, and sc8's CoverageReporter would not be built.",
+        "pros": [
+          "The section lands where the review already assembles its markdown",
+          "No new file in the language-coverage module"
+        ],
+        "cons": [
+          "Does not provide sc8: the HLD owns a reporter with build, render and plainText that the settings screen (s6) and the acceptance suite (s10) consume",
+          "Takes over scope that Story s9 owns, the changes to the review rounds and report",
+          "Ties the section and the escaping to one review kind, so the settings screen could not show the same section",
+          "Contradicts the decision that the coverage report exports its text escaping"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Does not provide the contract this Story owns and takes over the review changes that Story s9 owns."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "erDefinition": {
+      "narrative": "The coverage section built from one ledger: each ledger entry belongs to exactly one group, and the section also carries a tally per undeclared registry host and the generated patterns used.",
+      "classes": {
+        "CoverageSection": {
+          "description": "The report section built from one coverage ledger.",
+          "attributes": {
+            "allCovered": {
+              "description": "True only for a non-empty ledger with nothing unaccounted, held, unavailable, refused, failed or not checked.",
+              "range": "boolean",
+              "required": true
+            },
+            "groups": {
+              "description": "One group for each heading that holds an entry, in the fixed heading order.",
+              "range": "CoverageGroup",
+              "multivalued": true
+            },
+            "registries": {
+              "description": "One tally for each undeclared registry host with packages not checked.",
+              "range": "RegistryTally",
+              "multivalued": true
+            },
+            "generatedPatterns": {
+              "description": "The generated patterns used, as the ledger lists them.",
+              "range": "GeneratedPatternUse",
+              "multivalued": true
+            }
+          }
+        },
+        "CoverageGroup": {
+          "description": "The entries under one heading.",
+          "attributes": {
+            "heading": {
+              "description": "One of the nine headings; it equals the state of every entry in the group.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "entries": {
+              "description": "The ledger entries in this state, ordered by path, then subject, then language. Each ledger entry is in exactly one group.",
+              "range": "CoverageEntry",
+              "multivalued": true,
+              "minimum_cardinality": 1
+            }
+          }
+        },
+        "RegistryTally": {
+          "description": "Packages not checked from one undeclared registry host.",
+          "attributes": {
+            "host": {
+              "description": "The registry host, or '(not recorded)' when the ledger entry names none.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "notChecked": {
+              "description": "How many not-checked entries of reason undeclared-proxy name this host.",
+              "range": "integer",
+              "required": true
+            },
+            "howToDeclare": {
+              "description": "How to declare the host as a mirror, if it is one.",
+              "range": "string",
+              "required": true
+            }
+          }
+        },
+        "CoverageEntry": {
+          "description": "One outcome in the coverage ledger of sc2, owned by Story s1 and only read here.",
+          "attributes": {
+            "state": {
+              "description": "The ledger state; it decides the group.",
+              "range": "string",
+              "required": true
+            },
+            "path": {
+              "description": "Where the outcome applies.",
+              "range": "string",
+              "required": true
+            }
+          }
+        },
+        "GeneratedPatternUse": {
+          "description": "One generated pattern group used, from the ledger of sc2 and only read here.",
+          "attributes": {
+            "groupId": {
+              "description": "The pattern group.",
+              "range": "string",
+              "required": true
+            }
+          }
+        }
+      }
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S005/er-model.html",
+        "title": "ER model"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c33",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:241",
+      "quotedText": "**A language that is not fully supported is an error:**"
+    },
+    {
+      "id": "c34",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:247",
+      "quotedText": "**Every file must be accounted for:**"
+    },
+    {
+      "id": "c43",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:32",
+      "quotedText": "**`.gitignore` decides what is skipped:**"
+    },
+    {
+      "id": "c60",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/coverage.ts:27",
+      "quotedText": "export type CoverageEntry ="
+    },
+    {
+      "id": "c61",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:124",
+      "quotedText": "function renderSupplementalMarkdown(advisoryEvidence: SecurityAdvisoryEvidence): string {"
+    }
+  ]
+}

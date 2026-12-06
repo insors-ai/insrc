@@ -1,0 +1,14 @@
+{
+  "task": "t3",
+  "planRevision": 2,
+  "finalRun": "4730301f-2643-44ae-a3dc-cbfe764acecc",
+  "earlierRuns": "First setup failure compared null-prototype persisted records to plain fixture objects; canonical JSON data compared instead, with exact file bytes still checked separately. Second setup failure had reversed golden empty-list/root-placeholder order; corrected from historical actual Enter/dash/Space steps.",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-compile-client.ts": "2aa75b954add3868c36fa28596ee159dee18d2c9e9cc67c67eebb6f0f3ea8ae1",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "f6f9c81e6fbc31466727f7379d4780429de3b4348daa09babc07d4b9a31c18b2",
+    "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts": "cc9e37006fc7ce18e76b676fa38092d7c49900a14bb99189429e04142ae5ea7a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-durable-recovery-browser.ts": "98694efbba04c65347e51abfa8263c9e5a8fe4196a88242407ee0e01540f98b3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-legacy.json": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197"
+  },
+  "scope": "Actual sanitized historical codec2 journal, configured browser workers, exact Markdown golden/plain projection, unchanged stored bytes, current3 rich LF/CRLF/dated recovery, transport/store/legacy-v1 and native adapter safety suites. Actual native current/floor empty-list actions remain t4."
+}

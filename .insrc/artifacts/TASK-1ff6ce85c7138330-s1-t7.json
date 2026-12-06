@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-fd42229a-d8e0-47a1-9d3e-6d676e1c8a48",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T06:22:20.503Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Complete critical self-review and BUILD approval handoff",
+      "parent": {
+        "entityId": "STORY-1ff6ce85c7138330-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1ff6ce85c7138330-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1ff6ce85c7138330-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "1741f713a3f2f69809ebad78b4331f2076ed817355df84addda14ae2e4952a82",
+        "at": "2026-12-06T06:22:20.504Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T06:22:20.505Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Complete critical self-review and BUILD approval handoff",
+    "summary": "Audit all task evidence and full LLD coverage, prepare source-bound BUILD-HANDOFF before registered final validation, and present human BUILD gate.",
+    "size": "S",
+    "order": 7,
+    "acceptanceChecks": [
+      "Critical self-review covers semantic exceptions, raw-source protection, purpose authority, old-data recovery, input scheduling and exact installed-package provenance; fix gaps within tracked scope then rerun affected qualification.",
+      "BUILD-HANDOFF records authentic final source/runtime identities, results, honest limits and retained historical failures before registered final validation.",
+      "Registered validation and task accounting complete without automated review endpoint; present BUILD for explicit human approval.",
+      "Installation/reload remains after human BUILD approval and user installation authorization; preserve pending edits/copies and verify exact installed bytes when authorized."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "ScratchEmptyListQualification: source-bound BUILD handoff and critical self-review"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-09a4174b-df23-4280-86a1-665abdb2678b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T08:03:06.777Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "4b602db3e4692a9779df9c715d126f97438f471d445e5b083fec89870add2bbe",
+        "at": "2026-12-06T08:03:06.777Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-4",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "nonFunctional.retarget",
+      "property": "performance",
+      "oldTarget": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+      "newTarget": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Gathering bounds each language's claim or relevance sweep at 120 seconds and each file read through its file view at 64 MiB; both are defaults, and the daemon's configuration can change either. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+      "rationale": "On 2026-12-06 the user decided that the gatherer's two own limits, 120 seconds per language sweep and 64 MiB per file read, are defaults the daemon configuration can change. The performance text lists the other time bounds but not these two, so a reader of the HLD would take the gatherer to have no limit of its own. Story s4 carries the matching optional factory fields as AMD-ceb5eb0d010941f0-3."
+    },
+    "rationale": "The HLD performance text names every time bound except the gatherer's own two. Stating them, and that they are configurable defaults, keeps the HLD in step with the decision of 2026-12-06 and with the optional factory fields of AMD-ceb5eb0d010941f0-3.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796543786202-xj0g72",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-06T08:03:06.772Z"
+  },
+  "citations": []
+}

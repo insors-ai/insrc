@@ -1,0 +1,9 @@
+{
+  "artifact": "BUILD-1ff6ce85c7138330-s1",
+  "updatedHumanHandoff": "Delivered for recovery UX correction and ef4d7de8 replacement; user decision pending.",
+  "smokeRun": "60106331-1bf0-470b-b5a8-279358f1e01c",
+  "smokePassed": 1,
+  "confirmedClosed": true,
+  "accounting": "All seven approved task IDs are present; only registered validation may write the final new t7 verdict.",
+  "authority": "src/daemon/steps/build-step/phases/validate.ts:523 judge;542 derives result;560+ BUILD persistence afterward. No manual task pass/approval."
+}

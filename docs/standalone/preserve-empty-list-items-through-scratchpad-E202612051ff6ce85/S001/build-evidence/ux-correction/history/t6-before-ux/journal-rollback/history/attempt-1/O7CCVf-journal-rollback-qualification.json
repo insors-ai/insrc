@@ -1,0 +1,111 @@
+{
+  "passed": false,
+  "target": "current",
+  "version": "1.148.0",
+  "binarySha": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+  "fixtureInputHashes": {
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-legacy.json": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292",
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-rollback-host.ts": "3caea0d3e3a2cf4ad9863500aec52b17a6e79685e10df7113dc3b9255d334c4d",
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts": "67a442b5824236de4f91e32eff83a37d9cfb7a72b93350205930d0ca30d2a94f"
+  },
+  "assetHashes": {
+    "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
+    "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+    "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+    "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555",
+    "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d"
+  },
+  "legacyRendererSha256": "b35368378683e3ae1e1c4efc1d063bbb75291bc0e5f39339a6811d1e8348fc4d",
+  "results": [
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "role": "before",
+      "checked": [
+        {
+          "codec": 2,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": false,
+          "explicitExactCopy": false
+        },
+        {
+          "codec": 3,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": false,
+          "explicitExactCopy": false
+        }
+      ],
+      "warnings": [
+        "Pending scratchpad edits are available. The source file will remain unchanged.",
+        "Pending scratchpad edits are available. The source file will remain unchanged."
+      ],
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "00421325b732c1a7377427caa69cf27177330dc6fa5fa7fca5dc962437122434",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-O7CCVf",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": " undefined)\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 2785405]: received exit event with code 0\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m Extension host with pid 2785405 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m StorageMainService: closed application storage\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m StorageMainService: closed workspace storage (ext-dev)\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m Lifecycle#onWillShutdown - end 'workspaceStorage'\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-O7CCVf/before/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-O7CCVf/before/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-O7CCVf/before/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-06T08:32:40.377Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-O7CCVf/before/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-06T08:32:40.378Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-06T08:32:40.378Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-06T08:32:40.379Z]\u001b[0m IPC Object URL: Removed channel vscode:93b29f4e-39ae-4fb5-85d9-51cc62ebd77f.\n\u001b[90m[main 2026-12-06T08:32:40.380Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-06T08:32:40.380Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2785365]: attempting to kill the process...\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2785365]: successfully killed the process\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-06T08:32:40.381Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-06T08:32:40.386Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2785365]: received exit event with code 0\n\u001b[90m[main 2026-12-06T08:32:40.386Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:41751/devtools/browser/9edccb83-03ef-4492-ad16-8fae298091e9\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n"
+    },
+    {
+      "passed": false,
+      "vscode": "1.148.0",
+      "role": "old",
+      "checked": [
+        {
+          "codec": 2,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": true,
+          "explicitExactCopy": false
+        }
+      ],
+      "warnings": [
+        "Pending scratchpad edits are available. The source file will remain unchanged.",
+        "The rich scratchpad editor could not open. The file is retained.",
+        "Pending scratchpad edits are available. The source file will remain unchanged.",
+        "Orderly close could not confirm pending edits; recovery is retained."
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Missing expected rejection.",
+      "stack": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n\tat async Object.run (/tmp/insrc-scratch-host-O7CCVf/extension/out/fixture.cjs:3338:27)",
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "00421325b732c1a7377427caa69cf27177330dc6fa5fa7fca5dc962437122434",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "b35368378683e3ae1e1c4efc1d063bbb75291bc0e5f39339a6811d1e8348fc4d",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-O7CCVf",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "s)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-06T08:32:43.457Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-06T08:32:43.457Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 2786084]: received exit event with code 0\n\u001b[90m[main 2026-12-06T08:32:43.457Z]\u001b[0m Extension host with pid 2786084 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-06T08:32:43.457Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-06T08:32:43.457Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-O7CCVf/old/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-O7CCVf/old/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-06T08:32:43.457Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-O7CCVf/old/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-06T08:32:43.457Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-O7CCVf/old/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-06T08:32:43.458Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-06T08:32:43.458Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-06T08:32:43.460Z]\u001b[0m IPC Object URL: Removed channel vscode:9f41c61b-fdfe-434a-8eba-01c1cdfb1bf7.\n\u001b[90m[main 2026-12-06T08:32:43.460Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-06T08:32:43.460Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2786053]: attempting to kill the process...\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2786053]: successfully killed the process\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-06T08:32:43.461Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-06T08:32:43.466Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2786053]: received exit event with code 0\n\u001b[90m[main 2026-12-06T08:32:43.466Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:33621/devtools/browser/e86e5768-a69d-4850-ad16-b9d7b43b8ee2\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nAssertionError [ERR_ASSERTION]: Missing expected rejection.\n\tat async Object.run (/tmp/insrc-scratch-host-O7CCVf/extension/out/fixture.cjs:3338:27)\n"
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: AssertionError [ERR_ASSERTION]: Missing expected rejection.\n\nfalse !== true\n"
+}

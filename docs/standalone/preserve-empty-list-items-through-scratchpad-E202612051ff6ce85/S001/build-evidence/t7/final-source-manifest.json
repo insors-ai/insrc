@@ -6,7 +6,8 @@
   "qualificationOnlyAdditions": {
     "vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts": "67a442b5824236de4f91e32eff83a37d9cfb7a72b93350205930d0ca30d2a94f",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-rollback-host.ts": "d1fd39ac8ac4d9e2c899755a81769551ef68b02ac7a44cfef6765a7abaf765a1",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292"
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-handoff.test.ts": "ff7ba3d0eeb593db20a690cf2b2a183eb0c86c285f5839de9b1c270e95c108a0"
   },
   "independentlyPinnedVendor": "vscode-plugin/vendor/milkdown-components/7.23.0/provenance.json",
   "sources": {
@@ -415,9 +416,10 @@
     "vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts": "67a442b5824236de4f91e32eff83a37d9cfb7a72b93350205930d0ca30d2a94f",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-rollback-host.ts": "d1fd39ac8ac4d9e2c899755a81769551ef68b02ac7a44cfef6765a7abaf765a1",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292",
-    "vscode-plugin/vendor/milkdown-components/7.23.0/provenance.json": "0a0a9dc63d698437f31b11eb8497cdec0bf0332fefa8017ecab864732fc9f5df"
+    "vscode-plugin/vendor/milkdown-components/7.23.0/provenance.json": "0a0a9dc63d698437f31b11eb8497cdec0bf0332fefa8017ecab864732fc9f5df",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-handoff.test.ts": "ff7ba3d0eeb593db20a690cf2b2a183eb0c86c285f5839de9b1c270e95c108a0"
   },
-  "sourceInputs": 406,
+  "sourceInputs": 407,
   "qualifiedBrowserAssets": {
     "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
     "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
@@ -429,5 +431,5 @@
     "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
     "sha256": "aa9ce4f78d744d08a5abf04d60e9e3a7916d44ac3f418ed99483d3a9f29e5ac2"
   },
-  "basis": "402 unchanged aggregate-frozen inputs + three separately qualified new test inputs + one independently pinned unchanged vendor manifest. Every current panel source is covered. No retrospective freeze or hash exemption."
+  "basis": "402 unchanged aggregate-frozen inputs + three t6 qualification inputs + one t7 handoff audit + one independently pinned unchanged vendor manifest. Every current panel source is covered. New audit executes independently; no earlier runtime/driver proof is attributed to new test inputs."
 }

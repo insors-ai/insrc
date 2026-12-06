@@ -56,7 +56,7 @@ The separate original Task 5 performance checks passed their own limits: current
 
 ## Exact source and package identity
 
-[Final source manifest](build-evidence/t7/final-source-manifest.json) covers every current panel source and verifies 406 exact inputs: 402 unchanged frozen product/previous-driver inputs, three newly qualified test inputs and one independently pinned unchanged vendor manifest. The original aggregate freeze remains unmodified. The vendor hash is enforced by the frozen build verifier and actual before/after native/VSIX bundle receipts.
+[Final source manifest](build-evidence/t7/final-source-manifest.json) covers every current panel source and verifies 407 exact inputs: 402 unchanged frozen product/previous-driver inputs, three newly qualified rollback-test inputs, one handoff-audit test and one independently pinned unchanged vendor manifest. The original aggregate freeze remains unmodified. The vendor hash is enforced by the frozen build verifier and actual before/after native/VSIX bundle receipts.
 
 [Task 5 qualification](build-evidence/t5/qualification.json), [Task 6 qualification](build-evidence/t6/qualification.json) and their registered verdicts bind the genuine results. Added rollback-test inputs have fresh measured hashes; unchanged earlier runtime/driver evidence is reused only where its bytes match exactly.
 
@@ -75,3 +75,9 @@ Qualification covers Linux VS Code 1.148.0 and supported floor 1.141.0 on owned 
 The ISSUE-anchored tracker chain cannot ensure a Story issue without a Define; the existing tracker attachment limitation is retained in workflow records. Local approved artifacts and all task/build gates remain authoritative. No Define or tracker link was fabricated.
 
 Submit Task 7 for registered final validation, then declare `BUILD-1ff6ce85c7138330-s1` through `insrc_present` and obtain explicit human approval. Preserve existing pending edits/recovery copies before any authorized reload. After approval and installation authorization, install the exact archive and verify the installed browser/worker bytes before reporting installation complete.
+
+## Final-gate sequencing clarification
+
+The first final verdict confirmed implementation and source-bound evidence, but requested a retained handoff smoke execution and BUILD presentation before the final verdict. The registered `insrc_present` call returned this BUILD as `presented`, with no `notPending` names. No approval was requested or granted. A substantive replayable handoff smoke now verifies all407 source inputs, package and handoff/evidence hashes, genuine successful coordinator results, approved plan/task-manifest alignment and the presentation receipt. Registered validation can execute that mapped case directly.
+
+All seven planned tasks exist in the approved plan and task manifest; t1–t6 have registered passes. Task7 is the current validation and its pass is recorded by the registered gate only after its verdict. This postcondition cannot be manufactured beforehand. The controller will present the resulting latest BUILD again after the verdict and then request explicit human approval.

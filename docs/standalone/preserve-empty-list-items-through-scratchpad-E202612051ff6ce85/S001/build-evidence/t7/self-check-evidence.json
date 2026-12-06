@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "sourceManifestSha256": "82a03f6c2a15e5f21ecfe19ad07dda7246db8d9e9f32ca08b1936ec3294fd83e",
+  "sourceManifestSha256": "0b56589870cdea0be946dd1ef92731679778192a439a66701fe7a1c97c162741",
   "evidence": {
     "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/qualification.json": "c013b3d997d0a8778e0ca1bc6bc23cd0216ba4c4f527ad6f625627977f0a6439",
     "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/registered-validation.json": "ef01380c9525373d716180038457cafe894be8d52da1603abbf2c69e10d53a6b",
@@ -17,11 +17,12 @@
     "t5",
     "t6"
   ],
-  "t7": "Final validation and human BUILD presentation remain the next gates.",
+  "t7": "Mapped replayable smoke plus registered final verdict; registered gate writes t7 pass afterward. BUILD already presented without requesting/granting approval and will be re-presented after the verdict.",
   "sourceDiffWhitespaceCheck": "git diff --check f29fad1b8..HEAD -- vscode-plugin/src/panels: exit0",
   "visualChecks": {
     "nativeUiScreenshot": "Inspected retained t6/final/ui/ui.png: visible prose caret, code editor, themed toolbar and bottom footer. Native geometry/action assertions additionally pass.",
     "sequenceCompanion": "Source/participant/message table checked against implementation. Fresh browser render unavailable: browser access host is unavailable. No new visual rendering verification is claimed."
   },
-  "handoffSha256": "86a7747abe01655602002a7d43662ad2c42834838a63d2b32182defa9c72033f"
+  "handoffSha256": "707f5b20c1997e6f9180df6a632dcaec34665919cd8dd20400cdd65ceac65308",
+  "presentationReceiptSha256": "b52051d171468cbcbbeaaeb12ff958547954fe29dfcb0743babb2d2207121fd5"
 }

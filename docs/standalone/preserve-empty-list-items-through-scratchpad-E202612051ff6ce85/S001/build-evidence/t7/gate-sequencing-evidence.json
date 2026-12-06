@@ -1,0 +1,19 @@
+{
+  "buildPresented": true,
+  "presentationReceipt": "presentation-before-final-validation.json",
+  "currentTask": "t7",
+  "priorPassedTasks": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6"
+  ],
+  "accounting": "All seven approved task IDs are present and reconciled. The prior t7 failed verdict is retained until this registered revalidation updates it. No manual pass or human approval is written.",
+  "authoritativeWriter": "src/daemon/steps/build-step/phases/validate.ts:523 invokes the judge;542 derives passed;560 documents BUILD persistence as a side effect;627 records tasks:[{id:taskId,passed}]. The current verdict cannot be present before it executes.",
+  "smokeRun": "cf9e092c-218c-40ac-a54f-e42e250071c5",
+  "smokePassed": 1,
+  "smokeSkipped": 0,
+  "confirmedClosed": true
+}

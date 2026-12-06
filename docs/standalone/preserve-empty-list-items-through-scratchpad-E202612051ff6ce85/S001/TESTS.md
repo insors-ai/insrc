@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 19 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
+**Totals:** 19 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -121,3 +121,13 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 **smoke: ScratchEmptyListQualification: coherent package and rollback**
 
 Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/qualification.json coupledJournalRollback and journal-rollback/final: fresh runefce1d7d-b760-4faa-b17a-43b30c5c523f passes2/2current/floor with confirmed closure. Both actual codec2 and actual captured codec3 pending prefixes survive current->older->current renderer cycles and host shutdown with exact original source/journal filenames/bytes. Codec2 source open is refused; compatible codec3 source opens but explicit pending-copy operation is refused by older client. Restored current client produces exact explicit copies of both originals without applying/rebasing/discarding. Three new qualification-only inputs have fresh measured hashes; all402prior inputs, exact VSIX/worker/dependency closure are unchanged. Initial failed registered verdict and diagnostic preserved. Explicit extension typecheck passes. Renderer rollback/mixed runtime scope, not an installer downgrade.
+
+## t7
+
+Run at 2026-12-06T08:45:21.029Z on commit `9262e48e1`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**smoke: ScratchEmptyListQualification: source-bound BUILD handoff and critical self-review**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/BUILD-HANDOFF.md prepared and committed9262e48e1 before this final validation. build-evidence/t7/final-source-manifest.json verifies406exact inputs (402unchanged frozen +3new separately qualified test inputs +1unchanged vendor pin) and exact tested VSIX aa9ce4f78d744d08a5abf04d60e9e3a7916d44ac3f418ed99483d3a9f29e5ac2. self-check-evidence.json binds handoff/evidence hashes and tasks1–6passed. Critical review covers every requested domain and fixes/retains prior findings; genuine414offline,10current,5floor,4audits,3typing and2coupledrollback results with zero skips/failures and confirmed closure. Root/extension typechecks clean; code diff whitespace clean. Human BUILD presentation follows this final verdict; installation/installed-byte verification remain explicitly deferred. Fresh sequence rendering unavailable (browser access host); source/table checked, actual native UI screenshot inspected. Honest profile-processing/OS-IME/renderer-rollback limits retained.

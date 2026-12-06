@@ -87,6 +87,10 @@ The paired Linux predecessor sealed its 629,922,052-byte payload, SHA-256 `14dbf
 
 The paired Linux successor sealed candidate `ebbf09946709ac0a0d5b5f73da6ee7afb924a51dfcff9cd0df35ef1e09ce1279` with 13 artifacts and confirmed writer closure. The OrbStack guest admitted native control on December 6 at 00:25 UTC. The exact preflight recorded Ubuntu 22.04, kernel `7.2.12-orbstack-00394-gbecdd6130068`, native ARM64 and Btrfs with the authenticated `slow-vm` policy. The phase admission, candidate inventory and writer closure are under `/private/tmp/insrc-exact-freeze.aOXMLw/linux-paired-candidate`.
 
+The paired Linux native-control phase passed in 2,483,888 milliseconds with confirmed actor, daemon and transport closure and a matching protected-installation sentinel. The host verified all nine raw evidence references under `/private/tmp/insrc-exact-freeze.aOXMLw/linux-paired-phases/e5-native-control`. The phase report SHA-256 is `89293af2140530d340bf97db12e14b18c64943d549db008683255daca6d00b36`, and the exact receipt SHA-256 is `33670a303d1ee6e727ddafca8241c65c76d7a876fdb9f99abb1335a599ac6644`. The guest reclaimed the closed scope and admitted manual bundle at 01:06:12 UTC with 21,599,875 milliseconds remaining in its supervisor allowance.
+
+The paired macOS manual phase accepted consent in the real released terminal and began preparing its predecessor. At 01:05:31 UTC, 31,872 staged files totaling 968,302,384 bytes had been observed. The monitor samples under `/private/tmp/insrc-exact-freeze.aOXMLw/macos-paired-bundle-observation.jsonl` are progress observations. The terminal phase had yet to publish a release receipt at that point.
+
 Both guests initially returned connection refused at the local Ollama endpoint. Both now have independent user-owned Ollama 0.40.18 services bound to `127.0.0.1:11434`, with separate empty model directories. Linux reused its previously qualified release binary, SHA-256 `3f64b5190c9c7b58feefdad2846e2f157274586b2ed82b06589bd66d2b256051`. macOS downloaded the official CLI archive, verified its publisher SHA-256 `015261f434d31d7f0781f8ba6b59cc8e1f70ecb562a4e6db44dfdd5e02f7e562` before extraction, then verified the CLI signature. Its executable SHA-256 is `a7064306915e10abe1a5cc4276f0a9495f69f5d7984a80c76f005d21e0871c65`. Both guests returned the expected version. These are prerequisite services outside the candidate and the protected installation. Automatic Ollama installation retains its separate S3 evidence.
 
 ## Host validation
@@ -155,4 +159,4 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-The paired macOS native-control receipt and final host batches are verified. The remaining paired native receipts and local promotion are pending.
+Both paired native-control receipts and the final host batches are verified. The manual and packaged IDE receipts and local promotion are pending.

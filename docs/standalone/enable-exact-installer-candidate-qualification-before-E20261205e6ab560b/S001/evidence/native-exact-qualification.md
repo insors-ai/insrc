@@ -117,6 +117,8 @@ The corrected Linux native-control run `856b9785-a720-47f9-90a2-71fcf3d47986` pa
 
 The corrected macOS terminal accepted consent and started extracting the predecessor bundle. At 03:53:57 UTC the observer counted 1,624 staged file names. That observation is retained in `macos-terminal-fixed-bundle-observations.jsonl`.
 
+As both manual bundle runs began using the guest disks, the host verified and relocated an unmounted historical installer test image and three retained source bundles. Each original path resolves to its verified copy. USB free space increased from 9,536,016,384 to 10,971,115,520 bytes during the move. The relocation record is `older-qualification-storage-relocation.json`, SHA-256 `75bda44b499a5c784bd08936cd1edd300dc74061d5f9695ce1bf34b9315f67b0`.
+
 ## Host validation
 
 The frozen end-of-story suite and timestamps are retained under `/private/tmp/insrc-frozen-suite.auRO9I/evidence`. The first batch selected 22 script files and released its coordinator. The installer staging, promotion, receipt, ownership and timing checks produced successful focused results. The native packaged desktop results are tracked separately.

@@ -78,6 +78,11 @@ async function run(){
   await ack.receive({type:'document-state',paneSessionId:'late_ack_ui',version:1,digest:await scratchBrowserDigest(ackSource),markdown:ackSource,locked:false});
   ack['crepe']!.editor.action(ctx=>{const view=ctx.get(editorViewCtx);view.dispatch(view.state.tr.insertText(' pending',2));});
   await until(()=>!!candidate,'actual browser-validated candidate before failure');
+  // A real lock request with its host reply held must offer recovery when its
+  // native confirmation becomes unavailable, even before a terminal fail().
+  void ack['changeLock']();ack['cancelLock']('Fixture native lock confirmation unavailable');
+  if(ack['failed']||!ack['state']!.hasPending||ack['recoveryMarkdown'].hidden||ack['recoveryNotice'].hidden||!ack['fallback'].disabled)throw Error('Unconfirmed lock retains actionable pending recovery');
+  results.unconfirmedLockRecoveryUi={pending:true,terminalFailure:false,recoveryAvailable:true};
   ack['fail']('Failure while native acknowledgement is outstanding');
   if(ack['recoveryMarkdown'].hidden)throw Error('Pending recovery is initially offered');
   const captured=candidate!;

@@ -1,0 +1,133 @@
+{
+  "runId": "27ee9037-2219-4387-bb9d-bba9ca80c1c3",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-native.test.ts",
+      "childId": "a3493742-5926-4450-8558-ea06e7018dc2",
+      "log": ".insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/0-vscode-plugin_src_panels___tests___scratch-dated-creation-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts",
+      "childId": "ea1185de-8a38-4777-8e24-39e0fd51b995",
+      "log": ".insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/1-vscode-plugin_src_panels___tests___scratch-dated-guard-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts",
+      "childId": "0aaf3514-a600-4a07-9552-03d658b3b3da",
+      "log": ".insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/2-vscode-plugin_src_panels___tests___scratch-dated-rollback-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list-native.test.ts",
+      "childId": "b2f04c83-8042-477c-9e5a-8087a1e9862e",
+      "log": ".insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/3-vscode-plugin_src_panels___tests___scratch-empty-list-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts",
+      "childId": "d1b6fbf3-4851-407c-adfb-893e57fd5d42",
+      "log": ".insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/4-vscode-plugin_src_panels___tests___scratch-empty-list-rollback-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/child-results.jsonl",
+      "code": null,
+      "signal": null,
+      "interrupted": true,
+      "coverageIncomplete": true,
+      "coverage": {
+        "status": "unavailable",
+        "counts": {}
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/27ee9037-2219-4387-bb9d-bba9ca80c1c3/cleanup.json",
+  "incomplete": true,
+  "error": {
+    "code": "harness-interrupted",
+    "message": "Interrupted/deadline: validation is incomplete."
+  }
+}

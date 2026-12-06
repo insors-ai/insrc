@@ -127,6 +127,11 @@
     "noticeHidden": true,
     "footerFallback": true
   },
+  "unconfirmedLockRecoveryUi": {
+    "pending": true,
+    "terminalFailure": false,
+    "recoveryAvailable": true
+  },
   "lateAckRecoveryUi": {
     "pending": false,
     "recoveryHidden": true,

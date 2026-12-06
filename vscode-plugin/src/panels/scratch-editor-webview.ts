@@ -271,7 +271,10 @@ export class ScratchEditorPane {
     this.toggle.disabled = true;
   }
   private clearActionFailure(): void { this.actionFailure = false; this.status.textContent = ''; this.status.setAttribute('role','status'); }
-  private actionError(message: string): void { this.actionFailure = true; this.status.textContent = message; this.status.setAttribute('role','alert'); this.syncRecoveryControls(); }
+  private actionError(message: string): void {
+    this.actionFailure = true; this.status.textContent = message; this.status.setAttribute('role','alert');
+    if(!this.fallback.hidden&&this.state?.hasPending)this.preserveUnappliedDraft();else this.syncRecoveryControls();
+  }
   private cancelLock(message: string): void {
     const pending = this.lockTransition; if (!pending || pending.cancelled) return;
     clearTimeout(pending.timer); pending.cancelled = true;
@@ -608,7 +611,8 @@ export class ScratchEditorPane {
     if (msg.type === 'action-error') { if(this.switching&&msg.requestId===this.switchRequestId){this.switching=false;this.switchRequestId=undefined;this.setLocked(this.locked);}this.actionError(msg.message); return; }
     if (msg.type === 'recovery') {
       // No automatic replay. Host will offer explicit recovery choices (t7).
-      this.status.textContent = 'A pending draft is available for recovery. Original file is unchanged.'; this.fallback.hidden = false; this.syncRecoveryControls(); return;
+      this.status.textContent = 'A pending draft is available for recovery. Original file is unchanged.'; this.fallback.hidden = false;
+      if(this.state.hasPending)this.preserveUnappliedDraft();else this.syncRecoveryControls();return;
     }
     if (result.replace !== undefined && this.crepe) {
       this.hideSend();

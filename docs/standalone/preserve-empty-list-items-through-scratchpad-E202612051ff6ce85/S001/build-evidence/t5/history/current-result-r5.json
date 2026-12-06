@@ -1,0 +1,80 @@
+{
+  "stage": "current",
+  "runId": "27ee9037-2219-4387-bb9d-bba9ca80c1c3",
+  "files": 5,
+  "counts": {
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "incomplete": true,
+  "closure": {
+    "confirmedClosed": true,
+    "interrupted": true,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "evidence": [
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/results.json",
+      "sha256": "25da6f71bf783e47766e857f54c79b74e6950cb7e14826b484ef76e99b450a57"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/cleanup.json",
+      "sha256": "309a4d1fedbee3debe44083f40bab3a9a72d4c6b230feb5d71e1233ec1e7226e"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/prepared.json",
+      "sha256": "ec41e9f0611be342f56979dc8666a53851907161b96b96b3c957f1ea4b13821c"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/child-results.jsonl",
+      "sha256": "1d771dc1b55a12c1f40faba08651395c1afc7e29adaed04dc77dc0c0de104186"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/test-0.tap.txt",
+      "sha256": "42c4ffe3c45471d126cd82bbe4322904cd11e0a03abfb76473050a4ecd9647f6"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/test-1.tap.txt",
+      "sha256": "fd8499c2886e5ef443723e0062041a7c5f9966878fa72750c6ed3115a39e8831"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/test-2.tap.txt",
+      "sha256": "2a69773486e17f97a76dad49671cb004985d409ff6c96c283517f29063004cca"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/test-3.tap.txt",
+      "sha256": "922ceec421116ccf1f30428cb80e958a42eaad0fcf5f3465943bbe054e987f83"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/test-4.tap.txt",
+      "sha256": "7cb03ab03edf5190a8aa546c78285344395fad3d42d4011cd224f934aef96b3f"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/insrc-scratch-host-LO6OZr-empty-list-qualification.json",
+      "sha256": "9b7c0ecd3413bbad341b9354afc33a48001a117b173c7522c0419d71f7c48c5b"
+    },
+    {
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/insrc-scratch-host-VesaWP-empty-list-qualification.json",
+      "sha256": "1bd22bea52d3ba6082cc9e2e248d59682917eee92cfc559a289bf58cb33b8fb1"
+    }
+  ],
+  "bindings": [
+    {
+      "root": "/tmp/insrc-scratch-host-LO6OZr",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/insrc-scratch-host-LO6OZr-empty-list-qualification.json",
+      "sha256": "9b7c0ecd3413bbad341b9354afc33a48001a117b173c7522c0419d71f7c48c5b"
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-VesaWP",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/27ee9037-2219-4387-bb9d-bba9ca80c1c3/insrc-scratch-host-VesaWP-empty-list-qualification.json",
+      "sha256": "1bd22bea52d3ba6082cc9e2e248d59682917eee92cfc559a289bf58cb33b8fb1"
+    }
+  ],
+  "exitCode": 1
+}

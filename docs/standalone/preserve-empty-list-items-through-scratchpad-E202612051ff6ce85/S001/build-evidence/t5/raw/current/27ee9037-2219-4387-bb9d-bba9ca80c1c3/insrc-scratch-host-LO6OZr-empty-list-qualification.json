@@ -1,0 +1,2750 @@
+{
+  "target": "current",
+  "version": "1.148.0",
+  "executableSha": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+  "sourceHashes": {
+    "scratch-markdown.ts": "908c61cf25ee1a71e46c49e136f94583a0f0858f83d3b19475470682ba4e8499",
+    "scratch-markdown-codec.ts": "1875148ede80bfb0f54b2a7bc611832da92bdbaa5b5495246f0054d7133f3f0d",
+    "scratch-validation-client.ts": "68f349b28cc0c85d4dba30e5c8aceeb1e70310f3720f438a1bcc584cb083f93b",
+    "scratch-compile-client.ts": "2aa75b954add3868c36fa28596ee159dee18d2c9e9cc67c67eebb6f0f3ea8ae1",
+    "scratch-compile-engine.ts": "020888d2545dd7b11500eefcd90c996c7db7f5521822ca9dbee667f40b316d7e",
+    "scratch-compile-protocol.ts": "43dbaa9dbf56b5ac20098d31937d023a89f93a1900fb92381a4ecbed152a1177",
+    "scratch-editor-webview.ts": "066f3282b209e8efabf80038bc8765c705fd6f2a9300b8f81be4fe553ec57045",
+    "scratch-editor-native.ts": "43065dd9c18906fa15160606acf2a9578a3ff1b721531f52a829f1dc878ce2bd"
+  },
+  "legacySha256": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
+  "result": {
+    "passed": true,
+    "role": "empty-list",
+    "vscode": "1.148.0",
+    "privateDisplay": true,
+    "warnings": [],
+    "proof": [
+      {
+        "phase": "discard",
+        "at": 1176.100172
+      },
+      {
+        "phase": "discard",
+        "at": 1186.733569
+      },
+      {
+        "phase": "discard",
+        "at": 1189.350491
+      },
+      {
+        "phase": "discard",
+        "at": 3198.034988
+      },
+      {
+        "phase": "start",
+        "at": 3199.239606,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 3209.442293,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 3232.172547,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 3235.129051
+      },
+      {
+        "phase": "confirm",
+        "at": 3236.686955,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 1,
+          "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 3276.518584
+      },
+      {
+        "phase": "discard",
+        "at": 5282.477216
+      },
+      {
+        "phase": "start",
+        "at": 5283.588781,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "15fb3966a4033399f3acf21f8c8942da3a4ffc5467db3d0d204fb14d72a3cfa1"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 5286.049193,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "15fb3966a4033399f3acf21f8c8942da3a4ffc5467db3d0d204fb14d72a3cfa1"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 5287.137776,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "15fb3966a4033399f3acf21f8c8942da3a4ffc5467db3d0d204fb14d72a3cfa1"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 5288.138144
+      },
+      {
+        "phase": "confirm",
+        "at": 5288.434395,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 2,
+          "baseDigest": "15fb3966a4033399f3acf21f8c8942da3a4ffc5467db3d0d204fb14d72a3cfa1"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 5315.576746
+      },
+      {
+        "phase": "discard",
+        "at": 5319.71228
+      },
+      {
+        "phase": "discard",
+        "at": 5323.688819
+      },
+      {
+        "phase": "discard",
+        "at": 7325.737035
+      },
+      {
+        "phase": "start",
+        "at": 7327.004,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "e4a075b31df4719560277ade0f47b6689253d599f3c109553ca0281c29b71c49"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 7328.663182,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "e4a075b31df4719560277ade0f47b6689253d599f3c109553ca0281c29b71c49"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "accept",
+        "at": 7329.751655,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "e4a075b31df4719560277ade0f47b6689253d599f3c109553ca0281c29b71c49"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "discard",
+        "at": 7330.550088
+      },
+      {
+        "phase": "confirm",
+        "at": 7330.849715,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 7,
+          "editId": "edit_7",
+          "baseVersion": 3,
+          "baseDigest": "e4a075b31df4719560277ade0f47b6689253d599f3c109553ca0281c29b71c49"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "discard",
+        "at": 7414.502575
+      },
+      {
+        "phase": "discard",
+        "at": 9416.219015
+      },
+      {
+        "phase": "start",
+        "at": 9416.940015,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 8,
+          "editId": "edit_8",
+          "baseVersion": 4,
+          "baseDigest": "c4542881ee719acd870472ffd667ff0e4208cabccfe7f6cbd13ddfff3c1f4207"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 9418.719351,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 8,
+          "editId": "edit_8",
+          "baseVersion": 4,
+          "baseDigest": "c4542881ee719acd870472ffd667ff0e4208cabccfe7f6cbd13ddfff3c1f4207"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "accept",
+        "at": 9419.493289,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 8,
+          "editId": "edit_8",
+          "baseVersion": 4,
+          "baseDigest": "c4542881ee719acd870472ffd667ff0e4208cabccfe7f6cbd13ddfff3c1f4207"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "discard",
+        "at": 9420.295089
+      },
+      {
+        "phase": "confirm",
+        "at": 9421.121134,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 8,
+          "editId": "edit_8",
+          "baseVersion": 4,
+          "baseDigest": "c4542881ee719acd870472ffd667ff0e4208cabccfe7f6cbd13ddfff3c1f4207"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "invalidate",
+        "at": 9796.553312
+      },
+      {
+        "phase": "invalidate",
+        "at": 10180.708838
+      },
+      {
+        "phase": "discard",
+        "at": 10547.528324
+      },
+      {
+        "phase": "discard",
+        "at": 10561.682263
+      },
+      {
+        "phase": "discard",
+        "at": 10601.802868
+      },
+      {
+        "phase": "discard",
+        "at": 10638.467042
+      },
+      {
+        "phase": "discard",
+        "at": 12674.411368
+      },
+      {
+        "phase": "start",
+        "at": 12675.604105,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 12,
+          "editId": "edit_12",
+          "baseVersion": 7,
+          "baseDigest": "bdd08bde647040e24fe332d30de574521c2016a5f362e454091de95d609c16f1"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 12680.409093,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 12,
+          "editId": "edit_12",
+          "baseVersion": 7,
+          "baseDigest": "bdd08bde647040e24fe332d30de574521c2016a5f362e454091de95d609c16f1"
+        },
+        "allowed": true,
+        "requestId": 5
+      },
+      {
+        "phase": "accept",
+        "at": 12681.819203,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 12,
+          "editId": "edit_12",
+          "baseVersion": 7,
+          "baseDigest": "bdd08bde647040e24fe332d30de574521c2016a5f362e454091de95d609c16f1"
+        },
+        "allowed": true,
+        "requestId": 5
+      },
+      {
+        "phase": "discard",
+        "at": 12683.111404
+      },
+      {
+        "phase": "confirm",
+        "at": 12683.439994,
+        "identity": {
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "draftSeq": 12,
+          "editId": "edit_12",
+          "baseVersion": 7,
+          "baseDigest": "bdd08bde647040e24fe332d30de574521c2016a5f362e454091de95d609c16f1"
+        },
+        "allowed": true,
+        "requestId": 5
+      },
+      {
+        "phase": "invalidate",
+        "at": 13213.807017
+      },
+      {
+        "phase": "invalidate",
+        "at": 13597.958176
+      }
+    ],
+    "timings": [
+      {
+        "kind": "native-apply",
+        "start": 3232.749649,
+        "elapsedMs": 3.8206490000002304
+      },
+      {
+        "kind": "native-apply",
+        "start": 5287.198168,
+        "elapsedMs": 1.2030350000004546
+      },
+      {
+        "kind": "native-apply",
+        "start": 7329.806246,
+        "elapsedMs": 1.0130529999996725
+      },
+      {
+        "kind": "native-apply",
+        "start": 9419.52588,
+        "elapsedMs": 1.56957599999987
+      },
+      {
+        "kind": "native-apply",
+        "start": 12681.886908,
+        "elapsedMs": 1.4997669999993377
+      }
+    ],
+    "selections": [
+      "Sel"
+    ],
+    "openMs": 638.369726,
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash",
+        "crypto-digest"
+      ],
+      "passed": true
+    },
+    "emptyList": {
+      "trusted": true,
+      "idleMs": 2006.199999988079,
+      "source": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* <br />\n\n```typescript\nconst value = 1;\n```\n",
+      "observed": {
+        "inputs": [
+          {
+            "type": "keydown",
+            "key": "End",
+            "trusted": true,
+            "at": 507.89999997615814
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "trusted": true,
+            "at": 510.39999997615814
+          },
+          {
+            "type": "beforeinput",
+            "data": "-",
+            "trusted": true,
+            "at": 521.8999999761581
+          },
+          {
+            "type": "keydown",
+            "key": " ",
+            "trusted": true,
+            "at": 525.5999999940395
+          },
+          {
+            "type": "beforeinput",
+            "data": " ",
+            "trusted": true,
+            "at": 525.6999999880791
+          }
+        ],
+        "trace": {
+          "calls": [
+            {
+              "kind": "parse",
+              "at": 281.5,
+              "phase": "opening"
+            },
+            {
+              "kind": "serialize",
+              "at": 287.5,
+              "phase": "opening"
+            },
+            {
+              "kind": "parse",
+              "at": 422.39999997615814,
+              "phase": "opening"
+            },
+            {
+              "kind": "serialize",
+              "at": 423.19999998807907,
+              "phase": "opening"
+            },
+            {
+              "kind": "hash",
+              "at": 424.2999999821186,
+              "phase": "opening"
+            },
+            {
+              "kind": "crypto-digest",
+              "bytes": 6544,
+              "at": 424.2999999821186,
+              "phase": "opening"
+            },
+            {
+              "kind": "hash",
+              "at": 424.39999997615814,
+              "phase": "opening"
+            },
+            {
+              "kind": "crypto-digest",
+              "bytes": 66,
+              "at": 424.39999997615814,
+              "phase": "opening"
+            },
+            {
+              "kind": "parse",
+              "at": 487,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "serialize",
+              "at": 487.39999997615814,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "document-json",
+              "at": 487.5,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "intent",
+              "at": 487.69999998807907,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "hash",
+              "at": 487.69999998807907,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "crypto-digest",
+              "bytes": 16,
+              "at": 487.69999998807907,
+              "phase": "positive-control"
+            },
+            {
+              "kind": "compile",
+              "at": 2531.899999976158,
+              "phase": "waiting"
+            },
+            {
+              "kind": "proof",
+              "at": 2535.699999988079,
+              "phase": "idle-work"
+            }
+          ],
+          "samples": [],
+          "messages": [
+            {
+              "type": "begin",
+              "at": 426.69999998807907
+            },
+            {
+              "type": "mirror",
+              "at": 514.8999999761581
+            },
+            {
+              "type": "mirror",
+              "at": 525.3999999761581
+            },
+            {
+              "type": "mirror",
+              "at": 528.6999999880791
+            },
+            {
+              "type": "compile",
+              "at": 2531.899999976158,
+              "sequence": 3
+            },
+            {
+              "type": "validate",
+              "at": 2535.699999988079
+            },
+            {
+              "type": "begin",
+              "at": 2582.5
+            }
+          ],
+          "inputs": [
+            {
+              "type": "insertText",
+              "trusted": true,
+              "composing": false,
+              "at": 521.7999999821186
+            },
+            {
+              "type": "insertText",
+              "trusted": true,
+              "composing": false,
+              "at": 525.6999999880791
+            }
+          ],
+          "compositions": [],
+          "positive": {
+            "observed": [
+              "parse",
+              "serialize",
+              "document-json",
+              "intent",
+              "hash",
+              "crypto-digest"
+            ],
+            "passed": true
+          },
+          "state": {
+            "sequence": 3,
+            "pending": false,
+            "phase": "applied",
+            "failed": false,
+            "epochChanging": false
+          }
+        }
+      },
+      "snapshots": [
+        {
+          "source": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* <br />\n\n```typescript\nconst value = 1;\n```\n",
+          "model": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "native-ui",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06t10:00:00.000+05:30",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": true,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "expectedModel": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": false,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "serialized": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* <br />\n\n```typescript\nconst value = 1;\n```\n",
+          "sameIntent": true
+        },
+        {
+          "source": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\n```typescript\nconst value = 1;\n```\n",
+          "model": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "native-ui",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06t10:00:00.000+05:30",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": true,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "expectedModel": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": false,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "serialized": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\n```typescript\nconst value = 1;\n```\n",
+          "sameIntent": true
+        },
+        {
+          "source": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+          "model": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "native-ui",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06t10:00:00.000+05:30",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": true,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "After list"
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "expectedModel": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": false,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "After list"
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "serialized": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+          "sameIntent": true
+        },
+        {
+          "source": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+          "model": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "native-ui",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06t10:00:00.000+05:30",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": false,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "After list"
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "expectedModel": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body."
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": false,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "After list"
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "serialized": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+          "sameIntent": true
+        },
+        {
+          "source": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+          "model": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "native-ui",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "2026-12-06t10:00:00.000+05:30",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body. history-check"
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": false,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "After list"
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "expectedModel": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 1
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Native UI"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06"
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "id": "",
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "2026-12-06T10:00:00.000+05:30"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Selectable body. history-check"
+                  }
+                ]
+              },
+              {
+                "type": "bullet_list",
+                "attrs": {
+                  "spread": false
+                },
+                "content": [
+                  {
+                    "type": "list_item",
+                    "attrs": {
+                      "label": "•",
+                      "listType": "bullet",
+                      "spread": false,
+                      "checked": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "item"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "After list"
+                  }
+                ]
+              },
+              {
+                "type": "code_block",
+                "attrs": {
+                  "language": "typescript"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "const value = 1;"
+                  }
+                ]
+              }
+            ]
+          },
+          "serialized": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+          "sameIntent": true
+        }
+      ],
+      "currentRecord": {
+        "header": {
+          "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+          "baseVersion": 1,
+          "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+          "documentUri": "file:///tmp/insrc-scratch-host-LO6OZr/empty-list/scratches/20261206-164439-native-typing-empty-list.md",
+          "epoch": "8c8eeef2-94df-4abb-b3f2-bcbfcd29b2ce",
+          "markdown": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n```typescript\nconst value = 1;\n```\n",
+          "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+          "schemaVersion": 2,
+          "startSeq": 0,
+          "type": "journal-open",
+          "windowSessionId": "86672bd9-f112-45dc-8ac3-b34f1c7b9516"
+        },
+        "frames": [
+          {
+            "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+            "baseVersion": 1,
+            "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+            "documentUri": "file:///tmp/insrc-scratch-host-LO6OZr/empty-list/scratches/20261206-164439-native-typing-empty-list.md",
+            "editId": "edit_1",
+            "epoch": "8c8eeef2-94df-4abb-b3f2-bcbfcd29b2ce",
+            "fromSeq": 0,
+            "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+            "schemaVersion": 2,
+            "steps": [
+              {
+                "from": 71,
+                "slice": {
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    },
+                    {
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 71
+              }
+            ],
+            "toSeq": 1,
+            "type": "journal-frame",
+            "windowSessionId": "86672bd9-f112-45dc-8ac3-b34f1c7b9516"
+          },
+          {
+            "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+            "baseVersion": 1,
+            "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+            "documentUri": "file:///tmp/insrc-scratch-host-LO6OZr/empty-list/scratches/20261206-164439-native-typing-empty-list.md",
+            "editId": "edit_2",
+            "epoch": "8c8eeef2-94df-4abb-b3f2-bcbfcd29b2ce",
+            "fromSeq": 1,
+            "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+            "schemaVersion": 2,
+            "steps": [
+              {
+                "from": 73,
+                "slice": {
+                  "content": [
+                    {
+                      "text": "-",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 73
+              }
+            ],
+            "toSeq": 2,
+            "type": "journal-frame",
+            "windowSessionId": "86672bd9-f112-45dc-8ac3-b34f1c7b9516"
+          },
+          {
+            "baseDigest": "73337ab05644949ce0f642f8b885e0a5037317cb38cabce231dd67028b4aa174",
+            "baseVersion": 1,
+            "codecFingerprint": "8353f8bea5a94f794443acd10834bf1e37f9249bee5c184a78d87e1ff64a2b3b",
+            "documentUri": "file:///tmp/insrc-scratch-host-LO6OZr/empty-list/scratches/20261206-164439-native-typing-empty-list.md",
+            "editId": "edit_3",
+            "epoch": "8c8eeef2-94df-4abb-b3f2-bcbfcd29b2ce",
+            "fromSeq": 2,
+            "paneSessionId": "95ce27d7-4169-4abf-b168-101ef59f5c63",
+            "schemaVersion": 2,
+            "steps": [
+              {
+                "from": 73,
+                "stepType": "replace",
+                "to": 74
+              },
+              {
+                "from": 72,
+                "gapFrom": 72,
+                "gapTo": 74,
+                "insert": 2,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "spread": false
+                      },
+                      "content": [
+                        {
+                          "attrs": {
+                            "checked": null,
+                            "label": "•",
+                            "listType": "bullet",
+                            "spread": true
+                          },
+                          "type": "list_item"
+                        }
+                      ],
+                      "type": "bullet_list"
+                    }
+                  ]
+                },
+                "stepType": "replaceAround",
+                "structure": true,
+                "to": 74
+              }
+            ],
+            "toSeq": 3,
+            "type": "journal-frame",
+            "windowSessionId": "86672bd9-f112-45dc-8ac3-b34f1c7b9516"
+          }
+        ],
+        "durableThroughSeq": 3
+      },
+      "exactHistory": {
+        "before": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "after": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "undo": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body.\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n",
+        "redo": "# Native UI\n\n## 2026-12-06\n\n### 2026-12-06T10:00:00.000+05:30\n\nSelectable body. history-check\n\n* item\n\nAfter list\n\n```typescript\nconst value = 1;\n```\n"
+      },
+      "findAndDate": {
+        "find": {
+          "before": "",
+          "phase": "ready",
+          "query": "After list",
+          "count": "1 of 1"
+        },
+        "labels": [
+          "06, December 2026",
+          "06, December 2026 10:00"
+        ],
+        "collapseExpand": true,
+        "sourceUnchanged": true
+      },
+      "continueAndExit": true
+    },
+    "carets": [
+      {
+        "rects": [
+          {
+            "x": 325.609375,
+            "y": 211.390625,
+            "width": 2,
+            "height": 19,
+            "top": 211.390625,
+            "right": 327.609375,
+            "bottom": 230.390625,
+            "left": 325.609375
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 326.609375,
+          "y": 211.390625,
+          "width": 0,
+          "height": 19,
+          "top": 211.390625,
+          "right": 326.609375,
+          "bottom": 230.390625,
+          "left": 326.609375
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 341.609375,
+            "y": 211.390625,
+            "width": 2,
+            "height": 19,
+            "top": 211.390625,
+            "right": 343.609375,
+            "bottom": 230.390625,
+            "left": 341.609375
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 342.609375,
+          "y": 211.390625,
+          "width": 0,
+          "height": 19,
+          "top": 211.390625,
+          "right": 342.609375,
+          "bottom": 230.390625,
+          "left": 342.609375
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 341.609375,
+            "y": 211.390625,
+            "width": 2,
+            "height": 19,
+            "top": 211.390625,
+            "right": 343.609375,
+            "bottom": 230.390625,
+            "left": 341.609375
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 342.609375,
+          "y": 211.390625,
+          "width": 0,
+          "height": 19,
+          "top": 211.390625,
+          "right": 342.609375,
+          "bottom": 230.390625,
+          "left": 342.609375
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 248.875,
+            "y": 350.390625,
+            "width": 1,
+            "height": 19,
+            "top": 350.390625,
+            "right": 249.875,
+            "bottom": 369.390625,
+            "left": 248.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 249.453125,
+          "y": 350.390625,
+          "width": 0,
+          "height": 19,
+          "top": 350.390625,
+          "right": 249.453125,
+          "bottom": 369.390625,
+          "left": 249.453125
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 264.875,
+            "y": 350.390625,
+            "width": 1,
+            "height": 19,
+            "top": 350.390625,
+            "right": 265.875,
+            "bottom": 369.390625,
+            "left": 264.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 265.453125,
+          "y": 350.390625,
+          "width": 0,
+          "height": 19,
+          "top": 350.390625,
+          "right": 265.453125,
+          "bottom": 369.390625,
+          "left": 265.453125
+        }
+      },
+      {
+        "rects": [
+          {
+            "x": 264.875,
+            "y": 350.390625,
+            "width": 1,
+            "height": 19,
+            "top": 350.390625,
+            "right": 265.875,
+            "bottom": 369.390625,
+            "left": 264.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 265.453125,
+          "y": 350.390625,
+          "width": 0,
+          "height": 19,
+          "top": 350.390625,
+          "right": 265.453125,
+          "bottom": 369.390625,
+          "left": 265.453125
+        }
+      }
+    ],
+    "uiStep": "native keyboard selection and explicit Send",
+    "lastCursor": {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 350.390625,
+          "width": 1,
+          "height": 19,
+          "top": 350.390625,
+          "right": 265.875,
+          "bottom": 369.390625,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 350.390625,
+        "width": 0,
+        "height": 19,
+        "top": 350.390625,
+        "right": 265.453125,
+        "bottom": 369.390625,
+        "left": 265.453125
+      }
+    },
+    "sendSelection": {
+      "text": "Sel",
+      "phase": {
+        "sequence": 12,
+        "pending": false,
+        "phase": "applied",
+        "failed": false,
+        "epochChanging": false
+      }
+    },
+    "trace": {
+      "calls": [
+        {
+          "kind": "parse",
+          "at": 281.5,
+          "phase": "opening"
+        },
+        {
+          "kind": "serialize",
+          "at": 287.5,
+          "phase": "opening"
+        },
+        {
+          "kind": "parse",
+          "at": 422.39999997615814,
+          "phase": "opening"
+        },
+        {
+          "kind": "serialize",
+          "at": 423.19999998807907,
+          "phase": "opening"
+        },
+        {
+          "kind": "hash",
+          "at": 424.2999999821186,
+          "phase": "opening"
+        },
+        {
+          "kind": "crypto-digest",
+          "bytes": 6544,
+          "at": 424.2999999821186,
+          "phase": "opening"
+        },
+        {
+          "kind": "hash",
+          "at": 424.39999997615814,
+          "phase": "opening"
+        },
+        {
+          "kind": "crypto-digest",
+          "bytes": 66,
+          "at": 424.39999997615814,
+          "phase": "opening"
+        },
+        {
+          "kind": "parse",
+          "at": 487,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "serialize",
+          "at": 487.39999997615814,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "document-json",
+          "at": 487.5,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "intent",
+          "at": 487.69999998807907,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "hash",
+          "at": 487.69999998807907,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "crypto-digest",
+          "bytes": 16,
+          "at": 487.69999998807907,
+          "phase": "positive-control"
+        },
+        {
+          "kind": "compile",
+          "at": 2531.899999976158,
+          "phase": "waiting"
+        },
+        {
+          "kind": "proof",
+          "at": 2535.699999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 2605.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 2606.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 2606.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 2606.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 2607.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 2607.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "compile",
+          "at": 4618.0999999940395,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "proof",
+          "at": 4620.0999999940395,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 4644.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 4645.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 4645.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 4645.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 4646.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 4646.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "compile",
+          "at": 6661.799999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "proof",
+          "at": 6663.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 6695.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 6696.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 6696.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 6696.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 6696.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 6696.5999999940395,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "compile",
+          "at": 8752.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "proof",
+          "at": 8753.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9140.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 9141.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9144.09999999404,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9155.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 9155.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 9155.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 9155.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 9156.299999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 9156.299999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9524,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 9524.799999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9527.09999999404,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 9537,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 9537.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "document-json",
+          "at": 9537.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 9537.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 9538.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "intent",
+          "at": 9538.199999988079,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "compile",
+          "at": 12010.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "proof",
+          "at": 12011.899999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 12558.799999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 12559.5,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 12562.799999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 12942.799999982119,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "serialize",
+          "at": 12943.399999976158,
+          "phase": "idle-work"
+        },
+        {
+          "kind": "parse",
+          "at": 12946.09999999404,
+          "phase": "idle-work"
+        }
+      ],
+      "samples": [],
+      "messages": [
+        {
+          "type": "begin",
+          "at": 426.69999998807907
+        },
+        {
+          "type": "mirror",
+          "at": 514.8999999761581
+        },
+        {
+          "type": "mirror",
+          "at": 525.3999999761581
+        },
+        {
+          "type": "mirror",
+          "at": 528.6999999880791
+        },
+        {
+          "type": "compile",
+          "at": 2531.899999976158,
+          "sequence": 3
+        },
+        {
+          "type": "validate",
+          "at": 2535.699999988079
+        },
+        {
+          "type": "begin",
+          "at": 2582.5
+        },
+        {
+          "type": "mirror",
+          "at": 2615.5999999940395
+        },
+        {
+          "type": "compile",
+          "at": 4618.0999999940395,
+          "sequence": 4
+        },
+        {
+          "type": "validate",
+          "at": 4620.0999999940395
+        },
+        {
+          "type": "begin",
+          "at": 4630.299999982119
+        },
+        {
+          "type": "mirror",
+          "at": 4655.299999982119
+        },
+        {
+          "type": "mirror",
+          "at": 4659.399999976158
+        },
+        {
+          "type": "mirror",
+          "at": 4662.5999999940395
+        },
+        {
+          "type": "compile",
+          "at": 6661.699999988079,
+          "sequence": 7
+        },
+        {
+          "type": "validate",
+          "at": 6663.199999988079
+        },
+        {
+          "type": "begin",
+          "at": 6672.5999999940395
+        },
+        {
+          "type": "mirror",
+          "at": 6753.5
+        },
+        {
+          "type": "compile",
+          "at": 8752.5,
+          "sequence": 8
+        },
+        {
+          "type": "validate",
+          "at": 8753.899999976158
+        },
+        {
+          "type": "begin",
+          "at": 8765
+        },
+        {
+          "type": "begin",
+          "at": 9148.699999988079
+        },
+        {
+          "type": "begin",
+          "at": 9528.699999988079
+        },
+        {
+          "type": "mirror",
+          "at": 9886.399999976158
+        },
+        {
+          "type": "mirror",
+          "at": 9900.59999999404
+        },
+        {
+          "type": "mirror",
+          "at": 9940.59999999404
+        },
+        {
+          "type": "mirror",
+          "at": 9977.199999988079
+        },
+        {
+          "type": "compile",
+          "at": 12010.399999976158,
+          "sequence": 12
+        },
+        {
+          "type": "validate",
+          "at": 12011.899999976158
+        },
+        {
+          "type": "begin",
+          "at": 12025.09999999404
+        },
+        {
+          "type": "begin",
+          "at": 12568.09999999404
+        },
+        {
+          "type": "begin",
+          "at": 12949.399999976158
+        }
+      ],
+      "inputs": [
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 521.7999999821186
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 525.6999999880791
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 2612.7999999821186
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 4660.299999982119
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 6751.199999988079
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 9884.199999988079
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 9895.399999976158
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 9909.199999988079
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 9935.5
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 9973.199999988079
+        },
+        {
+          "type": "insertCompositionText",
+          "trusted": true,
+          "composing": true,
+          "at": 10009.5
+        },
+        {
+          "type": "insertText",
+          "trusted": true,
+          "composing": false,
+          "at": 13115.799999982119
+        }
+      ],
+      "compositions": [
+        {
+          "type": "compositionstart",
+          "trusted": true,
+          "code": false,
+          "at": 9895.09999999404
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": false,
+          "at": 9895.399999976158
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": false,
+          "at": 9909.199999988079
+        },
+        {
+          "type": "compositionend",
+          "trusted": false,
+          "code": false,
+          "at": 9909.299999982119
+        },
+        {
+          "type": "compositionstart",
+          "trusted": true,
+          "code": true,
+          "at": 9973.09999999404
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": true,
+          "at": 9973.199999988079
+        },
+        {
+          "type": "compositionupdate",
+          "trusted": true,
+          "code": true,
+          "at": 10009.5
+        },
+        {
+          "type": "compositionend",
+          "trusted": false,
+          "code": true,
+          "at": 10009.699999988079
+        }
+      ],
+      "positive": {
+        "observed": [
+          "parse",
+          "serialize",
+          "document-json",
+          "intent",
+          "hash",
+          "crypto-digest"
+        ],
+        "passed": true
+      },
+      "state": {
+        "sequence": 12,
+        "pending": false,
+        "phase": "applied",
+        "failed": false,
+        "epochChanging": false
+      }
+    },
+    "footer": {
+      "before": {
+        "height": 48,
+        "bottom": 689,
+        "root": 689,
+        "title": {
+          "x": 28,
+          "y": 65,
+          "width": 1071,
+          "height": 32,
+          "top": 65,
+          "right": 1099,
+          "bottom": 97,
+          "left": 28
+        },
+        "scroll": 0
+      },
+      "after": {
+        "height": 48,
+        "bottom": 689,
+        "root": 689,
+        "title": {
+          "x": 28,
+          "y": 65,
+          "width": 1071,
+          "height": 32,
+          "top": 65,
+          "right": 1099,
+          "bottom": 97,
+          "left": 28
+        },
+        "scroll": 0
+      },
+      "keyboardScroll": true
+    },
+    "saveUndoRedo": true,
+    "explicitSend": true,
+    "lockUnlock": true,
+    "actualClose": true,
+    "legacyFixtureSha256": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
+    "versionedRecovery": [
+      {
+        "codec": 2,
+        "explicitCopy": true,
+        "exactCopy": true,
+        "sourceUnchanged": true,
+        "recordsUnchanged": true
+      },
+      {
+        "codec": 3,
+        "explicitCopy": true,
+        "exactCopy": true,
+        "sourceUnchanged": true,
+        "recordsUnchanged": true
+      }
+    ],
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "2b84942cb719a2bd37ce53cbc88fcb8cec267a0386409eaaf87f6828d82ec26f",
+      "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+      "scratch-editor/editor.js": "c2ae49cd09c8ac254312cf367633967f38ad10cd172318f86ddbb5eba8024e28",
+      "scratch-editor/editor.css": "115cb8fa8fc2864ba5c38819a45dddd58cbe564d02cb536ff68c622cbcccad1b",
+      "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+      "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-LO6OZr",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-06 16:44:49.319 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-06 16:44:49.321 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-06 16:44:49.704 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-06 16:44:49.705 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-06 16:44:52.737 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-06 16:44:52.739 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-06 16:44:53.121 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-06 16:44:53.123 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "746Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-06T11:14:54.746Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-06T11:14:54.746Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-06T11:14:54.747Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-LO6OZr/empty-list/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-LO6OZr/empty-list/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-06T11:14:54.747Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-LO6OZr/empty-list/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-06T11:14:54.747Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-LO6OZr/empty-list/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-06T11:14:56.742Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 2967277]: received exit event with code 0\n\u001b[90m[main 2026-12-06T11:14:56.742Z]\u001b[0m Extension host with pid 2967277 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-06T11:14:56.742Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-06T11:14:56.745Z]\u001b[0m IPC Object URL: Removed channel vscode:4f39112d-3831-4c8f-be40-31ccbc4dc5ff.\n\u001b[90m[main 2026-12-06T11:14:56.746Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-06T11:14:56.746Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2967236]: attempting to kill the process...\n\u001b[90m[main 2026-12-06T11:14:56.746Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2967236]: successfully killed the process\n\u001b[90m[main 2026-12-06T11:14:56.746Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-06T11:14:56.746Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-06T11:14:56.746Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-06T11:14:56.746Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-06T11:14:56.747Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-06T11:14:56.747Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-06T11:14:56.747Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-06T11:14:56.752Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2967236]: received exit event with code 0\n\u001b[90m[main 2026-12-06T11:14:56.752Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:41043/devtools/browser/c42a7cc1-b556-4d18-8851-c902a6269c26\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:2967277) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  },
+  "limitations": "Owned Linux private-display VS Code only. Explicit recovery choice uses the existing controlled native API choice fixture; no automatic migration, user-desktop input, OS IME or other-platform claim. Broader lifecycle/performance qualification remains separate."
+}

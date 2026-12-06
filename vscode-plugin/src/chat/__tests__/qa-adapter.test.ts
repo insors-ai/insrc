@@ -174,3 +174,22 @@ test('QA parser checkpoints stay paired with live resumed and observer cursors',
     assert.equal(prose(old), envelope); assert.equal(old.some(e => e.kind === 'qa-request-candidate'), false);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('production default preserves legacy output selection and permission behavior', async () => {
+  const legacy = '```insrc:select\n' + JSON.stringify({ prompt: 'Pick one', options: [{ id: 'a', label: 'A' }] }) + '\n```';
+  for (const provider of ['claude', 'codex', 'vibe'] as const) {
+    const permission = provider === 'claude'
+      ? line({ type: 'control_request', request_id: 'permission', request: { subtype: 'can_use_tool', tool_name: 'Bash', command: 'pwd' } })
+      : line({ type: provider === 'codex' ? 'exec_approval_request' : 'approval_request', request_id: 'permission', tool_name: 'shell', command: 'pwd' });
+    const result = await run(provider, [assistant(provider, 'Hello\n' + legacy + '\n' + envelope), permission], false);
+    assert.equal(result.prompt, 'User prompt');
+    assert.equal(prose(result.events), 'Hello\n' + envelope);
+    assert.equal(result.events.some(e => e.kind === 'qa-request-candidate' || e.kind === 'qa-diagnostic'), false);
+    const selection = result.events.filter(e => e.kind === 'selection-request');
+    assert.equal(selection.length, 1); assert.equal(selection[0]!.prompt, 'Pick one');
+    assert.deepEqual(selection[0]!.options, [{ id: 'a', label: 'A' }]);
+    const approval = result.events.filter(e => e.kind === 'approval-request');
+    assert.equal(approval.length, 1); assert.equal(approval[0]!.requestId, 'permission'); assert.equal(approval[0]!.resolution, 'in-turn');
+    assert.equal(result.events.at(-1)?.kind, 'done');
+  }
+});

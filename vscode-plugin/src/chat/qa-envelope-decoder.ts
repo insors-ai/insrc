@@ -110,13 +110,13 @@ export class QaEnvelopeDecoder {
    * cursor must do so while feeding that source frame, never while exporting a checkpoint. */
   push(input: string, nativePosition?: QaSourcePosition): QaDecoded[] {
     const out: QaDecoded[] = [];
-    if (this.state.ended) return out;
     const consumedBytes = encoder.encode(this.state.surrogate + input).length - encoder.encode(this.state.surrogate).length;
     const next = nativePosition ?? { ...this.source, offset: this.source.offset + consumedBytes };
     if (!positionShape(next) || next.turnId !== this.source.turnId || next.generation !== this.source.generation || next.offset < this.source.offset + consumedBytes) {
       this.state = { ...this.state, mode: 'disabled', ordinary: null, line: '', body: '', bodyBytes: 0, surrogate: '' };
       this.checkpointError = true;
     } else this.source = { ...next };
+    if (this.state.ended) return out;
     if (this.checkpointError) { out.push(this.diagnostic('checkpoint-invalid', 'Q&A checkpoint does not match this output cursor.')); this.checkpointError = false; }
     if (this.state.mode === 'disabled') { if (input) out.push({ kind: 'text', text: input }); return out; }
     let text = this.state.surrogate + input; this.state.surrogate = '';

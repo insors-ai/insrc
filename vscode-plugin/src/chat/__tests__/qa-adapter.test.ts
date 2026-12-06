@@ -1,9 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createProviderRegistry } from '../cli-adapter.js';
-import type { ProviderId, TurnRequest } from '../cli-adapter.js';
+import { createProviderRegistry, nodeSpawner } from '../cli-adapter.js';
+import type { ProviderId, TurnRequest, RunOptions, TurnCursor, TurnProcess } from '../cli-adapter.js';
 import type { TurnEvent } from '../stream-events.js';
-import { makeFakeSpawner } from './fixtures.js';
+import { makeFakeSpawner, waitFor } from './fixtures.js';
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createSessionOutput } from '../session-output.js';
 import { QaRequestV1, QA_REQUEST_SCHEMA } from '../../../../src/shared/chat-qa.js';
 import { markerFor } from '../markers.js';
 
@@ -93,4 +97,75 @@ test('authoring instructions remain opt-in and never reinterpret tool or permiss
   }
   const malformed = await run('codex', [assistant('codex', '```insrc:qa\n' + JSON.stringify({ invalid: '```insrc:select\n{"prompt":"bad","options":[{"id":"a","label":"A"}]}\n```' }) + '\n```')]);
   assert.equal(malformed.events.some(e => e.kind === 'selection-request' || e.kind === 'qa-request-candidate'), false);
+});
+
+test('QA parser checkpoints stay paired with live resumed and observer cursors', async () => {
+  type Snapshot = Parameters<NonNullable<RunOptions['onDecoderState']>>[0];
+  const root = mkdtempSync(join(tmpdir(), 'qa-checkpoints-'));
+  const output = createSessionOutput({ root, pollMs: 2 });
+  const source = 'Before 😀\n' + envelope + '\nAfter\n';
+  try {
+    const malformedFrame = line({ type: 'assistant', message: { id: 'one', content: [{ type: 'text', text: envelope + '\n' }, null] } });
+    const recovered = await run('claude', [malformedFrame, assistant('claude', envelope + '\n', 'one')]);
+    assert.equal(recovered.events.filter(e => e.kind === 'qa-request-candidate').length, 1, 'a rejected native frame cannot consume replay identity');
+    for (const split of [1, 10, 14, 25, source.indexOf('questions') + 3, source.lastIndexOf('```') + 1, source.lastIndexOf('```') + 3]) {
+      const turnId = 'turn-' + split, sessionId = 'session-' + split;
+      const segment = await output.beginTurn(sessionId, turnId);
+      const rows = [line({ type: 'agent_message_delta', item_id: 'one', delta: source.slice(0, split) }), line({ type: 'agent_message_delta', item_id: 'one', delta: source.slice(split) }),
+        assistant('codex', source, 'one'), assistant('codex', 'same\n', 'two'), assistant('codex', 'same\n', 'three'), ...terminal('codex')];
+      appendFileSync(segment.outPath, rows.join('\n') + '\n'); await output.endTurn(sessionId, turnId, { code: 0, signal: null });
+      const adapter = createProviderRegistry({ spawn: makeFakeSpawner({ lines: [] }).spawn, isInstalled: () => true, sessionOutput: output, isAlive: () => false, livenessPollMs: 2 }).get('codex');
+      const paused: { state?: Snapshot; cursor?: TurnCursor } = {};
+      const abort = new AbortController(), events: TurnEvent[] = [];
+      for await (const event of adapter.resume!({ cursor: segment.cursor, pid: undefined, startedAt: null, qa: { version: 1 } }, {
+        drain: true, signal: abort.signal, onDecoderState: state => { paused.state = structuredClone(state); },
+        onProgress: cursor => { paused.cursor = cursor; abort.abort(); },
+      })) events.push(event);
+      assert.ok(paused.state?.qa && paused.cursor); assert.equal(paused.state.qaMode, 1);
+      assert.deepEqual(paused.state.qa.parser.position, { turnId, generation: paused.cursor.generation, offset: paused.cursor.offset });
+      assert.equal(paused.state.qa.items[0]?.seen, source.slice(0, split).length);
+      const missing: TurnEvent[] = [];
+      for await (const event of adapter.resume!({ cursor: paused.cursor, pid: undefined, startedAt: null, qa: { version: 1 } }, { drain: true })) missing.push(event);
+      assert.equal(missing.some(e => e.kind === 'qa-request-candidate'), false);
+      assert.ok(missing.some(e => e.kind === 'qa-diagnostic' && e.code === 'checkpoint-invalid'));
+      const invalidCursor: TurnEvent[] = [];
+      for await (const event of adapter.resume!({ cursor: { ...paused.cursor, offset: -1 }, pid: undefined, startedAt: null, decoderState: paused.state })) invalidCursor.push(event);
+      assert.ok(invalidCursor.some(e => e.kind === 'qa-diagnostic' && e.code === 'checkpoint-invalid'));
+      assert.equal(invalidCursor.some(e => e.kind === 'qa-request-candidate'), false);
+      const resumedState: { current?: Snapshot } = {};
+      for await (const event of adapter.resume!({ cursor: paused.cursor, pid: undefined, startedAt: null, decoderState: paused.state }, {
+        drain: true, onDecoderState: state => { resumedState.current = state; }, onProgress: cursor => {
+          assert.deepEqual(resumedState.current?.qa?.parser.position, { turnId, generation: cursor.generation, offset: cursor.offset });
+        },
+      })) events.push(event);
+      assert.equal(events.filter(e => e.kind === 'qa-request-candidate').length, 1, 'split ' + split);
+      assert.equal(prose(events), 'Before 😀\nAfter\nsame\nsame\n');
+      assert.equal(resumedState.current?.qa?.items.find(i => i.id === 'codex:one:0')?.completed, true);
+
+      for (const corrupt of [{ ...paused.state.qa, version: 2 }, { ...paused.state.qa, parser: undefined }, { ...paused.state.qa, items: [{ id: 'x', seen: -1, completed: false }] },
+        { ...paused.state.qa, parser: { ...paused.state.qa.parser, position: { ...paused.state.qa.parser.position, turnId: 'foreign' } } },
+        { ...paused.state.qa, parser: { ...paused.state.qa.parser, position: { ...paused.state.qa.parser.position, offset: paused.cursor.offset - 1 } } }]) {
+        const bad: TurnEvent[] = [];
+        for await (const event of adapter.resume!({ cursor: paused.cursor, pid: undefined, startedAt: null, decoderState: { ...paused.state, qa: corrupt as never } }, { drain: true })) bad.push(event);
+        assert.equal(bad.some(e => e.kind === 'qa-request-candidate' || e.kind === 'selection-request'), false);
+        assert.ok(bad.some(e => e.kind === 'qa-diagnostic' && e.code === 'checkpoint-invalid'));
+      }
+    }
+    // Exercise real owned local process/file plumbing without invoking any provider CLI.
+    const liveRows = [assistant('codex', source), ...terminal('codex')];
+    const live = createProviderRegistry({ spawn: (_cmd, _args, options) => nodeSpawner(process.execPath, ['-e', 'process.stdout.write(' + JSON.stringify(liveRows.join('\n') + '\n') + ')'], options), isInstalled: () => true, sessionOutput: output }).get('codex');
+    const observed: { state?: Snapshot; process?: TurnProcess } = {};
+    const liveEvents: TurnEvent[] = [];
+    for await (const event of live.run({ provider: 'codex', prompt: 'test', cwd: process.cwd(), qa: { version: 1 } }, { sessionId: 'live', onSpawn: proc => { observed.process = proc; }, onDecoderState: state => { observed.state = state; }, onProgress: cursor => {
+      assert.deepEqual(observed.state?.qa?.parser.position, { turnId: cursor.turnId, generation: cursor.generation, offset: cursor.offset });
+    } })) liveEvents.push(event);
+    assert.equal(liveEvents.filter(e => e.kind === 'qa-request-candidate').length, 1);
+    await observed.process!.exit; await waitFor(() => readFileSync(join(root, 'live.ndjson'), 'utf8').includes('turn-end'));
+    const legacy = await output.beginTurn('legacy', 'legacy-turn'); appendFileSync(legacy.outPath, [assistant('codex', envelope), ...terminal('codex')].join('\n') + '\n');
+    await output.endTurn('legacy', 'legacy-turn', { code: 0, signal: null });
+    const reader = createProviderRegistry({ spawn: makeFakeSpawner({ lines: [] }).spawn, isInstalled: () => true, sessionOutput: output, isAlive: () => false }).get('codex');
+    const old: TurnEvent[] = [];
+    for await (const event of reader.resume!({ cursor: legacy.cursor, pid: undefined, startedAt: null }, { onDecoderState: state => { assert.equal(state.qa, undefined); assert.equal(state.qaMode, undefined); } })) old.push(event);
+    assert.equal(prose(old), envelope); assert.equal(old.some(e => e.kind === 'qa-request-candidate'), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });

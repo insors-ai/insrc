@@ -12,7 +12,7 @@
  * vscode-free: the store depends only on the structural {@link MementoLike} shape,
  * so the real vscode.Memento passes directly and tests inject an in-memory double.
  */
-import type { ProviderId } from './cli-adapter.js';
+import type { ProviderId, QaAdapterCheckpoint } from './cli-adapter.js';
 import type { PermissionMode } from './protocol.js';
 import type { AttachmentRef } from './attachment-store.js';
 
@@ -266,6 +266,9 @@ export interface ObserverCheckpoint {
   /** tool_use id -> command / edit path, so a pass boundary between tool_use and tool_result keeps the correlation. */
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  /** Optional bounded parser transport; never a Q&A draft/head. */
+  readonly qa?: QaAdapterCheckpoint | undefined;
+  readonly qaMode?: 1 | undefined;
   readonly declaredIds?: readonly string[] | undefined;
   /** Set when the checkpoint was rewound to just before a terminal — rewound only once per terminal. */
   readonly rewound?: boolean | undefined;
@@ -294,6 +297,9 @@ export interface LiveTurn {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  /** Optional bounded parser transport; never a Q&A draft/head. */
+  readonly qa?: QaAdapterCheckpoint | undefined;
+  readonly qaMode?: 1 | undefined;
   } | undefined;
   readonly ownerHostPid: number;
   readonly pid?: number | undefined;

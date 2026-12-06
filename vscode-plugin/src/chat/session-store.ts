@@ -268,7 +268,8 @@ export interface ObserverCheckpoint {
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
   /** Optional bounded parser transport; never a Q&A draft/head. */
   readonly qa?: QaAdapterCheckpoint | undefined;
-  readonly qaMode?: 1 | undefined;
+  /** A refusal survives observer recovery; only a new producing turn may enable Q&A again. */
+  readonly qaMode?: 1 | 'blocked' | undefined;
   readonly declaredIds?: readonly string[] | undefined;
   /** Set when the checkpoint was rewound to just before a terminal — rewound only once per terminal. */
   readonly rewound?: boolean | undefined;
@@ -297,9 +298,9 @@ export interface LiveTurn {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
-  /** Optional bounded parser transport; never a Q&A draft/head. */
-  readonly qa?: QaAdapterCheckpoint | undefined;
-  readonly qaMode?: 1 | undefined;
+    /** Optional bounded parser transport; never a Q&A draft/head. */
+    readonly qa?: QaAdapterCheckpoint | undefined;
+    readonly qaMode?: 1 | 'blocked' | undefined;
   } | undefined;
   readonly ownerHostPid: number;
   readonly pid?: number | undefined;

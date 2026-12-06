@@ -861,16 +861,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           ? (live.turnStartLen ?? live.transcriptLen ?? cp?.transcriptLen) // never 0: a missing stamp must not delete earlier history
           : (cp?.transcriptLen ?? live.transcriptLen);
       if (cp === undefined) {
+        // A QA-bearing live cursor already owns its paired decoder. Re-reading from the
+        // turn's start would discard its emitted ledger, or bypass a corrupt checkpoint.
+        const hasQaTransport = live.decoder?.qa !== undefined || live.decoder?.qaMode !== undefined;
         try {
-          const rc = await out.recoverTurn(s.id, turnId);
+          const rc = hasQaTransport ? undefined : await out.recoverTurn(s.id, turnId);
           if (rc !== undefined) {
-            cp = { turnId, generation: rc.generation, offset: rc.offset, selectionSeq: 0, ...(live.decoder?.qaMode === 1 ? { qaMode: 1 } : {}) };
+            cp = { turnId, generation: rc.generation, offset: rc.offset, selectionSeq: 0, ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
             anchorIsTurnStart = true;
           }
         } catch { /* fall back below */ }
         // Fallback: the liveTurn cursor PAIRED WITH the lifecycle's own decoder state for this turn —
         // never the advanced offset with an empty decoder (that would lose a split-marker prefix).
-        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode === 1 ? { qaMode: 1 } : {}) };
+        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
       }
       // AFTER the anchor is known: the persisted rows below this cut are kept; everything the pass
       // re-reads past the anchor is collected as pending rows and REPLACES the persisted rows above
@@ -891,7 +894,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // heldPins (once per generation, across passes/ticks) — dropped only when the pass caught
       // up or reached a real terminal; between ticks an unread generation stays pinned.
       const readerId = `host-${hostPid}`; // one pin per reader: another window's observer may pin the same generation
-      const ingest = async (from: { generation: number; offset: number }, decSeq: number, decBuf: string, qa: QaAdapterCheckpoint | undefined, qaMode: 1 | undefined) => {
+      const ingest = async (from: { generation: number; offset: number }, decSeq: number, decBuf: string, qa: QaAdapterCheckpoint | undefined, qaMode: 1 | 'blocked' | undefined) => {
         const cursor = { sessionId: s.id, turnId, generation: from.generation, offset: from.offset };
         const pinKey = `${s.id}:${cursor.generation}`;
         if (!heldPins.has(pinKey)) {
@@ -909,10 +912,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         watchdog.unref?.();
         // seed the decoder-carried fields from the checkpoint: an idle, budget-aborted pass gets no
         // onDecoderState callback, and the checkpoint write below must not drop what the previous pass captured
-        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | undefined; rows: number } | undefined };
+        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
         try {
           const events = resume(
-            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, ...(qa === undefined && qaMode === 1 ? { qa: { version: 1 as const } } : {}), decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
+            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
             {
               drain: true, // read the WHOLE segment, past the terminal event — caught-up means drained
               signal: ctl.signal,
@@ -927,7 +930,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
                 st.seq = ds.selectionSeq;
                 st.buf = ds.selectionBuffer;
                 st.qa = ds.qa !== undefined ? structuredClone(ds.qa) : undefined;
-                st.qaMode = ds.qaMode;
+                if (st.qaMode !== 'blocked') st.qaMode = ds.qaMode;
                 // capture the native session id as soon as the decoder sees it (codex thread.started /
                 // claude init) — a budget-limited pass that consumed it before completing still persists it
                 if (ds.sessionId !== undefined) st.nativeSessionId = ds.sessionId;
@@ -940,6 +943,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           );
           for await (const ev of events) {
             st.ingestedAny = true;
+            if (ev.kind === 'qa-diagnostic' && ev.code === 'checkpoint-invalid') {
+              st.qaMode = 'blocked';
+              if (st.qa) st.qa = { ...st.qa, blocked: true };
+            }
             // capture the pre-terminal cursor+decoder+transcript length BEFORE the terminal event's
             // row is appended, so a budget rewind replays from a point whose transcriptLen excludes it
             if ((ev.kind === 'done' || (ev.kind === 'error' && ev.observationFailure !== true)) && st.preTerminal === undefined) {
@@ -1029,7 +1036,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
             // turn-start length (never below the pass-start cut when the stamp is missing)
             pendingRows = [];
             replayCut = live.turnStartLen ?? replayCut;
-            pass = await ingest(rc, 0, '', undefined, pass.qa?.blocked ? undefined : pass.qaMode);
+            pass = await ingest(rc, 0, '', undefined, pass.qa !== undefined || pass.qaMode !== undefined ? 'blocked' : undefined);
           }
         } catch { /* keep the failed pass */ }
       }
@@ -1050,8 +1057,20 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const persistAt = rewind ? (pass.preTerminal ?? pass.last) : pass.last;
       const persistSeq = rewind ? (pass.preTerminal?.seq ?? pass.seq) : pass.seq;
       const persistBuf = rewind ? (pass.preTerminal?.buf ?? pass.buf) : pass.buf;
-      const persistQa = rewind && pass.preTerminal ? pass.preTerminal.qa : pass.qa;
-      const persistQaMode = rewind && pass.preTerminal ? pass.preTerminal.qaMode : pass.qaMode;
+      let persistQa = rewind && pass.preTerminal ? pass.preTerminal.qa : pass.qa;
+      const persistQaMode = pass.qaMode === 'blocked' ? 'blocked' : rewind && pass.preTerminal ? pass.preTerminal.qaMode : pass.qaMode;
+      // The lexical carry rewinds with its cursor; the already-emitted turn ledger is
+      // monotonic, like declaredIds. Keep it so replaying an EOF closing delimiter cannot
+      // publish the same nonactionable candidate a second time.
+      const emitted = pass.qa?.parser?.emitted;
+      if (rewind && persistQa && emitted && pass.qa?.parser.position.turnId === turnId) {
+        persistQa = { ...persistQa, parser: { ...persistQa.parser, emitted } };
+      }
+      if (persistQaMode === 'blocked') {
+        const at = persistQa?.parser?.position;
+        persistQa = at?.turnId === turnId && at.generation === persistAt.generation && at.offset === persistAt.offset && persistQa
+          ? { ...persistQa, blocked: true } : undefined;
+      }
       // A rewind keeps only the rows collected up to the pre-terminal point.
       const keptRows = rewind ? (pass.preTerminal?.rows ?? 0) : pendingRows.length;
       let checkpointSaved = false;
@@ -1071,7 +1090,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const merged = [...fresh.transcript.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
         const toSave: ChatSession = { ...fresh, transcript: merged };
         if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
-        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode === 1 ? { qaMode: 1 } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
+        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
         // A replay cut marker persists and only ever moves to the EARLIEST cut: the discarded
         // region is cumulative ([minCut, ...) is authoritative), so a later replay at a larger
         // cut must not widen the window into previously discarded rows.

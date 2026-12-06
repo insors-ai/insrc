@@ -150,7 +150,7 @@ export interface ResumeRequest {
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
-    readonly qaMode?: 1 | undefined;
+    readonly qaMode?: 1 | 'blocked' | undefined;
   } | undefined;
   /**
    * E202611031bd72813:S001 t5: a terminal was already ingested at/before this cursor (checkpoint
@@ -172,7 +172,7 @@ export interface ResumeOptions {
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
-    readonly qaMode?: 1 | undefined;
+    readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
   /** Aborting it stops following; the process is left running. */
   readonly signal?: AbortSignal | undefined;
@@ -205,7 +205,7 @@ export interface RunOptions {
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
-    readonly qaMode?: 1 | undefined;
+    readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
   /**
    * MR3-R2 (manual review): cancellation predicate rechecked immediately BEFORE the child spawn —
@@ -1866,7 +1866,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     }
     let qaState: TurnState['qa'];
     try {
-      if (req.decoderState?.qa !== undefined) qaState = restoreQa(req.cursor, req.decoderState.qa);
+      if (req.decoderState?.qaMode === 'blocked') qaState = restoreQa(req.cursor, {});
+      else if (req.decoderState?.qa !== undefined) qaState = restoreQa(req.cursor, req.decoderState.qa);
+      else if (req.decoderState?.qaMode === 1) qaState = restoreQa(req.cursor, {}); // Never infer fresh state from a missing checkpoint.
       else if (req.qa?.version === 1) {
         // Fresh mode is valid only at a verified turn-start anchor, never as a fallback
         // for missing state at an advanced offset.
@@ -1972,6 +1974,14 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     let sawTerminalInDrain = req.sawTerminal === true;
     try {
       opts?.onAttach?.(handle);
+      // Publish a refusal even when no native row arrives: observer recovery must not
+      // mistake a corrupt/idle decoder for permission to start Q&A again at the turn's start.
+      if (state.qa?.blocked) {
+        const diagnostics = qaEvents(turnId, state.qa.decoder.push(''), state);
+        opts?.onDecoderState?.(decoderSnapshot(state, req.cursor));
+        opts?.onProgress?.(req.cursor);
+        yield* diagnostics;
+      }
       // A caller that carries no saved decoder state (a reloaded live reader) has a saved cursor
       // that holds identity but not the result: rebuild it from the turn's prefix without replaying
       // visible events. The background observer passes its decoder state and checkpoint, so it never
@@ -2101,11 +2111,11 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
   readonly qa?: QaAdapterCheckpoint | undefined;
-  readonly qaMode?: 1 | undefined;
+  readonly qaMode?: 1 | 'blocked' | undefined;
 } {
   const qa = position && state.qa ? qaSnapshot(state, position) : undefined;
   return {
-    ...(qa ? { qa, ...(!qa.blocked && qa.parser.mode !== 'disabled' ? { qaMode: 1 as const } : {}) } : {}),
+    ...(qa ? { qa, qaMode: qa.blocked || qa.parser.mode === 'disabled' ? 'blocked' as const : 1 as const } : {}),
     selectionSeq: state.selectionSeq ?? 0,
     selectionBuffer: state.selectionBuffer ?? '',
     ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),

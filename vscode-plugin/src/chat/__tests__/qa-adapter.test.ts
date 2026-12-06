@@ -132,6 +132,11 @@ test('QA parser checkpoints stay paired with live resumed and observer cursors',
       for await (const event of adapter.resume!({ cursor: { ...paused.cursor, offset: -1 }, pid: undefined, startedAt: null, decoderState: paused.state })) invalidCursor.push(event);
       assert.ok(invalidCursor.some(e => e.kind === 'qa-diagnostic' && e.code === 'checkpoint-invalid'));
       assert.equal(invalidCursor.some(e => e.kind === 'qa-request-candidate'), false);
+      const blocked: TurnEvent[] = [];
+      for await (const event of adapter.resume!({ cursor: segment.cursor, pid: undefined, startedAt: null, qa: { version: 1 }, decoderState: { qaMode: 'blocked' } }, {
+        drain: true, onDecoderState: state => { assert.equal(state.qaMode, 'blocked'); },
+      })) blocked.push(event);
+      assert.equal(blocked.some(e => e.kind === 'qa-request-candidate' || e.kind === 'selection-request'), false);
       const resumedState: { current?: Snapshot } = {};
       for await (const event of adapter.resume!({ cursor: paused.cursor, pid: undefined, startedAt: null, decoderState: paused.state }, {
         drain: true, onDecoderState: state => { resumedState.current = state; }, onProgress: cursor => {

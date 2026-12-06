@@ -30,7 +30,7 @@
     "triageRationale": "A bounded qualification and promotion of an existing, already-pinned policy target, using the existing approved owned-toolchain architecture. Only the canonical target entry, generated mirrors, explicit target assertions and evidence change; the 12 runtime consumers retain their existing signatures and storage/IPC contracts. No new runtime/provider/subsystem or schema is needed. Native proof is substantial validation work, not a redesign of those consumers.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 1,
         "contentHash": "c92d391995ffcc86f5e9456a8484e56f7c645dc49edc7697ce555176243d3bc3",
@@ -41,9 +41,24 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T04:43:50.516Z"
+      }
     },
-    "revision": 1
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "2f763e63445c811eae5215975a992d9d1435043d"
   },
   "body": {
     "summary": {

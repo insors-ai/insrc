@@ -1,0 +1,24 @@
+{
+  "runId": "f3993848-1421-4075-874a-d723e456113e",
+  "canonicalRoot": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source",
+  "runtimeExecutable": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3/home/.insrc/runtimes/node-v22.22.1-darwin-x64/07b13722d558790fca20bb1ecf61bde24b7a4863111f7be77fc57251a407359a/distribution/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-06T04:48:42.129Z",
+  "inputFingerprint": "4849637b9655cadc054f3942c4da9a05167640b0c152c23feabd2e4f7663c024",
+  "outputFingerprint": "1a93ab7d5459371ace2d868b65a3b11cc971cf2de6b64405f9c3dcfd070d98c1",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js",
+    "out/bin/insrc-darwin-lifecycle",
+    "out/bin/insrc-managed-temp-removal"
+  ]
+}

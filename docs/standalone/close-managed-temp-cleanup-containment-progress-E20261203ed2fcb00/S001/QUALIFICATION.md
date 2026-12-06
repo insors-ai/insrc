@@ -226,3 +226,16 @@ The full matrix repeats the seven registered interruption phases and adds all se
 [Native records and disposal](./evidence/t6-apfs-complete-proof-2026-12-05/native-records-and-disposal.json) retain all 17 fixture records, original registries and guard-restoration checks. No fixture mounts or owned brokers remain. Fixtures now use sparse APFS images with unchanged logical capacity. A preliminary selected run exhausted VM free space while creating a dense image, before its protocol exercise; seven older retained images were converted to verified read-only compressed images, with each full logical device SHA256 matching the original raw image before removal. Their preservation records are included. A separate preliminary guard run exposed a directory-stream issue: reopening `.` traversed the public mount; the final code uses dup/fdopendir on the retained underlying FD and passed the full matrix.
 
 Remaining before acceptance: qualify and promote the Intel installed runtime through its tracked prerequisite; implement and prove production root provisioning and deployment qualification without the fixture flag; run the two exact T6 planned acceptance mappings on that supported deployment. No T6 validation, runtime promotion or BUILD approval is implied by this development evidence.
+
+
+### Intel installed-runtime prerequisite failed, 2026-12-06
+
+The LLD for `fdc04e1480935f0b/s1` is now human-approved. Its clean native run
+installed 675 packages and passed the full build under authenticated owned
+Node 22.22.1/npm 10.9.4 with 30 correct lifecycle identities and confirmed actor
+closure. The five-module smoke failed because LanceDB 0.40.0 has no Intel macOS
+native package; the other four modules load. See the [failed qualification record](../../../plans/node-runtime-evidence/qualification-darwin-x64.md)
+for exact logs and upstream package/maintainer evidence. Intel policy, APFS
+production provisioning and T6 acceptance remain disabled/incomplete. Continuing
+on Intel requires an additional reproducible native dependency packaging scope;
+a supported arm64 macOS deployment remains an alternative.

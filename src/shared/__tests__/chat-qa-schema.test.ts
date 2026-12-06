@@ -38,6 +38,9 @@ test('strict public types and JSON Schema share the same wire properties', () =>
   // @ts-expect-error a text question cannot carry choice properties
   const invalid: QaRequestV1 = { ...request, questions: [{ id: 'q', title: 'Q', prompt: '?', required: true, type: 'text', options: [] }] };
   assert.equal(qaRequestShape(invalid), false);
+  // @ts-expect-error feedback is a closed literal union in public types too
+  const invalidFeedback: QaRequestV1 = { ...request, questions: [{ id: 'q', title: 'Q', prompt: '?', required: true, type: 'boolean', feedback: 'unrecognized' }] };
+  assert.equal(qaRequestShape(invalidFeedback), false);
   const compiler = spawnSync(process.execPath, [fileURLToPath(new URL('../../../node_modules/typescript/bin/tsc', import.meta.url)),
     '--noEmit', '--strict', '--exactOptionalPropertyTypes', '--noUncheckedIndexedAccess', '--module', 'nodenext',
     '--target', 'es2022', '--skipLibCheck', '--verbatimModuleSyntax', fileURLToPath(import.meta.url)], { encoding: 'utf8', timeout: 60000 });

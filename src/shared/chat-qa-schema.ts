@@ -12,7 +12,7 @@ const id = () => Type.String({ pattern: '^[A-Za-z][A-Za-z0-9_-]{0,63}$' });
 const label = () => Type.String({ minLength: 1, maxLength: QA_LIMITS.label, pattern: '\\S' });
 const text = () => Type.String({ maxLength: QA_LIMITS.promptBytes });
 const answerText = () => Type.String({ maxLength: QA_LIMITS.answerBytes });
-const feedback = Type.Union(['none', 'comment', 'alternative'].map(v => Type.Literal(v)));
+const feedback = Type.Union((['none', 'comment', 'alternative'] as const).map(v => Type.Literal(v)));
 export const QA_OPTION_SCHEMA = object({ id: id(), label: label(), description: optional(text()) });
 const base = { id: id(), title: label(), prompt: text(), required: Type.Boolean() };
 const options = () => Type.Array(QA_OPTION_SCHEMA, { minItems: 1, maxItems: QA_LIMITS.options });

@@ -124,7 +124,7 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 
 ## t7
 
-Run at 2026-12-06T08:59:16.028Z on commit `a82fdbec5`. Tests check: **passed**. 1 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-06T11:49:51.644Z on commit `bdf2ee37f`. Tests check: **passed**. 1 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **smoke: ScratchEmptyListQualification: source-bound BUILD handoff and critical self-review**
 

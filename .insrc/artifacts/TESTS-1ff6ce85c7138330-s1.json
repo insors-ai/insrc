@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 13,
-        "contentHash": "cb0c49fb0cd438bc1a4d1a6ceb7d652ea8ada12f0c6f39ad8307a60b76632d1c",
-        "at": "2026-12-06T08:59:16.144Z",
+        "number": 14,
+        "contentHash": "229fbb0ca007a8f297a49655d12c71050b1bf05ae61068ade0d6ee80465eef04",
+        "at": "2026-12-06T11:49:51.770Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "1ff6ce85c7138330",
     "storyId": "s1",
     "createdAt": "2026-12-06T06:27:38.114Z",
-    "updatedAt": "2026-12-06T08:59:16.028Z",
+    "updatedAt": "2026-12-06T11:49:51.644Z",
     "standalone": true,
     "epicCreatedAt": "2026-12-05T12:38:57.064Z",
     "epicSlug": "preserve-empty-list-items-through-scratchpad",
-    "revision": 13
+    "revision": 14
   },
   "body": {
     "tasks": [
@@ -662,8 +662,8 @@
       },
       {
         "taskId": "t7",
-        "commit": "a82fdbec5",
-        "ranAt": "2026-12-06T08:59:16.028Z",
+        "commit": "bdf2ee37f",
+        "ranAt": "2026-12-06T11:49:51.644Z",
         "testsPassed": true,
         "tests": [
           {
@@ -685,7 +685,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list-handoff.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 281,
+            "durationMs": 307,
             "titles": [
               {
                 "title": "ScratchEmptyListQualification: source-bound BUILD handoff and critical self-review",

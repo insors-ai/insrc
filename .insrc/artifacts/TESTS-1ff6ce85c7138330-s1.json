@@ -1,0 +1,666 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 10,
+        "contentHash": "b19f90bca3bce12df7018869a4cf29f8b3bb4d8a7e7d5a0b50aa1df59211b134",
+        "at": "2026-12-06T08:38:18.660Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "createdAt": "2026-12-06T06:27:38.114Z",
+    "updatedAt": "2026-12-06T08:38:18.421Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "epicSlug": "preserve-empty-list-items-through-scratchpad",
+    "revision": 10
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "e82061ab6",
+        "ranAt": "2026-12-06T06:27:38.114Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ScratchEmptyListSyntax",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts",
+                "title": "ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts",
+                "title": "ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ScratchListCanonicalIntent",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts",
+                "title": "ScratchListCanonicalIntent: only unrepresentable boolean spread canonicalizes with no document mutation",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts",
+                "title": "ScratchListCanonicalIntent: semantic revision3 preserves actual schema and historical2 fingerprint framing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ScratchEmptyListCodec",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts",
+                "title": "ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts",
+                "title": "ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3864,
+            "titles": [
+              {
+                "title": "ScratchListCanonicalIntent: only unrepresentable boolean spread canonicalizes with no document mutation",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchListCanonicalIntent: semantic revision3 preserves actual schema and historical2 fingerprint framing",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "2dc645a20",
+        "ranAt": "2026-12-06T06:36:50.120Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ScratchRecoveryOnlyCodecCompatibility",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "ScratchRecoveryOnlyCodecCompatibility: actual legacy identity recovers copies but both ends refuse live compilation",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "ScratchRecoveryOnlyCodecCompatibility: readiness is exact and contains at most one distinct valid legacy digest",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "ScratchRecoveryOnlyCodecCompatibility: forged downgraded and timed-out begin acknowledgements cannot grant editing",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "ScratchRecoveryOnlyCodecCompatibility: failed raw resets and invalid identities retain recovery purpose",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "ScratchRecoveryOnlyCodecCompatibility: active jobs prevent changing purpose and stale headers cannot cross epochs",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1253,
+            "titles": [
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: actual legacy identity recovers copies but both ends refuse live compilation",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: readiness is exact and contains at most one distinct valid legacy digest",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: forged downgraded and timed-out begin acknowledgements cannot grant editing",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: failed raw resets and invalid identities retain recovery purpose",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: active jobs prevent changing purpose and stale headers cannot cross epochs",
+                "result": "pass"
+              },
+              {
+                "title": "compiler mirrors changed steps without Markdown work and coalesces immutable superseded jobs",
+                "result": "pass"
+              },
+              {
+                "title": "compiler rejects wrong bases unsupported steps and worker failure without an apply authorization",
+                "result": "pass"
+              },
+              {
+                "title": "compiler explicit recovery reconstructs bounded Unicode copies and disposal settles pending work",
+                "result": "pass"
+              },
+              {
+                "title": "compiler disposal during an awaiting epoch open does not leave a control promise or timer behind",
+                "result": "pass"
+              },
+              {
+                "title": "compiler recovers an exact maximum-size journal frame without enlarging its payload bound",
+                "result": "pass"
+              },
+              {
+                "title": "durable recovery refuses missing duplicate and unacknowledged tails before starting replay",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "2668bb8e3",
+        "ranAt": "2026-12-06T06:49:49.242Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ScratchEmptyListRecovery",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts",
+                "title": "ScratchEmptyListRecovery: actual historical codec2 Enter dash Space journal produces an exact copy without changing its records",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts",
+                "title": "ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts",
+                "title": "ScratchJournalRecovery: corrupt gapped symlink and incompatible journals stay inert alongside a real legacy reader",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "ScratchJournalRecovery: native reopened journal recovery opens only an explicit untitled copy and retains source and records",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "ScratchJournalRecovery: text fallback rechecks pending frames and source changes after awaited journal discovery",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ScratchRecoveryOnlyCodecCompatibility",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "ScratchRecoveryOnlyCodecCompatibility: actual legacy identity recovers copies but both ends refuse live compilation",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "ScratchRecoveryOnlyCodecCompatibility: failed raw resets and invalid identities retain recovery purpose",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+                "title": "durable recovery refuses missing duplicate and unacknowledged tails before starting replay",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1233,
+            "titles": [
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: actual legacy identity recovers copies but both ends refuse live compilation",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: readiness is exact and contains at most one distinct valid legacy digest",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: forged downgraded and timed-out begin acknowledgements cannot grant editing",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: failed raw resets and invalid identities retain recovery purpose",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchRecoveryOnlyCodecCompatibility: active jobs prevent changing purpose and stale headers cannot cross epochs",
+                "result": "pass"
+              },
+              {
+                "title": "compiler mirrors changed steps without Markdown work and coalesces immutable superseded jobs",
+                "result": "pass"
+              },
+              {
+                "title": "compiler rejects wrong bases unsupported steps and worker failure without an apply authorization",
+                "result": "pass"
+              },
+              {
+                "title": "compiler explicit recovery reconstructs bounded Unicode copies and disposal settles pending work",
+                "result": "pass"
+              },
+              {
+                "title": "compiler disposal during an awaiting epoch open does not leave a control promise or timer behind",
+                "result": "pass"
+              },
+              {
+                "title": "compiler recovers an exact maximum-size journal frame without enlarging its payload bound",
+                "result": "pass"
+              },
+              {
+                "title": "durable recovery refuses missing duplicate and unacknowledged tails before starting replay",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5488,
+            "titles": [
+              {
+                "title": "ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchEmptyListRecovery: actual historical codec2 Enter dash Space journal produces an exact copy without changing its records",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7067,
+            "titles": [
+              {
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native save hook drains pending source and idle external changes broadcast without edits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML accepts the production nonce and only a bounded opaque pane session",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter refuses commands when source changes during asynchronous validation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter requires a matching renderer focus acknowledgement before Undo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter drains pending edits before both Undo and Redo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects a waiting resolve when shutdown starts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection Send drains its captured draft and inserts once despite duplicate messages",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses external source changes before Send and during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses newer typing or pane disposal during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection bounds concurrent requests and reports dropped confirmation without resending",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch save refresh admission is exact URI scoped and activation owns one disposable save listener",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file",
+                "result": "pass"
+              },
+              {
+                "title": "scratch rich-editor off path explicitly opens the same native file in the text editor",
+                "result": "pass"
+              },
+              {
+                "title": "scratch initialization failure offers explicit same-file text fallback and never auto-opens it",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native duplicate deletion requests share one close unlink and refresh operation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native locked panes refuse Undo Redo including a lock acquired during command drain",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush is bounded and explicit Save never re-enters its own queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush can promote the captured pending draft without entering the command queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock requests are idempotent while pending and stale replay never changes the preference",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock cancellation restores provisional preference before a later request commits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference rollback also covers source changes and close during persistence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart drains accepted native work before its new canonical snapshot",
+                "result": "pass"
+              },
+              {
+                "title": "scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback also refuses a durable but unapplied draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch open readiness ignores stale hidden text-editor state without granting Undo authority",
+                "result": "pass"
+              },
+              {
+                "title": "native adapter negotiates journal capture only on explicit worker readiness and routes reserved checkpoints through native proof",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchJournalRecovery: native reopened journal recovery opens only an explicit untitled copy and retains source and records",
+                "result": "pass"
+              },
+              {
+                "title": "native deletion remains blocked by durable uncompiled journal edits after pane disposal",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchExplicitFlush: orderly native shutdown keeps bridge and proof ownership until its uncompiled captured sequence is acknowledged",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchJournalRecovery: text fallback rechecks pending frames and source changes after awaited journal discovery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 783,
+            "titles": [
+              {
+                "title": "ScratchJournalRecovery: changed frames are immutable durable before receipt and complete after release",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchJournalRecovery: independent origins duplicates and exact current coverage preserve newer frames",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchJournalRecovery: failed publication never returns receipt and retains the last available contiguous record",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchJournalRecovery: corrupt gapped symlink and incompatible journals stay inert alongside a real legacy reader",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchPendingJournalBounds: persisted admission refuses oversized step counts and epoch bytes without mutating the durable head",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchJournalRecovery: private roots and no-follow immutable targets refuse unsafe publication",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "81a1e8d2a",
+        "ranAt": "2026-12-06T07:04:43.534Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ScratchEmptyListTyping",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t4/summary.json and round2/current, round2/floor; final owned coordinator9a68af1b-ff61-49e7-a9c6-f1ba5df0b22f:2pass0fail0skip, exact model/source/history/Find/date and2/3 native recovery checks."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t5",
+        "commit": "17ffaa482",
+        "ranAt": "2026-12-06T08:15:34.764Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ScratchEmptyListQualification: frozen regressions and compatibility",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/qualification.json — frozen commit 6667d71ee; offline 077933b2:414/414 across95files, current 00b5b649:10/10 across7files, floor b4aaead4:5/5 across3files, audits1a859355:4/4. Zero skips/failures, confirmed owned actor closure,402 exact frozen inputs. Actual pinned dependency receipts supplement the unchanged vendor manifest omitted from the aggregate enumeration; original freeze retained. Prior failures and diagnostic runs retained."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t6",
+        "commit": "ee509846c",
+        "ranAt": "2026-12-06T08:38:18.421Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ScratchEmptyListQualification: full-bound rich/dense timing",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/qualification.json. Unchanged valid run852840b2:3/3native roles,40actual profiles,20trusted edits per original1MiB corpus; medianrender106.45/72.45ms<=150; actual2000ms idle separated from measured processing1718.5/1134.6ms p95. All402 prior runtime/driver inputs still exact; new isolated rollback test is separately qualified, never substituted for this existing source-bound evidence."
+            }
+          },
+          {
+            "name": "ScratchEmptyListQualification: coherent package and rollback",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/qualification.json coupledJournalRollback and journal-rollback/final: fresh runefce1d7d-b760-4faa-b17a-43b30c5c523f passes2/2current/floor with confirmed closure. Both actual codec2 and actual captured codec3 pending prefixes survive current->older->current renderer cycles and host shutdown with exact original source/journal filenames/bytes. Codec2 source open is refused; compatible codec3 source opens but explicit pending-copy operation is refused by older client. Restored current client produces exact explicit copies of both originals without applying/rebasing/discarding. Three new qualification-only inputs have fresh measured hashes; all402prior inputs, exact VSIX/worker/dependency closure are unchanged. Initial failed registered verdict and diagnostic preserved. Explicit extension typecheck passes. Renderer rollback/mixed runtime scope, not an installer downgrade."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

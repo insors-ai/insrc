@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-259f90fb-ecf5-4d86-8120-03f8534f2d85",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T13:05:04.967Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Correct exact marker admission and versioned semantic comparison",
+      "parent": {
+        "entityId": "STORY-1ff6ce85c7138330-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1ff6ce85c7138330-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "db13ab16babd875175570aa645d4c517bf16fe7b39ae7bff86fc4b94f373651b",
+        "at": "2026-12-06T06:22:20.489Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T13:05:04.968Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Correct exact marker admission and versioned semantic comparison",
+    "summary": "Resume halted t1 using preserved red evidence. Admit only canonical list-owned carriers, share narrowly bounded spread canonicalization across equivalence/intent, and advance codec semantic identity to3 without changing schema/serialization.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Preserve original and guard-only failures and approved revision1 archives; real trusted typing baseline is not replaced with constructed-only evidence.",
+      "Exact source/value/owner/end-boundary checks retain root eligibility/raw fingerprints/protected spans; traversal uses constant-size ancestry.",
+      "Only valid spread booleans in one-paragraph items and one-such-item containers canonicalize; meaningful flags, foreign schema, other attrs, text/marks/structure stay exact in equivalence and intent.",
+      "Current fingerprint/version3 uses unchanged schema framing; explicit revision2 computes only actual same-schema legacy identity. Targeted syntax/codec/intent negative cases pass; no per-key scans or Doc mutation."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ScratchEmptyListSyntax"
+      },
+      {
+        "level": "unit",
+        "name": "ScratchListCanonicalIntent"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchEmptyListCodec"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

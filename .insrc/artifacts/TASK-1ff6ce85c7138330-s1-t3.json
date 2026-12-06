@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-278ce1cd-1560-4f55-aca5-e476f7147802",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T13:05:04.971Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Integrate explicit old-journal copy recovery and preservation tests",
+      "parent": {
+        "entityId": "STORY-1ff6ce85c7138330-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1ff6ce85c7138330-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1ff6ce85c7138330-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "45ddf4829de941659f4ec036456e42be07fa4bf0e63188696cd9e4f8ffa73272",
+        "at": "2026-12-06T06:22:20.493Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T13:05:04.972Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Integrate explicit old-journal copy recovery and preservation tests",
+    "summary": "Use fresh owned recovery-only compiler in recoverScratchDurableJournal and existing explicit-copy UI. Prove original durable identities/bytes and source stay unchanged.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Genuine sanitized codec2 same-schema contiguous acknowledged prefix and current3 record recover exact bounded Markdown/plain copies through real configured worker checks.",
+      "Existing v1 recovery remains explicit; unknown/future/different-schema/corrupt/gapped/unreceived tails stay retained and inert.",
+      "Copy chunks/checksum/source/base/Step/sequence/bounds stay verified, no automatic apply/rebase/discard or source-authority ticket.",
+      "Worker/browser/current native canonical intent agree; newer input/held ack/source conflict/IO failure retain pending work and original records."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchEmptyListRecovery"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchRecoveryOnlyCodecCompatibility"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -2,6 +2,7 @@
 import type { QaRequestWire, QaOutcomeWire, QaResponseV1, QaAnswer } from './chat-qa-schema.js';
 import { QA_REQUEST_SCHEMA } from './chat-qa-schema.js';
 import { validateQaRequest, validateQaOutcome, qaCanonicalJson } from './chat-qa-validation.js';
+import { createQaMemoryStore } from './chat-qa-state.js';
 export { QA_LIMITS, QA_REQUEST_SCHEMA, QA_OUTCOME_SCHEMA, QA_RESPONSE_SCHEMA } from './chat-qa-schema.js';
 export type { QaOption, QaQuestion, QaValue, QaAnswer, QaResponseV1 } from './chat-qa-schema.js';
 export type QaRequestV1 = QaRequestWire;
@@ -40,6 +41,7 @@ export type QaHostMutation = { readonly kind: 'admit'; readonly identity: QaIden
   | { readonly kind: 'activate'; readonly identity: QaIdentity; readonly expectedRevision: number; readonly proof: QaProducerProof }
   | { readonly kind: 'delivery-transition'; readonly identity: QaIdentity; readonly expectedRevision: number; readonly resolutionId: string; readonly next: QaDelivery; readonly ownershipToken: string };
 export interface QaHostStore extends QaStore { commitHost(command: QaHostMutation): Promise<QaMutationResult> }
+export const QaHostStore = Object.freeze({ memory: createQaMemoryStore });
 export interface QaMemoryContext { readonly identity: QaIdentity; currentViewGeneration(): number; owns(token: string): boolean; verifiesProducer(proof: QaProducerProof): boolean }
 export interface QaQueueBarrier { readonly identity: QaIdentity; readonly resolutionId?: string | undefined; readonly reason: 'pending' | 'delivery' | 'blocked' }
 export interface QaContinuationItem { readonly kind: 'qa-continuation'; readonly key: string; readonly identity: QaIdentity; readonly resolutionId: string; readonly response: QaResponseV1; readonly providerSessionId: string }

@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "unit-EPIC-ceb5eb0d010941f0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T09:25:55.439Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "HLD-ceb5eb0d010941f0",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/HLD.md"
+          },
+          "revision": 1,
+          "at": "2026-12-05T12:59:32.875Z",
+          "externalId": "7438375246"
+        },
+        {
+          "target": {
+            "entityId": "HLD-ceb5eb0d010941f0",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/er-model.html"
+          },
+          "revision": 1,
+          "at": "2026-12-06T04:44:57.302Z",
+          "externalId": "7451737889"
+        },
+        {
+          "target": {
+            "entityId": "HLD-ceb5eb0d010941f0",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/sequence-diagram.html"
+          },
+          "revision": 1,
+          "at": "2026-12-06T04:44:58.296Z",
+          "externalId": "7451738086"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#531",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": [
+          {
+            "kind": "design",
+            "at": "2026-12-05T12:57:21.962Z"
+          }
+        ]
+      }
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",
+        "at": "2026-12-05T09:25:55.439Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {},
+  "citations": []
+}

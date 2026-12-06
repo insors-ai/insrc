@@ -1,0 +1,22 @@
+{
+  "runId": "7018d089-6069-4f3a-bc81-2dc4d75ec8cb",
+  "canonicalRoot": "/tmp/.insrc/scratch-typing-qual-gutggcuq",
+  "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-05T10:32:49.069Z",
+  "inputFingerprint": "59708bc5e98260fec5671435bef79d3984e5feb70d7811c492fd993747fc2365",
+  "outputFingerprint": "fcdc32c045c6df79d8749bb0bda4de317dba572cd08aeb31610d46d3fa0b0491",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js"
+  ]
+}

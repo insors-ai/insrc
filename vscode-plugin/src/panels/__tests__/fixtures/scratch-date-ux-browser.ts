@@ -30,6 +30,10 @@ void(async()=>{try{
  window.getSelection()!.removeAllRanges();
  const foreign=document.createElement('span');foreign.className='scratch-date-label';foreign.textContent='Other pane';document.body.append(foreign);const foreignRange=document.createRange();foreignRange.selectNodeContents(foreign);window.getSelection()!.addRange(foreignRange);ensure(!pane['dateSelectionActive'](),'foreign pane selection has no command ownership');window.getSelection()!.removeAllRanges();foreign.remove();
  Object.assign(globalThis,{dateUXDebug:()=>({events,copies,frames:frames.map(m=>m.type),selected:pane['selected']?.text,table:pane['dateLabels']?.generation,suppressed:pane['findSuppressSend'],selection:window.getSelection()?.toString(),anchor:window.getSelection()?.anchorNode?.parentElement?.outerHTML,send:pane['send'].outerHTML,phase:pane['state']?.phase}),dateUXReady:true,dateUXDone:false,dateUXCopies:copies,dateUXFrames:frames,dateUXClicks:clicks,dateUXInputs:inputs,dateUXAck:()=>{const sent=frames.filter(m=>m.type==='send-selection').at(-1);return pane.receive({type:'selection-result',paneSessionId:'date_ux',requestId:sent.requestId,sent:true,message:'Sent'});}});
+ Object.assign(globalThis,{dateUXSelectionNotifications:(enabled:boolean)=>{
+  if(enabled)document.addEventListener('selectionchange',pane['selectionChanged']);
+  else document.removeEventListener('selectionchange',pane['selectionChanged']);
+ }});
  await wait(()=>!!(globalThis as any).dateUXDone,'trusted UX actions');
  ensure(copies.length===3&&copies.every(c=>c.trusted&&c.text==='December'&&c.types.length===1&&c.types[0]==='text/plain'),'trusted keyboard copy under three themes '+JSON.stringify(copies));
  ensure(clicks.length===3&&clicks.every(Boolean),'trusted explicit Send clicks');

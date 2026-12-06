@@ -1,0 +1,44 @@
+TAP version 13
+# Subtest: ScratchTypingNativeQualification: native ui full-bound typing or caret footer IME actions
+not ok 1 - ScratchTypingNativeQualification: native ui full-bound typing or caret footer IME actions
+  ---
+  duration_ms: 10268.906085
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts:1:720'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'ui: AssertionError [ERR_ASSERTION]: Error: Native selector not found: .scratch-selection-send\n' +
+    +     '\n' +
+    +     'false !== true\n'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ui: AssertionError [ERR_ASSERTION]: Error: Native selector not found: .scratch-selection-send
+      
+      false !== true
+      
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts:50:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained native typing ui qualification: /tmp/insrc-scratch-host-Cakc5G
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10406.625517

@@ -1,0 +1,54 @@
+TAP version 13
+# (node:1515628) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: renderer retirement releases obsolete work and preserves latest idle deadline without worker churn
+ok 1 - renderer retirement releases obsolete work and preserves latest idle deadline without worker churn
+  ---
+  duration_ms: 5.016235
+  type: 'test'
+  ...
+# Subtest: accepted renderer proof pins its exact owner through typing confirmation and queued base changes
+ok 2 - accepted renderer proof pins its exact owner through typing confirmation and queued base changes
+  ---
+  duration_ms: 0.95871
+  type: 'test'
+  ...
+# Subtest: replacement epochs startup errors timeouts and disposal fence stale callbacks and settle owned jobs
+ok 3 - replacement epochs startup errors timeouts and disposal fence stale callbacks and settle owned jobs
+  ---
+  duration_ms: 0.649306
+  type: 'test'
+  ...
+# Subtest: failed proof control delivery cannot accept or confirm a renderer candidate
+ok 4 - failed proof control delivery cannot accept or confirm a renderer candidate
+  ---
+  duration_ms: 0.316157
+  type: 'test'
+  ...
+# Subtest: a crash while an accepted proof is pinned promptly rejects the newest queued caller
+ok 5 - a crash while an accepted proof is pinned promptly rejects the newest queued caller
+  ---
+  duration_ms: 0.321517
+  type: 'test'
+  ...
+# Subtest: failed discard control cannot pin a dead client or leave later callers queued forever
+ok 6 - failed discard control cannot pin a dead client or leave later callers queued forever
+  ---
+  duration_ms: 0.509906
+  type: 'test'
+  ...
+# Subtest: browser factory cleans partial startup and termination failures exactly once without replacement
+ok 7 - browser factory cleans partial startup and termination failures exactly once without replacement
+  ---
+  duration_ms: 11.484098
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142.412944

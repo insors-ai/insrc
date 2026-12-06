@@ -1,0 +1,712 @@
+{
+  "passed": true,
+  "target": "floor",
+  "scenario": "native",
+  "version": "1.141.0",
+  "sourceHashes": {
+    "scratch-editor-native-host.ts": "0063bb6ceb3697630cd7425949aa491f880cf11ea0f7b1f76c624ca3e02b4298",
+    "scratch-native-runner.ts": "c317769becb9d8c0662c6fc6ae8c7bdef07f4ab181bea6508bbe0ab2d078c24f",
+    "scratch-native-cdp.ts": "93008b690a75e88a50655eb9189812e2fd794c16a8eaa4dc4e718cf3452e62f0",
+    "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+    "scratch-saved-list-checks.ts": "204957e775b7809f0ad7b5fc516522988a84d1aea5606b5b78fa9399647ee798",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+    "scratch-find-native-checks.ts": "f828cf26334fc66bcc03d87a1449a4a234bda47544234954894229a3cb185637",
+    "scratch-native-find-controls.ts": "ae1e7f4665b1d8a34c87d23b1a96f7ea7a1072eda985a782cc4f8cb6561c959e"
+  },
+  "toolHashes": {
+    "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+    "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+  },
+  "corpus": [
+    {
+      "file": "20261205-151436-native-lifecycle-1552393.md",
+      "sha256": "0b40d3f3f7f833210e95cb00eaaf90e04b6d40f57f6ea4fd49bcd6b4530cf0de"
+    },
+    {
+      "file": "20261205-151439-pending-concurrent-native-actions.md",
+      "sha256": "d11be771a3292e1eea57e79b0c6f67f365e91dbfa572a7849f447047f1ea60c3"
+    }
+  ],
+  "results": [
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "uri": "file:///tmp/insrc-scratch-host-jfUwlE/home/.insrc/scratches/20261205-151436-native-lifecycle-1552393.md",
+      "manualKeyboard": false,
+      "proofLifecycle": [
+        {
+          "phase": "invalidate",
+          "at": 1796463877692
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796463878346
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796463878872
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796463878937
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880251
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880259
+        },
+        {
+          "phase": "start",
+          "at": 1796463880260,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796463880267,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796463880268,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880269
+        },
+        {
+          "phase": "confirm",
+          "at": 1796463880270,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880326
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880342
+        },
+        {
+          "phase": "start",
+          "at": 1796463880343,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796463880344,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "accept",
+          "at": 1796463880344,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880345
+        },
+        {
+          "phase": "confirm",
+          "at": 1796463880346,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796463880704
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880742
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880758
+        },
+        {
+          "phase": "start",
+          "at": 1796463880759,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796463880760,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "accept",
+          "at": 1796463880761,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880762
+        },
+        {
+          "phase": "confirm",
+          "at": 1796463880762,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "discard",
+          "at": 1796463880825
+        },
+        {
+          "phase": "discard",
+          "at": 1796463881207
+        },
+        {
+          "phase": "start",
+          "at": 1796463881208,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796463881209,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
+          "phase": "accept",
+          "at": 1796463882206,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
+          "phase": "discard",
+          "at": 1796463882207
+        },
+        {
+          "phase": "confirm",
+          "at": 1796463882207,
+          "identity": {
+            "paneSessionId": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          },
+          "allowed": true,
+          "requestId": 4
+        }
+      ],
+      "probeAssets": {
+        "phase": "observe",
+        "baseEditor": "0e5143a0d7f0a0f8420e7ecadbffbe89f4b2bd48bab88d47974bac69e1c4b3ab",
+        "baseWorker": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "instrumentedEditor": "5c690c7584635cb9c60e914b8ca29f2464b111a63f4f92d0e49af81b2fcfbd6b",
+        "instrumentedWorker": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+      },
+      "pendingActions": {
+        "session": "9923402f-d3e7-4462-9dfb-9ae300057a2f",
+        "save": true,
+        "undo": true,
+        "redo": true,
+        "autosave": true,
+        "willSave": true,
+        "browser": {
+          "lastInputAt": 1796463880824,
+          "trustedInputs": 4,
+          "allTrusted": true,
+          "validates": 4,
+          "held": null,
+          "workerEvents": [
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 1
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 1,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 1
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 1
+            },
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 2
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 2,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 2
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 2
+            },
+            {
+              "direction": "send",
+              "type": "invalidate"
+            },
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 3
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 3,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 3
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 3
+            },
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 4
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 4,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 4
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 4
+            }
+          ],
+          "actionInputs": [
+            {
+              "key": "s",
+              "at": 1796463880252,
+              "lastInputAt": 1796463880247,
+              "status": "Waiting for a typing gap…"
+            },
+            {
+              "key": "z",
+              "at": 1796463880326,
+              "lastInputAt": 1796463880324,
+              "status": "Waiting for a typing gap…"
+            },
+            {
+              "key": "Z",
+              "at": 1796463880742,
+              "lastInputAt": 1796463880740,
+              "status": "Waiting for a typing gap…"
+            }
+          ]
+        },
+        "source": "# Pending proof\n\nSavedRedoCandidateAutoLatest\n",
+        "savedInput": {
+          "probe": {
+            "lastInputAt": 1796463880247,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 0,
+            "held": null,
+            "workerEvents": [],
+            "actionInputs": [
+              {
+                "key": "s",
+                "at": 1796463880252,
+                "lastInputAt": 1796463880247,
+                "status": "Waiting for a typing gap…"
+              }
+            ]
+          },
+          "text": "Pending proofUndated · 0 entriesSaved",
+          "status": ""
+        }
+      },
+      "incomingTypes": [
+        "editor-ready",
+        "journal-negotiate",
+        "journal-open",
+        "editor-initialized",
+        "journal-open",
+        "save",
+        "undo",
+        "focus-ready",
+        "journal-open",
+        "redo",
+        "focus-ready",
+        "journal-open",
+        "journal-open",
+        "flush-ready",
+        "editor-ready",
+        "journal-negotiate",
+        "journal-open",
+        "editor-initialized",
+        "journal-frame",
+        "journal-draft",
+        "validate-draft",
+        "journal-draft",
+        "journal-open",
+        "save",
+        "journal-frame",
+        "journal-draft",
+        "validate-draft",
+        "journal-draft",
+        "journal-open",
+        "undo",
+        "focus-ready",
+        "journal-open",
+        "journal-frame",
+        "journal-draft",
+        "validate-draft",
+        "journal-draft",
+        "journal-open",
+        "redo",
+        "journal-frame",
+        "focus-ready",
+        "journal-draft",
+        "validate-draft",
+        "journal-draft",
+        "journal-open",
+        "flush-ready"
+      ],
+      "nativeSave": true,
+      "nativeUndo": true,
+      "nativeRedo": true,
+      "nativeAutosave": true,
+      "wrongTargetRefused": true,
+      "profile": {
+        "builtinAI": false,
+        "displayBackend": "x11",
+        "privateDisplay": true,
+        "display": ":2"
+      },
+      "frames": [
+        {
+          "type": "document-state",
+          "version": 1
+        },
+        {
+          "type": "journal-capability"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "document-state",
+          "version": 2
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 3
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 4
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "document-state",
+          "version": 5
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "flush-request"
+        },
+        {
+          "type": "action-error"
+        },
+        {
+          "type": "document-state",
+          "version": 1
+        },
+        {
+          "type": "journal-capability"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "apply-ack",
+          "version": 2
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "apply-ack",
+          "version": 3
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "document-state",
+          "version": 4
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "apply-ack",
+          "version": 5
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "journal-receipt"
+        },
+        {
+          "type": "action-error"
+        },
+        {
+          "type": "flush-request"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "apply-ack",
+          "version": 6
+        },
+        {
+          "type": "journal-receipt"
+        }
+      ],
+      "warnings": [
+        "Scratchpad: The intended scratchpad is no longer active; retry the action there.",
+        "Scratchpad: Scratchpad focus could not be confirmed; retry Undo/Redo in this pane.",
+        "Save may contain an earlier document version; pending draft remains recoverable."
+      ],
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "fe97bf0799f89859a037e98a6f4ea340281fe5e64b1efefb26a64a6f573cf158",
+        "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+        "scratch-editor/editor.js": "0e5143a0d7f0a0f8420e7ecadbffbe89f4b2bd48bab88d47974bac69e1c4b3ab",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-jfUwlE",
+      "intentionalRestartCrash": false,
+      "commandTrace": [
+        "2026-12-05 15:14:38.345 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-12-05 15:14:38.347 [trace] Command 'undo' was handled by 'custom-editor'.",
+        "2026-12-05 15:14:38.871 [trace] Executing Command 'redo' which has 8 bound.",
+        "2026-12-05 15:14:38.873 [trace] Command 'redo' was handled by 'custom-editor'.",
+        "2026-12-05 15:14:40.703 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-12-05 15:14:40.704 [trace] Command 'undo' was handled by 'custom-editor'."
+      ],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "m.\n\u001b[91m[main 2026-12-05T09:44:36.311Z]\u001b[0m [AgentHost:stderr] (node:1552331) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-12-05T09:44:36.991Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:1552393) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    }
+  ],
+  "retainedRoot": "/tmp/insrc-scratch-host-jfUwlE",
+  "coordinator": {
+    "runId": "3ceb8ea9-ac61-4a39-a0f2-98e4ffe6aa50",
+    "inputFingerprint": "3bf130afc0ff0e8316847fb023bb60a3ffb2726882ecb3a670c52b96923c9ad8",
+    "outputFingerprint": "fcdc32c045c6df79d8749bb0bda4de317dba572cd08aeb31610d46d3fa0b0491"
+  }
+}

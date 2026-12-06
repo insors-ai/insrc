@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: dated guard native evidence binds current product and driver source to trusted independent history proof
+ok 1 - dated guard native evidence binds current product and driver source to trusted independent history proof
+  ---
+  duration_ms: 359.310976
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 484.731202

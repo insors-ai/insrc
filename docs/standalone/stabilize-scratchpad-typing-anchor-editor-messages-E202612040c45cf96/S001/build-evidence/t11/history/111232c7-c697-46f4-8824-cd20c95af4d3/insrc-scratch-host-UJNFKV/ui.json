@@ -1,0 +1,660 @@
+{
+  "passed": false,
+  "role": "ui",
+  "vscode": "1.148.0",
+  "privateDisplay": true,
+  "warnings": [],
+  "proof": [
+    {
+      "phase": "discard",
+      "at": 1206.097108
+    },
+    {
+      "phase": "discard",
+      "at": 1224.218805
+    },
+    {
+      "phase": "discard",
+      "at": 1267.814902
+    },
+    {
+      "phase": "discard",
+      "at": 1303.968127
+    },
+    {
+      "phase": "discard",
+      "at": 3345.159798
+    },
+    {
+      "phase": "start",
+      "at": 3346.477487,
+      "identity": {
+        "paneSessionId": "5f67b52e-265a-44d7-8bbf-9e1b13be3a03",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 3355.264657,
+      "identity": {
+        "paneSessionId": "5f67b52e-265a-44d7-8bbf-9e1b13be3a03",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "accept",
+      "at": 3356.76752,
+      "identity": {
+        "paneSessionId": "5f67b52e-265a-44d7-8bbf-9e1b13be3a03",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 3358.803243
+    },
+    {
+      "phase": "confirm",
+      "at": 3360.477735,
+      "identity": {
+        "paneSessionId": "5f67b52e-265a-44d7-8bbf-9e1b13be3a03",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "invalidate",
+      "at": 3879.609356
+    },
+    {
+      "phase": "invalidate",
+      "at": 4263.821379
+    }
+  ],
+  "timings": [
+    {
+      "kind": "native-apply",
+      "start": 3357.026271,
+      "elapsedMs": 3.3603539999999157
+    }
+  ],
+  "selections": [
+    "Sel"
+  ],
+  "openMs": 616.4565259999999,
+  "positive": {
+    "observed": [
+      "parse",
+      "serialize",
+      "document-json",
+      "intent",
+      "hash"
+    ],
+    "passed": true
+  },
+  "carets": [
+    {
+      "rects": [
+        {
+          "x": 190.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 192.75,
+          "bottom": 150,
+          "left": 190.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 191.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 191.75,
+        "bottom": 150,
+        "left": 191.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 130.875,
+          "width": 2,
+          "height": 18.96875,
+          "top": 130.875,
+          "right": 208.75,
+          "bottom": 149.84375,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 248.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 249.875,
+          "bottom": 225,
+          "left": 248.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 249.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 249.453125,
+        "bottom": 225,
+        "left": 249.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    }
+  ],
+  "uiStep": "native keyboard selection and explicit Send",
+  "lastCursor": {
+    "rects": [
+      {
+        "x": 264.875,
+        "y": 206,
+        "width": 1,
+        "height": 19,
+        "top": 206,
+        "right": 265.875,
+        "bottom": 225,
+        "left": 264.875
+      }
+    ],
+    "colors": [
+      "rgb(187, 190, 191)"
+    ],
+    "expected": "rgb(187, 190, 191)",
+    "native": "rgba(0, 0, 0, 0)",
+    "port": {
+      "x": 12,
+      "y": 53,
+      "width": 1103,
+      "height": 588,
+      "top": 53,
+      "right": 1115,
+      "bottom": 641,
+      "left": 12
+    },
+    "range": {
+      "x": 265.453125,
+      "y": 206,
+      "width": 0,
+      "height": 19,
+      "top": 206,
+      "right": 265.453125,
+      "bottom": 225,
+      "left": 265.453125
+    }
+  },
+  "sendSelection": {
+    "text": "Sel",
+    "phase": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "error": "Error: Native selector not found: [aria-label=\"Unlock scratchpad\"]",
+  "stack": "Error: Native selector not found: [aria-label=\"Unlock scratchpad\"]\n\tat nativeBrowserAction (/tmp/insrc-scratch-host-UJNFKV/extension/out/fixture.cjs:62566:11)\n\tat async Object.run2 (/tmp/insrc-scratch-host-UJNFKV/extension/out/fixture.cjs:129414:7)",
+  "trace": {
+    "calls": [
+      {
+        "kind": "parse",
+        "at": 307.29999999701977,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 312.40000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 445.90000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 446.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 447.79999999701977,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 447.90000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 514,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "serialize",
+        "at": 514.5,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "document-json",
+        "at": 514.7000000029802,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "intent",
+        "at": 514.7999999970198,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "hash",
+        "at": 514.7999999970198,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "compile",
+        "at": 2668.9000000059605,
+        "phase": "waiting"
+      },
+      {
+        "kind": "proof",
+        "at": 2672.2999999970198,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3212.9000000059605,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3213.5,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3215.9000000059605,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3596.7000000029802,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3597.0999999940395,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3599.5999999940395,
+        "phase": "idle-work"
+      }
+    ],
+    "samples": [],
+    "messages": [
+      {
+        "type": "begin",
+        "at": 450.09999999403954
+      },
+      {
+        "type": "mirror",
+        "at": 533.9000000059605
+      },
+      {
+        "type": "mirror",
+        "at": 552
+      },
+      {
+        "type": "mirror",
+        "at": 595.5999999940395
+      },
+      {
+        "type": "mirror",
+        "at": 631.5
+      },
+      {
+        "type": "compile",
+        "at": 2668.9000000059605,
+        "sequence": 4
+      },
+      {
+        "type": "validate",
+        "at": 2672.2000000029802
+      },
+      {
+        "type": "begin",
+        "at": 2696.2000000029802
+      },
+      {
+        "type": "begin",
+        "at": 3219.9000000059605
+      },
+      {
+        "type": "begin",
+        "at": 3602.2000000029802
+      }
+    ],
+    "inputs": [
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 529.5
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 547
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 562.2000000029802
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 591.0999999940395
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 628.2000000029802
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 664.5
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 3739.5
+      }
+    ],
+    "compositions": [
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": false,
+        "at": 546.9000000059605
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 547
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 562.2000000029802
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": false,
+        "at": 562.4000000059605
+      },
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": true,
+        "at": 628.2000000029802
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 628.2000000029802
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 664.5
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": true,
+        "at": 664.5999999940395
+      }
+    ],
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash"
+      ],
+      "passed": true
+    },
+    "state": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "status": "",
+  "nativeDocument": {
+    "bytes": 74,
+    "dirty": false,
+    "text": "# Native UI\n\nSelectable body.x文\n\n```typescript\nconst value = 1;x文\n```\n"
+  }
+}

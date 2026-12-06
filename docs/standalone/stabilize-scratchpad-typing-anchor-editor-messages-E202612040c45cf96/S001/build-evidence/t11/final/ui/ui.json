@@ -1,0 +1,711 @@
+{
+  "passed": true,
+  "role": "ui",
+  "vscode": "1.148.0",
+  "privateDisplay": true,
+  "warnings": [],
+  "proof": [
+    {
+      "phase": "discard",
+      "at": 1229.124031
+    },
+    {
+      "phase": "discard",
+      "at": 1246.421756
+    },
+    {
+      "phase": "discard",
+      "at": 1281.112273
+    },
+    {
+      "phase": "discard",
+      "at": 1319.842648
+    },
+    {
+      "phase": "discard",
+      "at": 3334.377592
+    },
+    {
+      "phase": "start",
+      "at": 3335.830021,
+      "identity": {
+        "paneSessionId": "84b0fe1c-71cf-4324-bd5f-62e4337f48d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 3344.881762,
+      "identity": {
+        "paneSessionId": "84b0fe1c-71cf-4324-bd5f-62e4337f48d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "accept",
+      "at": 3345.635613,
+      "identity": {
+        "paneSessionId": "84b0fe1c-71cf-4324-bd5f-62e4337f48d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 3347.93168
+    },
+    {
+      "phase": "confirm",
+      "at": 3349.391222,
+      "identity": {
+        "paneSessionId": "84b0fe1c-71cf-4324-bd5f-62e4337f48d8",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "invalidate",
+      "at": 3890.864162
+    },
+    {
+      "phase": "invalidate",
+      "at": 4275.153518
+    }
+  ],
+  "timings": [
+    {
+      "kind": "native-apply",
+      "start": 3345.871501,
+      "elapsedMs": 3.4222399999998743
+    }
+  ],
+  "selections": [
+    "Sel"
+  ],
+  "openMs": 599.4011810000001,
+  "positive": {
+    "observed": [
+      "parse",
+      "serialize",
+      "document-json",
+      "intent",
+      "hash",
+      "crypto-digest"
+    ],
+    "passed": true
+  },
+  "carets": [
+    {
+      "rects": [
+        {
+          "x": 190.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 192.75,
+          "bottom": 150,
+          "left": 190.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 191.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 191.75,
+        "bottom": 150,
+        "left": 191.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 248.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 249.875,
+          "bottom": 225,
+          "left": 248.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 249.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 249.453125,
+        "bottom": 225,
+        "left": 249.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    }
+  ],
+  "uiStep": "native keyboard selection and explicit Send",
+  "lastCursor": {
+    "rects": [
+      {
+        "x": 264.875,
+        "y": 206,
+        "width": 1,
+        "height": 19,
+        "top": 206,
+        "right": 265.875,
+        "bottom": 225,
+        "left": 264.875
+      }
+    ],
+    "colors": [
+      "rgb(187, 190, 191)"
+    ],
+    "expected": "rgb(187, 190, 191)",
+    "native": "rgba(0, 0, 0, 0)",
+    "port": {
+      "x": 12,
+      "y": 53,
+      "width": 1103,
+      "height": 588,
+      "top": 53,
+      "right": 1115,
+      "bottom": 641,
+      "left": 12
+    },
+    "range": {
+      "x": 265.453125,
+      "y": 206,
+      "width": 0,
+      "height": 19,
+      "top": 206,
+      "right": 265.453125,
+      "bottom": 225,
+      "left": 265.453125
+    }
+  },
+  "sendSelection": {
+    "text": "Sel",
+    "phase": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "trace": {
+    "calls": [
+      {
+        "kind": "parse",
+        "at": 240.3999999910593,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 245.29999999701977,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 376.19999998807907,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 376.8999999910593,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 378.3999999910593,
+        "phase": "opening"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 6544,
+        "at": 378.3999999910593,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 378.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 66,
+        "at": 378.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 429.29999999701977,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "serialize",
+        "at": 429.69999998807907,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "document-json",
+        "at": 429.8999999910593,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "intent",
+        "at": 430,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "hash",
+        "at": 430,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 16,
+        "at": 430,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "compile",
+        "at": 2553.3999999910593,
+        "phase": "waiting"
+      },
+      {
+        "kind": "proof",
+        "at": 2556.5,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3119.5,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3120,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3122.3999999910593,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3504.7999999970198,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3505.3999999910593,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3508.3999999910593,
+        "phase": "idle-work"
+      }
+    ],
+    "samples": [],
+    "messages": [
+      {
+        "type": "begin",
+        "at": 380.69999998807907
+      },
+      {
+        "type": "mirror",
+        "at": 452.19999998807907
+      },
+      {
+        "type": "mirror",
+        "at": 469.59999999403954
+      },
+      {
+        "type": "mirror",
+        "at": 504.09999999403954
+      },
+      {
+        "type": "mirror",
+        "at": 540.5
+      },
+      {
+        "type": "compile",
+        "at": 2553.3999999910593,
+        "sequence": 4
+      },
+      {
+        "type": "validate",
+        "at": 2556.5
+      },
+      {
+        "type": "begin",
+        "at": 2580.699999988079
+      },
+      {
+        "type": "begin",
+        "at": 3126.3999999910593
+      },
+      {
+        "type": "begin",
+        "at": 3511.5
+      }
+    ],
+    "inputs": [
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 447.79999999701977
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 464.59999999403954
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 479.69999998807907
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 499.29999999701977
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 537.1999999880791
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 552.1999999880791
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 3677.5999999940395
+      }
+    ],
+    "compositions": [
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": false,
+        "at": 464.3999999910593
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 464.59999999403954
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 479.69999998807907
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": false,
+        "at": 479.8999999910593
+      },
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": true,
+        "at": 537.0999999940395
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 537.1999999880791
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 552.1999999880791
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": true,
+        "at": 552.3999999910593
+      }
+    ],
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash",
+        "crypto-digest"
+      ],
+      "passed": true
+    },
+    "state": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "footer": {
+    "before": {
+      "height": 48,
+      "bottom": 689,
+      "root": 689,
+      "title": {
+        "x": 28,
+        "y": 65,
+        "width": 1071,
+        "height": 32,
+        "top": 65,
+        "right": 1099,
+        "bottom": 97,
+        "left": 28
+      },
+      "scroll": 0
+    },
+    "after": {
+      "height": 48,
+      "bottom": 689,
+      "root": 689,
+      "title": {
+        "x": 28,
+        "y": 65,
+        "width": 1071,
+        "height": 32,
+        "top": 65,
+        "right": 1099,
+        "bottom": 97,
+        "left": 28
+      },
+      "scroll": 0
+    },
+    "keyboardScroll": true
+  },
+  "saveUndoRedo": true,
+  "explicitSend": true,
+  "lockUnlock": true,
+  "actualClose": true
+}

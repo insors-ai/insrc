@@ -23,11 +23,17 @@ async function qualify() {
     await new Promise(r=>setTimeout(r,80));
     const dragged=await act('.ProseMirror h3 .scratch-date-label',{dragText:{anchor:4,head:12},afterInputExpression:'return window.getSelection()?.toString();'});assert.equal(dragged,'December');
     const shortened=await act('.ProseMirror',{keys:[{key:'ArrowLeft',shift:true}],afterInputExpression:'return window.getSelection()?.toString();'});assert.equal(shortened,'Decembe','keyboard extends visible date selection');
+    const captureDeadline=Date.now()+1500;
+    while((await act('#date-ux',{mode:'observe',expression:'return globalThis.dateUXDebug().selected;'})).value!=='Decembe'){
+     assert.ok(Date.now()<captureDeadline,'shortened selection is captured before withholding its next asynchronous notification');await new Promise(r=>setTimeout(r,10));
+    }
+    await act('#date-ux',{expression:'globalThis.dateUXSelectionNotifications(false);return true;'});
     const restored=await act('.ProseMirror',{keys:[{key:'ArrowRight',shift:true}],afterInputExpression:'return window.getSelection()?.toString();'});assert.equal(restored,'December');
     await act('.ProseMirror',{keys:[{key:'c',ctrl:true}]});
-    const debug=(await act('#date-ux',{mode:'observe',expression:'return globalThis.dateUXDebug();'})).value;assert.ok(debug.selected==='December',JSON.stringify({name,...debug}));
+    const debug=(await act('#date-ux',{mode:'observe',expression:'return globalThis.dateUXDebug();'})).value;assert.equal(debug.selection,'December');assert.equal(debug.selected,'Decembe','pending selectionchange leaves an intentionally stale presentation cache');
     await act('.scratch-selection-send',{click:true});
     await act('#date-ux',{expression:'return globalThis.dateUXAck().then(()=>true);'});
+    await act('#date-ux',{expression:'globalThis.dateUXSelectionNotifications(true);return true;'});
     for(const width of [280,320,900])for(const zoom of [1,2]){
      await act('#date-ux',{expression:`el.style.width=Math.min(${width},innerWidth/${zoom})+'px';el.style.zoom=${zoom};window.scrollTo(0,0);return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))));`});
      const until=Date.now()+3000;let handle:any;

@@ -1,0 +1,42 @@
+TAP version 13
+# Subtest: live projection maps Unicode inline marks prose tables literal code and owned captions exactly
+ok 1 - live projection maps Unicode inline marks prose tables literal code and owned captions exactly
+  ---
+  duration_ms: 17.31709
+  type: 'test'
+  ...
+# Subtest: projection refuses structural and surrogate-crossing ranges without losing adjacent inline matches
+ok 2 - projection refuses structural and surrogate-crossing ranges without losing adjacent inline matches
+  ---
+  duration_ms: 1.290898
+  type: 'test'
+  ...
+# Subtest: full-bound projection yields cooperatively without serialization or truncating Unicode content
+ok 3 - full-bound projection yields cooperatively without serialization or truncating Unicode content
+  ---
+  duration_ms: 197.324016
+  type: 'test'
+  ...
+# Subtest: projection cancels superseded immutable documents and refuses over-bound projection explicitly
+ok 4 - projection cancels superseded immutable documents and refuses over-bound projection explicitly
+  ---
+  duration_ms: 51.663034
+  type: 'test'
+  ...
+# Subtest: real projection work slices include final assembly for full-bound long and fragmented documents
+ok 5 - real projection work slices include final assembly for full-bound long and fragmented documents
+  ---
+  duration_ms: 29.810028
+  type: 'test'
+  ...
+# {"shape":"long","slices":[0.7531490000000076],"maximum":0.7531490000000076,"textUnits":1048577}
+# {"shape":"fragmented","slices":[2.0455499999999347,2.0064069999999674,2.0235389999999143,2.005064999999945,2.0052049999999326,2.0051650000000336,2.010475000000042,2.004793999999947,2.0031909999999016,0.9248780000000352],"maximum":2.0455499999999347,"textUnits":1038015}
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 802.760215

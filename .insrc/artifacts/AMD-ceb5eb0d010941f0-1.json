@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-4bbe18a0-f9b9-4d61-b9e2-db6a3ffc5de4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T13:43:28.456Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "dcebed54f750e8487ab583f98e23fa5e97841a5f180d0e6f04a30b3a0558ca45",
+        "at": "2026-12-05T13:43:28.456Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T04:42:50.399Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-1",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc4",
+      "field": {
+        "name": "shownGeneratedAt",
+        "type": "string",
+        "optional": false,
+        "purpose": "Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs."
+      },
+      "breaking": false
+    },
+    "rationale": "The approved approve-patterns change names only a language and a tool version. If that version's patterns are generated again between the moment a person reads them and the moment their approval is applied, the approval lands on patterns nobody saw, and the new patterns may drop files. Naming the version that was shown lets the single writer refuse that.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796477777212-mgnn15",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-05T13:43:28.450Z"
+  },
+  "citations": []
+}

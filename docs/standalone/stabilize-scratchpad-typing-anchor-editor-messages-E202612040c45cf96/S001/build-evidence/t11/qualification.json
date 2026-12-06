@@ -1,0 +1,80 @@
+{
+  "story": "0c45cf96345d12a3/s1",
+  "task": "t11",
+  "passed": true,
+  "coordinatorRunId": "7cff56a4-f532-46b4-bbcd-8765bb2ea414",
+  "cases": 4,
+  "skipped": 0,
+  "confirmedClosed": true,
+  "native": {
+    "rich": {
+      "path": "final/rich/T11-native-result.json",
+      "sha256": "36ae4ef657564f4690b5eb36092b4bae1aa9f924133ff4df6ecc64cc04f179b8",
+      "root": "/tmp/insrc-scratch-host-6Dpa07",
+      "renderMedianMs": 108.1000000089407,
+      "processingP95Ms": 1759.800000011921,
+      "openMs": 6494.377547,
+      "samples": 20,
+      "runtimeAssets": {
+        "fixture.cjs": "a5c2c02a9aedb0826104a3ab8596a6705c2dc569f37d7b0d9a890dc1211ae9af",
+        "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+        "scratch-editor/editor.js": "a113d250a73dd7310527a4b1c838aea6ae921398f9845400b1d13170ffee421e",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "coordinatorRunId": "7cff56a4-f532-46b4-bbcd-8765bb2ea414"
+    },
+    "dense": {
+      "path": "final/dense/T11-native-result.json",
+      "sha256": "d314a9d1e93fc890c9a8186aff5dd28247039868019ca8c3745dba330bdc5bc9",
+      "root": "/tmp/insrc-scratch-host-lbWgvM",
+      "renderMedianMs": 75.44999999552965,
+      "processingP95Ms": 1120.6000000089407,
+      "openMs": 3222.1328109999995,
+      "samples": 20,
+      "runtimeAssets": {
+        "fixture.cjs": "a5c2c02a9aedb0826104a3ab8596a6705c2dc569f37d7b0d9a890dc1211ae9af",
+        "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+        "scratch-editor/editor.js": "a113d250a73dd7310527a4b1c838aea6ae921398f9845400b1d13170ffee421e",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "coordinatorRunId": "7cff56a4-f532-46b4-bbcd-8765bb2ea414"
+    },
+    "ui": {
+      "path": "final/ui/T11-native-result.json",
+      "sha256": "17559d67add57cb9bb216c9cc5708d6e9da3204c996c1a27250d6c99599a4fb0",
+      "root": "/tmp/insrc-scratch-host-KrlHkY",
+      "renderMedianMs": null,
+      "processingP95Ms": null,
+      "openMs": 599.4011810000001,
+      "samples": 0,
+      "runtimeAssets": {
+        "fixture.cjs": "a5c2c02a9aedb0826104a3ab8596a6705c2dc569f37d7b0d9a890dc1211ae9af",
+        "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+        "scratch-editor/editor.js": "a113d250a73dd7310527a4b1c838aea6ae921398f9845400b1d13170ffee421e",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "coordinatorRunId": "7cff56a4-f532-46b4-bbcd-8765bb2ea414"
+    }
+  },
+  "foundationQualification": "../t10/requalification/final-qualification",
+  "foundationSourcesVerified": 275,
+  "freshFoundationRuns": {
+    "offline": "91ec5a09-e4a1-46da-9e62-acfc3168060e",
+    "currentNative": "06d20c41-2522-4117-ba23-df01883e5fd9",
+    "floorNative": "3ceb8ea9-ac61-4a39-a0f2-98e4ffe6aa50",
+    "sourceAudits": "80cf1d58-97a5-40f7-a16b-b948392a2d59"
+  },
+  "method": {
+    "renderer": "Original production bundle hashes bound before test-only procedure-entry observation; observed renderer hash retained. Parser/serializer/intent/hash/Doc JSON counters have positive controls. WebCrypto sizes and real worker messages also observed. Native and browser workers unchanged.",
+    "render": "Original beforeinput to first PM DOM mutation and requestAnimationFrame proxy; median <=150ms for each original1MiB corpus/20trusted edits. All raw samples and40CPU profiles retained.",
+    "processing": "Actual compiler dispatch after >=2000ms silence to apply acknowledgement. Deliberate silence excluded from processing, retained in raw acknowledgement. No fake clock or raised render bound.",
+    "ime": "Native Chromium protocol start/update are trusted; protocol commit compositionend is untrusted and retained as such. Exact committed source and visible caret verified in prose and CodeMirror. This is not an OS IME engine qualification."
+  },
+  "humanBuildApproval": "pending"
+}

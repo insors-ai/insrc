@@ -1,0 +1,102 @@
+{
+  "passed": false,
+  "role": "ui",
+  "vscode": "1.148.0",
+  "privateDisplay": true,
+  "warnings": [
+    "Orderly close could not confirm pending edits; recovery is retained."
+  ],
+  "proof": [
+    {
+      "phase": "discard",
+      "at": 1148.471488
+    },
+    {
+      "phase": "discard",
+      "at": 1162.004218
+    },
+    {
+      "phase": "discard",
+      "at": 1206.416897
+    },
+    {
+      "phase": "discard",
+      "at": 1220.701905
+    },
+    {
+      "phase": "start",
+      "at": 1221.803221,
+      "identity": {
+        "paneSessionId": "b0c56468-2f89-4db5-86e5-a87e8f923941",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 1231.055059,
+      "identity": {
+        "paneSessionId": "b0c56468-2f89-4db5-86e5-a87e8f923941",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "accept",
+      "at": 1231.634295,
+      "identity": {
+        "paneSessionId": "b0c56468-2f89-4db5-86e5-a87e8f923941",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 1235.45323
+    },
+    {
+      "phase": "confirm",
+      "at": 1237.075383,
+      "identity": {
+        "paneSessionId": "b0c56468-2f89-4db5-86e5-a87e8f923941",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    }
+  ],
+  "timings": [
+    {
+      "kind": "native-apply",
+      "start": 1231.909787,
+      "elapsedMs": 5.069727999999941
+    }
+  ],
+  "selections": [],
+  "openMs": 581.8548639999999,
+  "positive": {
+    "observed": [
+      "parse",
+      "serialize",
+      "document-json",
+      "intent",
+      "hash"
+    ],
+    "passed": true
+  },
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  ok(Math.abs(rect.left - value.range.left) <= 3 && Math.abs(rect.top - value.range.top) <= 3)\n",
+  "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  ok(Math.abs(rect.left - value.range.left) <= 3 && Math.abs(rect.top - value.range.top) <= 3)\n\n\tat cursor (/tmp/insrc-scratch-host-b13jM6/extension/out/fixture.cjs:129361:31)\n\tat async Object.run2 (/tmp/insrc-scratch-host-b13jM6/extension/out/fixture.cjs:129367:21)"
+}

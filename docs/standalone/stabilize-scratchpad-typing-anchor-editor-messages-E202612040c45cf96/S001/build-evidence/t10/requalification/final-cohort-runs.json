@@ -1,0 +1,17 @@
+[
+  {
+    "stage": "offline",
+    "runId": "91ec5a09-e4a1-46da-9e62-acfc3168060e",
+    "code": 0
+  },
+  {
+    "stage": "current",
+    "runId": "06d20c41-2522-4117-ba23-df01883e5fd9",
+    "code": 0
+  },
+  {
+    "stage": "floor",
+    "runId": "3ceb8ea9-ac61-4a39-a0f2-98e4ffe6aa50",
+    "code": 0
+  }
+]

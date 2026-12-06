@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: ScratchMappedTypingPresentation: twenty body edits keep lazy exact-Doc owners without reading or cloning the classified header table
+ok 1 - ScratchMappedTypingPresentation: twenty body edits keep lazy exact-Doc owners without reading or cloning the classified header table
+  ---
+  duration_ms: 18.617325
+  type: 'test'
+  ...
+# Subtest: mapped owners refuse metadata deletion foreign Docs and inserted headings without changing an old prefix
+ok 2 - mapped owners refuse metadata deletion foreign Docs and inserted headings without changing an old prefix
+  ---
+  duration_ms: 5.837053
+  type: 'test'
+  ...
+# Subtest: mapped body boundaries include newly inserted paragraphs and preserve exact metadata ends
+ok 3 - mapped body boundaries include newly inserted paragraphs and preserve exact metadata ends
+  ---
+  duration_ms: 4.763419
+  type: 'test'
+  ...
+# Subtest: ScratchMappedTypingPresentation: configured browser widgets and collapse stay stable across trusted prose code and table edits plus idle compaction
+ok 4 - ScratchMappedTypingPresentation: configured browser widgets and collapse stay stable across trusted prose code and table edits plus idle compaction
+  ---
+  duration_ms: 1092.325696
+  type: 'test'
+  ...
+# Subtest: mapped position history reaches its fixed eight MiB bound and refuses atomically without retaining historical Docs
+ok 5 - mapped position history reaches its fixed eight MiB bound and refuses atomically without retaining historical Docs
+  ---
+  duration_ms: 1609.527644
+  type: 'test'
+  ...
+# Subtest: mapped hidden ranges stay protected during same-Doc compaction and clear on failed classification
+ok 6 - mapped hidden ranges stay protected during same-Doc compaction and clear on failed classification
+  ---
+  duration_ms: 1.804402
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3258.954318

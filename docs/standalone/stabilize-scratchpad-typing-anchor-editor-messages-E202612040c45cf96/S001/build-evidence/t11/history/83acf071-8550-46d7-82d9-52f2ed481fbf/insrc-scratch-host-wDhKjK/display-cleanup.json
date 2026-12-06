@@ -1,0 +1,16 @@
+{
+  "display": ":2",
+  "outcome": {
+    "exitCode": 0,
+    "signal": null,
+    "stdout": "2\n",
+    "stderr": "_XSERVTransSocketUNIXCreateListener: ...SocketCreateListener() failed\n_XSERVTransMakeAllCOTSServerListeners: server already running\n_XSERVTransSocketUNIXCreateListener: ...SocketCreateListener() failed\n_XSERVTransMakeAllCOTSServerListeners: server already running\n",
+    "timedOut": false,
+    "aborted": false,
+    "durationMs": 6087.574843,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    }
+  }
+}

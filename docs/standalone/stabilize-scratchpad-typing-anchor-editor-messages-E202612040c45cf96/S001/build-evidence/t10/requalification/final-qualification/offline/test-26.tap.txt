@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: validation intent is closed identity only and never authorizes an unstaged or mismatched draft
+ok 1 - validation intent is closed identity only and never authorizes an unstaged or mismatched draft
+  ---
+  duration_ms: 3.886708
+  type: 'test'
+  ...
+# Subtest: durable preparation joins either completion order without writing from one result alone
+ok 2 - durable preparation joins either completion order without writing from one result alone
+  ---
+  duration_ms: 2.247724
+  type: 'test'
+  ...
+# Subtest: preparation coalesces latest durable intent and bounds active and queued work across panes
+ok 3 - preparation coalesces latest durable intent and bounds active and queued work across panes
+  ---
+  duration_ms: 3.007094
+  type: 'test'
+  ...
+# Subtest: captured application cannot be evicted by later read-only preparation
+ok 4 - captured application cannot be evicted by later read-only preparation
+  ---
+  duration_ms: 1.605892
+  type: 'test'
+  ...
+# Subtest: stale preparation outcomes source conflicts refusal and closure cannot apply or freeze newer typing
+ok 5 - stale preparation outcomes source conflicts refusal and closure cannot apply or freeze newer typing
+  ---
+  duration_ms: 1.915658
+  type: 'test'
+  ...
+# Subtest: evicted prepared proof falls back to a fresh exact independent check
+ok 6 - evicted prepared proof falls back to a fresh exact independent check
+  ---
+  duration_ms: 1.605291
+  type: 'test'
+  ...
+# Subtest: current independent executor failure rejects the join and retains staged text
+ok 7 - current independent executor failure rejects the join and retains staged text
+  ---
+  duration_ms: 0.343768
+  type: 'test'
+  ...
+# Subtest: closed unapplied pane sessions release snapshots while durable recovery and accepted work own their lifetime
+ok 8 - closed unapplied pane sessions release snapshots while durable recovery and accepted work own their lifetime
+  ---
+  duration_ms: 4.45849
+  type: 'test'
+  ...
+# Subtest: newer typing during failed validation recovery persistence survives and can be freshly authorized
+ok 9 - newer typing during failed validation recovery persistence survives and can be freshly authorized
+  ---
+  duration_ms: 1.003854
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 137.043812

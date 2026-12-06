@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796532286717-969kbm",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T04:46:36.456Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 108460,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "epicSlug": "preserve-empty-list-items-through-scratchpad",
+    "storyId": "s1",
+    "lldRunId": "wf-1796477917771-m8br7i",
+    "lldEffectiveHash": "1fa48e70c3e64f6d0544058d198e7e4be838b1dfb51d3e048e753854ef1a8d67",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "2ff936fe5c6ec76eb63e0e084601602ece8f97aac774e29d51cfa64abc157693",
+        "at": "2026-12-06T04:46:36.879Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T06:22:19.251Z"
+      }
+    },
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "revision": 2,
+    "rangeBase": "422eca238242bdabb1e4bea7a03c4afc00c51569"
+  },
+  "body": {
+    "summary": {
+      "prose": "Restore ordinary list typing without weakening document preservation. The build corrects exact marker admission and narrowly versioned metadata comparison, adds explicit recovery-only compatibility for existing journals, then proves real typing and recovery through the configured runtime. Frozen-source regression, native timing and package evidence precede human BUILD approval.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "order": 1,
+        "dependsOn": [],
+        "title": "Correct exact marker admission and versioned semantic comparison",
+        "size": "M",
+        "summary": "Resume halted t1 using preserved red evidence. Admit only canonical list-owned carriers, share narrowly bounded spread canonicalization across equivalence/intent, and advance codec semantic identity to3 without changing schema/serialization.",
+        "acceptanceChecks": [
+          "Preserve original and guard-only failures and approved revision1 archives; real trusted typing baseline is not replaced with constructed-only evidence.",
+          "Exact source/value/owner/end-boundary checks retain root eligibility/raw fingerprints/protected spans; traversal uses constant-size ancestry.",
+          "Only valid spread booleans in one-paragraph items and one-such-item containers canonicalize; meaningful flags, foreign schema, other attrs, text/marks/structure stay exact in equivalence and intent.",
+          "Current fingerprint/version3 uses unchanged schema framing; explicit revision2 computes only actual same-schema legacy identity. Targeted syntax/codec/intent negative cases pass; no per-key scans or Doc mutation."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ScratchEmptyListSyntax"
+          },
+          {
+            "level": "unit",
+            "name": "ScratchListCanonicalIntent"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchEmptyListCodec"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "title": "Bind compiler session purpose and legacy recovery identity",
+        "size": "M",
+        "summary": "Extend private readiness/begin/begun and client/worker enforcement coherently, keeping ready Promise<string>. Editing3 and recovery2/3 remain separate authority.",
+        "acceptanceChecks": [
+          "Strict readiness allows current plus at most one distinct valid actual same-schema2 digest; unknown fields/counts/identities refused.",
+          "Begin/begun purpose binds exact request/epoch/sequence; purpose immutable during epoch, transitions require successful new begin and no in-flight jobs.",
+          "Both client and worker reject compile/preferred-Markdown operations in recovery; failed begin, stale/forged/downgraded acknowledgements cannot promote authority.",
+          "Current3-only editing handshakes/proof remain intact; coherent client/worker tests cover rejection, timeout, failure and old-frame isolation."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchRecoveryOnlyCodecCompatibility"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "title": "Integrate explicit old-journal copy recovery and preservation tests",
+        "size": "M",
+        "summary": "Use fresh owned recovery-only compiler in recoverScratchDurableJournal and existing explicit-copy UI. Prove original durable identities/bytes and source stay unchanged.",
+        "acceptanceChecks": [
+          "Genuine sanitized codec2 same-schema contiguous acknowledged prefix and current3 record recover exact bounded Markdown/plain copies through real configured worker checks.",
+          "Existing v1 recovery remains explicit; unknown/future/different-schema/corrupt/gapped/unreceived tails stay retained and inert.",
+          "Copy chunks/checksum/source/base/Step/sequence/bounds stay verified, no automatic apply/rebase/discard or source-authority ticket.",
+          "Worker/browser/current native canonical intent agree; newer input/held ack/source conflict/IO failure retain pending work and original records."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchEmptyListRecovery"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchRecoveryOnlyCodecCompatibility"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "title": "Prove real empty-list typing and action behavior",
+        "size": "M",
+        "summary": "Extend existing private-display native harness for actual Enter/dash/Space and coherent3 recovery/actions on current and floor runtimes.",
+        "acceptanceChecks": [
+          "Trusted actual Enter, dash text and Space settle after2000ms and pass independent compile/browser/native proof and exact application ack; no error.",
+          "Continue and exit empty bullet, Save/Undo/Redo/Send/lock/close and explicit old2 recovery copy retain exact intended content/history and source safety.",
+          "Caret/footer/Find/date behavior and bounded capture remain; no automatic Save/Send, no unsupported IME/platform claims.",
+          "Retain real events, model/source snapshots, screenshots, logs and owned actor closure on current/floor; fixtures hash-bound."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "ScratchEmptyListTyping"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "order": 5,
+        "dependsOn": [
+          "t4"
+        ],
+        "title": "Requalify frozen-source regressions and compatibility",
+        "size": "M",
+        "summary": "Freeze final affected inputs and run full affected offline/browser/worker and current/floor lifecycle/compatibility plus provenance audits.",
+        "acceptanceChecks": [
+          "All affected source/codec/worker/browser/protocol/recovery suites and required current/floor lifecycle/Find/history/dated/package/rollback audits pass with genuine results.",
+          "Every changed covered source/runtime/driver invalidates old qualification; only exact matching final-source evidence reusable, no hash/version exemptions.",
+          "Record exact frozen source/runtime/driver hashes, authentic coordinator results and actor closure; use required owned launch/lease support. No further source mutations during active qualification."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "ScratchEmptyListQualification: frozen regressions and compatibility"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "order": 6,
+        "dependsOn": [
+          "t5"
+        ],
+        "title": "Qualify full-bound timing and exact coherent package",
+        "size": "M",
+        "summary": "Using the same source freeze, execute isolated rich/dense full-bound timing and package/rollback qualification with exact runtime bytes.",
+        "acceptanceChecks": [
+          "Original1MiB rich/dense fixtures20trusted edits each and40profiles preserve150ms median render bound and actual2000ms idle separated from processing/ack.",
+          "Coherent current3 package/runtime/worker hashes match qualified layout; original2/3 records retained across mixed-runtime refusal and rollback. Use owned coordinator/leases where required; no active user-desktop input.",
+          "Tie results to t5 source freeze; any covered source/runtime/driver change reruns affected evidence, never relabel historical results. Preserve originals and copies before reload; no live-user input or installation yet."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "ScratchEmptyListQualification: full-bound rich/dense timing"
+          },
+          {
+            "level": "smoke",
+            "name": "ScratchEmptyListQualification: coherent package and rollback"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "order": 7,
+        "dependsOn": [
+          "t6"
+        ],
+        "title": "Complete critical self-review and BUILD approval handoff",
+        "size": "S",
+        "summary": "Audit all task evidence and full LLD coverage, prepare source-bound BUILD-HANDOFF before registered final validation, and present human BUILD gate.",
+        "acceptanceChecks": [
+          "Critical self-review covers semantic exceptions, raw-source protection, purpose authority, old-data recovery, input scheduling and exact installed-package provenance; fix gaps within tracked scope then rerun affected qualification.",
+          "BUILD-HANDOFF records authentic final source/runtime identities, results, honest limits and retained historical failures before registered final validation.",
+          "Registered validation and task accounting complete without automated review endpoint; present BUILD for explicit human approval.",
+          "Installation/reload remains after human BUILD approval and user installation authorization; preserve pending edits/copies and verify exact installed bytes when authorized."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "ScratchEmptyListQualification: source-bound BUILD handoff and critical self-review"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "ScratchEmptyListSyntax",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchListCanonicalIntent",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListCodec",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListRecovery",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchRecoveryOnlyCodecCompatibility",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListTyping",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListQualification",
+        "coveredByTaskIds": [
+          "t5",
+          "t6",
+          "t7"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Same standalone issue-anchored first Story; no prior approved BUILD within this issue scope.",
+      "storiesCovered": [],
+      "findings": "Preserve completed typing Story0c45cf96345d12a3/s1 timing/recovery/proof invariants. The new semantic codec identity requires genuine affected-source qualification and explicit old-record recovery compatibility, not exemption from source or fingerprint gates.",
+      "sources": [
+        "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/ISSUE.md",
+        "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#3-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#4-data-model-changes"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#6-error-paths",
+      "quotedText": "Test strategy in section7 covers source syntax, canonical intent, configured codec, recovery compatibility, actual typing and qualification."
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#8-migration"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#7-test-strategy"
+    }
+  ]
+}

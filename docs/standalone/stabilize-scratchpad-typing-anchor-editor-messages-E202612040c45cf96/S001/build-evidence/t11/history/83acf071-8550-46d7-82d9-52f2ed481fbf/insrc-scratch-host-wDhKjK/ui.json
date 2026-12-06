@@ -1,0 +1,654 @@
+{
+  "passed": false,
+  "role": "ui",
+  "vscode": "1.148.0",
+  "privateDisplay": true,
+  "warnings": [],
+  "proof": [
+    {
+      "phase": "discard",
+      "at": 1134.496408
+    },
+    {
+      "phase": "discard",
+      "at": 1152.624186
+    },
+    {
+      "phase": "discard",
+      "at": 1186.174715
+    },
+    {
+      "phase": "discard",
+      "at": 1222.190355
+    },
+    {
+      "phase": "discard",
+      "at": 3259.453465
+    },
+    {
+      "phase": "start",
+      "at": 3260.734546,
+      "identity": {
+        "paneSessionId": "9439bc16-ff4e-4059-92e2-c75a14badb04",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 3271.541088,
+      "identity": {
+        "paneSessionId": "9439bc16-ff4e-4059-92e2-c75a14badb04",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "accept",
+      "at": 3273.123649,
+      "identity": {
+        "paneSessionId": "9439bc16-ff4e-4059-92e2-c75a14badb04",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 3275.114319
+    },
+    {
+      "phase": "confirm",
+      "at": 3277.632789,
+      "identity": {
+        "paneSessionId": "9439bc16-ff4e-4059-92e2-c75a14badb04",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "invalidate",
+      "at": 3796.202456
+    },
+    {
+      "phase": "invalidate",
+      "at": 4182.141789
+    }
+  ],
+  "timings": [
+    {
+      "kind": "native-apply",
+      "start": 3273.343147,
+      "elapsedMs": 4.197389999999814
+    }
+  ],
+  "selections": [
+    "Sel"
+  ],
+  "openMs": 556.179329,
+  "positive": {
+    "observed": [
+      "parse",
+      "serialize",
+      "document-json",
+      "intent",
+      "hash"
+    ],
+    "passed": true
+  },
+  "carets": [
+    {
+      "rects": [
+        {
+          "x": 190.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 192.75,
+          "bottom": 150,
+          "left": 190.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 191.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 191.75,
+        "bottom": 150,
+        "left": 191.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 248.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 249.875,
+          "bottom": 225,
+          "left": 248.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 249.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 249.453125,
+        "bottom": 225,
+        "left": 249.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    }
+  ],
+  "uiStep": "native keyboard selection and explicit Send",
+  "lastCursor": {
+    "rects": [
+      {
+        "x": 264.875,
+        "y": 206,
+        "width": 1,
+        "height": 19,
+        "top": 206,
+        "right": 265.875,
+        "bottom": 225,
+        "left": 264.875
+      }
+    ],
+    "colors": [
+      "rgb(187, 190, 191)"
+    ],
+    "expected": "rgb(187, 190, 191)",
+    "native": "rgba(0, 0, 0, 0)",
+    "port": {
+      "x": 12,
+      "y": 53,
+      "width": 1103,
+      "height": 588,
+      "top": 53,
+      "right": 1115,
+      "bottom": 641,
+      "left": 12
+    },
+    "range": {
+      "x": 265.453125,
+      "y": 206,
+      "width": 0,
+      "height": 19,
+      "top": 206,
+      "right": 265.453125,
+      "bottom": 225,
+      "left": 265.453125
+    }
+  },
+  "sendSelection": {
+    "text": "Sel",
+    "phase": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'true' !== 'false'\n",
+  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'true' !== 'false'\n\n\tat Object.run2 (/tmp/insrc-scratch-host-wDhKjK/extension/out/fixture.cjs:129409:29)",
+  "trace": {
+    "calls": [
+      {
+        "kind": "parse",
+        "at": 261.3999999910593,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 266.19999998807907,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 395.3999999910593,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 396,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 397.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 397.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 444.8999999910593,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "serialize",
+        "at": 445.29999999701977,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "document-json",
+        "at": 445.5,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "intent",
+        "at": 445.59999999403954,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "hash",
+        "at": 445.69999998807907,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "compile",
+        "at": 2589.199999988079,
+        "phase": "waiting"
+      },
+      {
+        "kind": "proof",
+        "at": 2592.5,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3135.7999999970198,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3136.2999999970198,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3138.8999999910593,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3522.3999999910593,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3523.0999999940395,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3526,
+        "phase": "idle-work"
+      }
+    ],
+    "samples": [],
+    "messages": [
+      {
+        "type": "begin",
+        "at": 399.79999999701977
+      },
+      {
+        "type": "mirror",
+        "at": 468.29999999701977
+      },
+      {
+        "type": "mirror",
+        "at": 486.5
+      },
+      {
+        "type": "mirror",
+        "at": 520
+      },
+      {
+        "type": "mirror",
+        "at": 555.8999999910593
+      },
+      {
+        "type": "compile",
+        "at": 2589.199999988079,
+        "sequence": 4
+      },
+      {
+        "type": "validate",
+        "at": 2592.5
+      },
+      {
+        "type": "begin",
+        "at": 2618.5
+      },
+      {
+        "type": "begin",
+        "at": 3144.0999999940395
+      },
+      {
+        "type": "begin",
+        "at": 3529.3999999910593
+      }
+    ],
+    "inputs": [
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 464.09999999403954
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 481.5
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 497
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 515.5
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 552.6999999880791
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 588.0999999940395
+      }
+    ],
+    "compositions": [
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": false,
+        "at": 481.29999999701977
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 481.5
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 497
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": false,
+        "at": 497.19999998807907
+      },
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": true,
+        "at": 552.5999999940395
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 552.6999999880791
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 588.0999999940395
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": true,
+        "at": 588.2999999970198
+      }
+    ],
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash"
+      ],
+      "passed": true
+    },
+    "state": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "status": "",
+  "nativeDocument": {
+    "bytes": 74,
+    "dirty": false,
+    "text": "# Native UI\n\nSelectable body.x文\n\n```typescript\nconst value = 1;x文\n```\n"
+  }
+}

@@ -1,0 +1,414 @@
+{
+  "passed": false,
+  "role": "ui",
+  "vscode": "1.148.0",
+  "privateDisplay": true,
+  "warnings": [
+    "Orderly close could not confirm pending edits; recovery is retained."
+  ],
+  "proof": [
+    {
+      "phase": "discard",
+      "at": 1233.660369
+    },
+    {
+      "phase": "discard",
+      "at": 1247.328071
+    },
+    {
+      "phase": "discard",
+      "at": 1283.647384
+    },
+    {
+      "phase": "discard",
+      "at": 1353.04579
+    },
+    {
+      "phase": "start",
+      "at": 1354.227125,
+      "identity": {
+        "paneSessionId": "caf78f96-bace-4929-82eb-39d8584fedfe",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 1363.212568,
+      "identity": {
+        "paneSessionId": "caf78f96-bace-4929-82eb-39d8584fedfe",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "accept",
+      "at": 1364.071994,
+      "identity": {
+        "paneSessionId": "caf78f96-bace-4929-82eb-39d8584fedfe",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 1367.499983
+    },
+    {
+      "phase": "confirm",
+      "at": 1369.002364,
+      "identity": {
+        "paneSessionId": "caf78f96-bace-4929-82eb-39d8584fedfe",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    }
+  ],
+  "timings": [
+    {
+      "kind": "native-apply",
+      "start": 1364.321518,
+      "elapsedMs": 4.588443999999981
+    }
+  ],
+  "selections": [],
+  "openMs": 605.1857369999999,
+  "positive": {
+    "observed": [
+      "parse",
+      "serialize",
+      "document-json",
+      "intent",
+      "hash"
+    ],
+    "passed": true
+  },
+  "carets": [
+    {
+      "rects": [
+        {
+          "x": 190.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 192.75,
+          "bottom": 150,
+          "left": 190.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 191.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 191.75,
+        "bottom": 150,
+        "left": 191.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 130.875,
+          "width": 2,
+          "height": 18.96875,
+          "top": 130.875,
+          "right": 208.75,
+          "bottom": 149.84375,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    }
+  ],
+  "uiStep": ".cm-content: ordinary typing",
+  "lastCursor": {
+    "rects": [
+      {
+        "x": 85.046875,
+        "y": 206,
+        "width": 1,
+        "height": 19,
+        "top": 206,
+        "right": 86.046875,
+        "bottom": 225,
+        "left": 85.046875
+      }
+    ],
+    "colors": [
+      "rgb(187, 190, 191)"
+    ],
+    "expected": "rgb(187, 190, 191)",
+    "native": "rgba(0, 0, 0, 0)",
+    "port": {
+      "x": 12,
+      "y": 53,
+      "width": 1103,
+      "height": 588,
+      "top": 53,
+      "right": 1115,
+      "bottom": 641,
+      "left": 12
+    },
+    "range": {
+      "x": 249.453125,
+      "y": 206,
+      "width": 0,
+      "height": 19,
+      "top": 206,
+      "right": 249.453125,
+      "bottom": 225,
+      "left": 249.453125
+    }
+  },
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  ok(Math.abs(rect.left - value.range.left) <= 3 && Math.abs(rect.top - value.range.top) <= 3)\n",
+  "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  ok(Math.abs(rect.left - value.range.left) <= 3 && Math.abs(rect.top - value.range.top) <= 3)\n\n\tat cursor (/tmp/insrc-scratch-host-3zmrGM/extension/out/fixture.cjs:129362:31)\n\tat async Object.run2 (/tmp/insrc-scratch-host-3zmrGM/extension/out/fixture.cjs:129370:21)",
+  "trace": {
+    "calls": [
+      {
+        "kind": "parse",
+        "at": 307.70000000298023,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 312.6000000014901,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 446.90000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 447.40000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 448.30000000447035,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 448.40000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 493.80000000447035,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "serialize",
+        "at": 494.30000000447035,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "document-json",
+        "at": 494.5,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "intent",
+        "at": 494.5,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "hash",
+        "at": 494.6000000014901,
+        "phase": "positive-control"
+      }
+    ],
+    "samples": [],
+    "messages": [
+      {
+        "type": "begin",
+        "at": 450.5
+      },
+      {
+        "type": "mirror",
+        "at": 520.9000000059605
+      },
+      {
+        "type": "mirror",
+        "at": 534.5
+      },
+      {
+        "type": "mirror",
+        "at": 570.9000000059605
+      }
+    ],
+    "inputs": [
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 516.8000000044703
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 530
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 542.9000000059605
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 566.5
+      }
+    ],
+    "compositions": [
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": false,
+        "at": 529.9000000059605
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 530
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 542.9000000059605
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": false,
+        "at": 543
+      }
+    ],
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash"
+      ],
+      "passed": true
+    },
+    "state": {
+      "sequence": 3,
+      "pending": true,
+      "phase": "waiting-idle",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "status": "Waiting for a typing gap…",
+  "nativeDocument": {
+    "bytes": 66,
+    "dirty": false,
+    "text": "# Native UI\n\nSelectable body.\n\n```typescript\nconst value = 1;\n```\n"
+  }
+}

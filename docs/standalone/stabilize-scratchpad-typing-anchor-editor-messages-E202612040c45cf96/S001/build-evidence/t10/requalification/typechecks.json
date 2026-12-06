@@ -1,0 +1,14 @@
+{
+  "runtime": "Node22.22.1",
+  "sourceCommit": "ed483f7e5",
+  "checks": [
+    {
+      "command": "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.json --noEmit",
+      "exitCode": 0
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.webview.json --noEmit",
+      "exitCode": 0
+    }
+  ]
+}

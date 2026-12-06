@@ -1,0 +1,62 @@
+TAP version 13
+# Subtest: ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes
+not ok 1 - ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes
+  ---
+  duration_ms: 4441.133925
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:1:6385'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: exact visible explicit Send in every theme
+        at ensure (http://127.0.0.1:35125/fixture.js:142344:23)
+        at http://127.0.0.1:35125/fixture.js:142415:7</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:35125/fixture.js:142344:23)
+    http://127.0.0.1:35125/fixture.js:142415:7</pre>
+    runScratchBrowser (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async qualify (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:16:16)
+    async TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:53:140)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout
+not ok 2 - ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout
+  ---
+  duration_ms: 0.718325
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:1:6627'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: exact visible explicit Send in every theme
+        at ensure (http://127.0.0.1:35125/fixture.js:142344:23)
+        at http://127.0.0.1:35125/fixture.js:142415:7</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:35125/fixture.js:142344:23)
+    http://127.0.0.1:35125/fixture.js:142415:7</pre>
+    runScratchBrowser (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async qualify (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:16:16)
+    async TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:53:140)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4609.092622

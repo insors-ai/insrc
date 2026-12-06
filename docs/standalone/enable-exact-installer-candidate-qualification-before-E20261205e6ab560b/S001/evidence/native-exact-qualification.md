@@ -105,6 +105,10 @@ The Linux supervisor was cancelled before the predecessor published a release. I
 
 A replay with a separate copy of the corrected controller was rejected before qualification by the frozen-checkout guard. The retained Linux preflight is `e6-manual-bundle/supervisor.log`. Both native publishers were restarted from the corrected frozen successor `47bf1e093682b99a04dc3cbbe077e0aecdb45243`. That revision changes only the terminal driver and its test relative to the preceding frozen successor. Both publishers reuse the same pinned predecessor bytes and verify the corrected source bundle, SHA-256 `40527b3eeff980d09b3dca86972efde9b207c5bf866b5b37bbd2c30e4465e44a`. The new successors each require fresh receipts for all seven rows. The macOS replay uses a 16-thread libuv pool for the VM test, based on the measured USB staging trial, with the existing authenticated slow-profile budgets. The old receipts remain under the old candidate identities.
 
+With the USB volume below 9 GiB free, the host copied 15 dormant test archive files to internal storage. It checked for open files and verified the size and SHA-256 of every file before freeing the original blocks. The original archive path resolves to the verified copy. USB free space increased from 9,616,457,728 to 12,232,929,280 bytes during the move. The active VM images stayed on the USB volume. The record is `dormant-test-archives-relocation.json`, SHA-256 `82425843de2b8b031410bedfaf5944fd9b7a444edc603ef4c781a9e63d2f6cda`.
+
+The corrected macOS candidate is `dd44675a87d1e68ff98c5a00fbf7fafb241fdfaf1369a914de1bd6657e8577b2`. The host retained its 13-artifact inventory, matching native writer journal and confirmed owned-group closure under `macos-terminal-fixed-candidate`. Its native-control run `6851f924-fe3a-4c11-8146-daa194a06a64` started at 02:39:08 UTC on December 6 with the protected sentinel `09857d4ba0ca092fd876751995965718394b1fb465a01c52808919dbf0a59447`.
+
 ## Host validation
 
 The frozen end-of-story suite and timestamps are retained under `/private/tmp/insrc-frozen-suite.auRO9I/evidence`. The first batch selected 22 script files and released its coordinator. The installer staging, promotion, receipt, ownership and timing checks produced successful focused results. The native packaged desktop results are tracked separately.
@@ -171,4 +175,4 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-The final host batches are verified. Both previous native-control receipts are retained. The corrected successors are being staged for qualification and local promotion.
+The final host batches are verified. Both previous native-control receipts are retained. The corrected macOS successor entered native qualification, and Linux successor staging is in progress.

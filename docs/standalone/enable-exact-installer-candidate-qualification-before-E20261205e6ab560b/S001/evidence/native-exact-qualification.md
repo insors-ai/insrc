@@ -135,7 +135,11 @@ The new source pair is predecessor `3d7866a8090a610a3998488f21fd8754f8dba190` an
 
 Both rebuilt predecessors sealed successfully and their publishers advanced to the paired successors. The OrbStack payload is 629,922,289 bytes, SHA-256 `c3be13352ae9dc9e6bdb6237fda301fa8127640933d8dd39d947ea71ceb1413e`. The UTM payload is 485,621,723 bytes, SHA-256 `e5a12342ee274037c8cfe01cf3ef3f641e1ebd87b24eeb9215e59396bbb80f72`. The component descriptors and application manifests are under `linux-lifetime-admission-predecessor` and `macos-lifetime-admission-predecessor`. Their component descriptor SHA-256 values are `7bf221a1d87dfbe944a6340cd9da65d590c8948575b683da3907bc53c11f39f5` and `d90aef21678078f82e8b6c73b98f3f89185574f62ff6962fbeb3944b85160af1` respectively.
 
+The Linux successor sealed candidate `70d3dd85b5af2a1d56b72bfbbf1ea3c79a59d8e600848c4f1d1aaf5462ed93d0`. Its payload is 629,922,291 bytes, SHA-256 `5949b5de2815d221a47c213caf4d2d5cf2c8dca687395577cb100aaef4c1aeaf`. The publisher confirmed owned-group closure in run `7c844e0d-1c90-44a6-acd5-1f87cdf68aad`. The host verified and archived the candidate manifest, publisher result and source binding under `lifetime-admission/linux/candidate`.
+
 Between native runs, the Linux guest renewed its independent Ollama prerequisite using the same verified 0.40.18 executable and model directory. The fresh service verification record SHA-256 is `3394af1d755fe3edc9b3b912a3bd607d693dc55ed92b3a31e780f44f1053e874`. The macOS guest reclaimed generated release and runtime files in the stopped `w7` installation after verifying no open handles and retaining its controller, ready identity and exact release receipt. The cleanup record SHA-256 is `bfe7c46fa161e8089475c15ca16a87af6b48abdbf11c0b9ba9e5090e3d87d911`.
+
+The Linux guest reclaimed the staging and runtime files from the cancelled `w7` manual bundle installation after verifying the recovered owner, absence of open paths and absence of a published release. Its controller and failed receipt remain in place. Guest free space increased by 837,369,856 bytes. The archived cleanup record SHA-256 is `15e0a5b969cc66acef80fc6c936a21916f6c99b352ecbdbf4d9e227ec35ffd71`.
 
 To make disk space for continued qualification, the host retained a hash-verified archive of all 17 files from the superseded Linux successor candidate. The archive SHA-256 is `539bed330ded1247e28b2680d5b6b9e0a236d95c0cc6748296268ca5255f4d67`. Its guest copy was removed after confirming the previous writer's closure and the absence of open paths. No immediate change was observed in the Linux free-space counter. The reclamation record SHA-256 is `4f3191a32feab04f61946729a0bab389b03c63b299334858a259599844d1d2cf`.
 
@@ -207,7 +211,7 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-The final host batches and lifetime timing regression are verified. The two native-control passes are retained for the superseded candidates. Both native targets are staging the release pair with authenticated lifetime timing. Their manual and IDE scenarios and local promotion are pending.
+The final host batches and lifetime timing regression are verified. The two native-control passes are retained for the superseded candidates. The corrected Linux candidate is sealed and the corrected macOS publisher is staging its successor. The current native receipts and local promotion are pending.
 
 A fresh backend sweep on the lifetime timing change runs in `/private/tmp/insrc-lifetime-host-suite.KkdqJC`. It uses independent owned batches and compares new outcomes against the retained local baseline.
 

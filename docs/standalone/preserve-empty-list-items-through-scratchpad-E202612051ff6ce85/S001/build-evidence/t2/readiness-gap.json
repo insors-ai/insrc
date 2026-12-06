@@ -1,0 +1,6 @@
+{
+  "finding": "Registered validation correctly rejected sparse alias array Array(1), skipped by Array.some.",
+  "fix": "Validate dense own index and exact enumerable entry count; reject sparse, undefined, extra-field and invalid-identity arrays.",
+  "run": "bbbeecb1-1d36-4082-ae33-c99f824fb271",
+  "result": "11 tests passed; no source/recovery data mutated."
+}

@@ -124,7 +124,8 @@ export class ScratchCompileClient {
     if(m.channel!==SCRATCH_COMPILE_CHANNEL||m.workerEpoch!==this.workerEpoch)return;
     if(m.requestId===0&&m.type==='ready'){
       if(!keys(m,[...common,'codecVersion','fingerprint','recoveryFingerprints'])||m.codecVersion!==SCRATCH_CODEC_VERSION||!digest(m.fingerprint)||this.fingerprint||
-        !Array.isArray(m.recoveryFingerprints)||m.recoveryFingerprints.length>1||m.recoveryFingerprints.some(v=>!digest(v)||v===m.fingerprint))throw new Error('Invalid configured compiler readiness');
+        !Array.isArray(m.recoveryFingerprints)||m.recoveryFingerprints.length>1||Object.keys(m.recoveryFingerprints).length!==m.recoveryFingerprints.length||
+        m.recoveryFingerprints.length===1&&(!Object.hasOwn(m.recoveryFingerprints,0)||!digest(m.recoveryFingerprints[0])||m.recoveryFingerprints[0]===m.fingerprint))throw new Error('Invalid configured compiler readiness');
       clearTimeout(this.startupTimer);this.fingerprint=m.fingerprint;this.recoveryFingerprints=[...m.recoveryFingerprints];this.readyResolve(m.fingerprint);return;
     }
     if(!Number.isSafeInteger(m.requestId)||Number(m.requestId)<1)return;

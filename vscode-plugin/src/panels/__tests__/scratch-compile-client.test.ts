@@ -46,7 +46,10 @@ test('ScratchRecoveryOnlyCodecCompatibility: readiness is exact and contains at 
  const corruptions:((m:Record<string,unknown>)=>Record<string,unknown>)[]=[
   m=>({...m,extra:true}),m=>{const{recoveryFingerprints:_,...old}=m;return old;},
   m=>({...m,codecVersion:2}),m=>({...m,recoveryFingerprints:['x']}),m=>({...m,recoveryFingerprints:[m.fingerprint]}),
-  m=>({...m,recoveryFingerprints:['a'.repeat(64),'b'.repeat(64)]}),m=>({...m,recoveryFingerprints:'not-an-array'})];
+  m=>({...m,recoveryFingerprints:['a'.repeat(64),'b'.repeat(64)]}),m=>({...m,recoveryFingerprints:'not-an-array'}),
+  m=>({...m,recoveryFingerprints:Array(1)}),m=>({...m,recoveryFingerprints:[undefined]}),
+  m=>({...m,recoveryFingerprints:Object.assign(['a'.repeat(64)],{extra:true})}),
+  m=>({...m,recoveryFingerprints:Object.assign([],{extra:true})})];
  for(const corrupt of corruptions){const f=fixture({reply:m=>m.type==='ready'?corrupt(m):m});try{await assert.rejects(f.client.ready,/readiness/);assert.equal(f.counts.terminated,1);}finally{f.client.dispose();}}
 });
 

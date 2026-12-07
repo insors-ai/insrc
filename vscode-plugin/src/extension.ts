@@ -704,6 +704,10 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       return safeCheck.value;
     };
+    const chatRepoKey = repoKeyOf(chatProjectRoot, {
+      gitTopLevel: cwd => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
+      realpath: p => realpathSync(p),
+    });
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
     const lockRoot = join(PATHS.insrc, 'chat-file-locks');
     const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, lockRoot, logger: panelLog });
@@ -714,6 +718,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const promotedIds = createKnownSessionIds(join(fallbackRoot, '.promoted.txt'), undefined, (msg) => panelLog.warn(msg));
     const noteIds = (raw: ChatSessionStore): ChatSessionStore => ({
       ...raw,
+      qa: raw.qa, // preserve the physical capability; ordinary save is not a Q&A fallback.
       create: (provider, run) => {
         const s = raw.create(provider, run);
         knownChatIds.note(s.id);
@@ -724,7 +729,7 @@ export function activate(context: vscode.ExtensionContext): void {
         raw.save(s, opts); // forward save options (e.g. replaceFrom replay cuts) untouched
       },
     });
-    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
     // While the local root fails git verification, writes to it are refused outright (writeGuard)
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
@@ -733,7 +738,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // tracked transcripts under the root — are re-verified on EVERY write/read-repair, so a rule
     // removal or a newly tracked file inside the 30 s window still refuses local writes.
     const localWriteAllowed = (id: string): boolean => isLocalRootSafe() && isLocalRootContractHeld(chatProjectRoot) && areSessionFilesIgnored(chatProjectRoot, id);
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
     // Only FALLBACK evictions may suppress a promoted id's local copy — legacy/local evictions of
     // a duplicate id must not. Kept in a DURABLE append-only registry beside the fallback root, so
     // suppression survives extension reloads and is shared with other windows.
@@ -746,6 +751,7 @@ export function activate(context: vscode.ExtensionContext): void {
     let fallbackEvictionGuard: (sessionId: string) => boolean = () => false;
     const fallbackChatStore = createFileChatSessionStore({
       root: fallbackRoot,
+      repoKey: chatRepoKey,
       lockRoot,
       logger: panelLog,
       maxSessions: 200,

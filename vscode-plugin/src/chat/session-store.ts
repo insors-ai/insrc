@@ -16,7 +16,9 @@ import type { ProviderId, QaAdapterCheckpoint } from './cli-adapter.js';
 import type { PermissionMode } from './protocol.js';
 import type { AttachmentRef } from './attachment-store.js';
 import type { QaTranscriptRef } from './qa-session-state.js';
-import { hasQaState, QaSessionWriteRefused } from './qa-session-guards.js';
+import { hasQaState, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
+import { createQaRefusedCapability, createQaWrapperRouter } from './qa-session-routing.js';
+import type { QaSessionCapability } from './qa-session-routing.js';
 
 /**
  * A durable transcript row. A discriminated union over `role`:
@@ -353,7 +355,7 @@ export interface RunConfig {
 
 export interface ChatSessionStore {
   /** Raw capability presence must distinguish a read failure from an absent legacy field. */
-  readonly qa?: { presence(id: string): 'absent' | 'present' | 'unknown' } | undefined;
+  readonly qa?: QaSessionCapability | undefined;
   create(provider: ProviderId, run?: RunConfig): ChatSession;
   /**
    * A new in-memory session that is NOT persisted yet — it enters the store (index + history)
@@ -681,13 +683,13 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
       transcript: [],
     });
 
-  return {
-    qa: { presence(id) {
+  const store: ChatSessionStore = {
+    qa: createQaRefusedCapability(() => store, id => {
       try {
         const raw = memento.get<unknown>(SESSION_PREFIX + id);
         return raw === undefined ? 'absent' : hasQaState(raw) ? 'present' : isSession(raw) && raw.id === id ? 'absent' : 'unknown';
       } catch { return 'unknown'; }
-    } },
+    }),
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
       const session = draft(provider, run);
@@ -732,6 +734,7 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
       save(s);
     },
   };
+  return store;
 }
 
 /** A volatile, in-memory ChatSessionStore for tests — a Map-backed {@link MementoLike} behind the same logic. */
@@ -765,7 +768,6 @@ export function createInMemoryChatSessionStore(deps?: {
  */
 export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: ChatSessionStore): ChatSessionStore {
   const qaPresence = (id: string) => combinedQaPresence(qaPresenceOf(primary, id), qaPresenceOf(legacy, id));
-  const legacyWrite = (id: string) => { if (qaPresence(id) !== 'absent') throw new QaSessionWriteRefused(); };
   /**
    * The store that owns an existing id: primary when it has it, else legacy, else primary (a new
    * id). Resolved from the HEAD LISTS (`list()` reads heads only), never from `get()` — the history
@@ -785,6 +787,7 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
     return ownerCache;
   };
   const ownerOf = (id: string): ChatSessionStore => owners().get(id) ?? primary;
+  const qa = createQaWrapperRouter([primary, legacy], ownerOf);
   const invalidate = (): void => {
     ownerCache = undefined;
   };
@@ -797,7 +800,7 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {
-    qa: { presence: qaPresence },
+    qa,
     // New sessions are always created in the project-local store.
     create: (provider, run) => {
       invalidate();
@@ -807,7 +810,7 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
       invalidate();
       return primary.draft(provider, run);
     },
-    get: (id) => primary.get(id) ?? legacy.get(id),
+    get: (id) => qaPresence(id) === 'absent' ? primary.get(id) ?? legacy.get(id) : qa.pinnedGet(id),
     list: () => {
       const primaryChats = primary.list();
       const legacyChats = legacy.list();
@@ -815,26 +818,23 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
         ...legacyChats.map(({ id }) => [id, legacy] as const),
         ...primaryChats.map(({ id }) => [id, primary] as const),
       ]);
-      return mergeById(primaryChats, legacyChats).sort(byUpdatedDesc);
+      return mergeById(primaryChats, legacyChats).map(c => qaPresence(c.id) === 'absent' ? c : qa.pinnedStore(c.id)?.list().find(h => h.id === c.id) ?? c).sort(byUpdatedDesc);
     },
     // Precedence is by OWNERSHIP, not OR-ed: a primary-owned id is answered by the primary alone,
     // so a legacy copy can neither add messages to an empty primary session nor resurface in the
     // active list when the primary's own record is filtered out (e.g. done + purged).
-    hasMessages: (id) => ownerOf(id).hasMessages(id),
+    hasMessages: (id) => (qaPresence(id) === 'absent' ? ownerOf(id) : qa.pinnedStore(id))?.hasMessages(id) ?? false,
     append: (id, entry) => {
-      legacyWrite(id);
       invalidate(); // rebuild ownership from CURRENT heads before routing the write
-      ownerOf(id).append(id, entry);
+      qa.ordinary(id, store => store.append(id, entry), () => ownerOf(id).append(id, entry));
     },
     save: (session, opts) => {
-      legacyWrite(session.id);
       invalidate();
-      ownerOf(session.id).save(session, opts);
+      qa.ordinary(session.id, store => store.save(session, opts), () => ownerOf(session.id).save(session, opts));
     },
     setStatus: (id, status) => {
-      legacyWrite(id);
       invalidate();
-      ownerOf(id).setStatus(id, status);
+      qa.ordinary(id, store => store.setStatus(id, status), () => ownerOf(id).setStatus(id, status));
     },
     activeChats: (nowMs) => {
       invalidate();
@@ -842,7 +842,7 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
       return [
         ...primary.activeChats(nowMs),
         ...legacy.activeChats(nowMs).filter((a) => !primaryIds.has(a.id)),
-      ];
+      ].flatMap(entry => qaPresence(entry.id) === 'absent' ? [entry] : qa.pinnedStore(entry.id)?.activeChats(nowMs).filter(e => e.id === entry.id) ?? []);
     },
   };
 }
@@ -1085,7 +1085,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   });
   /** A source with the same transcript and checkpoint can skip a repeated seed. */
   const seedState = new Map<string, ReturnType<typeof seedSnapshot>>();
-  const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
+  const legacyWriteTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
     history = undefined;
     // Legacy routing/seeding has no Q&A authority. Capability-aware physical-owner
     // routing must handle these sessions; never promote them through this fallback path.
@@ -1190,8 +1190,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       }
     } else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
   };
+  const qa = createQaWrapperRouter([deps.local, deps.fallback], (id) => isPromoted(id) ? deps.fallback : localSafe() ? deps.local : deps.fallback);
+  const writeTo = (id: string, op: (store: ChatSessionStore) => void, opts?: SaveOptions): void => {
+    history = undefined;
+    qa.ordinary(id, op, () => legacyWriteTo(id, op, opts));
+  };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   const getImpl = (id: string): ChatSession | undefined => {
+    if (qaPresence(id) !== 'absent') return qa.pinnedGet(id);
     const promoted = isPromoted(id);
     const local = deps.local.get(id);
     const fallback = deps.fallback.get(id);
@@ -1223,6 +1229,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     for (const id of new Set([...localHeads.keys(), ...fallbackHeads.keys()])) {
       const l = localHeads.get(id);
       const f = fallbackHeads.get(id);
+      if (qaPresence(id) !== 'absent') {
+        const owner = qa.pinnedStore(id);
+        const head = (owner?.listHeads?.() ?? owner?.list())?.find(h => h.id === id);
+        if (owner && head) out.set(id, { head, owner });
+        continue;
+      }
       const handedOff = promotionIds?.has(id) ?? isPromoted(id);
       if (f === undefined && handedOff && evicted?.has(id) && !fallback.hasHead?.(id)) continue;
       const preferred = handedOff ? f : l;
@@ -1236,7 +1248,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   };
 
   return {
-    qa: { presence: qaPresence },
+    qa,
     create: (provider, run) => {
       history = undefined;
       if (localSafe()) {
@@ -1266,9 +1278,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       queueMicrotask(() => {
         if (history === snapshot) history = undefined;
       });
-      return [...snapshot.values()].map(({ head }) => chatSummary(head)).sort(byUpdatedDesc);
+      return [...snapshot.values()].map(({ head }) => qaPresence(head.id) === 'absent' ? chatSummary(head) : qa.pinnedStore(head.id)?.list().find(h => h.id === head.id) ?? chatSummary(head)).sort(byUpdatedDesc);
     },
     hasMessages: (id) => {
+      if (qaPresence(id) !== 'absent') return qa.pinnedStore(id)?.hasMessages(id) ?? false;
       const cached = history?.get(id);
       if (cached !== undefined) {
         if (cached.owner.hasMessages(id)) return true;
@@ -1419,6 +1432,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       const fallbackActives = deps.fallback.listHeads === undefined ? new Map(deps.fallback.activeChats(now).map((entry) => [entry.id, entry])) : undefined;
       const out: ActiveChatEntry[] = [];
       for (const [id, { head, owner }] of history ?? scanHistory()) {
+        if (qaPresence(id) !== 'absent') {
+          const entry = qa.pinnedStore(id)?.activeChats(now).find(e => e.id === id);
+          if (entry) out.push(entry);
+          continue;
+        }
+
         const entries = owner === deps.local ? localActives : fallbackActives;
         const entry = entries === undefined ? activeChatEntry(head, now) : entries.get(id);
         if (entry !== undefined) out.push(entry);
@@ -1455,7 +1474,26 @@ export function createFallbackEvictionGuard(deps: {
 }): (sessionId: string) => boolean {
   return (id) => {
     const qaAbsent = () => qaPresenceOf(deps.local, id) === 'absent' && qaPresenceOf(deps.fallback, id) === 'absent';
-    if (!qaAbsent()) return false;
+    if (!qaAbsent()) {
+      // A sole, natively supported completed home follows the ordinary retention policy.
+      // Any surviving/unknown sibling remains conservatively retained; no cross-root copy.
+      const soleCompleted = () => {
+        if (qaPresenceOf(deps.local, id) !== 'absent' || qaPresenceOf(deps.fallback, id) !== 'present') return false;
+        const localExists = deps.local.hasHead?.(id) ?? deps.local.list().some(s => s.id === id);
+        if (localExists) return false;
+        const sources = deps.fallback.qa?.sources?.() ?? [];
+        const homes = [...new Map(sources.filter(source => source.presence(id) === 'present').map(source => [source.key, source])).values()];
+        const owner = homes.length === 1 ? homes[0] : undefined;
+        if (!owner?.repoKey || !owner.supports({ repoKey: owner.repoKey, sessionId: id }) || !owner.allowed(id)) return false;
+        const session = deps.fallback.get(id);
+        return session !== undefined && hasQaState(session) && qaMayEvict(session, { repoKey: owner.repoKey, sessionId: id });
+      };
+      if (!soleCompleted()) return false;
+      deps.promoted.note(id);
+      if (deps.promoted.has && !deps.promoted.has(id) || !soleCompleted()) return false;
+      deps.evicted.note(id);
+      return deps.evicted.has(id) && soleCompleted();
+    }
     const localCopy = deps.local.get(id);
     if (localCopy !== undefined) {
       const fb = deps.fallback.get(id);

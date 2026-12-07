@@ -28,11 +28,13 @@ import { isDeepStrictEqual } from 'node:util';
 import { acquireSessionFileLock } from './session-file-lock.js';
 import { hasQaDurability, publishQaHead, syncQaHead } from './qa-session-files.js';
 import { hasQaState, parseQaProtectedHead, protectedQaState, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
-import { inspectQaSession } from './qa-session-state.js';
+import { createQaFileCapability, withQaRouteSync, qaCanonicalRoot } from './qa-session-routing.js';
+import { inspectQaSession, readQaTranscriptRef, qaIdentityKey } from './qa-session-state.js';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
   surplusRows,
+  unionRows,
   activeChatEntry,
   chatSummary,
   headOwnsReplay,
@@ -348,6 +350,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   const log = deps.logger;
   const now = deps.now ?? (() => new Date().toISOString());
   const genId = deps.genId ?? (() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+  const qaRoot = qaCanonicalRoot(deps.root);
   const paths = (id: string): SessionPaths => sessionPaths(deps.root, id);
   const acquire = (id: string, waitMs: number): (() => void) | undefined =>
     deps.lockRoot === undefined ? () => {} : acquireSessionFileLock(deps.lockRoot, deps.root, id, waitMs);
@@ -546,18 +549,22 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const save = (incoming: ChatSession, opts?: SaveOptions): void => {
-    if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
-      log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
-      throw new WriteRefusedError(incoming.id, deps.root);
-    }
-    fs.mkdir(deps.root);
-    const release = acquire(incoming.id, 250);
-    if (release === undefined) throw new Error(`chat session ${incoming.id} is being written in another window`);
-    try {
-      saveLocked(incoming, opts);
-    } finally {
-      release();
-    }
+    const persist = () => {
+      if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
+        log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
+        throw new WriteRefusedError(incoming.id, deps.root);
+      }
+      fs.mkdir(deps.root);
+      const release = acquire(incoming.id, 250);
+      if (release === undefined) throw new Error(`chat session ${incoming.id} is being written in another window`);
+      try {
+        saveLocked(incoming, opts);
+      } finally {
+        release();
+      }
+    };
+    if (deps.repoKey !== undefined && deps.lockRoot !== undefined) withQaRouteSync(deps.lockRoot, { repoKey: deps.repoKey, sessionId: incoming.id }, persist);
+    else persist();
   };
 
   const saveLocked = (incoming: ChatSession, opts?: SaveOptions): void => {
@@ -566,6 +573,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const qaBefore = fs.readText(qaPath);
     const qaExisting = qaBefore === undefined ? undefined : parseQaProtectedHead(qaBefore);
     if (hasQaState(qaExisting)) {
+      if (qaCanonicalRoot(deps.root) !== qaRoot) throw new QaSessionWriteRefused();
       const core = parseHead(qaBefore);
       const raw = qaExisting as Record<string, unknown>;
       if (core === undefined || core.id !== incoming.id || raw['v'] !== 1 || typeof raw['rows'] !== 'number' || !Number.isSafeInteger(raw['rows']) || raw['rows'] < 0) throw new QaSessionWriteRefused();
@@ -574,6 +582,26 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (parseRows(oldRows, p.rows).parsed < raw['rows']) throw new QaSessionWriteRefused();
     }
     const qa = protectedQaState(incoming, qaExisting, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: incoming.id });
+    if (qa !== undefined && deps.repoKey !== undefined) {
+      const p = paths(incoming.id), old = backupRows(fs.readText(p.backup), qaBefore) ?? fs.readText(p.rows);
+      const diskRows = parseRows(old, p.rows).rows;
+      const references = diskRows.filter(row => row?.role === 'qa');
+      // A stale ordinary snapshot may predate admission. Never remove its now-committed
+      // anchor, introduce a new one or alter an existing immutable snapshot.
+      const protectedRefs = references.filter(row => {
+        const ref = readQaTranscriptRef(row, { repoKey: deps.repoKey!, sessionId: incoming.id });
+        return ref && qa.records.some(record => qaIdentityKey(record.identity) === qaIdentityKey(ref.identity) && record.identity.requestHash === ref.identity.requestHash);
+      });
+      const incomingRows = incoming.transcript.map(row => {
+        if (row?.role !== 'qa') return row;
+        const original = references.find(ref => isDeepStrictEqual(ref, row));
+        if (!original) throw new QaSessionWriteRefused();
+        return structuredClone(original);
+      });
+      const missing = protectedRefs.some(ref => !incomingRows.some(row => isDeepStrictEqual(ref, row)));
+      if (missing && opts?.replaceFrom !== undefined) throw new QaSessionWriteRefused();
+      incoming.transcript = missing ? unionRows(diskRows, incomingRows) : incomingRows;
+    }
     if (qa !== undefined) {
       if (deps.lockRoot === undefined || !hasQaDurability(fs) || qaBefore === undefined) throw new QaSessionWriteRefused();
       // Probe native sync support BEFORE append/replay/repair can touch transcript bytes.
@@ -828,8 +856,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     return out;
   };
 
-  return {
-    qa: { presence(id) {
+  const store: ChatSessionStore & { hasHead(id: string): boolean } = {
+    qa: createQaFileCapability({ root: deps.root, repoKey: deps.repoKey, lockRoot: deps.lockRoot, fs, paths,
+      writeGuard: deps.writeGuard, store: () => store, presence: id => {
       try {
         const text = fs.readText(paths(id).head);
         if (text === undefined) return fs.stat(paths(id).head) === undefined ? 'absent' : 'unknown';
@@ -838,7 +867,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         const core = parseHead(text);
         return core !== undefined && core.id === id ? 'absent' : 'unknown';
       } catch { return 'unknown'; }
-    } },
+    } }),
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
       const session = draft(provider, run);
@@ -910,6 +939,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
     },
   };
+  return store;
 }
 
 export interface MigrationLogger extends FileStoreLogger {

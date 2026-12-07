@@ -1,0 +1,166 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
+import { createFallbackEvictionGuard, createInMemoryChatSessionStore, createMementoChatSessionStore, createMergedChatSessionStore, createVerifiedStore, INDEX_KEY, SESSION_PREFIX } from '../session-store.js';
+import type { ChatSessionStore, MementoLike } from '../session-store.js';
+import type { QaHostStore, QaMemoryContext, QaMutationResult, QaRecord } from '../../../../src/shared/chat-qa.js';
+import { QaSessionWriteRefused } from '../qa-session-guards.js';
+import { qaPending, qaScope, qaState } from './qa-session-fixture.js';
+
+function fixture(home: 'local' | 'fallback' = 'local', cap?: number) {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-qa-routing-')), lockRoot = join(dir, 'locks');
+  const roots = { local: join(dir, 'local'), fallback: join(dir, 'fallback'), global: join(dir, 'global') };
+  let safe = true, notes = 0, saves = 0;
+  let evictionGuard: (id: string) => boolean = () => true;
+  const ids = new Set<string>(), evicted = new Set<string>();
+  const promoted = { ids: () => new Set(ids), has: (id: string) => ids.has(id), note: (id: string) => { notes++; ids.add(id); } };
+  const evictionLog = { ids: () => new Set(evicted), has: (id: string) => evicted.has(id), note: (id: string) => { evicted.add(id); } };
+  const make = (kind: keyof typeof roots) => {
+    let n = 0;
+    const store = createFileChatSessionStore({ root: roots[kind], lockRoot, repoKey: qaScope.repoKey,
+      genId: () => ++n === 1 ? qaScope.sessionId : kind + n, ...(cap === undefined ? {} : { maxSessions: cap }),
+      ...(kind === 'local' ? { writeGuard: () => safe, repairOnRead: () => safe } : {}),
+      ...(kind === 'fallback' ? { evictGuard: (id: string) => evictionGuard(id) } : {}) });
+    const save = store.save; store.save = (...args) => { saves++; save(...args); }; return store;
+  };
+  const local = make('local'), fallback = make('fallback'), global = make('global');
+  const note = (raw: ChatSessionStore): ChatSessionStore => ({ ...raw, qa: raw.qa, save: (s, opts) => raw.save(s, opts) });
+  const compose = (localHint = () => safe) => {
+    const verified = createVerifiedStore({ local, fallback, isLocalSafe: localHint, promoted, evicted: () => evicted });
+    const merged = createMergedChatSessionStore(note(verified), createMergedChatSessionStore(note(fallback), global));
+    return { verified, merged, noted: note(merged) };
+  };
+  const stores = compose();
+  const initial = (home === 'local' ? local : fallback).create('codex');
+  initial.transcript.push({ role: 'user', text: 'Original', at: initial.createdAt }); (home === 'local' ? local : fallback).save(initial);
+  const record = qaPending(), context: QaMemoryContext = { identity: record.identity, currentViewGeneration: () => 1, owns: t => t === 'owner', verifiesProducer: p => p.nativeSessionId === 'native' && p.originTurnId === record.identity.originTurnId };
+  const proof = { originTurnId: record.identity.originTurnId, nativeSessionId: 'native', terminalObserved: true, processExitVerified: true };
+  const port = async (store = stores.merged): Promise<QaHostStore> => { assert.ok(store.qa?.bind); return store.qa.bind(context); };
+  const admit = async (store = stores.merged) => { const p = await port(store); saved(await p.commitHost({ kind: 'admit', identity: record.identity, request: record.request, proof })); saved(await p.commitHost({ kind: 'activate', identity: record.identity, expectedRevision: 0, proof })); return p; };
+  const bytes = (kind: keyof typeof roots) => { try { return readFileSync(sessionPaths(roots[kind], initial.id).head, 'utf8'); } catch { return undefined; } };
+  const patch = (expectedRevision: number) => ({ kind: 'patch-draft' as const, target: { identity: record.identity, expectedRevision, viewGeneration: 1 }, questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean' as const, value: false } }, activeQuestionId: 'q' });
+  saves = 0;
+  return { ...stores, local, fallback, global, note, compose, roots, lockRoot, context, record, proof, initial, port, admit, bytes, patch, promoted, evictionLog,
+    set evictionGuard(guard: (id: string) => boolean) { evictionGuard = guard; },
+    set safe(value: boolean) { safe = value; }, get saves() { return saves; }, get notes() { return notes; }, close: () => rmSync(dir, { recursive: true, force: true }) };
+}
+function saved(result: QaMutationResult): QaRecord { assert.equal(result.ok, true); if (!result.ok) throw new Error(result.code); return result.record; }
+function refused(result: QaMutationResult, code: string) { assert.equal(result.ok, false); if (!result.ok) assert.equal(result.code, code); }
+
+test('all session wrappers forward or refuse Q&A capability without generic-save fallback', async () => {
+  const f = fixture();
+  try {
+    const first = await f.admit(); let rev = 1;
+    for (const store of [f.local, f.verified, f.merged, f.noted]) {
+      assert.ok(store.qa?.inspect); const inspection = await store.qa.inspect(qaScope);
+      assert.equal(inspection.kind, 'supported'); assert.equal(inspection.capability.safeToMutate, true);
+      const port = await f.port(store); assert.equal((await port.read(f.record.identity))?.revision, rev);
+      rev = saved(await port.mutate(f.patch(rev))).revision;
+    }
+    assert.equal(f.saves, 0, 'conditional operations never invoke ordinary session save');
+    assert.equal(f.notes, 0, 'Q&A forwarding never seeds/promotes an owner');
+    assert.equal(f.bytes('fallback'), undefined); assert.equal(f.bytes('global'), undefined);
+    const alias = createFileChatSessionStore({ root: f.roots.local, lockRoot: f.lockRoot, repoKey: qaScope.repoKey });
+    const aliases = createMergedChatSessionStore(f.merged, alias);
+    assert.equal((await aliases.qa!.inspect!(qaScope)).capability.safeToMutate, true, 'independent aliases of one physical root are deduplicated');
+    f.safe = false;
+    refused(await (await aliases.qa!.bind!(f.context)).mutate(f.patch(rev)), 'storage');
+    f.safe = true;
+    const foreign = { ...f.context, identity: { ...f.record.identity, repoKey: 'another-repository' } };
+    refused(await (await f.merged.qa!.bind!(foreign)).mutate({ ...f.patch(rev), target: { ...f.patch(rev).target, identity: foreign.identity } }), 'unsupported');
+    assert.equal((await f.merged.qa!.inspect!({ ...qaScope, repoKey: foreign.identity.repoKey })).capability.safeToMutate, false);
+    const session = f.local.get(f.initial.id)!;
+    const values = new Map<string, unknown>([[INDEX_KEY, [session.id]], [SESSION_PREFIX + session.id, session]]);
+    const memento: MementoLike = { get: <T>(key: string) => values.get(key) as T | undefined, update: (key, value) => { values.set(key, value); } };
+    const memo = createMementoChatSessionStore({ memento });
+    const inspection = await memo.qa!.inspect!(qaScope); assert.equal(inspection.capability.safeToMutate, false); assert.equal(inspection.records.length, 1);
+    refused(await (await memo.qa!.bind!(f.context)).mutate(f.patch(rev)), 'unsupported');
+    const opaque = { ...f.local, qa: undefined };
+    const missing = createMergedChatSessionStore(opaque, createInMemoryChatSessionStore());
+    assert.equal((await missing.qa!.inspect!(qaScope)).capability.safeToMutate, false);
+    refused(await (await missing.qa!.bind!(f.context)).mutate(f.patch(rev)), 'unsupported');
+    assert.equal((await first.read(f.record.identity))?.revision, rev);
+    assert.deepEqual((values.get(SESSION_PREFIX + session.id) as typeof session).qaState, qaState([(await first.read(f.record.identity))!]));
+  } finally { f.close(); }
+});
+
+test('Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories', async () => {
+  const f = fixture();
+  try {
+    const port = await f.admit(), before = f.bytes('local');
+    f.safe = false;
+    refused(await port.mutate(f.patch(1)), 'storage');
+    assert.throws(() => f.merged.save(f.initial), QaSessionWriteRefused);
+    assert.equal(f.bytes('local'), before); assert.equal(f.bytes('fallback'), undefined); assert.equal(f.notes, 0);
+    assert.equal((await f.merged.qa!.inspect!(qaScope)).capability.safeToMutate, false);
+    f.safe = true;
+    f.initial.title = 'Stale metadata update'; f.merged.save(f.initial);
+    const restored = f.merged.get(f.initial.id)!;
+    assert.equal(restored.title, f.initial.title); assert.equal(restored.transcript.filter(r => r.role === 'qa').length, 1, 'ordinary stale save retains the admitted anchor');
+    assert.deepEqual(restored.qaState, qaState([(await port.read(f.record.identity))!]));
+    saved(await port.mutate(f.patch(1)));
+    const directStale = { ...f.initial, transcript: f.initial.transcript.filter(row => row.role !== 'qa') };
+    f.local.save(directStale);
+    assert.equal(f.local.get(f.initial.id)!.transcript.filter(row => row.role === 'qa').length, 1, 'concrete stale save also preserves the canonical anchor');
+    const replay = f.merged.get(f.initial.id)!; replay.transcript = [];
+    const priorReplay = f.bytes('local');
+    assert.throws(() => f.merged.save(replay, { replaceFrom: 0 }), QaSessionWriteRefused); assert.equal(f.bytes('local'), priorReplay);
+    // A second window with a stale routing hint still finds the same physical Q&A home.
+    const staleWindow = f.compose(() => false).merged;
+    saved(await (await f.port(staleWindow)).mutate(f.patch(2)));
+    assert.equal(f.bytes('fallback'), undefined); assert.equal(f.notes, 0);
+    // A distinct physical copy, even with a higher revision, confers no merge authority.
+    mkdirSync(f.roots.fallback, { recursive: true });
+    const localPaths = sessionPaths(f.roots.local, f.initial.id), fallbackPaths = sessionPaths(f.roots.fallback, f.initial.id);
+    const duplicate = JSON.parse(f.bytes('local')!); duplicate.title = 'Misleading newer copy'; duplicate.qaState.records[0].revision = 100;
+    writeFileSync(fallbackPaths.head, JSON.stringify(duplicate)); writeFileSync(fallbackPaths.rows, readFileSync(localPaths.rows));
+    const both = [f.bytes('local'), f.bytes('fallback')];
+    const inspect = await f.merged.qa!.inspect!(qaScope); assert.equal(inspect.capability.safeToMutate, false);
+    refused(await port.mutate(f.patch(3)), 'unsupported'); assert.deepEqual([f.bytes('local'), f.bytes('fallback')], both);
+    assert.notEqual(f.merged.get(f.initial.id)!.title, duplicate.title, 'reads do not choose Q&A by timestamp or max revision');
+    assert.throws(() => f.merged.append(f.initial.id, { role: 'user', text: 'Cannot hide divergent state', at: f.initial.createdAt }), QaSessionWriteRefused);
+  } finally { f.close(); }
+  const g = fixture('fallback');
+  try {
+    // Ordinary stale local data exists, but only the fallback owns canonical Q&A.
+    g.initial.title = 'Local stale title'; g.local.save({ ...g.initial });
+    const fallback = g.fallback.get(g.initial.id)!; fallback.title = 'Canonical fallback title'; g.fallback.save(fallback);
+    g.safe = false; const port = await g.admit(); g.safe = true;
+    g.merged.setStatus(g.initial.id, 'waiting-input');
+    assert.equal(g.merged.get(g.initial.id)!.title, fallback.title);
+    assert.equal(g.merged.list().find(s => s.id === g.initial.id)?.title, fallback.title);
+    assert.equal(g.merged.activeChats().find(s => s.id === g.initial.id)?.status, 'waiting-input');
+    saved(await port.mutate(g.patch(1))); assert.equal(g.local.get(g.initial.id)!.qaState, undefined);
+    const opaque = { ...g.local, qa: { presence: () => undefined as unknown as 'absent' } };
+    const uncertain = createMergedChatSessionStore(opaque, g.merged);
+    const bytes = g.bytes('fallback');
+    refused(await (await uncertain.qa!.bind!(g.context)).mutate(g.patch(2)), 'storage'); assert.equal(g.bytes('fallback'), bytes);
+  } finally { g.close(); }
+});
+
+
+test('native completed retention preserves unsupported live and unreadable Q&A homes', async () => {
+  const f = fixture('fallback', 1);
+  try {
+    const guard = createFallbackEvictionGuard({ local: f.local, fallback: f.fallback, promoted: f.promoted, evicted: f.evictionLog });
+    f.evictionGuard = guard;
+    const port = await f.admit(); assert.equal(guard(f.initial.id), false); assert.equal(f.notes, 0);
+    saved(await port.mutate({ kind: 'resolve', target: { identity: f.record.identity, expectedRevision: 1, viewGeneration: 1 }, resolutionId: 'done', outcome: { kind: 'cancelled' } }));
+    const update = (expectedRevision: number, next: import('../../../../src/shared/chat-qa.js').QaDelivery) => port.commitHost({ kind: 'delivery-transition', identity: f.record.identity, expectedRevision, resolutionId: 'done', ownershipToken: 'owner', next });
+    saved(await update(2, { state: 'launch-intent', resolutionId: 'done', attemptId: 'attempt' }));
+    saved(await update(3, { state: 'running', resolutionId: 'done', attemptId: 'attempt', continuationTurnId: 'continuation', pid: 123, startedAt: 456 }));
+    saved(await update(4, { state: 'completed', resolutionId: 'done', continuationTurnId: 'continuation' }));
+    const get = f.fallback.get; f.fallback.get = () => undefined;
+    assert.equal(guard(f.initial.id), false, 'a raw present signal with failed get cannot establish completed state'); assert.equal(f.notes, 0);
+    f.fallback.get = get;
+    const path = sessionPaths(f.roots.fallback, f.initial.id).head, supported = f.bytes('fallback')!;
+    const future = JSON.parse(supported); future.qaState.version = 2; writeFileSync(path, JSON.stringify(future));
+    assert.equal(guard(f.initial.id), false); assert.equal(f.notes, 0); writeFileSync(path, supported);
+    f.fallback.create('codex');
+    assert.equal(f.bytes('fallback'), undefined, 'a sole supported completed home follows the existing cap');
+    assert.equal(f.evictionLog.has(f.initial.id), true); assert.equal(f.promoted.has(f.initial.id), true);
+  } finally { f.close(); }
+});

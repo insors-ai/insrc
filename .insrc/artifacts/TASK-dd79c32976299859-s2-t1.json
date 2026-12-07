@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-aa4e1df8-cac1-44ae-989d-cd95610dcc2d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:57.989Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Define targeted Q&A widget protocol",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#556",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "14e96921579e371754b9a03edce019124c8072e27771ee76d9ff649102efb2fe",
+        "at": "2026-12-07T05:10:57.990Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:57.991Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Define targeted Q&A widget protocol",
+    "summary": "Implement sc3 wire types, closed host guards and additive Envelope-v1 message unions using S001 schemas/types. Keep runtime validators outside browser source.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "QaViewTarget, QaClientAction, QaProjection, QaDraftAck and QaStateMessage preserve HLD sc3 fields and consume sc1/sc2/sc5 without a second answer dialect.",
+      "Unknown fields/versions, unsafe target/revision/id values and oversized components are refused before store access; transport overhead does not reject valid maximum-size sc1 payloads.",
+      "Browser imports contracts as types only; no Ajv runtime compilation, provider, daemon, storage or filesystem dependency enters the renderer."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: targeted QA wire guards preserve sc3 and reject malformed actions"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: maximum QA components fit bounded envelopes without browser runtime validators"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

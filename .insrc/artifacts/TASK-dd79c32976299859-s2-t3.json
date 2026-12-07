@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5d992b0a-fbe5-498c-b470-e354cf4f12a9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:57.994Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Implement explicit group terminal resolution",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#558",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a36f9962b6258d615778799451627a6a4bea197e03f34def1b9a4deebc61d153",
+        "at": "2026-12-07T05:10:57.994Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:57.995Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement explicit group terminal resolution",
+    "summary": "Extend the controller to resolve submitted/rejected/cancelled outcomes against S001's immutable state port, preserving exact retry and error behavior.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Submit validates the final complete group at the acknowledged revision, preserves false/optional omissions, and reports question-scoped issues without changing failed records.",
+      "Reject and Cancel accept incomplete/invalid answers because their outcomes contain no answers; successful store resolve remains required.",
+      "Duplicate terminal intent/reply retries remain idempotent for the exact resolutionId/outcome; historical-id reuse, changed payload and stale/foreign ownership cannot overwrite a terminal.",
+      "Host returns immutable terminal/delivery projection with truthful recorded/waiting/blocked status and never invokes provider, queue or permission/workflow approval operations."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: explicit group outcomes preserve validation immutability and resolution identity"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: reject and cancel bypass answer completeness without delivery or approval side effects"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

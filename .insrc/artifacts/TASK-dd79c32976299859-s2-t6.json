@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0f027b31-78be-4834-8131-60adc62250e7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:58.001Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Integrate the widget into the existing chat shell",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#561",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d58b3ec0525aebeda547f3c0ebca09b80e074492b2455551513ec91307cdaee2",
+        "at": "2026-12-07T05:10:58.001Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:58.003Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integrate the widget into the existing chat shell",
+    "summary": "Wire targeted sc3 handlers and projections through protocol/render-registry/chat-panel with an explicit injected memory binding for tests/development. Keep production admission disabled.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Actual existing chat shell mounts/updates the QA projection through the approved nonce/source-factory path only with an explicit injected binding and trusted setup.",
+      "Production constructors supply no QA binding/authoring/admission; inert candidate events alone never mount editable controls.",
+      "Legacy selection, permission, transcript/session, queue and panel restore paths preserve existing behavior; QA actions have no runTurn/approval/tool-grant side effects.",
+      "Stale view/session changes detach UI safely without silently replaying local actions into another target; memory-only save/outcome text makes no disk or agent-delivery claim."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: injected memory QA runs through the existing targeted chat shell"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: production defaults legacy decisions and chat switching remain unchanged"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

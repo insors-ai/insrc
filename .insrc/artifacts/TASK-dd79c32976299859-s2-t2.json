@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f18ec632-6036-440f-9b36-637e595444cd",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:57.992Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Implement serialized host draft acknowledgements",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#557",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "df4095fefa98abf68c52cd2978884b2fd63adc953b6f01a7a8db72f712db1ea1",
+        "at": "2026-12-07T05:10:57.992Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:57.993Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement serialized host draft acknowledgements",
+    "summary": "Add the private injected-QaStore controller's trusted-target checks, serial per-record draft CAS, bounded edit receipt dedupe and truthful state/ack responses.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Only current complete repo/session/turn/request/hash/view targets reach sc2 mutation; stale/foreign actions and changed-payload editId retries cause no mutation.",
+      "One serialized draft write commits before its matching ack; identical bounded-receipt retries return prior success, and receipt eviction cannot repeat an old revision.",
+      "Typed refusal, storage exception and absent acknowledgement yield bounded error state without logging answer bodies or falsely claiming save; controller creates no canonical records or delivery operations."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: serialized drafts acknowledge committed revisions and deduplicate identical edits"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: foreign stale failed and conflicting draft mutations leave records unchanged"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

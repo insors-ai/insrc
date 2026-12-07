@@ -1,0 +1,24 @@
+head src/daemon/__tests__/git-hooks-methods.test.ts exit=0  0s cases-ok=2 cases-not-ok=0
+before src/daemon/__tests__/git-hooks-methods.test.ts exit=0  1s cases-ok=2 cases-not-ok=0
+head src/daemon/__tests__/git-hooks-methods.test.ts exit=124 (did not exit within 20s) 20s cases-ok=2 cases-not-ok=0
+before src/daemon/__tests__/git-hooks-methods.test.ts exit=0  0s cases-ok=2 cases-not-ok=0
+head src/daemon/__tests__/git-hooks-methods.test.ts exit=0  1s cases-ok=2 cases-not-ok=0
+before src/daemon/__tests__/git-hooks-methods.test.ts exit=0  0s cases-ok=2 cases-not-ok=0
+head src/daemon/__tests__/git-hooks-methods.test.ts exit=0  1s cases-ok=2 cases-not-ok=0
+before src/daemon/__tests__/git-hooks-methods.test.ts exit=0  0s cases-ok=2 cases-not-ok=0
+head src/daemon/__tests__/git-hooks-methods.test.ts exit=124 (did not exit within 20s) 20s cases-ok=2 cases-not-ok=0
+before src/daemon/__tests__/git-hooks-methods.test.ts exit=124 (did not exit within 20s) 20s cases-ok=2 cases-not-ok=0
+head src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=124 (did not exit within 20s) 20s cases-ok=4 cases-not-ok=0
+before src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=124 (did not exit within 20s) 20s cases-ok=4 cases-not-ok=0
+head src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=0  1s cases-ok=4 cases-not-ok=0
+before src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=124 (did not exit within 20s) 20s cases-ok=4 cases-not-ok=0
+head src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=124 (did not exit within 20s) 20s cases-ok=4 cases-not-ok=0
+before src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=0  1s cases-ok=4 cases-not-ok=0
+head src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=0  0s cases-ok=4 cases-not-ok=0
+before src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=124 (did not exit within 20s) 20s cases-ok=4 cases-not-ok=0
+head src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=124 (did not exit within 20s) 20s cases-ok=4 cases-not-ok=0
+before src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts exit=0  1s cases-ok=4 cases-not-ok=0
+head src/daemon/db/__tests__/oracle-live-probe.test.ts exit=0  13s cases-ok=1 cases-not-ok=0
+before src/daemon/db/__tests__/oracle-live-probe.test.ts exit=0  15s cases-ok=1 cases-not-ok=0
+head src/daemon/db/__tests__/other-kv-probes.test.ts exit=0  118s cases-ok=3 cases-not-ok=0
+before src/daemon/db/__tests__/other-kv-probes.test.ts exit=0  118s cases-ok=3 cases-not-ok=0

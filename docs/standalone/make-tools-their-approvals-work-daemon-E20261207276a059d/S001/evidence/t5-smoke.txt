@@ -1,0 +1,5 @@
+2026-12-07T12:07:23.795Z daemon 614436 up from <scratch>/head/out, HOME <scratch>/insrc-smoke-pnyrlS/home
+2026-12-07T12:07:26.612Z git_status success=true
+2026-12-07T12:07:27.716Z subscriber asked: tool=git_tag class=destructive; tag still there
+2026-12-07T12:07:27.739Z answered approve (accepted=true); git_tag delete success=true; tag gone
+2026-12-07T12:07:27.751Z PASS

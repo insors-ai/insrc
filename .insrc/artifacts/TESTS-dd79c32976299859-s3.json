@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 8,
-        "contentHash": "bb4c376a1615eec64c9a14d4d0feccb54717daf6f67d3d129f9a7e2abec53e3a",
-        "at": "2026-12-07T14:54:58.148Z",
+        "number": 10,
+        "contentHash": "be160f1c582a2cd1be003d6a4860e7d49ab9de04bf7a135e1611650d57572ade",
+        "at": "2026-12-07T15:11:27.855Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-07T14:54:57.780Z",
+    "updatedAt": "2026-12-07T15:11:27.696Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 8
+    "revision": 10
   },
   "body": {
     "tasks": [
@@ -208,6 +208,68 @@
               },
               {
                 "title": "Q&A retention repair replay and metadata writes preserve state and durability",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "3cbdf7d99",
+        "ranAt": "2026-12-07T15:11:27.696Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "durable Q&A transitions match S001 memory behavior across historical decisions",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "durable Q&A transitions match S001 memory behavior across historical decisions",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "independent response budget and committed-row integrity hold at the file boundary",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 706,
+            "titles": [
+              {
+                "title": "durable Q&A transitions match S001 memory behavior across historical decisions",
+                "result": "pass"
+              },
+              {
+                "title": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+                "result": "pass"
+              },
+              {
+                "title": "independent response budget and committed-row integrity hold at the file boundary",
                 "result": "pass"
               }
             ],

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -78,3 +78,26 @@ Run at 2026-12-07T14:54:57.780Z on commit `98f9d6c09`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts` | 0 | 2 | 0.6 s |  |
+
+## t4
+
+Run at 2026-12-07T15:11:27.696Z on commit `3cbdf7d99`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: durable Q&A transitions match S001 memory behavior across historical decisions**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | durable Q&A transitions match S001 memory behavior across historical decisions | `vscode-plugin/src/chat/__tests__/qa-session-store.test.ts` |
+
+**integration: file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes | `vscode-plugin/src/chat/__tests__/qa-session-store.test.ts` |
+| pass | independent response budget and committed-row integrity hold at the file boundary | `vscode-plugin/src/chat/__tests__/qa-session-store.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-session-store.test.ts` | 0 | 3 | 0.7 s |  |

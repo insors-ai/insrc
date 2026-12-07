@@ -350,6 +350,8 @@ export interface RunConfig {
 }
 
 export interface ChatSessionStore {
+  /** Raw capability presence must distinguish a read failure from an absent legacy field. */
+  readonly qa?: { presence(id: string): 'absent' | 'present' | 'unknown' } | undefined;
   create(provider: ProviderId, run?: RunConfig): ChatSession;
   /**
    * A new in-memory session that is NOT persisted yet — it enters the store (index + history)
@@ -380,6 +382,23 @@ export interface ChatSessionStore {
    */
   activeChats(nowMs?: number): ReadonlyArray<ActiveChatEntry>;
 }
+
+/** Legacy wrappers without the new signal may only establish absence from a healthy read/list. */
+export function qaPresenceOf(store: ChatSessionStore, id: string): 'absent' | 'present' | 'unknown' {
+  try {
+    if (store.qa) {
+      const presence = store.qa.presence(id);
+      return presence === 'absent' || presence === 'present' ? presence : 'unknown';
+    }
+    const session = store.get(id);
+    if (session !== undefined) return hasQaState(session) ? 'present' : 'absent';
+    const physical = store as ChatSessionStore & { hasHead?(id: string): boolean };
+    if (physical.hasHead?.(id) || store.list().some(s => s.id === id)) return 'unknown';
+    return 'absent';
+  } catch { return 'unknown'; }
+}
+const combinedQaPresence = (...values: readonly ('absent' | 'present' | 'unknown')[]): 'absent' | 'present' | 'unknown' =>
+  values.includes('unknown') ? 'unknown' : values.includes('present') ? 'present' : 'absent';
 
 /**
  * Options for save(). `replaceFrom` makes an authoritative REPLAY CUT explicit at the storage
@@ -654,6 +673,12 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
     });
 
   return {
+    qa: { presence(id) {
+      try {
+        const raw = memento.get<unknown>(SESSION_PREFIX + id);
+        return raw === undefined ? 'absent' : hasQaState(raw) ? 'present' : isSession(raw) && raw.id === id ? 'absent' : 'unknown';
+      } catch { return 'unknown'; }
+    } },
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
       const session = draft(provider, run);
@@ -730,6 +755,8 @@ export function createInMemoryChatSessionStore(deps?: {
  * never copied into the project dir; an unknown id is written to the primary.
  */
 export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: ChatSessionStore): ChatSessionStore {
+  const qaPresence = (id: string) => combinedQaPresence(qaPresenceOf(primary, id), qaPresenceOf(legacy, id));
+  const legacyWrite = (id: string) => { if (qaPresence(id) !== 'absent') throw new QaSessionWriteRefused(); };
   /**
    * The store that owns an existing id: primary when it has it, else legacy, else primary (a new
    * id). Resolved from the HEAD LISTS (`list()` reads heads only), never from `get()` — the history
@@ -761,6 +788,7 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {
+    qa: { presence: qaPresence },
     // New sessions are always created in the project-local store.
     create: (provider, run) => {
       invalidate();
@@ -785,14 +813,17 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
     // active list when the primary's own record is filtered out (e.g. done + purged).
     hasMessages: (id) => ownerOf(id).hasMessages(id),
     append: (id, entry) => {
+      legacyWrite(id);
       invalidate(); // rebuild ownership from CURRENT heads before routing the write
       ownerOf(id).append(id, entry);
     },
     save: (session, opts) => {
+      legacyWrite(session.id);
       invalidate();
       ownerOf(session.id).save(session, opts);
     },
     setStatus: (id, status) => {
+      legacyWrite(id);
       invalidate();
       ownerOf(id).setStatus(id, status);
     },
@@ -921,6 +952,8 @@ export interface VerifiedStoreDeps {
  * that object whole — no row is dropped.
  */
 export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
+  const qaPresence = (id: string) => combinedQaPresence(qaPresenceOf(deps.local, id), qaPresenceOf(deps.fallback, id));
+  const refuseQaRouting = (id: string) => { if (qaPresence(id) !== 'absent') throw new QaSessionWriteRefused(); };
   // No cache of our own: isLocalSafe is the caller's (shared, throttled) verdict, consulted on
   // every routing so the router and the local store's writeGuard can never disagree.
   let wasSafe = true;
@@ -965,6 +998,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * so a handoff can never hide source-only rows.
    */
   const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore): void => {
+    refuseQaRouting(id);
     const fromSrc = src.get(id);
     if (fromSrc === undefined) return;
     const inDest = dest.get(id);
@@ -1046,10 +1080,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     history = undefined;
     // Legacy routing/seeding has no Q&A authority. Capability-aware physical-owner
     // routing must handle these sessions; never promote them through this fallback path.
-    if (hasQaState(deps.local.get(id)) || hasQaState(deps.fallback.get(id))) throw new QaSessionWriteRefused();
+    refuseQaRouting(id);
+    const guardedOp = (store: ChatSessionStore) => { refuseQaRouting(id); op(store); };
     // Retry an outstanding promotion append: until the handoff record is durable, isPromoted
     // does not trust it — re-note on every write so a transient failure is healed.
     if (deps.promoted !== undefined && deps.promoted.has !== undefined && deps.promoted.ids().has(id) && !deps.promoted.has(id)) {
+      refuseQaRouting(id);
       deps.promoted.note(id);
     }
     // A fallback-CREATED id (the fallback has it, and the local root VERIFIABLY does not — no head
@@ -1060,7 +1096,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     if (!isPromoted(id) && deps.fallback.get(id) !== undefined) {
       const localAbsent =
         deps.local.hasHead !== undefined ? !deps.local.hasHead(id) : !deps.local.list().some((c) => c.id === id);
-      if (localAbsent) deps.promoted?.note(id);
+      if (localAbsent) { refuseQaRouting(id); deps.promoted?.note(id); }
     }
     if (isPromoted(id)) {
       // Already handed off: the fallback stays the session's home (reads prefer it there, so writes
@@ -1075,7 +1111,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       }
       const before = opts?.replaceFrom === undefined ? undefined : fallback?.transcript.slice();
       try {
-        op(deps.fallback);
+        guardedOp(deps.fallback);
       } finally {
         seedCopied.delete(id);
       }
@@ -1100,7 +1136,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       // instead of dropping the write.
       try {
         if (opts?.replaceFrom === undefined) seed(id, deps.local, deps.fallback);
-        op(deps.local);
+        guardedOp(deps.local);
         seedCopied.delete(id);
         return;
       } catch (e) {
@@ -1110,10 +1146,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     }
     try {
       if (opts?.replaceFrom === undefined) seed(id, deps.fallback, deps.local);
-    } catch {
+    } catch (error) {
+      if (error instanceof QaSessionWriteRefused) throw error;
       /* seeding failed: the op below may still persist the session — promotion is decided after it */
     }
-    op(deps.fallback);
+    guardedOp(deps.fallback);
     seedCopied.delete(id);
     // Record the handoff ONLY if the fallback copy is COMPLETE — it holds the session AND every row
     // the local source has. A partial copy (e.g. a failed union seed followed by a successful
@@ -1134,6 +1171,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const complete =
       inFallback !== undefined && localKept !== undefined && surplusRows(localKept, inFallback.transcript).length === 0;
     if (complete) {
+      refuseQaRouting(id);
       try {
         deps.promoted?.note(id);
       } catch (e) {
@@ -1189,6 +1227,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   };
 
   return {
+    qa: { presence: qaPresence },
     create: (provider, run) => {
       history = undefined;
       if (localSafe()) {

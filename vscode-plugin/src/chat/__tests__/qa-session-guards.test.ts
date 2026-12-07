@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento, sessionPaths } from '../session-file-store.js';
 import type { SessionFilesFs } from '../session-file-store.js';
-import { createMementoChatSessionStore, createVerifiedStore, INDEX_KEY, SESSION_PREFIX } from '../session-store.js';
+import { createMementoChatSessionStore, createMergedChatSessionStore, createVerifiedStore, INDEX_KEY, SESSION_PREFIX } from '../session-store.js';
 import type { ChatSession, MementoLike } from '../session-store.js';
 import type { QaRecord } from '../../../../src/shared/chat-qa.js';
 import { parseQaProtectedHead, QaSessionWriteRefused } from '../qa-session-guards.js';
@@ -110,6 +110,34 @@ test('Q&A retention repair replay and metadata writes preserve state and durabil
     assert.equal(promotions, 0, 'unsupported root cannot be handed off even through a legacy snapshot');
     assert.equal(f.fake.files.get(f.paths.head), futureBytes);
     assert.equal((fallbackValues.get(SESSION_PREFIX + s.id) as ChatSession).qaState, undefined);
+    const local = f.make();
+    const transientGet = { ...local, get: () => undefined };
+    const transientRouter = createVerifiedStore({ local: transientGet, fallback: createMementoChatSessionStore({ memento: memento(fallbackValues) }),
+      isLocalSafe: () => false, promoted: { ids: () => new Set(), note: () => { promotions++; } } });
+    assert.throws(() => transientRouter.save(fallbackSession), QaSessionWriteRefused, 'raw presence survives a failed ordinary get');
+    const invalidSignal = { ...local, qa: { presence: () => undefined as unknown as 'absent' } };
+    const invalidRouter = createVerifiedStore({ local: invalidSignal, fallback: createMementoChatSessionStore({ memento: memento(fallbackValues) }), isLocalSafe: () => false });
+    assert.throws(() => invalidRouter.save(fallbackSession), QaSessionWriteRefused, 'an invalid capability result cannot become absence');
+    let firstRead = true;
+    f.fake.failOn = call => call.op === 'readText' && call.path === f.paths.head && firstRead ? (firstRead = false, new Error('Transient head read failure')) : undefined;
+    assert.throws(() => routed.save(fallbackSession), QaSessionWriteRefused, 'unknown raw presence never becomes absence');
+    f.fake.failOn = undefined;
+    const merged = createMergedChatSessionStore(createMementoChatSessionStore({ memento: memento(fallbackValues) }), local);
+    assert.throws(() => merged.save(fallbackSession), QaSessionWriteRefused, 'legacy primary cannot shadow Q&A in another owner');
+    assert.equal(promotions, 0); assert.equal(f.fake.files.get(f.paths.head), futureBytes);
+
+    // A different writer may introduce Q&A after initial routing checks. Recheck before note().
+    const legacyHead = JSON.parse(futureBytes!); delete legacyHead.qaState;
+    f.fake.files.set(f.paths.head, JSON.stringify(legacyHead));
+    const fallback = createMementoChatSessionStore({ memento: memento(fallbackValues) });
+    let introduced = false;
+    const introducingFallback = { ...fallback, save(session: ChatSession) { introduced = true; f.seed(future); fallback.save(session); } };
+    const racingRouter = createVerifiedStore({ local, fallback: introducingFallback, isLocalSafe: () => false,
+      promoted: { ids: () => new Set(), note: () => { promotions++; } } });
+    assert.throws(() => racingRouter.save({ ...fallbackSession, title: 'Concurrent ordinary write' }), QaSessionWriteRefused);
+    assert.equal(introduced, true); assert.equal(promotions, 0);
+    assert.deepEqual(f.head().qaState, future, 'concurrent Q&A is not hidden by transcript-only promotion proof');
+    f.fake.fs.appendText(f.paths.rows, '{torn');
     f.seed(qaState([qaPending()])); f.fake.clear(); assert.ok(f.make().get(s.id));
     assert.ok(f.fake.ops('truncate').length > 0, 'supported repair remains available under lock and sync');
     assert.equal(f.fake.files.get(f.paths.rows)?.endsWith('{torn'), false);

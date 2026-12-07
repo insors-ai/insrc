@@ -810,6 +810,16 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   return {
+    qa: { presence(id) {
+      try {
+        const text = fs.readText(paths(id).head);
+        if (text === undefined) return fs.stat(paths(id).head) === undefined ? 'absent' : 'unknown';
+        const raw: unknown = JSON.parse(text);
+        if (hasQaState(raw)) return 'present';
+        const core = parseHead(text);
+        return core !== undefined && core.id === id ? 'absent' : 'unknown';
+      } catch { return 'unknown'; }
+    } },
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
       const session = draft(provider, run);

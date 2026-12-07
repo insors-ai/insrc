@@ -49,6 +49,7 @@ test('targeted QA wire guards preserve sc3 and reject malformed actions', async 
   const host: HostToWebview = state; assert.ok(HOST_TO_WEBVIEW_TYPES.includes(host.type));
   const ack: QaHostMessage = { type: 'qa-ack', target, editId: 'e', savedRevision: 2 };
   assert.deepEqual(parseQaHostMessage(state), state); assert.deepEqual(parseQaHostMessage(ack), ack);
+  assert.ok(parseQaHostMessage({ ...ack, savedRevision: Number.MAX_SAFE_INTEGER }));
   for (const value of [{ ...ack, savedRevision: -1 }, { ...ack, extra: undefined },
     { ...state, projection: { ...state.projection, target: { ...target, sessionId: 'wrong' } } },
     { ...state, projection: { ...state.projection, record: { ...active.record, phase: {} } } },
@@ -98,6 +99,32 @@ test('maximum QA components fit bounded envelopes without browser runtime valida
     assert.ok(Buffer.byteLength(JSON.stringify(projected)) > 2 * QA_LIMITS.payloadBytes);
     assert.ok(parseQaHostMessage(projected));
     assert.equal(parseQaHostMessage({ ...projected, projection: { ...projected.projection, editable: true } }), undefined);
+    const issues = Array.from({ length: 30 }, () => ({ property: 'p', code: 'c', message: 'x'.repeat(1024) }));
+    const tail = { property: '', code: '', message: '' }; issues.push(tail);
+    tail.message = 'x'.repeat(32768 - Buffer.byteLength(JSON.stringify(issues)));
+    assert.ok(tail.message.length <= 1024);
+    for (const scalar of ['漢', '😀', '\u0001']) {
+      const scope = { repoKey: scalar.repeat(1024), sessionId: scalar.repeat(1024), originTurnId: scalar.repeat(1024) };
+      const record = structuredClone(terminal.record) as unknown as { identity: typeof identity; terminal: { resolutionId: string; at: string; response: typeof response }; delivery: unknown };
+      record.identity = { ...identity, ...scope };
+      const longTarget = { ...target, ...scope };
+      const longResolution = scalar.repeat(256);
+      record.terminal.resolutionId = longResolution;
+      record.terminal.response.resolutionId = longResolution;
+      const delta = Buffer.byteLength(JSON.stringify(record.terminal.response)) - QA_LIMITS.payloadBytes;
+      record.terminal.response.outcome.answers[15]!.value.text = record.terminal.response.outcome.answers[15]!.value.text.slice(0, -delta);
+      record.delivery = { state: 'blocked', resolutionId: longResolution, reason: 'delivery-unknown', message: scalar.repeat(8192) };
+      const message = { type: 'qa-state', projection: { ...projected.projection, target: longTarget, record, issues } };
+      assert.equal(Buffer.byteLength(JSON.stringify(record.terminal.response)), QA_LIMITS.payloadBytes);
+      assert.ok(parseQaHostMessage(message), `metadata ${JSON.stringify(scalar)}`);
+      const longAction = { ...action, target: longTarget, resolutionId: longResolution, outcome: record.terminal.response.outcome };
+      assert.ok(parseQaEnvelope(envelope(longAction)), `action metadata ${JSON.stringify(scalar)}`);
+      tail.message += 'x';
+      assert.equal(parseQaHostMessage(message), undefined, 'issue-list bytes cannot borrow payload headroom');
+      tail.message = tail.message.slice(0, -1);
+      const invalid = { ...message, projection: { ...message.projection, target: { ...longTarget, sessionId: scope.sessionId + scalar } } };
+      assert.equal(parseQaHostMessage(invalid), undefined);
+    }
   }
   let bundled;
   try {

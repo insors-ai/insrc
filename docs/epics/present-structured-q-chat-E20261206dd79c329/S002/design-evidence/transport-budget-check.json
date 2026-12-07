@@ -1,0 +1,10 @@
+{
+  "kind": "proposed-design-byte-arithmetic",
+  "projectionMetadataBytes": 123504,
+  "projectionMetadataLimit": 131072,
+  "actionMetadataBytes": 20309,
+  "actionMetadataLimit": 32768,
+  "issuesCanonicalBytes": 32768,
+  "issueLimit": 32768,
+  "limits": "Payload placeholders excluded. Proposed metadata arithmetic only; t1 remains failed pending the LLD correction."
+}

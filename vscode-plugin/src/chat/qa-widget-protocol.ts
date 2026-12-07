@@ -25,13 +25,14 @@ const actionSchema = Type.Union([
 ]);
 const ajv = new Ajv({ strict: true, allErrors: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
 const actionShape = ajv.compile<QaClientAction>(actionSchema);
-const ackShape = ajv.compile<QaDraftAck>(object({ type: Type.Literal('qa-ack'), target: targetSchema, editId: boundedId(256), savedRevision: revision }));
+const ackShape = ajv.compile<QaDraftAck>(object({ type: Type.Literal('qa-ack'), target: targetSchema, editId: boundedId(256), savedRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }) }));
 const targetShape = ajv.compile<QaViewTarget>(targetSchema);
 const identityShape = ajv.compile<QaIdentity>(object(identity));
 const responseShape = ajv.compile(QA_RESPONSE_SCHEMA);
 const encoder = new TextEncoder();
-export const QA_ACTION_BYTES = QA_LIMITS.payloadBytes + 16384;
-export const QA_PROJECTION_BYTES = 3 * QA_LIMITS.payloadBytes + 16384;
+export const QA_ACTION_BYTES = QA_LIMITS.payloadBytes + 32768;
+export const QA_PROJECTION_BYTES = 3 * QA_LIMITS.payloadBytes + 131072;
+export const QA_ISSUE_BYTES = 32768;
 
 /** Descriptor-only bounded copy before any validator can read untrusted fields.
  * Component limits remain sc1's limits; this budget includes transport overhead. */
@@ -75,7 +76,8 @@ function copyWire(input: unknown, budget: number): unknown {
 }
 const closed = (v: unknown, required: readonly string[], optional: readonly string[] = []): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v) && required.every(k => Object.hasOwn(v, k)) && Object.keys(v).every(k => required.includes(k) || optional.includes(k));
-const validRevision = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v < Number.MAX_SAFE_INTEGER;
+const validRevision = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+const codePointsWithin = (v: string, limit: number) => [...v].length <= limit;
 export const sameQaTarget = (a: QaViewTarget, b: QaViewTarget): boolean =>
   a.repoKey === b.repoKey && a.sessionId === b.sessionId && a.originTurnId === b.originTurnId && a.requestId === b.requestId && a.requestHash === b.requestHash && a.viewGeneration === b.viewGeneration;
 
@@ -115,7 +117,7 @@ function recordShape(v: unknown): v is QaRecord {
   }
   const terminal = v['terminal'];
   if (terminal !== undefined) {
-    if (!closed(terminal, ['resolutionId', 'at', 'response']) || typeof terminal['at'] !== 'string' || terminal['at'].length > 128 || !responseShape(terminal['response']) || !qaCanonicalJson(terminal['response']).ok) return false;
+    if (!closed(terminal, ['resolutionId', 'at', 'response']) || typeof terminal['at'] !== 'string' || !codePointsWithin(terminal['at'], 128) || !responseShape(terminal['response']) || !qaCanonicalJson(terminal['response']).ok) return false;
     const response = terminal['response'] as QaResponseV1;
     if (terminal['resolutionId'] !== response.resolutionId || response.requestId !== v['identity'].requestId || response.requestHash !== v['identity'].requestHash || !QaOutcome.validate(request.value, response.outcome).ok) return false;
   }
@@ -123,13 +125,13 @@ function recordShape(v: unknown): v is QaRecord {
   const delivery = v['delivery'];
   if (delivery === undefined) return terminal === undefined;
   if (!terminal || !closed(delivery, ['state', 'resolutionId'], ['attemptId', 'continuationTurnId', 'pid', 'startedAt', 'reason', 'message']) || delivery['resolutionId'] !== terminal['resolutionId']) return false;
-  const idOk = (key: string) => typeof delivery[key] === 'string' && (delivery[key] as string).length > 0 && (delivery[key] as string).length <= 1024 && /\S/.test(delivery[key] as string);
+  const idOk = (key: string) => typeof delivery[key] === 'string' && (delivery[key] as string).length > 0 && codePointsWithin(delivery[key] as string, 1024) && /\S/.test(delivery[key] as string);
   switch (delivery['state']) {
     case 'ready': return closed(delivery, ['state', 'resolutionId']);
     case 'launch-intent': return closed(delivery, ['state', 'resolutionId', 'attemptId']) && idOk('attemptId');
     case 'running': return closed(delivery, ['state', 'resolutionId', 'attemptId', 'continuationTurnId', 'pid', 'startedAt']) && idOk('attemptId') && idOk('continuationTurnId') && typeof delivery['pid'] === 'number' && Number.isSafeInteger(delivery['pid']) && delivery['pid'] > 0 && typeof delivery['startedAt'] === 'number' && Number.isSafeInteger(delivery['startedAt']) && delivery['startedAt'] >= 0;
     case 'completed': return closed(delivery, ['state', 'resolutionId', 'continuationTurnId']) && idOk('continuationTurnId');
-    case 'blocked': return closed(delivery, ['state', 'resolutionId', 'reason', 'message']) && typeof delivery['reason'] === 'string' && ['delivery-unknown', 'failed', 'unsupported'].includes(delivery['reason']) && typeof delivery['message'] === 'string' && delivery['message'].length <= 8192 && /\S/.test(delivery['message']);
+    case 'blocked': return closed(delivery, ['state', 'resolutionId', 'reason', 'message']) && typeof delivery['reason'] === 'string' && ['delivery-unknown', 'failed', 'unsupported'].includes(delivery['reason']) && typeof delivery['message'] === 'string' && codePointsWithin(delivery['message'], 8192) && /\S/.test(delivery['message']);
     default: return false;
   }
 }
@@ -141,5 +143,7 @@ export function parseQaHostMessage(input: unknown): QaHostMessage | undefined {
   if (!closed(p, ['target', 'record', 'editable', 'saveState', 'issues']) || !targetShape(p['target']) || !recordShape(p['record']) || typeof p['editable'] !== 'boolean' || typeof p['saveState'] !== 'string' || !['saving', 'saved', 'error'].includes(p['saveState'])) return undefined;
   if (!sameQaTarget(p['target'], { ...p['record'].identity, viewGeneration: p['target'].viewGeneration }) || p['editable'] && p['record'].phase !== 'pending') return undefined;
   if (!Array.isArray(p['issues']) || p['issues'].length > 128 || !p['issues'].every(i => closed(i, ['property', 'code', 'message'], ['questionId']) && ['property', 'code', 'message'].every(k => typeof i[k] === 'string' && (i[k] as string).length <= 1024) && (i['questionId'] === undefined || typeof i['questionId'] === 'string' && i['questionId'].length <= 64))) return undefined;
+  const issues = qaCanonicalJson(p['issues']);
+  if (!issues.ok || encoder.encode(issues.value).length > QA_ISSUE_BYTES) return undefined;
   return value as unknown as QaStateMessage;
 }

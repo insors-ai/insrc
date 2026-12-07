@@ -60,6 +60,20 @@ test('generic stale and forged session saves cannot replace canonical Q&A', () =
     }
     const missing = { ...saved }; delete missing.qaState; f.store.save(missing);
     assert.deepEqual(f.head().qaState, qaState([terminal]));
+    for (const writable of [true, false]) for (const configurable of [true, false]) {
+      const hidden = { ...saved }; delete hidden.qaState;
+      Object.defineProperty(hidden, 'qaState', { value: undefined, enumerable: false, writable, configurable });
+      f.store.save(hidden);
+      assert.deepEqual(f.head().qaState, qaState([terminal]), 'canonical Q&A serializes independently of non-enumerable/nonwritable caller descriptors');
+    }
+    const incremental = f.store.get(f.held.id)!;
+    Object.defineProperty(incremental, 'qaState', { value: undefined, enumerable: false, writable: false });
+    f.fake.clear(); f.store.save(incremental);
+    assert.deepEqual(f.head().qaState, qaState([terminal]), 'tracked incremental replacement preserves canonical Q&A too');
+    assert.equal(f.fake.ops('rename').some(c => c.path === f.paths.rows), false, 'this case reaches the incremental head branch');
+    const customJson = Object.assign({ ...saved }, { toJSON: () => ({ ...saved, qaState: undefined }) });
+    f.store.save(customJson);
+    assert.deepEqual(f.head().qaState, qaState([terminal]), 'caller toJSON cannot remove canonical Q&A');
     const poisoned = f.store.get(f.held.id)!;
     (poisoned.qaState as { records: QaRecord[] }).records[0] = qaResolved(original, { kind: 'rejected' });
     assert.throws(() => f.store.save(poisoned), QaSessionWriteRefused);
@@ -67,6 +81,10 @@ test('generic stale and forged session saves cannot replace canonical Q&A', () =
     const other = f.store.create('codex'); other.qaState = qaState([qaPending({ ...qaScope, sessionId: other.id })]);
     assert.throws(() => f.store.save(other), QaSessionWriteRefused, 'generic creation cannot seed Q&A');
     assert.equal(JSON.parse(f.fake.files.get(sessionPaths(f.root, other.id).head)!).qaState, undefined);
+    delete other.qaState;
+    Object.assign(other, { toJSON: () => ({ ...other, qaState: qaState([]) }) });
+    f.store.save(other);
+    assert.equal(JSON.parse(f.fake.files.get(sessionPaths(f.root, other.id).head)!).qaState, undefined, 'custom serializer cannot inject Q&A into an ordinary head');
 
     const values = new Map<string, unknown>([[INDEX_KEY, [saved.id]], [SESSION_PREFIX + saved.id, saved]]);
     const memo = createMementoChatSessionStore({ memento: memento(values), maxSessions: 1 });
@@ -87,6 +105,7 @@ test('generic stale and forged session saves cannot replace canonical Q&A', () =
     assert.throws(() => { loaded.qaState = qaState([qaPending({ ...qaScope, sessionId: retained.id })]); }, TypeError);
     assert.equal(plainMemo.get(retained.id)!.qaState, undefined, 'ordinary get cannot inject Q&A by alias');
     assert.throws(() => plainMemo.save({ ...loaded, qaState: qaState([]) }), QaSessionWriteRefused);
+    assert.throws(() => Object.defineProperty(loaded, 'toJSON', { value: () => ({ qaState: qaState([]) }) }), TypeError);
     const fresh = plainMemo.draft('codex'); plainMemo.save(fresh);
     assert.throws(() => { fresh.qaState = qaState([]); }, TypeError, 'first save reserves a retained draft too');
     assert.equal(JSON.stringify(plainValues.get(SESSION_PREFIX + fresh.id)).includes('qaState'), false, 'the reservation adds no stored schema field');

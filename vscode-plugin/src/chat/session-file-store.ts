@@ -244,6 +244,17 @@ export function headOf(s: ChatSession, savedAt: string, rowsOnDisk?: number): Se
   return { ...fields, v: 1, updatedAt: updatedAtOf(s), rows: rowsOnDisk ?? transcript.length, savedAt };
 }
 
+/** Serialize storage-owned Q&A independently of caller descriptors or custom serializers.
+ * Migration has no Q&A authority and supplies no canonical state. */
+function serializeSessionHead(session: ChatSession, savedAt: string, rowsOnDisk?: number,
+  canonicalQa?: import('./qa-session-state.js').QaSessionStateV1): string {
+  const head = Object.assign(Object.create(null) as Record<string, unknown>, headOf(session, savedAt, rowsOnDisk));
+  delete head['toJSON'];
+  delete head['qaState'];
+  if (canonicalQa !== undefined) head['qaState'] = canonicalQa;
+  return JSON.stringify(head);
+}
+
 /** A head file's record, or undefined when the file is missing, not JSON, or not a session head. */
 export function readHead(fs: SessionFilesFs, path: string): SessionHead | undefined {
   return parseHead(fs.readText(path));
@@ -567,7 +578,6 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (deps.lockRoot === undefined || !hasQaDurability(fs) || qaBefore === undefined) throw new QaSessionWriteRefused();
       // Probe native sync support BEFORE append/replay/repair can touch transcript bytes.
       syncQaHead(fs, qaPath, qaBefore);
-      incoming.qaState = qa;
     }
     // ISSUE-b16c94b48deb035a: the cap eviction is a mutation of OTHER sessions' files — if any
     // would-be victim's own write guard refuses, refuse the whole save BEFORE touching any file.
@@ -679,7 +689,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // covers untracked whole writes that shorten or reorder a session without replaceFrom.
       rowsOnDisk = s.transcript.length;
       const savedAt = now();
-      const replacementHead = JSON.stringify(headOf(s, savedAt, rowsOnDisk));
+      const replacementHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa);
       cache.delete(s.id);
       if (existingHeadText !== undefined && existingHead !== undefined) {
         const previous = fs.readText(p.rows) ?? '';
@@ -764,7 +774,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
     if (!headPublished) {
       const savedAt = now();
-      const nextHead = JSON.stringify(headOf(s, savedAt, rowsOnDisk));
+      const nextHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa);
       if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: fs.stat(p.rows) === undefined ? [] : [p.rows] });
       else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
@@ -775,7 +785,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // and return the disk-true rows, not the cut clone or the stale pre-cut object.
       cache.delete(s.id);
     } else {
-      remember(s, p);
+      if (qa !== undefined) cache.delete(s.id);
+      else remember(s, p);
     }
     if (headStat === undefined) {
       try {
@@ -975,7 +986,7 @@ export function migrateChatSessionsFromMemento(deps: MigrationDeps): MigrationRe
     if (fs.stat(p.head) === undefined) {
       // Not in the files yet. The head goes last, so a session that has a head has its rows.
       writeWhole(fs, p.rows, rowLines(want));
-      writeWhole(fs, p.head, JSON.stringify(headOf(stored, stored.savedAt ?? updatedAtOf(stored))));
+      writeWhole(fs, p.head, serializeSessionHead(stored, stored.savedAt ?? updatedAtOf(stored)));
     } else {
       // Already there (another window migrated it, or an older version wrote it again since).
       const have = readRows(fs, p.rows, log).rows;
@@ -988,7 +999,7 @@ export function migrateChatSessionsFromMemento(deps: MigrationDeps): MigrationRe
       }
       if (have.length < want.length) {
         fs.appendText(p.rows, rowLines(want.slice(have.length)));
-        writeWhole(fs, p.head, JSON.stringify(headOf(stored, stored.savedAt ?? updatedAtOf(stored))));
+        writeWhole(fs, p.head, serializeSessionHead(stored, stored.savedAt ?? updatedAtOf(stored)));
       }
     }
     // Read back, and compare with the memento's copy before anything is removed from it.

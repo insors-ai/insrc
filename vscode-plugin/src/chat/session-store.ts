@@ -611,7 +611,7 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
   // Legacy callers intentionally share ordinary session objects. Reserve this unsupported
   // field before exposing/persisting one so an alias cannot author Q&A behind save's fence.
   const reserveQaField = (session: ChatSession): ChatSession => {
-    Object.defineProperty(session, 'qaState', { value: undefined, enumerable: false, writable: false, configurable: false });
+    for (const field of ['qaState', 'toJSON']) Object.defineProperty(session, field, { value: undefined, enumerable: false, writable: false, configurable: false });
     return session;
   };
   const get = (id: string): ChatSession | undefined => {

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -56,3 +56,25 @@ Run at 2026-12-07T14:02:51.676Z on commit `eecfde49a`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-files.integration.test.ts` | 0 | 1 | 0.6 s |  |
 | `vscode-plugin/src/chat/__tests__/qa-session-files.test.ts` | 0 | 2 | 0.3 s |  |
+
+## t3
+
+Run at 2026-12-07T14:54:57.780Z on commit `98f9d6c09`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: generic stale and forged session saves cannot replace canonical Q&A**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | generic stale and forged session saves cannot replace canonical Q&A | `vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts` |
+
+**unit: Q&A retention repair replay and metadata writes preserve state and durability**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Q&A retention repair replay and metadata writes preserve state and durability | `vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts` | 0 | 2 | 0.6 s |  |

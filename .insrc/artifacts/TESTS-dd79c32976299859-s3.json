@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 3,
-        "contentHash": "8fd291c3d5bd1844266034409cd48513cc484aa0724f3e5728fd7f9d9204c139",
-        "at": "2026-12-07T14:02:51.830Z",
+        "number": 8,
+        "contentHash": "bb4c376a1615eec64c9a14d4d0feccb54717daf6f67d3d129f9a7e2abec53e3a",
+        "at": "2026-12-07T14:54:58.148Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-07T14:02:51.676Z",
+    "updatedAt": "2026-12-07T14:54:57.780Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 3
+    "revision": 8
   },
   "body": {
     "tasks": [
@@ -155,6 +155,59 @@
               },
               {
                 "title": "publication-stage failures distinguish definite refusal from uncertainty",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "98f9d6c09",
+        "ranAt": "2026-12-07T14:54:57.780Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "generic stale and forged session saves cannot replace canonical Q&A",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+                "title": "generic stale and forged session saves cannot replace canonical Q&A",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Q&A retention repair replay and metadata writes preserve state and durability",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+                "title": "Q&A retention repair replay and metadata writes preserve state and durability",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 561,
+            "titles": [
+              {
+                "title": "generic stale and forged session saves cannot replace canonical Q&A",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A retention repair replay and metadata writes preserve state and durability",
                 "result": "pass"
               }
             ],

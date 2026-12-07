@@ -7,8 +7,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Management.Automation;
-using System.Management.Automation.Runspaces;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -107,49 +105,75 @@ namespace Insrc.Wsl {
   public void Recheck(string distribution,string user,uint uid){if(disposed||Sid()!=sid||distribution.Length==0||distribution.Length>256||user.Length==0||user.Length>256||uid==0||user=="root"||user.StartsWith("-",StringComparison.Ordinal)||distribution.StartsWith("-",StringComparison.Ordinal))throw new InvalidDataException("bootstrap-context");foreach(Asset a in assets.Values){byte[] bytes=Read(a.Stream,16777216);if(bytes.Length!=a.Length||Hash(bytes)!=a.Hash)throw new InvalidDataException("asset-digest");}}
   public FileStream Observer(){if(disposed)throw new InvalidDataException("bootstrap-closed");return assets["observer.exe"].Stream;}
   public Stream LinuxProbe(){if(disposed)throw new InvalidDataException("bootstrap-closed");return assets["wsl-environment-probe.sh"].Stream;}
-  internal string LibraryPath{get{return assets["wsl-environment.ps1"].Stream.Name;}}
-  internal string EntryPath{get{return assets["wsl-environment-entry.ps1"].Stream.Name;}}
+  internal byte[] ProbeBytes(){if(disposed)throw new InvalidDataException("bootstrap-closed");byte[] bytes=Read(assets["wsl-environment-probe.sh"].Stream,262144);BootstrapWire.Utf8.GetString(bytes);return bytes;}
+  internal string ContextProbePath{get{return assets["context-probe.exe"].Stream.Name;}}
+  internal string SystemWslPath{get{return assets["system-wsl.exe"].Stream.Name;}}
   public void Dispose(){if(disposed)return;disposed=true;Exception error=null;foreach(Asset a in assets.Values)try{a.Stream.Dispose();}catch(Exception e){error=e;}foreach(SafeFileHandle h in directories)try{h.Dispose();}catch(Exception e){error=e;}if(error!=null)throw new InvalidDataException("asset-closure",error);}
  }
 
  public static class BootstrapHost {
   static readonly List<object> Unclosed=new List<object>();
   static string[] Request(string[] args){if((args.Length!=5&&args.Length!=6)||args[0]!="observe-v1"||!(args[4]=="warm"||args[4]=="cold"))throw new InvalidDataException("request");string distribution=BootstrapWire.Decode(args[1],256),user=BootstrapWire.Decode(args[2],256);uint uid;if(!UInt32.TryParse(args[3],NumberStyles.None,CultureInfo.InvariantCulture,out uid)||uid==0||uid.ToString(CultureInfo.InvariantCulture)!=args[3]||user=="root"||user.StartsWith("-",StringComparison.Ordinal)||distribution.StartsWith("-",StringComparison.Ordinal))throw new InvalidDataException("request");foreach(char c in user)if(Char.IsWhiteSpace(c)||c=='/'||c=='\\'||c==':')throw new InvalidDataException("request");string proposal="";if(args.Length==6){proposal=args[5];if(proposal.Length==0||proposal.Length>32768)throw new InvalidDataException("request-limit");byte[] bytes=Convert.FromBase64String(proposal);if(bytes.Length>24576||Convert.ToBase64String(bytes)!=proposal)throw new InvalidDataException("request");BootstrapWire.Utf8.GetString(bytes);}return new string[]{distribution,user,args[3],args[4],proposal};}
+  static T AwaitProbe<T>(Task<T> task,Stopwatch clock,int budget){int left=budget-2000-(int)clock.ElapsedMilliseconds;if(left<=0||!task.Wait(left))throw new TimeoutException("probe-timeout");return task.GetAwaiter().GetResult();}
+  static void AwaitProbe(Task task,Stopwatch clock,int budget){int left=budget-2000-(int)clock.ElapsedMilliseconds;if(left<=0||!task.Wait(left))throw new TimeoutException("probe-timeout");task.GetAwaiter().GetResult();}
+  static Task<string> ReadLine(Stream stream,int maximum){return Task.Run(async()=>{using(MemoryStream bytes=new MemoryStream()){byte[] one=new byte[1];for(int i=0;i<=maximum+1;++i){int n=await stream.ReadAsync(one,0,1).ConfigureAwait(false);if(n==0)throw new EndOfStreamException("probe-output-closed");if(one[0]==10){byte[] value=bytes.ToArray();int length=value.Length;if(length>0&&value[length-1]==13)--length;if(length==0||length>maximum)throw new InvalidDataException("output-limit");return BootstrapWire.Utf8.GetString(value,0,length);}bytes.WriteByte(one[0]);}throw new InvalidDataException("output-limit");}});}
+  static string InteropPath(string path){
+   if(path.Length<4||!((path[0]>='A'&&path[0]<='Z')||(path[0]>='a'&&path[0]<='z'))||path[1]!=':'||path[2]!='\\'||path.IndexOf('/')>=0)throw new InvalidDataException("interop-layout");
+   foreach(char c in path)if(Char.IsControl(c))throw new InvalidDataException("interop-layout");
+   return "/mnt/"+Char.ToLowerInvariant(path[0])+path.Substring(2).Replace('\\','/');
+  }
+  static Process Probe(string image,string[] args){
+   Process p=new Process();p.StartInfo.FileName=image;p.StartInfo.Arguments=String.Join(" ",Array.ConvertAll(args,BootstrapWire.Quote));
+   if(p.StartInfo.Arguments.Length+image.Length+3>32767){p.Dispose();throw new InvalidDataException("request-limit");}
+   p.StartInfo.UseShellExecute=false;p.StartInfo.CreateNoWindow=true;p.StartInfo.RedirectStandardInput=true;p.StartInfo.RedirectStandardOutput=true;p.StartInfo.RedirectStandardError=true;p.StartInfo.EnvironmentVariables.Clear();string windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);p.StartInfo.EnvironmentVariables["SystemRoot"]=windows;p.StartInfo.EnvironmentVariables["WINDIR"]=windows;p.StartInfo.WorkingDirectory=Environment.GetFolderPath(Environment.SpecialFolder.System);return p;
+  }
+  // Compiled fixed orchestration. No PowerShell runtime, script evaluation or
+  // execution-policy changes. Initial image trust belongs to the installer;
+  // all external probe bytes remain authenticated and retained by assets.
+  static string Observe(SignedBootstrapAssetsV1 assets,string[] request){
+   int budget=request[3]=="cold"?120000:15000;Stopwatch clock=Stopwatch.StartNew();uint uid=UInt32.Parse(request[2],CultureInfo.InvariantCulture);
+   Process observer=null,linux=null;List<Process> started=new List<Process>();string result=null;
+   try{
+    assets.Recheck(request[0],request[1],uid);
+    byte[] script=assets.ProbeBytes();
+    observer=Probe(assets.Observer().Name,new string[]{"observe-v1",Convert.ToBase64String(BootstrapWire.Utf8.GetBytes(request[0]))});
+    if(clock.ElapsedMilliseconds>=budget-2000)throw new TimeoutException("probe-timeout");
+    if(!observer.Start())throw new InvalidDataException("observer-unavailable");started.Add(observer);
+    Task<string> observerErrors=BootstrapWire.ReadAll(observer.StandardError.BaseStream,4096);
+    string before=AwaitProbe(ReadLine(observer.StandardOutput.BaseStream,65536),clock,budget);
+    const string suffix=",\"phase\":\"before\",\"version\":1}";
+    if(!before.StartsWith("{\"observation\":",StringComparison.Ordinal)||!before.EndsWith(suffix,StringComparison.Ordinal))throw new InvalidDataException("host-observation-unavailable");
+    assets.Recheck(request[0],request[1],uid);
+    linux=Probe(assets.SystemWslPath,new string[]{"--distribution",request[0],"--user",request[1],"--exec","/bin/sh","-s","--","observe-v1",request[2],Convert.ToBase64String(BootstrapWire.Utf8.GetBytes(before)),request[4],InteropPath(assets.ContextProbePath)});
+    if(clock.ElapsedMilliseconds>=budget-2000)throw new TimeoutException("probe-timeout");
+    if(!linux.Start())throw new InvalidDataException("linux-probe-unavailable");started.Add(linux);
+    Task<string> stdout=BootstrapWire.ReadAll(linux.StandardOutput.BaseStream,32768),stderr=BootstrapWire.ReadAll(linux.StandardError.BaseStream,4096);
+    AwaitProbe(linux.StandardInput.BaseStream.WriteAsync(script,0,script.Length),clock,budget);linux.StandardInput.Close();
+    string frame=AwaitProbe(stdout,clock,budget);int left=budget-2000-(int)clock.ElapsedMilliseconds;
+    if(left<=0||!linux.WaitForExit(left))throw new TimeoutException("probe-timeout");
+    string diagnostic=AwaitProbe(stderr,clock,budget);if(diagnostic.Length>0){byte[] bytes=BootstrapWire.Utf8.GetBytes(diagnostic);Console.Error.WriteLine("insrc Linux diagnostic-base64 "+Convert.ToBase64String(bytes,0,Math.Min(1024,bytes.Length)));}
+    if(linux.ExitCode!=0)throw new InvalidDataException("linux-probe-unavailable");
+    assets.Recheck(request[0],request[1],uid);
+    byte[] control=Encoding.ASCII.GetBytes("recheck-v1\n");AwaitProbe(observer.StandardInput.BaseStream.WriteAsync(control,0,control.Length),clock,budget);observer.StandardInput.Close();
+    string after=AwaitProbe(ReadLine(observer.StandardOutput.BaseStream,65536),clock,budget);left=budget-2000-(int)clock.ElapsedMilliseconds;
+    if(left<=0||!observer.WaitForExit(left)||observer.ExitCode!=0||after!=before.Substring(0,before.Length-suffix.Length)+",\"phase\":\"after\",\"version\":1}")throw new InvalidDataException("host-context-changed");
+    AwaitProbe(observerErrors,clock,budget);assets.Recheck(request[0],request[1],uid);
+    result=BootstrapWire.Json(new SortedDictionary<string,object>{{"version",1},{"hostBeforeBase64",Convert.ToBase64String(BootstrapWire.Utf8.GetBytes(before))},{"hostAfterBase64",Convert.ToBase64String(BootstrapWire.Utf8.GetBytes(after))},{"linuxBase64",Convert.ToBase64String(BootstrapWire.Utf8.GetBytes(frame))}});
+   }finally{
+    List<object> unclosed=new List<object>();foreach(Process p in new Process[]{linux,observer})if(p!=null){try{if(started.Contains(p)&&!p.HasExited){p.Kill();if(!p.WaitForExit(Math.Max(0,budget-(int)clock.ElapsedMilliseconds)))throw new InvalidDataException("probe-closure-unavailable");}p.Dispose();}catch{unclosed.Add(p);}}
+    if(unclosed.Count>0){lock(Unclosed)Unclosed.Add(new object[]{unclosed,assets});throw new InvalidDataException("probe-closure-unavailable");}
+   }
+   return result;
+  }
   static int Worker(string[] args){
-   // The parent assigns the retained child to its kill-on-close job BEFORE
-   // releasing this gate. No asset reads, authentication or child launch occurs
-   // before that assignment. The direct worker route never accepts a root/key.
+   // The parent assigns the exact worker to its kill-on-close job before any
+   // authentication, asset I/O or probe launch. Requests cannot select code.
    StringBuilder control=new StringBuilder();bool ended=false;
    for(int i=0;i<16;++i){int c=Console.In.Read();if(c==10){ended=true;break;}if(c==13){if(Console.In.Read()!=10)throw new InvalidDataException("worker-owner");ended=true;break;}if(c<32||c>126)throw new InvalidDataException("worker-owner");control.Append((char)c);}
    if(!ended||control.ToString()!="start-v1")throw new InvalidDataException("worker-owner");
-   BootstrapJob.RequireCurrent();
-   string[] request=Request(args);string result;
-   using(SignedBootstrapAssetsV1 assets=SignedBootstrapAssetsV1.Verify(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location))){
-    assets.Recheck(request[0],request[1],UInt32.Parse(request[2],CultureInfo.InvariantCulture));
-    Environment.SetEnvironmentVariable("PSModulePath",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),@"WindowsPowerShell\v1.0\Modules"));
-    InitialSessionState initial=InitialSessionState.CreateDefault2(); // default authorization manager checks ExecutionPolicy
-    using(Runspace runspace=RunspaceFactory.CreateRunspace(initial)){
-     runspace.Open();runspace.SessionStateProxy.SetVariable("__insrcVerifiedAssets",assets);runspace.SessionStateProxy.SetVariable("__insrcDistribution",request[0]);runspace.SessionStateProxy.SetVariable("__insrcLinuxUser",request[1]);runspace.SessionStateProxy.SetVariable("__insrcLinuxUid",UInt32.Parse(request[2],CultureInfo.InvariantCulture));runspace.SessionStateProxy.SetVariable("__insrcBudgetClass",request[3]);runspace.SessionStateProxy.SetVariable("__insrcLinuxRequestBase64",request[4]);
-     using(PowerShell ps=PowerShell.Create()){
-      ps.Runspace=runspace;
-      // Dot-source real authenticated files under the normal authorization
-      // manager. Do not disable policy or execute their text as a workaround.
-      ps.AddScript(". '"+assets.LibraryPath.Replace("'","''")+"'; . '"+assets.EntryPath.Replace("'","''")+"'");
-      System.Collections.ObjectModel.Collection<PSObject> output=ps.Invoke();
-      if(ps.HadErrors||output.Count!=1||!(output[0].BaseObject is string)){
-       string diagnostic="errors="+ps.HadErrors+" output="+output.Count;
-       foreach(ErrorRecord e in ps.Streams.Error){diagnostic+="; "+e.ToString();if(diagnostic.Length>1800)break;}
-       if(diagnostic.Length>1800)diagnostic=diagnostic.Substring(0,1800);
-       byte[] diagnosticBytes=BootstrapWire.Utf8.GetBytes(diagnostic);if(diagnosticBytes.Length>2048)Array.Resize(ref diagnosticBytes,2048);
-       Console.Error.WriteLine("insrc bootstrap diagnostic-base64 "+Convert.ToBase64String(diagnosticBytes));
-       throw new InvalidDataException("bootstrap-operation");
-      }
-      result=(string)output[0].BaseObject;if(BootstrapWire.Utf8.GetByteCount(result)>65532)throw new InvalidDataException("output-limit");
-     }
-    }
-   }
-   // Positive output is deferred until runspace, processes and pinned assets
-   // have closed; the parent additionally confirms the entire Windows job empty.
+   BootstrapJob.RequireCurrent();string[] request=Request(args);string result;
+   using(SignedBootstrapAssetsV1 assets=SignedBootstrapAssetsV1.Verify(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)))result=Observe(assets,request);
+   // Output follows probe/asset closure; the parent also confirms its job empty.
    Console.WriteLine(result);return 0;
   }
   static int Parent(string[] args){
@@ -162,9 +186,6 @@ namespace Insrc.Wsl {
    int budget=declaredBudget-(int)startup;Stopwatch clock=Stopwatch.StartNew();Process child=new Process();BootstrapJob job=new BootstrapJob();bool started=false,closed=false;string result=null,reason=null;Task<string> stdout=null,stderr=null;int operationExit=2;
    try{
     child.StartInfo.FileName=Assembly.GetExecutingAssembly().Location;List<string> command=new List<string>();command.Add("--worker-v1");foreach(string arg in args)command.Add(arg);child.StartInfo.Arguments=String.Join(" ",command.ConvertAll(BootstrapWire.Quote));if(child.StartInfo.Arguments.Length+child.StartInfo.FileName.Length+3>32767)throw new InvalidDataException("request-limit");child.StartInfo.UseShellExecute=false;child.StartInfo.CreateNoWindow=true;child.StartInfo.RedirectStandardInput=true;child.StartInfo.RedirectStandardOutput=true;child.StartInfo.RedirectStandardError=true;child.StartInfo.EnvironmentVariables.Clear();string windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);child.StartInfo.EnvironmentVariables["SystemRoot"]=windows;child.StartInfo.EnvironmentVariables["WINDIR"]=windows;
-    // Preserve the caller's existing OS policy, including an explicitly approved
-    // fixture process scope. This is never an admission or signature bypass.
-    string policy=Environment.GetEnvironmentVariable("PSExecutionPolicyPreference");if(policy!=null)child.StartInfo.EnvironmentVariables["PSExecutionPolicyPreference"]=policy;
     child.StartInfo.WorkingDirectory=Environment.GetFolderPath(Environment.SpecialFolder.System);
     started=child.Start();job.Assign(child);
     stdout=BootstrapWire.ReadAll(child.StandardOutput.BaseStream,65536);stderr=BootstrapWire.ReadAll(child.StandardError.BaseStream,4096);

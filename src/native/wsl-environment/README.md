@@ -36,42 +36,37 @@ inventory to avoid a self-reference; its own initial trust belongs to the
 release/installer owner.
 
 The sealed `SignedBootstrapAssetsV1` has a private constructor and is created
-only after that verification. `scripts/wsl-environment-entry.ps1` supplies the
-concrete PowerShell owner from that object. Default owner methods still refuse;
-JSON, a digest, an AdmissionRef or an `authenticated` boolean cannot construct
-the signed owner. T9 packages the fixed outputs and provisions real public
-trust inputs; verification and the concrete owner are implemented here.
+only after actual verification. The compiled root owns the fixed observe sequence:
+retained observer before/after frames, authenticated Linux probe bytes through the
+fixed system WSL executable, explicit distribution/non-root account and independently
+measured context helper. It never creates a PowerShell runspace or evaluates
+PowerShell text. The root requires no PowerShell SDK/runtime to compile or run.
+The two legacy PowerShell files remain authenticated compatibility assets; they
+are not executed by this entrypoint. T9 packages the outputs and real trust inputs.
 
 The public native root supervises a separate worker in a kill-on-close Windows
 job. The worker waits for assignment before authentication or child launches.
-The outer deadline covers synchronous authentication, asset reads, assembly
-loading, PowerShell initialization and probe execution. Initial managed-runtime
-startup is charged using the current process's OS creation time, followed by
-monotonic timing. Timeout/failure produces bounded versioned unavailable JSON;
-positive output waits for the Windows job to become empty. This is transient
-probe supervision, not the later daemon/controller lifecycle implementation.
-Normal PowerShell authorization remains active; the root does not disable
-execution policy. Child environments exclude loader and module overrides.
+The outer deadline covers synchronous authentication, asset I/O and native probe
+execution. Initial managed-runtime startup is charged using the current process's
+OS creation time, followed by monotonic timing. Timeout/failure produces bounded
+versioned unavailable JSON; positive output follows probe/asset closure and an
+empty Windows job. This is transient probe supervision, not the later daemon or
+controller lifecycle implementation. Child environments allow only Windows system
+coordinates; no execution-policy setting is read, copied or changed by the root.
+OS application controls continue to govern its executable launches normally.
 
 The native root accepts an optional sixth canonical-base64 argument containing
-only the bounded Linux root proposal. It forwards this through the signed entry
-to the probe; fixed code paths and the immutable policy remain outside that data.
-The owner runs one operation in an isolated PowerShell utility and configures
-`Console.InputEncoding` as UTF-8 without a preamble before reading a request.
-.NET Framework `Process` otherwise writes a BOM when it creates redirected
-stdin, even when subsequent writes use `BaseStream`; the library refuses an
-unqualified input encoding rather than changing a caller's console state.
+only the bounded Linux root proposal. Fixed code paths and immutable policy stay
+outside that data. It uses the fixed retained observer/context-helper paths and
+system WSL image, qualified Windows argument quoting, and `/bin/sh -s` with
+individually supplied observation arguments. The native main establishes BOM-free
+UTF-8 before opening redirected stdin; controls use exact LF byte frames.
 
-The library uses only the fixed system `wsl.exe`, an explicit distribution and
-non-root account, fixed `/bin/sh -s` bootstrap dispatch and individually quoted
-arguments. It clears child environments before applying fixed Windows system
-coordinates, transports byte frames without permissive JSON parsing, and owns
-the worker/client processes under a 15-second warm or 120-second cold budget.
-It never terminates a distribution to hide an uncertain client/probe lifetime.
-The Linux probe must implement its own bounded read-only work and strict current
-identity checks (t5/t9); closing a Windows client alone does not prove Linux
-actor closure. Unconfirmed Windows processes/streams remain retained rather
-than being labeled closed.
+The root preserves the 15-second warm and 120-second cold budgets. It never
+terminates a distribution to hide uncertain probe lifetime. Closing a Windows
+client alone does not prove Linux actor closure; required Linux/context probes
+retain their own bounded observation/fixture checks. Unconfirmed native resources
+produce unavailable rather than a positive observation.
 
 Development probes established one real registration/UID and an initial
 before/after observation with malformed-name refusals. They do not establish

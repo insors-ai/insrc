@@ -1,14 +1,13 @@
 # Copyright (c) Procix Software India. Licensed under the MIT License.
 """Emit a fixed Windows development job; no VM access and no policy change here.
 
-The default job verifies a genuinely signed, complete bootstrap with normal OS
-script policy. --process-remote-signed emits a job that sets RemoteSigned only
-for the disposable root process; run that variant only after explicit user approval.
+The job requires full native preflight with unchanged default policy and an
+explicit Restricted process scope. It never permits a weaker execution policy.
 All keys/policies are test-only and all files live in freshly owned fixture roots.
 """
 import argparse, base64, pathlib
 
-def windows_job(repo, process_remote_signed=False):
+def windows_job(repo):
  b64=lambda b:base64.b64encode(b).decode('ascii')
  files={
  'observer.cs':'src/native/wsl-environment/observer.cs',
@@ -59,20 +58,47 @@ try{
  $issuer=New-Object Security.Cryptography.RSACng(3072);$public=$issuer.ExportParameters($false);$signature=$issuer.SignData($framed,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
  [IO.File]::WriteAllBytes((Join-Path $root 'bootstrap.inventory.v1'),$inventory);[IO.File]::WriteAllBytes((Join-Path $root 'bootstrap.inventory.v1.sig'),$signature)
  $bootstrapSource=Join-Path $root 'bootstrap.cs';$bootstrap=[IO.File]::ReadAllText($bootstrapSource).Replace('__INSRC_WSL_INSTALLER_RSA_MODULUS__',[Convert]::ToBase64String($public.Modulus)).Replace('__INSRC_WSL_INSTALLER_LANE__','source').Replace('__INSRC_WSL_INVENTORY_SHA256__',(Hash (Join-Path $root 'bootstrap.inventory.v1')));[IO.File]::WriteAllText($bootstrapSource,$bootstrap,$utf8)
- $image=Join-Path $root 'bootstrap.exe';$sma=[Management.Automation.PSObject].Assembly.Location
- $compiledRoot=Run $csc ('/nologo /target:exe /platform:x64 /main:Insrc.Wsl.BootstrapHost /r:System.Web.Extensions.dll /r:"'+$sma+'" /out:"'+$image+'" "'+$bootstrapSource+'"');if($compiledRoot.exitCode -ne 0){throw ('bootstrap compile: '+$compiledRoot.stdout)}
+ $image=Join-Path $root 'bootstrap.exe'
+ $compiledRoot=Run $csc ('/nologo /target:exe /platform:x64 /main:Insrc.Wsl.BootstrapHost /r:System.Web.Extensions.dll /out:"'+$image+'" "'+$bootstrapSource+'"');if($compiledRoot.exitCode -ne 0){throw ('bootstrap compile: '+$compiledRoot.stdout)}
  $arguments='observe-v1 '+[Convert]::ToBase64String($utf8.GetBytes('Ubuntu-24.04'))+' '+[Convert]::ToBase64String($utf8.GetBytes('subhoghosh'))+' 1000 cold '+$prepared.requestBase64
 '''
- script+=" $processPolicy='"+('RemoteSigned' if process_remote_signed else '')+"'\n"
- script+=r''' $normal=Run $image $arguments @() 130000 $processPolicy
+ script+=r''' $normal=Run $image $arguments
  $frame=$normal.stdout|ConvertFrom-Json
+ if($normal.exitCode -ne 0 -or $null -eq $frame.linuxBase64){throw ('default-policy-native-preflight-failed: '+($normal|ConvertTo-Json -Compress))}
+ $linuxReport=$utf8.GetString([Convert]::FromBase64String($frame.linuxBase64))|ConvertFrom-Json
+ if($linuxReport.phase -cne 'observed' -or -not $linuxReport.fixtureClosed -or -not $linuxReport.capabilities.peerPidfd){throw 'default-policy-observation-invalid'}
+ $restricted=Run $image $arguments @() 130000 'Restricted';$restrictedFrame=$restricted.stdout|ConvertFrom-Json
+ if($restricted.exitCode -ne 0 -or $null -eq $restrictedFrame.linuxBase64){throw ('restricted-native-preflight-failed: '+($restricted|ConvertTo-Json -Compress))}
+ $closed=$true
+ $warmArguments=$arguments.Replace(' 1000 cold ',' 1000 warm ');$warm=Run $image $warmArguments @() 20000
+ if($warm.exitCode -ne 0 -or $warm.elapsedMs -gt 15000){throw 'warm-native-preflight-failed'}
+ $slow=Join-Path $root 'bootstrap-slow.exe';$slowSource=Join-Path $root 'bootstrap-slow.cs';$needle='   PinDirectories(root);'
+ if(($bootstrap.Split(@($needle),[StringSplitOptions]::None)).Count -ne 2){throw 'authentication-stall-injection-point'}
+ [IO.File]::WriteAllText($slowSource,$bootstrap.Replace($needle,'   Thread.Sleep(20000); PinDirectories(root);'),$utf8)
+ $compiledSlow=Run $csc ('/nologo /target:exe /platform:x64 /main:Insrc.Wsl.BootstrapHost /r:System.Web.Extensions.dll /out:"'+$slow+'" "'+$slowSource+'"');if($compiledSlow.exitCode -ne 0){throw ('slow-root compile: '+$compiledSlow.stdout)}
+ $authenticationTimeout=Run $slow $warmArguments @() 20000;$timeoutFrame=$authenticationTimeout.stdout|ConvertFrom-Json
+ if($authenticationTimeout.exitCode -eq 0 -or $timeoutFrame.reason -cne 'timeout' -or $authenticationTimeout.elapsedMs -gt 15000){throw 'authentication-stall-unbounded'}
+ $originalProbe=[IO.File]::ReadAllBytes((Join-Path $root 'wsl-environment-probe.sh'));[IO.File]::AppendAllText((Join-Path $root 'wsl-environment-probe.sh'),"`n# changed authenticated bytes",$utf8)
+ $tampered=Run $image $arguments;$tamperedFrame=$tampered.stdout|ConvertFrom-Json
+ if($tampered.exitCode -eq 0 -or $tamperedFrame.reason -cne 'asset-digest'){throw 'tampered-probe-executed'}
+ [IO.File]::WriteAllBytes((Join-Path $root 'wsl-environment-probe.sh'),$originalProbe)
+ $sigPath=Join-Path $root 'bootstrap.inventory.v1.sig';$invalid=[byte[]]$signature.Clone();$invalid[0]=$invalid[0] -bxor 1;[IO.File]::WriteAllBytes($sigPath,$invalid)
+ $badSignature=Run $image $arguments;$badSignatureFrame=$badSignature.stdout|ConvertFrom-Json
+ if($badSignature.exitCode -eq 0 -or $badSignatureFrame.reason -cne 'bootstrap-signature'){throw 'invalid-signature-executed'}
+ [IO.File]::WriteAllBytes($sigPath,$signature)
+ $inventoryPath=Join-Path $root 'bootstrap.inventory.v1'
+ $wrongRoleBytes=$utf8.GetBytes($utf8.GetString($inventory).Replace('role=installer','role=production'));[IO.File]::WriteAllBytes($inventoryPath,$wrongRoleBytes)
+ $wrongRole=Run $image $arguments;if($wrongRole.exitCode -eq 0){throw 'wrong-purpose-executed'}
+ [IO.File]::WriteAllBytes($inventoryPath,$inventory)
+ $wrongLaneBytes=$utf8.GetBytes($utf8.GetString($inventory).Replace('lane=source','lane=managed'));[IO.File]::WriteAllBytes($inventoryPath,$wrongLaneBytes)
+ $wrongLane=Run $image $arguments;if($wrongLane.exitCode -eq 0){throw 'wrong-lane-executed'}
+ [IO.File]::WriteAllBytes($inventoryPath,$inventory)
+ $badRequest=[ordered]@{version=1;user='root';home=$prepared.request.home;roots=$prepared.request.roots};$badEncoded=[Convert]::ToBase64String($utf8.GetBytes(($badRequest|ConvertTo-Json -Depth 5 -Compress)))
+ $wrongContext=Run $image ($arguments.Substring(0,$arguments.Length-$prepared.requestBase64.Length)+$badEncoded);$wrongFrame=$wrongContext.stdout|ConvertFrom-Json
+ if($wrongContext.exitCode -eq 0 -or $wrongFrame.reason -cne 'linux-probe-unavailable'){throw 'wrong-context-admitted'}
  $inspect=Linux inspect ([ordered]@{stage=$prepared.stage;owner=$prepared.owner})
- if($null -ne $frame.linuxBase64){$linuxReport=$utf8.GetString([Convert]::FromBase64String($frame.linuxBase64))|ConvertFrom-Json;if($normal.exitCode -ne 0 -or $linuxReport.phase -cne 'observed' -or -not $linuxReport.fixtureClosed){throw 'signed observation invalid'}}
- elseif($normal.exitCode -eq 0){throw 'signed bootstrap omitted Linux observation'}
- # A structured bootstrap-operation refusal follows the root's actual job closure
- # check. Uncertain/unknown closure leaves both fixture roots for inspection.
- $closed=($normal.exitCode -eq 0 -or ($frame.phase -ceq 'unavailable' -and $frame.reason -ceq 'bootstrap-operation'))
- $result=[ordered]@{kind='insrc-windows-readonly-inventory-v1';authority='ephemeral test issuer; genuine complete signed bootstrap, not release qualification';processPolicy=$processPolicy;normal=$normal;fixtureEmpty=$inspect.fixtureEmpty;profile=$prepared.profile;request=$prepared.request;inventoryBase64=[Convert]::ToBase64String($inventory);signatureBase64=[Convert]::ToBase64String($signature);publicModulusBase64=[Convert]::ToBase64String($public.Modulus);bootstrapSha256=(Hash $image);contextSha256=(Hash $context);compilation=$compilation.stdout}
+ $result=[ordered]@{kind='insrc-windows-readonly-inventory-v1';authority='ephemeral test issuer; genuine complete signed native bootstrap, not release qualification';normal=$normal;restricted=$restricted;warm=$warm;authenticationTimeout=$authenticationTimeout;tamperedAsset=$tampered;invalidSignature=$badSignature;wrongRole=$wrongRole;wrongLane=$wrongLane;wrongContext=$wrongContext;fixtureEmpty=$inspect.fixtureEmpty;profile=$prepared.profile;request=$prepared.request;inventoryBase64=[Convert]::ToBase64String($inventory);signatureBase64=[Convert]::ToBase64String($signature);publicModulusBase64=[Convert]::ToBase64String($public.Modulus);bootstrapSha256=(Hash $image);contextSha256=(Hash $context);compilation=$compilation.stdout}
+
 }catch{$result=[ordered]@{kind='insrc-windows-readonly-inventory-v1';error=$_.Exception.ToString();details=$_.ToString();position=$_.InvocationInfo.PositionMessage;windowsFixture=$root;linuxFixture=$prepared.stage}}
 finally{
  if($null -ne $issuer){$issuer.Dispose()}
@@ -83,4 +109,4 @@ $result['currentWindowsFixtureCleanupConfirmed']=(-not [IO.Directory]::Exists($r
 '''
  return script
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--source-root',type=pathlib.Path,default=pathlib.Path.cwd());p.add_argument('--output',type=pathlib.Path,required=True);p.add_argument('--process-remote-signed',action='store_true');a=p.parse_args();a.output.write_text(windows_job(a.source_root,a.process_remote_signed))
+ p=argparse.ArgumentParser();p.add_argument('--source-root',type=pathlib.Path,default=pathlib.Path.cwd());p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args();a.output.write_text(windows_job(a.source_root))

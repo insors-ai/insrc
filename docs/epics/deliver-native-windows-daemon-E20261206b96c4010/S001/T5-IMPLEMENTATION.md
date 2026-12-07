@@ -64,9 +64,11 @@ and five roots, signs the actual complete inventory using an ephemeral test
 issuer, and calls the real root with the actual prepared Linux probe. Its default
 run honors existing OS policy. The native default-policy check authenticated the
 assets but refused both `.ps1` files because scripting is disabled; both current
-fixture roots were removed. Full positive verification is pending an explicit
-process-only RemoteSigned exception for this new T5 fixture. The earlier exception
-covered the T4 authentication fixture. No policy change has been made by this test.
+fixture roots were removed. The user requires the implementation to work under the current policy.
+ISSUE-1d8d3c283e67856d now tracks removal of script-hosted orchestration from the
+native bootstrap; its record is presented and pending human approval. Full positive
+verification awaits that implementation correction. No policy exception is being
+pursued for the T5 fixture, and no policy change was made by this test.
 
 This remains development proof, not release-owned packaging, enrollment,
 production activation or the full replacement/timeout/fault matrix. T16/T17
@@ -89,3 +91,15 @@ authentication fixture also passed: positive 7436ms, authentication stall refusa
 11817ms, signature/role/lane/byte/policy negatives refused, current fixture cleanup
 confirmed. Its Linux stub remains authentication-only; it does not substitute
 for the prepared full T5 positive test.
+
+
+The user-approved policy correction is tracked by ISSUE-1d8d3c283e67856d.
+The native root now owns fixed orchestration directly and uses no PowerShell
+runspace or script-text evaluation. All six signed inventory assets remain checked
+and retained, including compatibility script bytes; those scripts are not executed.
+The actual full signed preflight passed under unchanged default policy and an
+explicit Restricted process scope. The first native correction run completed in
+5769ms and 761ms respectively, refused tampered assets/invalid signatures/wrong
+role/lane/context, and confirmed removal of both current fixture roots. The default
+policy snapshots remained Undefined at every scope. These are development results,
+not whole-Story delivery or final native qualification.

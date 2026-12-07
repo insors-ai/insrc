@@ -13,7 +13,7 @@ $rsa=New-Object Security.Cryptography.RSACng(3072)
 $public=$rsa.ExportParameters($false)
 $source=[IO.File]::ReadAllText((Join-Path $SourceRoot 'src/native/wsl-environment/bootstrap.cs')).Replace('__INSRC_WSL_INSTALLER_RSA_MODULUS__',[Convert]::ToBase64String($public.Modulus)).Replace('__INSRC_WSL_INSTALLER_LANE__','source')
 $observerSource=[IO.File]::ReadAllText((Join-Path $SourceRoot 'src/native/wsl-environment/observer.cs'))
-$references=@('System.Core.dll','System.Web.Extensions.dll',[Management.Automation.PSObject].Assembly.Location)
+$references=@('System.Core.dll','System.Web.Extensions.dll')
 function Compile-Bootstrap([string]$Code,[string]$Output){Add-Type -TypeDefinition $Code -ReferencedAssemblies $references -OutputAssembly $Output -OutputType ConsoleApplication}
 function Hash-Bytes([byte[]]$Bytes){$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}
 function Sign-Inventory([string]$Role='installer',[string]$Lane='source'){
@@ -52,11 +52,10 @@ try{
  Compile-Bootstrap ($source.Replace($needle,'   Thread.Sleep(20000); PinDirectories(root);')) (Join-Path $root 'bootstrap-slow.exe')
  $positiveInventory=[IO.File]::ReadAllBytes((Join-Path $root 'bootstrap.inventory.v1'));$positiveSignature=[IO.File]::ReadAllBytes((Join-Path $root 'bootstrap.inventory.v1.sig'));$imageHash=Hash-Bytes ([IO.File]::ReadAllBytes((Join-Path $root 'bootstrap.exe')))
  $positive=Invoke-Bootstrap (Join-Path $root 'bootstrap.exe');$data=$positive.stdout|ConvertFrom-Json
- if($positive.exitCode -ne 0 -or $null -eq $data.hostBeforeBase64 -or -not [IO.File]::Exists($sentinel)){throw ('signed-positive-failed: '+($positive|ConvertTo-Json -Compress))}
- [IO.File]::Delete($sentinel)
+ if($positive.exitCode -ne 0 -or $null -eq $data.hostBeforeBase64 -or [IO.File]::Exists($sentinel)){throw ('signed-positive-failed: '+($positive|ConvertTo-Json -Compress))}
  $previousPolicy=$env:PSExecutionPolicyPreference
  try{$env:PSExecutionPolicyPreference='Restricted';$restricted=Invoke-Bootstrap (Join-Path $root 'bootstrap.exe')}finally{$env:PSExecutionPolicyPreference=$previousPolicy}
- if($restricted.exitCode -eq 0 -or [IO.File]::Exists($sentinel)){throw 'OS-script-policy-bypassed'}
+ if($restricted.exitCode -ne 0 -or [IO.File]::Exists($sentinel)){throw 'compiled-bootstrap-depends-on-script-policy'}
  $sigPath=Join-Path $root 'bootstrap.inventory.v1.sig';$signature=[IO.File]::ReadAllBytes($sigPath);$signature[0]=$signature[0] -bxor 1;[IO.File]::WriteAllBytes($sigPath,$signature)
  $badSignature=Invoke-Bootstrap (Join-Path $root 'bootstrap.exe');if($badSignature.exitCode -eq 0 -or [IO.File]::Exists($sentinel)){throw 'invalid-signature-executed-entry'}
  Sign-Inventory -Role production

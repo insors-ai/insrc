@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-03036509-d391-40cc-9f3a-2a5e9613563d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.765Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Qualify durable save and interaction latency",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#577",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5e6dac19300bde08987d3345ca4d81776386935eb9dbb065ed4f19d5f58201fc",
+        "at": "2026-12-07T13:43:06.765Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.767Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify durable save and interaction latency",
+    "summary": "Measure reference browser and actual local-disk acknowledgement performance at maximum single-record components and representative historical head size, independently of behavior qualification.",
+    "size": "M",
+    "order": 11,
+    "acceptanceChecks": [
+      "After10edit/2tab warmup, >=100trusted edits and40tabs with raw file-ack samples meet p95 input<=100ms/tab<=150ms/durable ack<=500ms on recorded local filesystem, including32questions/32options/256KiB components and>=100historic groups. No memory timing substitution.",
+      "Retain raw samples, exact head bytes, hardware/OS/filesystem/Chrome/VSCode/Node versions and source hashes. Uncontended healthy storage and delayed fault samples are reported separately; no silent exclusions, percentile substitution or weakened budgets."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native durable Q&A input tab and acknowledgement meet reference performance budgets"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

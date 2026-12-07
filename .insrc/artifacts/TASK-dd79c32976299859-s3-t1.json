@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c00b6706-7221-45cd-8392-7a873618bd0d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.736Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Define persisted Q&A state and reader capability",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#567",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "3a51a52cba6c4cd983b8f046714b6aa9899914260f44817a719f943cf4c29913",
+        "at": "2026-12-07T13:43:06.736Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.737Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Define persisted Q&A state and reader capability",
+    "summary": "Add proposed qa-session-state.ts sc4 types/validation and capability inspection, composing existing sc1 schemas/limits and consuming sc2/sc5. Separate absent legacy data, supported records and unknown/corrupt data; no production enablement.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Validates scoped identities/hashes, component byte/Unicode limits, revision/phase/draft/terminal/delivery combinations, unique records/resolution ids and at most one unresolved group without coercion.",
+      "Unsupported/corrupt/future payload remains preserved, read-only and distinct from missing state; immutable supported snapshots are defensive copies.",
+      "No shared sc1/sc2/sc3/sc5 wire/answer semantics changed; no generic whole-head256KiB limit or historical truncation introduced."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "persisted Q&A validation preserves exact shared semantics and component bounds"
+      },
+      {
+        "level": "unit",
+        "name": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

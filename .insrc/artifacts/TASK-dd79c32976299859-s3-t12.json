@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-15d8d4a5-2c84-42ee-a69f-430373f16837",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.769Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Run complete S003 qualification self-review and BUILD handoff",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#578",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "9eb81c886a6cdb50aa17567cf3bc1dba4ddc8b52335437392b35aeb6c38f7932",
+        "at": "2026-12-07T13:43:06.769Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.771Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Run complete S003 qualification self-review and BUILD handoff",
+    "summary": "Bind approved upstreams and exact sources, run canonical backend/extension builds and full affected S001/S002/S003 suites, critically review all tasks/cross-story contracts and persist final BUILD/TESTS evidence.",
+    "size": "M",
+    "order": 12,
+    "acceptanceChecks": [
+      "Every S003 ac1–ac4 maps to substantive passing named cases; all required prior affected and new tests ran with zero missing/skipped/failure/cancellation, retained logs/source hashes and owned cleanup.",
+      "Canonical build, extension host/webview typechecks/bundle, CSP/import boundaries and current sequence/source consistency pass on frozen sources; LLD/HLD/PLAN approvals/revisions/hashes bound exactly.",
+      "BUILD starts Epic impact: and names s1/s2; record all fixes, disk/performance/crash evidence and limits including legacy chat-panel-only forced exit, no installed VSCodeGUI/physical-power-loss/provider qualification. No production authoring/queue cutover enabled."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "S003 canonical backend extension builds and browser import boundaries pass"
+      },
+      {
+        "level": "smoke",
+        "name": "S003 all required current and affected predecessor cases pass without missing or skipped coverage"
+      },
+      {
+        "level": "smoke",
+        "name": "S003 qualification and critical self-review bind exact sources approved artifacts and retained evidence"
+      }
+    ],
+    "planTaskId": "t12"
+  },
+  "citations": []
+}

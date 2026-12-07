@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "3c64610d9e7d37815714dae9e1e413a625ed5fc7fa3bc35cadcc8c1eba7a0b0f",
+        "at": "2026-12-07T13:52:36.281Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-e3ef08fb-632c-4da3-bb27-e05c18744ffc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:51:07.672Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "revision": 1,
+    "updatedAt": "2026-12-07T13:51:07.672Z",
+    "authoredBy": "controller",
+    "epicSlug": "present-structured-q-chat"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: s1 supplies unchanged pure sc1/sc2/sc5 schemas/validation/reference memory semantics; s2 supplies unchanged sc3 controller/renderer and refusal/uncertainty behavior. All52 S002 source manifest hashes matched before S003 edits. T1 adds sc4-only persisted-state inspection with independent component budgets, canonical request hash/session binding, closed metadata/lifecycle checks, immutable terminal validation, historical identity/resolution uniqueness and defensive snapshots. Unknown/future/corrupt state stays preserved/read-only, distinct from absent legacy state. No generic file writes, UI/provider/queue enablement or changed shared semantics. Canonical test coordinator run c94bdc87-cf87-4533-8f42-324692ceaa98 passed both required cases and full backend build; extension noEmit typecheck clean; source commit b9d65619d. Later tasks provide durable storage, wrapper guards, restore, native fault/browser/performance qualification.",
+    "testRecord": {
+      "md": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T13:51:07.672Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-session-state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T13:51:07.672Z"
+      }
+    ],
+    "commit": "b9d65619d"
+  },
+  "citations": []
+}

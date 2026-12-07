@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-89c0d619-1d79-4667-ba5b-fbb9ba30ae86",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.757Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Qualify real file failures cross-window races and process recovery",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#575",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "3447970ef5a2e102b1df73cc8e25062017d4df566ed863c421c1b51243e1384d",
+        "at": "2026-12-07T13:43:06.757Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.759Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify real file failures cross-window races and process recovery",
+    "summary": "Add native filesystem/owned-child tests with publication pause points, failures at all I/O boundaries, independent writers and fresh-process restore; retain diagnostic evidence without answer text.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "Crash matrix covers rows/temp/file-sync/rename/dir-sync/commit-before-ack and later generic metadata rewrite; cold restore sees complete old/new revision and terminal+ready intent inseparable.",
+      "Two actual store instances and stale views prove CAS, current-state return, idempotent terminal retry and historical resolution uniqueness; equal stats do not substitute for exact head digest.",
+      "All children/locks/profiles owned and awaited; unknown publication cannot produce storage-refused or duplicate writes. Platform/file-system sync scope recorded; SIGKILL is not labeled physical power loss."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent"
+      },
+      {
+        "level": "integration",
+        "name": "independent file writers reject stale views and recover after proven owner exit"
+      },
+      {
+        "level": "integration",
+        "name": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

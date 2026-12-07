@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8b8b5596-d44c-443c-aa5f-054e9360b0e8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.745Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Persist host mutations and immutable transcript admission anchors",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#571",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "16a5e53caa84bee507648311cd64d821278c216da4bc3271267dde78b63bbd48",
+        "at": "2026-12-07T13:43:06.745Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.746Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Persist host mutations and immutable transcript admission anchors",
+    "summary": "Implement existing admit/activate/delivery-transition port with trusted injected verifier, plus sc4 QaTranscriptRef type and one rows-first durable admission anchor. Add safe inert handling for new row variant wherever required to keep builds coherent.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Consume exact sc2 proof/ownership/lifecycle rules; host-only mutations are unreachable from browser/model actions and never launch a provider.",
+      "Admission writes/syncs immutable reference before head; interrupted orphan is inert and retries reconcile stable identity without duplicate anchors. Preparing cannot become actionable without authentic terminal+exit verification.",
+      "Delivery transitions preserve response/resolution immutability and expectedRevision/owner token checks; no producer proof is fabricated from restored decoder data. Production admission remains disabled."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions"
+      },
+      {
+        "level": "integration",
+        "name": "admission anchors are durable idempotent and inert before canonical head publication"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

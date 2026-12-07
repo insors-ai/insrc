@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "a1451848ef0ddf26621b896e039b79aa2c1ffc9a8ac57779dc5066e0b10f0c91",
+        "at": "2026-12-07T13:51:08.032Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "createdAt": "2026-12-07T13:51:07.672Z",
+    "updatedAt": "2026-12-07T13:51:07.672Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "epicSlug": "present-structured-q-chat",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "b9d65619d",
+        "ranAt": "2026-12-07T13:51:07.672Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "persisted Q&A validation preserves exact shared semantics and component bounds",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+                "title": "persisted Q&A validation preserves exact shared semantics and component bounds",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+                "title": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 741,
+            "titles": [
+              {
+                "title": "persisted Q&A validation preserves exact shared semantics and component bounds",
+                "result": "pass"
+              },
+              {
+                "title": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

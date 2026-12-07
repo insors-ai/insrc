@@ -322,8 +322,9 @@
     "reason": "A test seam: tests replace it in their own thread; production code only reads the default, so a per-thread copy is correct."
   },
   "src/daemon/approval.ts#approvalBroker": {
-    "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "class": "one-owner",
+    "owner": "main",
+    "reason": "The daemon's one approval exchange: approval.subscribe and approval.answer are served on the main thread and workers ask it over the hub. A worker's copy of the module builds one that is never asked: getApprovalGate returns the installed proxy and the local handlers refuse."
   },
   "src/daemon/approval.ts#workerGate": {
     "class": "per-thread",
@@ -883,7 +884,7 @@
   },
   "src/daemon/tools/call-handler.ts#nextRequestId": {
     "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "reason": "Numbers the frames of the tools.call runs on this thread. The socket server replaces a frame's id with the client's request id, so equal numbers on two threads cannot be confused."
   },
   "src/daemon/tools/config.ts#changed": {
     "class": "per-thread",
@@ -895,23 +896,23 @@
   },
   "src/daemon/tools/convert-text.ts#attemptDeadlineMs": {
     "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "reason": "A test seam: tests replace it in their own thread; production code only reads the default, so a per-thread copy is correct."
   },
   "src/daemon/tools/convert-text.ts#tail": {
     "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "reason": "Keeps the model conversions of one thread serial, so one session's tool calls never reach the provider side by side. Different sessions' model calls already run side by side."
   },
   "src/daemon/tools/executor.ts#commonSetting": {
     "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "reason": "A test seam: tests replace it in their own thread; production code only reads the default, which reads the setting from the config file on each call."
   },
   "src/daemon/tools/executor.ts#gate": {
     "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "reason": "A test seam: tests replace it in their own thread; production code only reads the default, getApprovalGate, which on a worker returns that worker's proxy to the main thread's broker."
   },
   "src/daemon/tools/hooks.ts#hooks": {
     "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "reason": "A registry of rules filled at start-up on every thread that runs tools (tools/register-daemon-tools.ts); each thread builds the same contents."
   },
   "src/daemon/tools/provenance.ts#originals": {
     "class": "per-thread",
@@ -927,7 +928,7 @@
   },
   "src/daemon/tools/shell-helper.ts#timeoutScale": {
     "class": "per-thread",
-    "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
+    "reason": "A test seam: tests replace it in their own thread; production code only reads the default, so a per-thread copy is correct."
   },
   "src/daemon/tools/tool-signal.ts#storage": {
     "class": "per-thread",

@@ -11,7 +11,7 @@ export class QaTestNode {
   setAttribute(k:string,v:string){this.attrs[k]=v;}
   getAttribute(k:string){return this.attrs[k];}
   addEventListener(k:string,f:(e:any)=>void){(this.listeners[k]??=[]).push(f);}
-  focus(){this.ownerDocument.activeElement=this;}
+  focus(){let n:QaTestNode|undefined=this;while(n){if(n.hidden||n.disabled)return;n=n.parent;}this.ownerDocument.activeElement=this;}
   fire(k:string,e:any={}){for(const f of this.listeners[k]??[])f({preventDefault(){},...e});}
   click(){if(!this.disabled){if(this.type==='radio'){walk(this.ownerDocument.root).filter(n=>n.name===this.name).forEach(n=>n.checked=false);this.checked=true;}if(this.type==='checkbox')this.checked=!this.checked;this.fire('click');if(this.type==='radio'||this.type==='checkbox')this.fire('change');}}
 }

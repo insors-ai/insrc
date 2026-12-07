@@ -11,7 +11,7 @@ export interface QaRendererCallbacks {
   reload(): void;
 }
 export interface QaRenderer {
-  update(projection: QaProjection, answers?: readonly QaAnswer[], activeQuestionId?: string, frozen?: boolean): void;
+  update(projection: QaProjection, answers?: readonly QaAnswer[], activeQuestionId?: string, frozen?: boolean, unsettled?: boolean): void;
   dispose(): void;
 }
 export const QA_WIDGET_STYLE = `
@@ -37,7 +37,7 @@ export const QA_WIDGET_STYLE = `
 export function qaWidgetRendererSource(): string { return String.raw`function(document, root, initial, callbacks) {
   var serial = (document.__insrcQaSerial || 0) + 1; document.__insrcQaSerial = serial;
   var prefix = 'insrc-qa-' + serial + '-', projection, answers = [], active, frozen = false, disposed = false;
-  var nodes = new Map(), tabs = new Map(), feedbackOpen=false, request = initial.record.request;
+  var nodes = new Map(), tabs = new Map(), lastFocusIssue='', feedbackOpen=false, request = initial.record.request;
   var widget = el('section', root); widget.className = 'insrc-qa'; widget.setAttribute('aria-label', request.title);
   el('h3', widget, request.title); if (request.description) el('p', widget, request.description);
   var tablist = request.questions.length > 1 ? el('div', widget) : null;
@@ -64,8 +64,8 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
   function editable() { return !disposed && projection.editable && projection.record.phase === 'pending' && !frozen; }
   function resolve(kind) { if (editable()) callbacks.resolve(kind, kind === 'submitted' || !terminalFeedback.value.trim() ? undefined : terminalFeedback.value); }
   function labelInput(parent, label, type, name) { var l = el('label', parent), i = el('input', l); i.type = type; i.name = name; el('span', l, label); return i; }
-  function emit(q, n) {
-    if (!editable()) return;
+  function emit(q, n, compositionEnd) {
+    if (disposed || !editable()&&!compositionEnd) return;
     var value;
     if (n.alternative && n.alternative.checked) value = {type:'alternative',text:n.alternativeText.value};
     else if (q.type === 'text') value = {type:'text',text:n.text.value};
@@ -95,7 +95,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
       n.selectionMode.checked=true; var l=el('label',field,'Alternative answer'); n.alternativeText=el('textarea',l); n.alternativeText.hidden=true; n.controls.push(n.selectionMode,n.alternative,n.alternativeText);
     }
     n.controls.forEach(function(i){ i.setAttribute('aria-describedby',prompt.id+' '+n.error.id); i.addEventListener(i.tagName.toLowerCase()==='textarea'?'input':'change',function(){emit(q,n);});
-      if (i.tagName.toLowerCase()==='textarea') { i.addEventListener('compositionstart',function(){if(editable()) callbacks.composition(q.id,true);}); i.addEventListener('compositionend',function(){if(editable()){emit(q,n);callbacks.composition(q.id,false);}}); }
+      if (i.tagName.toLowerCase()==='textarea') { i.addEventListener('compositionstart',function(){if(editable()) callbacks.composition(q.id,true);}); i.addEventListener('compositionend',function(){emit(q,n,true);callbacks.composition(q.id,false);}); }
     }); nodes.set(q.id,n);
     if (tablist) {
       var tab=el('button',tablist,q.title); tab.type='button'; tab.id=id+'-tab'; tab.setAttribute('role','tab'); tab.setAttribute('aria-controls',panel.id); panel.setAttribute('aria-labelledby',tab.id); tabs.set(q.id,tab);
@@ -106,15 +106,15 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
   function navigate(id, focus) { if(disposed)return; active=id; paintTabs();if(focus && tabs.has(id))tabs.get(id).focus();if(editable())callbacks.navigate(id); }
   function paintTabs() { nodes.forEach(function(n,id){n.panel.hidden=id!==active;}); tabs.forEach(function(t,id){t.tabIndex=id===active?0:-1;t.setAttribute('aria-selected',String(id===active));var q=request.questions.find(function(q){return q.id===id;}),a=answers.find(function(a){return a.questionId===id;});var entered=!!a&&(a.value.type==='boolean'||a.value.type==='single'||a.value.type==='multiple'&&a.value.optionIds.length>0||(a.value.type==='text'||a.value.type==='alternative')&&!!a.value.text.trim());var state=projection.issues.some(function(i){return i.questionId===id;})?'Error':entered?'Answer entered':'Unanswered';t.setAttribute('aria-label',q.title+', '+(q.required?'required':'optional')+', '+state);}); }
   function valueText(q,a) { if(!a)return 'No answer';var v=a.value;if(v.type==='boolean')return v.value?'Yes':'No';if(v.type==='single')return (q.options.find(function(o){return o.id===v.optionId;})||{}).label||'Unknown option';if(v.type==='multiple')return q.options.filter(function(o){return v.optionIds.indexOf(o.id)>=0;}).map(function(o){return o.label;}).join(', ')||'No selection';return v.text; }
-  function update(p, localAnswers, activeId, isFrozen) {
+  function update(p, localAnswers, activeId, isFrozen, unsettled) {
     if(disposed)return; projection=p; answers=localAnswers||p.record.draft.answers; frozen=!!isFrozen;active=activeId||p.record.draft.activeQuestionId;
     if(!nodes.has(active))active=request.questions[0].id;
     var can=editable(); body.hidden=!p.editable||p.record.phase!=='pending'; if(tablist)tablist.hidden=body.hidden;
     terminalFeedback.hidden=body.hidden||!feedbackOpen;terminalFeedback.disabled=!can;feedbackToggle.hidden=body.hidden;feedbackToggle.disabled=!can;submit.hidden=reject.hidden=cancel.hidden=body.hidden;submit.disabled=reject.disabled=cancel.disabled=!can;
-    retry.hidden=reload.hidden=body.hidden||p.saveState!=='error';retry.disabled=reload.disabled=!can;
+    retry.hidden=reload.hidden=body.hidden||p.saveState!=='error';retry.disabled=!p.editable||p.record.phase!=='pending';reload.disabled=retry.disabled||!!unsettled;submit.disabled=submit.disabled||p.saveState==='error';
     nodes.forEach(function(n,id){ var a=answers.find(function(x){return x.questionId===id;}); var v=a&&a.value;
       n.controls.forEach(function(i){i.disabled=!can;});
-      n.choices.forEach(function(c){c.input.checked=!!v&&((v.type==='boolean'&&c.value===v.value)||(v.type==='single'&&c.value===v.optionId)||(v.type==='multiple'&&v.optionIds.indexOf(c.value)>=0));});
+      if(!v||v.type!=='alternative')n.choices.forEach(function(c){c.input.checked=!!v&&((v.type==='boolean'&&c.value===v.value)||(v.type==='single'&&c.value===v.optionId)||(v.type==='multiple'&&v.optionIds.indexOf(c.value)>=0));});
       function setValue(i,value){if(i && i.value!==value)i.value=value;}
       if(n.text)setValue(n.text,v&&v.type==='text'?v.text:'');
       if(n.comment)setValue(n.comment,a&&a.comment||'');
@@ -130,7 +130,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
       if(delivery&&delivery.state==='blocked')el('p',summary,delivery.message);
     }
     var first=p.issues.find(function(i){return i.questionId&&nodes.has(i.questionId);});
-    if(first && p.saveState==='error' && can){active=first.questionId;paintTabs();var n=nodes.get(active);var focusControl=n.alternative&&n.alternative.checked?n.alternativeText:n.controls[0];if(focusControl)focusControl.focus();}
+    var focusIssue=first?JSON.stringify(first):'';if(first && focusIssue!==lastFocusIssue && p.saveState==='error' && can){active=first.questionId;paintTabs();var n=nodes.get(active);var focusControl=n.alternative&&n.alternative.checked?n.alternativeText:n.controls[0];if(focusControl)focusControl.focus();}lastFocusIssue=focusIssue;
   }
   update(initial);
   return {update:update,dispose:function(){disposed=true;widget.remove();}};

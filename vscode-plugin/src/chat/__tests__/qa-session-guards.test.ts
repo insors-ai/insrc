@@ -76,6 +76,21 @@ test('generic stale and forged session saves cannot replace canonical Q&A', () =
     memo.create('codex'); assert.ok(values.has(SESSION_PREFIX + saved.id), 'unsupported Memento writer cannot evict Q&A');
     values.set(SESSION_PREFIX + saved.id, { id: saved.id, provider: 'future', qaState: saved.qaState });
     assert.throws(() => memo.save({ ...saved, qaState: undefined }), QaSessionWriteRefused, 'invalid core head cannot hide existing Q&A');
+
+    const plainValues = new Map<string, unknown>();
+    const plainMemo = createMementoChatSessionStore({ memento: memento(plainValues) });
+    const retained = plainMemo.create('codex');
+    assert.throws(() => { retained.qaState = qaState([qaPending({ ...qaScope, sessionId: retained.id })]); }, TypeError);
+    assert.equal((plainValues.get(SESSION_PREFIX + retained.id) as ChatSession).qaState, undefined, 'create reserves Q&A before sharing a legacy object');
+    assert.throws(() => Object.defineProperty(retained, 'qaState', { value: qaState([]) }), TypeError);
+    const loaded = plainMemo.get(retained.id)!;
+    assert.throws(() => { loaded.qaState = qaState([qaPending({ ...qaScope, sessionId: retained.id })]); }, TypeError);
+    assert.equal(plainMemo.get(retained.id)!.qaState, undefined, 'ordinary get cannot inject Q&A by alias');
+    assert.throws(() => plainMemo.save({ ...loaded, qaState: qaState([]) }), QaSessionWriteRefused);
+    const fresh = plainMemo.draft('codex'); plainMemo.save(fresh);
+    assert.throws(() => { fresh.qaState = qaState([]); }, TypeError, 'first save reserves a retained draft too');
+    assert.equal(JSON.stringify(plainValues.get(SESSION_PREFIX + fresh.id)).includes('qaState'), false, 'the reservation adds no stored schema field');
+
   } finally { f.close(); }
 });
 

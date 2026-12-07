@@ -608,10 +608,16 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
     void memento.update(INDEX_KEY, ids);
   };
 
+  // Legacy callers intentionally share ordinary session objects. Reserve this unsupported
+  // field before exposing/persisting one so an alias cannot author Q&A behind save's fence.
+  const reserveQaField = (session: ChatSession): ChatSession => {
+    Object.defineProperty(session, 'qaState', { value: undefined, enumerable: false, writable: false, configurable: false });
+    return session;
+  };
   const get = (id: string): ChatSession | undefined => {
     try {
       const raw = memento.get<unknown>(SESSION_PREFIX + id);
-      return isSession(raw) ? hasQaState(raw) ? structuredClone(raw) : raw : undefined;
+      return isSession(raw) ? hasQaState(raw) ? structuredClone(raw) : reserveQaField(raw) : undefined;
     } catch {
       return undefined;
     }
@@ -620,7 +626,8 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
   const save = (session: ChatSession): void => {
     if (hasQaState(session) || hasQaState(memento.get<unknown>(SESSION_PREFIX + session.id))) throw new QaSessionWriteRefused();
     // E202611031bd72813:S001: never regress or drop the active-chat fields on a stale write.
-    const toWrite = mergeActiveChatFields(session, get(session.id));
+    reserveQaField(session);
+    const toWrite = reserveQaField(mergeActiveChatFields(session, get(session.id)));
     toWrite.savedAt = now(); // persisted write-order signal (ISSUE-b16c94b48deb035a)
     void memento.update(SESSION_PREFIX + toWrite.id, toWrite);
     const ids = readIndex();

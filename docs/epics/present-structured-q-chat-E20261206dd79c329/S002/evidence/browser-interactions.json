@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-07T06:50:26.461Z",
+  "at": "2026-12-07T06:54:16.799Z",
   "node": "v22.22.1",
   "reference": {
     "os": "linux",
@@ -26,7 +26,7 @@
     "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "422d871003024adf4773036eeea95639a85fc5c075c1f1f2964d6278f744aa53",
     "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "a173c873648a77daeda559f2dc66a0f68645f59f7f29c2746b52848a50ab6712",
     "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "5e39f0221843c207246f63cfddd260630a3a5ac2c86e9d07ad210e855a86c8d5",
-    "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "51e1dc9fe5ca03d5f7c0045a6f48f4eb4d4445d450a372678edbfddc129aa820",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
     "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
     "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "b508196645bbad8da0d9c5bfb57fed1050680c0ed49134a2a227762fc263b110",
     "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "5589745cf65b4d9a25cfe680a6e6f36b3d3e250ec2a63fd4121f070b7d6a8c3d"
@@ -39,7 +39,9 @@
     "delayed port IME composition/caret/selection/scroll",
     "textarea newline and Escape inert",
     "immutable submitted/rejected/cancelled summaries",
-    "exclusive alternative mode buffers"
+    "exclusive alternative mode buffers",
+    "failed-save text retention and explicit reload",
+    "post-terminal native/stale interactions cannot mutate outcomes"
   ],
   "limits": [
     "Local Chrome with the actual nonce shell and injected memory controller, not the installed VS Code GUI or native provider delivery."

@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-12-07T04:51:32.888Z",
+  "method": "Local headless Chrome, generated companion, Fit view",
+  "checks": [
+    {
+      "name": "ux-mock",
+      "fit": true,
+      "svg": 0,
+      "title": "insrc · UX mock",
+      "links": [
+        "./LLD.md"
+      ]
+    },
+    {
+      "name": "sequence-diagram",
+      "fit": true,
+      "svg": 1,
+      "title": "insrc · Sequence diagram",
+      "links": [
+        "./LLD.md"
+      ]
+    }
+  ],
+  "limits": [
+    "Structural companion styling only; native-theme and keyboard execution qualification belongs to S002 build."
+  ]
+}

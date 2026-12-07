@@ -23,7 +23,7 @@ test('Q&A acknowledgement follows durable publication and directory synchronizat
   const f = fixture();
   publishQaHead(f.fs, path, 'before', 'after', { rows: [rows], owns: () => { assert.equal(f.fake.files.get(path), 'before'); return true; } });
   assert.equal(f.fake.files.get(path), 'after');
-  assert.deepEqual(f.events, ['sync-file:' + rows, 'exclusive:' + tmp, 'sync-file:' + tmp, 'rename-before', 'rename-after', 'sync-file:' + path, 'sync-dir:/sessions', 'sync-dir:/']);
+  assert.deepEqual(f.events, ['sync-file:' + path, 'sync-dir:/sessions', 'sync-dir:/', 'sync-file:' + rows, 'exclusive:' + tmp, 'sync-file:' + tmp, 'rename-before', 'rename-after', 'sync-file:' + path, 'sync-dir:/sessions', 'sync-dir:/']);
   assert.equal(f.fake.files.has(tmp), false);
   const replacementOps = f.fake.ops('writeText', 'appendText', 'rename', 'truncate', 'remove');
   assert.equal(replacementOps.filter(c => c.path === path && c.op !== 'rename').length, 0, 'never overwrite/truncate canonical bytes in place');
@@ -33,14 +33,14 @@ test('Q&A acknowledgement follows durable publication and directory synchronizat
 });
 
 test('publication-stage failures distinguish definite refusal from uncertainty', () => {
-  for (const point of ['sync-file:' + rows, 'exclusive:' + tmp, 'sync-file:' + tmp]) {
+  for (const point of ['sync-file:' + path, 'sync-dir:/sessions', 'sync-dir:/', 'sync-file:' + rows, 'exclusive:' + tmp, 'sync-file:' + tmp]) {
     const f = fixture(); f.fail(event => event === point);
     assert.throws(() => publishQaHead(f.fs, path, 'before', 'after', { rows: [rows] }), QaStorageRefused);
     assert.equal(f.fake.files.get(path), 'before'); assert.equal(f.fake.files.has(tmp), false);
     assert.equal(f.fake.ops('rename').length, 0);
   }
   for (const point of ['rename-before', 'rename-after', 'sync-file:' + path, 'sync-dir:/sessions', 'sync-dir:/']) {
-    const f = fixture(); f.fail(event => event === point);
+    const f = fixture(); f.fail(event => event === point && (point.startsWith('rename') || f.events.includes('rename-after')));
     assert.throws(() => publishQaHead(f.fs, path, 'before', 'after'), QaPublicationUncertain);
     assert.equal(f.fake.files.get(path), point === 'rename-before' ? 'before' : 'after');
     assert.equal(f.fake.ops('rename').length, point === 'rename-before' ? 0 : 1, 'no rollback or second publish');

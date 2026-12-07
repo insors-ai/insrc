@@ -48,11 +48,30 @@ The compiler's CS0162 warning comes from the fixture's constant absent-config
 profile; it is retained in evidence. Earlier development-driver failures remain
 recorded locally and are not presented as product or qualification results.
 
-T9 must freeze/package the policy, include and retain `context-probe.exe` in its
-signed inventory and wire the data proposal through the fixed entry. This task
-provides actual observer/probe/decoder implementations and native development
-proof, not release-owned packaging, enrollment, production activation or the full
-replacement/timeout/fault matrix. T16/T17 remain required on final owned bytes.
+The first registered gate passed tests/typechecking but rejected two integration
+checks: the authenticated entry omitted the Linux proposal, and the helper path
+was passed in Windows syntax. The correction forwards a bounded data proposal
+through the native root and signed entry, maps the owner's fixed helper path to
+the admitted `/mnt/<drive>/` layout, and includes/retains the actual context helper
+in the authenticated asset inventory. The bootstrap now verifies all six named
+assets; old incomplete inventories fail closed. T9 supplies release-owned outputs
+and trust rather than implementing this request plumbing later.
+
+The prepared full signed fixture is
+`scripts/__tests__/fixtures/wsl-preflight-signed.py` with its Linux helper. It
+compiles the actual Windows images, prepares a fresh private Linux source-actor
+and five roots, signs the actual complete inventory using an ephemeral test
+issuer, and calls the real root with the actual prepared Linux probe. Its default
+run honors existing OS policy. The native default-policy check authenticated the
+assets but refused both `.ps1` files because scripting is disabled; both current
+fixture roots were removed. Full positive verification is pending an explicit
+process-only RemoteSigned exception for this new T5 fixture. The earlier exception
+covered the T4 authentication fixture. No policy change has been made by this test.
+
+This remains development proof, not release-owned packaging, enrollment,
+production activation or the full replacement/timeout/fault matrix. T16/T17
+remain required on final owned bytes. The registered T5 result remains failed
+until the corrected full path is verified and validation is rerun.
 
 The ext4 UUID probe uses the existing read-only kernel operation documented in
 [Linux's ext4 ioctl implementation](https://github.com/torvalds/linux/blob/v6.6/fs/ext4/ioctl.c),
@@ -64,3 +83,9 @@ required qualification cases are built and validated, as instructed by the user.
 
 T4’s signed bootstrap regression also passed after the observer/library changes:
 positive observation 10344ms, authentication-stall refusal 10049ms, all signature/role/lane/byte/policy negatives refused, and current fixture cleanup confirmed.
+
+After the six-asset/request-wiring correction, the existing authorized T4
+authentication fixture also passed: positive 7436ms, authentication stall refusal
+11817ms, signature/role/lane/byte/policy negatives refused, current fixture cleanup
+confirmed. Its Linux stub remains authentication-only; it does not substitute
+for the prepared full T5 positive test.

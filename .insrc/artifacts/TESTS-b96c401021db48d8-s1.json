@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 5,
-        "contentHash": "fb212cecb45c252f54d399a3843f4a230a7eea302f281cae709f0e025f67f079",
-        "at": "2026-12-07T06:03:21.379Z",
+        "number": 6,
+        "contentHash": "0a4fe2e7a6d6a84164cf1e9a8bc60854b8b326a7f029bbbf5caf746556025426",
+        "at": "2026-12-07T07:04:33.000Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T06:03:21.310Z",
+    "updatedAt": "2026-12-07T07:04:32.911Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 5
+    "revision": 6
   },
   "body": {
     "tasks": [
@@ -408,6 +408,68 @@
               },
               {
                 "title": "WSL host opaque Linux frames and bounded transport never turn missing data into capability evidence",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "fb84b3a61",
+        "ranAt": "2026-12-07T07:04:32.911Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "unit: WSL detection cannot be bypassed by removing or forging environment hints",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-environment.test.ts",
+                "title": "WSL detection cannot be bypassed by removing or forging environment hints",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-environment.test.ts",
+                "title": "Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Linux preflight rejects foreign nested mounts, missing interop and unsafe user context before effects",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-environment.test.ts",
+                "title": "Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-environment.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 491,
+            "titles": [
+              {
+                "title": "WSL detection cannot be bypassed by removing or forging environment hints",
+                "result": "pass"
+              },
+              {
+                "title": "Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots",
+                "result": "pass"
+              },
+              {
+                "title": "Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects",
                 "result": "pass"
               }
             ],

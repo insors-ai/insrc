@@ -1,0 +1,80 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "finalNativeFixture": {
+    "kind": "insrc-wsl-host-signed-development-fixture-v1",
+    "authority": "ephemeral test issuer; genuine RSA verification, not release qualification",
+    "positive": {
+      "exitCode": 0,
+      "elapsedMs": 7436,
+      "stdout": "{\"version\":1,\"hostBeforeBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJiZWZvcmUiLCJ2ZXJzaW9uIjoxfQ==\",\"hostAfterBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJhZnRlciIsInZlcnNpb24iOjF9\",\"linuxBase64\":\"eyJ1aWQiOjEwMDAsInVzZXIiOiJzdWJob2dob3NoIn0K\"}\r\n",
+      "stderr": "insrc Linux diagnostic-base64 dwBzAGwAOgAgAE4AZQBzAHQAZQBkACAAdgBpAHIAdAB1AGEAbABpAHoAYQB0AGkAbwBuACAAaQBzACAAbgBvAHQAIABzAHUAcABwAG8AcgB0AGUAZAAgAG8AbgAgAHQAaABpAHMAIABtAGEAYwBoAGkAbgBlAC4ADQAKAA==\r\n"
+    },
+    "restrictedPolicy": {
+      "exitCode": 2,
+      "elapsedMs": 252,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-operation\",\"version\":1}\r\n",
+      "stderr": "insrc bootstrap diagnostic-base64 ZXJyb3JzPVRydWUgb3V0cHV0PTA7IEZpbGUgQzpcVXNlcnNcU3ViaG9HaG9zaFxBcHBEYXRhXExvY2FsXFRlbXBcaW5zcmMtd3NsLXNpZ25lZC1maXh0dXJlLTRiODYwZmZkNzQzNDRjMTZiNWYwMDBmYTNlMGY5ZThjXHdzbC1lbnZpcm9ubWVudC5wczEgY2Fubm90IGJlIGxvYWRlZCBiZWNhdXNlIHJ1bm5pbmcgc2NyaXB0cyBpcyBkaXNhYmxlZCBvbiB0aGlzIHN5c3RlbS4gRm9yIG1vcmUgaW5mb3JtYXRpb24sIHNlZSBhYm91dF9FeGVjdXRpb25fUG9saWNpZXMgYXQgaHR0cHM6L2dvLm1pY3Jvc29mdC5jb20vZndsaW5rLz9MaW5rSUQ9MTM1MTcwLjsgRmlsZSBDOlxVc2Vyc1xTdWJob0dob3NoXEFwcERhdGFcTG9jYWxcVGVtcFxpbnNyYy13c2wtc2lnbmVkLWZpeHR1cmUtNGI4NjBmZmQ3NDM0NGMxNmI1ZjAwMGZhM2UwZjllOGNcd3NsLWVudmlyb25tZW50LWVudHJ5LnBzMSBjYW5ub3QgYmUgbG9hZGVkIGJlY2F1c2UgcnVubmluZyBzY3JpcHRzIGlzIGRpc2FibGVkIG9uIHRoaXMgc3lzdGVtLiBGb3IgbW9yZSBpbmZvcm1hdGlvbiwgc2VlIGFib3V0X0V4ZWN1dGlvbl9Qb2xpY2llcyBhdCBodHRwczovZ28ubWljcm9zb2Z0LmNvbS9md2xpbmsvP0xpbmtJRD0xMzUxNzAu\r\ninsrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "invalidSignature": {
+      "exitCode": 2,
+      "elapsedMs": 129,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-signature\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "wrongRole": {
+      "exitCode": 2,
+      "elapsedMs": 123,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"inventory-subject\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "wrongLane": {
+      "exitCode": 2,
+      "elapsedMs": 128,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"inventory-subject\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "changedAsset": {
+      "exitCode": 2,
+      "elapsedMs": 119,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"asset-digest\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "authenticationTimeout": {
+      "exitCode": 2,
+      "elapsedMs": 11817,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"timeout\",\"version\":1}\r\n",
+      "stderr": ""
+    },
+    "sourceSha256": "997440b4dca32c1d12b58cd703b61123643d9ee3f82bf8d7f9617a6cc79d3139",
+    "publicModulusSha256": "d18a5ff70b4e8fdb27f37c7cdde07ca1db8a60eaabd365f5a2c79757e1f5e419",
+    "publicModulusBase64": "2T7yZ0x7f1f8DlM7Fsib9lIoS9sB2xkm3HoX3iF0Y6c/Q3brZDJ5TIO5vBIibmUteA7Yi0GRGncZHy5bBjrrOt4DRSoS8/zmIpmsNRjLm3Nq+DP08GpQS8HB0OxX8WzB6k93Lw55RdLD6kyQjIR7sqcm9uPjW0HdDiYwOmJS2HmI/tfypKVE3smxyIU2YvuPpLW/rAl6kU9byTbxybpVlYLXCrBuZtOuopsm+ciUm2/SE0R4jHz1sMIwLLtCvu5/AtzVgP+MA7x/39NU1dYnWiZlbKzSoYt9r6kdLE4EoAyH1rgV3ido/UOJQHc/rcVg6nFLL/8uA5t+QKDLGCQpwORkBcrlAosaJuEuvpm8cGGxrRyv0EhpSrHkfAMZF8vALZBa+EOI8K/0vtHI62CBHDIeSFKX1bzByNfNQK3N+xSbDzNPHGH1kDQcUlQ0sft9nVFeR9xxm18vgAoFTKhjrmr98JU1L6s75CN4vQLQBAK5siQhSP54xwFIhkHPfkw1",
+    "inventoryBase64": "aW5zcmMtd3NsLWJvb3RzdHJhcC1pbnZlbnRvcnktdjEKbGFuZT1zb3VyY2UKcm9sZT1pbnN0YWxsZXIKb3BlcmF0aW9uPW9ic2VydmUtdjEKc2VxdWVuY2U9MQpvYnNlcnZlci5leGUgMTk0NTYgM2NkMTdmM2I4OTE0MjNhYWY4YTdmNzFjMjUxYWUxZGMxN2YwZDgwODI0NTBkMDNmM2NiNzM2ZTE4YzE3YjU3YQpjb250ZXh0LXByb2JlLmV4ZSAxOTQ1NiAzY2QxN2YzYjg5MTQyM2FhZjhhN2Y3MWMyNTFhZTFkYzE3ZjBkODA4MjQ1MGQwM2YzY2I3MzZlMThjMTdiNTdhCndzbC1lbnZpcm9ubWVudC5wczEgMTIyOTggYWRmNDMwNGI5ZmM3NzliZmE0YTQ5Y2UwYTVlYTJlNzJiZjkxZDBlOWIyOGI3NDMwMDU3ZjIyZWIxOWRmMjQzNQp3c2wtZW52aXJvbm1lbnQtZW50cnkucHMxIDE1MDQgM2FiNzY5MTRlNGM3MDIyNWU2Mjg1MmEwNzNkMzZjODJjYTRhYmExYjY5MDAyMWVkNjk0ODg0Yjk1NmM1ODBiZgp3c2wtZW52aXJvbm1lbnQtcHJvYmUuc2ggMTE4IGI2NzQ0NTRjMDFiNThhMTM2MjdlZjJiZTJmNTc0MTI2YmQ2YzFjNGUyNDdmN2ZlY2Y2M2Q3N2IzZmI5MWNlZGUKc3lzdGVtLXdzbC5leGUgMjc0NDMyIDUxZDkyZTZlNTY1MTYyZjRhODRmMmM5YjM0Y2MzMjBhZTI0ZjNkNWEyYzYxNDFmYWM0YjhkMTIyYjA1MTQ2ZmMK",
+    "signatureBase64": "D9+KhWnxf1Zel9PgPFKgA6IpuuNX8O4Cou2gVsX4kRPVUKYPn2z6vQk3X744FluQwxKK68IJAsh3KDb2cbF+vk0LfHbO0nqqMcbCl+wGMy0VcVUog/u9Xh0IcsBYAjESrBjSnZbWFYmbq2ESAuSD8QUIHCh8PSzz6+VGvfz+R7H7/V2ZjgaD1Yxqh9Ytnfx9Mh4GpciEBZ1T+s3LAtOMY6fP/UDLhkBtBOcoIEiuXFtO7IC8xPoaUdJt/n3YbtZJoYJ9ovHETLW4+rQ17iIk2PgVsArPvo6ZkKf7OIcAbIhuD0jCKNK7wnMH7lIm5Ww+rIObea6U8J04K9bqEn5HxDDqkPPJxEGNqw5lUuHb+BgQeVWqf7E/WRejygOq+AnglVVKqQAyCRBr4+l6lVz1z1h8lqnFS4Gct4SkVcG0aRo6Ac6th0YPpHvaCaGrHsg9xcCa31y+Nh+EM0otbA9WAp5y7Coqyb+5eOcn4fU+A1ItukgLi915LVCDd3BT5Xyt",
+    "imageSha256": "6fb0e1939caed203b5aa54968922c54eeb7738ac44c45f1853fcc6735f7f5be9",
+    "currentFixtureCleanupConfirmed": true
+  },
+  "jobId": "0ed25bc7-47a6-4ada-8980-880f5de23ea8",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "RemoteSigned"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ],
+  "stageCleanupConfirmed": true
+}

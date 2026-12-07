@@ -53,6 +53,9 @@ probe supervision, not the later daemon/controller lifecycle implementation.
 Normal PowerShell authorization remains active; the root does not disable
 execution policy. Child environments exclude loader and module overrides.
 
+The native root accepts an optional sixth canonical-base64 argument containing
+only the bounded Linux root proposal. It forwards this through the signed entry
+to the probe; fixed code paths and the immutable policy remain outside that data.
 The owner runs one operation in an isolated PowerShell utility and configures
 `Console.InputEncoding` as UTF-8 without a preamble before reading a request.
 .NET Framework `Process` otherwise writes a BOM when it creates redirected
@@ -98,9 +101,9 @@ by the authenticated host owner. The proposal has exactly `version`, `user`,
 `home` and `roots` (state/runtime/source/build/fixture).
 It cannot supply policy, a command or a code digest. `wsl-environment.ps1`
 constructs the helper path beside its authenticated observer; the prepared Linux
-policy independently pins its exact digest. T9 must include and retain this
-helper in the authenticated asset inventory before dispatch, including direct
-Linux entry composition; standalone probe output is data, never admission.
+policy independently pins its exact digest. The native bootstrap includes and retains this
+helper in its authenticated six-asset inventory before dispatch; T9 packages
+those built outputs and composes direct Linux entry paths; standalone probe output is data, never admission.
 
 No-follow directory descriptors, actual mount IDs/device numbers, `fstatfs`
 and the read-only ext4 UUID ioctl establish each root's identity. Missing install

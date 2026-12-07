@@ -18,7 +18,7 @@ function Compile-Bootstrap([string]$Code,[string]$Output){Add-Type -TypeDefiniti
 function Hash-Bytes([byte[]]$Bytes){$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}
 function Sign-Inventory([string]$Role='installer',[string]$Lane='source'){
  $lines=@('insrc-wsl-bootstrap-inventory-v1',('lane='+$Lane),('role='+$Role),'operation=observe-v1','sequence=1')
- foreach($name in @('observer.exe','wsl-environment.ps1','wsl-environment-entry.ps1','wsl-environment-probe.sh','system-wsl.exe')){
+ foreach($name in @('observer.exe','context-probe.exe','wsl-environment.ps1','wsl-environment-entry.ps1','wsl-environment-probe.sh','system-wsl.exe')){
   $path=Join-Path $root $name;if($name -ceq 'system-wsl.exe'){$path=Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'}
   $bytes=[IO.File]::ReadAllBytes($path);$lines+=($name+' '+$bytes.Length+' '+(Hash-Bytes $bytes))
  }
@@ -31,10 +31,12 @@ function Invoke-Bootstrap([string]$Image,[int]$Limit=20000){
  try{$started=$p.Start();$out=$p.StandardOutput.ReadToEndAsync();$err=$p.StandardError.ReadToEndAsync();if(-not $p.WaitForExit($Limit)){throw 'fixture-parent-unbounded'};return [ordered]@{exitCode=$p.ExitCode;elapsedMs=$clock.ElapsedMilliseconds;stdout=$out.Result;stderr=$err.Result}}
  finally{if($started -and -not $p.HasExited){$p.Kill();if(-not $p.WaitForExit(5000)){throw 'fixture-parent-closure-unavailable'}};$p.Dispose()}
 }
-$files=@('observer.exe','bootstrap.exe','bootstrap-slow.exe','wsl-environment.ps1','wsl-environment-entry.ps1','wsl-environment-probe.sh','bootstrap.inventory.v1','bootstrap.inventory.v1.sig','entry-sentinel')
+$files=@('observer.exe','context-probe.exe','bootstrap.exe','bootstrap-slow.exe','wsl-environment.ps1','wsl-environment-entry.ps1','wsl-environment-probe.sh','bootstrap.inventory.v1','bootstrap.inventory.v1.sig','entry-sentinel')
 $result=$null
 try{
  Add-Type -TypeDefinition $observerSource -ReferencedAssemblies 'System.Web.Extensions.dll' -OutputAssembly (Join-Path $root 'observer.exe') -OutputType ConsoleApplication
+ # This authentication-only fixture does not invoke its Linux stub's context image.
+ [IO.File]::Copy((Join-Path $root 'observer.exe'),(Join-Path $root 'context-probe.exe'))
  [IO.File]::WriteAllBytes((Join-Path $root 'wsl-environment.ps1'),[IO.File]::ReadAllBytes((Join-Path $SourceRoot 'scripts/wsl-environment.ps1')))
  $entry=[IO.File]::ReadAllText((Join-Path $SourceRoot 'scripts/wsl-environment-entry.ps1'))
  # An exact private marker proves whether authenticated entry code ran. No user

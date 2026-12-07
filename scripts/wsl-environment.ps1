@@ -14,6 +14,14 @@ class InsrcWslBootstrapOwnerV1 {
     [void] VerifyCurrentHost([string]$DistributionName,[string]$LinuxUser,[uint32]$LinuxUid) { throw 'unauthenticated-bootstrap' }
 }
 
+function ConvertTo-InsrcWslInteropImagePath([string]$WindowsPath) {
+    # V1's admitted automount layout. Only the authenticated owner's fixed local
+    # image path reaches this conversion; proposals never supply executable paths.
+    if($WindowsPath.Length -lt 4 -or $WindowsPath -cnotmatch '^[A-Za-z]:\\' -or
+       $WindowsPath -cmatch '[\x00-\x1f\x7f]' -or $WindowsPath.Contains('/')){throw 'unqualified-interop-layout'}
+    return '/mnt/'+$WindowsPath.Substring(0,1).ToLowerInvariant()+$WindowsPath.Substring(2).Replace('\','/')
+}
+
 function Invoke-InsrcWslEnvironmentObservation {
     [CmdletBinding()]
     param(
@@ -101,7 +109,7 @@ function Invoke-InsrcWslEnvironmentObservation {
         # The only Linux executable route is fixed. Distribution and non-root
         # account are independent argv values; no list/default/shell interpolation.
         $wsl=Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'
-        $linux=New-ProbeProcess $wsl @('--distribution',$DistributionName,'--user',$LinuxUser,'--exec','/bin/sh','-s','--','observe-v1',$LinuxUid.ToString([Globalization.CultureInfo]::InvariantCulture),[Convert]::ToBase64String($utf8.GetBytes($before)),$LinuxRequestBase64,(Join-Path ([IO.Path]::GetDirectoryName($image.Name)) 'context-probe.exe'))
+        $linux=New-ProbeProcess $wsl @('--distribution',$DistributionName,'--user',$LinuxUser,'--exec','/bin/sh','-s','--','observe-v1',$LinuxUid.ToString([Globalization.CultureInfo]::InvariantCulture),[Convert]::ToBase64String($utf8.GetBytes($before)),$LinuxRequestBase64,(ConvertTo-InsrcWslInteropImagePath (Join-Path ([IO.Path]::GetDirectoryName($image.Name)) 'context-probe.exe')))
         if($clock.ElapsedMilliseconds -ge $workBudget){throw 'probe-timeout'}
         $null=$linux.Start();$started.Add($linux)
         $linuxOut=$readAll.Invoke($null,@($linux.StandardOutput.BaseStream,32768))

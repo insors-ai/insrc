@@ -15,4 +15,4 @@ class InsrcWslSignedBootstrapOwnerV1 : InsrcWslBootstrapOwnerV1 {
 $ErrorActionPreference='Stop'
 if($null -eq $__insrcVerifiedAssets -or $__insrcVerifiedAssets -isnot [Insrc.Wsl.SignedBootstrapAssetsV1]){throw 'unauthenticated-bootstrap'}
 $owner=[InsrcWslSignedBootstrapOwnerV1]::new($__insrcVerifiedAssets)
-Invoke-InsrcWslEnvironmentObservation -Owner $owner -DistributionName $__insrcDistribution -LinuxUser $__insrcLinuxUser -LinuxUid $__insrcLinuxUid -BudgetClass $__insrcBudgetClass
+Invoke-InsrcWslEnvironmentObservation -Owner $owner -DistributionName $__insrcDistribution -LinuxUser $__insrcLinuxUser -LinuxUid $__insrcLinuxUid -BudgetClass $__insrcBudgetClass -LinuxRequestBase64 $__insrcLinuxRequestBase64

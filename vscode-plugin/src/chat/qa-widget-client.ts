@@ -29,7 +29,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
   }
   function acknowledged(){
     if(!flight||flight.command.type!=='qa-draft'||!flight.ack)return;
-    if(flight.ack.savedRevision<base.record.revision){clearTimer();failed=flight;flight=null;intent=null;error('Answers changed in another view. Reload authoritative answers to continue.');return;}
+    if(flight.ack.savedRevision<base.record.revision){clearTimer();failed=flight;flight=null;if(intent&&intent.kind!=='submitted'){failed=null;blocked=false;errorIssues=[];paint();schedule();return;}intent=null;error('Answers changed in another view. Reload authoritative answers to continue.');return;}
     if(flight.ack.savedRevision!==base.record.revision)return;
     var d=dirty.get(flight.captured.id);if(d&&d.sequence===flight.captured.sequence)dirty.delete(flight.captured.id);
     clearTimer();flight=null;blocked=false;errorIssues=[];paint();schedule();

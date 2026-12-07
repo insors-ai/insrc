@@ -117,7 +117,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
       if(!v||v.type!=='alternative')n.choices.forEach(function(c){c.input.checked=!!v&&((v.type==='boolean'&&c.value===v.value)||(v.type==='single'&&c.value===v.optionId)||(v.type==='multiple'&&v.optionIds.indexOf(c.value)>=0));});
       function setValue(i,value){if(i && i.value!==value)i.value=value;}
       if(n.text)setValue(n.text,v&&v.type==='text'?v.text:'');
-      if(n.comment)setValue(n.comment,a&&a.comment||'');
+      if(n.comment&&a)setValue(n.comment,a.comment||'');
       if(n.alternative){n.alternative.checked=!!v&&v.type==='alternative';n.selectionMode.checked=!n.alternative.checked;n.selection.hidden=n.alternative.checked;n.alternativeText.hidden=!n.alternative.checked;if(n.alternative.checked)setValue(n.alternativeText,v.text);}
       var issues=p.issues.filter(function(i){return i.questionId===id;});n.error.textContent=issues.map(function(i){return i.message;}).join('\n');n.controls.forEach(function(i){i.setAttribute('aria-invalid',String(issues.length>0));});
     });

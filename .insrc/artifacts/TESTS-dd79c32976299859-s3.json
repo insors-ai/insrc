@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "a1451848ef0ddf26621b896e039b79aa2c1ffc9a8ac57779dc5066e0b10f0c91",
-        "at": "2026-12-07T13:51:08.032Z",
+        "number": 3,
+        "contentHash": "8fd291c3d5bd1844266034409cd48513cc484aa0724f3e5728fd7f9d9204c139",
+        "at": "2026-12-07T14:02:51.830Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-07T13:51:07.672Z",
+    "updatedAt": "2026-12-07T14:02:51.676Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 1
+    "revision": 3
   },
   "body": {
     "tasks": [
@@ -76,6 +76,85 @@
               },
               {
                 "title": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "eecfde49a",
+        "ranAt": "2026-12-07T14:02:51.676Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Q&A acknowledgement follows durable publication and directory synchronization",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+                "title": "Q&A acknowledgement follows durable publication and directory synchronization",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "publication-stage failures distinguish definite refusal from uncertainty",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+                "title": "publication-stage failures distinguish definite refusal from uncertainty",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "native session publication requires real synchronization and existing lock identity",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-files.integration.test.ts",
+                "title": "native session publication requires real synchronization and existing lock identity",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-files.integration.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 626,
+            "titles": [
+              {
+                "title": "native session publication requires real synchronization and existing lock identity",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 321,
+            "titles": [
+              {
+                "title": "Q&A acknowledgement follows durable publication and directory synchronization",
+                "result": "pass"
+              },
+              {
+                "title": "publication-stage failures distinguish definite refusal from uncertainty",
                 "result": "pass"
               }
             ],

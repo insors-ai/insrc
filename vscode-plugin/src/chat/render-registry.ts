@@ -129,6 +129,7 @@ export function toViewModel(entry: TranscriptEntry | TurnEvent): RowViewModel {
         ...(Object.keys(meta).length > 0 ? { meta } : {}),
       };
     }
+    if (entry.role === 'qa') return { kind: 'fallback', text: 'Question history is not available in this view.', collapsible: false };
     if (entry.role === 'assistant') return { kind: 'assistant-text', role: 'assistant', text: entry.text, collapsible: true, ...(entry.at !== undefined ? { meta: { at: entry.at } } : {}) };
     // Story E20261013b2e8109f:S001: a diff row -> the diff widget; the row itself rides on `meta`.
     if (entry.role === 'diff') return { kind: 'diff', text: entry.path, collapsible: false, meta: entry };
@@ -510,7 +511,7 @@ export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): str
     // Story e4ce70ad1ae43d31/s1: user/assistant rows carry their `at` on meta (parity with the host).
     // Story e4ce70ad1ae43d31/s1: meta is present only when it carries something (parity with host).
     `if(entry.role==='user'){var m={};if(entry.attachments!==undefined&&entry.attachments.length>0)m.attachments=entry.attachments;if(entry.at!==undefined)m.at=entry.at;return Object.keys(m).length>0?{kind:'user',role:'user',text:entry.text,collapsible:true,meta:m}:{kind:'user',role:'user',text:entry.text,collapsible:true};}` +
-    `if(entry.role==='assistant')return entry.at!==undefined?{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true,meta:{at:entry.at}}:{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true};` +
+    `if(entry.role==='qa')return{kind:'fallback',text:'Question history is not available in this view.',collapsible:false};if(entry.role==='assistant')return entry.at!==undefined?{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true,meta:{at:entry.at}}:{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true};` +
     // Story E20261013b2e8109f:S001: a diff row -> the diff widget; the row itself rides on meta.
     `if(entry.role==='diff')return {kind:'diff',text:entry.path,collapsible:false,meta:entry};` +
     // S001 (dev-chat ux polish): a replayed tool-result row -> the structured tool-result view-model.

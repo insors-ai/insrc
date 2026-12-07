@@ -15,6 +15,7 @@
 import type { ProviderId, QaAdapterCheckpoint } from './cli-adapter.js';
 import type { PermissionMode } from './protocol.js';
 import type { AttachmentRef } from './attachment-store.js';
+import type { QaTranscriptRef } from './qa-session-state.js';
 import { hasQaState, QaSessionWriteRefused } from './qa-session-guards.js';
 
 /**
@@ -31,6 +32,7 @@ import { hasQaState, QaSessionWriteRefused } from './qa-session-guards.js';
  * Every variant carries `at`. Existing user/assistant/marker rows keep their exact shape (k1).
  */
 export type TranscriptEntry =
+  | QaTranscriptRef
   | {
       readonly role: 'user' | 'assistant' | 'marker';
       readonly text: string;

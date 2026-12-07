@@ -1,15 +1,18 @@
 /** sc4 physical binding. Only this locked port may change canonical Q&A state. */
+import { createHash } from 'node:crypto';
+import { dirname } from 'node:path';
 import { Type, type TProperties } from '@sinclair/typebox';
 import { Ajv } from 'ajv';
-import { QA_ANSWER_SCHEMA, QA_OUTCOME_SCHEMA } from '../../../src/shared/chat-qa-schema.js';
-import { qaCanonicalJson, validateQaDraftAnswer, validateQaOutcome } from '../../../src/shared/chat-qa-validation.js';
-import type { QaIdentity, QaMemoryContext, QaMutation, QaMutationResult, QaRecord, QaStore, QaValidationIssue } from '../../../src/shared/chat-qa.js';
+import { QA_ANSWER_SCHEMA, QA_OUTCOME_SCHEMA, QA_REQUEST_SCHEMA } from '../../../src/shared/chat-qa-schema.js';
+import { qaCanonicalJson, validateQaDraftAnswer, validateQaOutcome, validateQaRequest } from '../../../src/shared/chat-qa-validation.js';
+import { QaRequestV1 } from '../../../src/shared/chat-qa.js';
+import type { QaHostMutation, QaHostStore, QaDelivery, QaProducerProof, QaIdentity, QaMemoryContext, QaMutation, QaMutationResult, QaRecord, QaValidationIssue } from '../../../src/shared/chat-qa.js';
 import type { SessionFilesFs, SessionPaths } from './session-file-store.js';
 import { isSession } from './session-store.js';
-import { inspectQaSession, qaIdentityKey, sameQaValue } from './qa-session-state.js';
-import type { QaSessionInspection, QaSessionScope, QaSessionStateV1 } from './qa-session-state.js';
+import { inspectQaSession, qaIdentityKey, sameQaValue, readQaTranscriptRef } from './qa-session-state.js';
+import type { QaSessionInspection, QaSessionScope, QaSessionStateV1, QaTranscriptRef } from './qa-session-state.js';
 import { parseQaProtectedHead } from './qa-session-guards.js';
-import { hasQaDurability, publishQaHead, syncQaHead, withQaFileLock, QaStorageRefused } from './qa-session-files.js';
+import { hasQaDurability, publishQaHead, syncQaHead, withQaFileLock, QaStorageRefused, QaPublicationUncertain } from './qa-session-files.js';
 
 export interface QaFileBindingDeps {
   readonly root: string;
@@ -20,7 +23,7 @@ export interface QaFileBindingDeps {
   /** Rechecked under the physical lock and immediately before publication. */
   readonly writeGuard?: (() => boolean) | undefined;
 }
-export interface QaFileBinding extends QaStore { inspect(): Promise<QaSessionInspection> }
+export interface QaFileBinding extends QaHostStore { inspect(): Promise<QaSessionInspection> }
 const object = <T extends TProperties>(p: T) => Type.Object(p, { additionalProperties: false });
 const text = (maxLength = 1024) => Type.String({ minLength: 1, maxLength, pattern: '\\S' });
 const revision = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 });
@@ -30,9 +33,24 @@ const mutationSchema = Type.Union([
   object({ kind: Type.Literal('patch-draft'), target: targetSchema, questionId: text(64), answer: Type.Union([QA_ANSWER_SCHEMA, Type.Null()]), activeQuestionId: text(64) }),
   object({ kind: Type.Literal('resolve'), target: targetSchema, resolutionId: text(256), outcome: QA_OUTCOME_SCHEMA }),
 ]);
+const resolutionId = text(256);
+const proofSchema = object({ originTurnId: text(), nativeSessionId: text(), terminalObserved: Type.Boolean(), processExitVerified: Type.Boolean() });
+const deliverySchema = Type.Union([
+  object({ state: Type.Literal('ready'), resolutionId }),
+  object({ state: Type.Literal('launch-intent'), resolutionId, attemptId: text() }),
+  object({ state: Type.Literal('running'), resolutionId, attemptId: text(), continuationTurnId: text(), pid: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }), startedAt: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }) }),
+  object({ state: Type.Literal('completed'), resolutionId, continuationTurnId: text() }),
+  object({ state: Type.Literal('blocked'), resolutionId, reason: Type.Union(['delivery-unknown', 'failed', 'unsupported'].map(v => Type.Literal(v))), message: text(8192) }),
+]);
+const hostSchema = Type.Union([
+  object({ kind: Type.Literal('admit'), identity: identitySchema, request: QA_REQUEST_SCHEMA, proof: proofSchema }),
+  object({ kind: Type.Literal('activate'), identity: identitySchema, expectedRevision: revision, proof: proofSchema }),
+  object({ kind: Type.Literal('delivery-transition'), identity: identitySchema, expectedRevision: revision, resolutionId, next: deliverySchema, ownershipToken: text() }),
+]);
 const ajv = new Ajv({ strict: true, allErrors: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
 const identityShape = ajv.compile<QaIdentity>(identitySchema);
 const mutationShape = ajv.compile<QaMutation>(mutationSchema);
+const hostShape = ajv.compile<QaHostMutation>(hostSchema);
 const clone = <T>(value: T): T => structuredClone(value);
 const sameIdentity = (a: QaIdentity, b: QaIdentity) => qaIdentityKey(a) === qaIdentityKey(b) && a.requestHash === b.requestHash;
 const success = (record: QaRecord): QaMutationResult => ({ ok: true, record: clone(record), savedRevision: record.revision });
@@ -54,6 +72,13 @@ function copyCommand(input: unknown): unknown {
   }
   return result;
 }
+function deliveryAllowed(before: QaDelivery, after: QaDelivery): boolean {
+  if (before.resolutionId !== after.resolutionId || before.state === 'completed' || before.state === 'blocked') return false;
+  if (after.state === 'blocked') return true;
+  if (before.state === 'ready') return after.state === 'launch-intent';
+  if (before.state === 'launch-intent') return after.state === 'running' && before.attemptId === after.attemptId;
+  return before.state === 'running' && after.state === 'completed' && before.continuationTurnId === after.continuationTurnId;
+}
 interface Loaded { readonly text: string; readonly head: Record<string, unknown>; readonly inspection: QaSessionInspection }
 
 export function createQaFileBinding(deps: QaFileBindingDeps): QaFileBinding {
@@ -62,6 +87,8 @@ export function createQaFileBinding(deps: QaFileBindingDeps): QaFileBinding {
   let tail: Promise<void> = Promise.resolve(), pending = 0, cached: Loaded | undefined;
   const sameSession = (i: QaIdentity) => i.repoKey === scope.repoKey && i.sessionId === scope.sessionId;
   const owned = (i: QaIdentity, generation: number) => sameSession(i) && sameIdentity(i, deps.context.identity) && generation === deps.context.currentViewGeneration();
+  const hostOwned = (i: QaIdentity) => sameSession(i) && sameIdentity(i, deps.context.identity);
+  const proofValid = (i: QaIdentity, proof: QaProducerProof) => proof.originTurnId === i.originTurnId && deps.context.verifiesProducer(clone(proof));
   const writable = () => deps.writeGuard?.() ?? true;
   const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
     if (pending >= 64) return Promise.reject(new QaStorageRefused('storage'));
@@ -109,13 +136,95 @@ export function createQaFileBinding(deps: QaFileBindingDeps): QaFileBinding {
     // Reopen/retry may encounter a head published before an uncertain final barrier.
     syncQaHead(deps.fs, deps.paths.head, loaded.text);
   };
-  const publish = (loaded: Loaded, state: QaSessionStateV1, owns: () => boolean): void => {
-    const after = JSON.stringify({ ...loaded.head, qaState: state });
+  const publish = (loaded: Loaded, state: QaSessionStateV1, owns: () => boolean, rows?: number): void => {
+    const head = { ...loaded.head, ...(rows === undefined ? {} : { rows }), qaState: state };
+    const after = JSON.stringify(head);
     publishQaHead(deps.fs, deps.paths.head, loaded.text, after, {
       rows: deps.fs.stat(deps.paths.rows) === undefined ? [] : [deps.paths.rows], owns,
     });
-    cached = { text: after, head: { ...loaded.head, qaState: state }, inspection: { kind: 'supported', capability: { supportedVersion: 1, safeToMutate: true }, state, records: state.records } };
+    cached = { text: after, head, inspection: { kind: 'supported', capability: { supportedVersion: 1, safeToMutate: true }, state, records: state.records } };
   };
+  /** Rows-first admission. A prepublication failure may leave an inert orphan, never a record. */
+  const anchor = (loaded: Loaded, record: QaRecord, allowCreate: boolean, owns: () => boolean): number => {
+    try {
+      synchronize(loaded); // probe native durability before touching rows
+      const text = deps.fs.readText(deps.paths.rows) ?? '', lines = text.split('\n'), tail = lines.pop() ?? '';
+      let count = 0, keep = 0, found = false;
+      for (let index = 0; index < lines.length; index++) {
+        const line = lines[index]!;
+        let row: unknown;
+        try { row = JSON.parse(line); }
+        catch { if (index !== lines.length - 1) throw new QaStorageRefused('storage'); break; }
+        count++; keep += line.length + 1;
+        if (row && typeof row === 'object' && 'role' in row && row.role === 'qa' && 'identity' in row && identityShape(row.identity) && qaIdentityKey(row.identity) === qaIdentityKey(record.identity)) {
+          const reference = readQaTranscriptRef(row, scope);
+          if (!reference || !sameIdentity(reference.identity, record.identity) || !sameQaValue(reference.requestSnapshot, record.request)) throw new QaStorageRefused('unsupported');
+          if (reference.terminalSnapshot && (!record.terminal || !sameQaValue(reference.terminalSnapshot.response, record.terminal.response))) throw new QaStorageRefused('unsupported');
+          found = true;
+        }
+      }
+      if (count < (loaded.head['rows'] as number) || !allowCreate && !found) throw new QaStorageRefused('storage');
+      if (!owns()) throw new QaStorageRefused('not-owner');
+      if (keep !== text.length || tail !== '') deps.fs.truncate(deps.paths.rows, Buffer.byteLength(text.slice(0, keep)));
+      if (!found) {
+        const reference: QaTranscriptRef = { role: 'qa', at: new Date().toISOString(), identity: record.identity, requestSnapshot: record.request };
+        deps.fs.appendText(deps.paths.rows, JSON.stringify(reference) + '\n'); count++;
+      }
+      deps.fs.syncFile!(deps.paths.rows);
+      // Persist a newly-created rows directory entry before making the head reference it.
+      deps.fs.syncDirectory!(dirname(deps.paths.rows));
+      return count;
+    } catch (error) {
+      try { if (deps.fs.readText(deps.paths.head) !== loaded.text) throw new QaPublicationUncertain(); }
+      catch { throw new QaPublicationUncertain(); }
+      if (error instanceof QaPublicationUncertain || error instanceof QaStorageRefused) throw error;
+      throw new QaStorageRefused('storage');
+    }
+  };
+  const hostMutation = (command: QaHostMutation): Promise<QaMutationResult> => locked(() => {
+    if (!hostOwned(command.identity)) return refuse('not-owner');
+    if (!writable()) return refuse('storage');
+    if (!hasQaDurability(deps.fs)) return refuse('unsupported');
+    const loaded = load(); checkRows(loaded);
+    if (loaded.inspection.kind === 'unsupported') return refuse('unsupported');
+    const current = loaded.inspection.records.find(r => qaIdentityKey(r.identity) === qaIdentityKey(command.identity));
+    const owns = () => {
+      if (!writable()) throw new QaStorageRefused('storage');
+      if (!hostOwned(command.identity)) return false;
+      return command.kind === 'delivery-transition' ? deps.context.owns(command.ownershipToken) : proofValid(command.identity, command.proof);
+    };
+    let next: QaRecord, rows: number | undefined;
+    if (command.kind === 'admit') {
+      const checked = validateQaRequest(command.request);
+      if (!checked.ok) return refuse('invalid', undefined, checked.issues);
+      if (command.identity.requestId !== checked.value.id || !proofValid(command.identity, command.proof)) return refuse('not-owner');
+      if (current) {
+        if (!sameIdentity(current.identity, command.identity) || !sameQaValue(current.request, checked.value)) return refuse('stale');
+        anchor(loaded, current, false, owns); synchronize(loaded);
+        if (!owns()) return refuse('not-owner');
+        return success(current);
+      }
+      if (loaded.inspection.records.some(r => r.phase !== 'resolved')) return refuse('stale');
+      if (createHash('sha256').update(QaRequestV1.canonical(checked.value)).digest('hex') !== command.identity.requestHash) return refuse('not-owner');
+      next = { identity: command.identity, request: checked.value, revision: 0, phase: 'preparing', draft: { answers: [], activeQuestionId: checked.value.questions[0]!.id } };
+      rows = anchor(loaded, next, true, owns);
+    } else {
+      if (!current || !sameIdentity(current.identity, command.identity)) return refuse('stale');
+      if (current.revision !== command.expectedRevision) return refuse('stale', current);
+      if (command.kind === 'activate') {
+        if (!command.proof.terminalObserved || !command.proof.processExitVerified || !proofValid(command.identity, command.proof)) return refuse('not-owner', current);
+        if (current.phase !== 'preparing') return refuse('invalid', current);
+        next = { ...current, phase: 'pending', revision: current.revision + 1 };
+      } else {
+        if (!deps.context.owns(command.ownershipToken)) return refuse('not-owner', current);
+        if (current.phase !== 'resolved' || !current.terminal || !current.delivery || current.terminal.resolutionId !== command.resolutionId || command.next.resolutionId !== command.resolutionId || !deliveryAllowed(current.delivery, command.next)) return refuse('invalid', current);
+        next = { ...current, revision: current.revision + 1, delivery: command.next };
+      }
+    }
+    const records = current ? loaded.inspection.records.map(r => r === current ? next : r) : [...loaded.inspection.records, next];
+    publish(loaded, { version: 1, minimumQaReader: 1, records }, owns, rows);
+    return success(next);
+  }, () => hostOwned(command.identity));
   const mutation = (command: QaMutation): Promise<QaMutationResult> => locked(() => {
     const target = command.target;
     if (!owned(target.identity, target.viewGeneration)) return refuse('not-owner');
@@ -180,6 +289,12 @@ export function createQaFileBinding(deps: QaFileBindingDeps): QaFileBinding {
         synchronize(loaded);
         return clone(record);
       });
+    },
+    async commitHost(input) {
+      const raw = copyCommand(input);
+      if (!hostShape(raw) || !hostShape(input)) return refuse('invalid');
+      try { return await hostMutation(raw); }
+      catch (error) { if (error instanceof QaStorageRefused) return refuse(error.reason); throw error; }
     },
     async mutate(input) {
       const raw = copyCommand(input);

@@ -139,3 +139,27 @@ export function inspectQaSession(head: unknown, scope: QaSessionScope, reader = 
     return { kind: 'supported', capability: { supportedVersion: 1, safeToMutate: true }, state: validated, records };
   } catch { return refuse('invalid-state'); }
 }
+
+
+/** Validate a transcript reference independently; it never grants admission or edit authority. */
+export function readQaTranscriptRef(input: unknown, scope: QaSessionScope): QaTranscriptRef | undefined {
+  try {
+    const f = fields(input, ['role', 'at', 'identity', 'requestSnapshot'], ['terminalSnapshot']);
+    if (!f || f['role'] !== 'qa' || typeof f['at'] !== 'string') return undefined;
+    const at = f['at'], normalized = /\.\d{3}Z$/.test(at) ? at : at.replace(/Z$/, '.000Z');
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(at) || !Number.isFinite(Date.parse(at)) || new Date(at).toISOString() !== normalized) return undefined;
+    const request = QaRequestV1.validate(component(f['requestSnapshot']));
+    if (!request.ok) return undefined;
+    let terminal: Record<string, unknown> | undefined;
+    if (Object.hasOwn(f, 'terminalSnapshot')) {
+      const t = fields(f['terminalSnapshot'], ['resolutionId', 'at', 'response']);
+      if (!t) return undefined;
+      terminal = { resolutionId: component(t['resolutionId']), at: component(t['at']), response: component(t['response']) };
+    }
+    const record = readQaRecord({ identity: component(f['identity']), request: request.value, revision: 0,
+      phase: terminal ? 'resolved' : 'preparing', draft: { answers: [], activeQuestionId: request.value.questions[0]!.id },
+      ...(terminal ? { terminal, delivery: { state: 'ready', resolutionId: terminal['resolutionId'] } } : {}) }, scope);
+    if (!record) return undefined;
+    return { role: 'qa', at, identity: record.identity, requestSnapshot: record.request, ...(record.terminal ? { terminalSnapshot: record.terminal } : {}) };
+  } catch { return undefined; }
+}

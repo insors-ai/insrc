@@ -118,6 +118,27 @@ export async function startToolDaemon(local: { readonly rpc?: RpcHandlers; reado
 		};
 	};
 
+	/**
+	 * tools.call sent straight down the shared-state worker's channel. A client's tools.call never goes there (the
+	 * router sends it to the client's session worker), but that worker runs tools too.
+	 */
+	const callToolOnShared = async (toolId: string, input: Record<string, unknown>): Promise<ToolResult> => {
+		const { threadId } = await pool.sharedWorker();
+		const { port } = pool.liveWorkers().find(w => w.threadId === threadId)!;
+		const requestId = `shared-${++nextId}`;
+		return await new Promise<ToolResult>((resolve, reject) => {
+			const onMessage = (m: { requestId?: string; kind?: string; frame?: IpcStreamMessage }): void => {
+				if (m.requestId !== requestId || m.kind !== 'frame') return;
+				if (m.frame!.stream !== 'done' && m.frame!.stream !== 'error') return;
+				port.off('message', onMessage);
+				if (m.frame!.stream === 'done') resolve((m.frame!.data as { result: ToolResult }).result);
+				else reject(new Error(`tools.call ${toolId} on the shared-state worker failed: ${JSON.stringify(m.frame)}`));
+			};
+			port.on('message', onMessage);
+			port.postMessage({ kind: 'request', requestId, method: 'tools.call', stream: true, params: { toolId, input, repoPath: REPO, caller: 'agent', approvalMode: 'auto' } });
+		});
+	};
+
 	const close = async (): Promise<void> => {
 		await pool.close();
 		await closeLanceConn();
@@ -125,5 +146,5 @@ export async function startToolDaemon(local: { readonly rpc?: RpcHandlers; reado
 		rmSync(ROOT, { recursive: true, force: true });
 	};
 
-	return { db, services, router, pool, send, rpc, callTool, close };
+	return { db, services, router, pool, send, rpc, callTool, callToolOnShared, close };
 }

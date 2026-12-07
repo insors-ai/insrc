@@ -166,16 +166,11 @@ function testHandlers(): RpcHandlers {
 			return { threadId, templates: getTemplateCatalog().length, docsTemplates: getTemplatesForTarget('docs').length, runtimes: listRegisteredRuntimes().length };
 		},
 		// The tools, post-call rules and data-driver kinds as this worker thread sees them.
-		'test.toolRegistry': async (params) => {
-			const run = (params as { run?: { toolId: string; input: Record<string, unknown>; repoPath: string } } | null)?.run;
-			const { executeTool } = await import('../tools/executor.js');
+		'test.toolRegistry': async () => {
 			const { listTools } = await import('../tools/registry.js');
 			const { _toolHookIdsForTests } = await import('../tools/hooks.js');
 			const { listRegisteredKinds } = await import('../db/registry.js');
-			return {
-				threadId, tools: listTools().map(t => t.id).sort(), hooks: _toolHookIdsForTests(), drivers: listRegisteredKinds().map(k => k.kind).sort(),
-				...(run === undefined ? {} : { ran: await executeTool(run.toolId, run.input, { sessionId: 'test', repoPath: run.repoPath, send: () => {}, requestId: 0, caller: 'agent' }) }),
-			};
+			return { threadId, tools: listTools().map(t => t.id).sort(), hooks: _toolHookIdsForTests(), drivers: listRegisteredKinds().map(k => k.kind).sort() };
 		},
 		'test.stepState': async (params) => {
 			const { op, kind, token, payload } = params as { op: 'mint' | 'read' | 'update'; kind: StepKind; token?: string; payload?: unknown };

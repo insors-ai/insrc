@@ -21,7 +21,6 @@ const { listTools } = await import('../../tools/registry.js');
 const { _toolHookIdsForTests } = await import('../../tools/hooks.js');
 const { listRegisteredKinds } = await import('../../db/registry.js');
 import type { SessionId } from '../channel.js';
-import type { ToolResult } from '../../tools/types.js';
 
 const A: SessionId = { label: 'mcp', pid: process.pid };
 
@@ -29,7 +28,7 @@ let daemon: Awaited<ReturnType<typeof startToolDaemon>>;
 before(async () => { daemon = await startToolDaemon(); });
 after(async () => { await daemon?.close(); });
 
-interface Registry { readonly threadId: number; readonly tools: string[]; readonly hooks: string[]; readonly drivers: string[]; readonly ran?: ToolResult }
+interface Registry { readonly threadId: number; readonly tools: string[]; readonly hooks: string[]; readonly drivers: string[] }
 
 test('tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker', { timeout: 60_000 }, async () => {
 	for (const session of [A, undefined]) {
@@ -50,12 +49,13 @@ test('A session worker and the shared-state worker report the same tool ids, rul
 	assert.deepEqual(here.hooks, ['tracker-refresh-after-pull', 'tracker-refresh-after-push']);
 
 	const session = await daemon.rpc<Registry>('test.toolRegistry', null, A);
-	const shared = await daemon.router.request('session', 'test.toolRegistry', { run: { toolId: 'git_status', input: { cwd: REPO }, repoPath: REPO } }, { shared: true }) as Registry;
+	const shared = await daemon.router.request('session', 'test.toolRegistry', null, { shared: true }) as Registry;
 	assert.notEqual(session.threadId, shared.threadId);
 	for (const worker of [session, shared]) {
 		assert.deepEqual({ tools: worker.tools, hooks: worker.hooks, drivers: worker.drivers }, here);
 	}
-	assert.equal(shared.ran?.success, true, 'a read tool runs on the shared-state worker');
+	const status = await daemon.callToolOnShared('git_status', { cwd: REPO });
+	assert.equal(status.success, true, `tools.call of a read tool on the shared-state worker: ${status.output}`);
 });
 
 test('A file-based database tool answers on a session worker', { timeout: 60_000 }, async () => {

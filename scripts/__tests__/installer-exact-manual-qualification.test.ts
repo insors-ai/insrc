@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { promisify } from 'node:util';
 import { canonicalJson, digest } from '../../src/installer/release-descriptor.js';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../src/installer/runtime-policy.js';
 import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
@@ -16,6 +15,7 @@ import { assessExactManualObservation, finalizeExactQualificationPhase } from '.
 import { createCandidateInventory, verifyExactCandidatePhase } from '../installer-qualification-candidate.mjs';
 import { snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
 import { executeQualificationTerminal } from '../installer-qualification-terminal.mjs';
+import { assertPrivateQualificationTiming } from './fixtures/private-qualification-timing.js';
 import { createRun, recoverRun } from '../test-harness/context.mjs';
 import { actorsClosed, processScope, registerChild, withRun } from '../test-harness/process.mjs';
 
@@ -269,85 +269,5 @@ test('uncertain private transport startup survives cleanup without a broker hand
   assert.equal(rejected.confirmedClosed, true);
 });
 
-test('private control timing requires a live broker and survives a fresh Node process', async t => {
-  const root = await mkdtemp(join(await realpath(brokerScratch), 'iq-timing-'));
-  const home = join(root, 'home'), scratch = join(root, 'scratch');
-  await mkdir(home, { mode: 0o700 });
-  await mkdir(scratch, { mode: 0o700 });
-  const target = { os: process.platform, arch: process.arch, baseline: 'private-timing-test' };
-  const scope = { target, home, scratch, installationId: 'proof', scenarioId: 'install-upgrade', mode: 'bundle', surface: 'manual',
-    runId: 'phase', coordinatorRunId: 'coordinator', actorNonce: 'a'.repeat(64), candidateSha256: 'b'.repeat(64) };
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const source = new URL('../../out/installer/qualification-delivery.js', import.meta.url).href;
-  const policy = new URL('../../out/installer/operation-time-budgets.mjs', import.meta.url).href;
-  const child = `const { admitOwnedQualificationTiming } = await import(${JSON.stringify(source)});
-    const { operationTimeBudgets } = await import(${JSON.stringify(policy)});
-    await admitOwnedQualificationTiming(${JSON.stringify(home)}, ${JSON.stringify(target)}, 'proof', 'dev-preparation');
-    process.stdout.write(JSON.stringify(operationTimeBudgets()));`;
-  const managerInspections = (count: number) => `
-    const { admitOwnedQualificationTiming } = await import(${JSON.stringify(source)});
-    for (let index = 0; index < ${count}; index++) {
-      await admitOwnedQualificationTiming(${JSON.stringify(home)}, ${JSON.stringify(target)}, 'proof', 'manager');
-    }`;
-  const installedEntry = new URL('../../out/installer/lifetime-entry.js', import.meta.url);
-  const launchModule = new URL('managed-launch.js', installedEntry).href;
-  const wrapperModule = new URL('lifetime-wrapper.js', installedEntry).href;
-  const testLaunch = { location: { home, installationId: scope.installationId }, target };
-  // Keep the real installed entry point and timing client. Isolate startup and
-  // report the policy at the point where the wrapper would wait for its child.
-  const wrapperChild = `
-    import { registerHooks } from 'node:module';
-    registerHooks({ load(url, context, next) {
-      if (url === ${JSON.stringify(launchModule)}) return {
-        format: 'module', shortCircuit: true,
-        source: ${JSON.stringify(`export async function readInstalledLaunch() { return ${JSON.stringify(testLaunch)}; }`)},
-      };
-      if (url === ${JSON.stringify(wrapperModule)}) return {
-        format: 'module', shortCircuit: true,
-        source: ${JSON.stringify(`import { operationTimeBudgets } from ${JSON.stringify(policy)};
-          export async function runLifetime() { process.stdout.write(JSON.stringify(operationTimeBudgets())); }`)},
-      };
-      return next(url, context);
-    } });
-    await import(${JSON.stringify(installedEntry.href)});`;
-  function invoke(hint?: string, code = child) {
-    const env: NodeJS.ProcessEnv = { ...process.env, INSRC_QUALIFICATION_PROFILE: 'slow-vm' };
-    if (hint) env[qualificationDeliveryHint] = hint;
-    else delete env[qualificationDeliveryHint];
-    return promisify(execFile)(process.execPath, ['--input-type=module', '-e', code], { env, timeout: 15_000 });
-  }
-  assert.equal(JSON.parse((await invoke()).stdout).profile, 'normal');
-  assert.equal(JSON.parse((await invoke(undefined, wrapperChild)).stdout).runtime.verificationMs, 120_000);
-  const profiles = ['darwin', 'linux'].includes(process.platform) ? ['slow-vm', 'normal'] : ['normal'];
-  for (const timingProfile of profiles) {
-    const broker = await openInstallerPrivateDelivery({ root, scope, assertOwner() {}, assets: new Map(), descriptors: {}, timingProfile });
-    try {
-      const granted = JSON.parse((await invoke(broker.hint)).stdout);
-      assert.equal(granted.profile, timingProfile);
-      assert.equal(granted.manager.buildMs, (timingProfile === 'slow-vm' ? 40 : 10) * 60_000);
-      const installed = JSON.parse((await invoke(broker.hint, wrapperChild)).stdout);
-      assert.equal(installed.profile, timingProfile);
-      assert.equal(installed.runtime.verificationMs, (timingProfile === 'slow-vm' ? 8 : 2) * 60_000);
-      assert.deepEqual((await broker.observe()).timing, [
-        { endpoint: 'predecessor', role: 'dev-preparation', profile: timingProfile },
-        { endpoint: 'predecessor', role: 'lifetime-wrapper', profile: timingProfile },
-      ]);
-      await invoke(broker.hint, managerInspections(1));
-      broker.advance();
-      // The next wrapper is the 129th authenticated timing request.
-      await invoke(broker.hint, managerInspections(125));
-      const successor = JSON.parse((await invoke(broker.hint, wrapperChild)).stdout);
-      assert.equal(successor.profile, timingProfile);
-      assert.equal(successor.runtime.verificationMs, (timingProfile === 'slow-vm' ? 8 : 2) * 60_000);
-      assert.deepEqual((await broker.observe()).timing, [
-        { endpoint: 'predecessor', role: 'dev-preparation', profile: timingProfile },
-        { endpoint: 'predecessor', role: 'lifetime-wrapper', profile: timingProfile },
-        { endpoint: 'predecessor', role: 'manager', profile: timingProfile },
-        { endpoint: 'successor', role: 'manager', profile: timingProfile },
-        { endpoint: 'successor', role: 'lifetime-wrapper', profile: timingProfile },
-      ]);
-    } finally { await broker.close(); }
-    await assert.rejects(invoke(broker.hint), /no matching live owner/);
-    await assert.rejects(invoke(broker.hint, wrapperChild), /admission-unavailable/);
-  }
-});
+test('private control timing requires a live broker and survives a fresh Node process', t =>
+  assertPrivateQualificationTiming(t, 'installed'));

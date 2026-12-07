@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 10,
-        "contentHash": "be160f1c582a2cd1be003d6a4860e7d49ab9de04bf7a135e1611650d57572ade",
-        "at": "2026-12-07T15:11:27.855Z",
+        "number": 11,
+        "contentHash": "0f4bb2ef9ca154d957ce51a372e884e7d9e6e06ce59065b85153a08bbd41e330",
+        "at": "2026-12-07T15:22:14.218Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-07T15:11:27.696Z",
+    "updatedAt": "2026-12-07T15:22:13.751Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 10
+    "revision": 11
   },
   "body": {
     "tasks": [
@@ -270,6 +270,68 @@
               },
               {
                 "title": "independent response budget and committed-row integrity hold at the file boundary",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "09e15fb07",
+        "ranAt": "2026-12-07T15:22:13.751Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+                "title": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+                "title": "maximum request anchors and owner revocation preserve host boundaries",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "admission anchors are durable idempotent and inert before canonical head publication",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+                "title": "admission anchors are durable idempotent and inert before canonical head publication",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 954,
+            "titles": [
+              {
+                "title": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+                "result": "pass"
+              },
+              {
+                "title": "admission anchors are durable idempotent and inert before canonical head publication",
+                "result": "pass"
+              },
+              {
+                "title": "maximum request anchors and owner revocation preserve host boundaries",
                 "result": "pass"
               }
             ],

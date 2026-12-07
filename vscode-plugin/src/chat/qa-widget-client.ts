@@ -4,6 +4,7 @@ import type { QaHostMessage } from './qa-widget-protocol.js';
 export interface QaWidgetClient { receive(message: QaHostMessage): void; dispose(): void }
 export function qaWidgetClientSource(): string { return String.raw`function(document, root, initial, post, options) {
   var renderFactory = (${qaWidgetRendererSource()});
+  var readOnly=initial.record.phase==='pending'&&!initial.editable;
   var base=initial, target=initial.target, active=initial.record.draft.activeQuestionId, sequence=0, dirty=new Map(), composing=new Set();
   var flight=null, failed=null, intent=null, blocked=false, disposed=false, timer=null, scheduled=null, errorIssues=[], renderer;
   var retryMs=options&&options.retryMs||2000;
@@ -13,7 +14,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
   function live(){return !disposed&&base.editable&&base.record.phase==='pending';}
   function clearTimer(){if(timer!==null){clearTimeout(timer);timer=null;}}
   function answers(){return base.record.request.questions.map(function(q){var d=dirty.get(q.id);return d?d.answer:base.record.draft.answers.find(function(a){return a.questionId===q.id;});}).filter(Boolean);}
-  function paint(){if(disposed)return;var p=Object.assign({},base,{saveState:blocked?'error':flight||dirty.size||intent?'saving':base.saveState,issues:errorIssues.length?errorIssues:base.issues});renderer.update(p,answers(),active,!!intent,!!flight);}
+  function paint(){if(disposed)return;var p=Object.assign({},base,{saveState:blocked?'error':live()&&(flight||dirty.size||intent)?'saving':base.saveState,issues:errorIssues.length?errorIssues:base.issues});renderer.update(p,answers(),active,!!intent,!!flight);}
   function error(message){blocked=true;errorIssues=[{property:'',code:'transport',message:message||'Save not confirmed. Your local edits are retained; retry or reload authoritative answers.'}];paint();}
   function arm(){clearTimer();timer=setTimeout(function(){timer=null;if(!flight||disposed)return;if(flight.retries<1){flight.retries++;transmit();}else error();},retryMs);}
   function transmit(){if(!flight||disposed)return;var command=copy(flight.command);arm();try{post(command);}catch{error();}}
@@ -38,7 +39,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
   var callbacks={
     edit:function(id,answer,activeId){if(!live()||intent&&!composing.has(id)||!base.record.request.questions.some(function(q){return q.id===id;}))return;
       active=activeId;dirty.set(id,{sequence:++sequence,answer:answer?copy(answer):null});editedAfterValidation();paint();schedule();},
-    navigate:function(id){if(!live()||intent)return;active=id;var d=dirty.get(id),answer=d?d.answer:base.record.draft.answers.find(function(a){return a.questionId===id;});dirty.set(id,{sequence:++sequence,answer:answer?copy(answer):null});paint();schedule();},
+    navigate:function(id){if(!live())return;active=id;if(intent){paint();return;}var d=dirty.get(id),answer=d?d.answer:base.record.draft.answers.find(function(a){return a.questionId===id;});dirty.set(id,{sequence:++sequence,answer:answer?copy(answer):null});paint();schedule();},
     composition:function(id,on){if(disposed)return;if(on)composing.add(id);else{composing.delete(id);if(!composing.size&&intent&&intent.outcome===null)intent.outcome={kind:'submitted',answers:copy(answers()),omittedQuestionIds:[]};paint();schedule();}},
     resolve:function(kind,feedback){if(!live()||intent||kind==='submitted'&&blocked)return;
       var outcome=kind==='submitted'?(composing.size?null:{kind:kind,answers:copy(answers()),omittedQuestionIds:[]}):Object.assign({kind:kind},feedback?{feedback:feedback}:{});
@@ -64,6 +65,10 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
     }
     if(message.type!=='qa-state'||!same(message.projection.target))return;
     var p=message.projection;if(!Number.isSafeInteger(p.record.revision)||p.record.revision<base.record.revision)return;
+    // Capability refusals last for this view. Older equal-revision saved states
+    // cannot reopen it or replace the refusal with a false Saved status.
+    if(readOnly&&p.record.phase==='pending'&&p.editable)return;
+    if(p.record.phase==='pending'&&!p.editable)readOnly=true;
     base=p;
     if(!live()){clearTimer();flight=null;failed=null;intent=null;blocked=false;errorIssues=[];composing.clear();paint();return;}
     if(p.saveState==='error'){
@@ -71,7 +76,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
       var uncertain=p.issues.some(function(i){return i.code==='storage'||i.code==='transport'||i.code==='busy';});
       if(flight&&!uncertain){clearTimer();failed=flight;flight=null;
         if(intent&&intent.kind!=='submitted'&&failed.command.type==='qa-draft'){failed=null;blocked=false;errorIssues=[];paint();schedule();return;}
-        failed.validation=p.issues.length>0&&!p.issues.some(function(i){return ['stale','storage','transport','busy','not-owner','unsupported'].indexOf(i.code)>=0;});if(failed.validation&&failed.command.type==='qa-draft'){var newer=dirty.get(failed.captured.id);if(newer&&newer.sequence>failed.captured.sequence){failed=null;blocked=false;errorIssues=[];base=Object.assign({},base,{saveState:'saved',issues:[]});paint();schedule();return;}}
+        failed.validation=p.issues.length>0&&!p.issues.some(function(i){return ['stale','storage','storage-refused','transport','busy','not-owner','unsupported'].indexOf(i.code)>=0;});if(failed.validation&&failed.command.type==='qa-draft'){var newer=dirty.get(failed.captured.id);if(newer&&newer.sequence>failed.captured.sequence){failed=null;blocked=false;errorIssues=[];base=Object.assign({},base,{saveState:'saved',issues:[]});paint();schedule();return;}}
         failed.intent=intent;intent=null;
       }
       paint();return;

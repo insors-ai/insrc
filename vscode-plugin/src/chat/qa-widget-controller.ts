@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { qaCanonicalJson } from '../../../src/shared/chat-qa-validation.js';
 import { QaOutcome } from '../../../src/shared/chat-qa.js';
-import type { QaIdentity, QaRecord, QaStore, QaValidationIssue } from '../../../src/shared/chat-qa.js';
+import type { QaIdentity, QaRecord, QaStore, QaMutationResult, QaValidationIssue } from '../../../src/shared/chat-qa.js';
 import { parseQaAction, parseQaHostMessage, parseQaTarget, sameQaTarget } from './qa-widget-protocol.js';
 import type { QaClientAction, QaDraftAck, QaHostMessage, QaStateMessage, QaViewTarget } from './qa-widget-protocol.js';
 
@@ -42,6 +42,11 @@ const errorIssue = (code: Fault): readonly QaValidationIssue[] => [{ property: '
       : code === 'busy' ? 'Too many pending edits. Retry after the current edit finishes.'
         : 'The question update was refused. Your local text is retained.' }];
 
+// A typed no-mutation refusal is settled. Deadlines and thrown writes remain
+// uncertain because they may still commit or may have committed before throwing.
+const mutationIssues = (result: Extract<QaMutationResult, { ok: false }>): readonly QaValidationIssue[] | undefined =>
+  result.code === 'storage' ? [{ property: '', code: 'storage-refused', message: 'The update was not saved. Your local text is retained.' }] : result.issues;
+
 export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidgetController {
   const postTimeoutMs = deps.postTimeoutMs ?? 2000;
   const storeTimeoutMs = deps.storeTimeoutMs ?? 2000;
@@ -55,6 +60,9 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
   let outsideNotice: Promise<void> | undefined;
   const deadlines = new Set<ReturnType<typeof setTimeout>>();
   const receipts = new Map<string, { fingerprint: string; ack: QaDraftAck }>();
+  // One logical edit remains in flight through a reported deadline. Retries
+  // join it until the actual operation settles; they cannot become a later write.
+  const inFlightDrafts = new Map<string, { fingerprint: string; done: Promise<void> }>();
   const fault = (code: Fault) => { try { deps.onFault?.(code); } catch { /* diagnostics confer no authority */ } };
   const owns = (target: QaViewTarget) => {
     const current = deps.currentTarget();
@@ -127,19 +135,22 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
     latest = { target: { ...target }, record: structuredClone(message.projection.record) };
     return message.projection.record;
   };
-  const enqueue = (target: QaViewTarget, work: () => Promise<void>): Promise<void> => {
-    if (!owns(target)) { fault('not-owner'); return Promise.resolve(); }
+  const enqueue = (target: QaViewTarget, work: () => Promise<void>, onSettled?: () => void): Promise<void> => {
+    if (!owns(target)) { fault('not-owner'); onSettled?.(); return Promise.resolve(); }
     // A hostile sender cannot retain an unbounded queue of answer bodies.
-    if (pending >= 64) return notifyOutsideQueue(target, 'busy');
+    if (pending >= 64) { onSettled?.(); return notifyOutsideQueue(target, 'busy'); }
     pending++;
     let stalled!: () => void;
     const reportedStall = new Promise<void>(resolve => { stalled = resolve; });
     const next = tail.then(async () => {
       if (!owns(target)) { fault('not-owner'); return; }
+      // A queued retry may have entered before an earlier operation latched
+      // this view read-only. Recheck after waiting, before any store access.
+      if (refusedTarget && sameQaTarget(refusedTarget.target, target)) { await refuse(target, refusedTarget.code); return; }
       notifyStalled = stalled;
       try { await work(); } catch { await refuse(target, 'storage'); }
       finally { if (notifyStalled === stalled) notifyStalled = undefined; }
-    }).finally(() => { pending--; });
+    }).finally(() => { pending--; onSettled?.(); });
     tail = next.catch(() => { fault('storage'); });
     return Promise.race([tail, reportedStall]);
   };
@@ -166,14 +177,20 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
         fault('invalid'); return Promise.resolve();
       }
       if (refusedTarget && sameQaTarget(refusedTarget.target, action.target)) return notifyOutsideQueue(action.target, refusedTarget.code);
-      return enqueue(action.target, async () => {
+      const draftIdentity = action.type === 'qa-draft' ? { key: receiptKey(action), fingerprint: fingerprint(action) } : undefined;
+      const priorFlight = draftIdentity ? inFlightDrafts.get(draftIdentity.key) : undefined;
+      if (priorFlight) return priorFlight.fingerprint === draftIdentity!.fingerprint ? priorFlight.done : notifyOutsideQueue(action.target, 'stale');
+      if (draftIdentity && inFlightDrafts.size >= 64) return notifyOutsideQueue(action.target, 'busy');
+      const entry = draftIdentity ? { fingerprint: draftIdentity.fingerprint, done: Promise.resolve() } : undefined;
+      if (entry) inFlightDrafts.set(draftIdentity!.key, entry);
+      const operation = enqueue(action.target, async () => {
         const record = await read(action.target); if (!record) return;
         if (action.type === 'qa-resolve') {
           const checked = QaOutcome.validate(record.request, action.outcome);
           if (!checked.ok) { await refuse(action.target, 'invalid', record, checked.issues); return; }
           const result = await storeCall(action.target, () => deps.store.mutate({ kind: 'resolve', target: { identity: identityOf(action.target), expectedRevision: action.expectedRevision, viewGeneration: action.target.viewGeneration }, resolutionId: action.resolutionId, outcome: checked.value }));
           if (!owns(action.target)) return;
-          if (!result.ok) { await refuse(action.target, result.code, result.current ?? record, result.issues); return; }
+          if (!result.ok) { await refuse(action.target, result.code, result.current ?? record, mutationIssues(result)); return; }
           const message = projection(result.record, action.target), terminal = message?.projection.record.terminal;
           const actual = terminal ? qaCanonicalJson(terminal.response.outcome) : undefined, expected = qaCanonicalJson(checked.value);
           if (!message || message.projection.record.phase !== 'resolved' || result.savedRevision !== message.projection.record.revision || terminal?.resolutionId !== action.resolutionId || !actual?.ok || !expected.ok || actual.value !== expected.value) {
@@ -181,7 +198,8 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
           }
           await publish(message); return;
         }
-        const key = receiptKey(action), digest = fingerprint(action), prior = receipts.get(key);
+        const { key, fingerprint: digest } = draftIdentity!;
+        const prior = receipts.get(key);
         if (prior) {
           if (prior.fingerprint !== digest) { await refuse(action.target, 'stale', record); return; }
           if (await publish(projection(record, action.target)!)) await emit(prior.ack, action.target);
@@ -190,15 +208,17 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
         if (!owns(action.target)) return;
         const result = await storeCall(action.target, () => deps.store.mutate({ kind: 'patch-draft', target: { identity: identityOf(action.target), expectedRevision: action.expectedRevision, viewGeneration: action.target.viewGeneration }, questionId: action.questionId, answer: action.answer, activeQuestionId: action.activeQuestionId }));
         if (!owns(action.target)) return;
-        if (!result.ok) { await refuse(action.target, result.code, result.current ?? record, result.issues); return; }
+        if (!result.ok) { await refuse(action.target, result.code, result.current ?? record, mutationIssues(result)); return; }
         const message = projection(result.record, action.target);
         if (!message || message.projection.record.phase !== 'pending' || result.savedRevision !== message.projection.record.revision) { await refuse(action.target, 'unsupported', record); return; }
         const ack: QaDraftAck = { type: 'qa-ack', target: action.target, editId: action.editId, savedRevision: result.savedRevision };
         receipts.set(key, { fingerprint: digest, ack });
         if (receipts.size > 64) { const oldest = receipts.keys().next().value; if (oldest !== undefined) receipts.delete(oldest); }
         if (await publish(message)) await emit(ack, action.target);
-      });
+      }, () => { if (entry && inFlightDrafts.get(draftIdentity!.key) === entry) inFlightDrafts.delete(draftIdentity!.key); });
+      if (entry) entry.done = operation;
+      return operation;
     },
-    dispose() { disposed = true; latest = undefined; refusedTarget = undefined; receipts.clear(); for (const timer of deadlines) clearTimeout(timer); deadlines.clear(); },
+    dispose() { disposed = true; latest = undefined; refusedTarget = undefined; receipts.clear(); inFlightDrafts.clear(); for (const timer of deadlines) clearTimeout(timer); deadlines.clear(); },
   };
 }

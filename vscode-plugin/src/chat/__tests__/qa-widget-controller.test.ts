@@ -238,3 +238,26 @@ test('foreign stale failed and conflicting draft mutations leave records unchang
   assert.equal(flooded.writes, 64); assert.equal(acks(flooded.events).length, 1);
   assert.equal((await flooded.port.read(flooded.identity))?.revision, 2);
 });
+
+test('queued actions and identical retries cannot outlive a read-only refusal',async()=>{
+ for(const code of ['unsupported','not-owner'] as const){
+  const entered=deferred(),release=deferred();let calls=0;
+  const f=await fixture({mutate:async(command,port)=>{calls++;if(calls===1){entered.resolve();await release.promise;return {ok:false,code,current:(await port.read(command.target.identity))!};}return port.mutate(command);}});
+  try{
+   const before=await f.port.read(f.identity),first=f.controller.handle(f.draft());await entered.promise;
+   const retry=f.controller.handle(f.draft()); // Same immutable edit: the normal lost-ack retry.
+   const other=f.controller.handle(f.draft(1,'already-queued',true));
+   const terminal=f.controller.handle(terminalAction(f.target,{kind:'cancelled'},'queued-terminal'));
+   const show=f.controller.show();const reads=f.reads;release.resolve();await first;await retry;await other;await terminal;await show;
+   assert.equal(calls,1);assert.equal(f.writes,1);assert.equal(f.reads,reads,'latched queued jobs cannot read or mutate the port');assert.deepEqual(await f.port.read(f.identity),before);assert.equal(acks(f.events).length,0);
+   assert.ok(f.events.filter(e=>e.type==='qa-state').every(e=>e.type==='qa-state'&&!e.projection.editable));
+  }finally{release.resolve();f.controller.dispose();}
+ }
+ // A retry after a reported deadline still joins the unknown operation.
+ const release=deferred(),refused=deferred();let patches=0;
+ const delayed=await fixture({storeTimeoutMs:5,post:m=>{if(m.type==='qa-state'&&m.projection.issues.some(i=>i.code==='storage-refused'))refused.resolve();},mutate:async(c,p)=>{if(c.kind==='patch-draft'){patches++;await release.promise;return {ok:false,code:'storage',current:(await p.read(c.target.identity))!};}return p.mutate(c);}});
+ try{const first=delayed.controller.handle(delayed.draft());await first;await delayed.controller.handle(delayed.draft());assert.equal(patches,1);release.resolve();await refused.promise;await delayed.controller.handle(terminalAction(delayed.target,{kind:'cancelled'},'after-refusal'));assert.equal(patches,1);assert.equal((await delayed.port.read(delayed.identity))?.phase,'resolved');}finally{release.resolve();delayed.controller.dispose();}
+ // Completed typed failure has a distinct receipt from a thrown/unknown write.
+ const settled=await fixture({mutate:async()=>({ok:false,code:'storage'})});try{await settled.controller.handle(settled.draft());assert.ok(settled.events.some(e=>e.type==='qa-state'&&e.projection.issues.some(i=>i.code==='storage-refused')));assert.equal(acks(settled.events).length,0);}finally{settled.controller.dispose();}
+ const unknown=await fixture({mutate:async()=>{throw Error('unknown commit');}});try{await unknown.controller.handle(unknown.draft());assert.ok(unknown.events.some(e=>e.type==='qa-state'&&e.projection.issues.some(i=>i.code==='storage')));assert.ok(!unknown.events.some(e=>e.type==='qa-state'&&e.projection.issues.some(i=>i.code==='storage-refused')));}finally{unknown.controller.dispose();}
+});

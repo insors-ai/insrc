@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 10,
-        "contentHash": "c3351ec68eef4547e45465098746338e671065b9e16cc1b5daf706ad05751fb0",
-        "at": "2026-12-07T14:26:46.398Z",
+        "number": 11,
+        "contentHash": "2d929929e5e8e2b046eca39d0134c851600f448820ee1d1cbe97029b69790ac7",
+        "at": "2026-12-07T15:20:05.444Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T14:26:46.132Z",
+    "updatedAt": "2026-12-07T15:20:05.309Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 10
+    "revision": 11
   },
   "body": {
     "tasks": [
@@ -677,9 +677,9 @@
       },
       {
         "taskId": "t8",
-        "commit": "79cb117de",
-        "ranAt": "2026-12-07T14:26:46.132Z",
-        "testsPassed": true,
+        "commit": "8ca188421",
+        "ranAt": "2026-12-07T15:20:05.309Z",
+        "testsPassed": false,
         "tests": [
           {
             "name": "integration: WSL enrollment fences concurrent and interrupted generations",
@@ -752,7 +752,7 @@
               {
                 "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
                 "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
-                "result": "pass"
+                "result": "fail"
               },
               {
                 "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
@@ -761,12 +761,12 @@
               },
               {
                 "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
-                "title": "Profile commit file creation write flush rename and read-back failures retain the original operation",
+                "title": "A known full host pending record joins the intent fence and cancellation leaves it inspectable",
                 "result": "pass"
               },
               {
-                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
-                "title": "A known full host pending record joins the intent fence and cancellation leaves it inspectable",
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
                 "result": "pass"
               }
             ],
@@ -776,9 +776,9 @@
         "files": [
           {
             "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
-            "exitCode": 0,
+            "exitCode": 1,
             "timedOut": false,
-            "durationMs": 6818,
+            "durationMs": 44620,
             "titles": [
               {
                 "title": "WSL enrollment fences concurrent and interrupted generations",
@@ -822,7 +822,7 @@
               },
               {
                 "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
-                "result": "pass"
+                "result": "fail"
               },
               {
                 "title": "Prepared Linux intent binds the exact future host pending digest before anchor creation",
@@ -833,17 +833,47 @@
                 "result": "pass"
               },
               {
-                "title": "Profile commit file creation write flush rename and read-back failures retain the original operation",
-                "result": "pass"
-              },
-              {
                 "title": "A known full host pending record joins the intent fence and cancellation leaves it inspectable",
                 "result": "pass"
               }
             ],
             "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 467,
+            "titles": [
+              {
+                "title": "Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch",
+                "result": "pass"
+              },
+              {
+                "title": "Host profile metadata preserves pending state and refuses uncertain or forged active publication",
+                "result": "pass"
+              },
+              {
+                "title": "Commit replies bind the exact enrollment digest and independently fenced profile generation",
+                "result": "pass"
+              },
+              {
+                "title": "Reserved host intent is inspectable without a binding and rejects changed context or forged progress",
+                "result": "pass"
+              },
+              {
+                "title": "Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
           }
-        ]
+        ],
+        "note": "named test cases that did not pass: fail: 'Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors' in src/shared/__tests__/wsl-enrollment-coordinator.test.ts"
       }
     ]
   },

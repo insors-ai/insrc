@@ -105,3 +105,15 @@ also timed out. The [tool evidence](../evidence/s1-t8-tool-timeout-2026-12-07.js
 retains those responses. The BUILD still records the initial T8 failure; no
 lifecycle field was manually changed. Restore the registered MCP connection and
 rerun T8 before admitting T9.
+
+MCP and the daemon were subsequently confirmed running, without a restart. The
+earlier analysis reached its narrow phase after the client timeout. The resumed
+registered gate ran all checks and accepted publication/interruption coverage,
+but its boot-case assertion reported descriptor 40 as retained. That assertion
+counted every file under HOME; the failed child recorded no pathname. Forty
+isolated reruns passed. The check now covers the entire enrollment fixture and
+exact pinned ancestor directories, prints actual retained paths, ignores an
+intentionally open unrelated runtime file, and positively detects an intentionally
+retained enrollment pin. All 63 focused cases passed again with confirmed cleanup.
+The [resumed gate](../evidence/s1-t8-resumed-registered-gate-2026-12-07.json) is kept
+as failure evidence; it is not overwritten or treated as a pass.

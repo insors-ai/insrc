@@ -6,7 +6,7 @@
   "sourceHashes": {
     "src/shared/__tests__/fixtures/wsl-enrollment.ts": "c39e259586f2bf9a9a159b6dc03d38c8da88b5394c2262c891e11c7662531260",
     "src/shared/__tests__/fixtures/wsl-host-profile-model.ts": "bb513235780a17cdfb28e1333d2a0c86283e2b350de3d128ba6e65082df804a2",
-    "src/shared/__tests__/wsl-enrollment-coordinator.test.ts": "6df4953aa81bb02ea0a66be46696b7ab9327fae466ffe2b5a9ba794910f66545",
+    "src/shared/__tests__/wsl-enrollment-coordinator.test.ts": "9d2deb39c6c63a2b0fdeb7ee0921dc14bbd826f2076ce54b3d3483259fe49ace",
     "src/shared/wsl-enrollment-coordinator.ts": "c67a021b9375eec1ba7ffaf372fbda4441c21f579c1523c0784ce78600ee0c7f",
     "scripts/__tests__/fixtures/wsl-preflight-signed.py": "6e4e3b6a0965d8b6518b8ca468fa83d6d7c58da87f086722f239523ae20a44f4",
     "scripts/__tests__/fixtures/wsl-profile-native-driver.cs": "e62b179649e1eb8332407649afe421835c9bae21079b82e48c31c65e8f42c6f3",
@@ -26,7 +26,7 @@
     "cancelled": 0
   },
   "results": {
-    "runId": "77ae54b6-5f4b-4668-8216-0b87f6822bad",
+    "runId": "cd015b32-89d7-4b6d-8eb4-9a94d77289db",
     "runtime": {
       "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
       "version": "v22.22.1"
@@ -54,9 +54,9 @@
     "results": [
       {
         "file": "src/shared/__tests__/wsl-codec.test.ts",
-        "childId": "a69e1a13-732c-437a-87d5-43f6dcd497d7",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/0-src_shared___tests___wsl-codec.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "3acd6149-d36f-48e2-b13e-d1560fb49851",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/0-src_shared___tests___wsl-codec.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -75,9 +75,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-        "childId": "81430ced-7473-434d-8470-b146f4a2227d",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/1-src_shared___tests___wsl-enrollment.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "3f2ff7dc-2a38-4589-a5ef-b8707d80bfeb",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/1-src_shared___tests___wsl-enrollment.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -96,9 +96,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-environment.test.ts",
-        "childId": "f1f882ed-b7a8-45e4-8a2c-41ef4495d806",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/2-src_shared___tests___wsl-environment.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "15eace38-6b90-424c-839f-e14cf7dc21c8",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/2-src_shared___tests___wsl-environment.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -117,9 +117,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-evidence.test.ts",
-        "childId": "9876d015-126e-47e1-b905-7b0ec2587362",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/3-src_shared___tests___wsl-evidence.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "ce54dfde-de17-4107-865f-f64a60fb548a",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/3-src_shared___tests___wsl-evidence.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -138,9 +138,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-host-observation.test.ts",
-        "childId": "08ce9774-1741-46fb-ab33-9954e9f3edd9",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/4-src_shared___tests___wsl-host-observation.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "7b38ee5f-1eee-453a-a575-76bc935df8cf",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/4-src_shared___tests___wsl-host-observation.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -159,9 +159,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
-        "childId": "d7b25e6a-4e47-4ee5-b718-310c31f7e4ef",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/5-src_shared___tests___wsl-host-profiles.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "29201db6-c80c-4e18-9360-41b3c89f48fd",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/5-src_shared___tests___wsl-host-profiles.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -180,9 +180,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
-        "childId": "798a9a8c-5897-4386-9337-60d8dbe353b6",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/6-src_shared___tests___wsl-runtime-admission.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "ed041484-d765-45df-8b52-ad46f1860906",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/6-src_shared___tests___wsl-runtime-admission.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -201,9 +201,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
-        "childId": "b3705cdf-621e-4db1-9955-445a470a4b0a",
-        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/0-src_shared___tests___wsl-enrollment-coordinator.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
+        "childId": "3e5681cf-265a-46db-95b7-830f1f471b8a",
+        "log": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/0-src_shared___tests___wsl-enrollment-coordinator.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -221,7 +221,7 @@
         }
       }
     ],
-    "cleanupPath": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/cleanup.json",
+    "cleanupPath": ".insrc/tmp/test-harness/runs/cd015b32-89d7-4b6d-8eb4-9a94d77289db/cleanup.json",
     "incomplete": false
   },
   "cleanup": {
@@ -243,5 +243,6 @@
     "windowsNativeFaultAndCancellationRuns": 174,
     "windowsNativeTotalCases": 217
   },
-  "bootTest": "Separate process with virtualized kernel boot-ID observation; actual filesystem/lock operations and descriptor closure. Not a VM reboot qualification."
+  "bootTest": "Separate process with virtualized kernel boot-ID observation; actual filesystem/lock operations and descriptor closure. Not a VM reboot qualification.",
+  "descriptorCheck": "Enrollment fixture paths and exact pinned ancestor directories; positive leak control and unrelated runtime-file negative control. Forty isolated prior-case reruns passed; the historical failing descriptor number had no retained pathname."
 }

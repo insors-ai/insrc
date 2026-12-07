@@ -190,12 +190,23 @@ test('Fresh enrollment owners reobserve context without changing committed gener
   assert.deepEqual(await fresh()(intent,new AbortController().signal),binding);assert.ok(observations>before);assert.equal(binding.generation,1);
   const commit=await new WslLinuxAnchorStore({authorize:async()=>nextScope}).inspectProfileCommit(intent);
   assert.equal(commit.currentGeneration,1);assert.ok(!JSON.stringify(commit).includes('bootId'));assert.ok(!JSON.stringify(commit).includes('mountId'));
-  const retained=fs.readdirSync('/proc/self/fd').flatMap(fd=>{try{return [scope.home,scope.namespaceRoot.slice(0,scope.namespaceRoot.lastIndexOf('/'))].some(p=>{const target=fs.readlinkSync('/proc/self/fd/'+fd);return target===p||target.startsWith(p+'/');})?[fd]:[];}catch{return [];}});
-  assert.deepEqual(retained,[]);fs.readFileSync=read;syncBuiltinESMExports();
-  process.stdout.write(JSON.stringify({pid:process.pid,changedBoot:true,generation:binding.generation,retainedEnrollmentDescriptors:retained.length}));
+  // Enrollment owns pins to its ancestors, plus every file/directory under its
+  // private fixture. Other runtime files below HOME are not enrollment handles.
+  const stage=scope.namespaceRoot.slice(0,scope.namespaceRoot.lastIndexOf('/')),ancestors=new Set(['/']);
+  let ancestor='';for(const component of stage.split('/').filter(Boolean)){ancestor+='/'+component;ancestors.add(ancestor);}
+  const retainedDescriptors=()=>fs.readdirSync('/proc/self/fd').flatMap(fd=>{try{const target=fs.readlinkSync('/proc/self/fd/'+fd);return ancestors.has(target)||target.startsWith(stage+'/')?[{fd,target}]:[];}catch{return [];}});
+  const unrelated=fs.openSync('./package.json','r');
+  try {
+   assert.deepEqual(retainedDescriptors(),[],'unrelated runtime files are not enrollment leaks');
+   const control=fs.openSync(scope.namespaceRoot,fs.constants.O_RDONLY|fs.constants.O_DIRECTORY);
+   try {assert.ok(retainedDescriptors().some(entry=>entry.fd===String(control)),'the check must detect a retained enrollment pin');}
+   finally {fs.closeSync(control);}
+  } finally {fs.closeSync(unrelated);}
+  const retained=retainedDescriptors();assert.deepEqual(retained,[]);fs.readFileSync=read;syncBuiltinESMExports();
+  process.stdout.write(JSON.stringify({pid:process.pid,changedBoot:true,generation:binding.generation,retainedEnrollmentDescriptors:retained.length,leakControlVerified:true}));
  `;
  const result=JSON.parse(execFileSync(process.execPath,['--import','tsx','--input-type=module','-e',child],{input:JSON.stringify({scope:f.scope,intent:f.intent}),encoding:'utf8',timeout:30000,maxBuffer:16384}));
- assert.notEqual(result.pid,process.pid);assert.equal(result.changedBoot,true);assert.equal(result.generation,1);assert.equal(result.retainedEnrollmentDescriptors,0);
+ assert.notEqual(result.pid,process.pid);assert.equal(result.changedBoot,true);assert.equal(result.generation,1);assert.equal(result.retainedEnrollmentDescriptors,0);assert.equal(result.leakControlVerified,true);
 });
 
 test('Prepared Linux intent binds the exact future host pending digest before anchor creation',native,async t=>{

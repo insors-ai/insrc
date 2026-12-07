@@ -70,7 +70,7 @@ test('generic stale and forged session saves cannot replace canonical Q&A', () =
     Object.defineProperty(incremental, 'qaState', { value: undefined, enumerable: false, writable: false });
     f.fake.clear(); f.store.save(incremental);
     assert.deepEqual(f.head().qaState, qaState([terminal]), 'tracked incremental replacement preserves canonical Q&A too');
-    assert.equal(f.fake.ops('rename').some(c => c.path === f.paths.rows), false, 'this case reaches the incremental head branch');
+    assert.equal(f.fake.ops('rename').some(c => c.to === f.paths.rows), false, 'this case reaches the incremental head branch');
     const customJson = Object.assign({ ...saved }, { toJSON: () => ({ ...saved, qaState: undefined }) });
     f.store.save(customJson);
     assert.deepEqual(f.head().qaState, qaState([terminal]), 'caller toJSON cannot remove canonical Q&A');

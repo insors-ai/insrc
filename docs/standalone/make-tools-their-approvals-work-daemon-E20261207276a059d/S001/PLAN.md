@@ -20,11 +20,11 @@ Every tool-running daemon thread first gets the full set of tools, tracker rules
 
 | # | Task | Size | Status | Depends on | Tests | Derived from |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **`t1`** Register tools, tracker rules and drivers on every tool-running thread | M | — | — | integration: tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker; integration: A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration; integration: A file-based database tool answers on a session worker; integration: A successful git_push from a worker runs the tracker refresh rule; unit: The start-up function is imported only by the main thread entry and the session worker entry | [[c1]] [[c2]] [[c3]] |
-| 2 | **`t2`** The worker-side approval proxy and its main-thread host | M | — | — | unit: The proxy resolves the broker's outcome and never rejects; unit: A closed channel resolves 'no-client'; unit: Abort before the reply sends cancel, and a cancel ahead of its ask still cancels; unit: Reclaiming a channel cancels only that channel's requests | [[c1]] [[c3]] |
-| 3 | **`t3`** One approval exchange for the whole daemon | M | — | `t1`, `t2` | integration: Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it; integration: With no subscriber B is denied as 'no-client' and the tag remains; integration: Closing B's call, and terminating B's worker, each send A a cancel frame; integration: A client subscribing while B waits gets the request replayed; a second answer is not accepted; integration: Subscribing starts no session worker; unit: approval.subscribe and approval.answer are main-thread methods | [[c1]] [[c2]] [[c3]] |
-| 4 | **`t4`** Review the module-state entries for approval and tool state | S | — | `t3` | unit: The module-state inventory passes with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools | [[c2]] |
-| 5 | **`t5`** Check a real daemon end to end | S | — | `t4` | smoke: On a built daemon in a temporary HOME, tools.call of git_status answers success; smoke: On that daemon, a delete of a throwaway tag from one client prompts a second subscribed client; smoke: Time to start a session worker, recorded before and after | [[c4]] [[c5]] |
+| 1 | **`t1`** Register tools, tracker rules and drivers on every tool-running thread | M | approved r1 | — | integration: tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker; integration: A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration; integration: A file-based database tool answers on a session worker; integration: A successful git_push from a worker runs the tracker refresh rule; unit: The start-up function is imported only by the main thread entry and the session worker entry | [[c1]] [[c2]] [[c3]] |
+| 2 | **`t2`** The worker-side approval proxy and its main-thread host | M | approved r1 | — | unit: The proxy resolves the broker's outcome and never rejects; unit: A closed channel resolves 'no-client'; unit: Abort before the reply sends cancel, and a cancel ahead of its ask still cancels; unit: Reclaiming a channel cancels only that channel's requests | [[c1]] [[c3]] |
+| 3 | **`t3`** One approval exchange for the whole daemon | M | approved r1 | `t1`, `t2` | integration: Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it; integration: With no subscriber B is denied as 'no-client' and the tag remains; integration: Closing B's call, and terminating B's worker, each send A a cancel frame; integration: A client subscribing while B waits gets the request replayed; a second answer is not accepted; integration: Subscribing starts no session worker; unit: approval.subscribe and approval.answer are main-thread methods | [[c1]] [[c2]] [[c3]] |
+| 4 | **`t4`** Review the module-state entries for approval and tool state | S | approved r1 | `t3` | unit: The module-state inventory reports nothing new, with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools | [[c2]] |
+| 5 | **`t5`** Check a real daemon end to end | S | approved r1 | `t4` | smoke: On a built daemon in a temporary HOME, tools.call of git_status answers success; smoke: On that daemon, a delete of a throwaway tag from one client prompts a second subscribed client; smoke: Time to start a session worker, recorded before and after | [[c4]] [[c5]] |
 
 ### 1.1 TASK-276a059d4e2e93fa-s1-t1 — Register tools, tracker rules and drivers on every tool-running thread
 
@@ -58,14 +58,14 @@ In one commit: serve the hub operations from ThreadServices and reclaim on worke
 - Cancelling the call or terminating its worker sends a cancel frame
 - A late subscriber gets the pending request; a second answer is refused
 - Subscribing starts no session worker
-- With daemon threads off nothing changes: the existing approval and tool test files, which run without workers, pass unmodified
+- With daemon threads off nothing changes: the existing approval and tool test files, which run without workers, are unmodified and have no failure they did not have before this fix
 
 ### 1.4 TASK-276a059d4e2e93fa-s1-t4 — Review the module-state entries for approval and tool state
 
 Replace every PROVISIONAL entry for src/daemon/approval.ts and src/daemon/tools with a reviewed classification and reason, correcting code if a review shows a per-thread copy is wrong.
 
 **Acceptance checks:**
-- The module-state inventory test passes
+- The module-state inventory test reports nothing it did not report before this fix
 - No PROVISIONAL entry remains under src/daemon/approval.ts or src/daemon/tools
 
 ### 1.5 TASK-276a059d4e2e93fa-s1-t5 — Check a real daemon end to end

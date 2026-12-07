@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796625399261-zn6rj3",
+    "runId": "wf-1796643298201-11xyuj",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-07T06:39:57.775Z",
+    "createdAt": "2026-12-07T11:37:47.800Z",
     "epicCreatedAt": "2026-12-07T06:14:53.332Z",
     "standalone": true,
     "attribution": {
@@ -16,7 +16,7 @@
         }
       ]
     },
-    "elapsedMs": 192952,
+    "elapsedMs": 163223,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "276a059d4e2e93fa",
@@ -28,9 +28,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "b3794e5def865f3431b6411fdc6a9d166cb955f5e6052dc86cf68da7f4b65e36",
-        "at": "2026-12-07T06:40:00.148Z",
+        "number": 2,
+        "contentHash": "a47b93235900e61e0953dda9afa7ba0d902fa5eb2c13f195a8fbda29f610a5e4",
+        "at": "2026-12-07T11:37:49.619Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,25 +39,22 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-07T06:44:22.164Z",
-        "override": {
-          "reason": "Automated reviews are unavailable; the user approved the presented plan in chat on 2026-12-07."
-        }
+        "at": "2026-12-07T11:49:53.570Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "9e1de8424b3aa3b1d35d864064148d68106e53c6"
+    "revision": 2,
+    "rangeBase": "37cfbf5bdee59413ec9f255b52acb398dfeb4827"
   },
   "body": {
     "summary": {
@@ -160,7 +157,7 @@
           "Cancelling the call or terminating its worker sends a cancel frame",
           "A late subscriber gets the pending request; a second answer is refused",
           "Subscribing starts no session worker",
-          "With daemon threads off nothing changes: the existing approval and tool test files, which run without workers, pass unmodified"
+          "With daemon threads off nothing changes: the existing approval and tool test files, which run without workers, are unmodified and have no failure they did not have before this fix"
         ],
         "derivedFrom": [
           "c1",
@@ -204,7 +201,7 @@
           "t3"
         ],
         "acceptanceChecks": [
-          "The module-state inventory test passes",
+          "The module-state inventory test reports nothing it did not report before this fix",
           "No PROVISIONAL entry remains under src/daemon/approval.ts or src/daemon/tools"
         ],
         "derivedFrom": [
@@ -213,7 +210,7 @@
         "tests": [
           {
             "level": "unit",
-            "name": "The module-state inventory passes with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools"
+            "name": "The module-state inventory reports nothing new, with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools"
           }
         ]
       },

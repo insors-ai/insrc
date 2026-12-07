@@ -1,0 +1,1 @@
+363	{"artifactId":"PLAN-233f7662debd5610-s1","entry":{"id":"08fedecf1b304c19bad2ae08bca5bc57","actor":{"id":"insrc:approval","kind":"system","properties":{}},"timestamp":"2026-12-07T04:27:00.939Z","operation":"approve","revision":{"number":1,"contentHash":"fa3db7a334293f4c11fd0d08a09f0aeb6bbd6ed37840d7ce3d3941f8776c60dc"},"status":{"from":"draft","to":"approved"}}}

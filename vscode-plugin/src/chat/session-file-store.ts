@@ -26,6 +26,9 @@ import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { acquireSessionFileLock } from './session-file-lock.js';
+import { hasQaDurability, publishQaHead, syncQaHead } from './qa-session-files.js';
+import { hasQaState, parseQaProtectedHead, protectedQaState, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
+import { inspectQaSession } from './qa-session-state.js';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
@@ -134,6 +137,8 @@ export interface FileStoreLogger {
 export interface FileStoreDeps {
   /** The directory holding the session files. */
   readonly root: string;
+  /** Canonical workspace/repository identity required for Q&A-bearing sessions. */
+  readonly repoKey?: string | undefined;
   readonly fs?: SessionFilesFs;
   /** Private, shared lock directory for concurrent extension hosts. */
   readonly lockRoot?: string;
@@ -348,7 +353,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
    */
   const tracked = new WeakMap<ChatSession, { count: number; diskRows: number; bytes: number; mtimeMs: number }>();
   /** Per id: the object get() hands out, and the head's modification time when it was read or written. */
-  const cache = new Map<string, { session: ChatSession; headMtimeMs: number }>();
+  const cache = new Map<string, { session: ChatSession; headMtimeMs: number; headBytes: number }>();
   /** Per id: the rows file's size as this store last left or read it (after its own cut-back too). */
   const rowsSeen = new Map<string, number>();
   /** Per id: the rows file's mtimeMs as this store last left/read it — external-change detection. */
@@ -358,11 +363,13 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   const warnedHeads = new Set<string>();
 
   const remember = (s: ChatSession, p: SessionPaths): void => {
+    if (hasQaState(s)) { cache.delete(s.id); return; }
     if (stale.has(s)) return;
     // Re-point the cache at the just-saved object even when another object is currently held: the
     // save reconciled this object against disk (or whole-wrote it), so it IS the current content,
     // and keeping the old object cached would make every later get() re-read the transcript.
-    cache.set(s.id, { session: s, headMtimeMs: fs.stat(p.head)?.mtimeMs ?? 0 });
+    const headStat = fs.stat(p.head);
+    cache.set(s.id, { session: s, headMtimeMs: headStat?.mtimeMs ?? 0, headBytes: headStat?.size ?? 0 });
   };
 
   const get = (id: string, retry = true): ChatSession | undefined => {
@@ -374,7 +381,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return undefined;
       }
       const held = cache.get(id);
-      if (held !== undefined && fs.stat(p.backup) === undefined && held.headMtimeMs === headStat.mtimeMs && rowsSeen.get(id) === (fs.stat(p.rows)?.size ?? 0) && (rowsMtimeSeen.get(id) ?? -1) === (fs.stat(p.rows)?.mtimeMs ?? -1)) {
+      if (held !== undefined && !hasQaState(held.session) && held.headBytes === headStat.size && fs.stat(p.backup) === undefined && held.headMtimeMs === headStat.mtimeMs && rowsSeen.get(id) === (fs.stat(p.rows)?.size ?? 0) && (rowsMtimeSeen.get(id) ?? -1) === (fs.stat(p.rows)?.mtimeMs ?? -1)) {
         return held.session;
       }
       const headText = fs.readText(p.head);
@@ -395,13 +402,19 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const previous = prior ?? backupRows(fs.readText(p.backup), headText);
       if (fs.readText(p.head) !== headText) return retry ? get(id, false) : undefined;
       const { rows, bytes, parsed, torn } = previous === undefined ? disk! : parseRows(previous, p.backup, log);
-      if (previous === undefined && torn && (deps.repairOnRead?.(id) ?? true)) {
+      let qaRepairAllowed = !hasQaState(head);
+      if (!qaRepairAllowed && deps.repoKey !== undefined && deps.lockRoot !== undefined && hasQaDurability(fs)) {
+        try { qaRepairAllowed = inspectQaSession(parseQaProtectedHead(headText!), { repoKey: deps.repoKey, sessionId: id }).kind === 'supported'; } catch { /* preserve unsupported raw state */ }
+      }
+      if (previous === undefined && torn && qaRepairAllowed && (deps.repairOnRead?.(id) ?? true)) {
         const release = acquire(id, 0);
         try {
           if (release !== undefined && fs.stat(p.backup) === undefined && fs.readText(p.head) === headText &&
               isDeepStrictEqual(fs.stat(p.rows), rowStat)) {
             log?.warn(`[chat] ${p.rows}: an incomplete last line was dropped`);
+            if (hasQaState(head)) syncQaHead(fs, p.head, headText!);
             fs.truncate(p.rows, bytes);
+            if (hasQaState(head)) { fs.syncFile!(p.rows); fs.syncDirectory!(deps.root); }
           }
         } finally {
           release?.();
@@ -427,7 +440,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       tracked.set(session, { count: rows.length, diskRows: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1 });
       rowsSeen.set(id, bytes);
       rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
-      cache.set(id, { session, headMtimeMs: headStat.mtimeMs });
+      if (!hasQaState(head)) cache.set(id, { session, headMtimeMs: headStat.mtimeMs, headBytes: headStat.size });
       return session;
     } catch (err) {
       log?.warn(`[chat] session ${id} could not be read: ${err instanceof Error ? err.message : String(err)}`);
@@ -444,12 +457,20 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const heads: SessionHead[] = [];
     for (const name of fs.list(deps.root)) {
       if (!name.endsWith(HEAD_SUFFIX)) continue;
-      const head = readHead(fs, `${deps.root}/${name}`);
-      if (head !== undefined) heads.push(head);
+      const text = fs.readText(`${deps.root}/${name}`);
+      const head = parseHead(text);
+      if (head !== undefined) {
+        if (hasQaState(head)) {
+          try { if (!qaMayEvict(parseQaProtectedHead(text!), deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id })) continue; }
+          catch { continue; }
+        }
+        heads.push(head);
+      }
     }
     return heads
       .filter((h) => h.id !== keepId)
       .filter((h) => (h.status === undefined || h.status === 'done') && !(h.pendingRequests ?? []).some((r) => !r.resolved))
+      .filter(h => qaMayEvict(h, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: h.id }))
       .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id < b.id ? -1 : 1));
   };
 
@@ -477,7 +498,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const evict = (head: SessionHead): void => {
+    if (!qaMayEvict(head, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id })) throw new QaSessionWriteRefused();
     const p = paths(head.id);
+    if (hasQaState(head)) {
+      const text = fs.readText(p.head);
+      if (text === undefined || !qaMayEvict(parseQaProtectedHead(text), deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id })) throw new QaSessionWriteRefused();
+    }
     // Write-ahead: the evictGuard may durably record the eviction; if it refuses, the files
     // stay (a failed durable record must never be followed by a deletion).
     if (deps.evictGuard !== undefined && !deps.evictGuard(head.id)) {
@@ -520,6 +546,21 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const saveLocked = (incoming: ChatSession, opts?: SaveOptions): void => {
+    // Q&A authority is independent of legacy activity timestamps and mutable cached objects.
+    const qaPath = paths(incoming.id).head;
+    const qaBefore = fs.readText(qaPath);
+    const qaExisting = qaBefore === undefined ? undefined : parseQaProtectedHead(qaBefore);
+    if (hasQaState(qaExisting)) {
+      const core = parseHead(qaBefore);
+      if (core === undefined || core.id !== incoming.id) throw new QaSessionWriteRefused();
+    }
+    const qa = protectedQaState(incoming, qaExisting, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: incoming.id });
+    if (qa !== undefined) {
+      if (deps.lockRoot === undefined || !hasQaDurability(fs) || qaBefore === undefined) throw new QaSessionWriteRefused();
+      // Probe native sync support BEFORE append/replay/repair can touch transcript bytes.
+      syncQaHead(fs, qaPath, qaBefore);
+      incoming.qaState = qa;
+    }
     // ISSUE-b16c94b48deb035a: the cap eviction is a mutation of OTHER sessions' files — if any
     // would-be victim's own write guard refuses, refuse the whole save BEFORE touching any file.
     if (maxSessions !== undefined && (deps.writeGuard !== undefined || deps.evictGuard !== undefined)) {
@@ -550,6 +591,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const previous = backupRows(fs.readText(p0.backup), existingHeadText);
       if (previous !== undefined) {
         writeWhole(fs, p0.rows, previous);
+        if (qa !== undefined) { fs.syncFile!(p0.rows); fs.syncDirectory!(deps.root); }
         cache.delete(incoming.id);
       }
       fs.remove(p0.backup);
@@ -634,11 +676,14 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (existingHeadText !== undefined && existingHead !== undefined) {
         const previous = fs.readText(p.rows) ?? '';
         writeWhole(fs, p.backup, `${headDigest(existingHeadText)}\n${previous}`);
+        if (qa !== undefined) { fs.syncFile!(p.backup); fs.syncDirectory!(deps.root); }
       }
       writeWhole(fs, p.rows, rowLines(s.transcript));
       // Two same-millisecond revisions can have identical metadata. Whitespace changes the
       // commit identity without modifying the persisted fields or the write-order timestamp.
-      writeWhole(fs, p.head, replacementHead === existingHeadText ? replacementHead + '\n' : replacementHead);
+      const nextHead = replacementHead === existingHeadText ? replacementHead + '\n' : replacementHead;
+      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: [p.rows] });
+      else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
       headPublished = true;
       try {
@@ -711,7 +756,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
     if (!headPublished) {
       const savedAt = now();
-      writeWhole(fs, p.head, JSON.stringify(headOf(s, savedAt, rowsOnDisk)));
+      const nextHead = JSON.stringify(headOf(s, savedAt, rowsOnDisk));
+      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: fs.stat(p.rows) === undefined ? [] : [p.rows] });
+      else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
     }
     if (markerCut && !matchesDisk) {
@@ -902,6 +949,10 @@ export function migrateChatSessionsFromMemento(deps: MigrationDeps): MigrationRe
     }
     const want = stored.transcript;
     const p = sessionPaths(deps.root, id);
+    // A pre-capability migration must never copy/drop a Q&A aggregate or its version marker.
+    if (hasQaState(stored)) return false;
+    const existing = fs.readText(p.head);
+    if (existing !== undefined && hasQaState(parseQaProtectedHead(existing))) return false;
     fs.mkdir(deps.root);
     if (fs.stat(p.head) === undefined) {
       // Not in the files yet. The head goes last, so a session that has a head has its rows.

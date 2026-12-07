@@ -15,6 +15,7 @@
 import type { ProviderId, QaAdapterCheckpoint } from './cli-adapter.js';
 import type { PermissionMode } from './protocol.js';
 import type { AttachmentRef } from './attachment-store.js';
+import { hasQaState, QaSessionWriteRefused } from './qa-session-guards.js';
 
 /**
  * A durable transcript row. A discriminated union over `role`:
@@ -140,6 +141,8 @@ export interface ChatSession {
   model?: string | undefined;
   effort?: string | undefined;
   transcript: TranscriptEntry[];
+  /** Raw persisted extension: inspect through sc4 before treating it as supported state. */
+  qaState?: unknown | undefined;
   /**
    * ISSUE-b16c94b48deb035a: wall-clock time of the last SAVE (persisted in the file-store head),
    * a true write-order signal — unlike the last row's timestamp, which a concurrent suffix shared
@@ -589,13 +592,14 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
   const get = (id: string): ChatSession | undefined => {
     try {
       const raw = memento.get<unknown>(SESSION_PREFIX + id);
-      return isSession(raw) ? raw : undefined;
+      return isSession(raw) ? hasQaState(raw) ? structuredClone(raw) : raw : undefined;
     } catch {
       return undefined;
     }
   };
 
   const save = (session: ChatSession): void => {
+    if (hasQaState(session) || hasQaState(memento.get<unknown>(SESSION_PREFIX + session.id))) throw new QaSessionWriteRefused();
     // E202611031bd72813:S001: never regress or drop the active-chat fields on a stale write.
     const toWrite = mergeActiveChatFields(session, get(session.id));
     toWrite.savedAt = now(); // persisted write-order signal (ISSUE-b16c94b48deb035a)
@@ -619,7 +623,7 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
       const isEvictable = (id: string): boolean => {
         if (id === session.id) return false;
         const s = get(id);
-        return s !== undefined && (s.status === undefined || s.status === 'done') && !(s.pendingRequests ?? []).some((r) => !r.resolved);
+        return s !== undefined && !hasQaState(s) && (s.status === undefined || s.status === 'done') && !(s.pendingRequests ?? []).some((r) => !r.resolved);
       };
       const evicted = reordered.filter(isEvictable).slice(0, cut);
       const evictedSet = new Set(evicted);
@@ -1040,6 +1044,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   const seedState = new Map<string, ReturnType<typeof seedSnapshot>>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
     history = undefined;
+    // Legacy routing/seeding has no Q&A authority. Capability-aware physical-owner
+    // routing must handle these sessions; never promote them through this fallback path.
+    if (hasQaState(deps.local.get(id)) || hasQaState(deps.fallback.get(id))) throw new QaSessionWriteRefused();
     // Retry an outstanding promotion append: until the handoff record is durable, isPromoted
     // does not trust it — re-note on every write so a transient failure is healed.
     if (deps.promoted !== undefined && deps.promoted.has !== undefined && deps.promoted.ids().has(id) && !deps.promoted.has(id)) {

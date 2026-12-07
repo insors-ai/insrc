@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-07T07:09:38.432Z",
+  "at": "2026-12-07T12:06:12.056Z",
   "node": "v22.22.1",
   "reference": {
     "os": "linux",
@@ -16,16 +16,16 @@
     "src/shared/chat-qa-state.ts": "23e364a35191952e54aadeff60bee0fcc5f1717af2df7707e6c3c846737ea74b",
     "src/shared/chat-qa-validation.ts": "a0a6cf16a98e9f0c6e4b3c3ab5a7a0b489782a27df400e86b9429d51b39295b2",
     "vscode-plugin/src/chat/qa-widget-protocol.ts": "75345f3ec38e2420c12aa12b47b2047ab55f303634febc3dfcb189be5ac2a6d0",
-    "vscode-plugin/src/chat/qa-widget-controller.ts": "9a51235f32200ce29bd381071eed2b55d215b3d164b1b02d07377d25451c180a",
-    "vscode-plugin/src/chat/qa-widget-renderer.ts": "21405a8bb9e6fd58a48ecbbe4569baea6ddddde369f4a6d9b64ccce4156aec62",
-    "vscode-plugin/src/chat/qa-widget-client.ts": "9834c0fb2d4a482b3b17ed7dd5e518a677557cfffc2be8a62b3f290bce9d2a9c",
+    "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+    "vscode-plugin/src/chat/qa-widget-renderer.ts": "35d63d76c72ac6bc6eae930fea8417ac09399d3b2c29c1a6e9319596c2ff8668",
+    "vscode-plugin/src/chat/qa-widget-client.ts": "59f38cb5f678af48a1f8301f7212fae26de08f9a5611096727feffbf8e18b037",
     "vscode-plugin/src/chat/chat-panel.ts": "da602d9137edaf887f63eb1c54dbf014ab433ef7cfefc7e1db25dc3038bbd5ac",
     "vscode-plugin/src/chat/render-registry.ts": "ff8b09dfe11e4825d48e2a79a2720a321bfdd6c5359cffb2570e89a80b311cc1",
     "vscode-plugin/src/chat/protocol.ts": "aa4b5b0288212e448c132c2c474184bf0661428359f108ccc9f0175675979c7f",
     "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
-    "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "422d871003024adf4773036eeea95639a85fc5c075c1f1f2964d6278f744aa53",
-    "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "58a70a4075a477b1ff3da66b0f0086c63cdce14cab1045158b36a3534361854b",
-    "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "6e561a37e9dad82b05e990b61a308a96bebad7e2cfe3f7bb130d71dbe5bd59d8",
+    "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+    "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+    "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
     "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
     "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
     "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
@@ -37,251 +37,251 @@
   "requestBytes": 262144,
   "definition": "Trusted native input capture to second real rAF; actual injected store held until after typing, then a separately throwing store. No synthetic acknowledgements.",
   "p95Ms": {
-    "heldInputPaint": 31.900000005960464,
-    "failedInputPaint": 29.099999994039536
+    "heldInputPaint": 27.099999994039536,
+    "failedInputPaint": 28.600000023841858
   },
   "raw": {
     "delayedInputs": [
       {
-        "ms": 17.799999982118607,
-        "frame1": 121.2,
-        "frame2": 137.8,
+        "ms": 21.30000001192093,
+        "frame1": 131.7,
+        "frame2": 148.3,
         "trusted": true
       },
       {
-        "ms": 19.099999994039536,
-        "frame1": 171.2,
-        "frame2": 187.9,
+        "ms": 27,
+        "frame1": 165.1,
+        "frame2": 181.7,
         "trusted": true
       },
       {
-        "ms": 29.900000005960464,
-        "frame1": 204.566,
-        "frame2": 221.2,
+        "ms": 17,
+        "frame1": 198.4,
+        "frame2": 215.1,
         "trusted": true
       },
       {
-        "ms": 19.900000005960464,
-        "frame1": 237.9,
-        "frame2": 254.6,
+        "ms": 27.099999994039536,
+        "frame1": 231.766,
+        "frame2": 248.3,
         "trusted": true
       },
       {
-        "ms": 30.299999982118607,
-        "frame1": 271.266,
-        "frame2": 287.9,
+        "ms": 16.700000017881393,
+        "frame1": 265.1,
+        "frame2": 281.7,
         "trusted": true
       },
       {
-        "ms": 20.30000001192093,
-        "frame1": 304.6,
-        "frame2": 321.2,
+        "ms": 26.299999982118607,
+        "frame1": 298.366,
+        "frame2": 315,
         "trusted": true
       },
       {
-        "ms": 30.799999982118607,
-        "frame1": 337.9,
-        "frame2": 354.5,
+        "ms": 16.5,
+        "frame1": 331.7,
+        "frame2": 348.4,
         "trusted": true
       },
       {
-        "ms": 20.5,
-        "frame1": 371.2,
-        "frame2": 387.9,
+        "ms": 27.099999994039536,
+        "frame1": 365.066,
+        "frame2": 381.7,
         "trusted": true
       },
       {
-        "ms": 31.400000005960464,
-        "frame1": 404.566,
-        "frame2": 421.2,
+        "ms": 17.299999982118607,
+        "frame1": 398.4,
+        "frame2": 415.1,
         "trusted": true
       },
       {
-        "ms": 21.200000017881393,
-        "frame1": 437.866,
-        "frame2": 454.5,
+        "ms": 26.900000005960464,
+        "frame1": 431.766,
+        "frame2": 448.3,
         "trusted": true
       },
       {
-        "ms": 31.900000005960464,
-        "frame1": 471.166,
-        "frame2": 487.9,
+        "ms": 16.600000023841858,
+        "frame1": 465,
+        "frame2": 481.7,
         "trusted": true
       },
       {
-        "ms": 21.900000005960464,
-        "frame1": 504.566,
-        "frame2": 521.2,
+        "ms": 26.799999982118607,
+        "frame1": 498.366,
+        "frame2": 515.1,
         "trusted": true
       },
       {
-        "ms": 32.10000002384186,
-        "frame1": 537.9,
-        "frame2": 554.5,
+        "ms": 16.900000005960464,
+        "frame1": 531.766,
+        "frame2": 548.4,
         "trusted": true
       },
       {
-        "ms": 22.5,
-        "frame1": 571.2,
-        "frame2": 587.8,
+        "ms": 27.30000001192093,
+        "frame1": 565.1,
+        "frame2": 581.7,
         "trusted": true
       },
       {
-        "ms": 29.099999994039536,
-        "frame1": 621.2,
-        "frame2": 637.9,
+        "ms": 17.400000005960464,
+        "frame1": 598.366,
+        "frame2": 615.1,
         "trusted": true
       },
       {
-        "ms": 18.200000017881393,
-        "frame1": 654.566,
-        "frame2": 671.2,
+        "ms": 27,
+        "frame1": 631.766,
+        "frame2": 648.3,
         "trusted": true
       },
       {
-        "ms": 28.700000017881393,
-        "frame1": 687.866,
-        "frame2": 704.5,
+        "ms": 17,
+        "frame1": 665,
+        "frame2": 681.7,
         "trusted": true
       },
       {
-        "ms": 18.5,
-        "frame1": 721.2,
-        "frame2": 737.9,
+        "ms": 27.099999994039536,
+        "frame1": 698.366,
+        "frame2": 715.1,
         "trusted": true
       },
       {
-        "ms": 28.900000005960464,
-        "frame1": 754.566,
-        "frame2": 771.2,
+        "ms": 17,
+        "frame1": 731.766,
+        "frame2": 748.4,
         "trusted": true
       },
       {
-        "ms": 18.900000005960464,
-        "frame1": 787.866,
-        "frame2": 804.5,
+        "ms": 26.80000001192093,
+        "frame1": 765.066,
+        "frame2": 781.6,
         "trusted": true
       }
     ],
     "failedInputs": [
       {
-        "ms": 15.5,
-        "frame1": 136.5,
-        "frame2": 153.1,
+        "ms": 20.600000023841858,
+        "frame1": 131.8,
+        "frame2": 148.5,
         "trusted": true
       },
       {
-        "ms": 22,
-        "frame1": 219.8,
-        "frame2": 236.4,
+        "ms": 15,
+        "frame1": 181.9,
+        "frame2": 198.5,
         "trusted": true
       },
       {
-        "ms": 28.599999994039536,
-        "frame1": 269.8,
-        "frame2": 286.4,
+        "ms": 24.599999994039536,
+        "frame1": 215.166,
+        "frame2": 231.9,
         "trusted": true
       },
       {
-        "ms": 18.200000017881393,
-        "frame1": 303.1,
-        "frame2": 319.8,
+        "ms": 31.900000005960464,
+        "frame1": 265.232,
+        "frame2": 281.8,
         "trusted": true
       },
       {
-        "ms": 28.69999998807907,
-        "frame1": 336.5,
-        "frame2": 353.1,
+        "ms": 22.19999998807907,
+        "frame1": 298.5,
+        "frame2": 315.2,
         "trusted": true
       },
       {
-        "ms": 18.30000001192093,
-        "frame1": 369.766,
-        "frame2": 386.4,
+        "ms": 28.30000001192093,
+        "frame1": 348.532,
+        "frame2": 365.2,
         "trusted": true
       },
       {
-        "ms": 28.5,
-        "frame1": 403.1,
-        "frame2": 419.8,
+        "ms": 17.80000001192093,
+        "frame1": 381.9,
+        "frame2": 398.5,
         "trusted": true
       },
       {
-        "ms": 18.5,
-        "frame1": 436.466,
-        "frame2": 453.1,
+        "ms": 27.19999998807907,
+        "frame1": 415.166,
+        "frame2": 431.8,
         "trusted": true
       },
       {
-        "ms": 29.099999994039536,
-        "frame1": 469.766,
-        "frame2": 486.5,
+        "ms": 17.599999994039536,
+        "frame1": 448.5,
+        "frame2": 465.1,
         "trusted": true
       },
       {
-        "ms": 18.700000017881393,
-        "frame1": 503.166,
-        "frame2": 519.8,
+        "ms": 27.5,
+        "frame1": 481.9,
+        "frame2": 498.5,
         "trusted": true
       },
       {
-        "ms": 29,
-        "frame1": 536.5,
-        "frame2": 553.1,
+        "ms": 17.69999998807907,
+        "frame1": 515.166,
+        "frame2": 531.8,
         "trusted": true
       },
       {
-        "ms": 18.900000005960464,
-        "frame1": 569.8,
-        "frame2": 586.5,
+        "ms": 27.5,
+        "frame1": 548.5,
+        "frame2": 565.2,
         "trusted": true
       },
       {
-        "ms": 28.900000005960464,
-        "frame1": 603.166,
-        "frame2": 619.7,
+        "ms": 17.600000023841858,
+        "frame1": 581.866,
+        "frame2": 598.5,
+        "trusted": true
+      },
+      {
+        "ms": 27.900000005960464,
+        "frame1": 615.166,
+        "frame2": 631.8,
         "trusted": true
       },
       {
         "ms": 18.400000005960464,
-        "frame1": 636.4,
-        "frame2": 653.1,
+        "frame1": 648.5,
+        "frame2": 665.1,
         "trusted": true
       },
       {
-        "ms": 26.799999982118607,
-        "frame1": 669.8,
-        "frame2": 686.4,
+        "ms": 28.600000023841858,
+        "frame1": 681.9,
+        "frame2": 698.5,
         "trusted": true
       },
       {
-        "ms": 16.099999994039536,
-        "frame1": 703.1,
-        "frame2": 719.8,
+        "ms": 18,
+        "frame1": 715.166,
+        "frame2": 731.8,
         "trusted": true
       },
       {
-        "ms": 25.80000001192093,
-        "frame1": 736.466,
-        "frame2": 753.1,
+        "ms": 26.80000001192093,
+        "frame1": 748.5,
+        "frame2": 765.2,
         "trusted": true
       },
       {
-        "ms": 32.29999998211861,
-        "frame1": 786.432,
-        "frame2": 803.1,
+        "ms": 16,
+        "frame1": 781.9,
+        "frame2": 798.5,
         "trusted": true
       },
       {
-        "ms": 21.900000005960464,
-        "frame1": 819.8,
-        "frame2": 836.5,
-        "trusted": true
-      },
-      {
-        "ms": 28.599999994039536,
-        "frame1": 869.832,
-        "frame2": 886.4,
+        "ms": 26.299999982118607,
+        "frame1": 815.166,
+        "frame2": 831.8,
         "trusted": true
       }
     ]

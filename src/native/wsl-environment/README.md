@@ -24,14 +24,34 @@ for deletion; ordinary volatile registration last-write time is not a stable
 identity. All handles close on normal/error exit. An observation is data, not
 an enrollment binding or an execution capability.
 
-`scripts/wsl-environment.ps1` is a library, not an independent trusted entry.
-Direct file invocation refuses. Its trusted in-process owner must authenticate
-this library before importing it, return an authenticated/private read-only
-worker image handle and fixed authenticated Linux probe bytes, and verify the
-current system WSL executable/context. Request JSON, a digest, an AdmissionRef
-or an `authenticated` boolean cannot implement these ports. Default owner
-methods refuse. The actual signed owner and immutable asset packaging belong
-to t9; no production implementation of those ports is provided here yet.
+`bootstrap.cs` is the independently trusted Windows entry root. Its public key,
+lane and exact inventory digest are fixed build inputs, never request fields.
+It verifies a domain-separated RSA/SHA-256 signature (3072-bit or stronger), a
+closed ordered asset inventory, no-follow paths and exact bytes for the worker,
+library, entry, fixed Linux probe and fixed system WSL executable. Open handles
+exclude writers/deletion while the operation runs. This authenticates code;
+it does not replace Linux Ed25519 admission grants, current authority floors,
+qualification or production activation. The root excludes itself from its asset
+inventory to avoid a self-reference; its own initial trust belongs to the
+release/installer owner.
+
+The sealed `SignedBootstrapAssetsV1` has a private constructor and is created
+only after that verification. `scripts/wsl-environment-entry.ps1` supplies the
+concrete PowerShell owner from that object. Default owner methods still refuse;
+JSON, a digest, an AdmissionRef or an `authenticated` boolean cannot construct
+the signed owner. T9 packages the fixed outputs and provisions real public
+trust inputs; verification and the concrete owner are implemented here.
+
+The public native root supervises a separate worker in a kill-on-close Windows
+job. The worker waits for assignment before authentication or child launches.
+The outer deadline covers synchronous authentication, asset reads, assembly
+loading, PowerShell initialization and probe execution. Initial managed-runtime
+startup is charged using the current process's OS creation time, followed by
+monotonic timing. Timeout/failure produces bounded versioned unavailable JSON;
+positive output waits for the Windows job to become empty. This is transient
+probe supervision, not the later daemon/controller lifecycle implementation.
+Normal PowerShell authorization remains active; the root does not disable
+execution policy. Child environments exclude loader and module overrides.
 
 The owner runs one operation in an isolated PowerShell utility and configures
 `Console.InputEncoding` as UTF-8 without a preamble before reading a request.

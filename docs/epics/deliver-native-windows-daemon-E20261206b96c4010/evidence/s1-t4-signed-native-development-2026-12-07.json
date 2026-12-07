@@ -1,0 +1,88 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "finalNativeFixture": {
+    "kind": "insrc-wsl-host-signed-development-fixture-v1",
+    "authority": "ephemeral test issuer; genuine RSA verification, not release qualification",
+    "positive": {
+      "exitCode": 0,
+      "elapsedMs": 9047,
+      "stdout": "{\"version\":1,\"hostBeforeBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJiZWZvcmUiLCJ2ZXJzaW9uIjoxfQ==\",\"hostAfterBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJhZnRlciIsInZlcnNpb24iOjF9\",\"linuxBase64\":\"eyJ1aWQiOjEwMDAsInVzZXIiOiJzdWJob2dob3NoIn0K\"}\r\n",
+      "stderr": "insrc Linux diagnostic-base64 dwBzAGwAOgAgAE4AZQBzAHQAZQBkACAAdgBpAHIAdAB1AGEAbABpAHoAYQB0AGkAbwBuACAAaQBzACAAbgBvAHQAIABzAHUAcABwAG8AcgB0AGUAZAAgAG8AbgAgAHQAaABpAHMAIABtAGEAYwBoAGkAbgBlAC4ADQAKAA==\r\n"
+    },
+    "restrictedPolicy": {
+      "exitCode": 2,
+      "elapsedMs": 254,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-operation\",\"version\":1}\r\n",
+      "stderr": "insrc bootstrap diagnostic-base64 ZXJyb3JzPVRydWUgb3V0cHV0PTA7IEZpbGUgQzpcVXNlcnNcU3ViaG9HaG9zaFxBcHBEYXRhXExvY2FsXFRlbXBcaW5zcmMtd3NsLXNpZ25lZC1maXh0dXJlLTgyMTM1ZTczY2VlNjQzNTc5Y2I3ZWVhMTYxZjY1MzU0XHdzbC1lbnZpcm9ubWVudC5wczEgY2Fubm90IGJlIGxvYWRlZCBiZWNhdXNlIHJ1bm5pbmcgc2NyaXB0cyBpcyBkaXNhYmxlZCBvbiB0aGlzIHN5c3RlbS4gRm9yIG1vcmUgaW5mb3JtYXRpb24sIHNlZSBhYm91dF9FeGVjdXRpb25fUG9saWNpZXMgYXQgaHR0cHM6L2dvLm1pY3Jvc29mdC5jb20vZndsaW5rLz9MaW5rSUQ9MTM1MTcwLjsgRmlsZSBDOlxVc2Vyc1xTdWJob0dob3NoXEFwcERhdGFcTG9jYWxcVGVtcFxpbnNyYy13c2wtc2lnbmVkLWZpeHR1cmUtODIxMzVlNzNjZWU2NDM1NzljYjdlZWExNjFmNjUzNTRcd3NsLWVudmlyb25tZW50LWVudHJ5LnBzMSBjYW5ub3QgYmUgbG9hZGVkIGJlY2F1c2UgcnVubmluZyBzY3JpcHRzIGlzIGRpc2FibGVkIG9uIHRoaXMgc3lzdGVtLiBGb3IgbW9yZSBpbmZvcm1hdGlvbiwgc2VlIGFib3V0X0V4ZWN1dGlvbl9Qb2xpY2llcyBhdCBodHRwczovZ28ubWljcm9zb2Z0LmNvbS9md2xpbmsvP0xpbmtJRD0xMzUxNzAu\r\ninsrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "invalidSignature": {
+      "exitCode": 2,
+      "elapsedMs": 132,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-signature\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "wrongRole": {
+      "exitCode": 2,
+      "elapsedMs": 126,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"inventory-subject\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "wrongLane": {
+      "exitCode": 2,
+      "elapsedMs": 130,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"inventory-subject\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "changedAsset": {
+      "exitCode": 2,
+      "elapsedMs": 129,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"asset-digest\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "authenticationTimeout": {
+      "exitCode": 2,
+      "elapsedMs": 11856,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"timeout\",\"version\":1}\r\n",
+      "stderr": ""
+    },
+    "sourceSha256": "c8d55be68c0e4d23a7a829d0d754a1aeeecdaff699d32f7922d64dde5e49b5ce",
+    "publicModulusSha256": "a0f3cfd34120b0400dda8b239ba914432481813d440e596892837ea043716600",
+    "publicModulusBase64": "r9SUWHhAmAA/dUgGr+0G4iluNZPXvI8V1hi6WV+eIfa1NPUfwvARlNhNTC8zMhBPKHnB/W20nxpbKF0pUF37Fk0iupd0VKbUc325MfxS8ltE1pMFAuK6VolFe9oPAVMq+Ha/iDtKeCYWDY1WhLKPUXz+ZkufXxXvH31N6rpCINSvQMwLt5vGkgxRBLMvYqWJx2FtcmrJ3MDoXdgD+h0p/ctIdAULFsUxX60OKT18MydJdFfAV13qzqxJU6gbLkxEhWmE8mLvXqe6+tOvxiCQ9vzNllWK/QG5FpjuKX9JdH9fQqPEykFNBj13JeHpFMvqc7nQG21j6rNq0YIF4F5WZpvfSAD0HjGinl/jJpQbuWbnhnHaonHjaa6GWmKrk+B1VRfyKqleNgu3IFzYr9aCKxFC3RbU8X5l1ZTN0ag/34IIMJAO392u6F+a29JuZOVlZaruQ/OwtX+sWzMO5bSlXaJTYhqCUueLoNMdf4ohDJkHuGT97W9GRvI7uWPXX2R5",
+    "inventoryBase64": "aW5zcmMtd3NsLWJvb3RzdHJhcC1pbnZlbnRvcnktdjEKbGFuZT1zb3VyY2UKcm9sZT1pbnN0YWxsZXIKb3BlcmF0aW9uPW9ic2VydmUtdjEKc2VxdWVuY2U9MQpvYnNlcnZlci5leGUgMTg0MzIgYzEyZDA4OWFhNWFkODM3ZThkZDdiZWQ0NjUwNGIwNDc1NzcxMzFjMjhiY2IxNzExYzRkOTE4Yjg2ODdmNzU4Nwp3c2wtZW52aXJvbm1lbnQucHMxIDExMjAzIDE5ODc4MjkxOWVlNGMyYzRjNzdjNzBlOGYwMWE5NjhhOWZjYmFhZGM2NTllNzE5OGRlODhjNGFhYzdkOGIwZDEKd3NsLWVudmlyb25tZW50LWVudHJ5LnBzMSAxNDU3IDM5ZjYyOWM0NDMxYjM2NTViYTVkZDg1MDU0ZWJmOTIyYjA2MjczZWI4YWYwNzVmOWIyOGE3MmM2YWFlMzE3ZjMKd3NsLWVudmlyb25tZW50LXByb2JlLnNoIDExOCBiNjc0NDU0YzAxYjU4YTEzNjI3ZWYyYmUyZjU3NDEyNmJkNmMxYzRlMjQ3ZjdmZWNmNjNkNzdiM2ZiOTFjZWRlCnN5c3RlbS13c2wuZXhlIDI3NDQzMiA1MWQ5MmU2ZTU2NTE2MmY0YTg0ZjJjOWIzNGNjMzIwYWUyNGYzZDVhMmM2MTQxZmFjNGI4ZDEyMmIwNTE0NmZjCg==",
+    "signatureBase64": "lGsXWK/a405+ap9hM8ZFOlliCsB/ux48I9FXhQ7mSe2XWoIWz2DH6Hwy2TNzGtfa/6uHlMEqXe+vgdSmjTYES04YXcYYYCl5nxCn5DG/T5ZCdwRCAz0jqZ5FBHbfgmoE4PHIE5dy+KoQy+tA2HY6h9hs6TS2MuzRP1G0iwaqE8oFLOZ64r+pnuHIyAO9QkpQScGoEKYJzHJ+kqR92o3qmlPJhEBlhSqE+Zu+e7vDGVVCigI3yJnrwRXPIHpTPZtB91fDy4p0qpPfWARDSZK/CgOR8ZzlpHdyvnOtevJhu5zoSjgn5g8rRFkDdSD6Stvo+iLEu8KxMp/nHmpfhaDulGGccfVB/fbGjvBZM8LKCGkZJALOTR1hZUTXGfsxH0rGUjfySiYEwKR0VPQj+GZ/OANdKmTJ5HNdo0JUA+95DVQGR8M8hmu3Ra+b0BeOCNU1l1BGmieRYKvrkd6+uL/dJpndZ5NuaTSyjRSd24B000vwlCgNLSwbnIHp/0Me6L7q",
+    "imageSha256": "df0d6aca1f69f5a568a61a29e83e0e32513965ab6fee23d8155a8397158db188",
+    "currentFixtureCleanupConfirmed": true
+  },
+  "jobId": "d33f991c-8064-4526-8812-285e58185cb2",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "RemoteSigned"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ],
+  "stageCleanupConfirmed": true,
+  "independentVerification": {
+    "engine": "Node 22.22.1/OpenSSL",
+    "domain": "insrc.wsl.bootstrap-inventory.v1",
+    "algorithm": "RSA PKCS1 SHA256",
+    "passed": true,
+    "sourceHashMatched": true,
+    "inventoryDigest": "156568f3ea1ae69fd271ddc62404b3d27ba1a496fbe775cd137d051d9f3d2dd4"
+  }
+}

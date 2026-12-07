@@ -109,9 +109,12 @@ function Invoke-InsrcWslEnvironmentObservation {
         $linuxFrame=Wait-ProbeTask $linuxOut
         $remaining=$workBudget-[int]$clock.ElapsedMilliseconds
         if($remaining -le 0 -or -not $linux.WaitForExit($remaining)){throw 'linux-probe-unavailable'}
-        if($linux.ExitCode -ne 0){$diagnostic=Wait-ProbeTask $linuxErr;[Console]::Error.WriteLine('insrc Linux probe: exit '+$linux.ExitCode+' stdout-base64 '+[Convert]::ToBase64String($utf8.GetBytes($linuxFrame))+' stderr-base64 '+[Convert]::ToBase64String($utf8.GetBytes($diagnostic)));throw 'linux-probe-unavailable'}
         $diagnostic=Wait-ProbeTask $linuxErr
-        if($diagnostic.Length -gt 0){[Console]::Error.WriteLine($diagnostic)}
+        if($diagnostic.Length -gt 0){
+            $diagnosticBytes=$utf8.GetBytes($diagnostic)
+            [Console]::Error.WriteLine('insrc Linux diagnostic-base64 '+[Convert]::ToBase64String($diagnosticBytes,0,[Math]::Min(1024,$diagnosticBytes.Length)))
+        }
+        if($linux.ExitCode -ne 0){throw 'linux-probe-unavailable'}
         $Owner.VerifyCurrentHost($DistributionName,$LinuxUser,$LinuxUid)
         $control=[Text.Encoding]::ASCII.GetBytes("recheck-v1`n")
         $observer.StandardInput.BaseStream.Write($control,0,$control.Length);$observer.StandardInput.Close()

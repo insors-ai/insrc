@@ -2,18 +2,21 @@
   "version": 1,
   "story": "b96c401021db48d8/s1",
   "task": "t4",
-  "status": "implemented-awaiting-registered-validation",
-  "registeredValidation": "not-run",
+  "status": "first-gate-gaps-corrected-awaiting-registered-revalidation",
+  "registeredValidation": "first attempt failed; two reported gaps corrected; revalidation pending",
   "storyBuildApproval": "deferred until entire Story is built and validated",
   "sourceSha256": {
-    "scripts/wsl-environment.ps1": "d7ef91438b09cc5a5c92edca19c2058778c1f5c080c3eddc2156289d2e400bf2",
+    "scripts/wsl-environment.ps1": "198782919ee4c2c4c77c70e8f01a968a9fcbaadc659e7198de88c4aac7d8b0d1",
     "src/native/wsl-environment/observer.cs": "cc9162dab3294303610aa960a00f79c9bb02622de02f3617557da3ed831fcb8f",
     "src/shared/wsl-host-observation.ts": "f4719a079013b50b24248bc07555e1d6760012ab68194ccb542e73e8caa9e2b0",
     "src/shared/__tests__/wsl-host-observation.test.ts": "ec700b4f577018cb3a0b1a6cc63bd4df5dc0495a589bc94ee7a96f121a963661",
-    "scripts/__tests__/fixtures/wsl-host-native-fixture.ps1": "1cb7901ab76791fed67a80e14b55b077a5e469e0598ef6e4983c170b295b6bae"
+    "scripts/__tests__/fixtures/wsl-host-native-fixture.ps1": "1cb7901ab76791fed67a80e14b55b077a5e469e0598ef6e4983c170b295b6bae",
+    "src/native/wsl-environment/bootstrap.cs": "c8d55be68c0e4d23a7a829d0d754a1aeeecdaff699d32f7922d64dde5e49b5ce",
+    "scripts/wsl-environment-entry.ps1": "9d317807eb19dcc1efccbdefcbe852fe405f72b4ee1c08b8d67b6e1b8bf66f5b",
+    "scripts/__tests__/fixtures/wsl-host-signed-fixture.ps1": "ced1833c9efe5abf25c46826fb16e25d54c17fe97a38fa1355af5d02dd53f0fd"
   },
   "coordinator": {
-    "runId": "91baff3f-5143-41a0-b5bd-3eaface69401",
+    "runId": "b304acb1-33b7-4fb1-bfa0-6e1c2ee3d567",
     "runtime": {
       "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
       "version": "v22.22.1"
@@ -80,11 +83,15 @@
       "Positive pipeline result moved after process and asset cleanup; final native cleanup-fault regression is pending",
       "Native CommandLineToArgvW round trips for 14 exact vectors, including CJK and a supplementary Unicode code point",
       "Native before/after success, injected-name/control/case-alias refusal and no positive pipeline output after an injected asset disposal failure",
-      "Exact-length parent file identities and registration GUID reject trailing-linefeed ambiguity"
+      "Exact-length parent file identities and registration GUID reject trailing-linefeed ambiguity",
+      "Concrete sealed Windows owner verifies the exact pinned inventory, lane, purpose, RSA signature, retained asset bytes and fixed system WSL image before script execution",
+      "External Windows job watchdog contains all synchronous authentication/loading/observation work and emits bounded unavailable JSON on timeout",
+      "Normal PowerShell script authorization honored; Restricted policy prevented signed-inventory entry execution",
+      "Independent Node/OpenSSL verified the actual Windows test inventory signature"
     ],
     "notVerified": [
       "Actual registration/reparse/replacement fault matrix in t16",
-      "Genuine signed host owner and immutable packaging in t9",
+      "Real release signing trust provisioning and immutable packaging in t9",
       "Exact final candidate native/runtime qualification in t17"
     ]
   },
@@ -128,5 +135,30 @@
     "Commit the implementation with the Story trailer and run registered t4 validation",
     "Signed owner/packaging remains t9 and full Windows/WSL replacement/reparse/fault qualification remains t16",
     "Continue t5 and remaining Story tasks; keep cumulative BUILD open"
-  ]
+  ],
+  "firstGateEvidence": "s1-t4-first-registered-gate-2026-12-07.json",
+  "nativeSignedOwner": {
+    "result": "passed",
+    "evidence": "s1-t4-signed-native-development-2026-12-07.json",
+    "genuineSignatureVerifiedBeforeCode": true,
+    "independentOpenSSLVerification": {
+      "engine": "Node 22.22.1/OpenSSL",
+      "domain": "insrc.wsl.bootstrap-inventory.v1",
+      "algorithm": "RSA PKCS1 SHA256",
+      "passed": true,
+      "sourceHashMatched": true,
+      "inventoryDigest": "156568f3ea1ae69fd271ddc62404b3d27ba1a496fbe775cd137d051d9f3d2dd4"
+    },
+    "positiveElapsedMs": 9047,
+    "timeoutElapsedMs": 11856,
+    "invalidSignatureRejected": true,
+    "wrongPurposeRejected": true,
+    "wrongLaneRejected": true,
+    "changedAssetRejected": true,
+    "restrictedPolicyHonored": true,
+    "currentFixtureCleanupConfirmed": true,
+    "stageCleanupConfirmed": true,
+    "authority": "Ephemeral test issuer exercises real verifier; release trust provisioning remains t9."
+  },
+  "timingCorrections": "Earlier development fixtures exceeded total warm launch-to-close time. Current-process startup accounting and conservative startup/termination reservation corrected the final fixture to 11856 ms for an injected blocking authentication case."
 }

@@ -18,7 +18,19 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-dd79c32976299859-s3",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/LLD.md"
+          },
+          "revision": 2,
+          "at": "2026-12-07T13:07:32.161Z",
+          "externalId": "7482986839"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#566",

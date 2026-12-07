@@ -24,7 +24,7 @@ export interface QaWidgetController {
   dispose(): void;
 }
 const identityOf = ({ viewGeneration: _view, ...identity }: QaViewTarget): QaIdentity => identity;
-const receiptKey = (a: Extract<QaClientAction, { type: 'qa-draft' }>) => JSON.stringify([a.target.repoKey, a.target.sessionId, a.target.originTurnId, a.target.requestId, a.target.requestHash, a.target.viewGeneration, a.editId]);
+const actionKey = (a: QaClientAction) => JSON.stringify([a.target.repoKey, a.target.sessionId, a.target.originTurnId, a.target.requestId, a.target.requestHash, a.target.viewGeneration, a.type, a.type === 'qa-draft' ? a.editId : a.resolutionId]);
 function fingerprint(action: QaClientAction): string {
   const hash = createHash('sha256');
   // Canonicalize fields separately: a maximum-size outcome still fits its wrapper.
@@ -60,9 +60,9 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
   let outsideNotice: Promise<void> | undefined;
   const deadlines = new Set<ReturnType<typeof setTimeout>>();
   const receipts = new Map<string, { fingerprint: string; ack: QaDraftAck }>();
-  // One logical edit remains in flight through a reported deadline. Retries
+  // One logical action remains in flight through a reported deadline. Retries
   // join it until the actual operation settles; they cannot become a later write.
-  const inFlightDrafts = new Map<string, { fingerprint: string; done: Promise<void> }>();
+  const inFlightActions = new Map<string, { fingerprint: string; done: Promise<void> }>();
   const fault = (code: Fault) => { try { deps.onFault?.(code); } catch { /* diagnostics confer no authority */ } };
   const owns = (target: QaViewTarget) => {
     const current = deps.currentTarget();
@@ -177,12 +177,12 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
         fault('invalid'); return Promise.resolve();
       }
       if (refusedTarget && sameQaTarget(refusedTarget.target, action.target)) return notifyOutsideQueue(action.target, refusedTarget.code);
-      const draftIdentity = action.type === 'qa-draft' ? { key: receiptKey(action), fingerprint: fingerprint(action) } : undefined;
-      const priorFlight = draftIdentity ? inFlightDrafts.get(draftIdentity.key) : undefined;
-      if (priorFlight) return priorFlight.fingerprint === draftIdentity!.fingerprint ? priorFlight.done : notifyOutsideQueue(action.target, 'stale');
-      if (draftIdentity && inFlightDrafts.size >= 64) return notifyOutsideQueue(action.target, 'busy');
-      const entry = draftIdentity ? { fingerprint: draftIdentity.fingerprint, done: Promise.resolve() } : undefined;
-      if (entry) inFlightDrafts.set(draftIdentity!.key, entry);
+      const key = actionKey(action), digest = fingerprint(action);
+      const priorFlight = inFlightActions.get(key);
+      if (priorFlight) return priorFlight.fingerprint === digest ? priorFlight.done : notifyOutsideQueue(action.target, 'stale');
+      if (inFlightActions.size >= 64) return notifyOutsideQueue(action.target, 'busy');
+      const entry = { fingerprint: digest, done: Promise.resolve() };
+      inFlightActions.set(key, entry);
       const operation = enqueue(action.target, async () => {
         const record = await read(action.target); if (!record) return;
         if (action.type === 'qa-resolve') {
@@ -198,7 +198,6 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
           }
           await publish(message); return;
         }
-        const { key, fingerprint: digest } = draftIdentity!;
         const prior = receipts.get(key);
         if (prior) {
           if (prior.fingerprint !== digest) { await refuse(action.target, 'stale', record); return; }
@@ -215,10 +214,10 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
         receipts.set(key, { fingerprint: digest, ack });
         if (receipts.size > 64) { const oldest = receipts.keys().next().value; if (oldest !== undefined) receipts.delete(oldest); }
         if (await publish(message)) await emit(ack, action.target);
-      }, () => { if (entry && inFlightDrafts.get(draftIdentity!.key) === entry) inFlightDrafts.delete(draftIdentity!.key); });
-      if (entry) entry.done = operation;
+      }, () => { if (inFlightActions.get(key) === entry) inFlightActions.delete(key); });
+      entry.done = operation;
       return operation;
     },
-    dispose() { disposed = true; latest = undefined; refusedTarget = undefined; receipts.clear(); inFlightDrafts.clear(); for (const timer of deadlines) clearTimeout(timer); deadlines.clear(); },
+    dispose() { disposed = true; latest = undefined; refusedTarget = undefined; receipts.clear(); inFlightActions.clear(); for (const timer of deadlines) clearTimeout(timer); deadlines.clear(); },
   };
 }

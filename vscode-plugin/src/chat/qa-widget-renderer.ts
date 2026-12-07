@@ -62,7 +62,8 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
     b.addEventListener('click', function(){ if (!disposed && !b.disabled && !b.hidden) action(); }); return b;
   }
   function editable() { return !disposed && projection.editable && projection.record.phase === 'pending' && !frozen; }
-  function resolve(kind) { if (editable()) callbacks.resolve(kind, kind === 'submitted' || !terminalFeedback.value.trim() ? undefined : terminalFeedback.value); }
+  function unboundComment(){return request.questions.find(function(q){var n=nodes.get(q.id);return n.comment&&n.comment.value.trim()&&!answers.some(function(a){return a.questionId===q.id;});});}
+  function resolve(kind) { if (!editable())return;if(kind==='submitted'){var q=unboundComment();if(q){active=q.id;paintTabs();var n=nodes.get(q.id);n.error.textContent='Choose an answer before submitting its comment, or clear the comment.';n.comment.setAttribute('aria-invalid','true');n.comment.focus();return;}}callbacks.resolve(kind, kind === 'submitted' || !terminalFeedback.value.trim() ? undefined : terminalFeedback.value); }
   function labelInput(parent, label, type, name) { var l = el('label', parent), i = el('input', l); i.type = type; i.name = name; el('span', l, label); return i; }
   function emit(q, n, compositionEnd) {
     if (disposed || !editable()&&!compositionEnd) return;
@@ -124,6 +125,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
     paintTabs(); groupError.textContent=p.issues.filter(function(i){return !i.questionId;}).map(function(i){return i.message;}).join('\n');
     var terminal=p.record.terminal, delivery=p.record.delivery;
     status.textContent=terminal?'Outcome recorded'+(delivery&&delivery.state==='blocked'?' — delivery blocked':delivery&&delivery.state==='completed'?' — delivery completed':' — waiting for delivery'):p.record.phase==='blocked'?'Questions blocked':p.record.phase==='preparing'?'Preparing questions':p.saveState==='error'?'Save not confirmed — local edits retained':p.saveState==='saving'?'Saving in this session…':'Saved in this session';
+    if(!body.hidden&&unboundComment())status.textContent='Comment retained in this view; choose an answer to save it.';
     summary.hidden=!body.hidden;
     if(body.hidden){summary.replaceChildren();if(terminal)el('p',summary,terminal.response.outcome.kind);var outcome=terminal&&terminal.response.outcome;
       if(outcome&&outcome.kind!=='submitted'){if(outcome.feedback)el('pre',summary,outcome.feedback);}else request.questions.forEach(function(q){el('h3',summary,q.title);var a=(outcome?outcome.answers:answers).find(function(a){return a.questionId===q.id;});el('pre',summary,valueText(q,a));if(a&&a.comment)el('pre',summary,a.comment);});

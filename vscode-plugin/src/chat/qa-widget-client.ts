@@ -18,6 +18,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
   function arm(){clearTimer();timer=setTimeout(function(){timer=null;if(!flight||disposed)return;if(flight.retries<1){flight.retries++;transmit();}else error();},retryMs);}
   function transmit(){if(!flight||disposed)return;var command=copy(flight.command);arm();try{post(command);}catch{error();}}
   function start(command,captured){flight={command:copy(command),captured:captured,retries:0,ack:null,intent:intent};failed=null;transmit();paint();}
+  function editedAfterValidation(){if(failed&&failed.validation){failed=null;intent=null;blocked=false;errorIssues=[];base=Object.assign({},base,{saveState:'saved',issues:[]});}}
   function schedule(){if(disposed||scheduled!==null)return;scheduled=setTimeout(function(){scheduled=null;pump();},0);}
   function pump(){
     if(!live()||flight||blocked||composing.size)return;
@@ -36,7 +37,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
   }
   var callbacks={
     edit:function(id,answer,activeId){if(!live()||intent&&!composing.has(id)||!base.record.request.questions.some(function(q){return q.id===id;}))return;
-      active=activeId;dirty.set(id,{sequence:++sequence,answer:answer?copy(answer):null});paint();schedule();},
+      active=activeId;dirty.set(id,{sequence:++sequence,answer:answer?copy(answer):null});editedAfterValidation();paint();schedule();},
     navigate:function(id){if(!live()||intent)return;active=id;var d=dirty.get(id),answer=d?d.answer:base.record.draft.answers.find(function(a){return a.questionId===id;});dirty.set(id,{sequence:++sequence,answer:answer?copy(answer):null});paint();schedule();},
     composition:function(id,on){if(disposed)return;if(on)composing.add(id);else{composing.delete(id);if(!composing.size&&intent&&intent.outcome===null)intent.outcome={kind:'submitted',answers:copy(answers()),omittedQuestionIds:[]};paint();schedule();}},
     resolve:function(kind,feedback){if(!live()||intent||kind==='submitted'&&blocked)return;
@@ -70,7 +71,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
       var uncertain=p.issues.some(function(i){return i.code==='storage'||i.code==='transport'||i.code==='busy';});
       if(flight&&!uncertain){clearTimer();failed=flight;flight=null;
         if(intent&&intent.kind!=='submitted'&&failed.command.type==='qa-draft'){failed=null;blocked=false;errorIssues=[];paint();schedule();return;}
-        failed.intent=intent;intent=null;
+        failed.validation=p.issues.length>0&&!p.issues.some(function(i){return ['stale','storage','transport','busy','not-owner','unsupported'].indexOf(i.code)>=0;});failed.intent=intent;intent=null;
       }
       paint();return;
     }

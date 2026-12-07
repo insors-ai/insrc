@@ -267,7 +267,9 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-Both corrected candidates are sealed. Linux passed native control, both manual scenarios, VS Code bundle and JetBrains bundle. The VS Code and JetBrains dev successors failed launch admission after gracefully stopping the predecessor. The macOS launcher is waiting for a signed-in desktop. The remaining native receipts and local promotion are pending.
+Both candidates are sealed. Linux passed native control, both manual scenarios, VS Code bundle and JetBrains bundle. The VS Code and JetBrains dev successors failed launch admission after gracefully stopping the predecessor. The focused timing broker reproduction led to a separate correction whose fresh Linux candidate will require its own native receipts.
+
+The macOS guest admitted the queued job after desktop sign-in. Native control passed both cases on the original sealed candidate and confirmed scope closure in 30 minutes 34 seconds. Its exact receipt SHA-256 is `949fdda1c59603e4779a5f6790058d051ec04e440124cd151b6f5a05a625abe8`, and its phase report SHA-256 is `c6aa01dbfc81aa866dce92541a6bcf3f805b132a8380a4c603a7a308d6b69211`. The verified evidence is archived under `lifetime-admission/macos/native-control`. The manual bundle phase is running on the same seal. The other native receipts and local promotion are pending.
 
 The backend sweep on the lifetime timing revision `e48bc77e8ca3bb42ec4788e3fdd9abdd8ecf8604` completed all 1,378 files. It recorded 1,291 direct passes, four isolated passes, 83 reproduced baseline files and zero unresolved results. All 47 batch owners confirmed closure. The archived `host/lifetime-backend/evidence/progress.json` has SHA-256 `0121007709225a20a7f86a102714384e1fd6a6473ff5f5f237d876088545efe3`. The corresponding `baseline-comparison.json` has SHA-256 `5fb45bf835a079be7f25d31d7b33fd4159527ec425dacd42a85ff18d43cfaa27`.
 

@@ -29,6 +29,17 @@
           "revision": 2,
           "at": "2026-12-07T13:07:32.161Z",
           "externalId": "7482986839"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-dd79c32976299859-s3",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-07T13:47:06.230Z",
+          "externalId": "7484015716"
         }
       ],
       "binding": {

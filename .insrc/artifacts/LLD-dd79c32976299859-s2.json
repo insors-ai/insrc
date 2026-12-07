@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1796619021259-vfsfjq",
+    "runId": "wf-1796621193697-ryqqpn",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-07T04:50:59.665Z",
+    "createdAt": "2026-12-07T05:28:44.501Z",
     "attribution": {
       "outputs": [
         {
@@ -14,7 +14,7 @@
         }
       ]
     },
-    "elapsedMs": 33620,
+    "elapsedMs": 125778,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
@@ -29,9 +29,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "88a643012da656ee3f8115ea026f71c7b27b1c13fcd8a1324654b428d4682aa4",
-        "at": "2026-12-07T04:51:01.463Z",
+        "number": 3,
+        "contentHash": "0b5ee2ad9959ca8867c09071a61c47b07fadf75441e492f51774d610a416780f",
+        "at": "2026-12-07T05:28:46.551Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -40,26 +40,26 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-07T05:00:00.534Z"
+        "at": "2026-12-07T05:34:35.803Z"
       }
     },
-    "revision": 2,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
-    }
+    },
+    "revision": 3
   },
   "body": {
     "summary": {
       "audience": "product",
-      "prose": "S002 adds an inline question card to the existing chat pane: one question directly, or labelled tabs for a group, with native yes/no, radio, checkbox and freeform controls. Edits remain visible while the host acknowledges them; only explicit icon actions submit the whole group, reject it or cancel it. This story demonstrates the interaction against S001's memory store; durable recovery and sending the response to an agent remain S003/S004 work, so production authoring stays disabled."
+      "prose": "S002 adds an inline question card to the existing chat pane: one question directly, or labelled tabs for a group, with native yes/no, radio, checkbox and freeform controls. Edits remain visible while the host acknowledges them; only explicit icon actions submit the whole group, reject it or cancel it. This story demonstrates the interaction against S001's memory store; durable recovery and sending the response to an agent remain S003/S004 work, so production authoring stays disabled. Transport reserves bounded metadata space independently of request/answer limits, including long Unicode scope identifiers."
     },
     "hldContextSlice": {
       "frameworkSummary": "Choose a host-owned Q&A state machine over the existing provider-neutral chat stream and session queue (a1). The extension host is the sole authority for request identity, validation, acknowledged drafts, terminal user outcomes and delivery. The webview is a projection; the daemon remains outside live chat orchestration. A pure shared TypeScript contract and JSON Schema define the supported dialect. Existing legacy selections and tool permissions retain their contracts. The new widget is enabled for agent authoring only after all four stories qualify.",
@@ -303,7 +303,7 @@
           "vscode-plugin/src/chat/chat-panel.ts",
           "src/shared/chat-qa.ts"
         ],
-        "details": "Proposed files vscode-plugin/src/chat/qa-widget-protocol.ts and vscode-plugin/src/chat/qa-widget-controller.ts (new, not existing discoveries). Extend the existing Envelope-v1 WebviewToHost/HostToWebview unions with HLD QaViewTarget/QaClientAction/QaProjection/QaDraftAck/QaStateMessage exactly; no sc1/sc2/sc5 wire changes. Runtime action guards run only in the extension host and reuse exported sc1 fragments plus sc2 validation. Copy and bound fields before traversing them; reject unknown keys/versions and invalid ids/revisions. Bound action overhead separately from its <=256KiB sc1 outcome so exact-size payloads are not rejected by transport wrapping. Bound full projection as request+draft+terminal components with <=3*256KiB+16KiB transport headroom, each component independently validated by its owner; never log answer values. Target equality binds repoKey/sessionId/originTurnId/requestId/requestHash/viewGeneration. One controller belongs to one host view/session and references 0..N existing record identities; it owns no new canonical records. Each projection references exactly one sc2 record; ownership/cardinality of the record/request/questions/draft/terminal/delivery remain S001/HLD's model. S003 replaces the injected memory port with its durable port; S004 supplies admissions and dispatch, without controller/provider coupling."
+        "details": "Proposed files vscode-plugin/src/chat/qa-widget-protocol.ts and vscode-plugin/src/chat/qa-widget-controller.ts (new, not existing discoveries). Extend the existing Envelope-v1 WebviewToHost/HostToWebview unions with HLD QaViewTarget/QaClientAction/QaProjection/QaDraftAck/QaStateMessage exactly; no sc1/sc2/sc5 wire changes. Runtime action guards run only in the extension host and reuse exported sc1 fragments plus sc2 validation. Copy and bound fields before traversing them; reject unknown keys/versions and invalid ids/revisions. Bound action overhead separately from its <=256KiB sc1 outcome: allow up to 32KiB transport metadata. Bound full projection as request+draft+terminal components with <=3*256KiB+128KiB total, with at most 128 issues and <=32KiB canonical JSON for the issue list. This metadata allowance covers the complete target and repeated record identity (repoKey/sessionId/originTurnId up to 1024 Unicode code points each), JSON escaping, revision/date/resolution/delivery headers and issues; do not spend it on sc1 components. Preserve sc2 Unicode code-point bounds for consumed metadata, not UTF-16 code units. Each request, draft-answer array and terminal response retains its own <=256KiB canonical limit; answer/comment text retains <=16KiB UTF-8. Unknown fields, malformed metadata and aggregate over-budget frames are refused. Boundary fixtures include long CJK/emoji and JSON-escaped control ids, simultaneous near-maximum components and maximum delivery metadata; never log answer values. Target equality binds repoKey/sessionId/originTurnId/requestId/requestHash/viewGeneration. One controller belongs to one host view/session and references 0..N existing record identities; it owns no new canonical records. Each projection references exactly one sc2 record; ownership/cardinality of the record/request/questions/draft/terminal/delivery remain S001/HLD's model. S003 replaces the injected memory port with its durable port; S004 supplies admissions and dispatch, without controller/provider coupling."
       },
       {
         "entity": "Private draft reconciliation and terminal intent",
@@ -361,7 +361,7 @@
       "errorCases": [
         {
           "scenario": "Malformed action, unsupported version or oversized transport",
-          "detection": "Host validates Envelope v1 and closed sc3 action fields before store access, independently bounding payload fields and envelope overhead; target ids/revisions and answer/outcome pass existing sc1/sc2 checks.",
+          "detection": "Host validates Envelope v1 and closed sc3 action fields before store access, independently bounding payload fields and envelope overhead; target ids/revisions and answer/outcome pass existing sc1/sc2 checks. Enforce action metadata 32KiB, projection metadata 128KiB and issue-list canonical JSON 32KiB separately from sc1 component limits.",
           "response": "No mutation or ack; send a bounded targeted read-only/error projection when a valid target is available, otherwise ignore/log reason only.",
           "userImpact": "Current answers remain visible; no fallback to legacy selection, tool grant or automatic submission.",
           "recoverable": true
@@ -479,7 +479,8 @@
           "fixturesNeeded": [
             "Closed positive/negative target/action/ack/projection schemas, explicit undefined convenience, unknown fields/version, malformed ids and revisions.",
             "Host-bound component/envelope byte budgets including an exact-size valid sc1 request/outcome; no full-wrapper 256KiB truncation.",
-            "Every QaQuestion/QaOutcome variant and unsupported persisted view record refusal; no agent-provided command/grant fields."
+            "Every QaQuestion/QaOutcome variant and unsupported persisted view record refusal; no agent-provided command/grant fields.",
+            "Long Unicode and JSON-escaped scope metadata repeated in targets/records fits 32KiB action and 128KiB projection metadata allowances at simultaneous component limits. Issue-list aggregate >32KiB is refused; consumed metadata bounds count code points as sc2 does."
           ]
         },
         {

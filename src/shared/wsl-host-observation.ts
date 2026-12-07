@@ -4,7 +4,8 @@ import { canonicalJson } from '../design/corpus/canonical.js';
 import { decodeWslV1, parseWslJson, WSL_V1_SCHEMA } from './wsl-codec.js';
 import { WslAdmissionVerifier } from './wsl-runtime-admission.js';
 import type { WslAdmissionRequest } from './wsl-runtime-admission.js';
-import type { WslContextRefV1, WslSelectionV1 } from './wsl-environment.js';
+import { decodeWslLinuxObservation } from './wsl-environment.js';
+import type { WslLinuxObservationV1, WslLinuxProfileV1, WslRootRole, WslContextRefV1, WslSelectionV1 } from './wsl-environment.js';
 
 type Wire = string | Uint8Array;
 export interface WslWindowsRegistrationObservationV1 {
@@ -108,16 +109,18 @@ export interface WslFixedHostProbeRequest {
 export interface WslFixedHostProbePort { readonly observe: (request: WslFixedHostProbeRequest) => Promise<Wire> }
 export interface WslHostProbeData {
  readonly windows: WslWindowsRegistrationObservationV1;
- /** Bounded strict JSON data. T5 must validate its Linux identity/capability schema. */
- readonly linux: unknown;
+ /** Bounded, closed Linux observation. Data only; no authority or live handle. */
+ readonly linux: WslLinuxObservationV1;
 }
 /** Linux-owned Node composition, not a host Node prerequisite.
  * No returned data is a qualification grant or application admission capability. */
 export class WslHostObservationProbe {
  private readonly observe: WslFixedHostProbePort['observe'];
- constructor(private readonly verifier: WslAdmissionVerifier, port: WslFixedHostProbePort) {
+ constructor(private readonly verifier: WslAdmissionVerifier, port: WslFixedHostProbePort,
+  private readonly linuxExpected: { readonly profile: WslLinuxProfileV1; readonly roots: Readonly<Record<WslRootRole, string>> }) {
   if (!(verifier instanceof WslAdmissionVerifier) || typeof port.observe !== 'function') throw new WslHostObservationError('operation');
   this.observe = port.observe.bind(port);
+  this.linuxExpected = parseWslJson(canonicalJson(linuxExpected)) as unknown as typeof linuxExpected;
  }
  async run(request: WslAdmissionRequest, budgetClass: 'warm' | 'cold' = 'warm'): Promise<WslHostProbeData> {
   if (request.role !== 'installer' || request.operation !== 'observe' || !['warm', 'cold'].includes(budgetClass)) return fail('operation');
@@ -135,8 +138,7 @@ export class WslHostObservationProbe {
   if (result['version'] !== 1) return fail('protocol');
   const selection = context.kind === 'selection' ? context.selection : context.binding;
   const windows = compareWslWindowsObservations(base64(result['hostBeforeBase64'], 65536), base64(result['hostAfterBase64'], 65536), selection);
-  const linux = parseWslJson(base64(result['linuxBase64'], 32768));
-  if (!linux || typeof linux !== 'object' || Array.isArray(linux)) return fail('protocol');
+  const linux = decodeWslLinuxObservation(base64(result['linuxBase64'], 32768), selection, this.linuxExpected.profile, this.linuxExpected.roots);
   // Recheck fresh authority after the actual fixed operation. A prior decision or
   // serialized digest cannot hide revocation/context/runtime changes during it.
   await this.verifier.verify(captured);

@@ -13,6 +13,7 @@ import type { WslAdmissionRequest, WslLiveAdmissionObservation } from '../wsl-ru
 import { WslAdmissionFloorStore } from '../wsl-floor-store.js';
 import { fingerprintWslEnvironmentV1 } from '../wsl-evidence.js';
 import { compareWslWindowsObservations, decodeWslWindowsObserverFrame, WslHostObservationProbe } from '../wsl-host-observation.js';
+import { linuxProfile, linuxRoots, linuxObservation } from './fixtures/wsl-linux-observation.js';
 import type { WslWindowsRegistrationObservationV1 } from '../wsl-host-observation.js';
 
 // Synthetic data and public test-only signing seeds, never platform qualification.
@@ -27,7 +28,7 @@ const observation: WslWindowsRegistrationObservationV1 = {
 };
 const frame = (phase: 'before' | 'after', data = observation) => canonicalJson({ version: 1, phase, observation: data });
 const b64 = (value: string) => Buffer.from(value).toString('base64');
-const bundle = (before = frame('before'), after = frame('after'), linux = '{"version":1,"uid":1000,"user":"developer"}') =>
+const bundle = (before = frame('before'), after = frame('after'), linux = canonicalJson({ ...linuxObservation(), registrationIdentity: observation.registrationIdentity })) =>
  canonicalJson({ version: 1, hostBeforeBase64: b64(before), hostAfterBase64: b64(after), linuxBase64: b64(linux) });
 function setup(t: TestContext) {
  const dir = mkdtempSync(join(tmpdir(), 'insrc-wsl-host-observer-'));
@@ -55,7 +56,7 @@ function setup(t: TestContext) {
   state.calls++; state.portRequests.push(req); assert.ok(Object.isFrozen(req)); assert.ok(Object.isFrozen(req.context));
   if (state.revokeAfterProbe) state.artifactUnavailable = true;
   return state.portWire;
- } });
+ } }, { profile: linuxProfile, roots: linuxRoots });
  return { probe, verifier, request, state, selection };
 }
 
@@ -84,7 +85,7 @@ test('WSL host data requires fresh genuine installer authority around the exact 
  const f = setup(t);
  const data = await f.probe.run(f.request, 'cold');
  assert.equal(data.windows.registrationIdentity, observation.registrationIdentity);
- assert.deepEqual(data.linux, { version: 1, uid: 1000, user: 'developer' });
+ assert.equal(data.linux.uid, 1000); assert.equal(data.linux.user, 'developer'); assert.equal(data.linux.fixtureClosed, true);
  assert.ok(Object.isFrozen(data)); assert.ok(Object.isFrozen(data.windows)); assert.ok(Object.isFrozen(data.linux));
  assert.deepEqual(f.state.portRequests, [{ operation: 'observe-v1', context: f.request.context, budgetMs: 120000 }]);
  assert.equal(f.state.artifacts, 2);
@@ -134,5 +135,5 @@ test('WSL host opaque Linux frames and bounded transport never turn missing data
   { version: 1, hostBeforeBase64: b64(frame('before')), hostAfterBase64: b64(frame('after')), linuxBase64: 'e30=\n' },
   { version: 1, hostBeforeBase64: b64(frame('before')), hostAfterBase64: b64(frame('after')), linuxBase64: 'e30=', authenticated: true },
  ]) { f.state.portWire = canonicalJson(extra); await assert.rejects(f.probe.run(f.request)); }
- assert.throws(() => new WslHostObservationProbe({ verify: async () => true } as unknown as WslAdmissionVerifier, { observe: async () => bundle() }));
+ assert.throws(() => new WslHostObservationProbe({ verify: async () => true } as unknown as WslAdmissionVerifier, { observe: async () => bundle() }, { profile: linuxProfile, roots: linuxRoots }));
 });

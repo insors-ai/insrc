@@ -163,6 +163,28 @@ namespace Insrc.Wsl {
     return observation;
    } catch { observation.Dispose(); throw; }
   }
+  // The fixed interop helper keeps the original registration/backing handles
+  // across the explicit Linux challenge; JSON alone is not a continuity lease.
+  public sealed class ContextLease : IDisposable {
+   readonly string distribution; readonly Observation retained; readonly int initialized; bool disposed;
+   public string Snapshot { get; private set; }
+   internal ContextLease(string name) {
+    distribution=name;initialized=CoInitializeEx(IntPtr.Zero,2);
+    try {
+     int security=CoInitializeSecurity(IntPtr.Zero,-1,IntPtr.Zero,IntPtr.Zero,0,3,IntPtr.Zero,32,IntPtr.Zero);
+     if(security<0&&security!=unchecked((int)0x80010119))Marshal.ThrowExceptionForHR(security);
+     retained=Observe(name);Snapshot=Json(retained.Data);
+    } catch {if(retained!=null)retained.Dispose();if(initialized>=0)CoUninitialize();throw;}
+   }
+   public void Recheck() {
+    if(disposed)throw new InvalidDataException("registration-closed");
+    long write;int error=RegQueryInfoKey(retained.Registration.Handle,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,out write);
+    if(error!=0)throw new InvalidDataException("registration-changed");
+    using(Observation fresh=Observe(distribution))if(Json(fresh.Data)!=Snapshot)throw new InvalidDataException("registration-changed");
+   }
+   public void Dispose(){if(disposed)return;disposed=true;try{retained.Dispose();}finally{if(initialized>=0)CoUninitialize();}}
+  }
+  public static ContextLease RetainContext(string distribution){return new ContextLease(distribution);}
   // Used by the authenticated PowerShell owner without a host Node dependency.
   public static string QuoteArgument(string argument) {
    if (argument == null || argument.IndexOf('\0') >= 0) throw new InvalidDataException("request-encoding");

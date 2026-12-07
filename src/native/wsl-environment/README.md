@@ -81,3 +81,61 @@ qualification. Registered t4 validation is recorded separately. The worker sourc
 not yet shipped by runtime packaging. Compilation during development does not
 add a compiler requirement to the installed host; t9 must package the exact
 built and authenticated worker image.
+
+## Linux preflight and independent context challenge (t5)
+
+`scripts/wsl-environment-probe.sh` is a fixed, authenticated source template.
+T9 freezes its exact policy and ships the prepared bytes. The unprepared template
+returns unavailable. Python is the existing system bootstrap tool (`/usr/bin/python3
+-I -S -B`), not an application runtime; no host or preinstalled Linux Node is needed.
+The script clears ambient loader/module settings, reads kernel/proc markers even
+without WSL hints, verifies actual non-root UID/GID/passwd home, and parses OS
+release as data. It never sources an environment/OS-release file.
+
+Arguments are fixed `observe-v1`, expected UID, base64 Windows-before frame,
+base64 data-only Linux root proposal, and the fixed context-helper path supplied
+by the authenticated host owner. The proposal has exactly `version`, `user`,
+`home` and `roots` (state/runtime/source/build/fixture).
+It cannot supply policy, a command or a code digest. `wsl-environment.ps1`
+constructs the helper path beside its authenticated observer; the prepared Linux
+policy independently pins its exact digest. T9 must include and retain this
+helper in the authenticated asset inventory before dispatch, including direct
+Linux entry composition; standalone probe output is data, never admission.
+
+No-follow directory descriptors, actual mount IDs/device numbers, `fstatfs`
+and the read-only ext4 UUID ioctl establish each root's identity. Missing install
+roots are observations of their existing pinned ancestor, not directory creation.
+The initial profile accepts the selected distro's primary ext4 root and refuses
+additional/bind/foreign mounts and nested mounts inside a requested root. It
+validates all roots before writing a fresh private capability fixture. Socket
+connect/accept, kernel peer credentials and SO_PEERPIDFD, independent flock descriptions,
+rename/inode continuity, file/directory fsync and no-follow refusal are exercised.
+Only the existing source actor's fixed `preflight` runs for process capability
+availability; t5 adds no daemon/controller lifetime or signaling implementation.
+Cleanup checks identities of its created entries and emits no positive observation
+on uncertain closure or changed roots. It never opens stores or pressures a volume.
+
+`context-probe.cs`, compiled with `observer.cs` and the ContextProbe entrypoint,
+provides an independent interop challenge. It uses no PowerShell or host Node.
+Its fixed inputs pin system WSL, the observed MSI service layout, packaged stock
+kernel and exact `.wslconfig` bytes/absence. Custom kernel overrides refuse.
+Unknown layouts/versions remain unavailable. It retains native Windows token,
+registration/backing observations and challenges the explicit distro/account with
+a fresh nonce. Returned Linux mount namespace, root device/inode, boot and actual
+credentials must match the observing process; WSL environment hints cannot make
+that comparison pass. A separate Windows job/watchdog covers synchronous native
+observation and closes the probe's Windows children before positive output.
+It never terminates a distro or accepts a command string from a request.
+
+The TypeScript decoder validates a closed 32KiB observation against immutable
+expected profile/root data and the sc1 selection. `WslHostObservationProbe`
+requires this decoder between its existing genuine t3 installer checks, instead
+of returning arbitrary Linux JSON. It does not promote qualification/production.
+
+Development fixture `scripts/__tests__/fixtures/wsl-linux-native-driver.py` runs
+only when explicitly supplied prepared test images/source bytes. It uses a fresh
+private Linux home directory and synthetic per-run policy, compiles the unchanged
+source actor, exercises positive/refusal cases and removes that current fixture
+after successful closure. Its outputs do not qualify a product or grant support.
+T9 packaging and t16/t17 complete native fault/owned-runtime qualification remain
+required; normal bootstrap imports continue to honor OS script policy.

@@ -21,7 +21,10 @@ function Invoke-InsrcWslEnvironmentObservation {
         [Parameter(Mandatory=$true)][string]$DistributionName,
         [Parameter(Mandatory=$true)][string]$LinuxUser,
         [Parameter(Mandatory=$true)][uint32]$LinuxUid,
-        [ValidateSet('warm','cold')][string]$BudgetClass='warm'
+        [ValidateSet('warm','cold')][string]$BudgetClass='warm',
+        # Data-only root proposal. T9's fixed authenticated entry constructs it;
+        # it can never select code, a command, authority or an admission profile.
+        [string]$LinuxRequestBase64=''
     )
     $ErrorActionPreference='Stop'
     $utf8=New-Object Text.UTF8Encoding($false,$true)
@@ -36,6 +39,7 @@ function Invoke-InsrcWslEnvironmentObservation {
     # The isolated authenticated launcher sets this before reading any request;
     # refuse an unqualified host instead of mutating a caller's console state.
     if([Console]::InputEncoding.CodePage -ne 65001 -or [Console]::InputEncoding.GetPreamble().Length -ne 0){throw 'unqualified-host-encoding'}
+    if($LinuxRequestBase64.Length -gt 32768 -or ($LinuxRequestBase64.Length -gt 0 -and [Convert]::ToBase64String([Convert]::FromBase64String($LinuxRequestBase64)) -cne $LinuxRequestBase64)){throw 'invalid-linux-proposal'}
     $budget=15000;if($BudgetClass -ceq 'cold'){$budget=120000}
     $workBudget=$budget-2000 # reserve bounded time for exact Windows process closure
     $clock=[Diagnostics.Stopwatch]::StartNew()
@@ -97,7 +101,7 @@ function Invoke-InsrcWslEnvironmentObservation {
         # The only Linux executable route is fixed. Distribution and non-root
         # account are independent argv values; no list/default/shell interpolation.
         $wsl=Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'
-        $linux=New-ProbeProcess $wsl @('--distribution',$DistributionName,'--user',$LinuxUser,'--exec','/bin/sh','-s','--','observe-v1',$LinuxUid.ToString([Globalization.CultureInfo]::InvariantCulture),[Convert]::ToBase64String($utf8.GetBytes($before)))
+        $linux=New-ProbeProcess $wsl @('--distribution',$DistributionName,'--user',$LinuxUser,'--exec','/bin/sh','-s','--','observe-v1',$LinuxUid.ToString([Globalization.CultureInfo]::InvariantCulture),[Convert]::ToBase64String($utf8.GetBytes($before)),$LinuxRequestBase64,(Join-Path ([IO.Path]::GetDirectoryName($image.Name)) 'context-probe.exe'))
         if($clock.ElapsedMilliseconds -ge $workBudget){throw 'probe-timeout'}
         $null=$linux.Start();$started.Add($linux)
         $linuxOut=$readAll.Invoke($null,@($linux.StandardOutput.BaseStream,32768))

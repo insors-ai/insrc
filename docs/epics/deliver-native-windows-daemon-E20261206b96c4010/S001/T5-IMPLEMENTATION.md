@@ -1,0 +1,66 @@
+# S1 t5 — read-only Linux identity and capability preflight
+
+The fixed Linux bootstrap now observes actual credentials, passwd home, kernel,
+architecture, OS release/glibc, boot and ext4 root identities. The TypeScript
+caller requires a closed, bounded Linux report matched to the selected Windows
+SID/registration, Linux account, immutable expected profile and all five roots.
+Raw Linux JSON no longer passes through `WslHostObservationProbe` as a successful
+observation. These are observations; genuine t3 authority still brackets dispatch
+and nothing returned here admits an application.
+
+| Boundary | Implementation and ownership |
+| --- | --- |
+| Native Linux entry → WSL detection | Kernel release and both proc markers are inspected independently of hints. Hints increase suspicion; missing observations cannot admit native Linux. Detection does not install, enroll or select an application runtime. |
+| Authenticated Windows owner → Linux probe | Fixed script bytes and a fixed sibling context helper; argv contains bounded data-only proposals. Prepared script policy pins exact profile and helper bytes. Unprepared source refuses. T9 packages/retains all corresponding assets and supplies real trust. |
+| Linux probe → independent Windows challenge → explicitly selected Linux | A measured C# helper re-observes the token/registration/backing through native APIs, verifies fixed WSL/service/kernel/config images, then returns a nonce-bound root/mount-namespace/boot/credential observation from the explicitly named distro/account. The Linux caller compares it to its own actual context. |
+| Linux root proposal → retained descriptors | Walk all ancestors without following links; compare actual mount IDs, devices, ext4 driver magic and UUID read through an opened directory. Refuse foreign/nested/bind mounts. Missing state/runtime/source/build paths are reported through an existing ancestor and are never created. |
+| Validated roots → private capability fixture | Create only a fresh random private child beneath the verified fixture root. Exercise Unix socket/peer credentials, SO_PEERPIDFD, flock exclusion, rename, fsync and no-follow behavior. Run only the measured existing source actor's fixed preflight for process prerequisites. Close and verify owned fixture entries before reporting success. |
+
+Bootstrap Python runs with `-I -S -B`, excluding user import hooks and bytecode writes.
+
+The stock-kernel profile uses exact release/build strings plus pinned packaged
+kernel and service bytes, refuses custom-kernel configuration, and binds exact
+`.wslconfig` content or absence. It does not claim hardware attestation against
+a compromised host/kernel. The initial filesystem profile deliberately refuses
+additional ext4/bind layouts pending qualification.
+
+The analyzer found partial process/helper candidates and no complete WSL preflight.
+Its broad retrieval was dominated by unrelated historical fixtures; source reads
+confirmed the source actor's narrow `preflight` is usable without its lifetime
+operations. Managed-temp allocation/removal APIs are not invoked.
+
+Source validation passed all 32 focused t1–t5 cases with no skipped/cancelled case;
+the seven affected cases were rechecked after the final proposal cleanup.
+The final focused recheck also tested that replacing a fixture entry preserves
+the replacement and prevents a positive cleanup result. Kernel/proc/hint detection,
+closed schemas, profile/context mismatch and synthetic mount-topology negatives
+are covered. The native POSIX primitives run on Linux; other platforms explicitly
+skip that Linux-specific case instead of reporting an unexecuted pass.
+
+Native Windows/WSL development evidence records Windows build 26300.9974, WSL
+3.0.5.0, stock kernel 6.18.58.1-microsoft-standard-WSL2, Ubuntu 24.04.5 LTS,
+glibc 2.39 and subhoghosh UID/GID1000. Full preflight completed in 3070ms;
+forged/removed distro hints still used the independently verified real context.
+Missing interop, wrong user/home/Windows owner, host-mounted paths, symlink
+ancestors, wrong helper digest and an unadmitted kernel all refused before fixture
+writes. Both current Windows and Linux development fixture roots were removed.
+The compiler's CS0162 warning comes from the fixture's constant absent-config
+profile; it is retained in evidence. Earlier development-driver failures remain
+recorded locally and are not presented as product or qualification results.
+
+T9 must freeze/package the policy, include and retain `context-probe.exe` in its
+signed inventory and wire the data proposal through the fixed entry. This task
+provides actual observer/probe/decoder implementations and native development
+proof, not release-owned packaging, enrollment, production activation or the full
+replacement/timeout/fault matrix. T16/T17 remain required on final owned bytes.
+
+The ext4 UUID probe uses the existing read-only kernel operation documented in
+[Linux's ext4 ioctl implementation](https://github.com/torvalds/linux/blob/v6.6/fs/ext4/ioctl.c),
+with its ABI checked against the local Linux UAPI header. No block-device reads,
+elevation or raw volume modification are required.
+
+Cumulative BUILD approval remains deferred until all seventeen S1 tasks and their
+required qualification cases are built and validated, as instructed by the user.
+
+T4’s signed bootstrap regression also passed after the observer/library changes:
+positive observation 10344ms, authentication-stall refusal 10049ms, all signature/role/lane/byte/policy negatives refused, and current fixture cleanup confirmed.

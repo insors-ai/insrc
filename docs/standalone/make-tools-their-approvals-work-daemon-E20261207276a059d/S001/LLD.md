@@ -254,3 +254,17 @@ Route approval.subscribe and approval.answer to the shared-state worker; other w
 ## 10. Open questions
 
 - By the code, not run: an open approval.subscribe stream holds the daemon's maintenance request hold for as long as it is open, so maintenance cannot get the store while a client is subscribed. This is so today and the fix keeps it. Should it be filed as a separate bug?
+
+## Resolved questions
+
+- `qd81e0461` — By the code, not run: an open approval.subscribe stream holds the daemon's maintenance request hold for as long as it is open, so maintenance cannot get the store while a client is subscribed. This is so today and the fix keeps it. Should it be filed as a separate bug?
+  - **deferred**: deferred for review — The user asked to go ahead with the fix; this concern does not change it. Deferred by the agent, to be put to the user after the build. _(2026-12-07T06:36:31.750Z)_
+
+## Citations
+
+- **[[c1]]** `analyze-bundle` `s1.analyzeBundles[0]`
+- **[[c2]]** `analyze-bundle` `s1.analyzeBundles[1]`
+- **[[c3]]** `analyze-bundle` `s1.analyzeBundles[2]`
+- **[[c4]]** `analyze-bundle` `s1.analyzeBundles[3]`
+- **[[c5]]** `analyze-bundle` `s1.analyzeBundles[4]`
+- **[[c6]]** `prior-artifact` `docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/ISSUE.md`

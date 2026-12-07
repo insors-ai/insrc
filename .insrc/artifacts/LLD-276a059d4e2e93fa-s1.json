@@ -60,7 +60,15 @@
       "references": [],
       "attachments": []
     },
-    "rangeBase": "27620dbbe1788cdae862d01f6acb019270fab08f"
+    "rangeBase": "27620dbbe1788cdae862d01f6acb019270fab08f",
+    "questionResolutions": {
+      "qd81e0461": {
+        "question": "By the code, not run: an open approval.subscribe stream holds the daemon's maintenance request hold for as long as it is open, so maintenance cannot get the store while a client is subscribed. This is so today and the fix keeps it. Should it be filed as a separate bug?",
+        "status": "deferred",
+        "rationale": "The user asked to go ahead with the fix; this concern does not change it. Deferred by the agent, to be put to the user after the build.",
+        "resolvedAt": "2026-12-07T06:36:31.750Z"
+      }
+    }
   },
   "body": {
     "summary": {

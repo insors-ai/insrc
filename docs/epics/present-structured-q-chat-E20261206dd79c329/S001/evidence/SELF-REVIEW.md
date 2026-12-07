@@ -1,8 +1,8 @@
 # S001 builder self-review and qualification
 
-S001 implements the provider-neutral Q&A foundation described by HLD revision 3, LLD revision 2 and PLAN revision 1. The qualified source commit is `67503c8b5caf759eb567dc066f95baf51d515635`. Exact document revision hashes, 33 source/test/driver hashes, build stages, test logs and cleanup evidence are retained in [qualification.json](./qualification.json).
+S001 implements the provider-neutral Q&A foundation described by HLD revision 3, LLD revision 2 and PLAN revision 1. The qualified source commit is `f118ff40741971779ed37ba50aafd418e44788de`. Exact document revision hashes, 33 source/test/driver hashes, build stages, test logs and cleanup evidence are retained in [qualification.json](./qualification.json).
 
-The final owned run is `e865ab6a-7313-4110-81bc-8bc5993d6b11`, using Node **22.22.1** on Linux x64. It passed **777/777 tests across 20 files**, with zero failures, cancellations, skips or TODOs. The canonical backend build, extension host/webview typechecks and canonical extension bundle completed successfully. The coordinator recorded confirmed registered-child closure with no interruption, cancellation errors or evidence errors.
+The final owned run is `58f0064c-2acb-4439-937d-0d0cf34e343f`, using Node **22.22.1** on Linux x64. It passed **779/779 tests across 20 files**, with zero failures, cancellations, skips or TODOs. The canonical backend build, extension host/webview typechecks and canonical extension bundle completed successfully. The coordinator recorded confirmed registered-child closure with no interruption, cancellation errors or evidence errors.
 
 ## Contract and implementation checks
 
@@ -33,10 +33,12 @@ The existing session/request ownership model is unchanged: the memory reference 
 | Observer budget rewinds could repeat an EOF-closed candidate. | Lexical carry rewinds with its cursor while the emitted fingerprint remains monotonic. |
 | Foreground reattach could use stale live state after the observer advanced or refused Q&A. | Accounted observer checkpoints and monotonic ledgers are reconciled before following. Live-provider tests verify no repeated candidate, refusal bypass, prose replay or duplicate terminal row. |
 | A rejected native frame could partially consume parser/replay state. | Q&A and legacy selection state roll back together when mapping that frame throws. |
+| A later request could reuse a historical resolution id. | Resolve checks session history before committing a new terminal. Completed/blocked historical records, collision refusal without mutation, fresh ids and original-record retries are covered. |
+| A valid exact-256-KiB request failed envelope decoding because the closing-fence newline counted as payload. | Parser retains at most two bytes of framing carry, removes exactly the final LF/CRLF before checking the raw JSON limit, and retains canonical validation. Exact-limit LF/CRLF, EOF/line closes, split/restore and over-limit/recovery cases pass. |
 
 The first t7 gate rejected missing acceptance coverage despite green executed tests: provider fixtures covered only boolean requests and semantic tests did not exercise every required/optional and feedback combination. The full 20-case semantic matrix and 21 payloads per provider now cover those gaps.
 
-A subsequent count comparison exposed incomplete reports under Node 22 forced exit in two unchanged legacy suites. Their direct unforced runs completed all cases. Earlier all-forced qualification counts (758 and 714) are superseded and are not accepted as complete coverage. The final run completes 19 suites normally, retains forced exit only for chat-panel, and independently checks every explicitly declared top-level test title in all 20 logs. It reports 777 passing tests, including all 90 merged-store and 50 file-store cases. No runtime behavior or canonical harness code was changed for this correction.
+A subsequent count comparison exposed incomplete reports under Node 22 forced exit in two unchanged legacy suites. Their direct unforced runs completed all cases. Earlier all-forced qualification counts (758 and 714) are superseded and are not accepted as complete coverage. The final run completes 19 suites normally, retains forced exit only for chat-panel, and independently checks every explicitly declared top-level test title in all 20 logs. That run reported 777 passing tests, including all 90 merged-store and 50 file-store cases. The current run adds two regression cases for the subsequent critical self-review fixes and reports 779 passing tests. No runtime behavior or canonical harness code was changed for this correction.
 
 No unresolved S001 implementation blocker was identified in the final self-review. This is builder self-review and validation evidence; no removed automated design/code-review endpoint was invoked.
 

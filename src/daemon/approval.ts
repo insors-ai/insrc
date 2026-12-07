@@ -11,6 +11,10 @@
  *   approval.answer    (rpc)     { requestId, decision } -> { accepted }
  *
  * The executor reaches the broker through getApprovalGate(); no caller can supply or replace it.
+ *
+ * With daemon threads there is still one broker, on the main thread, where both methods are served. Each worker
+ * installs, at its start, a gate that asks that broker (threads/approval-hub.ts); the copy of this module on a
+ * worker has a broker nobody can subscribe to, and its two handlers refuse.
  */
 
 import type { ApprovalAnswerParams, ApprovalAnswerResult, IpcStreamMessage } from '../shared/types.js';
@@ -42,9 +46,29 @@ export function createApprovalRpc(broker: ApprovalBroker) {
 /** The daemon's single broker, created when this module loads (at daemon start). */
 export const approvalBroker = new ApprovalBroker();
 const rpc = createApprovalRpc(approvalBroker);
-export const approvalSubscribe = rpc.subscribe;
-export const approvalAnswer = rpc.answer;
+
+/** The gate a worker installed at its start; unset on the main thread and with daemon threads off. */
+let workerGate: ApprovalGate | undefined;
+
+/** Called by a worker's start-up code only (threads/worker-entry.ts). */
+export function installApprovalGate(gate: ApprovalGate): void {
+	workerGate = gate;
+}
+
+function onTheBrokersThread(): void {
+	if (workerGate !== undefined) throw new Error('approvals are subscribed to and answered on the daemon\'s main thread, not on a worker');
+}
+
+export async function approvalSubscribe(params: unknown, send: (msg: IpcStreamMessage) => void, signal: AbortSignal): Promise<void> {
+	onTheBrokersThread();
+	return rpc.subscribe(params, send, signal);
+}
+
+export async function approvalAnswer(params: unknown): Promise<ApprovalAnswerResult> {
+	onTheBrokersThread();
+	return rpc.answer(params);
+}
 
 export function getApprovalGate(): ApprovalGate {
-	return approvalBroker;
+	return workerGate ?? approvalBroker;
 }

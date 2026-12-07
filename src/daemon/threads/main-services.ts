@@ -15,6 +15,8 @@
  */
 
 import { ArtifactWriteAuthorityHost } from './artifact-write-authority.js';
+import { getApprovalGate } from '../approval.js';
+import { ApprovalHubHost } from './approval-hub.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { MessageChannel } from 'node:worker_threads';
 import type { MessagePort } from 'node:worker_threads';
@@ -153,7 +155,10 @@ export class ThreadServices {
 	private readonly ports = new Set<MessagePort>();
 	private readonly handlers: HubHandlers;
  private readonly artifactWrites=new ArtifactWriteAuthorityHost();
- reclaimArtifactWrites(port:MessagePort):void{this.artifactWrites.reclaim(port);}
+ /** Where every worker's approval requests wait: this thread's broker, which the clients subscribe to. */
+ private readonly approvals=new ApprovalHubHost(getApprovalGate());
+ /** What a worker that has gone still held through its channel: artifact write turns and pending approvals. */
+ reclaimChannel(port:MessagePort):void{this.artifactWrites.reclaim(port);this.approvals.reclaim(port);}
 	private embedderBackend: EmbedderBackend | undefined;
 	private toolSettings: ToolSettings | undefined;
 	private shutdown: ((reason: string) => void | Promise<void>) | undefined;
@@ -203,7 +208,7 @@ export class ThreadServices {
 	/** Open a channel for a new worker and serve the hub on the main thread's end. */
 	connectWorker(): WorkerConnection {
 		const { port1, port2 } = new MessageChannel();
-		const stop = serveHub(port1, { ...this.handlers, ...this.artifactWrites.handlers(port1), ...stepStateHubHandlers(this.steps) });
+		const stop = serveHub(port1, { ...this.handlers, ...this.artifactWrites.handlers(port1), ...this.approvals.handlers(port1), ...stepStateHubHandlers(this.steps) });
 		this.ports.add(port1);
 		// A worker started after the backend was decided gets it at once.
 		if (this.embedderBackend !== undefined) pushToWorker(port1, EMBEDDER_BACKEND_OP, this.embedderBackend);

@@ -72,14 +72,21 @@ function harness(): Harness {
 		'db.listConnections': async () => { log.push('local db.listConnections'); return []; },
 		'workflow.run.abort': async () => { log.push('local workflow.run.abort'); return { ok: true }; },
 	};
-	const router = new Router({ classOf, registry, routed: new Set<MethodClass>(['session']), local: directDispatch(local), sessions: undefined as never });
+	// The daemon's one approval broker: subscribed to and answered on the main thread, asked by workers (bugfix 276a059d).
+	const broker = new ApprovalBroker();
+	const approval = createApprovalRpc(broker);
+	const localStream: StreamHandlers = {
+		'approval.subscribe': (params, send, signal) => {
+			log.push('local subscribed to approvals');
+			return approval.subscribe(params, send, signal);
+		},
+	};
+	local['approval.answer'] = approval.answer;
+	const router = new Router({ classOf, registry, routed: new Set<MethodClass>(['session']), local: directDispatch(local, localStream), sessions: undefined as never });
 	let nextThread = 500;
 	const handlers = (name: string): { rpc: RpcHandlers; stream: StreamHandlers } => {
-		const broker = new ApprovalBroker();
-		const approval = createApprovalRpc(broker);
 		return {
 			rpc: {
-				'approval.answer': approval.answer,
 				'repo.settings.get': async () => ({ ok: true }),
 				'x.approval.ask': async () => broker.ask({
 					requestId: 'test-approval',
@@ -108,10 +115,6 @@ function harness(): Harness {
 				},
 			},
 			stream: {
-				'approval.subscribe': (params, send, signal) => {
-					log.push(`${name} subscribed to approvals`);
-					return approval.subscribe(params, send, signal);
-				},
 				'x.stream': async (p, send) => {
 					const tag = (p as { tag: string }).tag;
 					log.push(`${name} start ${tag}`);
@@ -185,7 +188,8 @@ test('router: approval subscriptions leave Tracker reads unblocked and answers c
 	const h = harness();
 	const subscription = h.ask('sub', 'approval.subscribe', {}, { session: A, stream: true });
 	try {
-		await until(() => h.log.includes('mcp:1001 subscribed to approvals'), 'the approval subscription opens');
+		await until(() => h.log.includes('local subscribed to approvals'), 'the approval subscription opens on the main thread');
+		assert.deepEqual(h.pool.started, [], 'and starts no session worker');
 		const settings = h.ask('read', 'repo.settings.get', { repo: '/test/repo' }, { session: A });
 		await settings.done;
 		assert.deepEqual(settings.replies, [{ kind: 'reply', requestId: 'read', result: { ok: true } }]);

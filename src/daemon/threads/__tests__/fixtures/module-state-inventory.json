@@ -325,6 +325,10 @@
     "class": "per-thread",
     "reason": "PROVISIONAL (not reviewed for cross-thread effect): introduced by v2 before this guard existed and classified mechanically during the merge of origin/main into v2 on 2026-11-03. Treat as per-thread until reviewed; see GitHub issue 99."
   },
+  "src/daemon/approval.ts#workerGate": {
+    "class": "per-thread",
+    "reason": "Installed once by this worker's own start-up (threads/worker-entry.ts): the gate that asks the main thread's one broker over this worker's hub channel. Unset on the main thread."
+  },
   "src/daemon/approve-pipeline.ts#DESIGN_WORKFLOWS": {
     "class": "per-thread",
     "reason": "Immutable lookup table (a constant Set, Map, RegExp or codec table) built when the module loads; every thread builds the same one and nothing writes it afterwards."

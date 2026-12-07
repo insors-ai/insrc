@@ -127,7 +127,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
       if(delivery&&delivery.state==='blocked')el('p',summary,delivery.message);
     }
     var first=p.issues.find(function(i){return i.questionId&&nodes.has(i.questionId);});
-    if(first && p.saveState==='error' && can){active=first.questionId;paintTabs();var n=nodes.get(active);if(n.controls[0])n.controls[0].focus();}
+    if(first && p.saveState==='error' && can){active=first.questionId;paintTabs();var n=nodes.get(active);var focusControl=n.alternative&&n.alternative.checked?n.alternativeText:n.controls[0];if(focusControl)focusControl.focus();}
   }
   update(initial);
   return {update:update,dispose:function(){disposed=true;widget.remove();}};

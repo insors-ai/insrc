@@ -17,13 +17,11 @@ test('injected memory QA runs through the existing targeted chat shell',async()=
 test('production defaults legacy decisions and chat switching remain unchanged',async()=>{
  const production=await qaBrowserFixture({enabled:false});try{
  assert.doesNotMatch(production.html,/qaFactory|insrc-qa-anchor/);
- await production.post({type:'turn-event',event:{kind:'qa-candidate',turnId:'origin',request:production.request}});await production.settle();assert.equal(await production.evaluate('document.querySelectorAll(".insrc-qa").length'),0);
+ await production.post({type:'turn-event',event:{kind:'qa-request-candidate',turnId:'origin',requestId:production.request.id,request:production.request,canonical:JSON.stringify(production.request)}});await production.settle();assert.equal(await production.evaluate('document.querySelectorAll(".insrc-qa").length'),0);
  await production.send({type:'qa-resolve',target:{...production.identity,viewGeneration:production.generation},expectedRevision:1,resolutionId:'forged',outcome:{kind:'cancelled'}});assert.equal((await production.record()).phase,'pending');assert.equal(production.runs,0);assert.equal(production.decisions,0);
- // Existing selection renderer still posts its own decision dialect.
- await production.post({type:'turn-event',event:{kind:'selection-request',turnId:'legacy',requestId:'selection',title:'Legacy',options:[{id:'a',label:'Alpha'}],multiple:false}});
- assert.equal(await production.evaluate('document.querySelectorAll(".insrc-select").length'),1);
  assert.deepEqual(production.errors,[]);
  }finally{await production.close();}
+ for(const legacy of ['selection','permission'] as const){const l=await qaBrowserFixture({legacy});try{await l.send({type:'submit-turn',text:'Exercise legacy '+legacy});await until(async()=>await l.evaluate('!!document.querySelector('+JSON.stringify(legacy==='selection'?'.insrc-select':'.insrc-approval')+')'),'legacy decision card');if(legacy==='selection'){await click(l,'.insrc-select__opt');await click(l,'.insrc-select__confirm');await until(()=>l.runs>=2,'legacy selection continuation');assert.match(l.runPrompts[1]!,/Alpha/);assert.ok(l.chat.transcript.some(r=>r.role==='selection-outcome'&&r.chosen[0]==='Alpha'));assert.ok(l.actions.some(a=>a.type==='selection-decision'&&a.selected[0]==='a'));}else{await click(l,'.insrc-approval__btn--approve');await until(()=>l.decisions===1,'legacy permission delivery');assert.deepEqual(l.decisionCalls,[['legacy','permission','approve']]);assert.ok(l.actions.some(a=>a.type==='permission-decision'&&a.decision==='approve'));}assert.equal((await l.record()).phase,'pending');assert.equal(l.actions.filter(a=>a.type==='qa-resolve').length,0);assert.deepEqual(l.errors,[]);}finally{await l.close();}}
  const f=await qaBrowserFixture();try{
  const before=await f.record(),target={...f.identity,viewGeneration:f.generation};
  await f.send({type:'new-chat',provider:'codex'});await until(async()=>await f.evaluate('document.querySelectorAll(".insrc-qa").length===0'),'widget detached');

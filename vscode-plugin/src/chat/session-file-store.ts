@@ -22,11 +22,10 @@
  * Reads never throw (a missing or damaged session reads as absent); a save that cannot write
  * throws, as trySaveSession expects.
  */
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { acquireVibeConfigLock, nodeVibeConfigFs } from '../../../src/shared/vibe-config-access.js';
+import { acquireSessionFileLock } from './session-file-lock.js';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
@@ -66,6 +65,10 @@ export interface SessionFilesFs {
   stat(path: string): { readonly size: number; readonly mtimeMs: number } | undefined;
   /** The names in a directory; [] when it does not exist. */
   list(dir: string): string[];
+  /** Durable Q&A requires all three; legacy/fake stores must opt in explicitly. */
+  writeExclusive?(path: string, data: string): void;
+  syncFile?(path: string): void;
+  syncDirectory?(path: string): void;
 }
 
 const errCode = (e: unknown): string | undefined => (e as { code?: string } | null)?.code;
@@ -103,6 +106,24 @@ export const nodeSessionFilesFs: SessionFilesFs = {
       if (errCode(e) === 'ENOENT') return [];
       throw e;
     }
+  },
+  writeExclusive: (path, data) => {
+    const fd = openSync(path, 'wx', 0o600);
+    try {
+      try { writeFileSync(fd, data, 'utf8'); } finally { closeSync(fd); }
+    } catch (error) {
+      // This invocation opened the name exclusively. Never remove an EEXIST predecessor.
+      try { rmSync(path, { force: true }); } catch { /* canonical file is untouched */ }
+      throw error;
+    }
+  },
+  syncFile: (path) => {
+    const fd = openSync(path, 'r');
+    try { fsyncSync(fd); } finally { closeSync(fd); }
+  },
+  syncDirectory: (path) => {
+    const fd = openSync(path, 'r');
+    try { fsyncSync(fd); } finally { closeSync(fd); }
   },
 };
 
@@ -304,27 +325,6 @@ function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
   // savedAt is KEPT on the session: it is the persisted write-order signal (ISSUE-b16c94b48deb035a).
   const { v: _v, updatedAt: _updatedAt, rows: _rows, ...fields } = head;
   return { ...fields, transcript: rows };
-}
-
-// Saves are synchronous. Bound the wait for a competing extension host, and let the existing
-// PID lock reclaim a dead writer's lock after an interruption. Keep lock files outside Git.
-const lockWait = new Int32Array(new SharedArrayBuffer(4));
-function acquireSessionFileLock(lockRoot: string, root: string, id: string, waitMs: number): (() => void) | undefined {
-  let canonical: string;
-  try {
-    canonical = realpathSync(root);
-  } catch {
-    canonical = resolve(root);
-  }
-  const lockPath = join(lockRoot, headDigest(join(canonical, sessionFileName(id))));
-  const deadline = performance.now() + waitMs;
-  for (;;) {
-    const lock = acquireVibeConfigLock(lockPath, nodeVibeConfigFs);
-    if ('release' in lock) return lock.release;
-    const remaining = deadline - performance.now();
-    if (remaining <= 0) return undefined;
-    Atomics.wait(lockWait, 0, 0, Math.min(5, remaining));
-  }
 }
 
 export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean } {

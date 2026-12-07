@@ -29,7 +29,9 @@ export async function qaBrowserFixture(opts:{request?:Request; enabled?:boolean;
  const proof={originTurnId:'origin',nativeSessionId:'native',terminalObserved:true,processExitVerified:true};
  assert.equal((await port.commitHost({kind:'admit',identity,request,proof})).ok,true);
  const activated=await port.commitHost({kind:'activate',identity,expectedRevision:0,proof});assert.ok(activated.ok);
- const boundStore=opts.store?.(port)??port;
+ const suppliedStore=opts.store?.(port)??port;
+ const mutationTimings:Array<{kind:string;expectedRevision:number;editId?:string;startEpoch:number;elapsedMs?:number;failed?:boolean}>=[];
+ const boundStore:QaStore={read:i=>suppliedStore.read(i),async mutate(c){const start=performance.now(),action=actions.findLast(a=>a.type==='qa-draft'&&a.expectedRevision===c.target.expectedRevision);const sample={kind:c.kind,expectedRevision:c.target.expectedRevision,editId:action?.editId,startEpoch:performance.timeOrigin+start,elapsedMs:0,failed:false};mutationTimings.push(sample);try{return await suppliedStore.mutate(c);}catch(e){sample.failed=true;throw e;}finally{sample.elapsedMs=performance.now()-start;}}};
  const actions:any[]=[],posted:any[]=[],errors:string[]=[],decisionCalls:any[]=[],runPrompts:string[]=[];let runs=0,decisions=0,chain=Promise.resolve(),releaseLegacy=()=>{};const legacyWait=new Promise<void>(resolve=>{releaseLegacy=resolve;});
  const dir=await mkdtemp(join(tmpdir(),'insrc-qa-chrome-'));
  let rpc:((method:string,params?:Record<string,unknown>)=>Promise<any>)|undefined;
@@ -64,7 +66,7 @@ export async function qaBrowserFixture(opts:{request?:Request; enabled?:boolean;
   await until(()=>connected,'nonce shell ready');listener?.({v:1,payload:{type:'open-chat',chatId:chat.id}});await chain;
   const evaluate=async(expression:string)=>{const r=await rpc!('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,allowUnsafeEvalBlockedByCSP:false});if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+': '+r.exceptionDetails.exception?.description);return r.result.value;};
   await until(async()=>opts.enabled===false?await evaluate('!!document.getElementById("insrc-input")'):await evaluate('!!document.querySelector(".insrc-qa")'),'injected widget mount');
-  return {host,port,identity,request,chat,sessionStore,actions,posted,errors,decisionCalls,runPrompts,html,version:version.stdout.trim(),rpc,evaluate,close,
+  return {host,port,identity,request,chat,sessionStore,actions,posted,errors,decisionCalls,runPrompts,mutationTimings,html,version:version.stdout.trim(),rpc,evaluate,close,
    get generation(){return generation;},get runs(){return runs;},get decisions(){return decisions;},
    async record(){return await port.read(identity) as QaRecord;},
    async send(payload:unknown){listener?.({v:1,payload});await chain;},

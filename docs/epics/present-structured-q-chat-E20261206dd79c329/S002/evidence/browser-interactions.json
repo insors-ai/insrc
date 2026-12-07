@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-07T06:54:16.799Z",
+  "at": "2026-12-07T07:00:10.920Z",
   "node": "v22.22.1",
   "reference": {
     "os": "linux",
@@ -27,9 +27,10 @@
     "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "a173c873648a77daeda559f2dc66a0f68645f59f7f29c2746b52848a50ab6712",
     "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "5e39f0221843c207246f63cfddd260630a3a5ac2c86e9d07ad210e855a86c8d5",
     "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+    "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
     "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
-    "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "b508196645bbad8da0d9c5bfb57fed1050680c0ed49134a2a227762fc263b110",
-    "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "5589745cf65b4d9a25cfe680a6e6f36b3d3e250ec2a63fd4121f070b7d6a8c3d"
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "e204ac57b01536594d2e3565a84dbe2f033c1f6dc1ceb970581038eb9a0492e1",
+    "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c3e6f5c305e9221eeafa02a21a91931ee92b227d4036154f521acc0e9e112391"
   },
   "result": "pass",
   "browser": "Google Chrome 158.0.8127.88",

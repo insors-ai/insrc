@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796625399261-zn6rj3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:39:57.775Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 192952,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "276a059d4e2e93fa",
+    "epicSlug": "make-tools-their-approvals-work-daemon",
+    "storyId": "s1",
+    "lldRunId": "wf-1796624599793-iig8ic",
+    "lldEffectiveHash": "b3cc40dfc08985f74b7ed4acfbd9f83ddd21286c778c4155df03936ae6d6b1ff",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b3794e5def865f3431b6411fdc6a9d166cb955f5e6052dc86cf68da7f4b65e36",
+        "at": "2026-12-07T06:40:00.148Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T06:44:22.164Z",
+        "override": {
+          "reason": "Automated reviews are unavailable; the user approved the presented plan in chat on 2026-12-07."
+        }
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "9e1de8424b3aa3b1d35d864064148d68106e53c6"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Every tool-running daemon thread first gets the full set of tools, tracker rules and database drivers. A small approval proxy and its main-thread host are then built and wired in together, so one exchange serves every caller and every subscribed client. The work ends with the thread-safety records reviewed and a check on a real daemon in a throwaway home; the installed daemon and its terminal UI prompt are checked only after the user updates it."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Register tools, tracker rules and drivers on every tool-running thread",
+        "summary": "First record the baseline time to start a session worker. Then add src/daemon/tools/register-daemon-tools.ts (built-in tools, data drivers, tracker refresh rules); the main thread and the session/shared-state worker entry call it before serving. Add a test-only worker method that reports tool ids, rule ids and driver kinds. Classify any new module state the guard finds.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "The baseline session worker start time is recorded before the worker entry changes",
+          "tools.call of a read tool succeeds on a session, unattributed and shared-state worker",
+          "Workers report the same tool ids, rule ids and driver kinds as the main-thread registration",
+          "A file database tool answers on a session worker",
+          "A git push from a worker runs the tracker refresh rule",
+          "The start-up function is imported only by the main thread entry and the session worker entry, checked by a test that reads the imports"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker"
+          },
+          {
+            "level": "integration",
+            "name": "A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration"
+          },
+          {
+            "level": "integration",
+            "name": "A file-based database tool answers on a session worker"
+          },
+          {
+            "level": "integration",
+            "name": "A successful git_push from a worker runs the tracker refresh rule"
+          },
+          {
+            "level": "unit",
+            "name": "The start-up function is imported only by the main thread entry and the session worker entry"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "The worker-side approval proxy and its main-thread host",
+        "summary": "Add src/daemon/threads/approval-hub.ts: a proxy implementing the gate over the hub (approval.ask, approval.cancel) and a host that serves them against a broker, records which channel owns each request, remembers an early cancel and reclaims a channel. Not wired in yet.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "The proxy returns the broker's outcome and never rejects",
+          "A closed channel answers 'no-client'",
+          "Abort sends cancel, and a cancel that arrives first still cancels without showing a prompt",
+          "Reclaiming one channel cancels only its requests"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "The proxy resolves the broker's outcome and never rejects"
+          },
+          {
+            "level": "unit",
+            "name": "A closed channel resolves 'no-client'"
+          },
+          {
+            "level": "unit",
+            "name": "Abort before the reply sends cancel, and a cancel ahead of its ask still cancels"
+          },
+          {
+            "level": "unit",
+            "name": "Reclaiming a channel cancels only that channel's requests"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "One approval exchange for the whole daemon",
+        "summary": "In one commit: serve the hub operations from ThreadServices and reclaim on worker exit; install the proxy in startDaemonWorker; make the local subscribe and answer handlers refuse on a thread with a proxy; serve approval.subscribe and approval.answer on the main thread. Update the router test that assumed the old routing.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "With two client identities on real workers, a destructive call from one is answered by the other, and approve and decline both take effect",
+          "No subscriber means 'no-client' and nothing changes",
+          "Cancelling the call or terminating its worker sends a cancel frame",
+          "A late subscriber gets the pending request; a second answer is refused",
+          "Subscribing starts no session worker",
+          "With daemon threads off nothing changes: the existing approval and tool test files, which run without workers, pass unmodified"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it"
+          },
+          {
+            "level": "integration",
+            "name": "With no subscriber B is denied as 'no-client' and the tag remains"
+          },
+          {
+            "level": "integration",
+            "name": "Closing B's call, and terminating B's worker, each send A a cancel frame"
+          },
+          {
+            "level": "integration",
+            "name": "A client subscribing while B waits gets the request replayed; a second answer is not accepted"
+          },
+          {
+            "level": "integration",
+            "name": "Subscribing starts no session worker"
+          },
+          {
+            "level": "unit",
+            "name": "approval.subscribe and approval.answer are main-thread methods"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Review the module-state entries for approval and tool state",
+        "summary": "Replace every PROVISIONAL entry for src/daemon/approval.ts and src/daemon/tools with a reviewed classification and reason, correcting code if a review shows a per-thread copy is wrong.",
+        "size": "S",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "The module-state inventory test passes",
+          "No PROVISIONAL entry remains under src/daemon/approval.ts or src/daemon/tools"
+        ],
+        "derivedFrom": [
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "The module-state inventory passes with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Check a real daemon end to end",
+        "summary": "Start the built daemon in a throwaway HOME, call a read tool and a destructive tool over its socket from two clients, and record the time to start a session worker to compare with t1's baseline. Run the full test sweep. The installed daemon is checked only after the user updates it.",
+        "size": "S",
+        "order": 5,
+        "dependsOn": [
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "The isolated daemon answers a read tool and prompts the other client for a destructive one",
+          "Session worker start time is recorded and compared with the baseline",
+          "The full test sweep result is recorded"
+        ],
+        "derivedFrom": [
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "On a built daemon in a temporary HOME, tools.call of git_status answers success"
+          },
+          {
+            "level": "smoke",
+            "name": "On that daemon, a delete of a throwaway tag from one client prompts a second subscribed client"
+          },
+          {
+            "level": "smoke",
+            "name": "Time to start a session worker, recorded before and after"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "The proxy resolves the broker's outcome and never rejects",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "A closed channel resolves 'no-client'",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Abort before the reply sends cancel, and a cancel ahead of its ask still cancels",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Reclaiming a channel cancels only that channel's requests",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "With no subscriber B is denied as 'no-client' and the tag remains",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Closing B's call, and terminating B's worker, each send A a cancel frame",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "A client subscribing while B waits gets the request replayed; a second answer is not accepted",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Subscribing starts no session worker",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "A file-based database tool answers on a session worker",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "A successful git_push from a worker runs the tracker refresh rule",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "approval.subscribe and approval.answer are main-thread methods",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "The module-state inventory passes with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "tools.call of git_status answers success on the running daemon",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "With the terminal UI open, a delete of a throwaway tag from another client prompts there",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Time to start a session worker, recorded before and after",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails: start-up registration, getApprovalGate and the ask contract"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges: one approval exchange, main-thread methods, per-thread tool set, module-state inventory"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 errorPaths: error cases, edge cases and invariants to preserve"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 testStrategy: smoke level"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 migration: ships by daemon update, no method or stored data changes"
+    }
+  ]
+}

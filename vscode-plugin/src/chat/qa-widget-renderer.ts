@@ -19,14 +19,14 @@ export const QA_WIDGET_STYLE = `
 .insrc-qa p,.insrc-qa pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
 .insrc-qa h3 { font-size:1em; margin:0 0 8px; }
 .insrc-qa [role=tablist] { display:flex; gap:4px; overflow-x:auto; margin:8px 0; }
-.insrc-qa [role=tab] { flex-shrink:0; border:1px solid var(--vscode-panel-border); color:inherit; background:transparent; padding:6px; }
+.insrc-qa [role=tab] { flex-shrink:0; border:1px solid var(--vscode-panel-border); color:inherit; background:transparent; padding:6px; max-width:18em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .insrc-qa [role=tab][aria-selected=true] { border-bottom:2px solid var(--vscode-focusBorder); }
 .insrc-qa fieldset { border:0; padding:0; margin:8px 0; min-width:0; }
 .insrc-qa label { display:block; padding:4px 0; overflow-wrap:anywhere; }
 .insrc-qa textarea { display:block; box-sizing:border-box; width:100%; min-height:64px; resize:vertical; font:inherit; color:var(--vscode-input-foreground); background:var(--vscode-input-background); border:1px solid var(--vscode-input-border,var(--vscode-panel-border)); }
 .insrc-qa input { accent-color:var(--vscode-focusBorder); }
 .insrc-qa [hidden] { display:none !important; }
-.insrc-qa .qa-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
+.insrc-qa .qa-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; position:sticky; bottom:0; background:var(--vscode-editor-background); }
 .insrc-qa .qa-icon { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; padding:5px; border:1px solid var(--vscode-button-border,transparent); color:var(--vscode-icon-foreground,var(--vscode-foreground)); background:var(--vscode-toolbar-hoverBackground,transparent); }
 .insrc-qa button:disabled { opacity:.5; }
 .insrc-qa :focus-visible { outline:1px solid var(--vscode-focusBorder); outline-offset:2px; }
@@ -37,7 +37,7 @@ export const QA_WIDGET_STYLE = `
 export function qaWidgetRendererSource(): string { return String.raw`function(document, root, initial, callbacks) {
   var serial = (document.__insrcQaSerial || 0) + 1; document.__insrcQaSerial = serial;
   var prefix = 'insrc-qa-' + serial + '-', projection, answers = [], active, frozen = false, disposed = false;
-  var nodes = new Map(), tabs = new Map(), request = initial.record.request;
+  var nodes = new Map(), tabs = new Map(), feedbackOpen=false, request = initial.record.request;
   var widget = el('section', root); widget.className = 'insrc-qa'; widget.setAttribute('aria-label', request.title);
   el('h3', widget, request.title); if (request.description) el('p', widget, request.description);
   var tablist = request.questions.length > 1 ? el('div', widget) : null;
@@ -47,6 +47,8 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
   var status = el('div', widget); status.className = 'qa-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   var groupError = el('div', widget); groupError.className = 'qa-error'; groupError.setAttribute('role', 'alert');
   var actions = el('div', widget); actions.className = 'qa-actions';
+  var feedbackToggle = icon('Optional feedback', 'M2 2h12v9H6l-4 3z', function(){feedbackOpen=!feedbackOpen;terminalFeedback.hidden=!feedbackOpen;feedbackToggle.setAttribute('aria-expanded',String(feedbackOpen));if(feedbackOpen)terminalFeedback.focus();});
+  feedbackToggle.setAttribute('aria-expanded','false');
   var submit = icon('Submit group', 'M3 8l3 3 7-7', function(){ resolve('submitted'); });
   var reject = icon('Reject group', 'M4 4l8 8M12 4l-8 8', function(){ resolve('rejected'); });
   var cancel = icon('Cancel group', 'M4 4h8v8H4z', function(){ resolve('cancelled'); });
@@ -79,6 +81,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
     var heading = el('h3',panel,q.title + (q.required ? ' (required)' : ' (optional)')); heading.id=id+'-heading'; panel.setAttribute('aria-labelledby',heading.id);
     var prompt = el('p',panel,q.prompt); prompt.id=id+'-prompt';
     var field = el('fieldset',panel), legend = el('legend',field,'Answer'); field.setAttribute('aria-describedby',prompt.id);
+    if(q.type==='multiple')el('p',field,'Select '+q.minSelections+' to '+q.maxSelections+' options.');
     var n = {panel:panel,field:field,selection:el('div',field),choices:[],error:el('div',panel),controls:[]};
     n.error.id=id+'-error'; n.error.className='qa-error'; n.error.setAttribute('role','alert');
     if (q.type === 'text') { n.text = el('textarea', n.selection); n.text.setAttribute('aria-label',q.title); n.controls.push(n.text); }
@@ -101,13 +104,13 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
     }
   });
   function navigate(id, focus) { if(disposed)return; active=id; paintTabs();if(focus && tabs.has(id))tabs.get(id).focus();if(editable())callbacks.navigate(id); }
-  function paintTabs() { nodes.forEach(function(n,id){n.panel.hidden=id!==active;}); tabs.forEach(function(t,id){t.tabIndex=id===active?0:-1;t.setAttribute('aria-selected',String(id===active));}); }
+  function paintTabs() { nodes.forEach(function(n,id){n.panel.hidden=id!==active;}); tabs.forEach(function(t,id){t.tabIndex=id===active?0:-1;t.setAttribute('aria-selected',String(id===active));var q=request.questions.find(function(q){return q.id===id;}),a=answers.find(function(a){return a.questionId===id;});var entered=!!a&&(a.value.type==='boolean'||a.value.type==='single'||a.value.type==='multiple'&&a.value.optionIds.length>0||(a.value.type==='text'||a.value.type==='alternative')&&!!a.value.text.trim());var state=projection.issues.some(function(i){return i.questionId===id;})?'Error':entered?'Answer entered':'Unanswered';t.setAttribute('aria-label',q.title+', '+(q.required?'required':'optional')+', '+state);}); }
   function valueText(q,a) { if(!a)return 'No answer';var v=a.value;if(v.type==='boolean')return v.value?'Yes':'No';if(v.type==='single')return (q.options.find(function(o){return o.id===v.optionId;})||{}).label||'Unknown option';if(v.type==='multiple')return q.options.filter(function(o){return v.optionIds.indexOf(o.id)>=0;}).map(function(o){return o.label;}).join(', ')||'No selection';return v.text; }
   function update(p, localAnswers, activeId, isFrozen) {
     if(disposed)return; projection=p; answers=localAnswers||p.record.draft.answers; frozen=!!isFrozen;active=activeId||p.record.draft.activeQuestionId;
     if(!nodes.has(active))active=request.questions[0].id;
     var can=editable(); body.hidden=!p.editable||p.record.phase!=='pending'; if(tablist)tablist.hidden=body.hidden;
-    terminalFeedback.hidden=body.hidden;terminalFeedback.disabled=!can;submit.hidden=reject.hidden=cancel.hidden=body.hidden;submit.disabled=reject.disabled=cancel.disabled=!can;
+    terminalFeedback.hidden=body.hidden||!feedbackOpen;terminalFeedback.disabled=!can;feedbackToggle.hidden=body.hidden;feedbackToggle.disabled=!can;submit.hidden=reject.hidden=cancel.hidden=body.hidden;submit.disabled=reject.disabled=cancel.disabled=!can;
     retry.hidden=reload.hidden=body.hidden||p.saveState!=='error';retry.disabled=reload.disabled=!can;
     nodes.forEach(function(n,id){ var a=answers.find(function(x){return x.questionId===id;}); var v=a&&a.value;
       n.controls.forEach(function(i){i.disabled=!can;});

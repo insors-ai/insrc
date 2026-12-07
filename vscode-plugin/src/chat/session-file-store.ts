@@ -404,7 +404,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const { rows, bytes, parsed, torn } = previous === undefined ? disk! : parseRows(previous, p.backup, log);
       let qaRepairAllowed = !hasQaState(head);
       if (!qaRepairAllowed && deps.repoKey !== undefined && deps.lockRoot !== undefined && hasQaDurability(fs)) {
-        try { qaRepairAllowed = inspectQaSession(parseQaProtectedHead(headText!), { repoKey: deps.repoKey, sessionId: id }).kind === 'supported'; } catch { /* preserve unsupported raw state */ }
+        try {
+          const raw = parseQaProtectedHead(headText!) as Record<string, unknown>;
+          qaRepairAllowed = raw['v'] === 1 && typeof raw['rows'] === 'number' && Number.isSafeInteger(raw['rows']) && raw['rows'] >= 0 && parsed >= raw['rows'] &&
+            inspectQaSession(raw, { repoKey: deps.repoKey, sessionId: id }).kind === 'supported';
+        } catch { /* preserve unsupported raw state */ }
       }
       if (previous === undefined && torn && qaRepairAllowed && (deps.repairOnRead?.(id) ?? true)) {
         const release = acquire(id, 0);
@@ -552,7 +556,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const qaExisting = qaBefore === undefined ? undefined : parseQaProtectedHead(qaBefore);
     if (hasQaState(qaExisting)) {
       const core = parseHead(qaBefore);
-      if (core === undefined || core.id !== incoming.id) throw new QaSessionWriteRefused();
+      const raw = qaExisting as Record<string, unknown>;
+      if (core === undefined || core.id !== incoming.id || raw['v'] !== 1 || typeof raw['rows'] !== 'number' || !Number.isSafeInteger(raw['rows']) || raw['rows'] < 0) throw new QaSessionWriteRefused();
+      const p = paths(incoming.id);
+      const oldRows = backupRows(fs.readText(p.backup), qaBefore) ?? fs.readText(p.rows);
+      if (parseRows(oldRows, p.rows).parsed < raw['rows']) throw new QaSessionWriteRefused();
     }
     const qa = protectedQaState(incoming, qaExisting, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: incoming.id });
     if (qa !== undefined) {

@@ -1445,6 +1445,8 @@ export function createFallbackEvictionGuard(deps: {
   evicted: PromotionLog & { has(id: string): boolean };
 }): (sessionId: string) => boolean {
   return (id) => {
+    const qaAbsent = () => qaPresenceOf(deps.local, id) === 'absent' && qaPresenceOf(deps.fallback, id) === 'absent';
+    if (!qaAbsent()) return false;
     const localCopy = deps.local.get(id);
     if (localCopy !== undefined) {
       const fb = deps.fallback.get(id);
@@ -1456,6 +1458,7 @@ export function createFallbackEvictionGuard(deps: {
       const kept = gcut !== undefined ? localCopy.transcript.slice(0, Math.max(0, gcut)) : localCopy.transcript;
       const complete = fb !== undefined && surplusRows(kept, fb.transcript).length === 0;
       if (!complete) return false; // never orphan local-only rows behind an eviction
+      if (!qaAbsent()) return false;
       deps.promoted.note(id); // retries a previously failed promotion append
       if (deps.promoted.has !== undefined && !deps.promoted.has(id)) return false; // promotion must be durable
     } else {
@@ -1465,12 +1468,14 @@ export function createFallbackEvictionGuard(deps: {
       const localHeadExists = deps.local.hasHead !== undefined ? deps.local.hasHead(id) : deps.local.list().some((c) => c.id === id);
       if (localHeadExists) return false;
     }
+    if (!qaAbsent()) return false;
     deps.evicted.note(id);
     return deps.evicted.has(id);
   };
 }
 
 export function shouldRemoveAssetsOnEvict(id: string, stores: readonly ChatSessionStore[], knownIds?: ReadonlySet<string>): boolean {
+  if (stores.some(s => qaPresenceOf(s, id) !== 'absent')) return false;
   if (stores.some((s) => s.list().some((c) => c.id === id))) return false;
   if (knownIds !== undefined && knownIds.has(id)) return false;
   return true;

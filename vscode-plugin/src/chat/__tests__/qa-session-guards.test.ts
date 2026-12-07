@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento, sessionPaths } from '../session-file-store.js';
 import type { SessionFilesFs } from '../session-file-store.js';
-import { createMementoChatSessionStore, createMergedChatSessionStore, createVerifiedStore, INDEX_KEY, SESSION_PREFIX } from '../session-store.js';
+import { createFallbackEvictionGuard, createMementoChatSessionStore, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, INDEX_KEY, SESSION_PREFIX } from '../session-store.js';
 import type { ChatSession, MementoLike } from '../session-store.js';
 import type { QaRecord } from '../../../../src/shared/chat-qa.js';
 import { parseQaProtectedHead, QaSessionWriteRefused } from '../qa-session-guards.js';
@@ -88,6 +88,16 @@ test('Q&A retention repair replay and metadata writes preserve state and durabil
     assert.ok(f.events.lastIndexOf('sync-file:' + f.paths.head) > publish);
     assert.ok(f.events.lastIndexOf('sync-dir:' + f.root) > publish);
     assert.deepEqual(f.head().qaState, qaState([qaPending()]));
+
+    const healthyHead = f.fake.files.get(f.paths.head)!, healthyRows = f.fake.files.get(f.paths.rows)!;
+    const damaged = JSON.parse(healthyHead); damaged.rows++;
+    f.fake.files.set(f.paths.head, JSON.stringify(damaged)); f.fake.fs.appendText(f.paths.rows, '{damaged'); f.fake.clear();
+    const damagedRows = f.fake.files.get(f.paths.rows);
+    assert.equal(f.make().get(s.id), undefined);
+    assert.deepEqual(f.fake.ops('truncate'), [], 'a potentially committed torn row is evidence, not an uncommitted tail to discard');
+    assert.throws(() => f.make().save(s), QaSessionWriteRefused);
+    assert.equal(f.fake.files.get(f.paths.rows), damagedRows);
+    f.fake.files.set(f.paths.head, healthyHead); f.fake.files.set(f.paths.rows, healthyRows);
     f.events.length = 0;
     const replay = f.store.get(s.id)!; replay.transcript = [{ role: 'user', text: 'Replayed', at: replay.createdAt }];
     f.store.save(replay, { replaceFrom: 0 });
@@ -125,6 +135,17 @@ test('Q&A retention repair replay and metadata writes preserve state and durabil
     const merged = createMergedChatSessionStore(createMementoChatSessionStore({ memento: memento(fallbackValues) }), local);
     assert.throws(() => merged.save(fallbackSession), QaSessionWriteRefused, 'legacy primary cannot shadow Q&A in another owner');
     assert.equal(promotions, 0); assert.equal(f.fake.files.get(f.paths.head), futureBytes);
+    let evictionNotes = 0;
+    const evictionGuard = createFallbackEvictionGuard({ local, fallback: createMementoChatSessionStore({ memento: memento(fallbackValues) }),
+      promoted: { ids: () => new Set(), note: () => { promotions++; } },
+      evicted: { ids: () => new Set(), note: () => { evictionNotes++; }, has: () => true } });
+    assert.equal(evictionGuard(s.id), false);
+    assert.equal(promotions, 0); assert.equal(evictionNotes, 0, 'retention cannot promote/suppress a Q&A-bearing sibling by transcript equality');
+    f.fake.failOn = call => call.op === 'readText' && call.path === f.paths.head ? new Error('Unreadable presence') : undefined;
+    assert.equal(evictionGuard(s.id), false); assert.equal(evictionNotes, 0);
+    assert.equal(shouldRemoveAssetsOnEvict(s.id, [{ ...local, list: () => [] }]), false, 'unlisted/unreadable Q&A ownership retains shared assets');
+    f.fake.failOn = undefined;
+    assert.equal(shouldRemoveAssetsOnEvict(s.id, [{ ...local, list: () => [] }]), false);
 
     // A different writer may introduce Q&A after initial routing checks. Recheck before note().
     const legacyHead = JSON.parse(futureBytes!); delete legacyHead.qaState;

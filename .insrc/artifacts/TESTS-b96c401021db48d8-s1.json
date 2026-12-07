@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 11,
-        "contentHash": "2d929929e5e8e2b046eca39d0134c851600f448820ee1d1cbe97029b69790ac7",
-        "at": "2026-12-07T15:20:05.444Z",
+        "number": 12,
+        "contentHash": "ea7c458520d796c7e3e6177ead9d38f852eb54aceed97ded9b385b297554c187",
+        "at": "2026-12-07T15:27:22.966Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T15:20:05.309Z",
+    "updatedAt": "2026-12-07T15:27:22.837Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 11
+    "revision": 12
   },
   "body": {
     "tasks": [
@@ -677,9 +677,9 @@
       },
       {
         "taskId": "t8",
-        "commit": "8ca188421",
-        "ranAt": "2026-12-07T15:20:05.309Z",
-        "testsPassed": false,
+        "commit": "d61acd24a",
+        "ranAt": "2026-12-07T15:27:22.837Z",
+        "testsPassed": true,
         "tests": [
           {
             "name": "integration: WSL enrollment fences concurrent and interrupted generations",
@@ -752,7 +752,7 @@
               {
                 "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
                 "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
-                "result": "fail"
+                "result": "pass"
               },
               {
                 "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
@@ -776,9 +776,9 @@
         "files": [
           {
             "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
-            "exitCode": 1,
+            "exitCode": 0,
             "timedOut": false,
-            "durationMs": 44620,
+            "durationMs": 45386,
             "titles": [
               {
                 "title": "WSL enrollment fences concurrent and interrupted generations",
@@ -822,7 +822,7 @@
               },
               {
                 "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
-                "result": "fail"
+                "result": "pass"
               },
               {
                 "title": "Prepared Linux intent binds the exact future host pending digest before anchor creation",
@@ -843,7 +843,7 @@
             "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 467,
+            "durationMs": 481,
             "titles": [
               {
                 "title": "Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch",
@@ -872,8 +872,7 @@
             ],
             "otherFailures": []
           }
-        ],
-        "note": "named test cases that did not pass: fail: 'Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors' in src/shared/__tests__/wsl-enrollment-coordinator.test.ts"
+        ]
       }
     ]
   },

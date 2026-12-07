@@ -117,3 +117,9 @@ intentionally open unrelated runtime file, and positively detects an intentional
 retained enrollment pin. All 63 focused cases passed again with confirmed cleanup.
 The [resumed gate](../evidence/s1-t8-resumed-registered-gate-2026-12-07.json) is kept
 as failure evidence; it is not overwritten or treated as a pass.
+
+Final registered validation passed every acceptance check, typechecking and all
+15 mapped cases (all 20 executed cases across two files). The [registered gate](../evidence/s1-t8-registered-gate-2026-12-07.json)
+retains exact commands/results, including the positive descriptor-leak control.
+No MCP/daemon restart was required. T8 is registered-passed; whole-Story BUILD
+approval and t9–t17 remain outstanding.

@@ -24,6 +24,7 @@
  */
 import type { TranscriptEntry } from './session-store.js';
 import type { TurnEvent } from './stream-events.js';
+import { qaWidgetClientSource } from './qa-widget-client.js';
 import { MARKER_CLASS } from './markers.js';
 import { COLLAPSED_LINES } from './diff-sections.js';
 import { LINK_MARKUP_SOURCE } from './link-markup.js';
@@ -344,9 +345,10 @@ export const RENDER_REGISTRY_STYLE =
  *
  * CSP-safe: no import, no remote origin, no vscode reference, no innerHTML.
  */
-export function renderRegistryWebviewSource(): string {
+export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): string {
   return (
     `function(document,line){` +
+    (options.qa ? `var qaClient=null,qaAnchor=null;var qaFactory=(${qaWidgetClientSource()});function qaReset(){if(qaClient)qaClient.dispose();qaClient=null;if(qaAnchor)qaAnchor.remove();qaAnchor=null;}function qaMessage(message,post){if(message.type==='qa-state'&&!qaClient){qaAnchor=line('','insrc-qa-anchor');qaClient=qaFactory(document,qaAnchor,message.projection,post);}else if(qaClient)qaClient.receive(message);}` : '') +
     `var REG={};` +
     `function register(kind,fn){REG[kind]={render:fn};}` +
     `function collapsible(el,opts){` +
@@ -784,6 +786,6 @@ export function renderRegistryWebviewSource(): string {
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
     `function withIsolatedPending(fn){var live=PEND;PEND=[];try{return fn();}finally{PEND=live;}}` +
     `function forgetPendingIn(nodes){PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
-    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize};}`
+    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset' : '') + `};}`
   );
 }

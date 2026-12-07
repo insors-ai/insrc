@@ -13,6 +13,10 @@
 import { renderTerminalStyle, surfaceClass, terminalTheme, type TerminalTheme } from './design-tokens.js';
 import { MARKER_CLASS, markerFor, markerWebviewSource } from './markers.js';
 import type { DiffSection } from './diff-sections.js';
+import { createQaWidgetController, type QaWidgetController } from './qa-widget-controller.js';
+import { parseQaEnvelope, type QaViewTarget } from './qa-widget-protocol.js';
+import { QA_WIDGET_STYLE } from './qa-widget-renderer.js';
+import type { QaRecord, QaStore } from '../../../src/shared/chat-qa.js';
 import { renderRegistryWebviewSource, RENDER_REGISTRY_STYLE } from './render-registry.js';
 // S001 (bugfix): the bundled `marked` UMD (committed generated string) — evaluated first in the
 // one nonce'd webview script so `marked.parse` is available to the render registry (no CDN; CSP-safe).
@@ -214,6 +218,9 @@ export function latestAssistantPin(transcript: readonly TranscriptEntry[]): Assi
 }
 
 export interface ChatPanelHostDeps {
+  /** S002 private development/test seam. Production constructors never supply it.
+   * Only trusted setup returns an admitted memory record; UI candidates cannot call it. */
+  readonly qaMemoryBinding?: ((view: { sessionId: string; viewGeneration: number }) => { store: QaStore; initialRecord: QaRecord } | undefined) | undefined;
   createPanel(opts: { viewType: string; title: string }): ChatPanelChannel;
   readonly providers: ProviderRegistry;
   readonly catalogReachable?: (() => Promise<boolean>) | undefined;
@@ -377,6 +384,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   let session: ChatSession | undefined;
   let viewGeneration = 0;
   let targetedActions = false;
+  let qaController: QaWidgetController | undefined;
   let nextPendingTurn = 0;
   // Story E202610138d4b90c9:S001: messages another pane handed over, waiting their turn (see drain).
   // Whether the webview has posted 'ready' since the channel was wired. The session is not the
@@ -1184,6 +1192,18 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
     post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length, pin: latestAssistantPin(s.transcript) });
+    qaController?.dispose();qaController=undefined;
+    if (deps.qaMemoryBinding) {
+      try {
+        const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
+        if(binding && binding.initialRecord.identity.sessionId===s.id) {
+          const target:QaViewTarget={...binding.initialRecord.identity,viewGeneration};
+          qaController=createQaWidgetController({store:binding.store,initialRecord:binding.initialRecord,
+            currentTarget:()=>!disposed&&session?.id===target.sessionId&&viewGeneration===target.viewGeneration?target:undefined,post});
+          void qaController.show();
+        }
+      } catch { log.warn('[chat] QA memory binding refused'); }
+    }
     postOutbox(); // Epic E20261014613abdb3 Story S002: each chat shows its own outbox
   };
 
@@ -2203,6 +2223,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   /** The panel is gone: its webview no longer listens, so nothing waits for 'ready' until a new one posts it. */
   const markViewGone = (): void => {
+    qaController?.dispose();qaController=undefined;
     webviewReady = false;
   };
 
@@ -2556,7 +2577,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // The ground and text are set here too: the shared sheet's `.insrc-term-diff` rule would paint them.
       `.insrc-term-diff{border:1px solid var(--border-lit);border-radius:6px;margin:6px 0;overflow:hidden;background:var(--panel);color:var(--fg);}` +
       // S001 sc1: the shared collapse/chevron primitive styles (icon-only chevron + 3-line clamp, k6 a/b).
-      RENDER_REGISTRY_STYLE +
+      RENDER_REGISTRY_STYLE + (deps.qaMemoryBinding ? QA_WIDGET_STYLE : '') +
       // S001 (bugfix) — full mock parity (k5, docs/epics/…/mocks.html): the .msg card system.
       // A message is a column of a `.insrc-who` role label above a bordered `.insrc-bubble`
       // (user = right-aligned blue card; assistant = magenta-left-border card). Reuses the sc1
@@ -2766,8 +2787,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `const markerFor=${markerWebviewSource()};` +
       // S001 sc1: the render registry, single-sourced with render-registry.ts, embedded in THIS one nonce'd script.
       // line() is pre-registered as the 'fallback' renderer; t4/S003/S004 register the concrete row renderers.
-      `const reg=(${renderRegistryWebviewSource()})(document,line);` +
+      `const reg=(${renderRegistryWebviewSource({qa:deps.qaMemoryBinding!==undefined})})(document,line);` +
       `pager.attach(reg);` +
+      (deps.qaMemoryBinding ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
       // S004 ac2: the approval card's approve/deny buttons post a permission-decision the host
       // relays to the live turn's CLI (adapter.decide). Wired once via the sc1 decision sink.
       `reg.onApprovalDecision(function(requestId,decision,target){vs.postMessage({v:1,payload:{type:'permission-decision',requestId:requestId,decision:decision,target:target}});});` +
@@ -2991,7 +3013,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // the reconciliation map for the fresh replay.
       // Story E20261012ddc4ede1:S001: the posted rows are a window of the transcript starting at
       // absolute index firstIndex (0 when absent); each row is keyed and stamped by its absolute index.
-      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;var _ns=m.sessionId||'';if(_ns!==cur&&typeof obPanel!=='undefined'&&obPanel){obPanel.open=false;obPanel.hidden=true;obList.textContent='';obBox.hidden=true;obSum.textContent='';obSum.hidden=true;obNote.textContent='';obNote.hidden=true;obSession='';}cur=_ns;if(histPos<promptHist.length&&box)box.value='';promptHist=[];histPos=0;t.textContent='';reg.resetKeys();` +
+      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;var _ns=m.sessionId||'';if(_ns!==cur&&typeof obPanel!=='undefined'&&obPanel){obPanel.open=false;obPanel.hidden=true;obList.textContent='';obBox.hidden=true;obSum.textContent='';obSum.hidden=true;obNote.textContent='';obNote.hidden=true;obSession='';}cur=_ns;` + (deps.qaMemoryBinding ? `reg.qaReset();` : '') + `if(histPos<promptHist.length&&box)box.value='';promptHist=[];histPos=0;t.textContent='';reg.resetKeys();` +
       `var _rows=m.transcript||[],_first=typeof m.firstIndex==='number'?m.firstIndex:0,_total=typeof m.total==='number'?m.total:_first+_rows.length;` +
       `started=_total>0;` +
       // 475c05cb4d0b796a/s1: apply the restore pin and progress state BEFORE the pager's final
@@ -3583,6 +3605,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const msg = env.payload as WebviewToHost;
     const rt = selected();
     switch (msg.type) {
+      case 'qa-draft':
+      case 'qa-resolve': {
+        const action=parseQaEnvelope(message);
+        if(action)void qaController?.handle(action);
+        return;
+      }
       case 'ready':
         // S001 (bugfix): the webview attached its listener and is ready to receive. (Re)send the
         // full view state. Fires on the initial load AND every VS-Code webview reload (the panel

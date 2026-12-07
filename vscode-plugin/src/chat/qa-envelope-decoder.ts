@@ -25,6 +25,9 @@ export type QaDecoded = { readonly kind: 'text'; readonly text: string }
   | { readonly kind: 'candidate'; readonly requestId: string; readonly request: Request; readonly canonical: string }
   | { readonly kind: 'diagnostic'; readonly code: string; readonly message: string; readonly preview?: string | undefined };
 const LINE_LIMIT = 1024;
+// The required LF/CRLF before the closing fence is framing, not JSON payload.
+// Retain at most two extra bytes until the next line proves it is the close.
+const BODY_LIMIT = QA_LIMITS.payloadBytes + 2;
 const encoder = new TextEncoder();
 const freshScan = (): LineScan => ({ indent: 0, kind: '', length: 0, tail: false, whitespace: true, backtick: false, invalid: false });
 function scanChar(s: LineScan, c: string): void {
@@ -47,7 +50,7 @@ const checkpointSchema = obj({ version: { const: 1 }, position: positionSchema,
   mode: { enum: ['plain', 'body', 'discard', 'disabled'] }, ordinary: { anyOf: [{ type: 'null' }, obj({ kind: { enum: ['`', '~'] }, length: { ...integer, minimum: 3 } })] },
   line: { type: 'string', maxLength: LINE_LIMIT }, overflow: bool,
   scan: obj({ indent: { type: 'integer', minimum: 0, maximum: 3 }, kind: { enum: ['', '`', '~'] }, length: integer, tail: bool, whitespace: bool, backtick: bool, invalid: bool }),
-  body: { type: 'string', maxLength: QA_LIMITS.payloadBytes }, bodyBytes: { ...integer, maximum: QA_LIMITS.payloadBytes },
+  body: { type: 'string', maxLength: BODY_LIMIT }, bodyBytes: { ...integer, maximum: BODY_LIMIT },
   surrogate: { type: 'string', maxLength: 1 }, emitted: { anyOf: [{ type: 'null' }, { type: 'string', pattern: '^[a-f0-9]{64}$' }] }, ended: bool });
 const ajv = new Ajv({ strict: true });
 const checkpointShape = ajv.compile<QaDecoderCheckpoint>(checkpointSchema);
@@ -152,7 +155,7 @@ export class QaEnvelopeDecoder {
       else if (text) out.push({ kind: 'text', text });
     } else if (this.state.mode === 'body') {
       const count = encoder.encode(text).length;
-      if (this.state.bodyBytes + count > QA_LIMITS.payloadBytes) {
+      if (this.state.bodyBytes + count > BODY_LIMIT) {
         out.push(this.diagnostic('size-limit', 'Q&A envelope exceeds its UTF-8 byte limit.', this.state.body));
         this.state.body = ''; this.state.bodyBytes = 0; this.state.mode = 'discard';
       } else { this.state.body += text; this.state.bodyBytes += count; }
@@ -179,8 +182,13 @@ export class QaEnvelopeDecoder {
     s.line = ''; s.overflow = false; s.scan = freshScan();
   }
   private complete(out: QaDecoded[]): void {
+    const body = this.state.body.replace(/\r?\n$/, '');
+    if (encoder.encode(body).length > QA_LIMITS.payloadBytes) {
+      out.push(this.diagnostic('size-limit', 'Q&A envelope exceeds its UTF-8 byte limit.', body));
+      return;
+    }
     let input: unknown;
-    try { input = JSON.parse(this.state.body); } catch { out.push(this.diagnostic('invalid-json', 'Q&A envelope is not valid JSON.', this.state.body)); return; }
+    try { input = JSON.parse(body); } catch { out.push(this.diagnostic('invalid-json', 'Q&A envelope is not valid JSON.', body)); return; }
     const checked = QaRequestV1.validate(input);
     if (!checked.ok) { out.push(this.diagnostic(checked.issues[0]?.code ?? 'invalid-request', 'Q&A request does not match the supported contract.', this.state.body)); return; }
     const canonical = QaRequestV1.canonical(checked.value), fingerprint = createHash('sha256').update(canonical).digest('hex');

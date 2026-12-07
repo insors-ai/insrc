@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { QaEnvelopeDecoder } from '../qa-envelope-decoder.js';
 import type { QaDecoded, QaDecoderCheckpoint } from '../qa-envelope-decoder.js';
+import { QA_LIMITS, QaRequestV1 } from '../../../../src/shared/chat-qa.js';
 
 const request = { version: 1, id: 'decide', title: 'Café 😀', questions: [{ id: 'q', type: 'boolean', title: 'Proceed?', prompt: 'e\u0301\r\n', required: true, feedback: 'comment' }] };
 const envelope = (r: unknown = request, eol = '\n') => '```insrc:qa' + eol + JSON.stringify(r) + eol + '```';
@@ -69,7 +70,7 @@ test('oversized bodies lines and replay bookkeeping stay bounded', () => {
   let offset = 12;
   for (let i = 0; i < 400; i++) {
     events.push(...d.push('é'.repeat(1000))); offset += 2000;
-    const cp = d.checkpoint(position(offset)); assert.ok(cp.line.length <= 1024); assert.ok(cp.bodyBytes <= 262144); assert.ok(cp.body.length <= 262144);
+    const cp = d.checkpoint(position(offset)); assert.ok(cp.line.length <= 1024); assert.ok(cp.bodyBytes <= QA_LIMITS.payloadBytes + 2); assert.ok(cp.body.length <= QA_LIMITS.payloadBytes + 2);
   }
   assert.equal(events.filter(e => e.kind === 'diagnostic' && e.code === 'size-limit').length, 1);
   events.push(...d.push('\n```\n' + envelope() + '\n'), ...d.finish());
@@ -90,4 +91,40 @@ test('oversized bodies lines and replay bookkeeping stay bounded', () => {
   const prose = resumed.push('identical\nidentical\n'); assert.equal(comparable(prose).text, 'identical\nidentical\n');
   const snapshot = resumed.checkpoint() as QaDecoderCheckpoint;
   assert.ok(JSON.stringify(snapshot).length < 2000);
+});
+
+test('maximum payload survives LF CRLF framing and checkpoint restoration without expanding JSON limits', () => {
+  const r = { version: 1, id: 'maximum', title: 'Group', description: '', questions: Array.from({ length: 31 }, (_, i) => ({
+    id: 'q' + i, type: 'text' as const, title: 'Text', prompt: 'x'.repeat(QA_LIMITS.promptBytes), required: false,
+  })) };
+  r.description = 'x'.repeat(QA_LIMITS.payloadBytes - byteLength(QaRequestV1.canonical(r)));
+  const canonical = QaRequestV1.canonical(r);
+  assert.equal(byteLength(canonical), QA_LIMITS.payloadBytes);
+  assert.ok(QaRequestV1.validate(r).ok);
+  for (const eol of ['\n', '\r\n']) {
+    const opening = '```insrc:qa' + eol, prefix = opening + canonical + eol;
+    for (const ending of ['', eol]) {
+      const text = prefix + '```' + ending;
+      const baseline = decode(text);
+      const candidates = baseline.events.filter(e => e.kind === 'candidate');
+      assert.equal(candidates.length, 1); assert.equal(candidates[0]!.canonical, canonical);
+      assert.equal(baseline.events.some(e => e.kind === 'diagnostic'), false);
+      for (const split of new Set([opening.length + 1023, prefix.length - eol.length, prefix.length - 1, prefix.length, prefix.length + 2])) {
+        let d = new QaEnvelopeDecoder(position());
+        const events = d.push(text.slice(0, split)), cp = d.checkpoint();
+        assert.ok(cp.bodyBytes <= QA_LIMITS.payloadBytes + 2);
+        d = new QaEnvelopeDecoder(cp.position, JSON.parse(JSON.stringify(cp)));
+        events.push(...d.push(text.slice(split)), ...d.finish());
+        assert.deepEqual(comparable(events), comparable(baseline.events), `${JSON.stringify(eol)}/${ending.length}/${split}`);
+      }
+    }
+    // Extra JSON whitespace is payload, not framing: it cannot use the two-byte reserve.
+    for (const extra of [' ', '   ']) {
+      const events = decode(opening + extra + canonical + eol + '```' + eol + 'After').events;
+      assert.equal(events.some(e => e.kind === 'candidate'), false);
+      assert.equal(events.filter(e => e.kind === 'diagnostic' && e.code === 'size-limit').length, 1);
+      assert.equal(comparable(events).text, 'After');
+    }
+  }
+  assert.equal(QaRequestV1.validate({ ...r, description: r.description + 'x' }).ok, false);
 });

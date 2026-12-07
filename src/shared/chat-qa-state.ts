@@ -97,6 +97,9 @@ export function createQaMemoryStore(context: QaMemoryContext): QaHostStore {
         if (record.terminal) return record.terminal.resolutionId === command.resolutionId && canonical(record.terminal.response.outcome) === canonical(checked.value)
           ? success(record) : refuse('stale', record);
         if (record.phase !== 'pending' || target.expectedRevision !== record.revision) return refuse('stale', record);
+        // A resolution identifies one delivery intent across this session's history.
+        // Same-record retries were handled above; another record cannot reuse it.
+        if ([...records.values()].some(r => r.terminal?.resolutionId === command.resolutionId)) return refuse('stale', record);
         const response = { version: 1 as const, resolutionId: command.resolutionId, requestId: record.identity.requestId, requestHash: record.identity.requestHash, outcome: checked.value };
         if (!qaCanonicalJson(response).ok) return refuse('invalid', record, [{ property: 'response', code: 'size-limit', message: 'Q&A response exceeds its byte limit.' }]);
         return save({ ...record, revision: record.revision + 1, phase: 'resolved', terminal: { resolutionId: command.resolutionId, at: new Date().toISOString(), response }, delivery: { state: 'ready', resolutionId: command.resolutionId } });

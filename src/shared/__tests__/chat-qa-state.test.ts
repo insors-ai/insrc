@@ -101,3 +101,37 @@ test('snapshots cannot mutate stored state and refusals leave revisions unchange
   assert.deepEqual((await f.store.read(f.identity))?.draft.answers[0]?.value, { type: 'multiple', optionIds: ['a'] });
   assert.equal(await f.store.read({ ...f.identity, repoKey: 'foreign' }), undefined);
 });
+
+test('resolution identities remain unique across historical records without breaking retries', async () => {
+  for (const finish of ['completed', 'blocked'] as const) {
+    const f = fixture(); await f.admitted(); await f.activate();
+    const original: QaMutation = { kind: 'resolve', target: f.target(1), resolutionId: 'once', outcome: { kind: 'cancelled' } };
+    saved(await f.store.mutate(original));
+    if (finish === 'completed') {
+      for (const [expectedRevision, next] of [
+        [2, { state: 'launch-intent', resolutionId: 'once', attemptId: 'attempt' }],
+        [3, { state: 'running', resolutionId: 'once', attemptId: 'attempt', continuationTurnId: 'next', pid: 42, startedAt: 1 }],
+        [4, { state: 'completed', resolutionId: 'once', continuationTurnId: 'next' }],
+      ] as const) saved(await f.store.commitHost({ kind: 'delivery-transition', identity: f.identity, expectedRevision, resolutionId: 'once', ownershipToken: 'owner', next }));
+    } else saved(await f.store.commitHost({ kind: 'delivery-transition', identity: f.identity, expectedRevision: 2, resolutionId: 'once', ownershipToken: 'owner', next: { state: 'blocked', resolutionId: 'once', reason: 'unsupported', message: 'Unavailable' } }));
+    const first = f.identity, historical = await f.store.read(first);
+    f.identity = { ...first, originTurnId: 'second', requestHash: 'b'.repeat(64) };
+    saved(await f.store.commitHost({ kind: 'admit', identity: f.identity, request, proof: { ...f.proof, originTurnId: 'second' } }));
+    saved(await f.store.commitHost({ kind: 'activate', identity: f.identity, expectedRevision: 0, proof: { ...f.proof, originTurnId: 'second' } }));
+    const before = await f.store.read(f.identity);
+    for (const outcome of [{ kind: 'cancelled' }, { kind: 'rejected', feedback: 'Different payload' }] as const) {
+      refused(await f.store.mutate({ kind: 'resolve', target: f.target(1), resolutionId: 'once', outcome }), 'stale');
+      assert.deepEqual(await f.store.read(f.identity), before);
+      assert.deepEqual(await f.store.read(first), historical);
+    }
+    const second = f.identity;
+    f.identity = first;
+    assert.deepEqual(saved(await f.store.mutate(original)), historical);
+    f.identity = second;
+    const fresh = { ...original, target: f.target(1), resolutionId: 'fresh' };
+    const resolved = saved(await f.store.mutate(fresh));
+    assert.equal(resolved.revision, 2);
+    assert.deepEqual(saved(await f.store.mutate(fresh)), resolved);
+    assert.deepEqual(await f.store.read(first), historical);
+  }
+});

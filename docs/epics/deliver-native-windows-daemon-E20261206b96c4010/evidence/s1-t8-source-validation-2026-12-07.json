@@ -6,27 +6,27 @@
   "sourceHashes": {
     "src/shared/__tests__/fixtures/wsl-enrollment.ts": "c39e259586f2bf9a9a159b6dc03d38c8da88b5394c2262c891e11c7662531260",
     "src/shared/__tests__/fixtures/wsl-host-profile-model.ts": "bb513235780a17cdfb28e1333d2a0c86283e2b350de3d128ba6e65082df804a2",
-    "src/shared/__tests__/wsl-enrollment-coordinator.test.ts": "23f7714985badf3289a5f26c1c530b1b967bd43ae1b636f2e5fb83dd6bcdc493",
+    "src/shared/__tests__/wsl-enrollment-coordinator.test.ts": "6df4953aa81bb02ea0a66be46696b7ab9327fae466ffe2b5a9ba794910f66545",
     "src/shared/wsl-enrollment-coordinator.ts": "c67a021b9375eec1ba7ffaf372fbda4441c21f579c1523c0784ce78600ee0c7f",
     "scripts/__tests__/fixtures/wsl-preflight-signed.py": "6e4e3b6a0965d8b6518b8ca468fa83d6d7c58da87f086722f239523ae20a44f4",
-    "scripts/__tests__/fixtures/wsl-profile-native-driver.cs": "a40f76303e624f44eb418e3fb3e7658ae9f24707a1a1160347ffb82136d2bfc8",
+    "scripts/__tests__/fixtures/wsl-profile-native-driver.cs": "e62b179649e1eb8332407649afe421835c9bae21079b82e48c31c65e8f42c6f3",
     "src/native/wsl-environment/README.md": "50d7091a03a73691da6e9b31aaf30ea54fff977cb126ac60f00b5b22a35da625",
-    "src/native/wsl-environment/profile-store.cs": "4469816104467bc34858b6acae18e934968a95ff83a73bb1539786d7d290d5fe",
+    "src/native/wsl-environment/profile-store.cs": "5d51f9cf92ec12744815ba47b0f5e74d8ea30e42ac6fe694e0e7a6c8b7128100",
     "src/shared/__tests__/wsl-enrollment.test.ts": "7552fe505f4b4ff9f583110d5f43ce78fb0d9b3344665ca853e34768e6aafb6e",
-    "src/shared/__tests__/wsl-host-profiles.test.ts": "f6e14ece8759a6aaa353c88e6e6c6ae65f7477c608d2712017e3840ad895981a",
+    "src/shared/__tests__/wsl-host-profiles.test.ts": "b064a9744b3ff4a23cd45a567833c8c670dd4446a2393f4cfab7b50aad8ca44a",
     "src/shared/wsl-enrollment-files.ts": "98cbfc921bc561d91ed9dd35cf062759c1bcf923c5ffab3427e3552fad107391",
     "src/shared/wsl-enrollment.ts": "755903d39eb160ab5f2da1ee3b53987366049c27737df6a4b9680a80adb0a957",
     "src/shared/wsl-host-profiles.ts": "0aa5ee1c796975bb580763b3632e02c103e5c5d13597971a3e952217f7824a99"
   },
   "counts": {
-    "tests": 64,
-    "pass": 64,
+    "tests": 63,
+    "pass": 63,
     "fail": 0,
     "skipped": 0,
     "cancelled": 0
   },
   "results": {
-    "runId": "8e3d044f-e1b8-4b03-8d19-e69bf06975e8",
+    "runId": "77ae54b6-5f4b-4668-8216-0b87f6822bad",
     "runtime": {
       "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
       "version": "v22.22.1"
@@ -54,9 +54,9 @@
     "results": [
       {
         "file": "src/shared/__tests__/wsl-codec.test.ts",
-        "childId": "4876ac54-002f-48f3-81d5-ec6ecc70f35a",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/0-src_shared___tests___wsl-codec.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "a69e1a13-732c-437a-87d5-43f6dcd497d7",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/0-src_shared___tests___wsl-codec.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -75,9 +75,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-        "childId": "2dce7fb5-0ec7-4eb3-bade-b7ae702104de",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/1-src_shared___tests___wsl-enrollment.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "81430ced-7473-434d-8470-b146f4a2227d",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/1-src_shared___tests___wsl-enrollment.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -96,9 +96,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-environment.test.ts",
-        "childId": "556d0ac3-4ab0-4c5f-ad6b-26bad099ecb5",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/2-src_shared___tests___wsl-environment.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "f1f882ed-b7a8-45e4-8a2c-41ef4495d806",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/2-src_shared___tests___wsl-environment.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -117,9 +117,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-evidence.test.ts",
-        "childId": "59a65a7f-6618-42ff-bf3c-6583dd5199e9",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/3-src_shared___tests___wsl-evidence.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "9876d015-126e-47e1-b905-7b0ec2587362",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/3-src_shared___tests___wsl-evidence.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -138,9 +138,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-host-observation.test.ts",
-        "childId": "cc9a95ae-581e-4700-bea1-d5aec82faf96",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/4-src_shared___tests___wsl-host-observation.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "08ce9774-1741-46fb-ab33-9954e9f3edd9",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/4-src_shared___tests___wsl-host-observation.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -159,9 +159,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
-        "childId": "309331a1-9674-4be3-ae1e-37d0a43ae082",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/5-src_shared___tests___wsl-host-profiles.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "d7b25e6a-4e47-4ee5-b718-310c31f7e4ef",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/5-src_shared___tests___wsl-host-profiles.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -180,9 +180,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
-        "childId": "880a6eba-3c19-4068-87c1-905043ea61ea",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/6-src_shared___tests___wsl-runtime-admission.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "798a9a8c-5897-4386-9337-60d8dbe353b6",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/6-src_shared___tests___wsl-runtime-admission.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -201,9 +201,9 @@
       },
       {
         "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
-        "childId": "75944929-6ee2-4930-a814-b74e8683a34c",
-        "log": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/0-src_shared___tests___wsl-enrollment-coordinator.test.ts.log",
-        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/child-results.jsonl",
+        "childId": "b3705cdf-621e-4db1-9955-445a470a4b0a",
+        "log": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/0-src_shared___tests___wsl-enrollment-coordinator.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/child-results.jsonl",
         "code": 0,
         "signal": null,
         "timedOut": false,
@@ -211,8 +211,8 @@
         "coverage": {
           "status": "reported",
           "counts": {
-            "tests": 15,
-            "pass": 15,
+            "tests": 14,
+            "pass": 14,
             "fail": 0,
             "cancelled": 0,
             "skipped": 0,
@@ -221,7 +221,7 @@
         }
       }
     ],
-    "cleanupPath": ".insrc/tmp/test-harness/runs/8e3d044f-e1b8-4b03-8d19-e69bf06975e8/cleanup.json",
+    "cleanupPath": ".insrc/tmp/test-harness/runs/77ae54b6-5f4b-4668-8216-0b87f6822bad/cleanup.json",
     "incomplete": false
   },
   "cleanup": {
@@ -235,5 +235,13 @@
     "s1-t8-native-profile-development-2026-12-07.json",
     "s1-t8-signed-development-2026-12-07.json",
     "s1-t8-independent-checks-2026-12-07.json"
-  ]
+  ],
+  "interruptionCoverage": {
+    "linuxEventOccurrences": 246,
+    "linuxFaultAndCancellationRuns": 492,
+    "windowsNativeEventOccurrences": 87,
+    "windowsNativeFaultAndCancellationRuns": 174,
+    "windowsNativeTotalCases": 217
+  },
+  "bootTest": "Separate process with virtualized kernel boot-ID observation; actual filesystem/lock operations and descriptor closure. Not a VM reboot qualification."
 }

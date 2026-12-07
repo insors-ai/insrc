@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 48 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 63 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -173,3 +173,38 @@ Run at 2026-12-07T13:34:12.007Z on commit `11468fcc1`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/shared/__tests__/wsl-enrollment.test.ts` | 0 | 11 | 2 s |  |
+
+## t8
+
+Run at 2026-12-07T14:26:46.132Z on commit `79cb117de`. Tests check: **passed**. 15 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: integration: WSL enrollment fences concurrent and interrupted generations**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | WSL enrollment fences concurrent and interrupted generations | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Cancellation after every enrollment boundary withholds a binding and joins only the same intent | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Lost native-host acknowledgements cannot publish or reallocate from one-sided progress | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Concurrent enrollment IDs are fenced before a second installation or generation commit | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Host intent fencing refuses competing Linux namespaces before allocating either replacement anchor | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Independent profile histories may share an installation and stale committed generations cannot rebind | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Linux profile generations are scoped by Windows owner SID as well as profile ID | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+
+**integration: integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | WSL preinstall enrollment needs no daemon and retains uncertain anchors | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Linux profile commit stages are retained and reconciled without advancing the host early | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Prepared Linux intent binds the exact future host pending digest before anchor creation | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | Profile commit file creation write flush rename and read-back failures retain the original operation | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+| pass | A known full host pending record joins the intent fence and cancellation leaves it inspectable | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` | 0 | 15 | 6.8 s |  |

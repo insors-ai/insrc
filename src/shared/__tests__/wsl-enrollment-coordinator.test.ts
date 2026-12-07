@@ -1,9 +1,10 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { createWslEnroller, WslEnrollmentTransactionError } from '../wsl-enrollment-coordinator.js';
 import type { WslEnrollmentStage } from '../wsl-enrollment-coordinator.js';
 import { WslLinuxAnchorStore } from '../wsl-enrollment.js';
@@ -107,31 +108,52 @@ test('Linux profile commit stages are retained and reconciled without advancing 
 });
 
 test('Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence',native,async t=>{
- const f=enrollmentFixture(t),h=hostProfileModel(f.intent.selection.windowsOwnerSid);
- const enroll=createWslEnroller({host:h.host,linux:f.store,authorize:async()=>{},fault:p=>{if(p==='after-host-prepare')throw new Error('pause');}});
- await assert.rejects(enroll(f.intent,signal()),recovery);
- const file=join(f.scope.namespaceRoot,'operations',f.intent.enrollmentId+'.json'),before=readdirSync(join(f.scope.namespaceRoot,'anchors'));
- writeFileSync(file,'{',{mode:0o600});
- const retry=createWslEnroller({host:h.host,linux:f.store,authorize:async()=>{}});
- await assert.rejects(retry(f.intent,signal()),recovery);assert.equal(readFileSync(file,'utf8'),'{');
- assert.deepEqual(readdirSync(join(f.scope.namespaceRoot,'anchors')),before);assert.equal(h.profiles.get(f.intent.selection.profileId)?.generation,0);
+ for(const kind of ['legacy','denied','partial','missing-record','missing-namespace']) {
+  const f=enrollmentFixture(t),h=hostProfileModel(f.intent.selection.windowsOwnerSid);
+  const retry=createWslEnroller({host:h.host,linux:f.store,authorize:async()=>{}});
+  if(kind==='legacy') {
+   mkdirSync(f.scope.namespaceRoot,{mode:0o700});const sentinel=join(f.scope.namespaceRoot,'legacy-store');writeFileSync(sentinel,'retain me',{mode:0o600});
+   await assert.rejects(retry(f.intent,signal()),recovery);assert.equal(readFileSync(sentinel,'utf8'),'retain me');assert.deepEqual(readdirSync(f.scope.namespaceRoot),['legacy-store']);
+  } else {
+   const enroll=createWslEnroller({host:h.host,linux:f.store,authorize:async()=>{},fault:p=>{if(p==='after-host-prepare')throw new Error('pause');}});
+   await assert.rejects(enroll(f.intent,signal()),recovery);
+   const file=join(f.scope.namespaceRoot,'operations',f.intent.enrollmentId+'.json'),before=readdirSync(join(f.scope.namespaceRoot,'anchors'));
+   const saved=readFileSync(file),away=join(f.stage,'offline-evidence');
+   if(kind==='denied')chmodSync(file,0);
+   if(kind==='partial')writeFileSync(file,'{');
+   if(kind==='missing-record')renameSync(file,away);
+   if(kind==='missing-namespace')renameSync(f.scope.namespaceRoot,away);
+   try {await assert.rejects(retry(f.intent,signal()),recovery);if(kind==='missing-namespace')assert.equal(existsSync(f.scope.namespaceRoot),false);}
+   finally {if(kind==='denied')chmodSync(file,0o600);if(kind==='missing-record')renameSync(away,file);if(kind==='missing-namespace')renameSync(away,f.scope.namespaceRoot);}
+   assert.deepEqual(readdirSync(join(f.scope.namespaceRoot,'anchors')),before);
+   assert.deepEqual(readFileSync(file),kind==='partial'?Buffer.from('{'):saved);
+  }
+  assert.equal(h.profiles.get(f.intent.selection.profileId)?.generation,0,kind);
+ }
 });
 
 test('Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation',native,async t=>{
- const actions=['directory-create','file-create','file-write','file-read','file-sync','directory-sync','rename'] as const;
- for(const action of actions)for(const when of ['before','after'] as const)for(const mode of ['fault','cancel'] as const) {
-  const f=enrollmentFixture(t),h=hostProfileModel(f.intent.selection.windowsOwnerSid),controller=new AbortController();let hit=false;
-  const event: WslEnrollmentFilesystemEvent=`${when}-${action}`;
-  const linux=new WslLinuxAnchorStore(f.owner,undefined,p=>{if(p===event){hit=true;if(mode==='fault')throw new Error('injected '+event);controller.abort();}});
+ // Record the entire healthy execution, then interrupt EVERY event occurrence,
+ // including repeated reads/flushes and final inspection after host commit.
+ const baseline=enrollmentFixture(t),peer=hostProfileModel(baseline.intent.selection.windowsOwnerSid),trace:WslEnrollmentFilesystemEvent[]=[];
+ const recording=new WslLinuxAnchorStore(baseline.owner,undefined,p=>{trace.push(p);});
+ await createWslEnroller({host:peer.host,linux:recording,authorize:async()=>{}})(baseline.intent,signal());
+ assert.ok(trace.length>200);
+ for(const mode of ['fault','cancel'] as const)for(let occurrence=0;occurrence<trace.length;occurrence++) {
+  const f=enrollmentFixture(t),h=hostProfileModel(f.intent.selection.windowsOwnerSid),controller=new AbortController();let seen=0,hit=false;
+  const linux=new WslLinuxAnchorStore(f.owner,undefined,p=>{
+   assert.equal(p,trace[seen],`trace ${mode}/${occurrence}/${seen}`);
+   if(seen++===occurrence){hit=true;if(mode==='fault')throw new Error('injected '+p);controller.abort();}
+  });
   const enroll=createWslEnroller({host:h.host,linux,authorize:async()=>{}});
-  await assert.rejects(enroll(f.intent,controller.signal),recovery);assert.ok(hit,mode+' '+event);
-  assert.equal(h.profiles.get(f.intent.selection.profileId)?.generation,0);
-  const directory=join(f.scope.namespaceRoot,'anchors'),before=existsSync(directory)?readdirSync(directory):[];
+  await assert.rejects(enroll(f.intent,controller.signal),recovery);assert.ok(hit,mode+' '+occurrence);
+  const directory=join(f.scope.namespaceRoot,'anchors'),before=existsSync(directory)?readdirSync(directory):[],generation=h.profiles.get(f.intent.selection.profileId)?.generation;
   const retry=createWslEnroller({host:h.host,linux:f.store,authorize:async()=>{}});
   try {const binding=await retry(f.intent,signal());if(before.length)assert.deepEqual(before,[binding.installationId]);}
-  catch(error){assert.ok(recovery(error));assert.equal(h.profiles.get(f.intent.selection.profileId)?.generation,0);}
-  const after=existsSync(directory)?readdirSync(directory):[];if(before.length)assert.deepEqual(after,before);
+  catch(error){assert.ok(recovery(error));assert.equal(h.profiles.get(f.intent.selection.profileId)?.generation,generation);}
+  if(before.length)assert.deepEqual(readdirSync(directory),before);
  }
+ t.diagnostic(`Interrupted all ${trace.length} persistence/read-back event occurrences with faults and cancellation (${trace.length*2} runs)`);
 });
 
 test('Independent profile histories may share an installation and stale committed generations cannot rebind',native,async t=>{
@@ -149,12 +171,31 @@ test('Independent profile histories may share an installation and stale committe
 });
 
 test('Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors',native,async t=>{
- const f=enrollmentFixture(t),h=hostProfileModel(f.intent.selection.windowsOwnerSid);let observations=0;
- const factory=()=>createWslEnroller({host:h.host,linux:new WslLinuxAnchorStore({authorize:async()=>{observations++;return f.scope;}}),authorize:async()=>{observations++;}});
- const binding=await factory()(f.intent,signal()),before=observations;
- assert.deepEqual(await factory()(f.intent,signal()),binding);assert.ok(observations>before);
- const current=await f.store.inspectProfileCommit(f.intent);assert.equal(current.currentGeneration,1);
- const serialized=JSON.stringify(current);assert.ok(!serialized.includes('bootId'));assert.ok(!serialized.includes('mountId'));
+ const f=enrollmentFixture(t);
+ // A separate process gives real handle non-reuse. Only its kernel boot-id
+ // observation is virtualized to exercise a reboot; actual VM reboot is t16.
+ const child=String.raw`
+  import fs from 'node:fs';import {syncBuiltinESMExports} from 'node:module';import {randomUUID} from 'node:crypto';import assert from 'node:assert/strict';
+  import {WslLinuxAnchorStore} from './src/shared/wsl-enrollment.ts';
+  import {createWslEnroller} from './src/shared/wsl-enrollment-coordinator.ts';
+  import {hostProfileModel} from './src/shared/__tests__/fixtures/wsl-host-profile-model.ts';
+  const {scope,intent}=JSON.parse(fs.readFileSync(0,'utf8')),read=fs.readFileSync;let epoch=scope.bootId;
+  fs.readFileSync=function(path,...args){return path==='/proc/sys/kernel/random/boot_id'?epoch+'\n':read(path,...args);};syncBuiltinESMExports();
+  const h=hostProfileModel(intent.selection.windowsOwnerSid),oldOwner={authorize:async()=>scope};let changed=false;
+  const first=createWslEnroller({host:h.host,linux:new WslLinuxAnchorStore(oldOwner),authorize:async()=>{},fault:p=>{if(p==='after-linux-reserve'&&!changed){changed=true;epoch=randomUUID();}}});
+  await assert.rejects(first(intent,new AbortController().signal));assert.ok(changed);
+  const nextScope={...scope,bootId:epoch};let observations=0;
+  const fresh=()=>createWslEnroller({host:h.host,linux:new WslLinuxAnchorStore({authorize:async()=>{observations++;return nextScope;}}),authorize:async()=>{observations++;}});
+  const binding=await fresh()(intent,new AbortController().signal),before=observations;
+  assert.deepEqual(await fresh()(intent,new AbortController().signal),binding);assert.ok(observations>before);assert.equal(binding.generation,1);
+  const commit=await new WslLinuxAnchorStore({authorize:async()=>nextScope}).inspectProfileCommit(intent);
+  assert.equal(commit.currentGeneration,1);assert.ok(!JSON.stringify(commit).includes('bootId'));assert.ok(!JSON.stringify(commit).includes('mountId'));
+  const retained=fs.readdirSync('/proc/self/fd').flatMap(fd=>{try{return [scope.home,scope.namespaceRoot.slice(0,scope.namespaceRoot.lastIndexOf('/'))].some(p=>{const target=fs.readlinkSync('/proc/self/fd/'+fd);return target===p||target.startsWith(p+'/');})?[fd]:[];}catch{return [];}});
+  assert.deepEqual(retained,[]);fs.readFileSync=read;syncBuiltinESMExports();
+  process.stdout.write(JSON.stringify({pid:process.pid,changedBoot:true,generation:binding.generation,retainedEnrollmentDescriptors:retained.length}));
+ `;
+ const result=JSON.parse(execFileSync(process.execPath,['--import','tsx','--input-type=module','-e',child],{input:JSON.stringify({scope:f.scope,intent:f.intent}),encoding:'utf8',timeout:30000,maxBuffer:16384}));
+ assert.notEqual(result.pid,process.pid);assert.equal(result.changedBoot,true);assert.equal(result.generation,1);assert.equal(result.retainedEnrollmentDescriptors,0);
 });
 
 test('Prepared Linux intent binds the exact future host pending digest before anchor creation',native,async t=>{
@@ -176,25 +217,6 @@ test('Linux profile generations are scoped by Windows owner SID as well as profi
  assert.equal((await f.store.inspectProfileCommit(f.intent)).currentGeneration,1);assert.equal((await f.store.inspectProfileCommit(intent)).currentGeneration,1);
 });
 
-test('Profile commit file creation write flush rename and read-back failures retain the original operation',native,async t=>{
- const points: WslEnrollmentFilesystemEvent[]=['before-file-create','after-file-create','before-file-write','after-file-write','before-file-sync','after-file-sync','before-rename','after-rename','before-file-read','after-file-read'];
- for(const point of points) {
-  const f=enrollmentFixture(t),h=hostProfileModel(f.intent.selection.windowsOwnerSid);let active=false,written=false,reading=false,hit=false;
-  const linux=new WslLinuxAnchorStore(f.owner,p=>{if(p==='after-profile-commit-rename')reading=true;},p=>{
-   if(!active)return;
-   if(p==='after-file-write')written=true;
-   const eligible=point.includes('file-sync')?written:point.includes('file-read')?reading:true;
-   if(eligible&&p===point){hit=true;throw new Error('profile commit '+point);}
-  });
-  const enroll=createWslEnroller({host:h.host,linux,authorize:async()=>{},fault:p=>{if(p==='before-linux-commit')active=true;}});
-  await assert.rejects(enroll(f.intent,signal()),recovery);assert.ok(hit,point);assert.equal(h.profiles.get(f.intent.selection.profileId)?.generation,0);
-  const before=readdirSync(join(f.scope.namespaceRoot,'anchors'));
-  const retry=createWslEnroller({host:h.host,linux:f.store,authorize:async()=>{}});
-  try{assert.equal((await retry(f.intent,signal())).installationId,before[0]);}
-  catch(error){assert.ok(recovery(error));assert.equal(h.profiles.get(f.intent.selection.profileId)?.generation,0);}
-  assert.deepEqual(readdirSync(join(f.scope.namespaceRoot,'anchors')),before);
- }
-});
 
 test('A known full host pending record joins the intent fence and cancellation leaves it inspectable',native,async t=>{
  const f=enrollmentFixture(t),h=hostProfileModel(f.intent.selection.windowsOwnerSid),reservation=await f.store.reserve(f.intent);

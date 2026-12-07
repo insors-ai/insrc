@@ -326,15 +326,19 @@ namespace Insrc.Wsl {
       return bytes;
     }
     void NewDirectory(string path) {
+      Hit("before-directory-create");
       using(Pins parent=Pin(Path.GetDirectoryName(path),false))using(SafeFileHandle h=Child(parent.Handles[parent.Handles.Count-1],Path.GetFileName(path),true,true,false,3)) {
+        Hit("after-directory-create");
         Check(h,true,true);
         parent.Recheck();
       }
     }
     FileStream NewFile(string path) {
       using(Pins parent=Pin(Path.GetDirectoryName(path),true)) {
+        Hit("before-file-create");
         SafeFileHandle h=Child(parent.Handles[parent.Handles.Count-1],Path.GetFileName(path),false,true,true,1);
         try {
+          Hit("after-file-create");
           Check(h,false,true);
           parent.Recheck();
           return new FileStream(h,FileAccess.ReadWrite,4096,false);
@@ -455,11 +459,14 @@ namespace Insrc.Wsl {
       }
     }
     void Flush(FileStream f) {
+      Hit("before-file-flush");
       f.Flush();
       Require(FlushFileBuffers(f.SafeFileHandle),"profile-flush");
       Check(f.SafeFileHandle,false,true);
+      Hit("after-file-flush");
     }
-    static string Read(FileStream f) {
+    string Read(FileStream f) {
+      Hit("before-stream-read");
       if(f.Length<1||f.Length>MaximumJournal)throw new InvalidDataException("profile-journal-size");
       f.Position=0;
       byte[] b=new byte[(int)f.Length];
@@ -469,7 +476,11 @@ namespace Insrc.Wsl {
         if(n==0)throw new EndOfStreamException("profile-journal-short");
         offset+=n;
       }
-      return ProfileJson.Utf8.GetString(b);
+      string value=ProfileJson.Utf8.GetString(b);
+      Hit("after-stream-read");return value;
+    }
+    void Write(FileStream f,byte[] bytes) {
+      Hit("before-stream-write");f.Write(bytes,0,bytes.Length);Hit("after-stream-write");
     }
     void Hit(string point) {
       if(fault!=null)fault(point);
@@ -501,7 +512,7 @@ namespace Insrc.Wsl {
           PublishDirectory(root,delegate(string stage) {
             using(FileStream f=NewFile(Path.Combine(stage,"owner.v1"))) {
               byte[] b=ProfileJson.Utf8.GetBytes("insrc-wsl-host-profiles-v1\n"+sid+"\n");
-              f.Write(b,0,b.Length);
+              Write(f,b);
               Flush(f);
             }
             using(FileStream f=NewFile(Path.Combine(stage,"guard.v1")))Flush(f);
@@ -534,7 +545,7 @@ namespace Insrc.Wsl {
             PublishDirectory(path,delegate(string stage) {
               using(FileStream f=NewFile(Path.Combine(stage,"journal.v1"))) {
                 byte[] b=ProfileJson.Utf8.GetBytes("insrc-wsl-host-profile-v1\n"+sid+"\n"+profile+"\n");
-                f.Write(b,0,b.Length);
+                Write(f,b);
                 Flush(f);
               }
             });
@@ -573,7 +584,7 @@ namespace Insrc.Wsl {
                 Hit("before-write");
                 journal.Position=journal.Length;
                 Hit("before-append");
-                journal.Write(bytes,0,bytes.Length);
+                Write(journal,bytes);
                 Hit("after-write");
                 Flush(journal);
                 Hit("after-flush");

@@ -80,7 +80,10 @@ test('Recorded native NTFS profile evidence matches source and strict host codec
  for (const [file,hash] of Object.entries(proof.sourceHashes)) assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,file);
  const run = proof.run;
  assert.equal(run.nativeFixtureCleanupConfirmed,true); assert.equal(run.codeFixtureCleanupConfirmed,true);
- assert.equal(run.native.caseCount,43); assert.equal(new Set(run.native.passed).size,43);
+ const coverage=run.native.interruptionCoverage;
+ assert.ok(coverage.eventCount>60);assert.equal(coverage.trace.length,coverage.eventCount);assert.equal(coverage.runs,coverage.eventCount*2);
+ assert.equal(run.native.caseCount,43+coverage.runs); assert.equal(new Set(run.native.passed).size,43+coverage.runs);
+ for(const mode of ['fault','cancel'])for(const [index,event] of coverage.trace.entries())assert.ok(run.native.passed.includes(`native-${mode}-occurrence-${index}-${event}`));
  for (const required of ['broad-directory-acl-refused','inherited-file-acl-refused','hard-linked-journal-refused','reparse-traversal-refused','kernel-lock-not-stolen','substituted-directory-blocked-by-retained-handle','partial-journal-retained-for-exact-intent','independent-profiles-share-installation','after-directory-publish-never-positive','host-intent-reserved-without-binding','competing-context-intent-refused-before-binding']) assert.ok(run.native.passed.includes(required),required);
  for (const capture of Object.values(run.native.captures) as { command: WslHostProfileCommandV1; result: unknown }[]) decodeWslHostProfileData(canonicalJson(capture.result),capture.command,run.native.windowsOwnerSid);
  assert.equal(run.native.canonicalVectorDigest,createHash('sha256').update(canonicalJson({ a: "<>&'😀\u2028", z: Number.MAX_SAFE_INTEGER })).digest('hex'));

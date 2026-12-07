@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 9,
-        "contentHash": "211edf9275e18153e3cf5e6da69fc3f1be40a945e16d8c5b2a48020e26b5145f",
-        "at": "2026-12-07T13:34:12.135Z",
+        "number": 10,
+        "contentHash": "c3351ec68eef4547e45465098746338e671065b9e16cc1b5daf706ad05751fb0",
+        "at": "2026-12-07T14:26:46.398Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T13:34:12.007Z",
+    "updatedAt": "2026-12-07T14:26:46.132Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 9
+    "revision": 10
   },
   "body": {
     "tasks": [
@@ -668,6 +668,176 @@
               },
               {
                 "title": "Known reserved anchors remain metadata references after an application owner populates them",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "79cb117de",
+        "ranAt": "2026-12-07T14:26:46.132Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "integration: WSL enrollment fences concurrent and interrupted generations",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "WSL enrollment fences concurrent and interrupted generations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Cancellation after every enrollment boundary withholds a binding and joins only the same intent",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Lost native-host acknowledgements cannot publish or reallocate from one-sided progress",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Concurrent enrollment IDs are fenced before a second installation or generation commit",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Host intent fencing refuses competing Linux namespaces before allocating either replacement anchor",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Independent profile histories may share an installation and stale committed generations cannot rebind",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Linux profile generations are scoped by Windows owner SID as well as profile ID",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Linux profile commit stages are retained and reconciled without advancing the host early",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Prepared Linux intent binds the exact future host pending digest before anchor creation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Profile commit file creation write flush rename and read-back failures retain the original operation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "A known full host pending record joins the intent fence and cancellation leaves it inspectable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6818,
+            "titles": [
+              {
+                "title": "WSL enrollment fences concurrent and interrupted generations",
+                "result": "pass"
+              },
+              {
+                "title": "WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+                "result": "pass"
+              },
+              {
+                "title": "Cancellation after every enrollment boundary withholds a binding and joins only the same intent",
+                "result": "pass"
+              },
+              {
+                "title": "Lost native-host acknowledgements cannot publish or reallocate from one-sided progress",
+                "result": "pass"
+              },
+              {
+                "title": "Concurrent enrollment IDs are fenced before a second installation or generation commit",
+                "result": "pass"
+              },
+              {
+                "title": "Host intent fencing refuses competing Linux namespaces before allocating either replacement anchor",
+                "result": "pass"
+              },
+              {
+                "title": "Linux profile commit stages are retained and reconciled without advancing the host early",
+                "result": "pass"
+              },
+              {
+                "title": "Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence",
+                "result": "pass"
+              },
+              {
+                "title": "Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation",
+                "result": "pass"
+              },
+              {
+                "title": "Independent profile histories may share an installation and stale committed generations cannot rebind",
+                "result": "pass"
+              },
+              {
+                "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
+                "result": "pass"
+              },
+              {
+                "title": "Prepared Linux intent binds the exact future host pending digest before anchor creation",
+                "result": "pass"
+              },
+              {
+                "title": "Linux profile generations are scoped by Windows owner SID as well as profile ID",
+                "result": "pass"
+              },
+              {
+                "title": "Profile commit file creation write flush rename and read-back failures retain the original operation",
+                "result": "pass"
+              },
+              {
+                "title": "A known full host pending record joins the intent fence and cancellation leaves it inspectable",
                 "result": "pass"
               }
             ],

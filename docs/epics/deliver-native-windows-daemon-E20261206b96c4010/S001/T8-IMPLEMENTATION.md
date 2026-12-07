@@ -68,7 +68,7 @@ Self-check tightened the durable host fence across Linux namespaces, made
 intent-only inspection explicit, persisted the future host digest before anchor
 creation, scoped Linux counters by SID/profile, and preserved original targets
 when reconciling full pending records. Current native development fixtures cover
-43 actual Windows NTFS/ACL/locking/history/fault cases and the complete signed
+217 actual Windows NTFS/ACL/locking/history/fault cases and the complete signed
 bootstrap path under unchanged default and explicit Restricted execution policy.
 The focused coordinator suite uses actual Linux ext4 persistence and kernel
 locking with a Windows protocol peer model and synthetic owner/UUID policy.
@@ -76,10 +76,25 @@ These evidence classes remain distinct; none is final cross-VM qualification.
 Real packaged Windows/WSL fault, reboot and owned-runtime/native qualification
 remain t16/t17. The cumulative S1 BUILD stays open until the entire Story is built.
 
-Final focused validation passed all 64 cases across eight WSL files, including
-15 coordinator cases and the malformed intent-only boundary regression, with
-no skips/cancellations and confirmed cleanup. The [source validation](../evidence/s1-t8-source-validation-2026-12-07.json),
+The initial gate accepted the publication protocol but rejected incomplete
+interruption/uncertain-state/boot evidence; its [verdict](../evidence/s1-t8-initial-registered-gate-2026-12-07.json) is retained.
+Coverage now records the full healthy event trace and injects fault/cancellation
+at every occurrence: 246 Linux events (492 runs), including repeated reads,
+file/directory syncs and final inspection after host commit; 87 native Windows
+events (174 runs), including initialization, intent, pending and active publication.
+Native cancellation injects OperationCanceledException at each private checkpoint;
+it is not evidence of OS process termination.
+Separate cases retain legacy, permission-denied, malformed, missing-operation and
+unavailable-namespace evidence. A separate-process test changes only its synthetic
+kernel boot-ID view, rejects the old live scope, reconciles the same intent through
+a fresh owner, and checks no enrollment/home descriptors remain. Actual OS reboot
+and process/job cancellation qualification remain t16. The [source validation](../evidence/s1-t8-source-validation-2026-12-07.json),
 [native Windows cases](../evidence/s1-t8-native-profile-development-2026-12-07.json),
 [signed journey](../evidence/s1-t8-signed-development-2026-12-07.json) and
 [independent signature/codec checks](../evidence/s1-t8-independent-checks-2026-12-07.json)
 retain the exact measured inputs and distinguish development from qualification.
+
+The corrected focused source run passed all 63 cases across eight files, including
+14 coordinator cases and all refreshed native-evidence/strict intent codecs,
+with no skips/cancellations and confirmed cleanup. The exhaustive trace replaces
+the narrower redundant commit-only test; it includes all commit events in both modes.

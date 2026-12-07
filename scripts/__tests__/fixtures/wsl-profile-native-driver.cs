@@ -12,6 +12,7 @@ namespace Insrc.Wsl {
   internal static class ProfileNativeFixture {
     static string root,sid;
     static readonly List<string> passed=new List<string>();
+    static object matrixCoverage;
     static readonly SortedDictionary<string,object> captures=new SortedDictionary<string,object>(StringComparer.Ordinal);
     static void Assert(bool ok,string message) {
       if(!ok)throw new Exception(message);
@@ -82,6 +83,51 @@ namespace Insrc.Wsl {
         int count;
         Assert(!h.IsInvalid&&DeviceIoControl(h,0x900a4,buffer,buffer.Length,IntPtr.Zero,0,out count,IntPtr.Zero),"fixture junction");
       }
+    }
+    static void MatrixSequence(string id,string installation,Action<string> fault) {
+      Call("matrix","initialize",Obj(),fault);
+      SortedDictionary<string,object> pending=Prepare("matrix",0,id,installation);
+      Call("matrix","reserve-intent",Obj("expectedGeneration",0,"intent",pending["intent"]),fault);
+      object prepared=Call("matrix","prepare",pending,fault);
+      Call("matrix","commit",Obj("expectedGeneration",0,"enrollmentId",id,"pendingDigest",Result(Result(prepared)["operation"])["pendingDigest"]),fault);
+      object inspected=Call("matrix","inspect",Obj("enrollmentId",id),fault);
+      Assert((long)Result(inspected)["generation"]==1&&(string)Result(Result(inspected)["active"])["installationId"]==installation,"matrix binding");
+    }
+    static void InterruptionMatrix() {
+      string saved=root,installation=Guid.NewGuid().ToString(),id=Guid.NewGuid().ToString();
+      List<string> trace=new List<string>();root=saved+"-baseline";
+      try {
+        MatrixSequence(id,installation,delegate(string point){trace.Add(point);});
+        Assert(trace.Count>60,"incomplete native trace");
+        foreach(string mode in new string[]{"fault","cancel"})for(int occurrence=0;occurrence<trace.Count;occurrence++) {
+          root=saved+"-"+mode+"-"+occurrence;int seen=0;bool hit=false,returned=false;
+          try {
+            MatrixSequence(id,installation,delegate(string point){
+              Assert(point==trace[seen],"native event trace changed");
+              if(seen++==occurrence){hit=true;if(mode=="cancel")throw new OperationCanceledException("fixture cancellation");throw new IOException("fixture persistence interruption");}
+            });returned=true;
+          } catch(OperationCanceledException){Assert(mode=="cancel","unexpected cancellation");}catch(IOException){}
+          Assert(hit&&!returned,"interrupted native owner returned positive");
+          Dictionary<string,byte[]> retained=new Dictionary<string,byte[]>();
+          string parent=Path.GetDirectoryName(root);
+          foreach(string directory in Directory.GetDirectories(parent,Path.GetFileName(root)+"*"))foreach(string file in Directory.GetFiles(directory,"*",SearchOption.AllDirectories))retained.Add(file,File.ReadAllBytes(file));
+          // Exact operation retry may reconcile complete publication. Partial
+          // initialization/bytes remain recovery; never adopt or truncate them.
+          try {
+            object current=Inspect("matrix",id);
+            Assert(Result(current)["active"]==null||(string)Result(Result(current)["active"])["installationId"]==installation,"matrix installation changed");
+            SortedDictionary<string,object> pending=Prepare("matrix",0,id,installation);
+            Call("matrix","reserve-intent",Obj("expectedGeneration",0,"intent",pending["intent"]));
+            object prepared=Call("matrix","prepare",pending);Commit("matrix",id,0,prepared);
+          }catch(IOException){}catch(InvalidDataException){}
+          foreach(KeyValuePair<string,byte[]> file in retained) {
+            Assert(File.Exists(file.Key),"uncertain evidence removed");byte[] now=File.ReadAllBytes(file.Key);Assert(now.Length>=file.Value.Length,"uncertain evidence truncated");
+            for(int i=0;i<file.Value.Length;i++)Assert(now[i]==file.Value[i],"uncertain evidence overwritten");
+          }
+          passed.Add("native-"+mode+"-occurrence-"+occurrence+"-"+trace[occurrence]);
+        }
+        matrixCoverage=Obj("eventCount",trace.Count,"runs",trace.Count*2,"trace",trace.ToArray());
+      }finally{root=saved;}
     }
     static void Run() {
       string installation=Guid.NewGuid().ToString(),id=Guid.NewGuid().ToString();
@@ -301,6 +347,7 @@ namespace Insrc.Wsl {
       object laterPending=Call("intent-fence","prepare",later);Commit("intent-fence",laterId,1,laterPending);
       passed.Add("host-intent-fence-advances-only-after-commit");
       Refuses("obsolete-host-intent-fence-refused",delegate{Call("intent-fence","reserve-intent",intentOnly);});
+      InterruptionMatrix();
     }
     public static int Main(string[] args) {
       Console.OutputEncoding=ProfileJson.Utf8;
@@ -310,7 +357,7 @@ namespace Insrc.Wsl {
       using(WindowsIdentity who=WindowsIdentity.GetCurrent())sid=who.User.Value;
       try {
         Run();
-        Console.WriteLine(ProfileJson.Json(Obj("version",1,"passed",passed.ToArray(),"caseCount",passed.Count,"windowsOwnerSid",sid,"captures",captures,"fixture",stage,"canonicalVectorDigest",ProfileJson.Hash(ProfileJson.Json(Obj("a","\u003c\u003e\u0026\u0027\ud83d\ude00\u2028","z",9007199254740991L))))));
+        Console.WriteLine(ProfileJson.Json(Obj("version",1,"passed",passed.ToArray(),"caseCount",passed.Count,"interruptionCoverage",matrixCoverage,"windowsOwnerSid",sid,"captures",captures,"fixture",stage,"canonicalVectorDigest",ProfileJson.Hash(ProfileJson.Json(Obj("a","\u003c\u003e\u0026\u0027\ud83d\ude00\u2028","z",9007199254740991L))))));
         return 0;
       }
       catch(Exception e) {

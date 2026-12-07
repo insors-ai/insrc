@@ -1,0 +1,1208 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796619021259-vfsfjq",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T04:50:59.665Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 33620,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "epicHash": "dd79c32976299859",
+    "epicSlug": "present-structured-q-chat",
+    "storyId": "s2",
+    "hldBaseRunId": "wf-1796571249933-9yx9h5",
+    "hldEffectiveHash": "9521208c7dee105510553e02a86315e5a088ab7def28fdd00ff40741a584c386",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Answer navigable questions and submit a group",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "88a643012da656ee3f8115ea026f71c7b27b1c13fcd8a1324654b428d4682aa4",
+        "at": "2026-12-07T04:51:01.463Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:00:00.534Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "S002 adds an inline question card to the existing chat pane: one question directly, or labelled tabs for a group, with native yes/no, radio, checkbox and freeform controls. Edits remain visible while the host acknowledges them; only explicit icon actions submit the whole group, reject it or cancel it. This story demonstrates the interaction against S001's memory store; durable recovery and sending the response to an agent remain S003/S004 work, so production authoring stays disabled."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Choose a host-owned Q&A state machine over the existing provider-neutral chat stream and session queue (a1). The extension host is the sole authority for request identity, validation, acknowledged drafts, terminal user outcomes and delivery. The webview is a projection; the daemon remains outside live chat orchestration. A pure shared TypeScript contract and JSON Schema define the supported dialect. Existing legacy selections and tool permissions retain their contracts. The new widget is enabled for agent authoring only after all four stories qualify.",
+      "ownedContracts": [
+        {
+          "id": "sc3",
+          "name": "Targeted widget projection and action protocol",
+          "purpose": "One protocol between host/controller and inline renderer, including draft acknowledgements, terminal actions and read-only restore projections. S002 owns it; S003 adds durable binding and S004 delivery status without changing answer semantics.",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4"
+          ],
+          "interfaceSketch": "interface QaViewTarget { repoKey: string; sessionId: string; originTurnId: string; requestId: string; requestHash: string; viewGeneration: number }\ntype QaClientAction = { type: 'qa-draft'; target: QaViewTarget; expectedRevision: number; editId: string; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { type: 'qa-resolve'; target: QaViewTarget; expectedRevision: number; resolutionId: string; outcome: QaOutcome };\ninterface QaProjection { target: QaViewTarget; record: QaRecord; editable: boolean; saveState: 'saving' | 'saved' | 'error'; issues: readonly QaValidationIssue[] }\ninterface QaDraftAck { type: 'qa-ack'; target: QaViewTarget; editId: string; savedRevision: number }\ninterface QaStateMessage { type: 'qa-state'; projection: QaProjection }",
+          "assumptions": []
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Versioned Q&A request and response vocabulary",
+          "purpose": "The single pure contract/schema/validator and answer semantics shared by all stories; proposed src/shared/chat-qa.ts, with exported JSON Schema and type/schema parity fixtures. Host validates both live and restored data.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "interfaceSketch": "type FeedbackMode = 'none' | 'comment' | 'alternative';\ninterface QaOption { id: string; label: string; description?: string | undefined }\ninterface QaBase { id: string; title: string; prompt: string; required: boolean }\ntype QaQuestion = (QaBase & { type: 'boolean'; feedback: FeedbackMode }) | (QaBase & { type: 'single'; options: readonly QaOption[]; feedback: FeedbackMode }) | (QaBase & { type: 'multiple'; options: readonly QaOption[]; minSelections: number; maxSelections: number; feedback: FeedbackMode }) | (QaBase & { type: 'text' });\ninterface QaRequestV1 { version: 1; id: string; title: string; description?: string | undefined; questions: readonly QaQuestion[] }\ntype QaValue = { type: 'boolean'; value: boolean } | { type: 'single'; optionId: string } | { type: 'multiple'; optionIds: readonly string[] } | { type: 'text' | 'alternative'; text: string };\ninterface QaAnswer { questionId: string; value: QaValue; comment?: string | undefined }\ntype QaOutcome = { kind: 'submitted'; answers: readonly QaAnswer[]; omittedQuestionIds: readonly string[] } | { kind: 'rejected' | 'cancelled'; feedback?: string | undefined };\ninterface QaResponseV1 { version: 1; resolutionId: string; requestId: string; requestHash: string; outcome: QaOutcome }\ninterface QaValidationIssue { questionId?: string | undefined; property: string; code: string; message: string }",
+          "assumptions": []
+        },
+        {
+          "id": "sc2",
+          "name": "Revisioned request aggregate and conditional mutation port",
+          "purpose": "Canonical state and mutation type contract established in S001; S002 consumes a memory binding and S003 owns production persistence binding. All mutations revalidate identity/revision under the current session owner/lock. No generic save may replace a resolved outcome.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "interfaceSketch": "interface QaIdentity { repoKey: string; sessionId: string; originTurnId: string; requestId: string; requestHash: string }\ninterface QaDraft { answers: readonly QaAnswer[]; activeQuestionId: string }\ninterface QaTerminal { resolutionId: string; at: string; response: QaResponseV1 }\ninterface QaRecord { identity: QaIdentity; request: QaRequestV1; revision: number; phase: 'preparing' | 'pending' | 'resolved' | 'blocked'; draft: QaDraft; terminal?: QaTerminal | undefined; delivery?: QaDelivery | undefined }\ninterface QaMutationTarget { identity: QaIdentity; expectedRevision: number; viewGeneration: number }\ntype QaMutation = { kind: 'patch-draft'; target: QaMutationTarget; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { kind: 'resolve'; target: QaMutationTarget; resolutionId: string; outcome: QaOutcome };\ntype QaMutationResult = { ok: true; record: QaRecord; savedRevision: number } | { ok: false; code: 'stale' | 'invalid' | 'not-owner' | 'storage' | 'unsupported'; current?: QaRecord | undefined; issues?: readonly QaValidationIssue[] | undefined };\ninterface QaStore { read(identity: QaIdentity): Promise<QaRecord | undefined>; mutate(command: QaMutation): Promise<QaMutationResult> }\ninterface QaProducerProof { originTurnId: string; nativeSessionId: string; terminalObserved: boolean; processExitVerified: boolean }\ntype QaHostMutation = { kind: 'admit'; identity: QaIdentity; request: QaRequestV1; proof: QaProducerProof } | { kind: 'activate'; identity: QaIdentity; expectedRevision: number; proof: QaProducerProof } | { kind: 'delivery-transition'; identity: QaIdentity; expectedRevision: number; resolutionId: string; next: QaDelivery; ownershipToken: string };\ninterface QaHostStore extends QaStore { commitHost(command: QaHostMutation): Promise<QaMutationResult> }",
+          "assumptions": []
+        },
+        {
+          "id": "sc5",
+          "name": "Delivery intent and session queue barrier",
+          "purpose": "S001 owns the cross-cutting lifecycle vocabulary; S004 implements its queue/delivery integration. S002/S003 can display/persist status without creating provider calls. Durable outbox to unique queue item reconciles file/SQLite writes without pretending they are atomic.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "interfaceSketch": "type QaDelivery = { state: 'ready'; resolutionId: string } | { state: 'launch-intent'; resolutionId: string; attemptId: string } | { state: 'running'; resolutionId: string; attemptId: string; continuationTurnId: string; pid: number; startedAt: number } | { state: 'completed'; resolutionId: string; continuationTurnId: string } | { state: 'blocked'; resolutionId: string; reason: 'delivery-unknown' | 'failed' | 'unsupported'; message: string };\ninterface QaQueueBarrier { identity: QaIdentity; resolutionId?: string | undefined; reason: 'pending' | 'delivery' | 'blocked' }\ninterface QaContinuationItem { kind: 'qa-continuation'; key: string; identity: QaIdentity; resolutionId: string; response: QaResponseV1; providerSessionId: string }\ninterface QaDispatchEligibility { allowed: boolean; barrier?: QaQueueBarrier | undefined; reason?: string | undefined }",
+          "assumptions": []
+        }
+      ],
+      "boundary": {
+        "storyId": "s2",
+        "owns": [
+          "sc3"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc5"
+        ],
+        "internal": "Inline renderer, tab navigation, controls, requiredness/error/focus behavior, explicit group resolution and immutable summary; draft edit/ack reconciliation against the memory port. Its UI implementation and DOM helpers remain private. Production authoring remains gated pending durable storage and serial delivery."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc5"
+          ],
+          "depends": [],
+          "internal": "Pure schema/type vocabulary, deterministic validation/transitions, bounded assistant-envelope decoding and provider-neutral authoring instructions; legacy marker compatibility fixtures. No production question authoring is enabled until the full epic qualifies. Memory mutation binding establishes the consumer contract; physical durable storage and provider continuation are downstream."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc5"
+          ],
+          "internal": "File-backed conditional mutations, session head merging under lock, normal restore/rehydration, reference projections, stale-window conflicts, preserved unknown-version data and older-writer refusal. No CLI dispatch is implemented here."
+        },
+        {
+          "storyId": "s4",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Queue barrier, unique internal outcome continuation, reconciliation and process/delivery proofs, native-provider qualification, final authoring enablement and end-to-end compatibility. It preserves existing queue concurrency scope, tool-permission authority and workflow approval gates."
+        }
+      ],
+      "rolloutPhase": "Phase B — navigable answer widget",
+      "nonFunctional": {
+        "performance": "At the32-question/32-option and256KiB bounds, require native UI input-to-paint p95<=100ms and tab-switch p95<=150ms on recorded reference hardware after warmup; host save acknowledgement p95<=500ms under uncontended normal local storage. Rendering is immediate and independent of disk/provider work; slow storage shows Saving rather than blocking typing. Validate changed draft questions incrementally, full group only on resolution. Measure with at least100 trusted edits and40 tab transitions across representative boolean/radio/checkbox/text widgets; no LLM time included in these UI figures.",
+        "security": "Closed versioned schemas, bounded UTF-8 payloads, untrusted ids/text, escaped/sanitized rendering, no script/HTML/actions in agent payload, strict target/revision/lease ownership, no approval/tool-grant side effects. Keep freeform answer bodies out of logs. Retain CLI OAuth/subscription paths and existing process sandbox/permissions; this widget adds no new authority.",
+        "observability": "Structured events cover request admission, draft saved/failed, rejected stale actions, terminal outcome, barrier state, queue reconciliation, launch intent/process receipt and terminal delivery. Record identity hashes, revision, resolutionId and reason codes, never answer text. Distinguish user pending, committed outcome waiting to send, live continuation and delivery unknown in UI/outbox.",
+        "durability": "Acknowledge drafts only after conditional file mutation succeeds under the session file lock; S003 must qualify atomic replacement plus file and containing-directory synchronization before claiming abrupt-host-loss persistence. Normal close/reopen and daemon restart restore saved state automatically. Commit immutable outcome and delivery intent together before success acknowledgement. SQLite unique continuation key reconciles separately; crash fault injection covers each boundary. Unsupported state stays read-only/preserved and blocks unsafe continuation; no exactly-once external execution claim."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "QaClientAction",
+          "signature": "type QaClientAction = { type: 'qa-draft'; target: QaViewTarget; expectedRevision: number; editId: string; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { type: 'qa-resolve'; target: QaViewTarget; expectedRevision: number; resolutionId: string; outcome: QaOutcome };",
+          "parameters": [
+            {
+              "name": "action",
+              "type": "unknown",
+              "purpose": "Version-1 channel payload validated as a closed action, including the full request target and bounded ids/values.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "QaDraftAck | QaStateMessage",
+            "meaning": "Ack only after QaStore mutation succeeds; authoritative state and issues on rejection or resolution."
+          },
+          "errors": [
+            {
+              "type": "invalid",
+              "condition": "Unknown fields, malformed schema, unsafe sizes, question ids or unsupported message version."
+            },
+            {
+              "type": "stale/not-owner",
+              "condition": "Wrong compound target/view/revision, conflicting edit retry or terminal record."
+            }
+          ],
+          "preconditions": [
+            "Host has an injected QaStore and a trusted current repo/session/view target; browser/model ids grant no authority.",
+            "S002 test/demo binding is explicit and omitted from production candidate routing."
+          ],
+          "postconditions": [
+            "Only qa-resolve can create a terminal outcome; selection, typing and tab navigation only patch drafts.",
+            "Host serializes all mutations per record, consumes sc2 CAS and never invokes runTurn, permission decisions or workflow approval."
+          ]
+        },
+        {
+          "name": "QaProjection",
+          "signature": "interface QaProjection { target: QaViewTarget; record: QaRecord; editable: boolean; saveState: 'saving' | 'saved' | 'error'; issues: readonly QaValidationIssue[] }",
+          "parameters": [
+            {
+              "name": "record",
+              "type": "QaRecord",
+              "purpose": "Defensive snapshot read from the injected sc2 store, never a webview-supplied authority.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "QaStateMessage",
+            "meaning": "Targeted complete base snapshot; renderer overlays only newer local edits and does not overwrite them with a late projection."
+          },
+          "errors": [
+            {
+              "type": "unsupported",
+              "condition": "Uninterpretable record, foreign target or unsupported envelope; preserve local input and show read-only error."
+            }
+          ],
+          "preconditions": [
+            "Host validates record identity and current view; renderer accepts only its active compound target and monotonic revision."
+          ],
+          "postconditions": [
+            "Resolved, blocked, preparing or non-owner records have no editable controls.",
+            "Memory-only demo says Saved in this session and Outcome recorded; it never claims durable save or agent delivery."
+          ]
+        },
+        {
+          "name": "QaDraftAck",
+          "signature": "interface QaDraftAck { type: 'qa-ack'; target: QaViewTarget; editId: string; savedRevision: number }",
+          "parameters": [
+            {
+              "name": "editId",
+              "type": "string",
+              "purpose": "Correlates exactly one immutable in-flight draft command and its local edit sequence.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "QaDraftAck",
+            "meaning": "Persisted-by-port acknowledgement; in S002 this means memory commit, not disk durability."
+          },
+          "errors": [
+            {
+              "type": "stale",
+              "condition": "Foreign edit id/target or regressing revision; never clear dirty state on a mismatched acknowledgement."
+            }
+          ],
+          "preconditions": [
+            "Store mutation succeeded before acknowledgement; bounded duplicate receipts return prior acknowledgement only for identical payload."
+          ],
+          "postconditions": [
+            "Browser updates base revision, clears only edits included in this command and sends the next queued/coalesced question edit.",
+            "Late acknowledgements never resurrect editable terminal controls or replace newer text."
+          ]
+        },
+        {
+          "name": "renderRegistryWebviewSource",
+          "signature": "renderRegistryWebviewSource(): string",
+          "parameters": [],
+          "returns": {
+            "type": "string",
+            "meaning": "Existing nonce-executed renderer factory extended with a private QA renderer and state-update sink."
+          },
+          "errors": [
+            {
+              "type": "render-degradation",
+              "condition": "Missing sink or malformed projection produces an inert diagnostic without fallback to legacy selection or agent-authored HTML."
+            }
+          ],
+          "preconditions": [
+            "No eval/new Function, runtime Ajv facade import, remote assets or unsafe-eval CSP relaxation in the webview."
+          ],
+          "postconditions": [
+            "Stable keyed native controls preserve focus, selection range, IME composition and scroll during acknowledgement updates.",
+            "Action buttons are monochrome icons using currentColor with accessible names/tooltips; tab and option labels remain text."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "sc3 wire types and host controller",
+        "change": "new",
+        "callSites": [
+          "vscode-plugin/src/chat/protocol.ts",
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "src/shared/chat-qa.ts"
+        ],
+        "details": "Proposed files vscode-plugin/src/chat/qa-widget-protocol.ts and vscode-plugin/src/chat/qa-widget-controller.ts (new, not existing discoveries). Extend the existing Envelope-v1 WebviewToHost/HostToWebview unions with HLD QaViewTarget/QaClientAction/QaProjection/QaDraftAck/QaStateMessage exactly; no sc1/sc2/sc5 wire changes. Runtime action guards run only in the extension host and reuse exported sc1 fragments plus sc2 validation. Copy and bound fields before traversing them; reject unknown keys/versions and invalid ids/revisions. Bound action overhead separately from its <=256KiB sc1 outcome so exact-size payloads are not rejected by transport wrapping. Bound full projection as request+draft+terminal components with <=3*256KiB+16KiB transport headroom, each component independently validated by its owner; never log answer values. Target equality binds repoKey/sessionId/originTurnId/requestId/requestHash/viewGeneration. One controller belongs to one host view/session and references 0..N existing record identities; it owns no new canonical records. Each projection references exactly one sc2 record; ownership/cardinality of the record/request/questions/draft/terminal/delivery remain S001/HLD's model. S003 replaces the injected memory port with its durable port; S004 supplies admissions and dispatch, without controller/provider coupling."
+      },
+      {
+        "entity": "Private draft reconciliation and terminal intent",
+        "change": "new",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/render-registry.ts",
+          "src/shared/chat-qa.ts"
+        ],
+        "details": "Proposed private renderer state in vscode-plugin/src/chat/qa-widget-renderer.ts: canonical base revision/snapshot, per-question local edit sequence and dirty overlay, active tab, one in-flight immutable qa-draft command and coalesced queue of <=32 question edits. Rendering is immediate; each edit schedules one question patch without full-group validation. Composition input is displayed locally and sent after compositionend; ordinary input is coalesced to the next animation/task tick. Host serializes operations and emits a QaStateMessage on both success and refusal, with QaDraftAck only after success. Maintain <=64 identical-command receipts per current view for retry dedupe; receipt eviction is safe because stale revisions never apply twice. Browser retries the identical editId/payload after a bounded lost-ack wait, never silently retries a changed command under the same id. A matching state at the ack revision can refresh base but cannot clear newer overlay edits. A stale conflict preserves local text, shows error and offers an icon-only explicit reload of authoritative state; do not auto-overwrite another writer's answer. Save failure keeps drafts and blocks Submit until retry/reload. An explicit terminal click freezes its intent. Submit freezes final visible answers, flushes all queued edits and waits for acknowledgements. Reject/Cancel instead fence unsent draft writes, wait for the one in-flight mutation to settle, and read the latest revision without requiring valid answers. Each then constructs only its corresponding sc1 outcome, uses the latest acknowledged revision and a fresh crypto-random resolutionId, and sends exactly one qa-resolve; successful store resolve is required even for non-answer outcomes. Repeated click disabled; lost reply retries identical resolution/outcome. Submit failures retain the entire overlay and focus the first host issue. Reject/Cancel bypass requiredness and never fabricate answers; users may enter optional terminal feedback in an icon-toggled textarea before clicking. No automatic timeout, close, blur or panel switch resolves a group. Detach invalidates view targets; S002 only guarantees draft retention within the memory binding lifetime, not restart recovery."
+      },
+      {
+        "entity": "Inline QA view and accessible states",
+        "change": "new",
+        "callSites": [
+          "vscode-plugin/src/chat/render-registry.ts",
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/protocol.ts"
+        ],
+        "details": "Render one directly labelled question for a single item; for groups use a horizontal scrollable tablist ordered exactly as the request, with question titles, required/optional and completion text accessible to assistive tech. Roving tabindex: Left/Right/Home/End move tab focus, Enter/Space activates; ordinary Tab enters the active panel. Native radio groups represent fixed Yes/No and single choices; checkboxes represent multiple choices with selection bound hint. Text uses labelled textarea. feedback comment adds optional accompanying textarea; alternative is an explicit mutually exclusive Other response radio plus textarea. Inactive local mode buffers may retain text while toggling but only the active value is serialized; comment never accompanies an alternative. No preselected answer. All-optional empty Submit is valid; false remains a real answer. Add inline aria-describedby errors, aria-invalid only after relevant validation, polite saving/status region and submit-failure focus to the first invalid question/tab. Submit remains reachable when incomplete so it can explain errors; disable terminal actions only while committing, read-only, unsaved error or non-owner. Footer includes icon-only Submit (send/check), Reject (circle slash), Cancel questions (x), optional-feedback toggle and explicit retry/reload when needed. Every action has title/aria-label and visible focus; SVG paths are fixed source/currentColor, never agent-provided. Use existing VS Code input/button/editor/foreground/focusBorder/error theme tokens, high-contrast borders, native font and compact spacing; no hardcoded accent color or external font/icon fetch. Stable controls update in place; no full-root replacement or focus jump on ack, and Enter in textarea inserts a newline. Summary after terminal shows explicit Submitted/Rejected/Cancelled plus original question/option labels, active answers/comments/omissions and delivery status mapped from sc5. It is immutable and cannot act as tool/artifact approval. Candidate events alone never mount controls. Demonstrate via dependency-injected test/development fixture in the existing chat shell, without new production command/setting."
+      },
+      {
+        "entity": "S002 UX and interaction source definitions",
+        "change": "new",
+        "callSites": [
+          "vscode-plugin/src/chat/render-registry.ts",
+          "vscode-plugin/src/chat/chat-panel.ts"
+        ],
+        "details": "The generated S002 UX companion must show a single required yes/no question; a multi-tab group with radio/checkbox/text/alternative modes and icon-only group actions; saving/error state with retained text; and immutable rejected/cancelled/submitted summaries. A sequence companion must show edit -> local paint -> targeted draft -> store CAS -> ack/state -> explicit terminal click -> Submit flush or Reject/Cancel fence -> outcome validation -> terminal+ready atomic commit -> immutable projection, with refusal paths preserving drafts. Source definitions belong in the lifecycle artifact; generated mocks stay alongside S002/LLD.md. Existing HLD mock is upstream context, not proof of native DOM behavior. Relationship prose above suffices for the unchanged domain model; no ERD required."
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc3",
+        "role": "implements",
+        "howDetails": "Own targeted widget action/state/ack types and host/renderer reconciliation, with stable keyed DOM, native themes and keyboard behavior. Preserve HLD interface fields; private transport receipts and rendering state do not become canonical records."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Host reuses schema fragments, QaRequestV1/QaOutcome validators and exact question/feedback rules. Browser imports types only and applies no independent authoritative schema/semantic catalog; complete group validation occurs only on explicit Submit."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Inject QaStore read/mutate and use QaHostStore.memory only in controlled fixture setup with trusted admission/activation proofs. Honor CAS, immutable terminal, unique historical resolution ids and no-mutation refusals. S002 does not call commitHost from a webview action."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Display ready/running/completed/blocked status faithfully without dispatching, creating queue rows, clearing barriers or altering delivery. S002 memory outcome says recorded, never sent."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Malformed action, unsupported version or oversized transport",
+          "detection": "Host validates Envelope v1 and closed sc3 action fields before store access, independently bounding payload fields and envelope overhead; target ids/revisions and answer/outcome pass existing sc1/sc2 checks.",
+          "response": "No mutation or ack; send a bounded targeted read-only/error projection when a valid target is available, otherwise ignore/log reason only.",
+          "userImpact": "Current answers remain visible; no fallback to legacy selection, tool grant or automatic submission.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Wrong session, request hash, view generation or stale revision",
+          "detection": "Compare complete target with the trusted active host context, then consume sc2 not-owner/stale result and its current snapshot.",
+          "response": "Discard foreign replies. For an owned conflict retain dirty overlay, show authoritative base as conflict and offer explicit Reload authoritative answers (discards local edits) icon. Never silently overwrite local or other-view edits.",
+          "userImpact": "User sees the conflict and chooses recovery; terminal state cannot become editable.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Draft ack lost, delayed, duplicated or payload changed under the same edit id",
+          "detection": "Renderer checks target/editId/savedRevision against its single immutable in-flight command; controller checks bounded receipt cache payload fingerprint and current store revision.",
+          "response": "Retry identical draft once after the configured bounded wait, then retain dirty/error state and expose explicit retry. Identical cached retry receives prior ack; changed-payload reuse is refused. Evicted stale receipts return current state without applying again. Late state/ack cannot erase newer overlay sequences.",
+          "userImpact": "No lost keystrokes, false Saved badge or repeated mutation; typing remains immediate.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Submit contains missing or invalid required answers",
+          "detection": "After flushing the final local snapshot, host runs QaOutcome.validate against the immutable saved request and latest revision.",
+          "response": "No resolve mutation; show question-scoped issues, activate/focus first invalid question and keep all local answers. Optional omissions and false retain existing semantics.",
+          "userImpact": "User can correct the group; no individual answer is sent.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Port mutation or projection delivery fails",
+          "detection": "Handle typed storage/unsupported refusal, rejected promise, or missing acknowledgement within bounded wait; never treat postMessage success as save success.",
+          "response": "Retain local text, show saveState error and retry/reload actions; do not ack failure. Submit stays blocked until its final draft snapshot is acknowledged. Non-answer resolution still requires a successful atomic store resolve.",
+          "userImpact": "No success claim until the store accepts; no error logs contain answer bodies.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Terminal click races typing, IME, pending drafts or another terminal",
+          "detection": "Controller's per-record sequence and renderer terminal-intent latch reject late input/duplicate clicks; active composition is ended without inventing a selection.",
+          "response": "Submit freezes final visible values and flushes all drafts before one resolve. Reject/Cancel fence queued unsent draft writes, wait for the one in-flight mutation to settle, read the latest revision and resolve only their non-answer outcome; invalid/incomplete answers do not prevent declining. Keep local buffers until the terminal commit is acknowledged. Lost resolve reply retries the exact same resolutionId/outcome; changed terminal conflicts.",
+          "userImpact": "Explicit action governs exactly one whole-group outcome; Cancel is not inferred from pane closure.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Renderer receives stale/unsupported projection or loses ownership",
+          "detection": "Check target/version/monotonic revision and editable phase; host rotates viewGeneration on detach/rebind.",
+          "response": "Ignore foreign/regressing messages; preserve unsent local input and show read-only state on unsupported/owner change. Never auto-replay local actions into a new target.",
+          "userImpact": "No cross-chat answer or accidental terminal action; S003 supplies restart restoration later.",
+          "recoverable": true
+        },
+        {
+          "scenario": "HTML/script-like agent strings or inaccessible theme state",
+          "detection": "Text is assigned through DOM textContent; fixed native controls and icon paths, CSS tokens and nonce shell are verified under restrictive CSP and browser tests.",
+          "response": "Render literal text, never executable markup; no unsafe-eval/remote URL fallback. Preserve readable high-contrast focus/error boundaries.",
+          "userImpact": "Questions cannot inject actions; keyboard and theme users retain clear controls.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Required boolean No",
+          "expected": "Serialize false as an explicit valid answer; no initial Yes/No preselection."
+        },
+        {
+          "input": "All optional questions left unanswered",
+          "expected": "Explicit Submit creates one empty submitted group with derived omissions; no action occurs on tab/selection."
+        },
+        {
+          "input": "Temporarily out-of-range multiple selection or blank alternative while editing",
+          "expected": "Keep structurally valid partial drafts; final bounds and nonblank checks apply on Submit only. Reject/Cancel bypass answer completeness."
+        },
+        {
+          "input": "Switch between selection and alternative, or between tabs during a save",
+          "expected": "Retain local inactive buffers within the current view but serialize exactly one active answer mode; keep dirty sequences over late ack. Tab changes update activeQuestionId through an ordinary serialized patch using the latest local value of its question, never a new sc2 operation."
+        },
+        {
+          "input": "Single question, 32-question group, long labels, 32 options and near-256-KiB request",
+          "expected": "Single question has no redundant tab bar; group tablist scrolls horizontally. Render only the active question's controls, preserve labels/ordering, and do not synchronously revalidate the full request on each input."
+        },
+        {
+          "input": "Duplicate labels or option ids reused across different questions",
+          "expected": "DOM ids are host-generated and scoped by group/question/option indexes; values use exact contract ids. Duplicate display labels do not alias controls."
+        },
+        {
+          "input": "Terminal summary ready or blocked delivery",
+          "expected": "Say Outcome recorded / Waiting to send / Delivery blocked, as appropriate; only completed delivery can claim sent. In S002's memory demo no agent-send claim is made."
+        },
+        {
+          "input": "Panel close, chat switch or Escape inside a freeform field",
+          "expected": "No reject/cancel/submit implied; Enter inserts newline. Local memory lifetime is disclosed; no durable recovery claim."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Consume S001's exact schema, canonicalization, memory CAS, unique historical resolution ids and immutable terminal/delivery semantics; no duplicate answer dialect.",
+          "source": "c1"
+        },
+        {
+          "text": "Existing versioned channel, render registry, native theme and nonce shell remain the integration seams; no unsafe-eval or new untrusted HTML rendering.",
+          "source": "c2"
+        },
+        {
+          "text": "Legacy selections, permission decisions and inert candidate handling remain separate; S002 cannot author a production question or dispatch a provider turn.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "TypeScript node:test and node:assert/strict using the existing owned test coordinator and chat renderer/shell fake-DOM patterns. Reuse the installed local Chrome and browser fixture approach in vscode-plugin/src/chat/__tests__/history-menu-browser.live.test.ts for CSP, keyboard, theme and real UI latency; no Playwright dependency or cloud/live provider is required.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Prove sc3 matches the HLD dialect and consumes sc1/sc2 without schema divergence or cross-target authority.",
+          "subjects": [
+            "Proposed vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+            "vscode-plugin/src/chat/__tests__/protocol.test.ts",
+            "vscode-plugin/src/chat/protocol-contract.ts"
+          ],
+          "fixturesNeeded": [
+            "Closed positive/negative target/action/ack/projection schemas, explicit undefined convenience, unknown fields/version, malformed ids and revisions.",
+            "Host-bound component/envelope byte budgets including an exact-size valid sc1 request/outcome; no full-wrapper 256KiB truncation.",
+            "Every QaQuestion/QaOutcome variant and unsupported persisted view record refusal; no agent-provided command/grant fields."
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Prove optimistic per-question state, serial CAS, truthful ack and terminal ordering under races and refusals.",
+          "subjects": [
+            "Proposed vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+            "Proposed vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+            "src/shared/__tests__/chat-qa-state.test.ts"
+          ],
+          "fixturesNeeded": [
+            "Delayed memory-port promises, missing/duplicate ack, changed editId payload, receipt eviction and out-of-order state/ack; assert exact revisions and no lost overlay.",
+            "Type then tab switch then Submit before ack; IME input, multiple out-of-range draft, false, optional omissions, all 20 required/type/feedback combinations.",
+            "Reject/Cancel with invalid required answers and failed queued draft; wait/fence outstanding writes then one non-answer terminal. Same-resolution retry and historical id collision regressions.",
+            "Foreign session/request/hash/view, stale revisions, owner switch and terminal arrival while typing; every refusal snapshot remains unchanged."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove the controller/renderer run in the real existing chat-shell path with memory injection and preserve unrelated chat behavior.",
+          "subjects": [
+            "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+            "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+            "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+            "Proposed vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts"
+          ],
+          "fixturesNeeded": [
+            "Explicit injected memory binding with trusted producer setup; production default has no binding and candidate events remain inert.",
+            "Exact nonce CSP shell: no unsafe-eval/new Function/runtime Ajv import or remote font/icon loads. Literal script/HTML-like prompts/options/answers do not execute.",
+            "Stable keyed DOM under host state updates; caret/selection/scroll and IME preserved; 32 tabs and 32 options, duplicates labels and question-local option ids.",
+            "Native keyboard roving tabs, focus to first invalid question, native radio/checkbox semantics, textarea newline, icon names/tooltips and immutable summaries.",
+            "Existing permission/selection/queued-chat dispatch spies receive zero calls from any QA action."
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Qualify active-theme UX and import/build boundaries, with retained reproducible UI evidence.",
+          "subjects": [
+            "Backend build and extension host/webview typechecks",
+            "Existing canonical extension bundle and browser dependency inspection",
+            "S002 generated UX/sequence companion verification",
+            "Recorded local browser performance/theme fixture"
+          ],
+          "fixturesNeeded": [
+            "Dark, light and high-contrast views at narrow/wide widths; screenshot pending/saving/error/terminal states; source and rendered icon-only actions checked.",
+            "After warmup, >=100 actual keyboard/pointer edits and >=40 tab transitions; record reference CPU/RAM/OS/browser/VS Code versions and request shape. p95 input-to-paint<=100ms, tabs<=150ms. Use browser rAF/paint observations rather than synchronous fake-DOM wall clocks; no LLM time included.",
+            "Record memory mutation/ack p95<=500ms but explicitly defer filesystem durability/latency qualification to S003. Slow/failing injected port must not block input paint.",
+            "All required tests mapped and reported without skips; verify declared case names, not only internally consistent TAP counts. Retain source/log hashes and coordinator cleanup."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Single and grouped QA render all 20 requiredness/type/allowed-feedback configurations with no preselection.",
+            "Tabs preserve dirty and acknowledged answers, alternative/comment mode and active question through delayed ack; no input or tab action resolves."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Submit identifies/focuses missing required or invalid selection/alternative question while retaining every draft.",
+            "False and optional omissions validate; partial drafts persist before Submit; stale and storage failures never report success."
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Typing immediately followed by Submit flushes the final group snapshot and creates exactly one immutable terminal response.",
+            "Double click, lost reply and out-of-order ack/state do not duplicate resolve or erase later edits; no provider dispatch occurs in S002."
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "Reject and Cancel create distinct non-answer outcomes despite unanswered or invalid required questions, with optional explicit feedback only.",
+            "Close/blur/Escape/detach never implicitly decline; terminal summaries are read-only and no approval/tool-grant side effects occur."
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "Actual browser keyboard navigation, labelled native controls, first-error focus, preserved IME/caret and icon tooltips/accessible names pass.",
+            "Native light/dark/high-contrast/narrow layouts and restrictive CSP execution pass; p95 input/tab measurements satisfy the HLD bounds with recorded hardware."
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "s1.analyzeBundles[0] locates versioned protocol.ts, render-registry.ts source factory and nonce chat-panel shell with separate legacy selection/permission flows. The approved S001 BUILD and tests establish sc1/sc2/sc5, a memory reference and inert QA parser events; no production editable question widget exists.",
+      "stateAfter": "sc3 types and a private controller/renderer integrate into the existing shell behind explicit memory-binding injection for development/tests. Single/group editing, targeted ack/error reconciliation and immutable outcome summaries are demonstrated. Production authoring and candidate admission remain off; S003/S004 own durability and sending.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add sc3 types/host guards to the existing Envelope-v1 channel and introduce private controller/renderer source modules, consuming S001 contracts without modifying their semantics.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Register the QA projection renderer and targeted host handlers only when an explicit injected binding is present. Preserve current shell CSP, legacy selections, permission handlers and production constructors.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "Production QA authoring/admission remains disabled."
+          ]
+        },
+        {
+          "order": 3,
+          "action": "Exercise the actual shell with the S001 memory binding, qualify all states, keyboard/themes/CSP and measured p95 performance; retain mocks alongside S002 LLD and exact evidence.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Hand over the injected QaStore and sc3 contracts to S003/S004. No persistent data backfill, native-provider registration, queue change or production toggle is performed in S002.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Envelope version stays 1 with additive QA message variants; ordinary existing messages and TurnEvent/persisted transcript meanings remain unchanged. New unsupported QA messages are inert/refused and never translated into legacy selection or permission actions. Browser widgets consume projections, not new durable transcript records. S002 creates no on-disk QA state; removing its optional binding restores the previous behavior without data migration.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Targeted projection controller with existing inline renderer seam",
+        "oneLineSummary": "Extend the current versioned chat channel with sc3 and render one host-authoritative widget using an injected QaStore.",
+        "approach": "Reuse protocol.ts, renderRegistryWebviewSource and the nonce chat bootstrap discovered in s1. A private QA controller serializes sc2 mutations and projects sc3 snapshots/acks. Browser retains an optimistic editor overlay with at most one draft write in flight; host supplies validation and authority. Renderer runs as existing nonce JS with type-only shared imports, avoiding runtime Ajv in the webview. Memory fixtures demonstrate the full UX without enabling production candidate admission.",
+        "pros": [
+          "Smallest shape that preserves sc1/sc2/sc5 and existing CSP",
+          "Targeted ack/revision reconciliation is directly reusable by S003",
+          "No second UI runtime or provider/queue changes"
+        ],
+        "cons": [
+          "Must explicitly preserve focus/caret and dirty overlays on projected state",
+          "Requires careful ack loss, rejection and terminal flush handling"
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Full immutable record replacement on every input",
+        "oneLineSummary": "Use the same targeted sc3 wire while replacing the entire displayed record after each serialized host mutation.",
+        "approach": "Reuse the current inline shell and QaStore but reconstruct all widget controls from each returned projection. Host remains authoritative and required validation is unchanged; browser keeps a complete unsaved record snapshot between acks. Every edit still targets one question at sc2.",
+        "pros": [
+          "Simple projection render function",
+          "No shared schema redefinition"
+        ],
+        "cons": [
+          "Full DOM replacement risks caret/IME/focus jitter and exceeds input latency at maximum sizes",
+          "Larger unsaved record reconciliation than per-question overlay",
+          "Still needs ack and terminal race protections"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Preserves contracts, but full-record rendering adds avoidable focus and input-latency risk under ac1/ac5."
+      },
+      {
+        "id": "a3",
+        "name": "Separately bundled widget mounted in the existing chat pane",
+        "oneLineSummary": "Keep sc3 and QaStore but introduce a local browser module bundle for the widget instead of the current source-factory seam.",
+        "approach": "A separate local JS entry mounts an inline DOM widget in the same chat pane and exchanges exact sc3 messages with the host controller. It imports shared contracts as types only and uses native DOM, retaining nonce/local-resource CSP and no new dependencies. Renderer registry exposes a mount node rather than owning QA controls.",
+        "pros": [
+          "Easier browser module isolation and debugger source maps",
+          "Same host authority and no new persistence"
+        ],
+        "cons": [
+          "Additional asset loading/build integration and lifecycle surface",
+          "Duplicates an existing rendering delivery seam without a demonstrated need"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Can meet all constraints but adds a browser asset/runtime delivery seam where the existing nonce source factory is sufficient."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "S002 structural layout in the existing chat pane. Buttons contain icons only; tabs and answer controls retain labels. Companion viewer styling is illustrative; actual VS Code light/dark/high-contrast themes, accessible names and keyboard behavior are qualified in browser tests. Group panels below show alternative active states of one widget, not simultaneous active groups. All text is escaped and icons are fixed source/currentColor in production.",
+      "body": [
+        {
+          "type": "Container",
+          "description": "Single-question card without tab bar.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Proceed with this change?",
+              "wrap": true,
+              "description": "Group title."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Required · Not answered",
+              "wrap": true,
+              "description": "Requiredness and completion."
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "yes-no",
+              "label": "Continue?",
+              "choices": [
+                {
+                  "title": "Yes",
+                  "value": "true"
+                },
+                {
+                  "title": "No",
+                  "value": "false"
+                }
+              ],
+              "description": "Native radio Yes/No, neither selected by default; false is valid."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Saved in this session",
+              "wrap": true,
+              "description": "Memory-only acknowledgement status."
+            },
+            {
+              "type": "ActionSet",
+              "description": "Explicit group actions. Monochrome glyphs are layout stand-ins; production uses fixed currentColor icons and accessible names/tooltips.",
+              "actions": [
+                {
+                  "type": "Action.Submit",
+                  "title": "✓",
+                  "description": "Submit the whole group after validating final drafts."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "⊘",
+                  "description": "Reject questions without fabricated answers or approval."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "×",
+                  "description": "Cancel questions without fabricated answers."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "✎",
+                  "description": "Toggle optional rejection/cancellation feedback; no resolution."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "Grouped questions with strategy radio/alternative panel.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Choose rollout",
+              "wrap": true,
+              "description": "Group title."
+            },
+            {
+              "type": "ColumnSet",
+              "description": "Horizontal keyboard tablist with labelled tabs, shown statically here.",
+              "columns": [
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Strategy · Required",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Checks · Optional",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Notes · Optional",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "strategy",
+              "label": "How should this roll out?",
+              "choices": [
+                {
+                  "title": "Pilot first",
+                  "value": "pilot"
+                },
+                {
+                  "title": "Everyone",
+                  "value": "all"
+                },
+                {
+                  "title": "Other response",
+                  "value": "alternative"
+                }
+              ],
+              "description": "Radio selection or exclusive alternative response."
+            },
+            {
+              "type": "Input.Text",
+              "id": "alternative",
+              "label": "Other response",
+              "isMultiline": true,
+              "placeholder": "Enter an alternative when selected",
+              "description": "Serialized only in alternative mode; no simultaneous comment/choice."
+            },
+            {
+              "type": "ActionSet",
+              "description": "Explicit group actions. Monochrome glyphs are layout stand-ins; production uses fixed currentColor icons and accessible names/tooltips.",
+              "actions": [
+                {
+                  "type": "Action.Submit",
+                  "title": "✓",
+                  "description": "Submit the whole group after validating final drafts."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "⊘",
+                  "description": "Reject questions without fabricated answers or approval."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "×",
+                  "description": "Cancel questions without fabricated answers."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "✎",
+                  "description": "Toggle optional rejection/cancellation feedback; no resolution."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "Same group's checkbox/comment panel.",
+          "items": [
+            {
+              "type": "ColumnSet",
+              "description": "Horizontal keyboard tablist with labelled tabs, shown statically here.",
+              "columns": [
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Strategy · Required",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Checks · Optional",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Notes · Optional",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "checks",
+              "label": "Which checks? Select 1–2 when answering.",
+              "isMultiSelect": true,
+              "choices": [
+                {
+                  "title": "Unit tests",
+                  "value": "unit"
+                },
+                {
+                  "title": "Integration tests",
+                  "value": "integration"
+                },
+                {
+                  "title": "Browser checks",
+                  "value": "browser"
+                }
+              ],
+              "description": "Checkboxes follow min/max; empty optional selection is omitted."
+            },
+            {
+              "type": "Input.Text",
+              "id": "comment",
+              "label": "Comment (optional)",
+              "isMultiline": true,
+              "placeholder": "Explain your selection",
+              "description": "Comment mode permits accompanying text only."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Saving…",
+              "wrap": true,
+              "description": "Dirty text remains immediately editable pending ack."
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "Freeform panel with save error and retained text.",
+          "items": [
+            {
+              "type": "ColumnSet",
+              "description": "Horizontal keyboard tablist with labelled tabs, shown statically here.",
+              "columns": [
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Strategy · Required",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Checks · Optional",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "description": "Question tab with label and completion indicator.",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Notes · Optional",
+                      "wrap": true,
+                      "description": "Question tab label; selected state and roving tabindex in implementation."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "notes",
+              "label": "Anything else?",
+              "isMultiline": true,
+              "placeholder": "Retained draft text stays here",
+              "description": "Textarea preserves caret/IME/newlines across ack."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Could not save. Your text is retained.",
+              "wrap": true,
+              "description": "Polite error; no false Saved status."
+            },
+            {
+              "type": "ActionSet",
+              "description": "Explicit recovery controls.",
+              "actions": [
+                {
+                  "type": "Action.Submit",
+                  "title": "↻",
+                  "description": "Retry the identical pending edit."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "⟲",
+                  "description": "Reload authoritative answers; explicitly discards local conflict edits."
+                }
+              ]
+            },
+            {
+              "type": "TextBlock",
+              "text": "Required: answer Strategy before submitting.",
+              "wrap": true,
+              "description": "Submit identifies/focuses invalid question; rejecting/cancelling bypasses completeness."
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "Read-only terminal state examples without edit actions.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Submitted · Outcome recorded",
+              "wrap": true,
+              "description": "No agent-send claim in S002."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Strategy: Pilot first. Checks: Unit tests. Notes: omitted.",
+              "wrap": true,
+              "description": "Original labels, comments and omissions retained."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Rejected · Outcome recorded",
+              "wrap": true,
+              "description": "Non-answer rejected summary."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Cancelled · Outcome recorded",
+              "wrap": true,
+              "description": "Distinct non-answer cancelled summary."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Waiting to send / Delivery blocked",
+              "wrap": true,
+              "description": "Consumes sc5 status; no dispatch or barrier changes."
+            }
+          ]
+        }
+      ]
+    },
+    "sequenceDefinition": {
+      "id": "s002-edit-resolve",
+      "narrative": "Local paint precedes host writes. Draft acks follow store success; explicit terminal actions settle prior writes, then atomically commit an immutable outcome. Submit flushes all final drafts; Reject/Cancel fence unsent edits and bypass completeness. Provider delivery is outside S002.",
+      "participants": [
+        {
+          "id": "user",
+          "label": "User",
+          "description": "Edits and explicitly decides the group."
+        },
+        {
+          "id": "view",
+          "label": "Inline widget",
+          "description": "Stable native controls and dirty overlay."
+        },
+        {
+          "id": "host",
+          "label": "QA controller",
+          "description": "Target validation and serial mutations."
+        },
+        {
+          "id": "store",
+          "label": "S001 QaStore",
+          "description": "Memory reference; durable binding belongs to S003."
+        }
+      ],
+      "messages": [
+        {
+          "from": "user",
+          "to": "view",
+          "label": "Type/select or navigate",
+          "description": "Not a terminal action."
+        },
+        {
+          "from": "view",
+          "to": "view",
+          "kind": "recurse",
+          "label": "Paint local edit",
+          "description": "Preserve caret/IME; coalesce changed question only."
+        },
+        {
+          "from": "view",
+          "to": "host",
+          "label": "qa-draft(target, revision, editId)",
+          "description": "One immutable write in flight."
+        },
+        {
+          "from": "host",
+          "to": "store",
+          "label": "patch-draft CAS",
+          "description": "Target and per-question validation."
+        },
+        {
+          "from": "store",
+          "to": "host",
+          "kind": "return",
+          "label": "Saved record / refusal",
+          "description": "No mutation on refusal."
+        },
+        {
+          "from": "host",
+          "to": "view",
+          "kind": "return",
+          "label": "qa-state; qa-ack on success",
+          "description": "Refresh base without erasing newer local edits."
+        },
+        {
+          "from": "user",
+          "to": "view",
+          "label": "Submit / Reject / Cancel icon",
+          "description": "Explicit group terminal intent only."
+        },
+        {
+          "from": "view",
+          "to": "host",
+          "label": "Settle draft order; qa-resolve",
+          "description": "Submit flushes final values. Reject/Cancel fence unsent writes and wait for in-flight order, bypassing completeness."
+        },
+        {
+          "from": "host",
+          "to": "store",
+          "label": "resolve at latest revision with fresh id",
+          "description": "Validate submitted outcome; non-answer resolution carries no answers."
+        },
+        {
+          "from": "store",
+          "to": "host",
+          "kind": "return",
+          "label": "Atomic terminal + ready / refusal",
+          "description": "Immutable/idempotent S001 semantics and historical resolution-id uniqueness."
+        },
+        {
+          "from": "host",
+          "to": "view",
+          "kind": "return",
+          "label": "Immutable summary / focused issues",
+          "description": "Failure preserves drafts; success removes edit actions."
+        }
+      ]
+    },
+    "adherence": {
+      "dimensions": [
+        "ux",
+        "diagram-sequence",
+        "functional-coverage"
+      ]
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1"
+      ],
+      "findings": "S001 is approved/completed and supplies sc1/sc2/sc5 in src/shared/chat-qa.ts, schema, validation and memory-state modules. All seven tasks validated; 779 tests across 20 files plus builds/typechecks/bundle passed at f118ff40741971779ed37ba50aafd418e44788de. Consume exact question/feedback modes, bounded canonical JSON, false/omission semantics, conditional draft CAS, immutable terminal/delivery state and defensive copies. Preserve latest fixes: session-history resolution-id uniqueness and exact-limit payload framing. Its optional decoder/checkpoint plumbing and inert candidates must remain unchanged and production authoring stays disabled. S001 browser probe established import boundaries only, not CSP or rendering; S002 must qualify actual nonce-shell renderer/keyboard/theme/performance paths. No direct browser import of the Ajv-compiling facade is assumed safe. Existing forced-exit limitation is chat-panel only, disclosed in evidence; extend existing coverage without claiming it resolved. No new persistent head, file mutation, queue admission or provider continuation belongs to S002.",
+      "sources": [
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/BUILD.md",
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/TESTS.md",
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/LLD.md",
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/evidence/SELF-REVIEW.md",
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/evidence/qualification.json",
+        "src/shared/chat-qa.ts"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/ux-mock.html",
+        "title": "UX mock"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1.analyzeBundles[0]",
+      "quotedText": "Located QaStore, QaHostStore, QaRecord, QaMutation, QaRequestV1 and QaOutcome in src/shared/chat-qa.ts."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/render-registry.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/protocol.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/BUILD.md"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/HLD.md"
+    },
+    {
+      "id": "c6",
+      "kind": "stakeholder",
+      "ref": "Chat UX decision: icon-only action buttons; mocks saved alongside design document."
+    }
+  ]
+}

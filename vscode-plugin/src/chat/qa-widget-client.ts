@@ -71,7 +71,8 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
       var uncertain=p.issues.some(function(i){return i.code==='storage'||i.code==='transport'||i.code==='busy';});
       if(flight&&!uncertain){clearTimer();failed=flight;flight=null;
         if(intent&&intent.kind!=='submitted'&&failed.command.type==='qa-draft'){failed=null;blocked=false;errorIssues=[];paint();schedule();return;}
-        failed.validation=p.issues.length>0&&!p.issues.some(function(i){return ['stale','storage','transport','busy','not-owner','unsupported'].indexOf(i.code)>=0;});failed.intent=intent;intent=null;
+        failed.validation=p.issues.length>0&&!p.issues.some(function(i){return ['stale','storage','transport','busy','not-owner','unsupported'].indexOf(i.code)>=0;});if(failed.validation&&failed.command.type==='qa-draft'){var newer=dirty.get(failed.captured.id);if(newer&&newer.sequence>failed.captured.sequence){failed=null;blocked=false;errorIssues=[];base=Object.assign({},base,{saveState:'saved',issues:[]});paint();schedule();return;}}
+        failed.intent=intent;intent=null;
       }
       paint();return;
     }

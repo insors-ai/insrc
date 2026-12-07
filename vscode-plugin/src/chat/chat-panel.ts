@@ -14,7 +14,7 @@ import { renderTerminalStyle, surfaceClass, terminalTheme, type TerminalTheme } 
 import { MARKER_CLASS, markerFor, markerWebviewSource } from './markers.js';
 import type { DiffSection } from './diff-sections.js';
 import { createQaWidgetController, type QaWidgetController } from './qa-widget-controller.js';
-import { parseQaEnvelope, type QaViewTarget } from './qa-widget-protocol.js';
+import { parseQaEnvelope, parseQaTarget, type QaViewTarget } from './qa-widget-protocol.js';
 import { QA_WIDGET_STYLE } from './qa-widget-renderer.js';
 import type { QaRecord, QaStore } from '../../../src/shared/chat-qa.js';
 import { renderRegistryWebviewSource, RENDER_REGISTRY_STYLE } from './render-registry.js';
@@ -3609,6 +3609,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       case 'qa-resolve': {
         const action=parseQaEnvelope(message);
         if(action)void qaController?.handle(action);
+        else {
+          // Refuse malformed owned frames without turning a valid inner action
+          // in an invalid envelope into a write. Never copy an oversized answer.
+          let target:QaViewTarget|undefined;
+          try { const d=Object.getOwnPropertyDescriptor(msg,'target');target=parseQaTarget(d&&'value' in d?d.value:undefined); } catch { /* not a wire target */ }
+          if(target)void qaController?.handle({type:'qa-invalid',target});
+        }
         return;
       }
       case 'ready':

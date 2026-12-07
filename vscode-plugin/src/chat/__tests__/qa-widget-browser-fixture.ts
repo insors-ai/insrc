@@ -69,6 +69,7 @@ export async function qaBrowserFixture(opts:{request?:Request; enabled?:boolean;
   return {host,port,identity,request,chat,sessionStore,actions,posted,errors,decisionCalls,runPrompts,mutationTimings,html,version:version.stdout.trim(),rpc,evaluate,close,
    get generation(){return generation;},get runs(){return runs;},get decisions(){return decisions;},
    async record(){return await port.read(identity) as QaRecord;},
+   async sendFrame(frame:unknown){listener?.(frame);await chain;},
    async send(payload:unknown){listener?.({v:1,payload});await chain;},
    async post(payload:unknown){channel.postMessage({v:1,payload} as any);await chain;},
    async settle(){await pause(30);await chain;},

@@ -108,3 +108,7 @@ Final focused validation passed all 48 cases across seven WSL files, including a
 cleanup. The [source/native-persistence evidence](../evidence/s1-t7-source-validation-2026-12-07.json)
 records exact input hashes, runtime, per-file results and cleanup. These are Linux
 development results; no Windows/WSL qualification is relabeled from them.
+
+Registered validation passed all three acceptance checks, typechecking and all
+11 mapped cases. The [registered gate](../evidence/s1-t7-registered-gate-2026-12-07.json)
+retains exact commands and case results. The cumulative BUILD remains open.

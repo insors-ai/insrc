@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 37 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 48 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -147,3 +147,29 @@ Run at 2026-12-07T13:05:43.070Z on commit `1664ec484`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/shared/__tests__/wsl-host-profiles.test.ts` | 0 | 5 | 0.4 s |  |
+
+## t7
+
+Run at 2026-12-07T13:34:12.007Z on commit `11468fcc1`. Tests check: **passed**. 11 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Empty Linux anchor reservation never adopts legacy content or opens product stores**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Empty Linux anchor reservation never adopts legacy content or opens product stores | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux intent retries bind bootstrap context generation purpose and explicit installation target | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux reservation preserves exact pending UUID across every persistence interruption | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux namespace initialization uncertainty and anchor substitution retain recovery evidence | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux partial journals and foreign staged records fence new effects instead of replay or overwrite | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux enrollment capacity is checked before adding an intent or an anchor | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux enrollment refuses stale live context before creation and never turns denied metadata into absence | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Linux inspection retains its original intent when caller objects change across authorization | `src/shared/__tests__/wsl-enrollment.test.ts` |
+| pass | Known reserved anchors remain metadata references after an application owner populates them | `src/shared/__tests__/wsl-enrollment.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/shared/__tests__/wsl-enrollment.test.ts` | 0 | 11 | 2 s |  |

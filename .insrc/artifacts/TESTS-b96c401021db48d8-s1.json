@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 8,
-        "contentHash": "ac9cceac55c59008c3e69596ce686381a7adf7c6e49ac545985067342be7ade3",
-        "at": "2026-12-07T13:05:43.193Z",
+        "number": 9,
+        "contentHash": "211edf9275e18153e3cf5e6da69fc3f1be40a945e16d8c5b2a48020e26b5145f",
+        "at": "2026-12-07T13:34:12.135Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T13:05:43.070Z",
+    "updatedAt": "2026-12-07T13:34:12.007Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 8
+    "revision": 9
   },
   "body": {
     "tasks": [
@@ -542,6 +542,132 @@
               },
               {
                 "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "11468fcc1",
+        "ranAt": "2026-12-07T13:34:12.007Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux intent retries bind bootstrap context generation purpose and explicit installation target",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux reservation preserves exact pending UUID across every persistence interruption",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux namespace initialization uncertainty and anchor substitution retain recovery evidence",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux partial journals and foreign staged records fence new effects instead of replay or overwrite",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux enrollment capacity is checked before adding an intent or an anchor",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux enrollment refuses stale live context before creation and never turns denied metadata into absence",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux inspection retains its original intent when caller objects change across authorization",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Known reserved anchors remain metadata references after an application owner populates them",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2041,
+            "titles": [
+              {
+                "title": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
+                "result": "pass"
+              },
+              {
+                "title": "Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption",
+                "result": "pass"
+              },
+              {
+                "title": "Linux intent retries bind bootstrap context generation purpose and explicit installation target",
+                "result": "pass"
+              },
+              {
+                "title": "Linux reservation preserves exact pending UUID across every persistence interruption",
+                "result": "pass"
+              },
+              {
+                "title": "Linux namespace initialization uncertainty and anchor substitution retain recovery evidence",
+                "result": "pass"
+              },
+              {
+                "title": "Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor",
+                "result": "pass"
+              },
+              {
+                "title": "Linux partial journals and foreign staged records fence new effects instead of replay or overwrite",
+                "result": "pass"
+              },
+              {
+                "title": "Linux enrollment capacity is checked before adding an intent or an anchor",
+                "result": "pass"
+              },
+              {
+                "title": "Linux enrollment refuses stale live context before creation and never turns denied metadata into absence",
+                "result": "pass"
+              },
+              {
+                "title": "Linux inspection retains its original intent when caller objects change across authorization",
+                "result": "pass"
+              },
+              {
+                "title": "Known reserved anchors remain metadata references after an application owner populates them",
                 "result": "pass"
               }
             ],

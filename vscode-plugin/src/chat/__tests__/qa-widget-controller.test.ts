@@ -6,7 +6,7 @@ import { createQaWidgetController } from '../qa-widget-controller.js';
 import type { QaClientAction, QaHostMessage, QaViewTarget } from '../qa-widget-protocol.js';
 
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r; }); return { promise, resolve }; }
-async function fixture(options: { mutate?: (command: QaMutation, port: QaStore) => Promise<QaMutationResult>; post?: (message: QaHostMessage) => void | Promise<void>; postTimeoutMs?: number } = {}) {
+async function fixture(options: { read?: (port: QaStore) => Promise<QaRecord | undefined>; mutate?: (command: QaMutation, port: QaStore) => Promise<QaMutationResult>; post?: (message: QaHostMessage) => void | Promise<void>; postTimeoutMs?: number; storeTimeoutMs?: number } = {}) {
   const identity = { repoKey: 'repo', sessionId: 's', originTurnId: 't', requestId: 'r', requestHash: 'a'.repeat(64) };
   let current: QaViewTarget | undefined = { ...identity, viewGeneration: 1 };
   const port = QaHostStore.memory({ identity, currentViewGeneration: () => current?.viewGeneration ?? -1, owns: () => true, verifiesProducer: () => true });
@@ -16,8 +16,9 @@ async function fixture(options: { mutate?: (command: QaMutation, port: QaStore) 
   assert.ok((await port.commitHost({ kind: 'activate', identity, expectedRevision: 0, proof })).ok);
   let reads = 0, writes = 0;
   const events: QaHostMessage[] = [], attempts: QaHostMessage[] = [], faults: string[] = [];
-  const store: QaStore = { read: id => { reads++; return port.read(id); }, mutate: cmd => { writes++; return options.mutate ? options.mutate(cmd, port) : port.mutate(cmd); } };
-  const controller = createQaWidgetController({ store, currentTarget: () => current, post: async message => { attempts.push(structuredClone(message)); await options.post?.(message); events.push(message); }, onFault: code => { faults.push(code); }, ...(options.postTimeoutMs !== undefined ? { postTimeoutMs: options.postTimeoutMs } : {}) });
+  const store: QaStore = { read: id => { reads++; return options.read ? options.read(port) : port.read(id); }, mutate: cmd => { writes++; return options.mutate ? options.mutate(cmd, port) : port.mutate(cmd); } };
+  const initialRecord = (await port.read(identity))!;
+  const controller = createQaWidgetController({ store, initialRecord, currentTarget: () => current, post: async message => { attempts.push(structuredClone(message)); await options.post?.(message); events.push(message); }, onFault: code => { faults.push(code); }, ...(options.postTimeoutMs !== undefined ? { postTimeoutMs: options.postTimeoutMs } : {}), ...(options.storeTimeoutMs !== undefined ? { storeTimeoutMs: options.storeTimeoutMs } : {}) });
   const target = { ...current };
   const draft = (expectedRevision = 1, editId = 'e', value = false): Extract<QaClientAction, { type: 'qa-draft' }> => ({ type: 'qa-draft', target, expectedRevision, editId, questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean', value } }, activeQuestionId: 'q' });
   return { identity, target, port, store, controller, events, attempts, faults, draft, get reads() { return reads; }, get writes() { return writes; }, set current(next: QaViewTarget | undefined) { current = next; } };
@@ -68,6 +69,24 @@ test('serialized drafts acknowledge committed revisions and deduplicate identica
 });
 
 test('foreign stale failed and conflicting draft mutations leave records unchanged', async () => {
+  const unreadable = await fixture({ read: async () => { throw Error('private read failure'); } });
+  await unreadable.controller.handle(unreadable.draft());
+  assert.equal(unreadable.writes, 0);
+  assert.ok(unreadable.events.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
+  assert.doesNotMatch(JSON.stringify(unreadable.events), /private read failure/);
+  const neverRead = await fixture({ storeTimeoutMs: 5, read: () => new Promise(() => {}) });
+  await neverRead.controller.show();
+  assert.ok(neverRead.events.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
+  assert.equal(neverRead.writes, 0); neverRead.controller.dispose();
+  const finishWrite = deferred(), writeEntered = deferred();
+  const stalled = await fixture({ storeTimeoutMs: 5, mutate: async (cmd, port) => { writeEntered.resolve(); await finishWrite.promise; return port.mutate(cmd); } });
+  const early = stalled.controller.handle(stalled.draft()); await writeEntered.promise; await early;
+  assert.ok(stalled.events.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
+  assert.equal(acks(stalled.events).length, 0);
+  const later = stalled.controller.handle(stalled.draft(2, 'later'));
+  assert.equal(stalled.writes, 1, 'timeout reports an error but never releases uncertain write serialization');
+  finishWrite.resolve(); await later;
+  assert.deepEqual(acks(stalled.events).map(e => e.savedRevision), [2, 3]);
   const f = await fixture(); await f.controller.show();
   const before = await f.port.read(f.identity), baseline = f.reads;
   let accessed = false;

@@ -8,11 +8,14 @@ import type { QaClientAction, QaDraftAck, QaHostMessage, QaStateMessage, QaViewT
 type Fault = 'invalid' | 'not-owner' | 'stale' | 'storage' | 'transport' | 'unsupported' | 'busy';
 export interface QaWidgetControllerDeps {
   readonly store: QaStore;
+  /** Trusted host snapshot used to mount this view; never supplied by a UI action. */
+  readonly initialRecord: QaRecord;
   readonly currentTarget: () => QaViewTarget | undefined;
   readonly post: (message: QaHostMessage) => void | Promise<void>;
   /** Codes only: never log action, answer, exception or freeform issue bodies. */
   readonly onFault?: ((code: Fault) => void) | undefined;
   readonly postTimeoutMs?: number | undefined;
+  readonly storeTimeoutMs?: number | undefined;
 }
 export interface QaWidgetController {
   show(): Promise<void>;
@@ -34,17 +37,21 @@ function fingerprint(action: QaClientAction): string {
 const errorIssue = (code: Fault): readonly QaValidationIssue[] => [{ property: '', code, message:
   code === 'stale' ? 'Answers changed in another view. Your local text is retained.'
     : code === 'transport' ? 'The acknowledgement could not be confirmed. Your local text is retained.'
-    : code === 'storage' ? 'Could not save answers. Your local text is retained.'
+    : code === 'storage' ? 'The answer state could not be confirmed. Your local text is retained.'
       : code === 'busy' ? 'Too many pending edits. Retry after the current edit finishes.'
         : 'The question update was refused. Your local text is retained.' }];
 
 export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidgetController {
   const postTimeoutMs = deps.postTimeoutMs ?? 2000;
+  const storeTimeoutMs = deps.storeTimeoutMs ?? 2000;
   if (!Number.isSafeInteger(postTimeoutMs) || postTimeoutMs < 1 || postTimeoutMs > 30000) throw new Error('Invalid QA transport timeout.');
+  if (!Number.isSafeInteger(storeTimeoutMs) || storeTimeoutMs < 1 || storeTimeoutMs > 30000) throw new Error('Invalid QA store timeout.');
   let disposed = false, pending = 0;
   let tail: Promise<void> = Promise.resolve();
   let latest: { target: QaViewTarget; record: QaRecord } | undefined;
   let refusedTarget: { target: QaViewTarget; code: 'unsupported' | 'not-owner' } | undefined;
+  let notifyStalled: (() => void) | undefined;
+  const deadlines = new Set<ReturnType<typeof setTimeout>>();
   const receipts = new Map<string, { fingerprint: string; ack: QaDraftAck }>();
   const fault = (code: Fault) => { try { deps.onFault?.(code); } catch { /* diagnostics confer no authority */ } };
   const owns = (target: QaViewTarget) => {
@@ -91,9 +98,20 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
     const message = projection(current, target, issues ?? errorIssue(code), true) ?? projection(current, target, errorIssue(code), true);
     if (message) await publish(code === 'unsupported' || code === 'not-owner' ? { ...message, projection: { ...message.projection, editable: false } } : message);
   };
+  const storeCall = async <T>(target: QaViewTarget, operation: () => Promise<T>): Promise<T> => {
+    const notify = notifyStalled;
+    const timer = setTimeout(() => {
+      // Report uncertainty, not cancellation. Keep the underlying operation on
+      // the serial tail so a timed-out write cannot overlap its successor.
+      void refuse(target, 'storage').catch(() => fault('storage')).finally(() => notify?.());
+    }, storeTimeoutMs);
+    deadlines.add(timer);
+    try { return await operation(); }
+    finally { clearTimeout(timer); deadlines.delete(timer); }
+  };
   const read = async (target: QaViewTarget): Promise<QaRecord | undefined> => {
     if (!owns(target)) return undefined;
-    const record = await deps.store.read(identityOf(target));
+    const record = await storeCall(target, () => deps.store.read(identityOf(target)));
     if (!owns(target)) return undefined;
     if (!record) { await refuse(target, 'unsupported'); return undefined; }
     const message = projection(record, target);
@@ -107,13 +125,20 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
     // A hostile sender cannot retain an unbounded queue of answer bodies.
     if (pending >= 64) { void refuse(target, 'busy'); return Promise.resolve(); }
     pending++;
+    let stalled!: () => void;
+    const reportedStall = new Promise<void>(resolve => { stalled = resolve; });
     const next = tail.then(async () => {
       if (!owns(target)) { fault('not-owner'); return; }
+      notifyStalled = stalled;
       try { await work(); } catch { await refuse(target, 'storage'); }
+      finally { if (notifyStalled === stalled) notifyStalled = undefined; }
     }).finally(() => { pending--; });
     tail = next.catch(() => { fault('storage'); });
-    return tail;
+    return Promise.race([tail, reportedStall]);
   };
+  const initial = parseQaHostMessage({ type: 'qa-state', projection: { target: deps.currentTarget(), record: deps.initialRecord, editable: false, saveState: 'saved', issues: [] } });
+  if (initial?.type !== 'qa-state') throw new Error('Invalid QA initial snapshot.');
+  latest = { target: initial.projection.target, record: initial.projection.record };
   return {
     show() {
       const current = deps.currentTarget(); if (!current || disposed) return Promise.resolve();
@@ -138,7 +163,7 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
           return;
         }
         if (!owns(action.target)) return;
-        const result = await deps.store.mutate({ kind: 'patch-draft', target: { identity: identityOf(action.target), expectedRevision: action.expectedRevision, viewGeneration: action.target.viewGeneration }, questionId: action.questionId, answer: action.answer, activeQuestionId: action.activeQuestionId });
+        const result = await storeCall(action.target, () => deps.store.mutate({ kind: 'patch-draft', target: { identity: identityOf(action.target), expectedRevision: action.expectedRevision, viewGeneration: action.target.viewGeneration }, questionId: action.questionId, answer: action.answer, activeQuestionId: action.activeQuestionId }));
         if (!owns(action.target)) return;
         if (!result.ok) { await refuse(action.target, result.code, result.current ?? record, result.issues); return; }
         const message = projection(result.record, action.target);
@@ -149,6 +174,6 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
         if (await publish(message)) await emit(ack, action.target);
       });
     },
-    dispose() { disposed = true; latest = undefined; refusedTarget = undefined; receipts.clear(); },
+    dispose() { disposed = true; latest = undefined; refusedTarget = undefined; receipts.clear(); for (const timer of deadlines) clearTimeout(timer); deadlines.clear(); },
   };
 }

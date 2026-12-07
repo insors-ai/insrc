@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { QaHostStore } from '../../../../src/shared/chat-qa.js';
-import type { QaStore, QaMutation, QaMutationResult, QaRecord } from '../../../../src/shared/chat-qa.js';
+import type { QaStore, QaMutation, QaMutationResult, QaRecord, QaOutcome } from '../../../../src/shared/chat-qa.js';
 import { createQaWidgetController } from '../qa-widget-controller.js';
 import type { QaClientAction, QaHostMessage, QaViewTarget } from '../qa-widget-protocol.js';
 
@@ -9,7 +9,7 @@ function deferred() { let resolve!: () => void; const promise = new Promise<void
 async function fixture(options: { read?: (port: QaStore) => Promise<QaRecord | undefined>; mutate?: (command: QaMutation, port: QaStore) => Promise<QaMutationResult>; post?: (message: QaHostMessage) => void | Promise<void>; postTimeoutMs?: number; storeTimeoutMs?: number } = {}) {
   const identity = { repoKey: 'repo', sessionId: 's', originTurnId: 't', requestId: 'r', requestHash: 'a'.repeat(64) };
   let current: QaViewTarget | undefined = { ...identity, viewGeneration: 1 };
-  const port = QaHostStore.memory({ identity, currentViewGeneration: () => current?.viewGeneration ?? -1, owns: () => true, verifiesProducer: () => true });
+  const port = QaHostStore.memory({ get identity() { if (!current) return identity; const { viewGeneration: _generation, ...value } = current; return value; }, currentViewGeneration: () => current?.viewGeneration ?? -1, owns: () => true, verifiesProducer: () => true });
   const request = { version: 1 as const, id: 'r', title: 'Group', questions: [{ id: 'q', type: 'boolean' as const, title: 'Q', prompt: '?', required: true, feedback: 'none' as const }, { id: 'notes', type: 'text' as const, title: 'Notes', prompt: '?', required: false }] };
   const proof = { originTurnId: 't', nativeSessionId: 'native', terminalObserved: true, processExitVerified: true };
   assert.ok((await port.commitHost({ kind: 'admit', identity, request, proof })).ok);
@@ -21,7 +21,7 @@ async function fixture(options: { read?: (port: QaStore) => Promise<QaRecord | u
   const controller = createQaWidgetController({ store, initialRecord, currentTarget: () => current, post: async message => { attempts.push(structuredClone(message)); await options.post?.(message); events.push(message); }, onFault: code => { faults.push(code); }, ...(options.postTimeoutMs !== undefined ? { postTimeoutMs: options.postTimeoutMs } : {}), ...(options.storeTimeoutMs !== undefined ? { storeTimeoutMs: options.storeTimeoutMs } : {}) });
   const target = { ...current };
   const draft = (expectedRevision = 1, editId = 'e', value = false): Extract<QaClientAction, { type: 'qa-draft' }> => ({ type: 'qa-draft', target, expectedRevision, editId, questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean', value } }, activeQuestionId: 'q' });
-  return { identity, target, port, store, controller, events, attempts, faults, draft, get reads() { return reads; }, get writes() { return writes; }, set current(next: QaViewTarget | undefined) { current = next; } };
+  return { identity, target, request, port, store, controller, events, attempts, faults, draft, get reads() { return reads; }, get writes() { return writes; }, set current(next: QaViewTarget | undefined) { current = next; } };
 }
 const acks = (events: QaHostMessage[]) => events.filter(e => e.type === 'qa-ack');
 
@@ -66,6 +66,98 @@ test('serialized drafts acknowledge committed revisions and deduplicate identica
   assert.deepEqual(await evicted.port.read(evicted.identity), before);
   assert.equal(acks(evicted.events).length, count);
   assert.equal(evicted.faults.at(-1), 'stale');
+});
+
+const terminalAction = (target: QaViewTarget, outcome: QaOutcome, resolutionId = 'resolution', expectedRevision = 1): QaClientAction => ({ type: 'qa-resolve', target, expectedRevision, resolutionId, outcome });
+test('explicit group outcomes preserve validation immutability and resolution identity', async () => {
+  const f = await fixture();
+  await f.controller.handle(terminalAction(f.target, { kind: 'submitted', answers: [], omittedQuestionIds: [] }));
+  assert.equal(f.writes, 0); assert.equal((await f.port.read(f.identity))?.phase, 'pending');
+  assert.ok(f.events.some(e => e.type === 'qa-state' && e.projection.issues.some(i => i.questionId === 'q' && i.code === 'missing-required')));
+  const valid: QaOutcome = { kind: 'submitted', answers: [{ questionId: 'q', value: { type: 'boolean', value: false } }], omittedQuestionIds: [] };
+  const command = terminalAction(f.target, valid);
+  await f.controller.handle(command);
+  const first = await f.port.read(f.identity); assert.equal(first?.revision, 2);
+  assert.equal(first?.phase, 'resolved');
+  assert.deepEqual(first?.terminal?.response.outcome, { ...valid, omittedQuestionIds: ['notes'] });
+  assert.deepEqual(first?.delivery, { state: 'ready', resolutionId: 'resolution' });
+  await f.controller.handle(command);
+  await f.controller.handle({ ...command, resolutionId: 'conflict' });
+  await f.controller.handle(terminalAction(f.target, { kind: 'cancelled' }));
+  assert.deepEqual(await f.port.read(f.identity), first);
+  assert.equal(acks(f.events).length, 0, 'terminal responses use state, never a draft acknowledgement');
+  assert.ok(f.events.filter(e => e.type === 'qa-state' && e.projection.record.phase === 'resolved').every(e => e.type === 'qa-state' && !e.projection.editable));
+  const count = f.events.length;
+  await f.controller.handle({ ...command, target: { ...f.target, viewGeneration: 2 } });
+  await f.controller.handle({ ...command, target: { ...f.target, sessionId: 'foreign' }, unexpected: true });
+  assert.equal(f.events.length, count, 'malformed old-view actions cannot change the active view state');
+
+  let lost = false;
+  const retry = await fixture({ post: message => { if (message.type === 'qa-state' && message.projection.record.phase === 'resolved' && !lost) { lost = true; throw Error('lost terminal reply'); } } });
+  const resolved = terminalAction(retry.target, valid);
+  await retry.controller.handle(resolved); await retry.controller.handle(resolved);
+  assert.equal((await retry.port.read(retry.identity))?.revision, 2);
+  assert.ok(retry.events.some(e => e.type === 'qa-state' && e.projection.record.terminal?.resolutionId === 'resolution'));
+  const release = deferred(), entered = deferred();
+  const delayed = await fixture({ storeTimeoutMs: 5, mutate: async (cmd, port) => { entered.resolve(); await release.promise; return port.mutate(cmd); } });
+  const delayedAction = terminalAction(delayed.target, valid);
+  const uncertain = delayed.controller.handle(delayedAction); await entered.promise; await uncertain;
+  assert.equal((await delayed.port.read(delayed.identity))?.phase, 'pending');
+  assert.ok(delayed.events.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
+  const repeated = delayed.controller.handle(delayedAction);
+  assert.equal(delayed.writes, 1);
+  release.resolve(); await repeated;
+  assert.equal((await delayed.port.read(delayed.identity))?.revision, 2);
+  assert.equal(acks(delayed.events).length, 0);
+
+  const invalidReply = await fixture({ mutate: async (cmd, port) => {
+    const result = await port.mutate(cmd);
+    if (!result.ok || !result.record.terminal) return result;
+    return { ...result, record: { ...result.record, terminal: { ...result.record.terminal, response: { ...result.record.terminal.response, outcome: { kind: 'cancelled' } } } } };
+  } });
+  await invalidReply.controller.handle(terminalAction(invalidReply.target, valid));
+  assert.ok(invalidReply.faults.includes('unsupported'));
+  assert.ok(invalidReply.events.every(e => e.type !== 'qa-state' || e.projection.saveState !== 'saved'));
+
+  const historical = await fixture();
+  await historical.controller.handle(terminalAction(historical.target, { kind: 'cancelled' }, 'used'));
+  const snapshot = await historical.port.read(historical.identity);
+  const next = { ...historical.target, originTurnId: 'next', requestHash: 'b'.repeat(64) };
+  historical.current = next;
+  const { viewGeneration: _generation, ...identity } = next;
+  const proof = { originTurnId: 'next', nativeSessionId: 'native', terminalObserved: true, processExitVerified: true };
+  assert.ok((await historical.port.commitHost({ kind: 'admit', identity, request: historical.request, proof })).ok);
+  assert.ok((await historical.port.commitHost({ kind: 'activate', identity, expectedRevision: 0, proof })).ok);
+  await historical.controller.show();
+  const pending = await historical.port.read(identity);
+  await historical.controller.handle(terminalAction(next, { kind: 'rejected' }, 'used'));
+  assert.deepEqual(await historical.port.read(identity), pending);
+  await historical.controller.handle(terminalAction(next, { kind: 'rejected' }, 'fresh'));
+  assert.equal((await historical.port.read(identity))?.terminal?.resolutionId, 'fresh');
+  assert.deepEqual(await historical.port.read(historical.identity), snapshot);
+});
+
+test('reject and cancel bypass answer completeness without delivery or approval side effects', async () => {
+  for (const kind of ['rejected', 'cancelled'] as const) {
+    const f = await fixture();
+    const invalid = f.controller.handle({ ...f.draft(), answer: { questionId: 'q', value: { type: 'text', text: 'wrong answer mode' } } });
+    const decline = f.controller.handle(terminalAction(f.target, { kind, feedback: '  User explanation  ' }));
+    await invalid; await decline;
+    const record = await f.port.read(f.identity);
+    assert.equal(record?.phase, 'resolved'); assert.equal(record?.revision, 2);
+    assert.deepEqual(record?.terminal?.response.outcome, { kind, feedback: '  User explanation  ' });
+    assert.deepEqual(record?.delivery, { state: 'ready', resolutionId: 'resolution' });
+    assert.equal(acks(f.events).length, 0);
+    const snapshot = await f.port.read(f.identity);
+    await f.controller.handle({ ...terminalAction(f.target, { kind }), grant: true });
+    await f.controller.handle(f.draft(2, 'after-terminal'));
+    assert.deepEqual(await f.port.read(f.identity), snapshot);
+  }
+  const f = await fixture({ postTimeoutMs: 5, post: () => new Promise<void>(() => {}) });
+  const invalid = { ...terminalAction(f.target, { kind: 'cancelled' }), unexpected: true };
+  await Promise.all(Array.from({ length: 100 }, () => f.controller.handle(invalid)));
+  assert.equal(f.writes, 0);
+  assert.equal(f.attempts.length, 2, 'malformed-input error publications are coalesced, with only one bounded fallback');
 });
 
 test('foreign stale failed and conflicting draft mutations leave records unchanged', async () => {

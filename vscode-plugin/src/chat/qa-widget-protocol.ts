@@ -80,6 +80,10 @@ const validRevision = (v: unknown): v is number => typeof v === 'number' && Numb
 const codePointsWithin = (v: string, limit: number) => [...v].length <= limit;
 export const sameQaTarget = (a: QaViewTarget, b: QaViewTarget): boolean =>
   a.repoKey === b.repoKey && a.sessionId === b.sessionId && a.originTurnId === b.originTurnId && a.requestId === b.requestId && a.requestHash === b.requestHash && a.viewGeneration === b.viewGeneration;
+export function parseQaTarget(input: unknown): QaViewTarget | undefined {
+  const target = copyWire(input, 32768);
+  return targetShape(target) ? target : undefined;
+}
 
 export function parseQaAction(input: unknown): QaClientAction | undefined {
   const value = copyWire(input, QA_ACTION_BYTES);

@@ -98,3 +98,10 @@ The corrected focused source run passed all 63 cases across eight files, includi
 14 coordinator cases and all refreshed native-evidence/strict intent codecs,
 with no skips/cancellations and confirmed cleanup. The exhaustive trace replaces
 the narrower redundant commit-only test; it includes all commit events in both modes.
+
+The corrected registered validate call timed out after 300 seconds without a new
+validation start/result being recorded. A preceding packaging-context lookup
+also timed out. The [tool evidence](../evidence/s1-t8-tool-timeout-2026-12-07.json)
+retains those responses. The BUILD still records the initial T8 failure; no
+lifecycle field was manually changed. Restore the registered MCP connection and
+rerun T8 before admitting T9.

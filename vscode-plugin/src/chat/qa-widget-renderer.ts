@@ -15,7 +15,7 @@ export interface QaRenderer {
   dispose(): void;
 }
 export const QA_WIDGET_STYLE = `
-.insrc-qa { border:1px solid var(--vscode-panel-border); padding:12px; color:var(--vscode-foreground); min-width:0; }
+.insrc-qa { border:1px solid var(--vscode-panel-border); padding:12px; color:var(--vscode-foreground); min-width:0; font-family:var(--vscode-font-family,system-ui); font-size:var(--vscode-font-size,13px); }
 .insrc-qa p,.insrc-qa pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
 .insrc-qa h3 { font-size:1em; margin:0 0 8px; }
 .insrc-qa [role=tablist] { display:flex; gap:4px; overflow-x:auto; margin:8px 0; }
@@ -24,6 +24,7 @@ export const QA_WIDGET_STYLE = `
 .insrc-qa fieldset { border:0; padding:0; margin:8px 0; min-width:0; }
 .insrc-qa label { display:block; padding:4px 0; overflow-wrap:anywhere; }
 .insrc-qa textarea { display:block; box-sizing:border-box; width:100%; min-height:64px; resize:vertical; font:inherit; color:var(--vscode-input-foreground); background:var(--vscode-input-background); border:1px solid var(--vscode-input-border,var(--vscode-panel-border)); }
+.insrc-qa textarea::placeholder { color:var(--vscode-input-placeholderForeground,var(--vscode-descriptionForeground)); opacity:1; }
 .insrc-qa input { accent-color:var(--vscode-focusBorder); }
 .insrc-qa [hidden] { display:none !important; }
 .insrc-qa .qa-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; position:sticky; bottom:0; background:var(--vscode-editor-background); }
@@ -43,7 +44,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
   var tablist = request.questions.length > 1 ? el('div', widget) : null;
   if (tablist) { tablist.setAttribute('role', 'tablist'); tablist.setAttribute('aria-label', request.title + ' questions'); }
   var body = el('div', widget), summary = el('div', widget), terminalFeedback = el('textarea', widget);
-  terminalFeedback.setAttribute('aria-label', 'Optional feedback for Reject or Cancel');
+  terminalFeedback.setAttribute('aria-label', 'Optional feedback for Reject or Cancel');terminalFeedback.setAttribute('placeholder','Optional feedback for Reject or Cancel');
   var status = el('div', widget); status.className = 'qa-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   var groupError = el('div', widget); groupError.className = 'qa-error'; groupError.setAttribute('role', 'alert');
   var actions = el('div', widget); actions.className = 'qa-actions';

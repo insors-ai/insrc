@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 3,
-        "contentHash": "4cb07784d9440661be64ef5b375463a585ba5b3bc153b0001629180f409ef516",
-        "at": "2026-12-06T19:12:35.949Z",
+        "number": 5,
+        "contentHash": "fb212cecb45c252f54d399a3843f4a230a7eea302f281cae709f0e025f67f079",
+        "at": "2026-12-07T06:03:21.379Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-06T19:12:35.893Z",
+    "updatedAt": "2026-12-07T06:03:21.310Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 3
+    "revision": 5
   },
   "body": {
     "tasks": [
@@ -345,6 +345,69 @@
               },
               {
                 "title": "WSL pins dependency ports and the authorized operation before any awaited observation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "4c1f22b9a",
+        "ranAt": "2026-12-07T06:03:21.310Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Fixed Windows probe rejects argv injection, localized identity, substituted registration and unauthenticated bootstrap",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+                "title": "Fixed Windows probe rejects argv injection, localized identity, substituted registration and unauthenticated bootstrap",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+                "title": "WSL host data requires fresh genuine installer authority around the exact fixed operation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+                "title": "WSL Windows frames reject malformed identity encoding unknown authority and partial native results",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+                "title": "WSL host opaque Linux frames and bounded transport never turn missing data into capability evidence",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 530,
+            "titles": [
+              {
+                "title": "Fixed Windows probe rejects argv injection, localized identity, substituted registration and unauthenticated bootstrap",
+                "result": "pass"
+              },
+              {
+                "title": "WSL host data requires fresh genuine installer authority around the exact fixed operation",
+                "result": "pass"
+              },
+              {
+                "title": "WSL Windows frames reject malformed identity encoding unknown authority and partial native results",
+                "result": "pass"
+              },
+              {
+                "title": "WSL host opaque Linux frames and bounded transport never turn missing data into capability evidence",
                 "result": "pass"
               }
             ],

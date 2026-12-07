@@ -2,8 +2,15 @@
   "version": 1,
   "story": "b96c401021db48d8/s1",
   "task": "t4",
-  "status": "first-gate-gaps-corrected-awaiting-registered-revalidation",
-  "registeredValidation": "first attempt failed; two reported gaps corrected; revalidation pending",
+  "status": "registered-validation-passed",
+  "registeredValidation": {
+    "passed": true,
+    "acceptanceChecks": "4/4",
+    "typecheckClean": true,
+    "mappedCases": "4/4, no skips",
+    "commit": "4c1f22b9a",
+    "evidence": "s1-t4-registered-gate-2026-12-07.json"
+  },
   "storyBuildApproval": "deferred until entire Story is built and validated",
   "sourceSha256": {
     "scripts/wsl-environment.ps1": "198782919ee4c2c4c77c70e8f01a968a9fcbaadc659e7198de88c4aac7d8b0d1",
@@ -132,9 +139,8 @@
   },
   "historicalDevelopmentEvidence": "s1-t4-windows-preflight-2026-12-07.json",
   "remaining": [
-    "Commit the implementation with the Story trailer and run registered t4 validation",
-    "Signed owner/packaging remains t9 and full Windows/WSL replacement/reparse/fault qualification remains t16",
-    "Continue t5 and remaining Story tasks; keep cumulative BUILD open"
+    "Continue t5-t17 while retaining the open cumulative BUILD",
+    "T9 provisions/packages real release trust and final bytes; t16/t17 retain full platform and exact native/runtime qualification"
   ],
   "firstGateEvidence": "s1-t4-first-registered-gate-2026-12-07.json",
   "nativeSignedOwner": {

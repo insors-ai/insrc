@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 2,
         "contentHash": "05fe8edd3d1e090d01601ee018831693d7048a03d387e0cf5b6ee769f9aa86b7",
@@ -17,7 +17,16 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T12:35:49.700Z"
+      }
     },
     "workflow": "build",
     "runId": "store-be661c8f-9cff-4f6b-aa7d-57f649d36ca7",

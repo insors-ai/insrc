@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 6,
-        "contentHash": "0a4fe2e7a6d6a84164cf1e9a8bc60854b8b326a7f029bbbf5caf746556025426",
-        "at": "2026-12-07T07:04:33.000Z",
+        "number": 7,
+        "contentHash": "30ce388fe34a1235006d5c70bae5039d8b900d3998428d856585bb2eb1ff2402",
+        "at": "2026-12-07T12:07:30.615Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T07:04:32.911Z",
+    "updatedAt": "2026-12-07T12:07:30.512Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 6
+    "revision": 7
   },
   "body": {
     "tasks": [
@@ -417,8 +417,8 @@
       },
       {
         "taskId": "t5",
-        "commit": "fb84b3a61",
-        "ranAt": "2026-12-07T07:04:32.911Z",
+        "commit": "5e9d60982",
+        "ranAt": "2026-12-07T12:07:30.512Z",
         "testsPassed": true,
         "tests": [
           {
@@ -458,7 +458,7 @@
             "file": "src/shared/__tests__/wsl-environment.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 491,
+            "durationMs": 505,
             "titles": [
               {
                 "title": "WSL detection cannot be bypassed by removing or forging environment hints",

@@ -66,14 +66,14 @@ run honors existing OS policy. The native default-policy check authenticated the
 assets but refused both `.ps1` files because scripting is disabled; both current
 fixture roots were removed. The user requires the implementation to work under the current policy.
 ISSUE-1d8d3c283e67856d now tracks removal of script-hosted orchestration from the
-native bootstrap; its record is presented and pending human approval. Full positive
-verification awaits that implementation correction. No policy exception is being
-pursued for the T5 fixture, and no policy change was made by this test.
+native bootstrap. That ISSUE was approved and its implementation now passes the
+full positive and negative native checks recorded below. No policy exception was
+used for the corrected T5 fixture and no persistent policy change was made.
 
 This remains development proof, not release-owned packaging, enrollment,
 production activation or the full replacement/timeout/fault matrix. T16/T17
-remain required on final owned bytes. The registered T5 result remains failed
-until the corrected full path is verified and validation is rerun.
+remain required on final owned bytes. The first registered failure is historical;
+the corrected T5 validation now passes all acceptance checks and mapped tests.
 
 The ext4 UUID probe uses the existing read-only kernel operation documented in
 [Linux's ext4 ioctl implementation](https://github.com/torvalds/linux/blob/v6.6/fs/ext4/ioctl.c),
@@ -103,3 +103,14 @@ explicit Restricted process scope. The first native correction run completed in
 role/lane/context, and confirmed removal of both current fixture roots. The default
 policy snapshots remained Undefined at every scope. These are development results,
 not whole-Story delivery or final native qualification.
+
+Final native verification completed default, Restricted and warm observations in
+6227ms, 648ms and 703ms respectively. A 20-second injected authentication stall
+refused in 10783ms; signature, asset, purpose/lane and context negatives refused.
+Both current fixture roots closed and all five policy scopes remained Undefined.
+All 32 focused source cases passed with coordinator cleanup confirmed. Independent
+Node decoders and RSA verification checked the native reports and inventory.
+The standalone correction's registered validation passed five checks; corrected
+T5 validation passed all four acceptance checks, typechecking and three mapped
+test cases. See [the corrected gate](../evidence/s1-t5-corrected-registered-gate-2026-12-07.json)
+and [the standalone correction evidence](../../../standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/evidence/native-default-policy-proof.json).

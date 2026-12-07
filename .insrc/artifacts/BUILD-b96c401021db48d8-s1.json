@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 6,
-        "contentHash": "9997e0186ad1c4072f9ce7ab553b0ab29defc8a777f3aeae2052f04cc0d2a849",
-        "at": "2026-12-07T07:05:42.186Z",
+        "number": 7,
+        "contentHash": "2e600e78ad7aec4c13ae77d0ce4313fa3230a4556884f83aceea37b1fa815050",
+        "at": "2026-12-07T12:08:26.334Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -41,8 +41,8 @@
     "schemaVersion": 1,
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
-    "revision": 6,
-    "updatedAt": "2026-12-07T07:04:32.911Z",
+    "revision": 7,
+    "updatedAt": "2026-12-07T12:07:30.512Z",
     "authoredBy": "controller",
     "epicSlug": "deliver-native-windows-daemon"
   },
@@ -66,10 +66,10 @@
       },
       {
         "id": "t5",
-        "passed": false
+        "passed": true
       }
     ],
-    "summary": "Implemented T5 read-only WSL Linux preflight and independent native Windows context challenge, strict context/profile/ext4/capability decoding, retained identity checks and actual SO_PEERPIDFD/source-actor preflight. Thirty-two focused cases passed, affected cases were rechecked, eleven native development cases and the T4 signed-bootstrap regression passed with current fixture cleanup. Packaging and full qualification remain later tasks; cumulative Story BUILD approval is deferred.",
+    "summary": "T5 implements complete read-only WSL Linux identity/ext4/capability preflight with an independently verified native Windows context challenge. The approved policy defect ISSUE-1d8d3c283e67856d is implemented in commit 5e9d60982 and its registered correction validation passed: the existing signed root now owns compiled fixed orchestration, forwards the root proposal and maps the authenticated helper path without PowerShell hosting or policy overrides. Full signed default/Restricted/warm native observations passed (6227/648/703ms), bounded authentication stall refused (10783ms), and tampered assets/signatures, wrong role/lane/context refused with current Windows/Linux fixture cleanup and unchanged policies. All 32 focused cases passed; strict Node decoding and independent OpenSSL signature verification passed. Evidence: docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/evidence/native-default-policy-proof.json. Release packaging, enrollment and final owned-runtime/fault qualification remain later tasks; cumulative S1 BUILD approval remains deferred.",
     "testRecord": {
       "md": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
     },
@@ -79,332 +79,374 @@
           "file": "src/assets/wsl/README.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/assets/wsl/wsl-v1.schema.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/assets/wsl/wsl-v1.vectors.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/wsl-codec.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/wsl-codec.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/wsl-enrollment.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/wsl-environment.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/wsl-evidence.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/wsl-runtime-admission.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/assets/wsl/wsl-fingerprint-v1.schema.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/assets/wsl/wsl-fingerprint-v1.vectors.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/wsl-evidence.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-CORRECTIONS.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-STATUS.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T1-REVIEW-FIXES.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T3-IMPLEMENTATION.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-build-approval-cadence-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t3-self-check-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/assets/wsl/wsl-authority-v1.vectors.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/wsl-runtime-admission.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/wsl-floor-store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T4-IMPLEMENTATION.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t4-native-development-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t4-self-check-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t4-windows-preflight-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "scripts/__tests__/fixtures/wsl-host-native-fixture.ps1"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "scripts/wsl-environment.ps1"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/native/wsl-environment/README.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/native/wsl-environment/observer.cs"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/wsl-host-observation.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/wsl-host-observation.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t4-first-registered-gate-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t4-signed-native-development-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "scripts/__tests__/fixtures/wsl-host-signed-fixture.ps1"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "scripts/wsl-environment-entry.ps1"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/native/wsl-environment/bootstrap.cs"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASKS-b96c401021db48d8-s1.log.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t4-registered-gate-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T5-IMPLEMENTATION.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-native-development-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-self-check-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-t4-signed-regression-2026-12-07.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "scripts/__tests__/fixtures/wsl-linux-native-driver.py"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "scripts/wsl-environment-probe.sh"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/native/wsl-environment/context-probe.cs"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/fixtures/wsl-linux-observation.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/wsl-environment.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-07T07:04:32.911Z"
+        "timestamp": "2026-12-07T12:07:30.512Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-first-registered-gate-2026-12-07.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:07:30.512Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-signed-default-policy-2026-12-07.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:07:30.512Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-t4-six-asset-regression-2026-12-07.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:07:30.512Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-wiring-fixes-2026-12-07.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:07:30.512Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-preflight-signed-linux.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:07:30.512Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-preflight-signed.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:07:30.512Z"
       }
     ],
-    "commit": "fb84b3a61"
+    "commit": "6ab1b087d"
   },
   "citations": []
 }

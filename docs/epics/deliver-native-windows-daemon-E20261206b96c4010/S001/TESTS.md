@@ -107,7 +107,7 @@ Run at 2026-12-07T06:03:21.310Z on commit `4c1f22b9a`. Tests check: **passed**. 
 
 ## t5
 
-Run at 2026-12-07T07:04:32.911Z on commit `fb84b3a61`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-07T12:07:30.512Z on commit `5e9d60982`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: unit: WSL detection cannot be bypassed by removing or forging environment hints**
 

@@ -6,7 +6,7 @@ import { createQaWidgetController } from '../qa-widget-controller.js';
 import type { QaClientAction, QaHostMessage, QaViewTarget } from '../qa-widget-protocol.js';
 
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r; }); return { promise, resolve }; }
-async function fixture(options: { mutate?: (command: QaMutation, port: QaStore) => Promise<QaMutationResult>; post?: (message: QaHostMessage) => void } = {}) {
+async function fixture(options: { mutate?: (command: QaMutation, port: QaStore) => Promise<QaMutationResult>; post?: (message: QaHostMessage) => void | Promise<void>; postTimeoutMs?: number } = {}) {
   const identity = { repoKey: 'repo', sessionId: 's', originTurnId: 't', requestId: 'r', requestHash: 'a'.repeat(64) };
   let current: QaViewTarget | undefined = { ...identity, viewGeneration: 1 };
   const port = QaHostStore.memory({ identity, currentViewGeneration: () => current?.viewGeneration ?? -1, owns: () => true, verifiesProducer: () => true });
@@ -15,12 +15,12 @@ async function fixture(options: { mutate?: (command: QaMutation, port: QaStore) 
   assert.ok((await port.commitHost({ kind: 'admit', identity, request, proof })).ok);
   assert.ok((await port.commitHost({ kind: 'activate', identity, expectedRevision: 0, proof })).ok);
   let reads = 0, writes = 0;
-  const events: QaHostMessage[] = [], faults: string[] = [];
+  const events: QaHostMessage[] = [], attempts: QaHostMessage[] = [], faults: string[] = [];
   const store: QaStore = { read: id => { reads++; return port.read(id); }, mutate: cmd => { writes++; return options.mutate ? options.mutate(cmd, port) : port.mutate(cmd); } };
-  const controller = createQaWidgetController({ store, currentTarget: () => current, post: message => { options.post?.(message); events.push(message); }, onFault: code => { faults.push(code); } });
+  const controller = createQaWidgetController({ store, currentTarget: () => current, post: async message => { attempts.push(structuredClone(message)); await options.post?.(message); events.push(message); }, onFault: code => { faults.push(code); }, ...(options.postTimeoutMs !== undefined ? { postTimeoutMs: options.postTimeoutMs } : {}) });
   const target = { ...current };
   const draft = (expectedRevision = 1, editId = 'e', value = false): Extract<QaClientAction, { type: 'qa-draft' }> => ({ type: 'qa-draft', target, expectedRevision, editId, questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean', value } }, activeQuestionId: 'q' });
-  return { identity, target, port, store, controller, events, faults, draft, get reads() { return reads; }, get writes() { return writes; }, set current(next: QaViewTarget | undefined) { current = next; } };
+  return { identity, target, port, store, controller, events, attempts, faults, draft, get reads() { return reads; }, get writes() { return writes; }, set current(next: QaViewTarget | undefined) { current = next; } };
 }
 const acks = (events: QaHostMessage[]) => events.filter(e => e.type === 'qa-ack');
 
@@ -45,6 +45,18 @@ test('serialized drafts acknowledge committed revisions and deduplicate identica
   const retry = await fixture({ post: message => { if (message.type === 'qa-ack' && !lost) { lost = true; throw Error('transport failed'); } } });
   await retry.controller.handle(retry.draft()); await retry.controller.handle(retry.draft());
   assert.equal(retry.writes, 1); assert.equal(acks(retry.events).length, 1); assert.ok(retry.faults.includes('transport'));
+  assert.ok(retry.events.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
+
+  const absent = await fixture({ postTimeoutMs: 5, post: message => message.type === 'qa-ack' ? new Promise<void>(() => {}) : undefined });
+  await absent.controller.handle(absent.draft());
+  assert.ok(absent.events.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
+  await absent.controller.handle(absent.draft(2, 'next'));
+  assert.equal((await absent.port.read(absent.identity))?.revision, 3, 'an absent acknowledgement cannot block subsequent queued work');
+  const dead = await fixture({ postTimeoutMs: 5, post: () => new Promise<void>(() => {}) });
+  await dead.controller.handle(dead.draft());
+  assert.equal(dead.attempts.length, 2, 'one failed state and one bounded error publication');
+  assert.ok(dead.attempts.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
+  assert.equal(acks(dead.attempts).length, 0);
 
   const evicted = await fixture();
   for (let i = 0; i < 66; i++) await evicted.controller.handle(evicted.draft(i + 1, 'edit-' + i, i % 2 === 0));
@@ -74,9 +86,10 @@ test('foreign stale failed and conflicting draft mutations leave records unchang
       if (mode === 'throw') throw Error('secret answer body must not be exposed');
       return { ok: false, code: mode === 'typed' ? 'storage' : mode === 'not-owner' ? 'not-owner' : 'unsupported' };
     } });
-    await failed.controller.show(); await failed.controller.handle(failed.draft());
+    await failed.controller.handle(failed.draft()); // No preceding show(): retain the read snapshot on first-write failure.
     assert.equal((await failed.port.read(failed.identity))?.revision, 1);
     assert.equal(acks(failed.events).length, 0);
+    assert.ok(failed.events.some(e => e.type === 'qa-state' && e.projection.saveState === 'error'));
     assert.doesNotMatch(JSON.stringify(failed.events) + JSON.stringify(failed.faults), /secret answer body/);
     if (mode === 'unsupported' || mode === 'not-owner') {
       assert.ok(failed.events.some(e => e.type === 'qa-state' && e.projection.editable === false));

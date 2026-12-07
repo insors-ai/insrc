@@ -12,6 +12,7 @@ export interface QaWidgetControllerDeps {
   readonly post: (message: QaHostMessage) => void | Promise<void>;
   /** Codes only: never log action, answer, exception or freeform issue bodies. */
   readonly onFault?: ((code: Fault) => void) | undefined;
+  readonly postTimeoutMs?: number | undefined;
 }
 export interface QaWidgetController {
   show(): Promise<void>;
@@ -32,11 +33,14 @@ function fingerprint(action: QaClientAction): string {
 }
 const errorIssue = (code: Fault): readonly QaValidationIssue[] => [{ property: '', code, message:
   code === 'stale' ? 'Answers changed in another view. Your local text is retained.'
+    : code === 'transport' ? 'The acknowledgement could not be confirmed. Your local text is retained.'
     : code === 'storage' ? 'Could not save answers. Your local text is retained.'
       : code === 'busy' ? 'Too many pending edits. Retry after the current edit finishes.'
         : 'The question update was refused. Your local text is retained.' }];
 
 export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidgetController {
+  const postTimeoutMs = deps.postTimeoutMs ?? 2000;
+  if (!Number.isSafeInteger(postTimeoutMs) || postTimeoutMs < 1 || postTimeoutMs > 30000) throw new Error('Invalid QA transport timeout.');
   let disposed = false, pending = 0;
   let tail: Promise<void> = Promise.resolve();
   let latest: { target: QaViewTarget; record: QaRecord } | undefined;
@@ -47,9 +51,24 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
     const current = deps.currentTarget();
     return !disposed && current !== undefined && sameQaTarget(current, target);
   };
-  const emit = async (message: QaHostMessage, target: QaViewTarget) => {
-    if (!owns(target)) return;
-    try { await deps.post(structuredClone(message)); } catch { fault('transport'); }
+  const emit = async (message: QaHostMessage, target: QaViewTarget, recover = true): Promise<boolean> => {
+    if (!owns(target)) return false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        Promise.resolve().then(() => deps.post(structuredClone(message))),
+        new Promise<never>((_resolve, reject) => { timer = setTimeout(() => reject(new Error('QA transport timeout.')), postTimeoutMs); }),
+      ]);
+      return true;
+    } catch {
+      fault('transport');
+      // One bounded error publication attempt; never recurse on a dead channel.
+      if (recover && latest && sameQaTarget(latest.target, target)) {
+        const failed = projection(latest.record, target, errorIssue('transport'), true);
+        if (failed) await emit(failed, target, false);
+      }
+      return false;
+    } finally { if (timer !== undefined) clearTimeout(timer); }
   };
   const projection = (record: QaRecord, target: QaViewTarget, issues: readonly QaValidationIssue[] = [], failed = false): QaStateMessage | undefined => {
     const value = parseQaHostMessage({ type: 'qa-state', projection: { target, record, editable: false, saveState: failed ? 'error' : 'saved', issues } });
@@ -59,9 +78,9 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
   };
   const publish = async (message: QaStateMessage) => {
     const { target, record } = message.projection;
-    if (!owns(target)) return;
+    if (!owns(target)) return false;
     latest = { target: { ...target }, record: structuredClone(record) };
-    await emit(message, target);
+    return emit(message, target);
   };
   const refuse = async (target: QaViewTarget, code: Fault, record?: QaRecord, issues?: readonly QaValidationIssue[]) => {
     fault(code);
@@ -79,6 +98,8 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
     if (!record) { await refuse(target, 'unsupported'); return undefined; }
     const message = projection(record, target);
     if (!message) { await refuse(target, 'unsupported'); return undefined; }
+    // Keep a safe pre-write snapshot even when handle() is the first operation.
+    latest = { target: { ...target }, record: structuredClone(message.projection.record) };
     return message.projection.record;
   };
   const enqueue = (target: QaViewTarget, work: () => Promise<void>): Promise<void> => {
@@ -113,8 +134,8 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
         const key = receiptKey(action), digest = fingerprint(action), prior = receipts.get(key);
         if (prior) {
           if (prior.fingerprint !== digest) { await refuse(action.target, 'stale', record); return; }
-          await publish(projection(record, action.target)!);
-          await emit(prior.ack, action.target); return;
+          if (await publish(projection(record, action.target)!)) await emit(prior.ack, action.target);
+          return;
         }
         if (!owns(action.target)) return;
         const result = await deps.store.mutate({ kind: 'patch-draft', target: { identity: identityOf(action.target), expectedRevision: action.expectedRevision, viewGeneration: action.target.viewGeneration }, questionId: action.questionId, answer: action.answer, activeQuestionId: action.activeQuestionId });
@@ -125,8 +146,7 @@ export function createQaWidgetController(deps: QaWidgetControllerDeps): QaWidget
         const ack: QaDraftAck = { type: 'qa-ack', target: action.target, editId: action.editId, savedRevision: result.savedRevision };
         receipts.set(key, { fingerprint: digest, ack });
         if (receipts.size > 64) { const oldest = receipts.keys().next().value; if (oldest !== undefined) receipts.delete(oldest); }
-        await publish(message);
-        await emit(ack, action.target);
+        if (await publish(message)) await emit(ack, action.target);
       });
     },
     dispose() { disposed = true; latest = undefined; refusedTarget = undefined; receipts.clear(); },

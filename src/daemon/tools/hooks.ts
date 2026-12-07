@@ -39,6 +39,9 @@ export function registerToolHook(hook: ToolHook): void {
 	hooks.set(hook.toolId, [...list, hook]);
 }
 
+/** Test seam: the ids of the rules registered on this thread, sorted. */
+export function _toolHookIdsForTests(): string[] { return [...hooks.values()].flat().map(h => h.id).sort(); }
+
 /** Test seam: forget every registered hook. */
 export function _resetToolHooksForTests(): void { hooks.clear(); }
 

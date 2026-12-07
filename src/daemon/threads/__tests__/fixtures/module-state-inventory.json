@@ -369,6 +369,26 @@
     "owner": "main",
     "reason": "Reservation owners are installed by saved connection management and consulted by db.saveConnection, both in MAIN_DAEMON_CONNECTION_METHODS on the main thread."
   },
+  "src/daemon/db/converter-cache.ts#CLEARING": {
+    "class": "per-thread",
+    "reason": "Pins and in-flight conversions of this thread's own file drivers. A conversion is published by atomic rename of a content-addressed file, so two threads converting one source write the same bytes. Known limit: size-cap eviction does not see another thread's pins, so that thread's query then fails and can be run again."
+  },
+  "src/daemon/db/converter-cache.ts#INFLIGHT": {
+    "class": "per-thread",
+    "reason": "Pins and in-flight conversions of this thread's own file drivers. A conversion is published by atomic rename of a content-addressed file, so two threads converting one source write the same bytes. Known limit: size-cap eviction does not see another thread's pins, so that thread's query then fails and can be run again."
+  },
+  "src/daemon/db/converter-cache.ts#PINS": {
+    "class": "per-thread",
+    "reason": "Pins and in-flight conversions of this thread's own file drivers. A conversion is published by atomic rename of a content-addressed file, so two threads converting one source write the same bytes. Known limit: size-cap eviction does not see another thread's pins, so that thread's query then fails and can be run again."
+  },
+  "src/daemon/db/converter-cache.ts#capRequested": {
+    "class": "per-thread",
+    "reason": "Folds this thread's own eviction passes into one at a time; each pass reads the cache directory afresh, and a file another thread already removed is skipped."
+  },
+  "src/daemon/db/converter-cache.ts#capWork": {
+    "class": "per-thread",
+    "reason": "Folds this thread's own eviction passes into one at a time; each pass reads the cache directory afresh, and a file another thread already removed is skipped."
+  },
   "src/daemon/db/draft-test.ts#connectionTestSupervisor": {
     "class": "one-owner",
     "owner": "main",
@@ -425,6 +445,34 @@
   "src/daemon/db/driver-work.ts#driverWork": {
     "class": "per-thread",
     "reason": "An AsyncLocalStorage: its store lives in the async context of the current thread by design, so each thread has its own."
+  },
+  "src/daemon/db/drivers/converters/avro.ts#avroConverter": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/db/drivers/converters/bson.ts#bsonConverter": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/db/drivers/converters/fixed-width.ts#fixedWidthConverter": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/db/drivers/converters/xlsx.ts#xlsxConverter": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/db/drivers/rdbms-prisma.ts#CACHE": {
+    "class": "per-thread",
+    "reason": "Parsed Prisma schemas, re-read when the file's mtime changes; each thread parses the same file."
+  },
+  "src/daemon/db/duckdb-pool.ts#_initPromise": {
+    "class": "per-thread",
+    "reason": "Each thread opens its own in-memory DuckDB for its own file queries; nothing is stored in it that another thread needs."
+  },
+  "src/daemon/db/duckdb-pool.ts#_instance": {
+    "class": "per-thread",
+    "reason": "Each thread opens its own in-memory DuckDB for its own file queries; nothing is stored in it that another thread needs."
   },
   "src/daemon/db/managed-store.ts#journalCompletionLatches": {
     "class": "one-owner",
@@ -729,6 +777,46 @@
     "methods": "todos.",
     "reason": "The todos event bus (s3): every todos.* method is in SHARED_STATE_METHODS and served on the shared-state worker, so subscribers and publishers meet on one bus."
   },
+  "src/daemon/tools/builtins/code/class-fields.ts#CLASS_LIKE_KINDS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-fields.ts#GO_FIELD_RE": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-fields.ts#MODIFIER_TOKENS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-fields.ts#PY_FIELD_RE": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-fields.ts#PY_RESERVED": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-fields.ts#TS_FIELD_RE": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-locate.ts#VALID_LANGUAGES": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-references.ts#CLASS_LIKE_KINDS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/class-references.ts#REF_KIND_SET": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/code/orm/prisma.ts#PRISMA_SCALAR_TYPES": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
   "src/daemon/tools/builtins/gh/helpers.ts#APPROVAL": {
     "class": "per-thread",
     "reason": "Immutable lookup table (a constant Set, Map, RegExp or codec table) built when the module loads; every thread builds the same one and nothing writes it afterwards."
@@ -749,9 +837,45 @@
     "class": "per-thread",
     "reason": "Immutable lookup table (a constant Set, Map, RegExp or codec table) built when the module loads; every thread builds the same one and nothing writes it afterwards."
   },
+  "src/daemon/tools/builtins/graph/index.ts#ENTITY_KINDS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/graph/index.ts#RELATION_KINDS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/http/index.ts#WRITE_METHODS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/jira/exec.ts#FORBIDDEN": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/jira/exec.ts#IDENTIFIER_FLAG_FIELDS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/search/glob.ts#IGNORE_DIRS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
   "src/daemon/tools/builtins/search/grep.ts#IGNORE_DIRS": {
     "class": "per-thread",
     "reason": "A read-only lookup set or map, built once at module load and never changed afterwards, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/search/list-dir.ts#IGNORE_DIRS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/search/recent.ts#IGNORE_DIRS": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
+  },
+  "src/daemon/tools/builtins/shell/cwd.ts#sessionCwd": {
+    "class": "per-thread",
+    "reason": "The shell_cwd default of a tool session. A client's calls are all served by its one session worker; a released worker forgets it, as a daemon restart does."
   },
   "src/daemon/tools/call-handler.ts#nextRequestId": {
     "class": "per-thread",
@@ -1143,6 +1267,10 @@
   "src/shared/logger.ts#_root": {
     "class": "per-thread",
     "reason": "This thread's root logger, created from the same configuration on each thread."
+  },
+  "src/shared/prisma-schema.ts#PRIMITIVE_TYPES": {
+    "class": "per-thread",
+    "reason": "A read-only constant (a lookup set, a pattern or a stateless converter), built once at module load and never changed, so a copy per thread is identical and correct."
   },
   "src/shared/review-owner-context.ts#trusted": {
     "class": "per-thread",

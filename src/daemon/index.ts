@@ -446,23 +446,10 @@ async function main(): Promise<void> {
 	if (probation === undefined) writePid();
 	const startedAt = Date.now();
 
-	// 6b. Register the unified tool set (docs/plans/tools.md stage 5). Covers
-	//     git:*, gh:*, file:*, shell:*, web:*, cloud:*, ... and registers
-	//     legacy LLM-name aliases (Read, Bash, Grep, graph_search, ...)
-	//     onto the canonical unified ids in one pass.
-	const { registerBuiltinTools } = await import('./tools/builtins/index.js');
-	registerBuiltinTools();
-
-
-	// 6b'. The two rules that refresh the tracker status after a git pull or push in a registered repo (Story s9).
-	const { registerTrackerRefreshHooks } = await import('../workflow/tracker/refresh-hooks.js');
-	registerTrackerRefreshHooks({ registeredRepos: async () => new Set((await listRepos(db)).map(r => r.path)) });
-
-	// 6c. Register data-driver kinds (plans/data-driver.md phase 1).
-	//     Drivers self-register at import time; pulling the barrel
-	//     once is the bootstrap.
-	const { registerBuiltinDataDrivers } = await import('./db/drivers/index.js');
-	registerBuiltinDataDrivers();
+	// 6b. The tools, the tracker refresh rules and the data-driver kinds (docs/plans/tools.md stage 5). Every
+	//     thread that runs tools does the same for itself (session-worker.ts).
+	const { registerDaemonTools } = await import('./tools/register-daemon-tools.js');
+	registerDaemonTools(db);
 
 	// 6d. Validate every analyze-framework shaper prompt exists at boot
 	//     (design/analyze-context-builder.md "Per-shaper prompts": missing

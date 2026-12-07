@@ -15,6 +15,11 @@ export interface WslEnrollmentFilesystemScope {
  readonly bootId: string; readonly device: string; readonly mountId: string;
  readonly filesystemUuid: string;
 }
+export type WslEnrollmentFilesystemEvent = `${'before'|'after'}-${'directory-create'|'file-create'|'file-write'|'file-read'|'file-sync'|'directory-sync'|'rename'}`;
+interface FilesystemControl {
+ readonly signal?: AbortSignal | undefined;
+ readonly fault?: ((event: WslEnrollmentFilesystemEvent) => void) | undefined;
+}
 interface LockBinding { flockSync(fd: number, operation: string): void }
 /** Reuse the installed project-memory fs-ext dependency's kernel primitive,
  * without importing project-memory, databases or its ownership policy. */
@@ -45,7 +50,11 @@ function owned(stat: BigIntStats, uid: number, directory: boolean): void {
 export class WslEnrollmentFiles {
  private readonly pins = new Map<string,{ fd: number; stat: BigIntStats; private: boolean }>();
  private guard: { directory: string; fd: number; stat: BigIntStats } | undefined;
- constructor(private readonly scope: WslEnrollmentFilesystemScope) { currentEnrollmentUser(scope); }
+ constructor(private readonly scope: WslEnrollmentFilesystemScope,private readonly control?: FilesystemControl) { currentEnrollmentUser(scope); }
+ private checkpoint(event: WslEnrollmentFilesystemEvent): void {this.control?.signal?.throwIfAborted();this.control?.fault?.(event);this.control?.signal?.throwIfAborted();}
+ private flush(fd: number,directory: boolean): void {
+  this.checkpoint(directory?'before-directory-sync':'before-file-sync');fsyncSync(fd);this.checkpoint(directory?'after-directory-sync':'after-file-sync');
+ }
  directory(path: string, privacy = true): number {
   enrollmentPath(path);
   let current = '/';
@@ -74,6 +83,7 @@ export class WslEnrollmentFiles {
   if (fs.type !== 0xef53n || String(stat.dev) !== this.scope.device || match?.[1] !== this.scope.mountId) refuseEnrollment('context');
  }
  recheck(): void {
+  this.control?.signal?.throwIfAborted();
   currentEnrollmentUser(this.scope);
   for (const [path,pin] of this.pins) {
    const now = fstatSync(pin.fd,{bigint:true}), named = lstatSync(path,{bigint:true});
@@ -101,10 +111,10 @@ export class WslEnrollmentFiles {
  }
  createDirectory(path: string): void {
   this.directory(dirname(path),false); this.recheck();
-  mkdirSync(this.path(dirname(path),path.slice(dirname(path).length+1)),{mode:0o700});
+  this.checkpoint('before-directory-create');mkdirSync(this.path(dirname(path),path.slice(dirname(path).length+1)),{mode:0o700});this.checkpoint('after-directory-create');
   this.directory(path); this.sync(dirname(path));
  }
- sync(path: string): void { fsyncSync(this.directory(path,false)); this.recheck(); }
+ sync(path: string): void { this.flush(this.directory(path,false),true); this.recheck(); }
  read(directory: string, name: string, missing = false): string | undefined {
   this.directory(directory); let fd: number;
   try { fd=openSync(this.path(directory,name),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK); }
@@ -112,25 +122,25 @@ export class WslEnrollmentFiles {
   try {
    const before=fstatSync(fd,{bigint:true}); owned(before,this.scope.uid,false);
    if (before.size < 1n) return refuseEnrollment('recovery');
-   const b=Buffer.alloc(Number(before.size)+1), count=readSync(fd,b,0,b.length,0);
+   this.checkpoint('before-file-read');const b=Buffer.alloc(Number(before.size)+1), count=readSync(fd,b,0,b.length,0);this.checkpoint('after-file-read');
    const after=fstatSync(fd,{bigint:true}), named=lstatSync(this.path(directory,name),{bigint:true});
    owned(after,this.scope.uid,false);
    if (count!==Number(before.size) || !same(before,after) || !same(after,named) || before.mtimeNs!==after.mtimeNs || before.ctimeNs!==after.ctimeNs) return refuseEnrollment('recovery');
-   parseWslJson(b.subarray(0,count)); fsyncSync(fd); this.sync(directory); this.recheck();
+   parseWslJson(b.subarray(0,count)); this.flush(fd,false); this.sync(directory); this.recheck();
    return new TextDecoder('utf-8',{fatal:true}).decode(b.subarray(0,count));
   } finally { closeSync(fd); }
  }
  writeNew(directory: string, name: string, value: unknown): string {
   const bytes=canonicalJson(value,65536); parseWslJson(bytes);
   this.directory(directory); this.recheck();
-  const fd=openSync(this.path(directory,name),constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
-  try { writeFileSync(fd,bytes); fsyncSync(fd); owned(fstatSync(fd,{bigint:true}),this.scope.uid,false); }
+  this.checkpoint('before-file-create');const fd=openSync(this.path(directory,name),constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
+  try { this.checkpoint('after-file-create');this.checkpoint('before-file-write');writeFileSync(fd,bytes);this.checkpoint('after-file-write');this.flush(fd,false); owned(fstatSync(fd,{bigint:true}),this.scope.uid,false); }
   finally { closeSync(fd); }
   this.sync(directory);
   if (this.read(directory,name)!==bytes) return refuseEnrollment('recovery'); return bytes;
  }
  rename(directory: string, from: string, to: string): void {
-  this.directory(directory); this.recheck(); renameSync(this.path(directory,from),this.path(directory,to)); this.sync(directory);
+  this.directory(directory); this.recheck();this.checkpoint('before-rename');renameSync(this.path(directory,from),this.path(directory,to));this.checkpoint('after-rename');this.sync(directory);
  }
  identity(path: string): { readonly filesystemUuid: string; readonly inode: string } {
   const fd=this.directory(path), stat=fstatSync(fd,{bigint:true});
@@ -149,8 +159,8 @@ export class WslEnrollmentFiles {
   } finally { this.guard=undefined; closeSync(fd); }
  }
  createLock(directory: string): void {
-  this.directory(directory); const fd=openSync(this.path(directory,'enrollment.lock'),constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
-  try { fsyncSync(fd); owned(fstatSync(fd,{bigint:true}),this.scope.uid,false); } finally { closeSync(fd); }
+  this.directory(directory);this.checkpoint('before-file-create');const fd=openSync(this.path(directory,'enrollment.lock'),constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
+  try {this.checkpoint('after-file-create');this.flush(fd,false); owned(fstatSync(fd,{bigint:true}),this.scope.uid,false); } finally { closeSync(fd); }
   this.sync(directory);
  }
  close(): void { const pins=[...this.pins.values()].reverse(); this.pins.clear(); for (const pin of pins) closeSync(pin.fd); }

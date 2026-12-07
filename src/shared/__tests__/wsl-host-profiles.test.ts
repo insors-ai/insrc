@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { canonicalJson } from '../../design/corpus/canonical.js';
-import { WslHostProfileStore, decodeWslHostProfileData, encodeWslHostProfileCommand, wslHostPendingDigest } from '../wsl-host-profiles.js';
+import { WslHostProfileStore, isWslHostPendingOperation, decodeWslHostProfileData, encodeWslHostProfileCommand, wslHostPendingDigest, wslHostIntentDigest } from '../wsl-host-profiles.js';
 import type { WslHostProfileCommandV1, WslHostProfilePendingV1 } from '../wsl-host-profiles.js';
 
 const sid = 'S-1-5-21-1-2-3-1001', id = '12345678-1234-4234-9234-123456789abc';
@@ -25,7 +25,7 @@ test('Fixed host profile boundary rejects alternate roots commands and mismatche
 
 test('Host profile metadata preserves pending state and refuses uncertain or forged active publication', () => {
  const result = decodeWslHostProfileData(canonicalJson(response()),command,sid);
- assert.equal(result.active,null); assert.equal(result.operation?.committed,false); assert.ok(Object.isFrozen(result.operation?.payload));
+ assert.equal(result.active,null); assert.equal(isWslHostPendingOperation(result.operation)&&result.operation.committed,false); assert.ok(Object.isFrozen(isWslHostPendingOperation(result.operation)?result.operation.payload:null));
  for (const invalid of [ { ...response(), generation: 1 }, { ...response(), active: pending.binding }, { ...response(), recoveryRequired: true }, { ...response(), operation: null }, { ...response(), operation: { ...response().operation, pendingDigest: 'b'.repeat(64) } }, { ...response(), profileId: 'other' } ]) assert.throws(() => decodeWslHostProfileData(canonicalJson(invalid),command,sid));
  const inspect: WslHostProfileCommandV1 = { version: 1, operation: 'inspect', profileId: 'a', payload: { enrollmentId: id } };
  const recovery = decodeWslHostProfileData(canonicalJson({ ...response(), recoveryRequired: true }),inspect,sid);
@@ -39,6 +39,24 @@ test('Commit replies bind the exact enrollment digest and independently fenced p
  assert.equal(decodeWslHostProfileData(canonicalJson(committed),commit,sid).active?.installationId,id);
  for (const invalid of [ { ...committed, generation: 2 }, { ...committed, active: { ...pending.binding, profileId: 'b' } }, { ...committed, operation: { ...committed.operation, committed: false } } ]) assert.throws(() => decodeWslHostProfileData(canonicalJson(invalid),commit,sid));
  assert.throws(() => decodeWslHostProfileData(canonicalJson(committed), { ...commit, payload: { ...commit.payload, pendingDigest: 'f'.repeat(64) } },sid));
+});
+
+test('Reserved host intent is inspectable without a binding and rejects changed context or forged progress', () => {
+ const payload={expectedGeneration:0,intent:pending.intent};
+ const reserve: WslHostProfileCommandV1={version:1,operation:'reserve-intent',profileId:'a',payload};
+ const intentOnly={...response(),operation:{...payload,intentDigest:wslHostIntentDigest(payload)}};
+ const result=decodeWslHostProfileData(canonicalJson(intentOnly),reserve,sid);
+ assert.equal(result.active,null);assert.equal(isWslHostPendingOperation(result.operation),false);assert.ok(result.operation);
+ const inspect: WslHostProfileCommandV1={version:1,operation:'inspect',profileId:'a',payload:{enrollmentId:id}};
+ assert.deepEqual(decodeWslHostProfileData(canonicalJson(intentOnly),inspect,sid),result);
+ for(const invalid of [
+  {...intentOnly,generation:1},
+  {...intentOnly,operation:{...intentOnly.operation,intentDigest:'b'.repeat(64)}},
+  {...intentOnly,operation:{...intentOnly.operation,binding:pending.binding}},
+  {...intentOnly,operation:{...intentOnly.operation,intent:{...pending.intent,enrollmentId:'22345678-1234-4234-9234-123456789abc'}}},
+ ])assert.throws(()=>decodeWslHostProfileData(canonicalJson(invalid),reserve,sid));
+ assert.throws(()=>decodeWslHostProfileData(canonicalJson(intentOnly),command,sid));
+ assert.throws(()=>decodeWslHostProfileData(canonicalJson(intentOnly),{...reserve,payload:{...payload,intent:{...pending.intent,bootstrapArtifactDigest:'b'.repeat(64)}}},sid));
 });
 
 test('Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success', async () => {
@@ -57,13 +75,13 @@ test('Fixed profile owner receives an immutable bounded snapshot and cannot retu
 test('Recorded native NTFS profile evidence matches source and strict host codecs', () => {
  // This rechecks a real Windows development run. It does not rerun Windows on
  // the coordinator host or substitute for final t16/t17 qualification.
- const proof = JSON.parse(readFileSync('docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t6-native-profile-development-2026-12-07.json','utf8'));
+ const proof = JSON.parse(readFileSync('docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t8-native-profile-development-2026-12-07.json','utf8'));
  assert.equal(proof.qualification,false);
  for (const [file,hash] of Object.entries(proof.sourceHashes)) assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,file);
  const run = proof.run;
  assert.equal(run.nativeFixtureCleanupConfirmed,true); assert.equal(run.codeFixtureCleanupConfirmed,true);
- assert.equal(run.native.caseCount,37); assert.equal(new Set(run.native.passed).size,37);
- for (const required of ['broad-directory-acl-refused','inherited-file-acl-refused','hard-linked-journal-refused','reparse-traversal-refused','kernel-lock-not-stolen','substituted-directory-blocked-by-retained-handle','partial-journal-retained-for-exact-intent','independent-profiles-share-installation','after-directory-publish-never-positive']) assert.ok(run.native.passed.includes(required),required);
+ assert.equal(run.native.caseCount,43); assert.equal(new Set(run.native.passed).size,43);
+ for (const required of ['broad-directory-acl-refused','inherited-file-acl-refused','hard-linked-journal-refused','reparse-traversal-refused','kernel-lock-not-stolen','substituted-directory-blocked-by-retained-handle','partial-journal-retained-for-exact-intent','independent-profiles-share-installation','after-directory-publish-never-positive','host-intent-reserved-without-binding','competing-context-intent-refused-before-binding']) assert.ok(run.native.passed.includes(required),required);
  for (const capture of Object.values(run.native.captures) as { command: WslHostProfileCommandV1; result: unknown }[]) decodeWslHostProfileData(canonicalJson(capture.result),capture.command,run.native.windowsOwnerSid);
  assert.equal(run.native.canonicalVectorDigest,createHash('sha256').update(canonicalJson({ a: "<>&'😀\u2028", z: Number.MAX_SAFE_INTEGER })).digest('hex'));
 });

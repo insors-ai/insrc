@@ -87,6 +87,7 @@ messages; the real owner adapter/packaged image is t9.
 | Operation | Payload and effect |
 | --- | --- |
 | `initialize` | Empty payload; explicitly create one empty named profile. Existing or interrupted directories refuse adoption. |
+| `reserve-intent` | Exact `expectedGeneration` and sc1 `intent`; durably fence this profile before Linux allocation. Inspection returns the domain-separated intent digest without a binding. Only that exact intent can upgrade to pending; there is no expiry or lock theft. |
 | `prepare` | Exact `expectedGeneration`, sc1 `intent`, prospective sc1 `binding`; require next generation, current token SID and identical selection fields. Persist a bounded pending operation; it is not active. |
 | `commit` | Exact enrollment UUID, pending digest and expected prior generation. Publish one binding through a committed journal frame. Exact retries join only while that generation is still current. |
 | `inspect` | Exact enrollment UUID, including when its operation is absent. Return only the named profile/operation. Partial tails preserve bytes, report recovery and suppress active output. |
@@ -96,8 +97,10 @@ The production root is fixed under the current user's LocalApplicationData at
 its generation starts at zero and fences only that profile. Multiple profiles may
 reference the same installation UUID without comparing their counters. This stores
 metadata only, never releases, backend files or a second Linux release selector.
-Host commit alone proves no Linux enrollment; t8 must reconcile both owners before
-exposing a usable binding.
+Host commit alone proves no Linux enrollment; the t8 coordinator reconciles both
+owners before exposing a usable binding. The intent-only response is distinct
+from an absent operation and from a full pending/committed binding. A competing
+intent cannot allocate in another Linux namespace while this fence is pending.
 
 Every component is opened without following reparses, relative to the retained
 parent handle after the drive root. Native handle queries require local fixed-drive

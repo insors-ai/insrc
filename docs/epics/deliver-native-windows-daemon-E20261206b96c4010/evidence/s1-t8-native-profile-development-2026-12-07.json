@@ -1,0 +1,313 @@
+{
+  "kind": "insrc-s1-t8-native-profile-development-v1",
+  "qualification": false,
+  "jobId": "b065174c-0e80-4261-bfea-c72befd890ea",
+  "sourceHashes": {
+    "src/native/wsl-environment/profile-store.cs": "4469816104467bc34858b6acae18e934968a95ff83a73bb1539786d7d290d5fe",
+    "scripts/__tests__/fixtures/wsl-profile-native-driver.cs": "a40f76303e624f44eb418e3fb3e7658ae9f24707a1a1160347ffb82136d2bfc8",
+    "scripts/__tests__/fixtures/wsl-profile-native.py": "09c2f750b929681d4ccfe02edb2065b665012f43c7e19a6949d1921e219843db"
+  },
+  "run": {
+    "nativeFixtureCleanupConfirmed": true,
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "authority": "native Windows development fixture; no release qualification",
+    "native": {
+      "canonicalVectorDigest": "8778e0d260c173bb1e9561dfac24384a5221bfff63157447e0b48feed1832f99",
+      "captures": {
+        "committed-inspection": {
+          "command": {
+            "operation": "inspect",
+            "payload": {
+              "enrollmentId": "60070f74-fc46-46bf-adda-a7782eb1a7d1"
+            },
+            "profileId": "A",
+            "version": 1
+          },
+          "result": {
+            "active": {
+              "distributionName": "Ubuntu-24.04",
+              "filesystemPolicy": "wsl-linux",
+              "generation": 1,
+              "installationId": "313b33b7-4512-4ebe-985b-e3325fcc4f08",
+              "linuxHome": "/home/fixture-user",
+              "linuxUid": 1000,
+              "linuxUser": "fixture-user",
+              "profileId": "A",
+              "registrationIdentity": "test-observation",
+              "stateRoot": "/home/fixture-user/.insrc-fixture",
+              "version": 1,
+              "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+            },
+            "domain": "wsl-host-profile-v1",
+            "enrollmentId": "60070f74-fc46-46bf-adda-a7782eb1a7d1",
+            "generation": 1,
+            "operation": {
+              "committed": true,
+              "payload": {
+                "binding": {
+                  "distributionName": "Ubuntu-24.04",
+                  "filesystemPolicy": "wsl-linux",
+                  "generation": 1,
+                  "installationId": "313b33b7-4512-4ebe-985b-e3325fcc4f08",
+                  "linuxHome": "/home/fixture-user",
+                  "linuxUid": 1000,
+                  "linuxUser": "fixture-user",
+                  "profileId": "A",
+                  "registrationIdentity": "test-observation",
+                  "stateRoot": "/home/fixture-user/.insrc-fixture",
+                  "version": 1,
+                  "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+                },
+                "expectedGeneration": 0,
+                "intent": {
+                  "bootstrapArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "enrollmentId": "60070f74-fc46-46bf-adda-a7782eb1a7d1",
+                  "installationPurpose": "qualification",
+                  "selection": {
+                    "distributionName": "Ubuntu-24.04",
+                    "filesystemPolicy": "wsl-linux",
+                    "generation": 1,
+                    "linuxHome": "/home/fixture-user",
+                    "linuxUid": 1000,
+                    "linuxUser": "fixture-user",
+                    "profileId": "A",
+                    "registrationIdentity": "test-observation",
+                    "version": 1,
+                    "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+                  },
+                  "version": 1
+                }
+              },
+              "pendingDigest": "76dce8d23ccaea0ba6c3f19d50304bf5dfe424f68040a5582ea69ac361b72611"
+            },
+            "profileId": "A",
+            "recoveryRequired": false,
+            "version": 1
+          }
+        },
+        "intent-reservation": {
+          "command": {
+            "operation": "reserve-intent",
+            "payload": {
+              "expectedGeneration": 0,
+              "intent": {
+                "bootstrapArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "enrollmentId": "ba4c099e-6054-4715-945e-1a8da1e67fc6",
+                "installationPurpose": "qualification",
+                "selection": {
+                  "distributionName": "Ubuntu-24.04",
+                  "filesystemPolicy": "wsl-linux",
+                  "generation": 1,
+                  "linuxHome": "/home/fixture-user",
+                  "linuxUid": 1000,
+                  "linuxUser": "fixture-user",
+                  "profileId": "intent-fence",
+                  "registrationIdentity": "test-observation",
+                  "version": 1,
+                  "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+                },
+                "version": 1
+              }
+            },
+            "profileId": "intent-fence",
+            "version": 1
+          },
+          "result": {
+            "active": null,
+            "domain": "wsl-host-profile-v1",
+            "enrollmentId": "ba4c099e-6054-4715-945e-1a8da1e67fc6",
+            "generation": 0,
+            "operation": {
+              "expectedGeneration": 0,
+              "intent": {
+                "bootstrapArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "enrollmentId": "ba4c099e-6054-4715-945e-1a8da1e67fc6",
+                "installationPurpose": "qualification",
+                "selection": {
+                  "distributionName": "Ubuntu-24.04",
+                  "filesystemPolicy": "wsl-linux",
+                  "generation": 1,
+                  "linuxHome": "/home/fixture-user",
+                  "linuxUid": 1000,
+                  "linuxUser": "fixture-user",
+                  "profileId": "intent-fence",
+                  "registrationIdentity": "test-observation",
+                  "version": 1,
+                  "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+                },
+                "version": 1
+              },
+              "intentDigest": "078d837409d4c3e1b564e5f9fd798851e6edc797a2678a8891eb7c8bc280eec6"
+            },
+            "profileId": "intent-fence",
+            "recoveryRequired": false,
+            "version": 1
+          }
+        },
+        "prepare": {
+          "command": {
+            "operation": "prepare",
+            "payload": {
+              "binding": {
+                "distributionName": "Ubuntu-24.04",
+                "filesystemPolicy": "wsl-linux",
+                "generation": 1,
+                "installationId": "313b33b7-4512-4ebe-985b-e3325fcc4f08",
+                "linuxHome": "/home/fixture-user",
+                "linuxUid": 1000,
+                "linuxUser": "fixture-user",
+                "profileId": "A",
+                "registrationIdentity": "test-observation",
+                "stateRoot": "/home/fixture-user/.insrc-fixture",
+                "version": 1,
+                "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+              },
+              "expectedGeneration": 0,
+              "intent": {
+                "bootstrapArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "enrollmentId": "60070f74-fc46-46bf-adda-a7782eb1a7d1",
+                "installationPurpose": "qualification",
+                "selection": {
+                  "distributionName": "Ubuntu-24.04",
+                  "filesystemPolicy": "wsl-linux",
+                  "generation": 1,
+                  "linuxHome": "/home/fixture-user",
+                  "linuxUid": 1000,
+                  "linuxUser": "fixture-user",
+                  "profileId": "A",
+                  "registrationIdentity": "test-observation",
+                  "version": 1,
+                  "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+                },
+                "version": 1
+              }
+            },
+            "profileId": "A",
+            "version": 1
+          },
+          "result": {
+            "active": null,
+            "domain": "wsl-host-profile-v1",
+            "enrollmentId": "60070f74-fc46-46bf-adda-a7782eb1a7d1",
+            "generation": 0,
+            "operation": {
+              "committed": false,
+              "payload": {
+                "binding": {
+                  "distributionName": "Ubuntu-24.04",
+                  "filesystemPolicy": "wsl-linux",
+                  "generation": 1,
+                  "installationId": "313b33b7-4512-4ebe-985b-e3325fcc4f08",
+                  "linuxHome": "/home/fixture-user",
+                  "linuxUid": 1000,
+                  "linuxUser": "fixture-user",
+                  "profileId": "A",
+                  "registrationIdentity": "test-observation",
+                  "stateRoot": "/home/fixture-user/.insrc-fixture",
+                  "version": 1,
+                  "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+                },
+                "expectedGeneration": 0,
+                "intent": {
+                  "bootstrapArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "enrollmentId": "60070f74-fc46-46bf-adda-a7782eb1a7d1",
+                  "installationPurpose": "qualification",
+                  "selection": {
+                    "distributionName": "Ubuntu-24.04",
+                    "filesystemPolicy": "wsl-linux",
+                    "generation": 1,
+                    "linuxHome": "/home/fixture-user",
+                    "linuxUid": 1000,
+                    "linuxUser": "fixture-user",
+                    "profileId": "A",
+                    "registrationIdentity": "test-observation",
+                    "version": 1,
+                    "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+                  },
+                  "version": 1
+                }
+              },
+              "pendingDigest": "76dce8d23ccaea0ba6c3f19d50304bf5dfe424f68040a5582ea69ac361b72611"
+            },
+            "profileId": "A",
+            "recoveryRequired": false,
+            "version": 1
+          }
+        }
+      },
+      "caseCount": 43,
+      "fixture": "C:\\Users\\SubhoGhosh\\AppData\\Local\\Temp\\insrc-profile-9cdbad927d564ba2a09cea45f263d391",
+      "passed": [
+        "explicit-empty-profile-no-default",
+        "pending-is-not-active",
+        "same-intent-joins",
+        "changed-intent-refused",
+        "different-pending-refused",
+        "commit-flush-readback-idempotent",
+        "stale-generation-refused",
+        "obsolete-commit-retry-refused",
+        "independent-profiles-share-installation",
+        "existing-profile-not-adopted",
+        "kernel-lock-not-stolen",
+        "released-kernel-lock-reusable",
+        "broad-directory-acl-refused",
+        "inherited-file-acl-refused",
+        "hard-linked-journal-refused",
+        "reparse-traversal-refused",
+        "substituted-directory-blocked-by-retained-handle",
+        "before-write-never-positive",
+        "before-write-exact-intent-inspectable",
+        "after-write-never-positive",
+        "after-write-exact-intent-inspectable",
+        "after-flush-never-positive",
+        "after-flush-exact-intent-inspectable",
+        "after-readback-never-positive",
+        "after-readback-exact-intent-inspectable",
+        "partial-journal-commit-refused",
+        "partial-journal-retained-for-exact-intent",
+        "duplicate-json-key-refused",
+        "unknown-request-field-refused",
+        "wrong-token-owner-refused-before-write",
+        "incompatible-record-refused",
+        "bounded-journal-refused",
+        "before-directory-publish-never-positive",
+        "interrupted-initialize-not-adopted",
+        "after-directory-publish-never-positive",
+        "published-empty-profile-inspectable",
+        "unreportable-commit-refused-before-prepare",
+        "host-intent-reserved-without-binding",
+        "same-host-intent-fence-joins",
+        "competing-context-intent-refused-before-binding",
+        "host-intent-upgrades-to-exact-pending",
+        "host-intent-fence-advances-only-after-commit",
+        "obsolete-host-intent-fence-refused"
+      ],
+      "version": 1,
+      "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+    },
+    "elapsedMs": 1157,
+    "codeFixtureCleanupConfirmed": true
+  },
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

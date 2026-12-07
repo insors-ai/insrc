@@ -87,6 +87,12 @@ try{
  $binding=[ordered]@{};foreach($key in $selection.Keys){$binding[$key]=$selection[$key]};$binding['installationId']=$installation;$binding['stateRoot']=$prepared.request.roots.state
  $pending=[ordered]@{expectedGeneration=0;intent=[ordered]@{version=1;enrollmentId=$enrollment;selection=$selection;bootstrapArtifactDigest=(Hash $image);installationPurpose='qualification'};binding=$binding}
  $prepareCommand=[ordered]@{version=1;operation='prepare';profileId=$profileId;payload=$pending}
+ $intentCommand=[ordered]@{version=1;operation='reserve-intent';profileId=$profileId;payload=[ordered]@{expectedGeneration=0;intent=$pending.intent}}
+ $profileIntent=Run $image 'profile-v1 warm' ($utf8.GetBytes(($intentCommand|ConvertTo-Json -Depth 12 -Compress))) 20000;$intentFrame=$profileIntent.stdout|ConvertFrom-Json
+ if($profileIntent.exitCode -ne 0 -or $null -ne $intentFrame.active -or $intentFrame.generation -ne 0){throw ('signed profile intent: '+($profileIntent|ConvertTo-Json -Compress))}
+ $competingIntent=($intentCommand|ConvertTo-Json -Depth 12 -Compress)|ConvertFrom-Json;$competingIntent.payload.intent.enrollmentId=[Guid]::NewGuid().ToString();$competingIntent.payload.intent.selection.registrationIdentity='another-context'
+ $profileIntentConflict=Run $image 'profile-v1 warm' ($utf8.GetBytes(($competingIntent|ConvertTo-Json -Depth 12 -Compress))) 20000
+ if($profileIntentConflict.exitCode -eq 0){throw 'competing host intent accepted'}
  $profilePrepare=Run $image 'profile-v1 warm' ($utf8.GetBytes(($prepareCommand|ConvertTo-Json -Depth 12 -Compress))) 20000;$pendingFrame=$profilePrepare.stdout|ConvertFrom-Json
  if($profilePrepare.exitCode -ne 0 -or $null -ne $pendingFrame.active -or $pendingFrame.operation.committed){throw ('signed profile prepare: '+($profilePrepare|ConvertTo-Json -Compress))}
  $commitCommand=[ordered]@{version=1;operation='commit';profileId=$profileId;payload=[ordered]@{expectedGeneration=0;enrollmentId=$enrollment;pendingDigest=$pendingFrame.operation.pendingDigest}}
@@ -100,7 +106,7 @@ try{
  $profileNamedDistribution=Run $image ('observe-v1 '+[Convert]::ToBase64String($utf8.GetBytes('profile-v1'))+' '+[Convert]::ToBase64String($utf8.GetBytes('subhoghosh'))+' 1000 warm') @() 20000
  $namedFrame=$profileNamedDistribution.stdout|ConvertFrom-Json
  if($profileNamedDistribution.exitCode -eq 0 -or $namedFrame.reason -cne 'host-observation-unavailable'){throw 'distribution name confused with profile operation'}
- $profileProof=[ordered]@{initialize=$profileInit;prepare=$profilePrepare;commit=$profileCommit;deleteRefused=$profileDelete;oversizeRefused=$profileOversize;operationNamedDistributionRefusedByObserver=$profileNamedDistribution;prepareCommand=$prepareCommand;commitCommand=$commitCommand;authority='host metadata only, no Linux enrollment; compile-time private fixture root'}
+ $profileProof=[ordered]@{initialize=$profileInit;intent=$profileIntent;intentConflict=$profileIntentConflict;intentCommand=$intentCommand;prepare=$profilePrepare;commit=$profileCommit;deleteRefused=$profileDelete;oversizeRefused=$profileOversize;operationNamedDistributionRefusedByObserver=$profileNamedDistribution;prepareCommand=$prepareCommand;commitCommand=$commitCommand;authority='host metadata only, no Linux enrollment; compile-time private fixture root'}
  $slow=Join-Path $root 'bootstrap-slow.exe';$slowSource=Join-Path $root 'bootstrap-slow.cs';$needle='   PinDirectories(root);'
  if(($bootstrap.Split(@($needle),[StringSplitOptions]::None)).Count -ne 2){throw 'authentication-stall-injection-point'}
  [IO.File]::WriteAllText($slowSource,$bootstrap.Replace($needle,'   Thread.Sleep(20000); PinDirectories(root);'),$utf8)

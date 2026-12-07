@@ -76,8 +76,10 @@ not application absence or permission to replay. Linux profile generation commit
 and coupled host publication remain t8, so a reserved record is not a usable sc1
 binding or application capability.
 
-Limits are 256 operations/anchors, at most 512 operation filenames including
-stages, 64KiB per record and canonical bounded paths. Native guard acquisition,
+Limits at t7 were 256 operations/anchors and at most 512 operation filenames including
+stages. [T8](T8-IMPLEMENTATION.md) adds immutable profile commit/staging files and
+raises the filename bound to 1024; the operation/anchor limits remain 256.
+Records remain bounded to 64KiB with canonical bounded paths. Native guard acquisition,
 future record capacity and derived path bounds are checked before creation. No
 capacity overflow silently removes evidence.
 

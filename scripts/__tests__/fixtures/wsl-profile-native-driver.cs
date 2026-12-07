@@ -280,6 +280,27 @@ namespace Insrc.Wsl {
       string priorBytes=File.ReadAllText(Journal("response-capacity"));
       Refuses("unreportable-commit-refused-before-prepare",delegate { Call("response-capacity","prepare",capacity); });
       Assert(File.ReadAllText(Journal("response-capacity"))==priorBytes&&Result(Inspect("response-capacity",capacityId))["operation"]==null,"unreportable pending state was persisted");
+      Initialize("intent-fence");
+      string fenceId=Guid.NewGuid().ToString();
+      SortedDictionary<string,object> fence=Prepare("intent-fence",0,fenceId,installation),intentOnly=Obj("expectedGeneration",0,"intent",fence["intent"]);
+      object intentHeld=Call("intent-fence","reserve-intent",intentOnly);
+      Assert((long)Result(intentHeld)["generation"]==0&&Result(intentHeld)["active"]==null&&Result(intentHeld)["operation"]!=null&&Result(Result(intentHeld)["operation"]).ContainsKey("intentDigest"),"intent reservation published binding");
+      captures.Add("intent-reservation",Obj("command",Obj("version",1,"operation","reserve-intent","profileId","intent-fence","payload",intentOnly),"result",intentHeld));
+      passed.Add("host-intent-reserved-without-binding");
+      Assert(ProfileJson.Json(Call("intent-fence","reserve-intent",intentOnly))==ProfileJson.Json(intentHeld),"intent retry changed");
+      passed.Add("same-host-intent-fence-joins");
+      SortedDictionary<string,object> competing=Prepare("intent-fence",0,Guid.NewGuid().ToString(),Guid.NewGuid().ToString());
+      Result(Result(competing["intent"])["selection"])["registrationIdentity"]="another-registration";
+      Refuses("competing-context-intent-refused-before-binding",delegate{Call("intent-fence","reserve-intent",Obj("expectedGeneration",0,"intent",competing["intent"]));});
+      object fencePending=Call("intent-fence","prepare",fence);
+      Assert(Result(fencePending)["operation"]!=null&&Result(fencePending)["active"]==null,"intent upgrade not pending");
+      passed.Add("host-intent-upgrades-to-exact-pending");
+      Commit("intent-fence",fenceId,0,fencePending);
+      string laterId=Guid.NewGuid().ToString();SortedDictionary<string,object> later=Prepare("intent-fence",1,laterId,installation);
+      Call("intent-fence","reserve-intent",Obj("expectedGeneration",1,"intent",later["intent"]));
+      object laterPending=Call("intent-fence","prepare",later);Commit("intent-fence",laterId,1,laterPending);
+      passed.Add("host-intent-fence-advances-only-after-commit");
+      Refuses("obsolete-host-intent-fence-refused",delegate{Call("intent-fence","reserve-intent",intentOnly);});
     }
     public static int Main(string[] args) {
       Console.OutputEncoding=ProfileJson.Utf8;

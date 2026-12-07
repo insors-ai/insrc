@@ -1,30 +1,17 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 import test from 'node:test';
-import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { userInfo } from 'node:os';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { canonicalJson } from '../../design/corpus/canonical.js';
+import { wslHostPendingDigest } from '../wsl-host-profiles.js';
 import { WslLinuxAnchorStore, WslLinuxEnrollmentError, wslLinuxEnrollmentIntentDigest } from '../wsl-enrollment.js';
 import type { WslEnrollmentFaultPoint, WslEnrollmentIntentV1, WslLinuxEnrollmentScope, WslLinuxReservationRecordV1 } from '../wsl-enrollment.js';
 
+import { enrollmentFixture as fixture } from './fixtures/wsl-enrollment.js';
+
 const native = { skip: process.platform!=='linux' || process.getuid?.()===0 };
-function fixture(t: TestContext) {
- const user=userInfo(), stage=mkdtempSync(join(user.homedir,'.insrc-wsl-enrollment-test-'));
- const stageIdentity=lstatSync(stage,{bigint:true});
- t.after(()=>{const current=lstatSync(stage,{bigint:true});assert.equal(current.dev,stageIdentity.dev);assert.equal(current.ino,stageIdentity.ino);rmSync(stage,{recursive:true,force:true});});
- const home=openSync(user.homedir,constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);
- let device: string,mountId: string;
- try { device=String(fstatSync(home,{bigint:true}).dev);mountId=/^mnt_id:\s*([0-9]+)$/m.exec(readFileSync(`/proc/self/fdinfo/${home}`,'utf8'))![1]!; } finally {closeSync(home);}
- const scope: WslLinuxEnrollmentScope={home:user.homedir,uid:user.uid,user:user.username,bootId:readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim(),device,mountId,filesystemUuid:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
-  namespaceRoot:join(stage,'state'),bootstrapArtifactDigest:'a'.repeat(64),purpose:'qualification',qualification:{harnessFingerprint:'b'.repeat(64),fixtureNamespaceDigest:'c'.repeat(64)}};
- const intent: WslEnrollmentIntentV1={version:1,enrollmentId:randomUUID(),bootstrapArtifactDigest:scope.bootstrapArtifactDigest,installationPurpose:'qualification',
-  selection:{version:1,profileId:'first',generation:1,windowsOwnerSid:'S-1-5-21-1-2-3-1001',distributionName:'Ubuntu',registrationIdentity:'test-context',linuxUser:user.username,linuxUid:user.uid,linuxHome:user.homedir,filesystemPolicy:'wsl-linux'}};
- const owner={authorize:async()=>scope};
- return {stage,scope,intent,owner,store:new WslLinuxAnchorStore(owner)};
-}
 const recovery = (e: unknown) => e instanceof WslLinuxEnrollmentError && e.reason==='recovery';
 
 test('Empty Linux anchor reservation never adopts legacy content or opens product stores', native, async t=>{
@@ -119,7 +106,8 @@ test('Linux enrollment capacity is checked before adding an intent or an anchor'
  for(let i=0;i<256;i++) {
   const intent={...f.intent,enrollmentId:randomUUID(),selection:{...f.intent.selection,profileId:'p'+i}};
   const pending: WslLinuxReservationRecordV1={...original,intent,intentDigest:wslLinuxEnrollmentIntentDigest(intent),installationId:randomUUID(),phase:'prepared',anchorIdentity:null};
-  const value={...pending,stateRoot:join(f.scope.namespaceRoot,'anchors',pending.installationId)};
+  const stateRoot=join(f.scope.namespaceRoot,'anchors',pending.installationId);
+  const value={...pending,stateRoot,hostPendingDigest:wslHostPendingDigest({expectedGeneration:intent.selection.generation-1,intent,binding:{...intent.selection,installationId:pending.installationId,stateRoot}})};
   writeFileSync(join(operations,intent.enrollmentId+'.json'),canonicalJson(value),{mode:0o600});
  }
  const next={...f.intent,enrollmentId:randomUUID(),selection:{...f.intent.selection,profileId:'overflow'}};

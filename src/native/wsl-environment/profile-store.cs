@@ -514,7 +514,7 @@ namespace Insrc.Wsl {
       SortedDictionary<string,object> request=ProfileJson.Record(ProfileJson.Parse(json),"version","operation","profileId","payload");
       ProfileJson.Number(request["version"],1,1);
       string op=ProfileJson.Text(request["operation"],16),profile=ProfileJson.Profile(request["profileId"]);
-      if(op!="initialize"&&op!="inspect"&&op!="prepare"&&op!="commit")throw new InvalidDataException("profile-operation");
+      if(op!="initialize"&&op!="inspect"&&op!="reserve-intent"&&op!="prepare"&&op!="commit")throw new InvalidDataException("profile-operation");
       if(op=="initialize")ProfileJson.Record(request["payload"]);
       else if(op=="inspect") {
         SortedDictionary<string,object> inspect=ProfileJson.Record(request["payload"],"enrollmentId");
@@ -553,7 +553,7 @@ namespace Insrc.Wsl {
             else {
               if(state.Partial)throw new InvalidDataException("profile-recovery-required");
               SortedDictionary<string,object> payload=(SortedDictionary<string,object>)request["payload"];
-              string id=op=="prepare"?(string)((SortedDictionary<string,object>)payload["intent"])["enrollmentId"]:(string)payload["enrollmentId"];
+              string id=(op=="prepare"||op=="reserve-intent")?(string)((SortedDictionary<string,object>)payload["intent"])["enrollmentId"]:(string)payload["enrollmentId"];
               string frame=Apply(state,op,payload,profile);
               if(frame!=null) {
                 // Refuse unreportable state before persistence, including the
@@ -601,8 +601,8 @@ namespace Insrc.Wsl {
     }
     void ValidatePayload(string op,object value,string profile) {
       SortedDictionary<string,object> p;
-      if(op=="prepare") {
-        p=ProfileJson.Record(value,"expectedGeneration","intent","binding");
+      if(op=="prepare"||op=="reserve-intent") {
+        p=op=="prepare"?ProfileJson.Record(value,"expectedGeneration","intent","binding"):ProfileJson.Record(value,"expectedGeneration","intent");
         long expected=ProfileJson.Number(p["expectedGeneration"],0,9007199254740990L);
         SortedDictionary<string,object> intent=ProfileJson.Record(p["intent"],"version","enrollmentId","selection","bootstrapArtifactDigest","installationPurpose");
         ProfileJson.Number(intent["version"],1,1);
@@ -610,9 +610,9 @@ namespace Insrc.Wsl {
         ProfileJson.Digest(intent["bootstrapArtifactDigest"]);
         string purpose=ProfileJson.Text(intent["installationPurpose"],16);
         if(purpose!="qualification"&&purpose!="production")throw new InvalidDataException("profile-purpose");
-        SortedDictionary<string,object> selection=ProfileJson.Selection(intent["selection"],false,sid,profile),binding=ProfileJson.Selection(p["binding"],true,sid,profile);
+        SortedDictionary<string,object> selection=ProfileJson.Selection(intent["selection"],false,sid,profile);
         if((long)selection["generation"]!=expected+1)throw new InvalidDataException("profile-generation");
-        foreach(string key in selection.Keys)if(ProfileJson.Json(selection[key])!=ProfileJson.Json(binding[key]))throw new InvalidDataException("profile-binding");
+        if(op=="prepare"){SortedDictionary<string,object> binding=ProfileJson.Selection(p["binding"],true,sid,profile);foreach(string key in selection.Keys)if(ProfileJson.Json(selection[key])!=ProfileJson.Json(binding[key]))throw new InvalidDataException("profile-binding");}
       }
       else {
         p=ProfileJson.Record(value,"expectedGeneration","enrollmentId","pendingDigest");
@@ -624,7 +624,7 @@ namespace Insrc.Wsl {
     sealed class Pending {
       internal SortedDictionary<string,object> Payload;
       internal string Digest;
-      internal bool Committed;
+      internal bool Committed,IntentOnly;
     }
     sealed class State {
       internal long Generation;
@@ -665,7 +665,7 @@ namespace Insrc.Wsl {
         if(bytes.Length>65536||Convert.ToBase64String(bytes)!=fields[0]||ProfileJson.Hash("insrc.wsl.host-profile-frame.v1\0"+state.Last+"\0"+fields[0])!=fields[1])throw new InvalidDataException("profile-frame");
         SortedDictionary<string,object> frame=ProfileJson.Record(ProfileJson.Parse(ProfileJson.Utf8.GetString(bytes)),"operation","payload");
         string op=ProfileJson.Text(frame["operation"],16);
-        if(op!="prepare"&&op!="commit")throw new InvalidDataException("profile-operation");
+        if(op!="reserve-intent"&&op!="prepare"&&op!="commit")throw new InvalidDataException("profile-operation");
         ValidatePayload(op,frame["payload"],profile);
         string expected=Apply(state,op,(SortedDictionary<string,object>)frame["payload"],profile);
         if(expected==null||expected!=line+"\n")throw new InvalidDataException("profile-history");
@@ -674,11 +674,27 @@ namespace Insrc.Wsl {
       return state;
     }
     string Apply(State state,string op,SortedDictionary<string,object> payload,string profile) {
-      string id=op=="prepare"?(string)((SortedDictionary<string,object>)payload["intent"])["enrollmentId"]:(string)payload["enrollmentId"];
-      Pending prior;
-      bool found=state.Operations.TryGetValue(id,out prior);
-      long expected=(long)payload["expectedGeneration"];
+      string id=(op=="prepare"||op=="reserve-intent")?(string)((SortedDictionary<string,object>)payload["intent"])["enrollmentId"]:(string)payload["enrollmentId"];
+      Pending prior;bool found=state.Operations.TryGetValue(id,out prior);long expected=(long)payload["expectedGeneration"];
+      string frame=Frame(state,op,payload);
+      if(op=="reserve-intent") {
+        if(found) {
+          if((long)prior.Payload["expectedGeneration"]!=expected||ProfileJson.Json(prior.Payload["intent"])!=ProfileJson.Json(payload["intent"]))throw new InvalidDataException("profile-intent-conflict");
+          if(prior.Committed?state.Generation!=expected+1||ProfileJson.Json(state.Active)!=ProfileJson.Json(prior.Payload["binding"]):state.Generation!=expected)throw new InvalidDataException("profile-generation-conflict");
+          return null;
+        }
+        if(state.Generation!=expected)throw new InvalidDataException("profile-generation-conflict");
+        if(state.Operations.Count>=MaximumOperations)throw new InvalidDataException("profile-capacity");
+        foreach(Pending pending in state.Operations.Values)if(!pending.Committed)throw new InvalidDataException("profile-pending-conflict");
+        state.Operations.Add(id,new Pending{Payload=payload,Digest=ProfileJson.Hash("insrc.wsl.host-profile-intent.v1\0"+ProfileJson.Json(payload)),IntentOnly=true});
+        return frame;
+      }
       if(op=="prepare"&&found) {
+        if(prior.IntentOnly) {
+          if(state.Generation!=expected||(long)prior.Payload["expectedGeneration"]!=expected||ProfileJson.Json(prior.Payload["intent"])!=ProfileJson.Json(payload["intent"]))throw new InvalidDataException("profile-intent-conflict");
+          prior.Payload=payload;prior.Digest=ProfileJson.Hash("insrc.wsl.host-profile-pending.v1\0"+ProfileJson.Json(payload));prior.IntentOnly=false;
+          return frame;
+        }
         if(ProfileJson.Json(prior.Payload)!=ProfileJson.Json(payload))throw new InvalidDataException("profile-intent-conflict");
         return null;
       }
@@ -687,19 +703,13 @@ namespace Insrc.Wsl {
         return null;
       }
       if(state.Generation!=expected)throw new InvalidDataException("profile-generation-conflict");
-      string frame=Frame(state,op,payload);
       if(op=="prepare") {
         if(state.Operations.Count>=MaximumOperations)throw new InvalidDataException("profile-capacity");
         foreach(Pending pending in state.Operations.Values)if(!pending.Committed)throw new InvalidDataException("profile-pending-conflict");
-        state.Operations.Add(id,new Pending {
-          Payload=payload,Digest=ProfileJson.Hash("insrc.wsl.host-profile-pending.v1\0"+ProfileJson.Json(payload))
-        });
-      }
-      else {
-        if(!found||prior.Digest!=(string)payload["pendingDigest"]||(long)prior.Payload["expectedGeneration"]!=expected)throw new InvalidDataException("profile-pending-conflict");
-        prior.Committed=true;
-        state.Generation=expected+1;
-        state.Active=prior.Payload["binding"];
+        state.Operations.Add(id,new Pending{Payload=payload,Digest=ProfileJson.Hash("insrc.wsl.host-profile-pending.v1\0"+ProfileJson.Json(payload))});
+      } else {
+        if(!found||prior.IntentOnly||prior.Digest!=(string)payload["pendingDigest"]||(long)prior.Payload["expectedGeneration"]!=expected)throw new InvalidDataException("profile-pending-conflict");
+        prior.Committed=true;state.Generation=expected+1;state.Active=prior.Payload["binding"];
       }
       return frame;
     }
@@ -720,7 +730,7 @@ namespace Insrc.Wsl {
         }, {
           "enrollmentId",id
         }, {
-          "operation",operation==null?null:new SortedDictionary<string,object> {
+          "operation",operation==null?null:operation.IntentOnly?new SortedDictionary<string,object>{{"expectedGeneration",operation.Payload["expectedGeneration"]},{"intent",operation.Payload["intent"]},{"intentDigest",operation.Digest}}:new SortedDictionary<string,object> {
             {
               "pendingDigest",operation.Digest
             }, {

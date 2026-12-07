@@ -1,0 +1,10 @@
+{
+  "kind": "insrc-s1-t8-independent-checks-v1",
+  "qualification": false,
+  "node": "v22.22.1",
+  "signedEvidenceSha256": "fe73dd03d03f9e299dd442cdfa7e2e4fb82fb52288e3f967f0802d1f06059722",
+  "rsaPkcs1Sha256": true,
+  "strictWindowsAndLinuxReports": 3,
+  "strictProfileResponses": 3,
+  "intentConflictExit": 2
+}

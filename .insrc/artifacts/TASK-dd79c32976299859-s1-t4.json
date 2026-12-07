@@ -30,7 +30,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#549",
@@ -39,10 +38,11 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "53c10817d71d1011f5131dd81ded01fb710e95913644ceafae91bf41322b7ac5",

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 16 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 21 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -162,3 +162,38 @@ Run at 2026-12-06T20:02:25.793Z on commit `e4f0f8ed9`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/chat-panel.test.ts` | 0 | 315 | 11.2 s |  |
 | `vscode-plugin/src/chat/__tests__/qa-adapter.test.ts` | 0 | 4 | 0.7 s |  |
+
+## t7
+
+Run at 2026-12-07T04:14:54.625Z on commit `eba975894`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+
+**integration: vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | production default preserves legacy output selection and permission behavior | `vscode-plugin/src/chat/__tests__/qa-adapter.test.ts` |
+| pass | Claude Codex and Vibe assistant fixtures share opt-in QA decoding | `vscode-plugin/src/chat/__tests__/qa-adapter.test.ts` |
+| pass | full required optional question and allowed feedback matrix validates schema drafts and outcomes | `src/shared/__tests__/chat-qa-validation.test.ts` |
+| pass | resolution identities remain unique across historical records without breaking retries | `src/shared/__tests__/chat-qa-state.test.ts` |
+| pass | maximum payload survives LF CRLF framing and checkpoint restoration without expanding JSON limits | `vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts` |
+
+**smoke: Backend build and extension typecheck pass for the complete S001 source snapshot**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: S001/evidence/qualification.json run 58f0064c-2acb-4439-937d-0d0cf34e343f: prepared.buildExitCode=0, backend stages and extension host/webview typechecks.
+
+**smoke: Extension bundle keeps pure QA contracts free of daemon storage and provider imports**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: S001/evidence/qualification.json: canonical extension bundle and bundleProbe.result=pass with only four pure QA source modules and no external imports.
+
+**smoke: Affected legacy chat and queue regression suites pass without skipped required cases**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: S001/evidence/qualification.json run 58f0064c-2acb-4439-937d-0d0cf34e343f: 779/779 tests in 20 files; zero failure/skip/cancel/TODO; every literal top-level title verified. 19 files complete normally, chat-panel only forced-exit. Exact source/log hashes and confirmed coordinator-child cleanup.
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/shared/__tests__/chat-qa-state.test.ts` | 0 | 4 | 0.5 s |  |
+| `src/shared/__tests__/chat-qa-validation.test.ts` | 0 | 4 | 0.5 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-adapter.test.ts` | 0 | 5 | 0.6 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts` | 0 | 4 | 6 s |  |

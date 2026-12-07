@@ -284,6 +284,11 @@ test('private control timing requires a live broker and survives a fresh Node pr
     const { operationTimeBudgets } = await import(${JSON.stringify(policy)});
     await admitOwnedQualificationTiming(${JSON.stringify(home)}, ${JSON.stringify(target)}, 'proof', 'dev-preparation');
     process.stdout.write(JSON.stringify(operationTimeBudgets()));`;
+  const managerInspections = (count: number) => `
+    const { admitOwnedQualificationTiming } = await import(${JSON.stringify(source)});
+    for (let index = 0; index < ${count}; index++) {
+      await admitOwnedQualificationTiming(${JSON.stringify(home)}, ${JSON.stringify(target)}, 'proof', 'manager');
+    }`;
   const installedEntry = new URL('../../out/installer/lifetime-entry.js', import.meta.url);
   const launchModule = new URL('managed-launch.js', installedEntry).href;
   const wrapperModule = new URL('lifetime-wrapper.js', installedEntry).href;
@@ -326,6 +331,20 @@ test('private control timing requires a live broker and survives a fresh Node pr
       assert.deepEqual((await broker.observe()).timing, [
         { endpoint: 'predecessor', role: 'dev-preparation', profile: timingProfile },
         { endpoint: 'predecessor', role: 'lifetime-wrapper', profile: timingProfile },
+      ]);
+      await invoke(broker.hint, managerInspections(1));
+      broker.advance();
+      // The next wrapper is the 129th authenticated timing request.
+      await invoke(broker.hint, managerInspections(125));
+      const successor = JSON.parse((await invoke(broker.hint, wrapperChild)).stdout);
+      assert.equal(successor.profile, timingProfile);
+      assert.equal(successor.runtime.verificationMs, (timingProfile === 'slow-vm' ? 8 : 2) * 60_000);
+      assert.deepEqual((await broker.observe()).timing, [
+        { endpoint: 'predecessor', role: 'dev-preparation', profile: timingProfile },
+        { endpoint: 'predecessor', role: 'lifetime-wrapper', profile: timingProfile },
+        { endpoint: 'predecessor', role: 'manager', profile: timingProfile },
+        { endpoint: 'successor', role: 'manager', profile: timingProfile },
+        { endpoint: 'successor', role: 'lifetime-wrapper', profile: timingProfile },
       ]);
     } finally { await broker.close(); }
     await assert.rejects(invoke(broker.hint), /no matching live owner/);

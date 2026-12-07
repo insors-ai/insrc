@@ -114,9 +114,11 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       if (!binding.held(handle)) throw new Error('Private delivery lost its native owner lock');
       if (inFlight.size >= 8) { refuse(503); return; }
       const paths = request.url?.split('/') ?? [];
-      if (paths[1] === 'timing' && paths.length === 3 && timingRoles.has(paths[2])) {
-        if (timing.length >= 128) { refuse(503); return; }
-        timing.push({ role: paths[2], endpoint: active, profile: timingProfile });
+      const timingRole = paths[2];
+      if (paths[1] === 'timing' && paths.length === 3 && timingRoles.has(timingRole)) {
+        if (!timing.some(entry => entry.endpoint === active && entry.role === timingRole)) {
+          timing.push({ role: timingRole, endpoint: active, profile: timingProfile });
+        }
         if (timingProfile === 'normal') { refuse(204); return; }
         response.writeHead(200, { 'content-type': 'text/plain', 'content-length': timingProfile.length });
         response.end(timingProfile);

@@ -14,10 +14,10 @@ $public=$rsa.ExportParameters($false)
 $source=[IO.File]::ReadAllText((Join-Path $SourceRoot 'src/native/wsl-environment/bootstrap.cs')).Replace('__INSRC_WSL_INSTALLER_RSA_MODULUS__',[Convert]::ToBase64String($public.Modulus)).Replace('__INSRC_WSL_INSTALLER_LANE__','source')
 $observerSource=[IO.File]::ReadAllText((Join-Path $SourceRoot 'src/native/wsl-environment/observer.cs'))
 $references=@('System.Core.dll','System.Web.Extensions.dll')
-function Compile-Bootstrap([string]$Code,[string]$Output){Add-Type -TypeDefinition $Code -ReferencedAssemblies $references -OutputAssembly $Output -OutputType ConsoleApplication}
+function Compile-Bootstrap([string]$Code,[string]$Output){$tempSource=Join-Path $root ('compile-'+[Guid]::NewGuid().ToString('N')+'.cs');try{[IO.File]::WriteAllText($tempSource,$Code,$utf8);Add-Type -Path @($tempSource,(Join-Path $SourceRoot 'src/native/wsl-environment/profile-store.cs')) -ReferencedAssemblies $references -OutputAssembly $Output -OutputType ConsoleApplication}finally{[IO.File]::Delete($tempSource)}}
 function Hash-Bytes([byte[]]$Bytes){$sha=[Security.Cryptography.SHA256]::Create();try{return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}}
 function Sign-Inventory([string]$Role='installer',[string]$Lane='source'){
- $lines=@('insrc-wsl-bootstrap-inventory-v1',('lane='+$Lane),('role='+$Role),'operation=observe-v1','sequence=1')
+ $lines=@('insrc-wsl-bootstrap-inventory-v1',('lane='+$Lane),('role='+$Role),'operation=s1-fixed-v1','sequence=1')
  foreach($name in @('observer.exe','context-probe.exe','wsl-environment.ps1','wsl-environment-entry.ps1','wsl-environment-probe.sh','system-wsl.exe')){
   $path=Join-Path $root $name;if($name -ceq 'system-wsl.exe'){$path=Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'}
   $bytes=[IO.File]::ReadAllBytes($path);$lines+=($name+' '+$bytes.Length+' '+(Hash-Bytes $bytes))

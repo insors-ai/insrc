@@ -1,0 +1,222 @@
+{
+  "kind": "insrc-s1-t6-signed-development-v1",
+  "qualification": false,
+  "jobId": "6a89edbf-b50e-4ccc-bbff-f0fe739619d1",
+  "sourceHashes": {
+    "src/native/wsl-environment/bootstrap.cs": "31d8d7a7cf302c335a3e194764e4fa24b4f25768950a2bc01df3457b01703d39",
+    "src/native/wsl-environment/profile-store.cs": "b247d22f1607d5a670b1a226ba97f6d3f67058fabc49f7ea0328c07feb608b09",
+    "src/native/wsl-environment/observer.cs": "dd197418eb725e95e8aef9b91a33b29781c7ca636bc27b253b20fa8aaf7354a9",
+    "src/native/wsl-environment/context-probe.cs": "2ffb150d0c53e94b79527101b6ffcd303d7a0b5d759af4e84777df057caef9f4",
+    "scripts/wsl-environment.ps1": "adf4304b9fc779bfa4a49ce0a5ea2e72bf91d0e9b28b7430057f22eb19df2435",
+    "scripts/wsl-environment-entry.ps1": "a71f239ea7eadc04116e2e7360ba76a856b8dea9ebbd61e0a046ceb0ebf0a087",
+    "scripts/wsl-environment-probe.sh": "d005f7fa221dd4886aa3592fe0a33e1ad7a767583ec3e2f4e30a2cb3562f3889",
+    "scripts/__tests__/fixtures/wsl-preflight-signed.py": "145f5d1f69880a8e99145e9e8cac80835a4574a89afda61c1f27d2cda236e9a7",
+    "scripts/__tests__/fixtures/wsl-preflight-signed-linux.py": "d9ec73f18c4fd515d299df39b9b5a774c0bd6d918c532b6df59baab47f4dcc49",
+    "scripts/__tests__/fixtures/wsl-profile-native-driver.cs": "32e44ef6ef735f4f367e2c2f6a3114888241fe13035f2840b7d160b3dd2cd069",
+    "scripts/__tests__/fixtures/wsl-profile-native.py": "09c2f750b929681d4ccfe02edb2065b665012f43c7e19a6949d1921e219843db",
+    "src/native/source-actor/main.c": "46acf2a35016dac2585ee26ac6c9eef9079f3945f3ceffd84ca95e284f0981c5"
+  },
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ],
+  "run": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "authority": "ephemeral test issuer; genuine complete signed native bootstrap, not release qualification",
+    "hostProfiles": {
+      "initialize": {
+        "exitCode": 0,
+        "elapsedMs": 193,
+        "stdout": "{\"active\":null,\"domain\":\"wsl-host-profile-v1\",\"enrollmentId\":null,\"generation\":0,\"operation\":null,\"profileId\":\"signed-fixture\",\"recoveryRequired\":false,\"version\":1}\r\n",
+        "stderr": ""
+      },
+      "prepare": {
+        "exitCode": 0,
+        "elapsedMs": 198,
+        "stdout": "{\"active\":null,\"domain\":\"wsl-host-profile-v1\",\"enrollmentId\":\"67a8cfdf-46b3-4843-bb12-91b3a68afb92\",\"generation\":0,\"operation\":{\"committed\":false,\"payload\":{\"binding\":{\"distributionName\":\"Ubuntu-24.04\",\"filesystemPolicy\":\"wsl-linux\",\"generation\":1,\"installationId\":\"93df7502-5dbb-41b2-aa44-fa78d475e8c9\",\"linuxHome\":\"/home/subhoghosh\",\"linuxUid\":1000,\"linuxUser\":\"subhoghosh\",\"profileId\":\"signed-fixture\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"stateRoot\":\"/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/state\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"expectedGeneration\":0,\"intent\":{\"bootstrapArtifactDigest\":\"53d5c5975c6ee57e93276fc4da557333ebe2be2a21cd7f94260718fa7286bb75\",\"enrollmentId\":\"67a8cfdf-46b3-4843-bb12-91b3a68afb92\",\"installationPurpose\":\"qualification\",\"selection\":{\"distributionName\":\"Ubuntu-24.04\",\"filesystemPolicy\":\"wsl-linux\",\"generation\":1,\"linuxHome\":\"/home/subhoghosh\",\"linuxUid\":1000,\"linuxUser\":\"subhoghosh\",\"profileId\":\"signed-fixture\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"version\":1}},\"pendingDigest\":\"f413da80306b81e2a5da41d48fbc075039e1154b28cd8283afd6eebe78c50c65\"},\"profileId\":\"signed-fixture\",\"recoveryRequired\":false,\"version\":1}\r\n",
+        "stderr": ""
+      },
+      "commit": {
+        "exitCode": 0,
+        "elapsedMs": 185,
+        "stdout": "{\"active\":{\"distributionName\":\"Ubuntu-24.04\",\"filesystemPolicy\":\"wsl-linux\",\"generation\":1,\"installationId\":\"93df7502-5dbb-41b2-aa44-fa78d475e8c9\",\"linuxHome\":\"/home/subhoghosh\",\"linuxUid\":1000,\"linuxUser\":\"subhoghosh\",\"profileId\":\"signed-fixture\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"stateRoot\":\"/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/state\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"domain\":\"wsl-host-profile-v1\",\"enrollmentId\":\"67a8cfdf-46b3-4843-bb12-91b3a68afb92\",\"generation\":1,\"operation\":{\"committed\":true,\"payload\":{\"binding\":{\"distributionName\":\"Ubuntu-24.04\",\"filesystemPolicy\":\"wsl-linux\",\"generation\":1,\"installationId\":\"93df7502-5dbb-41b2-aa44-fa78d475e8c9\",\"linuxHome\":\"/home/subhoghosh\",\"linuxUid\":1000,\"linuxUser\":\"subhoghosh\",\"profileId\":\"signed-fixture\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"stateRoot\":\"/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/state\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"expectedGeneration\":0,\"intent\":{\"bootstrapArtifactDigest\":\"53d5c5975c6ee57e93276fc4da557333ebe2be2a21cd7f94260718fa7286bb75\",\"enrollmentId\":\"67a8cfdf-46b3-4843-bb12-91b3a68afb92\",\"installationPurpose\":\"qualification\",\"selection\":{\"distributionName\":\"Ubuntu-24.04\",\"filesystemPolicy\":\"wsl-linux\",\"generation\":1,\"linuxHome\":\"/home/subhoghosh\",\"linuxUid\":1000,\"linuxUser\":\"subhoghosh\",\"profileId\":\"signed-fixture\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"version\":1}},\"pendingDigest\":\"f413da80306b81e2a5da41d48fbc075039e1154b28cd8283afd6eebe78c50c65\"},\"profileId\":\"signed-fixture\",\"recoveryRequired\":false,\"version\":1}\r\n",
+        "stderr": ""
+      },
+      "deleteRefused": {
+        "exitCode": 2,
+        "elapsedMs": 172,
+        "stdout": "{\"phase\":\"unavailable\",\"reason\":\"profile-operation\",\"version\":1}\r\n",
+        "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+      },
+      "oversizeRefused": {
+        "exitCode": 2,
+        "elapsedMs": 96,
+        "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-unavailable\",\"version\":1}\r\n",
+        "stderr": ""
+      },
+      "operationNamedDistributionRefusedByObserver": {
+        "exitCode": 2,
+        "elapsedMs": 220,
+        "stdout": "{\"phase\":\"unavailable\",\"reason\":\"host-observation-unavailable\",\"version\":1}\r\n",
+        "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+      },
+      "prepareCommand": {
+        "version": 1,
+        "operation": "prepare",
+        "profileId": "signed-fixture",
+        "payload": {
+          "expectedGeneration": 0,
+          "intent": {
+            "version": 1,
+            "enrollmentId": "67a8cfdf-46b3-4843-bb12-91b3a68afb92",
+            "selection": {
+              "version": 1,
+              "profileId": "signed-fixture",
+              "generation": 1,
+              "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224",
+              "distributionName": "Ubuntu-24.04",
+              "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+              "linuxUser": "subhoghosh",
+              "linuxUid": 1000,
+              "linuxHome": "/home/subhoghosh",
+              "filesystemPolicy": "wsl-linux"
+            },
+            "bootstrapArtifactDigest": "53d5c5975c6ee57e93276fc4da557333ebe2be2a21cd7f94260718fa7286bb75",
+            "installationPurpose": "qualification"
+          },
+          "binding": {
+            "version": 1,
+            "profileId": "signed-fixture",
+            "generation": 1,
+            "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224",
+            "distributionName": "Ubuntu-24.04",
+            "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+            "linuxUser": "subhoghosh",
+            "linuxUid": 1000,
+            "linuxHome": "/home/subhoghosh",
+            "filesystemPolicy": "wsl-linux",
+            "installationId": "93df7502-5dbb-41b2-aa44-fa78d475e8c9",
+            "stateRoot": "/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/state"
+          }
+        }
+      },
+      "commitCommand": {
+        "version": 1,
+        "operation": "commit",
+        "profileId": "signed-fixture",
+        "payload": {
+          "expectedGeneration": 0,
+          "enrollmentId": "67a8cfdf-46b3-4843-bb12-91b3a68afb92",
+          "pendingDigest": "f413da80306b81e2a5da41d48fbc075039e1154b28cd8283afd6eebe78c50c65"
+        }
+      },
+      "authority": "host metadata only, no Linux enrollment; compile-time private fixture root"
+    },
+    "normal": {
+      "exitCode": 0,
+      "elapsedMs": 8886,
+      "stdout": "{\"hostAfterBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJhZnRlciIsInZlcnNpb24iOjF9\",\"hostBeforeBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJiZWZvcmUiLCJ2ZXJzaW9uIjoxfQ==\",\"linuxBase64\":\"eyJib290SWQiOiJlZWYyZWE3Yy0xYmVhLTQwMWMtODQyNi00NjY3Nzg0OGI4MGIiLCJjYXBhYmlsaXRpZXMiOnsiZGlyZWN0b3J5RnN5bmMiOnRydWUsImZpbGVGc3luYyI6dHJ1ZSwiZmxvY2siOnRydWUsIm5vRm9sbG93Ijp0cnVlLCJwZWVyQ3JlZGVudGlhbHMiOnRydWUsInBlZXJQaWRmZCI6dHJ1ZSwicGlkZmQiOnRydWUsInJlbmFtZSI6dHJ1ZSwic2lnbmFsWmVybyI6dHJ1ZSwic29ja2V0Ijp0cnVlLCJzdWJyZWFwZXIiOnRydWV9LCJkaXN0cmlidXRpb25OYW1lIjoiVWJ1bnR1LTI0LjA0IiwiZGlzdHJpYnV0aW9uUmVsZWFzZSI6InVidW50dToyNC4wNDpVYnVudHUgMjQuMDQuNSBMVFMiLCJmaXh0dXJlQ2xvc2VkIjp0cnVlLCJnaWQiOjEwMDAsImdsaWJjVmVyc2lvbiI6IjIuMzkiLCJob21lIjoiL2hvbWUvc3ViaG9naG9zaCIsImhvc3RBcmNoIjoieDY0IiwiaG9zdEJ1aWxkIjoiMjYzMDAuOTk3NCIsImtlcm5lbFJlbGVhc2UiOiI2LjE4LjU4LjEtbWljcm9zb2Z0LXN0YW5kYXJkLVdTTDIiLCJrZXJuZWxWZXJzaW9uIjoiIzEgU01QIFBSRUVNUFRfRFlOQU1JQyBUdWUgT2N0IDI3IDAwOjI0OjExIFVUQyAyMDI2IiwibGludXhBcmNoIjoieDY0IiwicGhhc2UiOiJvYnNlcnZlZCIsInByZXNlbmNlIjoid3NsIiwicHJvZmlsZSI6InMxLXQ1LXNpZ25lZC1kZXZlbG9wbWVudC1vbmx5IiwicmVnaXN0cmF0aW9uSWRlbnRpdHkiOiJ3c2wtcmVnLXYxOjlmOGMxODJkLWVkMWUtNDA0ZC04ZjcxLWIxMjk0ZWJiZDE3NjozNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDA6Mzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9vdHMiOlt7ImRldmljZSI6IjIwOTYiLCJleGlzdGluZ1BhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3N0YXRlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NjciLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3N0YXRlIiwicm9sZSI6InN0YXRlIn0seyJkZXZpY2UiOiIyMDk2IiwiZXhpc3RpbmdQYXRoIjoiL2hvbWUvc3ViaG9naG9zaC8uaW5zcmMtd3NsLXNpZ25lZC10NS00YXhlMjJuYi9ydW50aW1lIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzEiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3J1bnRpbWUiLCJyb2xlIjoicnVudGltZSJ9LHsiZGV2aWNlIjoiMjA5NiIsImV4aXN0aW5nUGF0aCI6Ii9ob21lL3N1YmhvZ2hvc2gvLmluc3JjLXdzbC1zaWduZWQtdDUtNGF4ZTIybmIvc291cmNlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzMiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3NvdXJjZSIsInJvbGUiOiJzb3VyY2UifSx7ImRldmljZSI6IjIwOTYiLCJleGlzdGluZ1BhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2J1aWxkIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzkiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2J1aWxkIiwicm9sZSI6ImJ1aWxkIn0seyJkZXZpY2UiOiIyMDk2IiwiZXhpc3RpbmdQYXRoIjoiL2hvbWUvc3ViaG9naG9zaC8uaW5zcmMtd3NsLXNpZ25lZC10NS00YXhlMjJuYi9maXh0dXJlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI5NTQiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2ZpeHR1cmUiLCJyb2xlIjoiZml4dHVyZSJ9XSwidWlkIjoxMDAwLCJ1c2VyIjoic3ViaG9naG9zaCIsInZlcnNpb24iOjEsIndpbmRvd3NPd25lclNpZCI6IlMtMS0xMi0xLTMzMDI1MzMzODMtMTE3MTc4OTgyMS04NzkxMTYxNzgtMTgwMzY5NjIyNCIsIndzbEV4ZWN1dGFibGVWZXJzaW9uIjoiMTAuMC4yNjEwMC44NzM3IChXaW5CdWlsZC4xNjAxMDEuMDgwMCkiLCJ3c2xWZXJzaW9uIjoiMy4wLjUuMCJ9Cg==\",\"version\":1}\r\n",
+      "stderr": ""
+    },
+    "restricted": {
+      "exitCode": 0,
+      "elapsedMs": 693,
+      "stdout": "{\"hostAfterBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJhZnRlciIsInZlcnNpb24iOjF9\",\"hostBeforeBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJiZWZvcmUiLCJ2ZXJzaW9uIjoxfQ==\",\"linuxBase64\":\"eyJib290SWQiOiJlZWYyZWE3Yy0xYmVhLTQwMWMtODQyNi00NjY3Nzg0OGI4MGIiLCJjYXBhYmlsaXRpZXMiOnsiZGlyZWN0b3J5RnN5bmMiOnRydWUsImZpbGVGc3luYyI6dHJ1ZSwiZmxvY2siOnRydWUsIm5vRm9sbG93Ijp0cnVlLCJwZWVyQ3JlZGVudGlhbHMiOnRydWUsInBlZXJQaWRmZCI6dHJ1ZSwicGlkZmQiOnRydWUsInJlbmFtZSI6dHJ1ZSwic2lnbmFsWmVybyI6dHJ1ZSwic29ja2V0Ijp0cnVlLCJzdWJyZWFwZXIiOnRydWV9LCJkaXN0cmlidXRpb25OYW1lIjoiVWJ1bnR1LTI0LjA0IiwiZGlzdHJpYnV0aW9uUmVsZWFzZSI6InVidW50dToyNC4wNDpVYnVudHUgMjQuMDQuNSBMVFMiLCJmaXh0dXJlQ2xvc2VkIjp0cnVlLCJnaWQiOjEwMDAsImdsaWJjVmVyc2lvbiI6IjIuMzkiLCJob21lIjoiL2hvbWUvc3ViaG9naG9zaCIsImhvc3RBcmNoIjoieDY0IiwiaG9zdEJ1aWxkIjoiMjYzMDAuOTk3NCIsImtlcm5lbFJlbGVhc2UiOiI2LjE4LjU4LjEtbWljcm9zb2Z0LXN0YW5kYXJkLVdTTDIiLCJrZXJuZWxWZXJzaW9uIjoiIzEgU01QIFBSRUVNUFRfRFlOQU1JQyBUdWUgT2N0IDI3IDAwOjI0OjExIFVUQyAyMDI2IiwibGludXhBcmNoIjoieDY0IiwicGhhc2UiOiJvYnNlcnZlZCIsInByZXNlbmNlIjoid3NsIiwicHJvZmlsZSI6InMxLXQ1LXNpZ25lZC1kZXZlbG9wbWVudC1vbmx5IiwicmVnaXN0cmF0aW9uSWRlbnRpdHkiOiJ3c2wtcmVnLXYxOjlmOGMxODJkLWVkMWUtNDA0ZC04ZjcxLWIxMjk0ZWJiZDE3NjozNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDA6Mzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9vdHMiOlt7ImRldmljZSI6IjIwOTYiLCJleGlzdGluZ1BhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3N0YXRlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NjciLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3N0YXRlIiwicm9sZSI6InN0YXRlIn0seyJkZXZpY2UiOiIyMDk2IiwiZXhpc3RpbmdQYXRoIjoiL2hvbWUvc3ViaG9naG9zaC8uaW5zcmMtd3NsLXNpZ25lZC10NS00YXhlMjJuYi9ydW50aW1lIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzEiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3J1bnRpbWUiLCJyb2xlIjoicnVudGltZSJ9LHsiZGV2aWNlIjoiMjA5NiIsImV4aXN0aW5nUGF0aCI6Ii9ob21lL3N1YmhvZ2hvc2gvLmluc3JjLXdzbC1zaWduZWQtdDUtNGF4ZTIybmIvc291cmNlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzMiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3NvdXJjZSIsInJvbGUiOiJzb3VyY2UifSx7ImRldmljZSI6IjIwOTYiLCJleGlzdGluZ1BhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2J1aWxkIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzkiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2J1aWxkIiwicm9sZSI6ImJ1aWxkIn0seyJkZXZpY2UiOiIyMDk2IiwiZXhpc3RpbmdQYXRoIjoiL2hvbWUvc3ViaG9naG9zaC8uaW5zcmMtd3NsLXNpZ25lZC10NS00YXhlMjJuYi9maXh0dXJlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI5NTQiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2ZpeHR1cmUiLCJyb2xlIjoiZml4dHVyZSJ9XSwidWlkIjoxMDAwLCJ1c2VyIjoic3ViaG9naG9zaCIsInZlcnNpb24iOjEsIndpbmRvd3NPd25lclNpZCI6IlMtMS0xMi0xLTMzMDI1MzMzODMtMTE3MTc4OTgyMS04NzkxMTYxNzgtMTgwMzY5NjIyNCIsIndzbEV4ZWN1dGFibGVWZXJzaW9uIjoiMTAuMC4yNjEwMC44NzM3IChXaW5CdWlsZC4xNjAxMDEuMDgwMCkiLCJ3c2xWZXJzaW9uIjoiMy4wLjUuMCJ9Cg==\",\"version\":1}\r\n",
+      "stderr": ""
+    },
+    "warm": {
+      "exitCode": 0,
+      "elapsedMs": 675,
+      "stdout": "{\"hostAfterBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJhZnRlciIsInZlcnNpb24iOjF9\",\"hostBeforeBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJiZWZvcmUiLCJ2ZXJzaW9uIjoxfQ==\",\"linuxBase64\":\"eyJib290SWQiOiJlZWYyZWE3Yy0xYmVhLTQwMWMtODQyNi00NjY3Nzg0OGI4MGIiLCJjYXBhYmlsaXRpZXMiOnsiZGlyZWN0b3J5RnN5bmMiOnRydWUsImZpbGVGc3luYyI6dHJ1ZSwiZmxvY2siOnRydWUsIm5vRm9sbG93Ijp0cnVlLCJwZWVyQ3JlZGVudGlhbHMiOnRydWUsInBlZXJQaWRmZCI6dHJ1ZSwicGlkZmQiOnRydWUsInJlbmFtZSI6dHJ1ZSwic2lnbmFsWmVybyI6dHJ1ZSwic29ja2V0Ijp0cnVlLCJzdWJyZWFwZXIiOnRydWV9LCJkaXN0cmlidXRpb25OYW1lIjoiVWJ1bnR1LTI0LjA0IiwiZGlzdHJpYnV0aW9uUmVsZWFzZSI6InVidW50dToyNC4wNDpVYnVudHUgMjQuMDQuNSBMVFMiLCJmaXh0dXJlQ2xvc2VkIjp0cnVlLCJnaWQiOjEwMDAsImdsaWJjVmVyc2lvbiI6IjIuMzkiLCJob21lIjoiL2hvbWUvc3ViaG9naG9zaCIsImhvc3RBcmNoIjoieDY0IiwiaG9zdEJ1aWxkIjoiMjYzMDAuOTk3NCIsImtlcm5lbFJlbGVhc2UiOiI2LjE4LjU4LjEtbWljcm9zb2Z0LXN0YW5kYXJkLVdTTDIiLCJrZXJuZWxWZXJzaW9uIjoiIzEgU01QIFBSRUVNUFRfRFlOQU1JQyBUdWUgT2N0IDI3IDAwOjI0OjExIFVUQyAyMDI2IiwibGludXhBcmNoIjoieDY0IiwicGhhc2UiOiJvYnNlcnZlZCIsInByZXNlbmNlIjoid3NsIiwicHJvZmlsZSI6InMxLXQ1LXNpZ25lZC1kZXZlbG9wbWVudC1vbmx5IiwicmVnaXN0cmF0aW9uSWRlbnRpdHkiOiJ3c2wtcmVnLXYxOjlmOGMxODJkLWVkMWUtNDA0ZC04ZjcxLWIxMjk0ZWJiZDE3NjozNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDA6Mzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9vdHMiOlt7ImRldmljZSI6IjIwOTYiLCJleGlzdGluZ1BhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3N0YXRlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NjciLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3N0YXRlIiwicm9sZSI6InN0YXRlIn0seyJkZXZpY2UiOiIyMDk2IiwiZXhpc3RpbmdQYXRoIjoiL2hvbWUvc3ViaG9naG9zaC8uaW5zcmMtd3NsLXNpZ25lZC10NS00YXhlMjJuYi9ydW50aW1lIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzEiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3J1bnRpbWUiLCJyb2xlIjoicnVudGltZSJ9LHsiZGV2aWNlIjoiMjA5NiIsImV4aXN0aW5nUGF0aCI6Ii9ob21lL3N1YmhvZ2hvc2gvLmluc3JjLXdzbC1zaWduZWQtdDUtNGF4ZTIybmIvc291cmNlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzMiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL3NvdXJjZSIsInJvbGUiOiJzb3VyY2UifSx7ImRldmljZSI6IjIwOTYiLCJleGlzdGluZ1BhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2J1aWxkIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI4NzkiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2J1aWxkIiwicm9sZSI6ImJ1aWxkIn0seyJkZXZpY2UiOiIyMDk2IiwiZXhpc3RpbmdQYXRoIjoiL2hvbWUvc3ViaG9naG9zaC8uaW5zcmMtd3NsLXNpZ25lZC10NS00YXhlMjJuYi9maXh0dXJlIiwiZXhpc3RzIjp0cnVlLCJmaWxlc3lzdGVtVHlwZSI6ImV4dDQiLCJmaWxlc3lzdGVtVXVpZCI6IjI1ZWYxN2NiLWRlYzAtNDMwMC04OTYzLTMxMjVkMDEwNTM3OSIsImlub2RlIjoiMTI5NTQiLCJtb3VudElkIjoiODUiLCJtb3VudFJvb3QiOiIvIiwibW91bnRUYXJnZXQiOiIvIiwib3B0aW9ucyI6WyJyZWxhdGltZSIsInJ3Il0sInBhdGgiOiIvaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtc2lnbmVkLXQ1LTRheGUyMm5iL2ZpeHR1cmUiLCJyb2xlIjoiZml4dHVyZSJ9XSwidWlkIjoxMDAwLCJ1c2VyIjoic3ViaG9naG9zaCIsInZlcnNpb24iOjEsIndpbmRvd3NPd25lclNpZCI6IlMtMS0xMi0xLTMzMDI1MzMzODMtMTE3MTc4OTgyMS04NzkxMTYxNzgtMTgwMzY5NjIyNCIsIndzbEV4ZWN1dGFibGVWZXJzaW9uIjoiMTAuMC4yNjEwMC44NzM3IChXaW5CdWlsZC4xNjAxMDEuMDgwMCkiLCJ3c2xWZXJzaW9uIjoiMy4wLjUuMCJ9Cg==\",\"version\":1}\r\n",
+      "stderr": ""
+    },
+    "authenticationTimeout": {
+      "exitCode": 2,
+      "elapsedMs": 12071,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"timeout\",\"version\":1}\r\n",
+      "stderr": ""
+    },
+    "tamperedAsset": {
+      "exitCode": 2,
+      "elapsedMs": 130,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"asset-digest\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "invalidSignature": {
+      "exitCode": 2,
+      "elapsedMs": 131,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-signature\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "wrongRole": {
+      "exitCode": 2,
+      "elapsedMs": 126,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"inventory-subject\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "wrongLane": {
+      "exitCode": 2,
+      "elapsedMs": 128,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"inventory-subject\",\"version\":1}\r\n",
+      "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "wrongContext": {
+      "exitCode": 2,
+      "elapsedMs": 328,
+      "stdout": "{\"phase\":\"unavailable\",\"reason\":\"linux-probe-unavailable\",\"version\":1}\r\n",
+      "stderr": "insrc Linux diagnostic-base64 aW5zcmMgTGludXggb2JzZXJ2YXRpb246IFJlZnVzYWwK\r\ninsrc WSL bootstrap: InvalidDataException\r\n"
+    },
+    "fixtureEmpty": true,
+    "profile": {
+      "profile": "s1-t5-signed-development-only",
+      "kernelRelease": "6.18.58.1-microsoft-standard-WSL2",
+      "kernelVersion": "#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026",
+      "distributionRelease": "ubuntu:24.04:Ubuntu 24.04.5 LTS",
+      "glibcVersion": "2.39",
+      "hostBuild": "26300.9974",
+      "wslVersion": "3.0.5.0",
+      "wslExecutableVersion": "10.0.26100.8737 (WinBuild.160101.0800)",
+      "contextProbeSha256": "7ad98d3be8bce6eabebb90f1d2371dcbbb64ec1a0c035eafafbeff9c295449b3",
+      "sourceActorPath": "/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/source-actor",
+      "sourceActorSha256": "22f229ac84c829921946211e53c7e23fbff8c2b9c11298e77d6bc074cdd4929d"
+    },
+    "request": {
+      "version": 1,
+      "user": "subhoghosh",
+      "home": "/home/subhoghosh",
+      "roots": {
+        "state": "/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/state",
+        "runtime": "/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/runtime",
+        "source": "/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/source",
+        "build": "/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/build",
+        "fixture": "/home/subhoghosh/.insrc-wsl-signed-t5-4axe22nb/fixture"
+      }
+    },
+    "inventoryBase64": "aW5zcmMtd3NsLWJvb3RzdHJhcC1pbnZlbnRvcnktdjEKbGFuZT1zb3VyY2UKcm9sZT1pbnN0YWxsZXIKb3BlcmF0aW9uPXMxLWZpeGVkLXYxCnNlcXVlbmNlPTEKb2JzZXJ2ZXIuZXhlIDE5NDU2IDdhOTdhNGMxOWY1YWQ4ZGQ3YTI1ZTQwMDdlYTZhZWI1MWQ0ODBjYTI5ZTk5NTllZWEzZGVkZWNhZDI5OWYyNjUKY29udGV4dC1wcm9iZS5leGUgMzMyODAgN2FkOThkM2JlOGJjZTZlYWJlYmI5MGYxZDIzNzFkY2JiYjY0ZWMxYTBjMDM1ZWFmYWZiZWZmOWMyOTU0NDliMwp3c2wtZW52aXJvbm1lbnQucHMxIDEyMjk4IGFkZjQzMDRiOWZjNzc5YmZhNGE0OWNlMGE1ZWEyZTcyYmY5MWQwZTliMjhiNzQzMDA1N2YyMmViMTlkZjI0MzUKd3NsLWVudmlyb25tZW50LWVudHJ5LnBzMSAxMzU1IGE3MWYyMzllYTdlYWRjMDQxMTZlMmU3MzYwYmE3NmE4NTZiOGRlYTllYmJkNjFlMGEwNDZjZWIwZWJmMGEwODcKd3NsLWVudmlyb25tZW50LXByb2JlLnNoIDIyODEwIDc0OTI2MWI2MTk5YjgwYmVkMTJlZWE2MmZlY2ZmZDczNTc0MDZiYzc1ZDJmMTdhZWFkYzY1MWQ5MGNiZDExYjYKc3lzdGVtLXdzbC5leGUgMjc0NDMyIDUxZDkyZTZlNTY1MTYyZjRhODRmMmM5YjM0Y2MzMjBhZTI0ZjNkNWEyYzYxNDFmYWM0YjhkMTIyYjA1MTQ2ZmMK",
+    "signatureBase64": "J/sR8/Kk2JZfYm+PFiDe6fG1CN0Tw8hGtdITMCMddUvX6wF+BD2JT+tnaja2jNNcDDvN9asXrrCSEZVr2/zLCpH4BS5M1qfLeGwWy8f2T56Vf2NFnuGtuRN2bP9vhb0CMF+bWXbar3olVKp6kZt7BpBR7mUmGWvaxtC82BZzAC9NQ/FZDCdpe5kjs2qPT96SkAiTDfYvIO7nQdAi02Jzoz1bPSe/mxjizmQumTT0kwRcTvQZzmHA1iv6Jg1uKcPy2UlCI05wtjgkhxva9GAp4PWb3y3TAIlv12dWVWEFHWYUrR8F+lCVedrSb1WFhiBHWYp3m3dDmCep75YT1f6CfpOBiKK16kpkukg/xzCPvIsHBUE/09Rry6bYEJJYJx3MwpKW1wY2MPZ7F3Mru/RWSvw1N6P0+0QJzgG3WGFwAu4f8t6Pjn2qWnOVX2JEneXxuvrmqwW10I71ZPCONkanwAtCQvYFSDIXnSoHn3g+kvuiOQknw8v0lBDWNNqsq05i",
+    "publicModulusBase64": "2EuCBsRo9oNbTywG1Dj41FAspXyJ3Kaf6zWdb/fGjZ8FlL+bS67EMTq26NH0Ljw7JiCMis07t235eblY2BfVXlzYCLGmXoU+zUGQbzjQj9zTOElZaCjIpojF1wozT/pU6XQGaAvE9XO0NqaYIdI+ejx+/IXymZSJr5/ZY5768UsQ7ue/2fsOXNDUTW92aI2g/akoaLti1BcgqLF8FFB5aPtnK5vHJjnugPIyVN7Ra4DzzM8EfAivld4WwealNB13T1QC9Jc+B/alyojPQB1TgAMNg1ewvXuLi3rcpfbxj2pG5VRR02sjX5B5X6wS4FEJFYFg9tRXVs6T9wCPrAuRvL2/Iy6YTJ+BmQ9T/EhMH2osGgJgpNZsZHLSAVd0jFt1y6iLBi8DkxhCNpEA0h7mEE8dHbed8QIux9a+Ec27Df6KvSztIKCn+t2x4QWbKEUZF6y2oxWzxNIJvz99D+Mt0g+0fJ14sLtve5imDYgc42zVZFRjsZHJaoxBhxRa/4ad",
+    "bootstrapSha256": "53d5c5975c6ee57e93276fc4da557333ebe2be2a21cd7f94260718fa7286bb75",
+    "contextSha256": "7ad98d3be8bce6eabebb90f1d2371dcbbb64ec1a0c035eafafbeff9c295449b3",
+    "compilation": "AppData\\Local\\Temp\\insrc-wsl-signed-t5-934428a84f6741c0aa486f4651c4d9c3\\context-probe.cs(87,85): warning CS0162: Unreachable code detected\r\n",
+    "currentWindowsFixtureCleanupConfirmed": true,
+    "currentLinuxFixtureCleanupConfirmed": true
+  }
+}

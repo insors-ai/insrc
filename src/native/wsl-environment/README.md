@@ -68,6 +68,68 @@ client alone does not prove Linux actor closure; required Linux/context probes
 retain their own bounded observation/fixture checks. Unconfirmed native resources
 produce unavailable rather than a positive observation.
 
+## Private host profile metadata (t6)
+
+`profile-store.cs` is compiled into that same independently trusted root. The
+signed inventory now requires `operation=s1-fixed-v1`; an old observation-only
+inventory cannot authorize the expanded image. Installer purpose remains distinct
+from application authority. External measured assets and their verification remain
+required even for metadata operations. There is no host Node prerequisite.
+
+The fixed invocation is `profile-v1 warm` or `profile-v1 cold`, with one bounded
+UTF-8 JSON request on stdin (at most 64KiB). The parent reads and forwards the
+request under its existing job/deadline; operation selection uses the verb, never
+the distribution name. The wire has exactly `version`, `operation`, `profileId`
+and `payload`. Integers use their canonical nonnegative decimal representation.
+The TypeScript `wsl-host-profiles.ts` port encodes and strictly checks these data
+messages; the real owner adapter/packaged image is t9.
+
+| Operation | Payload and effect |
+| --- | --- |
+| `initialize` | Empty payload; explicitly create one empty named profile. Existing or interrupted directories refuse adoption. |
+| `prepare` | Exact `expectedGeneration`, sc1 `intent`, prospective sc1 `binding`; require next generation, current token SID and identical selection fields. Persist a bounded pending operation; it is not active. |
+| `commit` | Exact enrollment UUID, pending digest and expected prior generation. Publish one binding through a committed journal frame. Exact retries join only while that generation is still current. |
+| `inspect` | Exact enrollment UUID, including when its operation is absent. Return only the named profile/operation. Partial tails preserve bytes, report recovery and suppress active output. |
+
+The production root is fixed under the current user's LocalApplicationData at
+`insrc-wsl-profiles-v1`. Each case-sensitive profile ID hashes to its own directory;
+its generation starts at zero and fences only that profile. Multiple profiles may
+reference the same installation UUID without comparing their counters. This stores
+metadata only, never releases, backend files or a second Linux release selector.
+Host commit alone proves no Linux enrollment; t8 must reconcile both owners before
+exposing a usable binding.
+
+Every component is opened without following reparses, relative to the retained
+parent handle after the drive root. Native handle queries require local fixed-drive
+NTFS, stable volume/file identities, protected current-user-only owner/DACLs and
+single-link regular files. Ancestor handles exclude deletion; rechecks bracket
+publication. Files are opened through those handles, not a caller-supplied path.
+The retained zero-length guard uses fail-immediately `LockFileEx`; contention is
+refusal, with no PID lookup, lock-file replacement or stale-lock theft. The shared
+guard serializes access but each profile has its own generation fence.
+
+New directories are populated privately, files flushed, then published with
+`MoveFileExW(MOVEFILE_WRITE_THROUGH)` and identity read-back. Existing profiles use
+a bounded append-only hash-chained journal; the committed frame is the logical
+active pointer under the kernel lock. Writes use native write-through handles,
+`FlushFileBuffers` and exact read-back before a result. Reads also flush before
+reconciling a complete but previously unacknowledged frame. Any failed acknowledgement
+remains failure; a partial tail blocks further writes and is never truncated.
+There is no profile/record deletion, rollback, implicit selection or migration.
+Limits are 256 profiles, 256 enrollment operations per profile, one uncommitted
+operation per profile, a 4MiB journal and bounded 64KiB messages. Response capacity,
+including a future commit, is checked before preparing a new operation.
+
+These are documented Windows file operations, not a claim of distributed atomicity
+or completed power-loss qualification. See Microsoft's
+[file caching](https://learn.microsoft.com/en-us/windows/win32/fileio/file-caching),
+[FlushFileBuffers](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers),
+[MoveFileEx](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw),
+[LockFileEx](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex)
+and [GetSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-getsecurityinfo)
+contracts. Native development fixtures cover actual NTFS/ACL/locking behavior;
+t16/t17 still own final packaging, replacement, crash and runtime qualification.
+
 Development probes established one real registration/UID and an initial
 before/after observation with malformed-name refusals. They do not establish
 signed bootstrap admission, registration replacement/reparse fault coverage,
@@ -136,4 +198,4 @@ private Linux home directory and synthetic per-run policy, compiles the unchange
 source actor, exercises positive/refusal cases and removes that current fixture
 after successful closure. Its outputs do not qualify a product or grant support.
 T9 packaging and t16/t17 complete native fault/owned-runtime qualification remain
-required; normal bootstrap imports continue to honor OS script policy.
+required; the native root does not execute compatibility PowerShell scripts or change OS script policy.

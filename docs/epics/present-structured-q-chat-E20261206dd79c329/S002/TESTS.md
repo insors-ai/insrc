@@ -190,18 +190,18 @@ Run at 2026-12-07T07:01:07.512Z on commit `b800f9fa3`. Tests check: **passed**. 
 
 ## t9
 
-Run at 2026-12-07T07:14:51.761Z on commit `74894db5e`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+Run at 2026-12-07T12:11:15.186Z on commit `4df4be2c3`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 the gate ran no test: every named test of this Task was reported by the builder
 
 **smoke: S002 backend and extension build typecheck bundle and browser import boundaries pass**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: canonical buildStages, prepared, bundleProbe (client and renderer only), result=pass; run 2b12123a-3ab4-4e78-862d-abd603e977dd
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: run a572d9f8-f5f0-410f-91b6-7019dcebd5c1, result pass, 967/967 tests across 29 files, canonical builds/typechecks/bundle and fresh browser/timing checks
 
 **smoke: All S002 acceptance and affected S001 legacy regression cases pass without missing or skipped required coverage**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: totals 964/964 across 29 files; complete TAP, literal declared-title checks, zero fail/cancelled/skipped/todo; browserEvidence includes current-source browser and timing checks
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: run a572d9f8-f5f0-410f-91b6-7019dcebd5c1, result pass, 967/967 tests across 29 files, canonical builds/typechecks/bundle and fresh browser/timing checks
 
 **smoke: S002 critical self-review and qualification evidence bind the exact source snapshot and approved upstream artifacts**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/SELF-REVIEW.md and qualification.json: exact sourceManifest, approvedArtifacts, sourceCommit and cleanup.confirmedClosed=true
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/SELF-REVIEW.md and qualification.json: exact current sourceManifest, approvedArtifacts, sourceCommit 25ffa07bc, confirmedClosed cleanup

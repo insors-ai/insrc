@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 19,
-        "contentHash": "db29e115135e120e861d2c8d85e846b4699eb8dd8c6954748d4eb18b45ef29d4",
-        "at": "2026-12-07T07:14:52.109Z",
+        "number": 21,
+        "contentHash": "f5a3ab904b7de8a44c88684fccedbe6e2e6cca6b32875986353e6d7fe1486901",
+        "at": "2026-12-07T12:11:15.353Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s2",
     "createdAt": "2026-12-07T05:20:18.102Z",
-    "updatedAt": "2026-12-07T07:14:51.761Z",
+    "updatedAt": "2026-12-07T12:11:15.186Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 19
+    "revision": 21
   },
   "body": {
     "tasks": [
@@ -489,8 +489,8 @@
       },
       {
         "taskId": "t9",
-        "commit": "74894db5e",
-        "ranAt": "2026-12-07T07:14:51.761Z",
+        "commit": "4df4be2c3",
+        "ranAt": "2026-12-07T12:11:15.186Z",
         "testsPassed": true,
         "tests": [
           {
@@ -501,7 +501,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: canonical buildStages, prepared, bundleProbe (client and renderer only), result=pass; run 2b12123a-3ab4-4e78-862d-abd603e977dd"
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: run a572d9f8-f5f0-410f-91b6-7019dcebd5c1, result pass, 967/967 tests across 29 files, canonical builds/typechecks/bundle and fresh browser/timing checks"
             }
           },
           {
@@ -512,7 +512,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: totals 964/964 across 29 files; complete TAP, literal declared-title checks, zero fail/cancelled/skipped/todo; browserEvidence includes current-source browser and timing checks"
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: run a572d9f8-f5f0-410f-91b6-7019dcebd5c1, result pass, 967/967 tests across 29 files, canonical builds/typechecks/bundle and fresh browser/timing checks"
             }
           },
           {
@@ -523,7 +523,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/SELF-REVIEW.md and qualification.json: exact sourceManifest, approvedArtifacts, sourceCommit and cleanup.confirmedClosed=true"
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/SELF-REVIEW.md and qualification.json: exact current sourceManifest, approvedArtifacts, sourceCommit 25ffa07bc, confirmedClosed cleanup"
             }
           }
         ],

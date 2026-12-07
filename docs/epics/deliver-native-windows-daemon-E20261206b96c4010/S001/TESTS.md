@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 32 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 37 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -127,3 +127,23 @@ Run at 2026-12-07T12:07:30.512Z on commit `5e9d60982`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/shared/__tests__/wsl-environment.test.ts` | 0 | 3 | 0.5 s |  |
+
+## t6
+
+Run at 2026-12-07T13:05:43.070Z on commit `1664ec484`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Private host profiles refuse broad ACL/reparse substitution and uncertain generation publication**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch | `src/shared/__tests__/wsl-host-profiles.test.ts` |
+| pass | Host profile metadata preserves pending state and refuses uncertain or forged active publication | `src/shared/__tests__/wsl-host-profiles.test.ts` |
+| pass | Commit replies bind the exact enrollment digest and independently fenced profile generation | `src/shared/__tests__/wsl-host-profiles.test.ts` |
+| pass | Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success | `src/shared/__tests__/wsl-host-profiles.test.ts` |
+| pass | Recorded native NTFS profile evidence matches source and strict host codecs | `src/shared/__tests__/wsl-host-profiles.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/shared/__tests__/wsl-host-profiles.test.ts` | 0 | 5 | 0.4 s |  |

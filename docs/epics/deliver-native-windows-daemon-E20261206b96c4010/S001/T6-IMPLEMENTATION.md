@@ -91,3 +91,7 @@ Evidence: [native profile cases](../evidence/s1-t6-native-profile-development-20
 [signed root journey](../evidence/s1-t6-signed-development-2026-12-07.json),
 [independent RSA/codec checks](../evidence/s1-t6-independent-checks-2026-12-07.json)
 and [source validation](../evidence/s1-t6-source-validation-2026-12-07.json).
+
+Registered validation passed all three acceptance checks, typechecking and all
+five mapped source/evidence cases. The [registered verdict](../evidence/s1-t6-registered-gate-2026-12-07.json)
+retains the exact checks and commands. No per-task BUILD approval is requested.

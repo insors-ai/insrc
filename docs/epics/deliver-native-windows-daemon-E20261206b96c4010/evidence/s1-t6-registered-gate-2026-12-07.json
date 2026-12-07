@@ -1,0 +1,125 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t6",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Reject inherited broad write ACLs, reparse traversal, substituted paths and incompatible/partial records. Locked read/compare/publish/fsync/read-back never guesses success on uncertainty.",
+        "satisfied": true,
+        "evidence": "profile-store.cs validates protected current-user-only ACLs, no-reparse handles, file identities and single-link files. Execute holds LockFileEx through replay, generation comparison, append, FlushFileBuffers and exact read-back; errors propagate and partial tails fence writes. The native fixture exercises ACL, reparse, substitution, incompatible/partial records and injected persistence failures. The daemon-passed evidence test checks source hashes and the recorded 37 native cases."
+      },
+      {
+        "check": "A committed generation maps one profile to one installation; generation fencing is per profile and multiple profiles may share an installation without comparing unrelated generation counters.",
+        "satisfied": true,
+        "evidence": "Each hashed profile directory owns its journal and replayed generation. Commit requires the exact pending digest and expected profile generation, then assigns one binding. The native fixture commits profiles A and B to the same installation while asserting independent generations of 2 and 1; codec tests reject forged generation and profile replies."
+      },
+      {
+        "check": "No implicit default selection, silent adoption, stale lock theft or user-state deletion; interrupted records remain inspectable by exact enrollment id.",
+        "satisfied": true,
+        "evidence": "Initialize explicitly creates an empty named profile and refuses existing or interrupted directories. Only initialize/inspect/prepare/commit are accepted; no deletion or lock-stealing operation exists. Inspect requires an enrollment UUID, preserves pending records and suppresses active output during partial-tail recovery. Native cases verify empty state, adoption refusal, lock contention and exact-intent inspection after interruptions."
+      },
+      {
+        "check": "integration: Private host profiles refuse broad ACL/reparse substitution and uncertain generation publication",
+        "satisfied": true,
+        "evidence": "All five daemon-listed tests exist and exercise their stated codec, context, fencing and immutable-boundary behavior. The recorded-native test verifies source-bound Windows evidence; its inspected native driver performs actual ACL/reparse/substitution/locking operations and persistence fault injection. Windows evidence is explicitly development evidence, not final release qualification."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "The implementation satisfies the acceptance checks; changes are confined to host profile persistence, required fixed-bootstrap integration, fixtures and supporting evidence. Daemon typecheck and focused tests passed.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10111,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-taVmT3/report.tap src/shared/__tests__/wsl-host-profiles.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 443,
+        "outputTail": "TAP version 13\n# Subtest: Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch\nok 1 - Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch\n  ---\n  duration_ms: 10.251558\n  type: 'test'\n  ...\n# Subtest: Host profile metadata preserves pending state and refuses uncertain or forged active publication\nok 2 - Host profile metadata preserves pending state and refuses uncertain or forged active publication\n  ---\n  duration_ms: 4.566472\n  type: 'test'\n  ...\n# Subtest: Commit replies bind the exact enrollment digest and independently fenced profile generation\nok 3 - Commit replies bind the exact enrollment digest and independently fenced profile generation\n  ---\n  duration_ms: 1.518654\n  type: 'test'\n  ...\n# Subtest: Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success\nok 4 - Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success\n  ---\n  duration_ms: 1.892085\n  type: 'test'\n  ...\n# Subtest: Recorded native NTFS profile evidence matches source and strict host codecs\nok 5 - Recorded native NTFS profile evidence matches source and strict host codecs\n  ---\n  duration_ms: 1.221704\n  type: 'test'\n  ...\n1..5\n# tests 5\n# suites 0\n# pass 5\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 21.801341\n",
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-taVmT3/report.tap src/shared/__tests__/wsl-host-profiles.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 443,
+            "titles": [
+              {
+                "title": "Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Host profile metadata preserves pending state and refuses uncertain or forged active publication",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Commit replies bind the exact enrollment digest and independently fenced profile generation",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_shared___tests___wsl-host-profiles.test.ts.1796648741774.2214741.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "Private host profiles refuse broad ACL/reparse substitution and uncertain generation publication",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Host profile metadata preserves pending state and refuses uncertain or forged active publication",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Commit replies bind the exact enrollment digest and independently fenced profile generation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

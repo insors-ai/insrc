@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 7,
-        "contentHash": "30ce388fe34a1235006d5c70bae5039d8b900d3998428d856585bb2eb1ff2402",
-        "at": "2026-12-07T12:07:30.615Z",
+        "number": 8,
+        "contentHash": "ac9cceac55c59008c3e69596ce686381a7adf7c6e49ac545985067342be7ade3",
+        "at": "2026-12-07T13:05:43.193Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T12:07:30.512Z",
+    "updatedAt": "2026-12-07T13:05:43.070Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 7
+    "revision": 8
   },
   "body": {
     "tasks": [
@@ -470,6 +470,78 @@
               },
               {
                 "title": "Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "1664ec484",
+        "ranAt": "2026-12-07T13:05:43.070Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Private host profiles refuse broad ACL/reparse substitution and uncertain generation publication",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Host profile metadata preserves pending state and refuses uncertain or forged active publication",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Commit replies bind the exact enrollment digest and independently fenced profile generation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 443,
+            "titles": [
+              {
+                "title": "Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch",
+                "result": "pass"
+              },
+              {
+                "title": "Host profile metadata preserves pending state and refuses uncertain or forged active publication",
+                "result": "pass"
+              },
+              {
+                "title": "Commit replies bind the exact enrollment digest and independently fenced profile generation",
+                "result": "pass"
+              },
+              {
+                "title": "Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
                 "result": "pass"
               }
             ],

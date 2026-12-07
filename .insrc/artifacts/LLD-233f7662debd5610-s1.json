@@ -1,0 +1,347 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796616008319-89w21b",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-07T04:02:44.713Z",
+    "epicCreatedAt": "2026-12-07T01:33:37.610Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 156074,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "233f7662debd5610",
+    "epicSlug": "fix-linux-dev-upgrade-daemon-launch",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796616008319-89w21b",
+    "hldEffectiveHash": "72485c07535049192c1cb9ee7d0a979f82c1622ddab090fbb87166e2917e5b39",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Fix Linux dev upgrade daemon launch admission from packaged IDEs",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0844ce35e51e1317244ca83957659d2d00b4f4ba82fd73ce9085c3c1c6b8ebd7",
+        "at": "2026-12-07T04:02:44.815Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T04:20:05.398Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "166cc71bce9c999ae0f335810aecec98744885b0"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "The private qualification broker uses one 128-entry history for every timing request. On Linux ARM64, repeated authenticated manager inspections filled that history and the broker rejected the successor wrapper’s timing request before it could seek a live daemon grant. Keep one coverage record per release phase and role so long IDE upgrades can complete without exhausting the broker."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Fix Linux dev upgrade daemon launch admission from packaged IDEs"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "openInstallerPrivateDelivery",
+          "signature": "({ root, scope, assertOwner, assets, descriptors, ideScripts, timingProfile, signal }: PrivateDeliveryOptions) => Promise<PrivateDeliveryBroker>",
+          "parameters": [
+            {
+              "name": "options",
+              "type": "PrivateDeliveryOptions",
+              "purpose": "Existing private qualification scope, owner assertion, selected delivery inputs and optional timing policy.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<PrivateDeliveryBroker>",
+            "meaning": "Existing owned broker with advance, observe and close operations. Type names describe the existing structural contract."
+          },
+          "errors": [
+            {
+              "type": "HTTP refusal",
+              "condition": "Existing owner, authentication, routing, capacity or phase checks fail."
+            }
+          ],
+          "preconditions": [
+            "The private request passes the existing scope and credential checks. The native lock and harness owner remain valid."
+          ],
+          "postconditions": [
+            "For every accepted timing request, serve the same profile response the broker would serve without evidence recording.",
+            "A first admitted endpoint and role adds a coverage row. Subsequent admissions of that endpoint and role add no row.",
+            "Broker observation retains predecessor and successor coverage independently."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Private qualification timing evidence",
+        "change": "invariant-change",
+        "details": "The broker owns one record per active endpoint phase and role. It emits coverage to the exact qualification runner in first-seen order. Existing rows retain endpoint, role and profile. The broker admits only one configured profile per run, two endpoint phases and six known roles, giving at most 12 rows. The runner already checks presence by endpoint, role and profile and can read the older timing arrays with repeated rows. Request count does not affect timing admission or promotion eligibility.",
+        "callSites": [
+          "scripts/installer-private-delivery.mjs:104-126",
+          "scripts/run-exact-installer-qualification.mjs:535-547"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Broker loses its owner or receives a request with mismatched private scope",
+          "detection": "The existing credential, scope, socket and owner-lock checks reject the request before the timing role is processed.",
+          "response": "Refuse through the existing broker route. Retained coverage grants no authority to later requests.",
+          "userImpact": "The qualification phase remains failed when owner admission cannot be proven.",
+          "recoverable": false
+        },
+        {
+          "scenario": "A timed phase lacks required successor role coverage",
+          "detection": "The existing phase runner cannot find the required endpoint, role and profile tuple in broker evidence.",
+          "response": "Keep the phase failed and retain its real artifacts and closure evidence.",
+          "userImpact": "The candidate cannot use that phase for promotion.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The live daemon launch grant fails after qualification timing",
+          "detection": "The existing live session authorization rejects or fails to prove spawn, lease or store admission.",
+          "response": "Keep the existing fail-closed handling and uncertain-upgrade state.",
+          "userImpact": "The successor remains unavailable and the manager retains the original recovery semantics.",
+          "recoverable": false
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "More than 128 legitimate repeated manager timing requests before the successor starts.",
+          "expected": "Every valid timing request receives its normal response. The successor wrapper and other required roles can still obtain timing and each retain coverage."
+        },
+        {
+          "input": "The same role is admitted on predecessor and successor under the same configured profile.",
+          "expected": "The evidence contains two rows, one per release phase."
+        },
+        {
+          "input": "The ordinary profile is admitted or no qualification owner is configured.",
+          "expected": "The normal broker response stays HTTP 204. A process without a qualification hint continues its ordinary startup path."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Scope, owner, native lock, role and request validation stay ahead of evidence recording.",
+          "source": "c2"
+        },
+        {
+          "text": "Profile admission remains independent of the live spawn, lease and store authorization checks.",
+          "source": "c4"
+        },
+        {
+          "text": "Qualification requires evidence of all role and endpoint combinations already required by the exact runner.",
+          "source": "c3"
+        },
+        {
+          "text": "Original failures remain failed. Use only immutable candidate identities and verified receipt closure for promotion.",
+          "source": "c7"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "integration",
+          "purpose": "Run the real broker and timing client on a fresh owned scope before native replays.",
+          "subjects": [
+            "authenticated timing evidence saturation cannot deny the successor wrapper",
+            "predecessor and successor role coverage remains independent and bounded",
+            "normal and slow profile responses and existing owner rejection behavior remain valid"
+          ],
+          "fixturesNeeded": [
+            "The existing private timing broker fixture and fresh wrapper subprocess in scripts/__tests__/installer-exact-manual-qualification.test.ts"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Prove the actual packaged IDE dev upgrades complete on Linux after the focused regression passes.",
+          "subjects": [
+            "exact Linux VS Code dev successor activates in the native terminal",
+            "exact Linux JetBrains dev successor activates in the native terminal"
+          ],
+          "fixturesNeeded": [
+            "The existing Linux ARM64 OrbStack guest with isolated fixture homes, the eligible sealed bytes, real packaged IDEs and fresh per-phase owners."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "authenticated timing evidence saturation cannot deny the successor wrapper",
+            "predecessor and successor role coverage remains independent and bounded"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "normal and slow profile responses and existing owner rejection behavior remain valid"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "exact Linux VS Code dev successor activates in the native terminal",
+            "exact Linux JetBrains dev successor activates in the native terminal"
+          ]
+        }
+      ],
+      "testFramework": "Node.js node:test through the repository-owned test harness for focused integration. The existing native exact qualification runner and packaged IDE fixtures for live proof."
+    },
+    "migration": {
+      "stateBefore": "The current qualification broker counts all admitted timing requests in a transient array. It refuses further requests after 128 rows. The runner checks role and endpoint presence (c2 and c3).",
+      "stateAfter": "Each new owned qualification broker keeps timing coverage per endpoint phase and role. Existing daemon installations and archived receipts need no migration.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Start the corrected broker for a newly admitted private qualification phase after the preceding owner closes. Keep recovered failures and completed receipts in their original runs.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Existing evidence arrays remain readable, including arrays with repeated admissions. The correction does not modify the public installer or daemon API, installed directory layout or receipt schema.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "One timing record per release phase and role",
+        "oneLineSummary": "Keep bounded coverage evidence while serving every otherwise valid timing request.",
+        "approach": "Store the first authenticated timing admission for each endpoint phase and role in the existing evidence array. A repeated request still passes all existing owner and request checks and receives the same profile response.",
+        "pros": [
+          "Bounded by two endpoint phases and six roles.",
+          "Preserves the shape and presence checks used by the existing evidence consumer."
+        ],
+        "cons": [
+          "The evidence array no longer provides a request count for repeated inspections."
+        ],
+        "costEstimate": "XS"
+      },
+      {
+        "id": "a2",
+        "name": "Bounded timing counts alongside coverage",
+        "oneLineSummary": "Keep per-role coverage and a saturating count of duplicate admissions.",
+        "approach": "Track one entry per phase and role with an additional request count that saturates safely. Keep request authorization independent of evidence size.",
+        "pros": [
+          "Records repeat frequency while retaining early admission evidence.",
+          "Keeps memory bounded independently of test duration."
+        ],
+        "cons": [
+          "Adds a field to the diagnostic contract without an acceptance requirement.",
+          "Adds verification of counter saturation and compatibility."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Meets the same issue requirements and adds counters that no current consumer uses."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone fix for approved issue under its own identity",
+      "storiesCovered": [],
+      "findings": "Consumes the exact qualification evidence path and current installer control contracts.",
+      "sources": [
+        "docs/standalone/fix-linux-dev-upgrade-daemon-launch-E20261207233f7662/ISSUE.md",
+        "docs/standalone/enable-exact-installer-candidate-qualification-before-E20261205e6ab560b/S001/PLAN.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "/Users/subhagho/work/projects/insors/.insrc-qualification-archives/installer-e6ab560bd85d30c1/lifetime-admission/linux/timing-evidence-cap/probe-result.json",
+      "quotedText": "The owned diagnostic sends real authenticated manager-role and wrapper timing requests. The successor refusal is reproduced, while the original native failures have no retained broker counts."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "scripts/installer-private-delivery.mjs:104-126"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "scripts/run-exact-installer-qualification.mjs:535-547"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/installer/lifetime-entry.ts:8-20"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/installer/discovery-entry.ts:30-62"
+    },
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "/Users/subhagho/work/projects/insors/.insrc-qualification-archives/installer-e6ab560bd85d30c1/lifetime-admission/linux/jetbrains-bundle/exact-private-child-timing.json"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/standalone/enable-exact-installer-candidate-qualification-before-E20261205e6ab560b/S001/PLAN.md"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/installer/manager-entry.ts:25-46"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "scripts/__tests__/installer-exact-manual-qualification.test.ts:272"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/installer/live-admission.ts"
+    }
+  ]
+}

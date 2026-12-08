@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 11,
-        "contentHash": "0f4bb2ef9ca154d957ce51a372e884e7d9e6e06ce59065b85153a08bbd41e330",
-        "at": "2026-12-07T15:22:14.218Z",
+        "number": 14,
+        "contentHash": "40ba242d73279ff4b1f1af6116d0dad3b63e4fe2c4443b496ab7aaf8a38af146",
+        "at": "2026-12-08T05:01:36.294Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-07T15:22:13.751Z",
+    "updatedAt": "2026-12-08T05:01:36.096Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 11
+    "revision": 14
   },
   "body": {
     "tasks": [
@@ -332,6 +332,470 @@
               },
               {
                 "title": "maximum request anchors and owner revocation preserve host boundaries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "e0037626a",
+        "ranAt": "2026-12-08T05:01:36.096Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "all session wrappers forward or refuse Q&A capability without generic-save fallback",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "all session wrappers forward or refuse Q&A capability without generic-save fallback",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "native completed retention preserves unsupported live and unreadable Q&A homes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "retention cannot resolve conflicting Q&A authority in any physical root pair",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "root retargeting cannot hide acknowledged Q&A or redirect publication cleanup",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+                "title": "nested merge (write target > other project-side candidate > legacy global): continuity across a root flip",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+                "title": "createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+                "title": "createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 726,
+            "titles": [
+              {
+                "title": "new sessions (create/draft + first save) go only to the project-local primary",
+                "result": "pass"
+              },
+              {
+                "title": "list() merges legacy + primary, deduplicated by id with the primary winning",
+                "result": "pass"
+              },
+              {
+                "title": "get()/hasMessages() fall back to the legacy store",
+                "result": "pass"
+              },
+              {
+                "title": "writes to an existing legacy session stay in the legacy store (no copy into the project)",
+                "result": "pass"
+              },
+              {
+                "title": "writes to a primary-owned session stay in the primary store",
+                "result": "pass"
+              },
+              {
+                "title": "activeChats() merges both stores, deduplicated by id with the primary winning",
+                "result": "pass"
+              },
+              {
+                "title": "hasMessages is owner-routed: a legacy copy does not add messages to a primary-owned id",
+                "result": "pass"
+              },
+              {
+                "title": "activeChats precedence: a legacy active record does not resurface a primary-owned (purged) id",
+                "result": "pass"
+              },
+              {
+                "title": "list() is ordered by updatedAt descending across both stores",
+                "result": "pass"
+              },
+              {
+                "title": "nested merge (write target > other project-side candidate > legacy global): continuity across a root flip",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: continuation keeps every row; local root byte-identical when unsafe",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted session keeps the fallback as its home after the local root verifies safe again",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: seeding out of an UNSAFE local root does not repair (truncate) its torn rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: get -> append -> save(original object) keeps the appended row (no whole-write drop)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a session-specific write-guard refusal on the (root-safe) local root redirects to the fallback — never dropped",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a refused append on an existing local session redirects WITHOUT duplicating the row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an unsafe append handoff UNIONS divergent rows from both stores — no source-only row is lost",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: if the fallback cannot persist the session, the handoff is NOT recorded (the local source stays readable)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: rows with the same fields in a different property order are ONE row (stable key)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a FAILED union seed followed by a successful fallback append does NOT promote (incomplete copy must not hide local-only rows)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an UNREADABLE local source (listed but get() fails) blocks promotion of an incomplete copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: a corrupted (unreadable, unlisted) local head blocks promotion of an incomplete copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: intact local head with a MISSING rows file is damaged, not empty — blocks promotion",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id still unions local-only rows added after promotion, but stays suppressed after fallback eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: appending a row identical to an existing one persists TWO rows (multiplicity); a cross-writer retry of the same row is still deduped at the disk level",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id with a transiently UNREADABLE fallback still reads the local copy (only positive eviction suppresses it)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: suppression needs BOTH a positive eviction record AND fallback-list omission — a partial record or an orphan marker never hides local history",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a write-ahead eviction RECORD on an unreadable-but-present fallback head does NOT suppress the local copy — only a truly deleted fallback copy does",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promotion whose durable append FAILED is not trusted, is retried on the next write, and only a durable promotion survives a reload to suppress an evicted fallback copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: save options (replaceFrom) survive a forwarding wrapper like extension noteIds — a replay cut through it does not resurrect discarded rows",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut saved into the FALLBACK home also trims the stale local copy (promoted reads must not resurrect the discarded segment)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): ordinary incremental saves through the verified wrapper re-read the rows file ZERO times",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut into the fallback home is NOT resurrected by promoted reads even when the local trim is refused (git guard)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut during the INITIAL fallback handoff does not resurrect discarded rows (seed honors the cut, read honors the persisted replayFrom)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: the persisted replayFrom marker survives a later ordinary save (cut == baseLen does not clear it)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom — a later cut at a larger index does not resurrect the first discarded region",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: after a replay handoff, a later ORDINARY save does not seed the discarded rows back (seed honors the persisted replayFrom, not just the current option)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: local-root RECOVERY after a failed promotion does not resurrect discarded rows (write side honors the persisted marker)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: with conflicting persisted markers (local cut 1, fallback cut 2) the EARLIEST cut wins on reads",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: an authoritative LOCAL replacement (local marker set, stale fallback) is NOT complete — eviction refused",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store: ordinary incremental saves through the verified wrapper do not re-read the rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore + file store: an explicit replay cut (save with replaceFrom) replaces the discarded segment without resurrecting it, keeping the concurrent suffix",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a fallback-created id stays in the fallback for its lifetime — after the local root recovers, get() and list() agree on the same head",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: across a reload the guard still refuses an undurable promotion, then evicts only with a durable promotion + write-ahead eviction record",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: an INCOMPLETE fallback copy (local-only rows missing) is never evicted behind a local sibling",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (get() undefined) still blocks the eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and merges destination-surplus rows into it once",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted read preserves multiplicity in a fallback copy even when the local copy is absent",
+                "result": "pass"
+              },
+              {
+                "title": "merged history feed: one list() + N hasMessages costs O(1) head scans per store",
+                "result": "pass"
+              },
+              {
+                "title": "shouldRemoveAssetsOnEvict: assets go only when NO owner retains the head",
+                "result": "pass"
+              },
+              {
+                "title": "merged history (list + hasMessages) never reads/truncates rows files — ownership comes from heads",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: append/setStatus while local is safe never resurrect fallback rows beyond the local replayFrom marker",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over file stores (fake fs): incremental saves with a RETAINED dual copy re-read neither rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay saved to the fallback while promotion recording FAILS is still the authoritative copy on reads (both copies marked, fallback newer)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: continuation after root recovery keeps the fallback replay replacement (both copies marked, equal marker, fallback newer)",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fallback (equal replayFrom) is NOT complete — eviction refused",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replay authority on equal markers uses the persisted SAVE time, not row timestamps (concurrent suffix ties)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of a retained PRE-REPLAY object does not resurrect the discarded row (destination marker cuts the supplied copy)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of an already-MARKED stale clone does not overwrite a newer marked replacement (equal replayFrom, destination saved later)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows, same root): a retained object saved after ANOTHER window replayed does not resurrect the discarded row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows, same root): a retained MARKED object saved after another window replayed does not resurrect the discarded row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of an unmarked stale clone LONGER than the destination does not resurrect discarded rows beyond the replay cut",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): get() after a handoff-seeded save re-reads the rows file ZERO times",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh message appended to the retained object AFTER another window replayed survives reconciliation",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): fresh append survives a LONGER cross-window replay; and a cross-window append is not hidden by the lastSaved fast path",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: saving a stale pre-replay clone does not clear the persisted replayFrom marker",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an explicit replay save keeps its ADVANCED checkpoint fields while forcing the earliest replayFrom",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh append on a merely LOADED (never saved here) object survives another window replay",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replay tail keeps the multiplicity of a fresh row identical to a pre-cut row; intervening get() does not orphan the retained baseline",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a repeated get() of the same grown object does not reclassify the fresh append as baseline",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a retained object SAVED SHORTER keeps the shrunk baseline — a later fresh append survives",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh row identical to the destination row at the SAME index keeps its multiplicity",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): concurrent appends keep disk order in the saved object (no cache/disk divergence)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: recovery seed transfers the AUTHORITATIVE copy checkpoint (newer generation/offset on equal markers), not the destination stale one",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: recovery seed persists an advanced checkpoint even when transcript and replayFrom are identical",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save cannot regress the authoritative checkpoint cursor (gen/offset)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save does not resurrect consumed optional checkpoint fields (selectionBuffer)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an explicit replay save keeps its new checkpoint even when the persisted lastActivityAt is newer",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save never regresses the persisted replayFrom marker (earliest wins)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a damaged destination (rows lost, head kept) is re-seeded from the intact fallback instead of silently dropping an append",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut at exactly the retained object tracked count truncates disk rows another window appended (replaceFrom == count)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replaceFrom beyond a retained object tracked count still truncates externally appended disk rows",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a get() between another window append and a save does not mask the divergence (no cached incomplete history)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): after a cross-window reconciliation, incremental saves keep zero rereads",
+                "result": "pass"
+              },
+              {
+                "title": "a later replay turn owns the full transcript, checkpoint and summary in either root",
+                "result": "pass"
+              },
+              {
+                "title": "an unmarked done local head owns its id before the active purge and suppresses a running fallback",
+                "result": "pass"
+              },
+              {
+                "title": "merged history and its message filter read the durable promotion file once per batch",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 805,
+            "titles": [
+              {
+                "title": "all session wrappers forward or refuse Q&A capability without generic-save fallback",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories",
+                "result": "pass"
+              },
+              {
+                "title": "native completed retention preserves unsupported live and unreadable Q&A homes",
+                "result": "pass"
+              },
+              {
+                "title": "retention cannot resolve conflicting Q&A authority in any physical root pair",
+                "result": "pass"
+              },
+              {
+                "title": "root retargeting cannot hide acknowledged Q&A or redirect publication cleanup",
                 "result": "pass"
               }
             ],

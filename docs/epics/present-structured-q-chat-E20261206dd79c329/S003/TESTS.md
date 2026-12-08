@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 13 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 21 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -124,3 +124,32 @@ Run at 2026-12-07T15:22:13.751Z on commit `09e15fb07`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-host.test.ts` | 0 | 3 | 1 s |  |
+
+## t6
+
+Run at 2026-12-08T05:01:36.096Z on commit `e0037626a`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: all session wrappers forward or refuse Q&A capability without generic-save fallback**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | all session wrappers forward or refuse Q&A capability without generic-save fallback | `vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts` |
+
+**integration: Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories | `vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts` |
+| pass | native completed retention preserves unsupported live and unreadable Q&A homes | `vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts` |
+| pass | retention cannot resolve conflicting Q&A authority in any physical root pair | `vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts` |
+| pass | root retargeting cannot hide acknowledged Q&A or redirect publication cleanup | `vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts` |
+| pass | nested merge (write target > other project-side candidate > legacy global): continuity across a root flip | `vscode-plugin/src/chat/__tests__/merged-session-store.test.ts` |
+| pass | createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback | `vscode-plugin/src/chat/__tests__/merged-session-store.test.ts` |
+| pass | createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction | `vscode-plugin/src/chat/__tests__/merged-session-store.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/merged-session-store.test.ts` | 0 | 90 | 0.7 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts` | 0 | 5 | 0.8 s |  |

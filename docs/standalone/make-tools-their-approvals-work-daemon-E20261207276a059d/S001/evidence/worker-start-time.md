@@ -28,7 +28,8 @@ The first edit of `src/daemon/threads/session-worker.ts` came 38 seconds later:
 
     2026-12-07T06:46:23.335Z  call "Wire the new start-up function and typecheck"
 
-The log is on the builder's machine, not in the repository, so this is a copy of it and not an independent record.
+The log is on the builder's machine, not in the repository. `t1-baseline-log.txt` (beside this file) holds its entries
+from the plan approval (06:44:24Z) to the first edits, printed by `list-baseline-log.py` rather than retyped.
 
 ## After (task t1: the worker registers tools, tracker rules and drivers)
 

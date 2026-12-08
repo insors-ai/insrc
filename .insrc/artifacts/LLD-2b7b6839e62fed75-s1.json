@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796707759628-vp8fi9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-08T05:33:36.652Z",
+    "epicCreatedAt": "2026-12-08T05:01:35.268Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 249240,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2b7b6839e62fed75",
+    "epicSlug": "converted-file-cache-cleanup-can-delete",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796707759628-vp8fi9",
+    "hldEffectiveHash": "e87bf846b366eed029b66ee568588ecb2219d543caec8998fd3714fcccc370bd",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Converted-file cache cleanup can delete a copy another session is reading",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1b5fdd1457189d59657a4605b0dc9e1591eec7874ff5db4e28f6fbb7c2d41598",
+        "at": "2026-12-08T05:33:38.851Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-08T09:56:36.129Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten); the user approved LLD-2b7b6839e62fed75-s1 in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "1e319636f2cdf52a34cb481fb4fcb32286fcbcf9"
+  },
+  "body": {
+    "summary": {
+      "prose": "A converted copy is no longer deleted while any session is reading it. Every read of a cached copy holds one cross-thread lock shared, and cleanup deletes only at a moment when nothing holds it, using the daemon's existing lock manager, which also releases the hold of a stopped worker. The price: while reads overlap, cleanup is put off and the cache may stay over its size limit for that long.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Converted-file cache cleanup can delete a copy another session is reading"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "withCacheRead",
+          "signature": "export function withCacheRead<T>(read: () => Promise<T>): Promise<T>",
+          "parameters": [
+            {
+              "name": "read",
+              "type": "() => Promise<T>",
+              "purpose": "Resolves cached copies with ensureCached and finishes every read of them before it settles.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<T>",
+            "meaning": "What read returned."
+          },
+          "errors": [
+            {
+              "type": "LockTimeoutError",
+              "condition": "The cache stayed held for deletion for 60 seconds."
+            },
+            {
+              "type": "LockNestedError",
+              "condition": "Called from inside another withCacheRead on the same call chain."
+            }
+          ],
+          "preconditions": [
+            "Not already inside withCacheRead."
+          ],
+          "postconditions": [
+            "No thread deletes any cached copy while read is running.",
+            "The hold is released whether read resolves or rejects, and cleanup is then scheduled."
+          ]
+        },
+        {
+          "name": "ensureCached",
+          "signature": "export function ensureCached(identity: SavedCacheIdentity, convert: (source: string, dest: string) => Promise<{ rowCount: number; durationMs: number }>): Promise<SavedCacheLease>",
+          "parameters": [
+            {
+              "name": "identity",
+              "type": "SavedCacheIdentity",
+              "purpose": "Which copy, as today.",
+              "optional": false
+            },
+            {
+              "name": "convert",
+              "type": "(source: string, dest: string) => Promise<{ rowCount: number; durationMs: number }>",
+              "purpose": "The conversion, as today.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<SavedCacheLease>",
+            "meaning": "The copy's path, as today."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "As today: the source changed during conversion, or the destination is unsafe."
+            },
+            {
+              "type": "LockTimeoutError",
+              "condition": "Another thread held publication for 60 seconds."
+            }
+          ],
+          "preconditions": [
+            "A caller that reads the returned path does so inside withCacheRead."
+          ],
+          "postconditions": [
+            "Publishing is one thread at a time; a destination that is already a valid copy is kept and the new conversion discarded.",
+            "Only a destination that is not a valid copy is ever replaced."
+          ]
+        },
+        {
+          "name": "clearConnectionCache",
+          "signature": "export function clearConnectionCache(identity: SavedCacheIdentity): Promise<void>",
+          "parameters": [
+            {
+              "name": "identity",
+              "type": "SavedCacheIdentity",
+              "purpose": "Which copy's folder to remove.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "The folder is gone."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "'Saved cache generation busy' when any thread is reading, or this thread still holds a lease on it."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Removes nothing while any thread holds a cache read."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Cached copy",
+        "change": "invariant-change",
+        "details": "Relationship: one read (held by exactly one thread) may use many copies, and many reads may use one copy. A copy is deleted by cleanup or clearing only while no read exists anywhere in the process. The cleanup scan stays outside the lock; only deletion takes it, exclusive and without waiting, so cleanup never delays a reader. Cleanup is never started from inside a read; it runs when a read ends. The per-thread PINS, INFLIGHT and CLEARING maps stay as that thread's own bookkeeping and are no longer what protects a copy from other threads. Cache layout, sidecar format and identities are unchanged.",
+        "callSites": [
+          "src/daemon/db/converter-cache.ts:28",
+          "src/daemon/db/converter-cache.ts:288-331"
+        ]
+      },
+      {
+        "entity": "DuckDBFileDriver reads",
+        "change": "invariant-change",
+        "details": "For a converted kind with the saved cache, describe, sample, sampleShape, aggregate, distinct and each statement run for histogram, correlationMatrix, outliers and temporalTrend resolve the copy and run the statement inside one withCacheRead. A lease lasts for that read only; the driver no longer keeps leases until it closes, so an idle connection no longer holds copies in the cache. Operations that call describe first finish that read before starting their own. Other file kinds and memory-only connections take no lock and are unchanged.",
+        "callSites": [
+          "src/daemon/db/drivers/duckdb-file.ts:301-482",
+          "src/daemon/db/drivers/duckdb-file.ts:517-596"
+        ]
+      },
+      {
+        "entity": "Cross-thread lock names",
+        "change": "field-add",
+        "details": "Two names are added to the daemon's lock table: 'converter-cache' (shared for reads, exclusive for deletion) and 'converter-cache-publish' (exclusive while a copy is published, held only for the check and rename). Requests that can wait carry a 60 second limit, as required for a request made under the maintenance hold.",
+        "callSites": [
+          "src/shared/locks/lock-manager.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A worker thread stops while it is reading a cached copy.",
+          "detection": "The worker starter watches each worker's exit and the lock manager reclaims the exited thread's holds.",
+          "response": "The holds are released; cleanup runs when the next read ends.",
+          "userImpact": "None for other sessions; the stopped session's query was already lost.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A read cannot get the cache because deletion has held it for 60 seconds.",
+          "detection": "The lock request's timeout expires with LockTimeoutError.",
+          "response": "The operation fails with that error; nothing is read or deleted.",
+          "userImpact": "That query fails and can be run again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A deletion fails part way through cleanup.",
+          "detection": "The removal rejects inside the cleanup pass.",
+          "response": "The exclusive hold is released, a warning is logged and the next read's end tries again, as today.",
+          "userImpact": "The cache may stay over its limit until then.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A statement on a cached copy fails.",
+          "detection": "The statement rejects inside the read.",
+          "response": "The read hold and the lease are released and the error reaches the caller unchanged.",
+          "userImpact": "The same error as today.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Reads from several sessions overlap without a gap while the cache is over its limit.",
+          "expected": "Cleanup is put off, not queued: it never blocks a reader, and runs at the first read end that finds no other read."
+        },
+        {
+          "input": "Two threads convert the same source at the same time.",
+          "expected": "Both may convert; publication is one at a time, the second finds a valid copy, discards its own and returns the same path."
+        },
+        {
+          "input": "One read converts a whole directory, or a workbook of many sheets, larger than the limit.",
+          "expected": "Every copy it resolved is kept until its statement has finished, then cleanup brings the cache down."
+        },
+        {
+          "input": "A converted-file connection stays open and idle.",
+          "expected": "It holds no copy: its copies may be removed and are converted again at its next read."
+        },
+        {
+          "input": "A cached copy found invalid on disk.",
+          "expected": "It is replaced by a new conversion, as today."
+        },
+        {
+          "input": "Daemon threads turned off, or a process without a shared lock table.",
+          "expected": "The same rules apply within the one thread."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A copy is published by renaming a completed staging output, so a reader never sees a partly written copy.",
+          "source": "c2"
+        },
+        {
+          "text": "Memory-only connections never read or write the saved cache.",
+          "source": "c3"
+        },
+        {
+          "text": "Cache identity, folder layout and sidecar format do not change, so existing copies stay valid.",
+          "source": "c2"
+        },
+        {
+          "text": "A request made under the maintenance hold never waits for another lock without a time limit.",
+          "source": "c4"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test run through the repository's npm test harness",
+      "testLevels": [
+        {
+          "level": "integration",
+          "purpose": "Prove the protection across real worker threads that share the lock table, with the cache limit set to almost nothing.",
+          "subjects": [
+            "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+            "Terminating a worker that is reading releases its hold and cleanup then removes the copy",
+            "Two workers converting the same source at once get the same valid copy",
+            "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup"
+          ],
+          "fixturesNeeded": [
+            "A test worker script that loads the source with the development loader, joins the lock table and takes commands",
+            "A temporary HOME per test",
+            "A small source file of a converted kind"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "The rules of the cache module and the driver in one thread.",
+          "subjects": [
+            "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards",
+            "clearConnectionCache refuses while a read is running",
+            "Cleanup requested from inside a read does not fail and runs after it ends",
+            "The existing saved-cache and converted-driver tests pass unchanged"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+            "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup",
+            "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Terminating a worker that is reading releases its hold and cleanup then removes the copy"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+            "Cleanup requested from inside a read does not fail and runs after it ends"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Each worker thread keeps its own record of which converted copies are in use, while the cache folder is shared. Cleanup on one thread can delete a copy that another thread is reading, and the check that refuses to replace an in-use copy sees only its own thread (src/daemon/db/converter-cache.ts:28, 164-231, 288-331). The driver keeps its leases until it closes (src/daemon/db/drivers/duckdb-file.ts).",
+      "stateAfter": "Every read of a cached copy holds a cross-thread lock shared; cleanup and clearing delete only while nothing holds it; copies are published one thread at a time and a valid copy is never replaced. A lease lasts for one read.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the cache read wrapper and make publication, cleanup and clearing use the two cross-thread locks in the cache module.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Run every converted-file read of the driver inside the wrapper and stop keeping leases until close.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Update the module-state inventory note that records the old limit.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No client or IPC change. The cache folder layout, sidecar format and identities are unchanged, so existing cached copies are used as they are. The one behaviour change inside the cache module: ensureCached now keeps an existing valid copy instead of replacing it, and clearConnectionCache also refuses while any thread is reading.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "One read/write lock for the whole cache",
+        "oneLineSummary": "Reads of cached copies hold the existing cross-thread lock shared; deleting holds it exclusive without waiting.",
+        "approach": "Each driver operation on a converted file holds one named lock, shared, from resolving the copy's path until its statement has finished. Cleanup and clearing take the same lock exclusive with ifAvailable, so they delete only when no thread is reading, never wait and never delay a reader. A second short lock makes publishing a copy one-at-a-time. The lock manager releases the holds of a stopped worker.",
+        "pros": [
+          "Reuses the daemon's lock manager, including its release of a stopped worker's holds",
+          "Small change in two files",
+          "No new protocol or shared structure"
+        ],
+        "cons": [
+          "Cleanup is put off while any converted-file read is running anywhere",
+          "Not per copy: a long read of one file holds back deleting all others"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Per-copy leases kept by the main thread",
+        "oneLineSummary": "Workers ask the main thread for a lease on each copy and ask it to delete.",
+        "approach": "The main thread keeps which copies each worker channel has leased. Workers take and release leases over the hub, and cleanup asks the main thread which copies may go and has them removed there. A closed channel releases its leases.",
+        "pros": [
+          "Precise: only copies actually in use are kept",
+          "Cleanup can run while other copies are being read"
+        ],
+        "cons": [
+          "New hub protocol and main-thread state",
+          "Every read pays two extra round trips",
+          "Acquiring and deleting must be ordered across threads"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "More precise, at the price of a new protocol and ordering rules for a cache that is rarely over its limit."
+      },
+      {
+        "id": "a3",
+        "name": "Lease files beside each copy",
+        "oneLineSummary": "A reader writes a lease file next to the copy; cleanup skips copies that have one.",
+        "approach": "Each read creates a small file naming its thread beside the cached copy and removes it afterwards. Cleanup skips copies with lease files and removes lease files whose thread no longer exists. Checking for leases and deleting are guarded by a cross-thread lock.",
+        "pros": [
+          "Per copy",
+          "No main-thread state"
+        ],
+        "cons": [
+          "Stale files after a crash need their own cleanup",
+          "Still needs a lock to close the gap between checking and deleting",
+          "More file system work on every read"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Adds file state that must be cleaned up and still needs a lock."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/db/drivers/duckdb-file.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/db/converter-cache.ts:164-231"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/db/drivers/duckdb-file.ts:517-596"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/shared/locks/lock-manager.ts"
+    }
+  ]
+}

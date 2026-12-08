@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 14,
-        "contentHash": "40ba242d73279ff4b1f1af6116d0dad3b63e4fe2c4443b496ab7aaf8a38af146",
-        "at": "2026-12-08T05:01:36.294Z",
+        "number": 15,
+        "contentHash": "cc7504264237d23dba4a8361bfd401e66d5f605e26c03323db92123c6b930106",
+        "at": "2026-12-08T05:21:01.349Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-08T05:01:36.096Z",
+    "updatedAt": "2026-12-08T05:21:01.170Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 14
+    "revision": 15
   },
   "body": {
     "tasks": [
@@ -796,6 +796,59 @@
               },
               {
                 "title": "root retargeting cannot hide acknowledged Q&A or redirect publication cleanup",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "e2838a814",
+        "ranAt": "2026-12-08T05:21:01.170Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Q&A transcript references paginate and deduplicate without affecting legacy roles",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+                "title": "Q&A transcript references paginate and deduplicate without affecting legacy roles",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "canonical terminal history and unsupported reference fallback remain nonactionable",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+                "title": "canonical terminal history and unsupported reference fallback remain nonactionable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 725,
+            "titles": [
+              {
+                "title": "Q&A transcript references paginate and deduplicate without affecting legacy roles",
+                "result": "pass"
+              },
+              {
+                "title": "canonical terminal history and unsupported reference fallback remain nonactionable",
                 "result": "pass"
               }
             ],

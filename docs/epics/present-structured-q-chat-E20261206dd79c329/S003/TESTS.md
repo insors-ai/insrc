@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 21 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 23 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -153,3 +153,25 @@ Run at 2026-12-08T05:01:36.096Z on commit `e0037626a`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/merged-session-store.test.ts` | 0 | 90 | 0.7 s |  |
 | `vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts` | 0 | 5 | 0.8 s |  |
+
+## t7
+
+Run at 2026-12-08T05:21:01.170Z on commit `e2838a814`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: Q&A transcript references paginate and deduplicate without affecting legacy roles**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Q&A transcript references paginate and deduplicate without affecting legacy roles | `vscode-plugin/src/chat/__tests__/qa-session-history.test.ts` |
+
+**integration: canonical terminal history and unsupported reference fallback remain nonactionable**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | canonical terminal history and unsupported reference fallback remain nonactionable | `vscode-plugin/src/chat/__tests__/qa-session-history.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-session-history.test.ts` | 0 | 2 | 0.7 s |  |

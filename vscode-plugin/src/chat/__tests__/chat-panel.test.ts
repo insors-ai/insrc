@@ -4606,7 +4606,7 @@ test('the shell embeds the pager: line() appends through it, session-restored re
   assert.match(html, /pager\.reset\(cur,_first,_total\);_rows\.forEach\(function\(x,i\)\{pager\.track\(_first\+i,function\(\)\{reg\.appendKeyed\(reg\.toViewModel\(x\),'r'\+\(_first\+i\)\);\}\);\}\);/);
   assert.match(html, /_first=typeof m\.firstIndex==='number'\?m\.firstIndex:0/, 'a restore with no firstIndex starts at 0');
   // An older page goes to prepend; live rows are tracked (stamped, then trimmed) with their row index.
-  assert.match(html, /else if\(m\.type==='transcript-page'\)\{pager\.prepend\(m\);\}/);
+  assert.match(html, /else if\(m\.type==='transcript-page'\)\{if\(m\.viewGeneration!==undefined&&m\.viewGeneration!==viewGen\)return;pager\.prepend\(m\);\}/);
   assert.match(html, /if\(m\.type==='turn-event'\)\{const ev=m\.event;pinEvent\(m,ev\);pager\.track\(m\.rowIndex,function\(\)\{/);
   assert.match(html, /else if\(m\.type==='user-row'\)\{pager\.track\(m\.rowIndex,function\(\)\{reg\.appendKeyed\(reg\.toViewModel\(\{role:'user',text:m\.text,attachments:m\.attachments,at:m\.at\}\),m\.key\);\}\);\}/);
   assert.match(html, /else if\(m\.type==='transcript-row'\)\{pager\.track\(m\.rowIndex,function\(\)\{var r=m\.row;if\(r&&r\.role==='diff'&&r\.replaces!=null\)\{reg\.redrawDiff\(r\);\}else if\(r\)\{reg\.renderRow\(reg\.toViewModel\(r\)\);\}\}\);\}/, 'a row the host pushed is tracked with its index too');

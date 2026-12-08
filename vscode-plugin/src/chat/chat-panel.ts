@@ -17,7 +17,7 @@ import { createQaWidgetController, type QaWidgetController } from './qa-widget-c
 import { parseQaEnvelope, parseQaTarget, type QaViewTarget } from './qa-widget-protocol.js';
 import { qaHistoryRows, qaHistoryProjections, qaHistoryNotice, unavailableQaHistory } from './qa-session-history.js';
 import { QA_WIDGET_STYLE } from './qa-widget-renderer.js';
-import type { QaRecord, QaStore } from '../../../src/shared/chat-qa.js';
+import type { QaIdentity, QaRecord, QaStore } from '../../../src/shared/chat-qa.js';
 import { renderRegistryWebviewSource, RENDER_REGISTRY_STYLE } from './render-registry.js';
 // S001 (bugfix): the bundled `marked` UMD (committed generated string) — evaluated first in the
 // one nonce'd webview script so `marked.parse` is available to the render registry (no CDN; CSP-safe).
@@ -389,6 +389,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   let viewGeneration = 0;
   let targetedActions = false;
   let qaController: QaWidgetController | undefined;
+  let qaBoundTarget: QaViewTarget | undefined;
+  let qaDeferredIdentity: QaIdentity | undefined;
+  let qaRestoring: Promise<void> = Promise.resolve();
+  const disposeQaView = (): void => {
+    qaController?.dispose(); qaController = undefined;
+    qaBoundTarget = undefined; qaDeferredIdentity = undefined;
+    qaRestoring = Promise.resolve();
+  };
+  const needsQaRestore = (s: ChatSession): boolean => {
+    if(s.transcript.some(row=>row.role==='qa'))return true;
+    try{return deps.store.qa !== undefined && deps.store.qa.presence(s.id)!=='absent';}
+    catch{return true;}
+  };
   let nextPendingTurn = 0;
   // Story E202610138d4b90c9:S001: messages another pane handed over, waiting their turn (see drain).
   // Whether the webview has posted 'ready' since the channel was wired. The session is not the
@@ -1192,11 +1205,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     postRunConfig(s);
     const window = latestWindow(s.transcript);
     viewGeneration += 1;
+    disposeQaView();
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
     post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length, pin: latestAssistantPin(s.transcript) });
-    qaController?.dispose();qaController=undefined;
     if (deps.qaMemoryBinding) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -1208,14 +1221,41 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         }
       } catch { log.warn('[chat] QA memory binding refused'); }
     }
-    if (deps.qaRepoKey && !deps.qaMemoryBinding) {
+    if (deps.qaRepoKey && !deps.qaMemoryBinding && needsQaRestore(s)) {
       const generation=viewGeneration, scope={repoKey:deps.qaRepoKey,sessionId:s.id};
-      void (async()=>{
-        const inspection=await deps.store.qa?.inspect?.(scope).catch(()=>unavailableQaHistory()) ?? unavailableQaHistory();
-        if(disposed||session!==s||viewGeneration!==generation)return;
+      const current=()=>!disposed&&channel!==undefined&&session===s&&viewGeneration===generation;
+      qaRestoring=(async()=>{
+        let inspection;
+        try { inspection=await deps.store.qa?.inspect?.(scope)??unavailableQaHistory(); }
+        catch { inspection=unavailableQaHistory(); }
+        if(!current())return;
+        const pending=inspection.capability.safeToMutate?inspection.records.find(r=>r.phase==='pending'):undefined;
+        if(pending&&deps.store.qa?.bind){
+          const target:QaViewTarget={...pending.identity,viewGeneration:generation};
+          qaBoundTarget=target;qaDeferredIdentity=pending.identity;
+          try {
+            const port=await deps.store.qa.bind({identity:pending.identity,
+              currentViewGeneration:()=>current()&&qaBoundTarget===target?generation:-1,
+              owns:()=>false,verifiesProducer:()=>false});
+            if(!current()||qaBoundTarget!==target)return;
+            qaController=createQaWidgetController({store:port,initialRecord:pending,
+              currentTarget:()=>current()&&qaBoundTarget===target?target:undefined,
+              post:message=>{
+                if(!current()||qaBoundTarget!==target)return;
+                if(message.type==='qa-state'&&message.projection.record.phase!=='pending')qaDeferredIdentity=undefined;
+                post(message);
+              }});
+          }catch{
+            if(!current()||qaBoundTarget!==target)return;
+            qaBoundTarget=undefined;qaDeferredIdentity=undefined;
+            inspection={...inspection,capability:{supportedVersion:1 as const,safeToMutate:false,reason:'storage'}};
+          }
+        }
+        if(!current())return;
         const notice=qaHistoryNotice(inspection);if(notice)post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:notice});
-        for(const projection of qaHistoryProjections(window.rows,scope,inspection,generation,{includeUnresolved:true}))post({type:'qa-state',projection});
-      })();
+        for(const projection of qaHistoryProjections(window.rows,scope,inspection,generation,{includeUnresolved:true,deferIdentity:qaDeferredIdentity}))post({type:'qa-state',projection});
+        await qaController?.show();
+      })().catch(()=>{if(current())post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:'Question state is unavailable. The saved data has been left unchanged.'});});
     }
     postOutbox(); // Epic E20261014613abdb3 Story S002: each chat shows its own outbox
   };
@@ -2236,7 +2276,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   /** The panel is gone: its webview no longer listens, so nothing waits for 'ready' until a new one posts it. */
   const markViewGone = (): void => {
-    qaController?.dispose();qaController=undefined;
+    disposeQaView();
     webviewReady = false;
   };
 
@@ -3780,10 +3820,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const active=session,generation=viewGeneration,repoKey=deps.qaRepoKey;
         const scope=repoKey?{repoKey,sessionId:active.id}:undefined;
         post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(page.rows,scope) : [...page.rows], total: active.transcript.length });
-        if(scope&&!deps.qaMemoryBinding)void(async()=>{
+        if(scope&&!deps.qaMemoryBinding&&needsQaRestore(active))void(async()=>{
+          await qaRestoring;
+          if(disposed||session!==active||viewGeneration!==generation)return;
           const inspection=await deps.store.qa?.inspect?.(scope).catch(()=>unavailableQaHistory())??unavailableQaHistory();
           if(disposed||session!==active||viewGeneration!==generation)return;
-          for(const projection of qaHistoryProjections(page.rows,scope,inspection,generation))post({type:'qa-state',projection});
+          for(const projection of qaHistoryProjections(page.rows,scope,inspection,generation,{deferIdentity:qaDeferredIdentity}))post({type:'qa-state',projection});
         })();
         return;
       }

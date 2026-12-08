@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { QaRequestV1 } from '../../../../src/shared/chat-qa.js';
 import type { QaRequestV1 as Request } from '../../../../src/shared/chat-qa.js';
 export const qaRoot=resolve(fileURLToPath(new URL('../../../../',import.meta.url)));
-export const qaEvidence=join(qaRoot,'docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence');
+export const qaEvidence=process.env['INSRC_QA_EVIDENCE_DIR']?resolve(qaRoot,process.env['INSRC_QA_EVIDENCE_DIR']!):join(qaRoot,'docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence');
 export const qaSources=['src/shared/chat-qa.ts','src/shared/chat-qa-schema.ts','src/shared/chat-qa-state.ts','src/shared/chat-qa-validation.ts',...['qa-widget-protocol','qa-widget-controller','qa-widget-renderer','qa-widget-client','chat-panel','render-registry','protocol'].map(n=>'vscode-plugin/src/chat/'+n+'.ts'),...['qa-widget-protocol.test','qa-widget-controller.test','qa-widget-renderer.test','qa-widget-integration.test','qa-widget-browser.test','qa-widget-performance.test','qa-widget-dom-fixture','qa-widget-browser-fixture','qa-widget-evidence'].map(n=>'vscode-plugin/src/chat/__tests__/'+n+'.ts')];
 export const sha256=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 export function qaSourceManifest(){return Object.fromEntries(qaSources.map(p=>[p,sha256(readFileSync(join(qaRoot,p)))]));}

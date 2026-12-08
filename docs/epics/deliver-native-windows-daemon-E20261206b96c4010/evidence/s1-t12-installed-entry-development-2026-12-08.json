@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "domain": "s1-t12-entry-development-v1",
+  "qualification": false,
+  "host": "native Linux x64 Node 22.22.1",
+  "limits": [
+    "Windows observation ports are modeled; genuine verifier, signatures, floors, runtime and shell processes are exercised.",
+    "Darwin-only native CLI case skipped here; no new macOS qualification claimed.",
+    "Actual installed direct-body entry guards and full selected/corrupt/active source matrix continue in T13-T15.",
+    "Live Windows/WSL qualification remains T16-T17; no VM production grant or BUILD approval."
+  ],
+  "sources": {
+    "scripts/node-runtime-env.sh": "d05028b398bc0c57704be0ef14f1ae4c516ca50d3ba19c8c02b0f41b80f19cbf",
+    "scripts/insrc": "c6437bd8f51433a7bb819cc8e60eb863de00ebc2b418016aa67b38eecddff916",
+    "scripts/insrc-mcp": "c3cf4feb41dd357009efb870ccbd8a783b98759d0ba5228ff0e06bc2a3e059e7",
+    "scripts/daemon-ctl.sh": "43e796bda7e0e6f7ac68d0b6e29df993dd9138c0126afe20b3f40afce5f20896",
+    "scripts/source-selection-env.sh": "61782ebd91ecaa17c6aea9f9bdce30bfe115d9c37407037a56dba49609eff45f",
+    "scripts/package-wsl-entry-owner.mjs": "f4e6469b29b09acdfbbf9af68b45d57f24009105435c7747a1be9dba9f85f3e2",
+    "scripts/wsl-entry-owner.mjs": "4aa25a5b7295e5e9e6d62669ff3057492fa6d0fc08e509ab544c503326e85599",
+    "scripts/wsl-entry-owner.py": "181792af1eeedf1272d46e7b92e56fa7b5a2dc18f9f7953b40b29bfedf040e55",
+    "scripts/__tests__/wsl-installed-entry.test.ts": "63b046bfd84310c9ebd1aeb562a553b41f8ca05ed44d5f678ddf7d89394d32b3",
+    "src/shared/wsl-entry-admission.ts": "8f776d7293c325659b819398bb17d2e6fc168a29274ebe2aaf1ab9e7b23438ca",
+    "src/shared/wsl-entry-context.ts": "dc10d2b8a031e6e634622410292f7c72e0e26eb4cd8c4e8a9f6ddaad6a17d1b6",
+    "src/shared/paths.ts": "ea22feeca4ca742b6cf2289a08606a13cc935151b42ea202e9f94974056bf148",
+    "src/shared/owned-node-runtime.ts": "376e8afeee6ffb5b200d49635c917671785e57ab7176a752d32f24b416cdaa58",
+    "src/shared/source-routing.ts": "89105e955b3467695450e5d7939783c924feae4d70ee675b5544aa21559bcc0b"
+  },
+  "runs": [
+    {
+      "results": {
+        "runId": "2b882d40-7116-47b0-bb68-05d97fe861c4",
+        "runtime": {
+          "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "scripts/__tests__/node-runtime-cli-native.test.ts",
+          "scripts/__tests__/wsl-installed-entry.test.ts",
+          "src/cli/services/__tests__/owned-runtime.test.ts"
+        ],
+        "requestedConcurrency": 2,
+        "effectiveConcurrency": 2,
+        "diagnosticFlags": [],
+        "liveTests": "unset",
+        "results": [
+          {
+            "file": "scripts/__tests__/node-runtime-cli-native.test.ts",
+            "childId": "48a644a2-04ef-41a5-a3f7-41d32a4226db",
+            "log": ".insrc/tmp/test-harness/runs/2b882d40-7116-47b0-bb68-05d97fe861c4/0-scripts___tests___node-runtime-cli-native.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/2b882d40-7116-47b0-bb68-05d97fe861c4/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 4,
+                "pass": 3,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 1,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "src/cli/services/__tests__/owned-runtime.test.ts",
+            "childId": "3a7013da-6467-44d1-a6a7-c905a2587d17",
+            "log": ".insrc/tmp/test-harness/runs/2b882d40-7116-47b0-bb68-05d97fe861c4/1-src_cli_services___tests___owned-runtime.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/2b882d40-7116-47b0-bb68-05d97fe861c4/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 3,
+                "pass": 3,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+            "childId": "20a11974-4b82-4fee-a80a-cb9e1ae7ef64",
+            "log": ".insrc/tmp/test-harness/runs/2b882d40-7116-47b0-bb68-05d97fe861c4/0-scripts___tests___wsl-installed-entry.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/2b882d40-7116-47b0-bb68-05d97fe861c4/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 5,
+                "pass": 5,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/2b882d40-7116-47b0-bb68-05d97fe861c4/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "logs": {
+        "0-scripts___tests___node-runtime-cli-native.test.ts.log": "TAP version 13\n# Subtest: installed TUI and MCP symlink wrappers use official owned Node under absent and hostile PATH\nok 1 - installed TUI and MCP symlink wrappers use official owned Node under absent and hostile PATH\n  ---\n  duration_ms: 13053.967942\n  type: 'test'\n  ...\n# Subtest: TUI refuses historical inline builds without invoking ambient or incumbent npm\nok 2 - TUI refuses historical inline builds without invoking ambient or incumbent npm\n  ---\n  duration_ms: 2243.045637\n  type: 'test'\n  ...\n# Subtest: TUI daemon start retains actual owned child identity and fails closed on corrupt runtime\nok 3 - TUI daemon start retains actual owned child identity and fails closed on corrupt runtime\n  ---\n  duration_ms: 7052.470823\n  type: 'test'\n  ...\n# Subtest: packaged launchers verify retained signed runtime before executing tools Node\nok 4 - packaged launchers verify retained signed runtime before executing tools Node # SKIP\n  ---\n  duration_ms: 0.07194\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 22456.48579\n",
+        "0-scripts___tests___wsl-installed-entry.test.ts.log": "TAP version 13\n# Subtest: Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects\nok 1 - Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects\n  ---\n  duration_ms: 2196.032151\n  type: 'test'\n  ...\n# Subtest: Prepared source and bundle entries require genuine qualification and use only its bound toolchain\nok 2 - Prepared source and bundle entries require genuine qualification and use only its bound toolchain\n  ---\n  duration_ms: 17757.123151\n  type: 'test'\n  ...\n# Subtest: Changed owner runtime trust or live context cannot reach installed application fallback\nok 3 - Changed owner runtime trust or live context cannot reach installed application fallback\n  ---\n  duration_ms: 6108.012886\n  type: 'test'\n  ...\n# Subtest: Installed application entry needs a distinct production grant and rejects altered bootstrap runtime\nok 4 - Installed application entry needs a distinct production grant and rejects altered bootstrap runtime\n  ---\n  duration_ms: 6892.144\n  type: 'test'\n  ...\n# Subtest: Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths\nok 5 - Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths\n  ---\n  duration_ms: 3108.039864\n  type: 'test'\n  ...\n1..5\n# tests 5\n# suites 0\n# pass 5\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 36267.267276\n",
+        "1-src_cli_services___tests___owned-runtime.test.ts.log": "TAP version 13\n# Subtest: owned runtime adapter consumes shell authority and rejects invalid metadata without global fallback\nok 1 - owned runtime adapter consumes shell authority and rejects invalid metadata without global fallback\n  ---\n  duration_ms: 12.966478\n  type: 'test'\n  ...\n# Subtest: owned runtime and native build environments preserve caller flags while removing Node injection\nok 2 - owned runtime and native build environments preserve caller flags while removing Node injection\n  ---\n  duration_ms: 0.253381\n  type: 'test'\n  ...\n# Subtest: owned builds default optional ONNX CUDA installation to skip only when absent\nok 3 - owned builds default optional ONNX CUDA installation to skip only when absent\n  ---\n  duration_ms: 0.10083\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 227.452727\n",
+        "child-282dd49c-cd59-42d9-bc32-bcb4fabe0de3.log": "\n> @insrc/backend@0.2.1 typecheck:tools\n> tsc -p tsconfig.typecheck.json\n\n",
+        "child-36beee5b-7f16-410a-9b37-13c3fe9e6e89.log": "[copy-assets] copied prompts/ -> /home/subho/work/dev/insors/insrc/out/prompts\n[copy-assets] copied assets/ -> /home/subho/work/dev/insors/insrc/out/assets\n",
+        "child-3aca5422-2f62-457a-8100-6ae121bc6f28.log": "[forbidden-spawn-scan] exempt daemon/installed-commit.ts (1): it reads the installed daemon's own commit at start-up, before the tool registry exists\n[forbidden-spawn-scan] exempt daemon/managed-release-staging.ts (1): the macOS updater clones its own qualified daemon release outside registered user repositories before the tool registry is available\n[forbidden-spawn-scan] exempt indexer/file-filter.ts (2): the FileFilter lists the tracked files of a repository with git ls-files and reads core.excludesFile for the indexer's own file walk, not on behalf of a caller; it is built synchronously, so it stays exempt until it is converted to the typed git tools (GitHub issue, see docs/plans/main-sync-conflicts.md)\n[forbidden-spawn-scan] 0 site(s) in failing mode, 3 exempt file(s), 0 unscanned\n",
+        "child-7caa4ba7-3a04-4509-a7e4-4f80e2fcb068.log": "",
+        "child-8893e560-59f5-4838-8a70-b994cdabe4a1.log": "[check-model-definitions] model definitions v1 valid (/home/subho/work/dev/insors/insrc/src/assets/models)\n[15:40:50] \u001b[32mINFO\u001b[39m: \u001b[36m[daemon:model-catalog] model definitions validated\u001b[39m\n    \u001b[35mmodule\u001b[39m: \"daemon:model-catalog\"\n    \u001b[35mdir\u001b[39m: \"/home/subho/work/dev/insors/insrc/src/assets/models\"\n    \u001b[35mversion\u001b[39m: 1\n    \u001b[35mmodels\u001b[39m: {\n      \"cli-claude\": 6,\n      \"cli-codex\": 9,\n      \"cli-vibe\": 5,\n      \"ollama\": 2,\n      \"ollama-claude\": 6\n    }\n",
+        "child-aa4a82cf-a183-4c51-b9ae-d51e2bf8fce2.log": "",
+        "child-c50a7b43-e3a9-474c-b03b-5c75970506a5.log": "\n> @insrc/project-memory@0.1.0 build\n> tsc -p tsconfig.json\n\n",
+        "child-ef05eb1e-944f-42cf-bb0e-1b9b86e7f4fc.log": "[build-process-broker] built linux capability broker\n",
+        "child-efe83544-7b48-469d-8d4d-cf076581a5a0.log": ""
+      }
+    },
+    {
+      "results": {
+        "runId": "77eb870c-7eb5-4267-81bd-58946c09e882",
+        "runtime": {
+          "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          ".insrc/tmp/t12-wsl/baseline.test.ts",
+          "scripts/__tests__/wsl-installed-entry.test.ts"
+        ],
+        "requestedConcurrency": 2,
+        "effectiveConcurrency": 2,
+        "diagnosticFlags": [],
+        "liveTests": "unset",
+        "results": [
+          {
+            "file": ".insrc/tmp/t12-wsl/baseline.test.ts",
+            "childId": "80d33fd2-4242-47f5-b11a-5dc82657f767",
+            "log": ".insrc/tmp/test-harness/runs/77eb870c-7eb5-4267-81bd-58946c09e882/0-.insrc_tmp_t12-wsl_baseline.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77eb870c-7eb5-4267-81bd-58946c09e882/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 1,
+                "pass": 1,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+            "childId": "ae13b6e5-ec0f-4866-bdcb-a9ff581b697b",
+            "log": ".insrc/tmp/test-harness/runs/77eb870c-7eb5-4267-81bd-58946c09e882/0-scripts___tests___wsl-installed-entry.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/77eb870c-7eb5-4267-81bd-58946c09e882/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 4,
+                "pass": 4,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/77eb870c-7eb5-4267-81bd-58946c09e882/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "logs": {
+        "0-.insrc_tmp_t12-wsl_baseline.test.ts.log": "TAP version 13\n# Subtest: Native migration-message mismatch is present before T12\nok 1 - Native migration-message mismatch is present before T12\n  ---\n  duration_ms: 18823.271859\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 18936.516866\n",
+        "0-scripts___tests___wsl-installed-entry.test.ts.log": "TAP version 13\n# Subtest: Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects\nok 1 - Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects\n  ---\n  duration_ms: 2172.156692\n  type: 'test'\n  ...\n# Subtest: Prepared source and bundle entries require genuine qualification and use only its bound toolchain\nok 2 - Prepared source and bundle entries require genuine qualification and use only its bound toolchain\n  ---\n  duration_ms: 17580.956292\n  type: 'test'\n  ...\n# Subtest: Changed owner runtime trust or live context cannot reach installed application fallback\nok 3 - Changed owner runtime trust or live context cannot reach installed application fallback\n  ---\n  duration_ms: 5986.569196\n  type: 'test'\n  ...\n# Subtest: Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths\nok 4 - Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths\n  ---\n  duration_ms: 2848.246864\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 28772.673137\n",
+        "child-26958dcf-f4eb-4406-9952-b0afcb95e546.log": "",
+        "child-276139c9-f3a7-4097-bced-0915bfb7cc31.log": "[check-model-definitions] model definitions v1 valid (/home/subho/work/dev/insors/insrc/src/assets/models)\n[15:35:22] \u001b[32mINFO\u001b[39m: \u001b[36m[daemon:model-catalog] model definitions validated\u001b[39m\n    \u001b[35mmodule\u001b[39m: \"daemon:model-catalog\"\n    \u001b[35mdir\u001b[39m: \"/home/subho/work/dev/insors/insrc/src/assets/models\"\n    \u001b[35mversion\u001b[39m: 1\n    \u001b[35mmodels\u001b[39m: {\n      \"cli-claude\": 6,\n      \"cli-codex\": 9,\n      \"cli-vibe\": 5,\n      \"ollama\": 2,\n      \"ollama-claude\": 6\n    }\n",
+        "child-41a779da-7b74-4124-8612-09c0e957be28.log": "",
+        "child-5e64833a-b69e-4eb9-b7e6-0e46c166b30a.log": "\n> @insrc/project-memory@0.1.0 build\n> tsc -p tsconfig.json\n\n",
+        "child-8eb91874-d34f-49a6-903d-2853dfd78786.log": "[forbidden-spawn-scan] exempt daemon/installed-commit.ts (1): it reads the installed daemon's own commit at start-up, before the tool registry exists\n[forbidden-spawn-scan] exempt daemon/managed-release-staging.ts (1): the macOS updater clones its own qualified daemon release outside registered user repositories before the tool registry is available\n[forbidden-spawn-scan] exempt indexer/file-filter.ts (2): the FileFilter lists the tracked files of a repository with git ls-files and reads core.excludesFile for the indexer's own file walk, not on behalf of a caller; it is built synchronously, so it stays exempt until it is converted to the typed git tools (GitHub issue, see docs/plans/main-sync-conflicts.md)\n[forbidden-spawn-scan] 0 site(s) in failing mode, 3 exempt file(s), 0 unscanned\n",
+        "child-a41cdfde-58f9-4e59-bf26-30bda026c8a6.log": "",
+        "child-a743546b-2233-43ba-a6c4-8d5b2f4cdb7b.log": "\n> @insrc/backend@0.2.1 typecheck:tools\n> tsc -p tsconfig.typecheck.json\n\n",
+        "child-ca7e991c-99c4-4607-83fc-89c76c9122f8.log": "[build-process-broker] built linux capability broker\n",
+        "child-e1dc1b05-f858-44f7-a417-5733d00f6c54.log": "[copy-assets] copied prompts/ -> /home/subho/work/dev/insors/insrc/out/prompts\n[copy-assets] copied assets/ -> /home/subho/work/dev/insors/insrc/out/assets\n"
+      }
+    },
+    {
+      "results": {
+        "runId": "c4f3fbed-9e82-4e05-8d7a-9c7de381c214",
+        "runtime": {
+          "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "scripts/__tests__/node-runtime-shell-native.test.ts",
+          "scripts/__tests__/wsl-installed-entry.test.ts"
+        ],
+        "requestedConcurrency": 2,
+        "effectiveConcurrency": 2,
+        "diagnosticFlags": [],
+        "liveTests": "unset",
+        "results": [
+          {
+            "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+            "childId": "7866053f-3861-4721-a0f8-21254a65ba3b",
+            "log": ".insrc/tmp/test-harness/runs/c4f3fbed-9e82-4e05-8d7a-9c7de381c214/0-scripts___tests___wsl-installed-entry.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/c4f3fbed-9e82-4e05-8d7a-9c7de381c214/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 4,
+                "pass": 4,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+            "childId": "e1acdbb0-a1c5-4886-b26e-4faf1032bdf8",
+            "log": ".insrc/tmp/test-harness/runs/c4f3fbed-9e82-4e05-8d7a-9c7de381c214/0-scripts___tests___node-runtime-shell-native.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/c4f3fbed-9e82-4e05-8d7a-9c7de381c214/child-results.jsonl",
+            "code": 1,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 4,
+                "pass": 2,
+                "fail": 1,
+                "cancelled": 0,
+                "skipped": 1,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/c4f3fbed-9e82-4e05-8d7a-9c7de381c214/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "logs": {
+        "0-scripts___tests___node-runtime-shell-native.test.ts.log": "TAP version 13\n# Subtest: shell fresh install update and restart preflight use official owned Node despite ambient Node and npm\nnot ok 1 - shell fresh install update and restart preflight use official owned Node despite ambient Node and npm\n  ---\n  duration_ms: 9484.01558\n  type: 'test'\n  location: '/home/subho/work/dev/insors/insrc/scripts/__tests__/node-runtime-shell-native.test.ts:1:516'\n  failureType: 'testCodeFailure'\n  error: |-\n    The input did not match the regular expression /staged migration/. Input:\n    \n    '[20:59:25] ERROR: unselected Linux source update requires the current authenticated release installer: run it with --migrate-runtime --target <existing-root> --predecessor <known-good-full-commit> --rebuild-predecessor; the raw source template has no release signing authority 4\\n'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual: |-\n    [20:59:25] ERROR: unselected Linux source update requires the current authenticated release installer: run it with --migrate-runtime --target <existing-root> --predecessor <known-good-full-commit> --rebuild-predecessor; the raw source template has no release signing authority 4\n    \n  operator: 'match'\n  stack: |-\n    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/scripts/__tests__/node-runtime-shell-native.test.ts:21:77)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: shell legacy upgrade bridge uses the same official Node and npm before managed delegation\nok 2 - shell legacy upgrade bridge uses the same official Node and npm before managed delegation # SKIP\n  ---\n  duration_ms: 0.132961\n  type: 'test'\n  ...\n# Subtest: fresh installer uses official Node with absent Node and ambient Node20 or Node26\nok 3 - fresh installer uses official Node with absent Node and ambient Node20 or Node26\n  ---\n  duration_ms: 20791.472008\n  type: 'test'\n  ...\n# Subtest: successful restart retains actual official helper and daemon child identity across the runtime matrix\nok 4 - successful restart retains actual official helper and daemon child identity across the runtime matrix\n  ---\n  duration_ms: 14968.024822\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 2\n# fail 1\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 45355.588172\n",
+        "0-scripts___tests___wsl-installed-entry.test.ts.log": "TAP version 13\n# Subtest: Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects\nok 1 - Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects\n  ---\n  duration_ms: 2181.15853\n  type: 'test'\n  ...\n# Subtest: Prepared source and bundle entries require genuine qualification and use only its bound toolchain\nok 2 - Prepared source and bundle entries require genuine qualification and use only its bound toolchain\n  ---\n  duration_ms: 17529.084002\n  type: 'test'\n  ...\n# Subtest: Changed owner runtime trust or live context cannot reach installed application fallback\nok 3 - Changed owner runtime trust or live context cannot reach installed application fallback\n  ---\n  duration_ms: 6028.25553\n  type: 'test'\n  ...\n# Subtest: Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths\nok 4 - Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths\n  ---\n  duration_ms: 2885.434704\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 28822.024733\n",
+        "child-4f51f595-dc7c-44bb-99f9-92d42b449851.log": "",
+        "child-5296a454-5636-43b2-a0d1-7c60ed2804e1.log": "[copy-assets] copied prompts/ -> /home/subho/work/dev/insors/insrc/out/prompts\n[copy-assets] copied assets/ -> /home/subho/work/dev/insors/insrc/out/assets\n",
+        "child-5d69dfb3-7bf8-4b2d-baf8-e4c6acc38c7a.log": "",
+        "child-60c6ad33-26f6-49db-82f2-0d49ffde190d.log": "",
+        "child-863d79d3-b5ca-4cb6-ba35-1d922e26486b.log": "\n> @insrc/backend@0.2.1 typecheck:tools\n> tsc -p tsconfig.typecheck.json\n\n",
+        "child-9950539c-8d6b-4c0b-b9da-5662e26bfed2.log": "[check-model-definitions] model definitions v1 valid (/home/subho/work/dev/insors/insrc/src/assets/models)\n[15:29:15] \u001b[32mINFO\u001b[39m: \u001b[36m[daemon:model-catalog] model definitions validated\u001b[39m\n    \u001b[35mmodule\u001b[39m: \"daemon:model-catalog\"\n    \u001b[35mdir\u001b[39m: \"/home/subho/work/dev/insors/insrc/src/assets/models\"\n    \u001b[35mversion\u001b[39m: 1\n    \u001b[35mmodels\u001b[39m: {\n      \"cli-claude\": 6,\n      \"cli-codex\": 9,\n      \"cli-vibe\": 5,\n      \"ollama\": 2,\n      \"ollama-claude\": 6\n    }\n",
+        "child-aa5feda9-f9eb-465f-85a0-2c638d1e60fc.log": "[build-process-broker] built linux capability broker\n",
+        "child-d25887c6-e269-41ef-9ee3-0ec4667c8385.log": "[forbidden-spawn-scan] exempt daemon/installed-commit.ts (1): it reads the installed daemon's own commit at start-up, before the tool registry exists\n[forbidden-spawn-scan] exempt daemon/managed-release-staging.ts (1): the macOS updater clones its own qualified daemon release outside registered user repositories before the tool registry is available\n[forbidden-spawn-scan] exempt indexer/file-filter.ts (2): the FileFilter lists the tracked files of a repository with git ls-files and reads core.excludesFile for the indexer's own file walk, not on behalf of a caller; it is built synchronously, so it stays exempt until it is converted to the typed git tools (GitHub issue, see docs/plans/main-sync-conflicts.md)\n[forbidden-spawn-scan] 0 site(s) in failing mode, 3 exempt file(s), 0 unscanned\n",
+        "child-dec78134-6776-40e7-86b0-6a41cfb48dd2.log": "\n> @insrc/project-memory@0.1.0 build\n> tsc -p tsconfig.json\n\n"
+      }
+    }
+  ],
+  "baselineComparison": {
+    "preT12Commit": "68bd9e518",
+    "helper": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport {readFileSync,writeFileSync}from'node:fs';\nimport{join}from'node:path';\nimport{execFileSync,spawnSync}from'node:child_process';\nimport{ownedSourceFixture,nativeOptions}from'../../../scripts/__tests__/helpers/owned-source-fixture.js';\ntest('Native migration-message mismatch is present before T12',nativeOptions,()=>{\n const results=[];\n for(const baseline of [true,false]){\n  const f=ownedSourceFixture();try{\n   if(baseline){for(const file of ['node-runtime-env.sh','insrc','insrc-mcp','daemon-ctl.sh','source-selection-env.sh'])writeFileSync(join(f.scripts,file),execFileSync('/usr/bin/git',['show','68bd9e518:scripts/'+file]));\n    for(const args of [['add','.'],['-c','user.name=test','-c','user.email=test@example.invalid','commit','-q','-m','pre T12 scripts']])execFileSync('/usr/bin/git',['-C',f.seed,...args]);}\n   const installed=join(f.root,'installed');const install=spawnSync('/bin/bash',[join(f.scripts,'insrc-daemon-install.sh'),'--target',installed,'--repo',f.seed,'--branch','main','--no-start','--embedder','onnx','-y'],{env:f.env,encoding:'utf8',timeout:60000});assert.equal(install.status,0,install.stderr);\n   const r=spawnSync('/bin/bash',[join(installed,'scripts/daemon-ctl.sh'),'update','--skip-sync'],{env:{...f.env,INSRC_DAEMON_ROOT:installed},encoding:'utf8',timeout:30000});\n   results.push({status:r.status,message:r.stdout.replace(/^\\[[0-9:]+\\] /gm,'')});\n  }finally{f.clean();}\n }\n assert.deepEqual(results[1],results[0]);assert.equal(results[0].status,4);assert.match(results[0].message,/unselected Linux source update requires/);\n});\n",
+    "conclusion": "Fresh baseline and current installer/control executions both return status 4 and identical migration diagnostics. Existing /staged migration/ assertion is a baseline mismatch, retained as failure rather than changed."
+  }
+}

@@ -68,3 +68,13 @@ T10 reused existing Linux ELF/runtime and build helpers; its broad analyzer call
 were used and the limitation was reported. T11 should use fresh structured
 analysis. Preserve the source/managed/native-platform gates and the recovered
 VM session; no WSL termination/default/policy changes or live image repair.
+
+T11 native execution has now passed all 70 cases with final inventory admission
+and exact case/outer child closure (native job a6560bbe-e40b-48f6-b0c9-5e0452c34901).
+See S001/T11-IMPLEMENTATION.md and evidence/s1-t11-native-development-2026-12-08.json.
+Eight focused cases passed in ba188073-58d7-4f29-b7ad-203122713b54.
+The registered T11 gate is next; no partial BUILD approval is authorized.
+The latest frozen harness sources are 1f4caaa9f plus 6864d07a0.
+Earlier failed/unused preparations are retained under .insrc/tmp/t11-wsl/attempt*.
+The current private controller/issuer is .insrc/tmp/t11-wsl; never print its
+issuer keys or fixture bridge tokens. No foreground guest job remains active.

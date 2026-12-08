@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 const {planWslNativeCases}=await import(new URL('../wsl-native-case-plan.mjs',import.meta.url).href);
@@ -81,7 +81,9 @@ test('Suite accounting refuses missing failed or unclosed cases without relabeli
  await assert.rejects(runWslNativeSuite({...auth,owner:{...owner,close:async()=>({actorsClosed:false,fixtureClosed:true})}}),/closure unavailable/);
 });
 
-test('Private native owner performs real parser and flock operations and proves exact child closure',t=>{
+test('Private native owner performs real parser and flock operations and proves exact child closure',{
+ skip:process.platform!=='linux'||process.arch!=='x64',
+},t=>{
  const root=mkdtempSync(join(tmpdir(),'insrc-native-owner-'));chmodSync(root,0o700);t.after(()=>rmSync(root,{recursive:true,force:true}));
  const worker=resolve('scripts/__tests__/fixtures/wsl-native-case-worker.mjs');
  const workerSha256=createHash('sha256').update(readFileSync(worker)).digest('hex');
@@ -106,7 +108,9 @@ test('Private native owner performs real parser and flock operations and proves 
  }
 });
 
-test('Changed native bytes are refused before dlopen and the private owner still proves closure',t=>{
+test('Changed native bytes are refused before dlopen and the private owner still proves closure',{
+ skip:process.platform!=='linux'||process.arch!=='x64',
+},t=>{
  const root=mkdtempSync(join(tmpdir(),'insrc-native-drift-'));chmodSync(root,0o700);t.after(()=>rmSync(root,{recursive:true,force:true}));
  const directory=mkdtempSync(join(root,'case-'));chmodSync(directory,0o700);
  const bytes=readFileSync('node_modules/fs-ext/build/Release/fs_ext.node');const expected=createHash('sha256').update(bytes).digest('hex');
@@ -118,4 +122,46 @@ test('Changed native bytes are refused before dlopen and the private owner still
  });
  assert.ifError(child.error);assert.equal(child.signal,null);assert.equal(child.status,2);
  const receipt=JSON.parse(child.stdout);assert.match(receipt.error,/native byte drift/);assert.equal(receipt.actorsClosed,true);assert.equal(receipt.kernelNoChildren,true);
+});
+
+test('Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure',()=>{
+ const directory='docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence';
+ const proof=JSON.parse(readFileSync(join(directory,'s1-t11-native-development-2026-12-08.json'),'utf8'));
+ const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
+ assert.equal(proof.qualification,false);
+ for(const [path,expected] of Object.entries(proof.sourceHashes))assert.equal(digest(readFileSync(path)),expected,path);
+ const bytes=readFileSync(join(directory,proof.resultFile));assert.equal(digest(bytes),proof.resultSha256);const actual=JSON.parse(bytes.toString());
+ const inventoryBytes=readFileSync(join(directory,proof.inventoryFile));assert.equal(digest(inventoryBytes),proof.inventorySha256);const input=JSON.parse(inventoryBytes.toString());
+ assert.equal(digest(readFileSync(join(directory,proof.driverFile))),proof.driverSha256);
+ assert.equal(actual.qualification,false);assert.equal(actual.phase,'passed');assert.equal(actual.sourceCommit,proof.candidateSourceCommit);
+ assert.deepEqual(actual.plan,planWslNativeCases(input));assert.equal(actual.plan.coverage.length,185);assert.equal(input.inventory.packages.length,682);
+ assert.equal(actual.plan.coverage.filter((c:{kind:string})=>c.kind==='runtime').length,52);
+ assert.equal(actual.plan.coverage.filter((c:{kind:string})=>c.kind==='measured-non-runtime').length,133);
+ assert.equal(actual.plan.cases.length,70);assert.equal(actual.results.length,70);
+ assert.deepEqual(actual.results.map((r:{id:string})=>r.id),actual.plan.cases.map((c:{id:string})=>c.id));
+ assert.ok(actual.results.every((r:{result:string;observed:{id:string;observed:string};id:string})=>r.result==='pass'&&r.observed.id===r.id&&r.observed.observed==='completed'));
+ for(const operation of proof.expected.requiredOperations)assert.ok(actual.results.some((r:{observed:{operation:string}})=>r.observed.operation===operation),operation);
+ assert.equal(actual.results.find((r:{observed:{operation:string}})=>r.observed.operation==='credential').observed.credential,'synthetic-crud-deletion-confirmed');
+ assert.equal(actual.closure.actorsClosed,true);assert.equal(actual.closure.fixtureClosed,true);assert.equal(actual.closure.disposition,'retained-private-fixtures');
+ assert.equal(actual.closure.receipts.length,70);assert.ok(actual.closure.receipts.every((r:{actorsClosed:boolean;kernelNoChildren:boolean})=>r.actorsClosed&&r.kernelNoChildren));
+ for(const stage of [proof.enrollment,proof.run]){
+  assert.equal(stage.dispatch.jobId,stage.run.jobId);assert.equal(stage.run.execution.exitCode,0);
+  assert.equal(stage.closed.actorsClosed,true);assert.equal(stage.closed.kernelNoChildren,true);assert.deepEqual(stage.closed.adoptedClosed,[]);
+ }
+ assert.equal(proof.run.closed.result.sha256,proof.resultSha256);assert.equal(proof.run.closed.result.phase,'passed');
+ assert.equal(proof.export.dispatch.jobId,proof.export.jobId);assert.equal(proof.export.resultSha256,proof.resultSha256);
+ const root=createPublicKey({key:Buffer.from(proof.publicConfig.bootstrapPolicy.rootPublicKey,'base64'),type:'spki',format:'der'});
+ const trustWire=JSON.parse(proof.trustEnvelope),trust=JSON.parse(Buffer.from(trustWire.payload,'base64').toString());
+ assert.ok(verify(null,wslAuthoritySigningBytes('trust',trust),root,Buffer.from(trustWire.signature,'base64')));
+ const grantWire=JSON.parse(proof.request.envelope),grant=JSON.parse(Buffer.from(grantWire.payload,'base64').toString());
+ const roleKey=createPublicKey({key:Buffer.from(trust.roles.qualification.publicKey,'base64'),type:'spki',format:'der'});
+ assert.ok(verify(null,wslAuthoritySigningBytes('qualification',grant),roleKey,Buffer.from(grantWire.signature,'base64')));
+ assert.equal(proof.request.operation,'run');assert.equal(grant.context.kind,'enrolled');
+ assert.deepEqual(grant.context.binding,proof.enrollment.closed.result.binding);
+ assert.equal(grant.payload.harnessFingerprint,proof.harness.harnessFingerprint);assert.equal(grant.payload.fixtureNamespaceDigest,proof.harness.fixtureNamespaceDigest);
+ assert.equal(grant.payload.installationId,grant.context.binding.installationId);
+ const measured=wslNativeExecutionSubject(input,{archiveDigest:proof.observation.subject.archiveDigest,admissionPolicyDigest:proof.observation.admissionPolicyDigest});
+ assert.equal(grant.payload.artifactFingerprint,fingerprintWslExecutionV1(measured).fingerprint);
+ assert.equal(grant.payload.environmentFingerprint,proof.observation.environmentFingerprint);
+ assert.ok(proof.run.run.windowsUtcMs>=trust.notBefore&&proof.run.run.windowsUtcMs<trust.expiresAt);
 });

@@ -1,0 +1,40 @@
+import os,pathlib,json,hashlib,runpy,signal,subprocess,selectors,time,uuid
+config={'work': '/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t11-06e43d5a-92d7-4442-a745-32bb30e119fd', 'entrySha256': 'fef02734e643b5318895c7943948ba181e54d7a7fa09a6ea23f55bbe751c1ada', 'manifestSha256': '2335ff8e4ed035ac80ed62dabb5a73a9cb6e930b877b043846561776d51ec1d0', 'node': '/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node', 'nodeSha256': '243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d', 'owner': '/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-2906bbf7-81e6-402c-ad1f-69d4b2e13d1f/candidate/scripts/__tests__/fixtures/wsl-native-candidate-driver.py', 'request': 'eyJvcGVyYXRpb24iOiJydW4iLCJlbnZlbG9wZSI6IntcInBheWxvYWRcIjpcImV5SmhkWFJvYjNKcGRIbEpaQ0k2SWpBek9UZzRaV0l3WlRFMk16UXpaR1F4WlRreFpUUmhORFJtT1RneU1UQm1OR1V5TTJVMFltTmlPV1kwTmpCaFlUVm1ZV0ZoWVRVNE9HUm1OMlJqTVRraUxDSmpiMjUwWlhoMElqcDdJbUpwYm1ScGJtY2lPbnNpWkdsemRISnBZblYwYVc5dVRtRnRaU0k2SWxWaWRXNTBkUzB5TkM0d05DSXNJbVpwYkdWemVYTjBaVzFRYjJ4cFkza2lPaUozYzJ3dGJHbHVkWGdpTENKblpXNWxjbUYwYVc5dUlqb3hMQ0pwYm5OMFlXeHNZWFJwYjI1SlpDSTZJamhpTmpneVpXWXdMVFpqTkdVdE5EWXdPUzA1WVdOa0xUWTVPVFkzTVRZNFl6WTNZeUlzSW14cGJuVjRTRzl0WlNJNklpOW9iMjFsTDNOMVltaHZaMmh2YzJnaUxDSnNhVzUxZUZWcFpDSTZNVEF3TUN3aWJHbHVkWGhWYzJWeUlqb2ljM1ZpYUc5bmFHOXphQ0lzSW5CeWIyWnBiR1ZKWkNJNkluUXhNUzB3Tm1VME0yUTFZUzA1TW1RaUxDSnlaV2RwYzNSeVlYUnBiMjVKWkdWdWRHbDBlU0k2SW5kemJDMXlaV2N0ZGpFNk9XWTRZekU0TW1RdFpXUXhaUzAwTURSa0xUaG1OekV0WWpFeU9UUmxZbUprTVRjMk9qTTNOMlUwT0RobFlqYzBPRGhsWVdFellqa3lNREl3TURBd01EQXdNVEF3TURBd01EQXdNREF3TURBd01EQXdNRG96TnpkbE5EZzRaV0kzTkRnNFpXRmhNMk01TWpBeU1EQXdNREF3TURFd01EQXdNREF3TURBd01EQXdNREF3TURBaUxDSnpkR0YwWlZKdmIzUWlPaUl2YUc5dFpTOXpkV0pvYjJkb2IzTm9MeTVwYm5OeVl5MTNjMnd0WW05dmRITjBjbUZ3TFhZeEwzRjFZV3hwWm1sallYUnBiMjR2TlRSbE5HTmlOakF0TUdFNE9DMDBNVE0yTFdJM1kyRXROMkZtTldGaU9UVmxNV1ZtTDJacGVIUjFjbVV2ZERFeExUQTJaVFF6WkRWaExUa3laRGN0TkRRME1pMWhOelExTFRNeVltSXpNR1V4TVRsbVpDOXpkR0YwWlM5aGJtTm9iM0p6THpoaU5qZ3laV1l3TFRaak5HVXRORFl3T1MwNVlXTmtMVFk1T1RZM01UWTRZelkzWXlJc0luWmxjbk5wYjI0aU9qRXNJbmRwYm1SdmQzTlBkMjVsY2xOcFpDSTZJbE10TVMweE1pMHhMVE16TURJMU16TXpPRE10TVRFM01UYzRPVGd5TVMwNE56a3hNVFl4TnpndE1UZ3dNelk1TmpJeU5DSjlMQ0pyYVc1a0lqb2laVzV5YjJ4c1pXUWlmU3dpYTJWNVNXUWlPaUowT1MxMFpYTjBMWEYxWVd4cFptbGpZWFJwYjI0aUxDSnNZVzVsSWpvaWMyOTFjbU5sSWl3aWNHRjViRzloWkNJNmV5SmhaRzFwYzNOcGIyNVFiMnhwWTNsRWFXZGxjM1FpT2lJd1pEUTJORFZtTkRsak56UmxaalZsWkRVeU1XVTVOekU1TWpjeE9UWmhZVGcwT1dGaE1USTBaRFkzTldReU9HVmxPREE0TlROaU5qQmpZemMyWVRnMUlpd2lZWEowYVdaaFkzUkdhVzVuWlhKd2NtbHVkQ0k2SWprNU9XRmlZMk0xTUdZMVlUZGtaREE1T0dFeE0yVXlOV1JtTnpVd04yRTFPREEzWWpNek9XVXdZekJrTnpBd05URTBOVFJpTlRFd05UVXhaRFpoWkRNaUxDSmtiMjFoYVc0aU9pSjNjMnd0Y1hWaGJHbG1hV05oZEdsdmJpMTJNU0lzSW1WdWRtbHliMjV0Wlc1MFJtbHVaMlZ5Y0hKcGJuUWlPaUl5TmpNeU5qSTVaVFkxWlRFMFptVXlPVGsyT0dVNU1ETTFZekExWW1NME9XVTNZbU5pWWpNNU5XVmxaakF4WmpneVlUTTRPV1JrT1dRNU9HUXpOemRsSWl3aVptbDRkSFZ5WlU1aGJXVnpjR0ZqWlVScFoyVnpkQ0k2SW1NMll6QTJOelU1TjJWbFpEUTVNelUxTXpjeU1HSXhNamd3WVdVM01XRTBZVGszTURobU1tTTVNekZtTTJNNVl6WTVOekEzTkRGall6QmhabVF6TkRVaUxDSm9ZWEp1WlhOelJtbHVaMlZ5Y0hKcGJuUWlPaUl5TXpNMVptWTRaVFJsWkRBek5XRmpPREJsWkRZeVpHRmlZalZoTnpOaE9XTmlObVU1TXpCaU9EYzNZakEwTXpnME5qVTJNVGMzTm1RMU1XVmpNV1F3SWl3aWFXNXpkR0ZzYkdGMGFXOXVTV1FpT2lJNFlqWTRNbVZtTUMwMll6UmxMVFEyTURrdE9XRmpaQzAyT1RrMk56RTJPR00yTjJNaUxDSnpaWEYxWlc1alpTSTZNeXdpZG1WeWMybHZiaUk2TVgwc0luWmxjbk5wYjI0aU9qRjlcIixcInNpZ25hdHVyZVwiOlwiczEvNWVqd1czbC90am5TdEl3VjFNT25aOFVKc0R2WFZ3YjlDSWdabTF5S2QxUmhnWUZ3QzRQUG5MMUJRU2duSm9MYTV5WE5haUoreXBud29rV05IQ3c9PVwifSJ9'}
+assert os.getuid()==os.geteuid()==1000
+work=pathlib.Path(config['work']);entry=work/'harness/scripts/entry.mjs'
+assert hashlib.sha256(entry.read_bytes()).hexdigest()==config['entrySha256']
+assert hashlib.sha256((work/'harness/harness-manifest.v1.json').read_bytes()).hexdigest()==config['manifestSha256']
+assert hashlib.sha256(pathlib.Path(config['node']).read_bytes()).hexdigest()==config['nodeSha256']
+owner=pathlib.Path(config['owner']);assert hashlib.sha256(owner.read_bytes()).hexdigest()=='c57e7e2bf3baf45e004e1ed80ed95303c0b47698b7e541688da8e7d026942890'
+functions=runpy.run_path(str(owner),run_name='fixture')
+request=work/('request-'+str(uuid.uuid4())+'.json')
+with request.open('xb') as f:os.chmod(request,0o600);f.write(__import__('base64').b64decode(config['request']))
+wrapper=r"""import subprocess,json,sys,selectors,os,time,ctypes,signal
+settings=json.loads(sys.argv[1]);parent=os.getpid();libc=ctypes.CDLL('libc.so.6')
+def setup():
+ if libc.prctl(1,signal.SIGKILL,0,0,0)!=0 or os.getppid()!=parent:os._exit(125)
+with open(settings['request'],'rb') as input:
+ p=subprocess.Popen([settings['node'],settings['entry']],stdin=input,stdout=subprocess.PIPE,stderr=subprocess.PIPE,preexec_fn=setup)
+selector=selectors.DefaultSelector();chunks=[bytearray(),bytearray()];deadline=time.monotonic()+330
+try:
+ for i,stream in enumerate((p.stdout,p.stderr)):
+  os.set_blocking(stream.fileno(),False);selector.register(stream,selectors.EVENT_READ,i)
+ while selector.get_map():
+  assert time.monotonic()<deadline,'native suite child deadline'
+  for key,_ in selector.select(.1):
+   b=os.read(key.fd,1024)
+   if not b:selector.unregister(key.fileobj)
+   else:
+    chunks[key.data].extend(b);assert len(chunks[key.data])<=4096,'native suite output bound'
+ code=p.wait(timeout=max(.01,deadline-time.monotonic()))
+ sys.stdout.buffer.write(chunks[0]);sys.stderr.buffer.write(chunks[1]);sys.exit(code)
+finally:
+ if p.poll() is None:p.kill()
+ p.wait(timeout=3);p.stdout.close();p.stderr.close();selector.close()
+"""
+env={'HOME':'/home/subhoghosh','PATH':'/usr/bin:/bin','LANG':'C.UTF-8','WSL_INTEROP':os.environ.get('WSL_INTEROP','')}
+def expire(_s,_f):raise RuntimeError('native suite outer deadline')
+signal.signal(signal.SIGALRM,expire);signal.signal(signal.SIGTERM,expire);signal.signal(signal.SIGHUP,expire);signal.alarm(350)
+settings={'request':str(request),'node':config['node'],'entry':str(entry)}
+output,adopted=functions['build_owner'](['/usr/bin/python3','-I','-S','-B','-c',wrapper,json.dumps(settings)],env)
+print(json.dumps({'result':json.loads(output),'actorsClosed':True,'kernelNoChildren':True,'adoptedClosed':adopted}))

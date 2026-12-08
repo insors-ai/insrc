@@ -351,9 +351,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   const now = deps.now ?? (() => new Date().toISOString());
   const genId = deps.genId ?? (() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const qaRoot = qaCanonicalRoot(deps.root);
-  const paths = (id: string): SessionPaths => sessionPaths(deps.root, id);
+  const paths = (id: string): SessionPaths => sessionPaths(qaRoot, id);
   const acquire = (id: string, waitMs: number): (() => void) | undefined =>
-    deps.lockRoot === undefined ? () => {} : acquireSessionFileLock(deps.lockRoot, deps.root, id, waitMs);
+    deps.lockRoot === undefined ? () => {} : acquireSessionFileLock(deps.lockRoot, qaRoot, id, waitMs);
 
   // Only a positive integer is a cap, as in the Memento store; anything else is no cap.
   const maxSessions = deps.maxSessions !== undefined && deps.maxSessions >= 1 ? Math.floor(deps.maxSessions) : undefined;
@@ -432,7 +432,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
             log?.warn(`[chat] ${p.rows}: an incomplete last line was dropped`);
             if (hasQaState(head)) syncQaHead(fs, p.head, headText!);
             fs.truncate(p.rows, bytes);
-            if (hasQaState(head)) { fs.syncFile!(p.rows); fs.syncDirectory!(deps.root); }
+            if (hasQaState(head)) { fs.syncFile!(p.rows); fs.syncDirectory!(qaRoot); }
           }
         } finally {
           release?.();
@@ -473,9 +473,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
    */
   const evictableHeads = (keepId: string): SessionHead[] => {
     const heads: SessionHead[] = [];
-    for (const name of fs.list(deps.root)) {
+    for (const name of fs.list(qaRoot)) {
       if (!name.endsWith(HEAD_SUFFIX)) continue;
-      const text = fs.readText(`${deps.root}/${name}`);
+      const text = fs.readText(`${qaRoot}/${name}`);
       const head = parseHead(text);
       if (head !== undefined) {
         if (hasQaState(head)) {
@@ -552,11 +552,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
 
   const save = (incoming: ChatSession, opts?: SaveOptions): void => {
     const persist = () => {
+      if (qaCanonicalRoot(deps.root) !== qaRoot) throw new QaSessionWriteRefused();
       if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
         log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
         throw new WriteRefusedError(incoming.id, deps.root);
       }
-      fs.mkdir(deps.root);
+      fs.mkdir(qaRoot);
       const release = acquire(incoming.id, 250);
       if (release === undefined) throw new Error(`chat session ${incoming.id} is being written in another window`);
       try {
@@ -640,7 +641,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const previous = backupRows(fs.readText(p0.backup), existingHeadText);
       if (previous !== undefined) {
         writeWhole(fs, p0.rows, previous);
-        if (qa !== undefined) { fs.syncFile!(p0.rows); fs.syncDirectory!(deps.root); }
+        if (qa !== undefined) { fs.syncFile!(p0.rows); fs.syncDirectory!(qaRoot); }
         cache.delete(incoming.id);
       }
       fs.remove(p0.backup);
@@ -725,13 +726,13 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (existingHeadText !== undefined && existingHead !== undefined) {
         const previous = fs.readText(p.rows) ?? '';
         writeWhole(fs, p.backup, `${headDigest(existingHeadText)}\n${previous}`);
-        if (qa !== undefined) { fs.syncFile!(p.backup); fs.syncDirectory!(deps.root); }
+        if (qa !== undefined) { fs.syncFile!(p.backup); fs.syncDirectory!(qaRoot); }
       }
       writeWhole(fs, p.rows, rowLines(s.transcript));
       // Two same-millisecond revisions can have identical metadata. Whitespace changes the
       // commit identity without modifying the persisted fields or the write-order timestamp.
       const nextHead = replacementHead === existingHeadText ? replacementHead + '\n' : replacementHead;
-      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: [p.rows] });
+      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: [p.rows], owns: () => qaCapability.canWrite?.(s.id) === true && qaCanonicalRoot(deps.root) === qaRoot && (deps.writeGuard?.(s.id) ?? true) });
       else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
       headPublished = true;
@@ -806,7 +807,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     if (!headPublished) {
       const savedAt = now();
       const nextHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa);
-      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: fs.stat(p.rows) === undefined ? [] : [p.rows] });
+      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: fs.stat(p.rows) === undefined ? [] : [p.rows], owns: () => qaCapability.canWrite?.(s.id) === true && qaCanonicalRoot(deps.root) === qaRoot && (deps.writeGuard?.(s.id) ?? true) });
       else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
     }
@@ -843,14 +844,14 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const out: ChatListHead[] = [];
     let names: string[];
     try {
-      names = fs.list(deps.root);
+      names = fs.list(qaRoot);
     } catch {
       return [];
     }
     for (const name of names) {
       if (!name.endsWith(HEAD_SUFFIX)) continue;
       try {
-        const head = readHead(fs, `${deps.root}/${name}`);
+        const head = readHead(fs, `${qaRoot}/${name}`);
         if (head !== undefined) out.push(head);
       } catch {
         /* an unreadable head is left out */

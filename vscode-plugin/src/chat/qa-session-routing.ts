@@ -126,12 +126,14 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
     } catch { return false; }
   };
   const source: QaPhysicalSource = {
-    key: 'file:' + canonical, repoKey: deps.repoKey, lockRoot: deps.lockRoot, store: deps.store, presence: deps.presence,
-    exists(id) { try { return deps.fs.stat(deps.paths(id).head) !== undefined; } catch { return true; } },
+    key: 'file:' + canonical, repoKey: deps.repoKey, lockRoot: deps.lockRoot, store: deps.store,
+    presence(id) { return qaCanonicalRoot(deps.root) === canonical ? deps.presence(id) : 'unknown'; },
+    exists(id) { try { return qaCanonicalRoot(deps.root) !== canonical || deps.fs.stat(deps.paths(id).head) !== undefined; } catch { return true; } },
     supports(scope) { return deps.repoKey === scope.repoKey && !!deps.lockRoot && hasQaDurability(deps.fs); },
     allowed(id) { try { return qaCanonicalRoot(deps.root) === canonical && (deps.writeGuard?.(id) ?? true); } catch { return false; } },
     snapshot(scope) {
       try {
+        if (qaCanonicalRoot(deps.root) !== canonical) return unavailable('storage');
         const text = deps.fs.readText(deps.paths(scope.sessionId).head);
         if (text === undefined) return source.exists(scope.sessionId) ? unavailable('storage') : { kind: 'legacy', capability: { supportedVersion: 1, safeToMutate: false, reason: 'storage' }, records: [] };
         const raw = parseQaProtectedHead(text) as Record<string, unknown>;
@@ -158,7 +160,7 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
     bind(context, guard) {
       const scope = { repoKey: context.identity.repoKey, sessionId: context.identity.sessionId };
       if (!source.supports(scope)) return refusedPort();
-      return createQaFileBinding({ root: deps.root, lockRoot: deps.lockRoot, paths: deps.paths(scope.sessionId), fs: deps.fs, context,
+      return createQaFileBinding({ root: canonical, lockRoot: deps.lockRoot, paths: deps.paths(scope.sessionId), fs: deps.fs, context,
         writeGuard: () => source.allowed(scope.sessionId) && peerWriteAllowed(scope.sessionId) && guard() });
     },
   };

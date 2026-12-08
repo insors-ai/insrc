@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, symlinkSync, unlinkSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
+import { createFileChatSessionStore, nodeSessionFilesFs, sessionPaths } from '../session-file-store.js';
 import { createFallbackEvictionGuard, createInMemoryChatSessionStore, createMementoChatSessionStore, createMergedChatSessionStore, createVerifiedStore, INDEX_KEY, SESSION_PREFIX } from '../session-store.js';
 import type { ChatSessionStore, MementoLike } from '../session-store.js';
 import type { QaHostStore, QaMemoryContext, QaMutationResult, QaRecord } from '../../../../src/shared/chat-qa.js';
 import { createQaRetentionGuard } from '../qa-session-routing.js';
+import { QaStorageRefused } from '../qa-session-files.js';
 import { QaSessionWriteRefused } from '../qa-session-guards.js';
 import { qaPending, qaScope, qaState } from './qa-session-fixture.js';
 
@@ -199,5 +200,61 @@ test('retention cannot resolve conflicting Q&A authority in any physical root pa
       refused(await port.mutate(f.patch(5)), 'unsupported');
       assert.equal(f.notes, 0, 'no suppression marker is recorded for a conflicting owner');
     } finally { f.close(); }
+  }
+});
+
+
+test('root retargeting cannot hide acknowledged Q&A or redirect publication cleanup', async () => {
+  for (const boundary of ['before', 'dedicated', 'ordinary'] as const) {
+    const dir = mkdtempSync(join(tmpdir(), 'insrc-qa-root-pin-'));
+    try {
+      const actual = join(dir, 'physical'), replacement = join(dir, 'replacement'), alias = join(dir, 'local'), fallbackRoot = join(dir, 'fallback'), lockRoot = join(dir, 'locks');
+      mkdirSync(actual); mkdirSync(replacement); symlinkSync(actual, alias, 'dir');
+      const paths = sessionPaths(actual, qaScope.sessionId), redirected = sessionPaths(replacement, qaScope.sessionId);
+      let armed = false, notes = 0;
+      const retarget = () => { unlinkSync(alias); symlinkSync(replacement, alias, 'dir'); };
+      const fs = { ...nodeSessionFilesFs, syncFile(path: string) {
+        nodeSessionFilesFs.syncFile!(path);
+        if (armed && path === paths.head + '.' + process.pid + '.tmp') { armed = false; retarget(); }
+      } };
+      const local = createFileChatSessionStore({ root: alias, lockRoot, repoKey: qaScope.repoKey, fs, genId: () => qaScope.sessionId });
+      const fallback = createFileChatSessionStore({ root: fallbackRoot, lockRoot, repoKey: qaScope.repoKey });
+      const promoted = { ids: () => new Set<string>(), note: () => { notes++; } };
+      const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted });
+      const old = local.create('codex'); old.transcript.push({ role: 'user', text: 'Before admission', at: old.createdAt }); local.save(old);
+      const stale = structuredClone(old); fallback.save({ ...stale, title: 'Stale fallback' });
+      const fallbackBytes = readFileSync(sessionPaths(fallbackRoot, old.id).head, 'utf8');
+      const record = qaPending(), proof = { originTurnId: record.identity.originTurnId, nativeSessionId: 'native', terminalObserved: true, processExitVerified: true };
+      const context: QaMemoryContext = { identity: record.identity, currentViewGeneration: () => 1, owns: () => false, verifiesProducer: p => p.nativeSessionId === 'native' };
+      const port = await store.qa!.bind!(context);
+      saved(await port.commitHost({ kind: 'admit', identity: record.identity, request: record.request, proof }));
+      saved(await port.commitHost({ kind: 'activate', identity: record.identity, expectedRevision: 0, proof }));
+      const acknowledged = readFileSync(paths.head, 'utf8');
+      const unowned = redirected.head + '.' + process.pid + '.tmp'; writeFileSync(unowned, 'unowned replacement-root temp');
+      const patch = { kind: 'patch-draft' as const, target: { identity: record.identity, expectedRevision: 1, viewGeneration: 1 }, questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean' as const, value: false } }, activeQuestionId: 'q' };
+      if (boundary === 'before') retarget();
+      else {
+        armed = true;
+        if (boundary === 'dedicated') refused(await port.mutate(patch), 'storage');
+        else {
+          const metadata = local.get(old.id)!; metadata.title = 'Unacknowledged';
+          assert.throws(() => local.save(metadata), QaStorageRefused);
+        }
+      }
+      assert.equal(local.qa!.presence(old.id), 'unknown', 'a changed binding never becomes absent');
+      refused(await port.mutate(patch), 'storage');
+      refused(await port.commitHost({ kind: 'admit', identity: record.identity, request: record.request, proof }), 'storage');
+      assert.equal((await store.qa!.inspect!(qaScope)).capability.safeToMutate, false);
+      assert.throws(() => store.save(stale), QaSessionWriteRefused);
+      assert.throws(() => fallback.save(stale), QaSessionWriteRefused, 'registered peers fence direct native fallback writes');
+      assert.equal(notes, 0); assert.equal(readFileSync(paths.head, 'utf8'), acknowledged);
+      assert.equal(readFileSync(sessionPaths(fallbackRoot, old.id).head, 'utf8'), fallbackBytes);
+      assert.equal(existsSync(redirected.head), false); assert.equal(readFileSync(unowned, 'utf8'), 'unowned replacement-root temp');
+      assert.equal(existsSync(paths.head + '.' + process.pid + '.tmp'), false, 'only the operation-owned physical temp is cleaned');
+      unlinkSync(alias); symlinkSync(actual, alias, 'dir');
+      assert.equal((await port.read(record.identity))?.revision, 1);
+      assert.equal(saved(await port.mutate(patch)).revision, 2, 'restoring the same physical root resumes the existing state');
+      assert.equal(notes, 0);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 });

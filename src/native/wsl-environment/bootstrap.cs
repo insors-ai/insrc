@@ -23,6 +23,7 @@ namespace Insrc.Wsl {
   internal const string Lane = "__INSRC_WSL_INSTALLER_LANE__";
   internal const long MinimumSequence = 1;
   internal const string InventorySha256 = "__INSRC_WSL_INVENTORY_SHA256__";
+  internal const string EnvironmentInventorySha256 = "__INSRC_WSL_ENVIRONMENT_INVENTORY_SHA256__";
  }
  internal static class BootstrapWire {
   internal static readonly UTF8Encoding Utf8 = new UTF8Encoding(false,true);
@@ -103,6 +104,12 @@ namespace Insrc.Wsl {
   }catch{Dispose();throw;}}
   internal static SignedBootstrapAssetsV1 Verify(string root){return new SignedBootstrapAssetsV1(root);}
   public void Recheck(string distribution,string user,uint uid){if(disposed||Sid()!=sid||distribution.Length==0||distribution.Length>256||user.Length==0||user.Length>256||uid==0||user=="root"||user.StartsWith("-",StringComparison.Ordinal)||distribution.StartsWith("-",StringComparison.Ordinal))throw new InvalidDataException("bootstrap-context");foreach(Asset a in assets.Values){byte[] bytes=Read(a.Stream,16777216);if(bytes.Length!=a.Length||Hash(bytes)!=a.Hash)throw new InvalidDataException("asset-digest");}}
+  internal FileStream OpenEnvironmentAsset(string name){
+   if(disposed)throw new InvalidDataException("bootstrap-closed");
+   if(name!="bootstrap.environment.inventory.v1"&&name!="bootstrap.environment.inventory.v1.sig"&&name!="wsl-linux-bootstrap.py"&&name!="wsl-linux-bootstrap.tar.gz"&&name!="node-v22.22.1-linux-x64.tar.gz"&&name!="wsl-linux-files.v1.json"&&name!="wsl-authority-trust.v1.json")throw new InvalidDataException("environment-asset");
+   return Open(Path.Combine(root,name));
+  }
+  internal FileStream OpenBootstrapImage(){string path=Assembly.GetExecutingAssembly().Location;if(Path.GetDirectoryName(path)!=root)throw new InvalidDataException("bootstrap-image");return Open(path);}
   public FileStream Observer(){if(disposed)throw new InvalidDataException("bootstrap-closed");return assets["observer.exe"].Stream;}
   public Stream LinuxProbe(){if(disposed)throw new InvalidDataException("bootstrap-closed");return assets["wsl-environment-probe.sh"].Stream;}
   internal byte[] ProbeBytes(){if(disposed)throw new InvalidDataException("bootstrap-closed");byte[] bytes=Read(assets["wsl-environment-probe.sh"].Stream,262144);BootstrapWire.Utf8.GetString(bytes);return bytes;}
@@ -111,9 +118,9 @@ namespace Insrc.Wsl {
   public void Dispose(){if(disposed)return;disposed=true;Exception error=null;foreach(Asset a in assets.Values)try{a.Stream.Dispose();}catch(Exception e){error=e;}foreach(SafeFileHandle h in directories)try{h.Dispose();}catch(Exception e){error=e;}if(error!=null)throw new InvalidDataException("asset-closure",error);}
  }
 
- public static class BootstrapHost {
+ public static partial class BootstrapHost {
   static readonly List<object> Unclosed=new List<object>();
-  static string[] Request(string[] args){if(args.Length==2&&args[0]=="profile-v1"&&(args[1]=="warm"||args[1]=="cold"))return new string[]{"profile-v1","","",args[1],""};if((args.Length!=5&&args.Length!=6)||args[0]!="observe-v1"||!(args[4]=="warm"||args[4]=="cold"))throw new InvalidDataException("request");string distribution=BootstrapWire.Decode(args[1],256),user=BootstrapWire.Decode(args[2],256);uint uid;if(!UInt32.TryParse(args[3],NumberStyles.None,CultureInfo.InvariantCulture,out uid)||uid==0||uid.ToString(CultureInfo.InvariantCulture)!=args[3]||user=="root"||user.StartsWith("-",StringComparison.Ordinal)||distribution.StartsWith("-",StringComparison.Ordinal))throw new InvalidDataException("request");foreach(char c in user)if(Char.IsWhiteSpace(c)||c=='/'||c=='\\'||c==':')throw new InvalidDataException("request");string proposal="";if(args.Length==6){proposal=args[5];if(proposal.Length==0||proposal.Length>32768)throw new InvalidDataException("request-limit");byte[] bytes=Convert.FromBase64String(proposal);if(bytes.Length>24576||Convert.ToBase64String(bytes)!=proposal)throw new InvalidDataException("request");BootstrapWire.Utf8.GetString(bytes);}return new string[]{distribution,user,args[3],args[4],proposal};}
+  static string[] Request(string[] args){if(args.Length==2&&args[0]=="profile-v1"&&(args[1]=="warm"||args[1]=="cold"))return new string[]{"profile-v1","","",args[1],""};if((args.Length!=5&&args.Length!=6)||(args[0]!="observe-v1"&&args[0]!="environment-v1")||(args[0]=="environment-v1"&&args.Length!=5)||!(args[4]=="warm"||args[4]=="cold"))throw new InvalidDataException("request");string distribution=BootstrapWire.Decode(args[1],256),user=BootstrapWire.Decode(args[2],256);uint uid;if(!UInt32.TryParse(args[3],NumberStyles.None,CultureInfo.InvariantCulture,out uid)||uid==0||uid.ToString(CultureInfo.InvariantCulture)!=args[3]||user=="root"||user.StartsWith("-",StringComparison.Ordinal)||distribution.StartsWith("-",StringComparison.Ordinal))throw new InvalidDataException("request");foreach(char c in user)if(Char.IsWhiteSpace(c)||c=='/'||c=='\\'||c==':')throw new InvalidDataException("request");string proposal="";if(args.Length==6){proposal=args[5];if(proposal.Length==0||proposal.Length>32768)throw new InvalidDataException("request-limit");byte[] bytes=Convert.FromBase64String(proposal);if(bytes.Length>24576||Convert.ToBase64String(bytes)!=proposal)throw new InvalidDataException("request");BootstrapWire.Utf8.GetString(bytes);}return new string[]{distribution,user,args[3],args[4],proposal};}
   static T AwaitProbe<T>(Task<T> task,Stopwatch clock,int budget){int left=budget-2000-(int)clock.ElapsedMilliseconds;if(left<=0||!task.Wait(left))throw new TimeoutException("probe-timeout");return task.GetAwaiter().GetResult();}
   static void AwaitProbe(Task task,Stopwatch clock,int budget){int left=budget-2000-(int)clock.ElapsedMilliseconds;if(left<=0||!task.Wait(left))throw new TimeoutException("probe-timeout");task.GetAwaiter().GetResult();}
   static Task<string> ReadLine(Stream stream,int maximum){return Task.Run(async()=>{using(MemoryStream bytes=new MemoryStream()){byte[] one=new byte[1];for(int i=0;i<=maximum+1;++i){int n=await stream.ReadAsync(one,0,1).ConfigureAwait(false);if(n==0)throw new EndOfStreamException("probe-output-closed");if(one[0]==10){byte[] value=bytes.ToArray();int length=value.Length;if(length>0&&value[length-1]==13)--length;if(length==0||length>maximum)throw new InvalidDataException("output-limit");return BootstrapWire.Utf8.GetString(value,0,length);}bytes.WriteByte(one[0]);}throw new InvalidDataException("output-limit");}});}
@@ -171,10 +178,10 @@ namespace Insrc.Wsl {
    Stream workerInput=Console.OpenStandardInput();StringBuilder control=new StringBuilder();bool ended=false;
    for(int i=0;i<16;++i){int c=workerInput.ReadByte();if(c==10){ended=true;break;}if(c==13){if(workerInput.ReadByte()!=10)throw new InvalidDataException("worker-owner");ended=true;break;}if(c<32||c>126)throw new InvalidDataException("worker-owner");control.Append((char)c);}
    if(!ended||control.ToString()!="start-v1")throw new InvalidDataException("worker-owner");
-   BootstrapJob.RequireCurrent();string[] request=Request(args);if(args[0]=="profile-v1")request[4]=BootstrapWire.ReadAll(workerInput,65536).GetAwaiter().GetResult();string result;
-   using(SignedBootstrapAssetsV1 assets=SignedBootstrapAssetsV1.Verify(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location))){if(args[0]=="profile-v1"){assets.Recheck("profile-metadata","profile-metadata",1);result=ProfileJson.Json(new WindowsProfileStore(WindowsProfileStore.FixedRoot(),null).Execute(request[4]));assets.Recheck("profile-metadata","profile-metadata",1);}else result=Observe(assets,request);}
+   BootstrapJob.RequireCurrent();string[] request=Request(args);if(args[0]=="profile-v1"||args[0]=="environment-v1")request[4]=BootstrapWire.ReadAll(workerInput,65536).GetAwaiter().GetResult();string result;
+   using(SignedBootstrapAssetsV1 assets=SignedBootstrapAssetsV1.Verify(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location))){if(args[0]=="profile-v1"){assets.Recheck("profile-metadata","profile-metadata",1);result=ProfileJson.Json(new WindowsProfileStore(WindowsProfileStore.FixedRoot(),null).Execute(request[4]));assets.Recheck("profile-metadata","profile-metadata",1);}else if(args[0]=="environment-v1")result=EnvironmentOperation(assets,request);else result=Observe(assets,request);}
    // Output follows probe/asset closure; the parent also confirms its job empty.
-   Console.WriteLine(result);return 0;
+   Console.WriteLine(result);return args[0]=="environment-v1"&&((SortedDictionary<string,object>)ProfileJson.Parse(result))["phase"].ToString()!="completed"?2:0;
   }
   static int Parent(string[] args){
    string[] request=Request(args);int declaredBudget=request[3]=="cold"?120000:15000;
@@ -189,7 +196,7 @@ namespace Insrc.Wsl {
     child.StartInfo.WorkingDirectory=Environment.GetFolderPath(Environment.SpecialFolder.System);
     started=child.Start();job.Assign(child);
     stdout=BootstrapWire.ReadAll(child.StandardOutput.BaseStream,65536);stderr=BootstrapWire.ReadAll(child.StandardError.BaseStream,4096);
-    if(args[0]=="profile-v1"){string body=AwaitProbe(BootstrapWire.ReadAll(Console.OpenStandardInput(),65536),clock,budget-4000);ProfileJson.Parse(body);byte[] input=BootstrapWire.Utf8.GetBytes("start-v1\n"+body);AwaitProbe(child.StandardInput.BaseStream.WriteAsync(input,0,input.Length),clock,budget-4000);child.StandardInput.Close();}else{child.StandardInput.WriteLine("start-v1");child.StandardInput.Close();}
+    if(args[0]=="profile-v1"||args[0]=="environment-v1"){string body=AwaitProbe(BootstrapWire.ReadAll(Console.OpenStandardInput(),65536),clock,budget-4000);ProfileJson.Parse(body);byte[] input=BootstrapWire.Utf8.GetBytes("start-v1\n"+body);AwaitProbe(child.StandardInput.BaseStream.WriteAsync(input,0,input.Length),clock,budget-4000);child.StandardInput.Close();}else{child.StandardInput.WriteLine("start-v1");child.StandardInput.Close();}
     // Reserve time for Windows image startup/termination and final pipe closure;
     // authentication is stopped conservatively before the public deadline.
     int left=Math.Max(0,budget-6000-(int)clock.ElapsedMilliseconds);
@@ -201,9 +208,156 @@ namespace Insrc.Wsl {
     try{job.Terminate();while(!job.Empty()&&clock.ElapsedMilliseconds<budget)Thread.Sleep(5);closed=job.Empty()&&(!started||child.WaitForExit(Math.Max(0,budget-(int)clock.ElapsedMilliseconds)));}catch{closed=false;}
     if(closed){child.Dispose();job.Dispose();}else{lock(Unclosed)Unclosed.Add(new object[]{child,job,stdout,stderr});reason="closure-unavailable";}
    }
+   if(reason!=null&&closed&&stderr!=null){try{if(stderr.Wait(Math.Max(0,budget-(int)clock.ElapsedMilliseconds))){string diagnostic=stderr.GetAwaiter().GetResult();if(diagnostic.Length>0)Console.Error.Write(diagnostic);}}catch{}}
    if(reason!=null||result==null){Console.WriteLine(BootstrapWire.Failure(reason??"bootstrap-unavailable"));return 2;}
+   if(args[0]=="environment-v1"){
+    object frame=ProfileJson.Parse(result);SortedDictionary<string,object> failure=frame as SortedDictionary<string,object>;
+    // A worker refusal is not a successful full result. Preserve its bounded
+    // classification without claiming Linux closure or masking the cause with
+    // a second full-result decoder failure in this parent.
+    if(operationExit!=0&&failure!=null&&failure.Count==3&&failure.ContainsKey("version")&&failure.ContainsKey("phase")&&failure.ContainsKey("reason")){
+     ProfileJson.Number(failure["version"],1,1);if(failure["phase"].ToString()!="unavailable")throw new InvalidDataException("environment-result");
+     Console.WriteLine(BootstrapWire.Failure(ProfileJson.Text(failure["reason"],256)));return 2;
+    }
+    SortedDictionary<string,object> value=ProfileJson.Record(frame,"version","domain","operation","enrollmentId","profileId","phase","actorsClosed","value");
+    if((long)value["version"]!=1||value["domain"].ToString()!="wsl-s1-result-v1"||!(value["actorsClosed"] is bool)||((bool)value["actorsClosed"]))throw new InvalidDataException("environment-result");
+    value["actorsClosed"]=true;result=ProfileJson.Json(value);
+   }
    Console.WriteLine(result);return operationExit;
   }
   [STAThread] public static int Main(string[] args){Console.InputEncoding=BootstrapWire.Utf8;Console.OutputEncoding=BootstrapWire.Utf8;try{if(args.Length>0&&args[0]=="--worker-v1"){string[] inner=new string[args.Length-1];Array.Copy(args,1,inner,0,inner.Length);return Worker(inner);}return Parent(args);}catch(Exception error){Console.Error.WriteLine("insrc WSL bootstrap: "+error.GetType().Name);Console.WriteLine(BootstrapWire.Failure(error is InvalidDataException?error.Message:"bootstrap-unavailable"));return 2;}}
+ }
+}
+
+namespace Insrc.Wsl {
+ // Additional fixed installer assets. The original six-asset observation/profile
+ // inventory never implicitly authorizes executing a Linux runtime or tool.
+ internal sealed class EnvironmentAssets : IDisposable {
+  internal const string NodeSha256="07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e";
+  internal static readonly string[] Names={"wsl-linux-bootstrap.py","wsl-linux-bootstrap.tar.gz","node-v22.22.1-linux-x64.tar.gz","wsl-linux-files.v1.json"};
+  readonly Dictionary<string,FileStream> streams=new Dictionary<string,FileStream>(StringComparer.Ordinal);
+  readonly Dictionary<string,string> hashes=new Dictionary<string,string>(StringComparer.Ordinal);
+  readonly Dictionary<string,long> lengths=new Dictionary<string,long>(StringComparer.Ordinal);
+  FileStream self,inventory,signature;internal readonly byte[] Inventory,Signature;internal readonly string RootDigest;
+  internal static string Hash(FileStream stream){stream.Position=0;using(SHA256 sha=SHA256.Create()){string value=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();stream.Position=0;return value;}}
+  internal static byte[] Bytes(FileStream stream,int maximum){if(stream.Length<1||stream.Length>maximum)throw new InvalidDataException("environment-size");stream.Position=0;byte[] bytes=new byte[(int)stream.Length];int offset=0;while(offset<bytes.Length){int n=stream.Read(bytes,offset,bytes.Length-offset);if(n==0)throw new EndOfStreamException("environment-short-read");offset+=n;}stream.Position=0;return bytes;}
+  internal EnvironmentAssets(SignedBootstrapAssetsV1 owner){try{
+   if(BootstrapTrust.EnvironmentInventorySha256.Length!=64)throw new InvalidDataException("environment-unprepared");
+   inventory=owner.OpenEnvironmentAsset("bootstrap.environment.inventory.v1");signature=owner.OpenEnvironmentAsset("bootstrap.environment.inventory.v1.sig");
+   Inventory=Bytes(inventory,16384);Signature=Bytes(signature,1024);
+   if(Hash(inventory)!=BootstrapTrust.EnvironmentInventorySha256)throw new InvalidDataException("environment-subject");
+   byte[] prefix=BootstrapWire.Utf8.GetBytes("insrc.wsl.environment-inventory.v1\0"),framed=new byte[prefix.Length+Inventory.Length];Buffer.BlockCopy(prefix,0,framed,0,prefix.Length);Buffer.BlockCopy(Inventory,0,framed,prefix.Length,Inventory.Length);
+   using(RSACng rsa=new RSACng()){rsa.ImportParameters(new RSAParameters{Modulus=Convert.FromBase64String(BootstrapTrust.Modulus),Exponent=new byte[]{1,0,1}});if(!rsa.VerifyData(framed,Signature,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1))throw new InvalidDataException("environment-signature");}
+   foreach(byte b in Inventory)if(b<10||b>126||b==13)throw new InvalidDataException("environment-encoding");
+   string[] lines=Encoding.ASCII.GetString(Inventory).Split('\n');
+   if(lines.Length!=Names.Length+10||lines[0]!="insrc-wsl-environment-inventory-v1"||lines[1]!="lane="+BootstrapTrust.Lane||lines[2]!="role=installer"||lines[3]!="operation=environment-v1"||lines[4]!="sequence=1"||lines[5]!="baseInventorySha256="+BootstrapTrust.InventorySha256||lines[6]!="nodeVersion=22.22.1"||lines[7]!="linuxTarget=linux-x64"||lines[8]!="nodeArchiveSha256="+NodeSha256||lines[Names.Length+9]!="")throw new InvalidDataException("environment-domain");
+   for(int i=0;i<Names.Length;i++){
+    string[] fields=lines[9+i].Split(' ');long length;
+    if(fields.Length!=3||fields[0]!=Names[i]||!Int64.TryParse(fields[1],NumberStyles.None,CultureInfo.InvariantCulture,out length)||length<1||length.ToString(CultureInfo.InvariantCulture)!=fields[1]||length>(i==2?167772160:i==0?262144:i==3?65536:8388608))throw new InvalidDataException("environment-record");
+    ProfileJson.Digest(fields[2]);if(i==2&&fields[2]!=NodeSha256)throw new InvalidDataException("environment-node");
+    FileStream f=owner.OpenEnvironmentAsset(Names[i]);streams.Add(Names[i],f);lengths.Add(Names[i],length);hashes.Add(Names[i],fields[2]);
+    if(f.Length!=length||Hash(f)!=fields[2])throw new InvalidDataException("environment-asset-digest");
+   }
+   self=owner.OpenBootstrapImage();RootDigest=Hash(self);
+  }catch{Dispose();throw;}}
+  internal void Recheck(){if(self==null||Hash(self)!=RootDigest||Hash(inventory)!=BootstrapTrust.EnvironmentInventorySha256)throw new InvalidDataException("environment-image");foreach(string name in Names)if(streams[name].Length!=lengths[name]||Hash(streams[name])!=hashes[name])throw new InvalidDataException("environment-asset-digest");}
+  internal FileStream Asset(string name){return streams[name];}
+  internal string Digest(string name){return hashes[name];}
+  internal object Report(){return new SortedDictionary<string,object>{{"version",1},{"domain","wsl-s1-artifact-v1"},{"bootstrapArtifactDigest",RootDigest},{"environmentInventoryBase64",Convert.ToBase64String(Inventory)},{"environmentSignatureBase64",Convert.ToBase64String(Signature)},{"files",ProfileJson.Parse(BootstrapWire.Utf8.GetString(Bytes(streams["wsl-linux-files.v1.json"],65536)))}};}
+  public void Dispose(){foreach(FileStream f in streams.Values)f.Dispose();streams.Clear();if(self!=null)self.Dispose();if(inventory!=null)inventory.Dispose();if(signature!=null)signature.Dispose();}
+ }
+
+ public static partial class BootstrapHost {
+  static Task<string> EnvironmentDiagnostics(Stream stream){return Task.Run(async()=>{using(MemoryStream bytes=new MemoryStream()){byte[] chunk=new byte[512];int count,forwarded=0,frames=0;while((count=await stream.ReadAsync(chunk,0,chunk.Length).ConfigureAwait(false))>0){if(bytes.Length+count>4096)throw new InvalidDataException("output-limit");bytes.Write(chunk,0,count);int length=Math.Min(count,1536-forwarded);if(length>0&&frames++<24){Console.Error.WriteLine("insrc Linux diagnostic-base64 "+Convert.ToBase64String(chunk,0,length));forwarded+=length;}}return Convert.ToBase64String(bytes.ToArray());}});}
+  static SortedDictionary<string,object> EnvironmentRequest(string body,string[] outer){
+   SortedDictionary<string,object> r=ProfileJson.Record(ProfileJson.Parse(body),"version","operation","intent","envelope");ProfileJson.Number(r["version"],1,1);
+   string op=ProfileJson.Text(r["operation"],8);if(op!="observe"&&op!="enroll"&&op!="verify"&&op!="qualify")throw new InvalidDataException("environment-operation");
+   ProfileJson.Text(r["envelope"],32768);
+   SortedDictionary<string,object> intent=ProfileJson.Record(r["intent"],"version","enrollmentId","selection","bootstrapArtifactDigest","installationPurpose");ProfileJson.Number(intent["version"],1,1);ProfileJson.Uuid(intent["enrollmentId"]);ProfileJson.Digest(intent["bootstrapArtifactDigest"]);
+   SortedDictionary<string,object> s=(SortedDictionary<string,object>)intent["selection"];string sid;using(WindowsIdentity user=WindowsIdentity.GetCurrent())sid=user.User.Value;
+   s=ProfileJson.Selection(s,false,sid,ProfileJson.Profile(s["profileId"]));
+   if(s["distributionName"].ToString()!=outer[0]||s["linuxUser"].ToString()!=outer[1]||(long)s["linuxUid"]!=UInt32.Parse(outer[2],CultureInfo.InvariantCulture))throw new InvalidDataException("environment-context");
+   string purpose=ProfileJson.Text(intent["installationPurpose"],16);if(purpose!="production"&&purpose!="qualification"||op=="qualify"&&purpose!="qualification")throw new InvalidDataException("environment-purpose");return r;
+  }
+  static SortedDictionary<string,object> EnvironmentRoots(SortedDictionary<string,object> intent){
+   SortedDictionary<string,object> selection=(SortedDictionary<string,object>)intent["selection"];string home=selection["linuxHome"].ToString(),cache=home+"/.insrc-wsl-bootstrap-v1",work=cache+(intent["installationPurpose"].ToString()=="qualification"?"/qualification/":"/preflight/")+intent["enrollmentId"].ToString();
+   return new SortedDictionary<string,object>{{"state",intent["installationPurpose"].ToString()=="production"?home+"/.insrc":work+"/state"},{"runtime",cache+"/runtime-state/runtimes/node-v22.22.1-linux-x64/"+EnvironmentAssets.NodeSha256+"/distribution"},{"source",work+"/source"},{"build",work+"/build"},{"fixture",work+"/fixture"}};
+  }
+  static void EnvironmentReply(Process linux,long sequence,string operation,object value,string status,Stopwatch clock,int budget){
+   object header=new SortedDictionary<string,object>{{"version",1},{"domain","wsl-s1-owner-reply-v1"},{"sequence",sequence},{"operation",operation},{"status",status}};
+   byte[] bytes=BootstrapWire.Utf8.GetBytes(ProfileJson.Json(header)+"\n"+ProfileJson.Json(value)+"\n");
+   AwaitProbe(linux.StandardInput.BaseStream.WriteAsync(bytes,0,bytes.Length),clock,budget);
+   AwaitProbe(linux.StandardInput.BaseStream.FlushAsync(),clock,budget);
+  }
+  static string EnvironmentOperation(SignedBootstrapAssetsV1 assets,string[] outer){
+   int budget=outer[3]=="cold"?120000:15000;Stopwatch clock=Stopwatch.StartNew();Process observer=null,linux=null;bool observerStarted=false,linuxStarted=false;string result=null;Task<string> linuxError=null;
+   SortedDictionary<string,object> request=EnvironmentRequest(outer[4],outer),intent=(SortedDictionary<string,object>)request["intent"],selection=(SortedDictionary<string,object>)intent["selection"],roots=EnvironmentRoots(intent);
+   using(EnvironmentAssets environment=new EnvironmentAssets(assets))try{
+    if(intent["bootstrapArtifactDigest"].ToString()!=environment.RootDigest)throw new InvalidDataException("environment-artifact");
+    assets.Recheck(outer[0],outer[1],UInt32.Parse(outer[2],CultureInfo.InvariantCulture));
+    observer=Probe(assets.Observer().Name,new string[]{"observe-v1",Convert.ToBase64String(BootstrapWire.Utf8.GetBytes(outer[0]))});observerStarted=observer.Start();if(!observerStarted)throw new InvalidDataException("observer-unavailable");
+    Task<string> observerError=BootstrapWire.ReadAll(observer.StandardError.BaseStream,4096);string before=AwaitProbe(ReadLine(observer.StandardOutput.BaseStream,65536),clock,budget);
+    SortedDictionary<string,object> beforeValue=ProfileJson.Record(ProfileJson.Parse(before),"version","phase","observation"),observed=(SortedDictionary<string,object>)beforeValue["observation"];
+    if((long)beforeValue["version"]!=1||beforeValue["phase"].ToString()!="before"||observed["windowsOwnerSid"].ToString()!=selection["windowsOwnerSid"].ToString()||observed["distributionName"].ToString()!=outer[0]||observed["registrationIdentity"].ToString()!=selection["registrationIdentity"].ToString())throw new InvalidDataException("environment-context");
+    // The short fixed trampoline reads the exact measured script from stdin.
+    // The same Python buffered stream subsequently carries the private owner
+    // protocol; no extra FD through wsl.exe or caller code/path is accepted.
+    string trampoline="import sys,hashlib;n=int(sys.stdin.buffer.readline(16));assert 0<n<=262144;c=sys.stdin.buffer.read(n);assert len(c)==n and hashlib.sha256(c).hexdigest()=='"+environment.Digest("wsl-linux-bootstrap.py")+"';exec(compile(c,'<insrc-wsl-bootstrap>','exec'))";
+    linux=Probe(assets.SystemWslPath,new string[]{"--distribution",outer[0],"--user",outer[1],"--exec","/usr/bin/python3","-I","-S","-B","-c",trampoline});linuxStarted=linux.Start();if(!linuxStarted)throw new InvalidDataException("linux-bootstrap-unavailable");
+    linuxError=EnvironmentDiagnostics(linux.StandardError.BaseStream);
+    Console.Error.WriteLine("insrc S1 stage: linux-started "+clock.ElapsedMilliseconds+"ms");
+    SortedDictionary<string,object> files=new SortedDictionary<string,object>();foreach(string name in EnvironmentAssets.Names)if(name!="wsl-linux-bootstrap.py")files.Add(name,new SortedDictionary<string,object>{{"path",InteropPath(environment.Asset(name).Name)},{"digest",environment.Digest(name)}});
+    object launch=new SortedDictionary<string,object>{{"version",1},{"domain","wsl-s1-native-launch-v1"},{"request",request},{"assets",files},{"artifact",environment.Report()},{"budgetMs",Math.Max(1,budget-(int)clock.ElapsedMilliseconds-2000)}};
+    byte[] script=EnvironmentAssets.Bytes(environment.Asset("wsl-linux-bootstrap.py"),262144),prefix=Encoding.ASCII.GetBytes(script.Length.ToString(CultureInfo.InvariantCulture)+"\n"),launchBytes=BootstrapWire.Utf8.GetBytes(ProfileJson.Json(launch)+"\n");
+    AwaitProbe(linux.StandardInput.BaseStream.WriteAsync(prefix,0,prefix.Length),clock,budget);AwaitProbe(linux.StandardInput.BaseStream.WriteAsync(script,0,script.Length),clock,budget);AwaitProbe(linux.StandardInput.BaseStream.WriteAsync(launchBytes,0,launchBytes.Length),clock,budget);
+    AwaitProbe(linux.StandardInput.BaseStream.FlushAsync(),clock,budget);
+    Console.Error.WriteLine("insrc S1 stage: script-delivered "+clock.ElapsedMilliseconds+"ms");
+    for(long sequence=1;sequence<=2048;sequence++){
+     SortedDictionary<string,object> header=ProfileJson.Record(ProfileJson.Parse(AwaitProbe(ReadLine(linux.StandardOutput.BaseStream,65536),clock,budget)),"version","domain","sequence","operation");
+     if((long)header["version"]!=1||header["domain"].ToString()!="wsl-s1-owner-request-v1"||(long)header["sequence"]!=sequence)throw new InvalidDataException("environment-protocol");
+     string operation=ProfileJson.Text(header["operation"],8);object payload=ProfileJson.Parse(AwaitProbe(ReadLine(linux.StandardOutput.BaseStream,65536),clock,budget));
+     if(sequence<=8)Console.Error.WriteLine("insrc S1 owner: "+operation+" "+clock.ElapsedMilliseconds+"ms");
+     environment.Recheck();assets.Recheck(outer[0],outer[1],UInt32.Parse(outer[2],CultureInfo.InvariantCulture));
+     if(operation=="done"){
+      SortedDictionary<string,object> value=ProfileJson.Record(payload,"version","domain","operation","enrollmentId","profileId","phase","actorsClosed","value");
+      if((long)value["version"]!=1||value["domain"].ToString()!="wsl-s1-result-v1"||value["operation"].ToString()!=request["operation"].ToString()||value["enrollmentId"].ToString()!=intent["enrollmentId"].ToString()||value["profileId"].ToString()!=selection["profileId"].ToString()||!(value["actorsClosed"] is bool)||(bool)value["actorsClosed"]||(value["phase"].ToString()!="completed"&&value["phase"].ToString()!="unavailable"))throw new InvalidDataException("environment-result");
+      result=ProfileJson.Json(value);linux.StandardInput.Close();break;
+     }
+     object reply;string replyStatus="ok";
+     if(operation=="profile"){
+      SortedDictionary<string,object> command=ProfileJson.Record(payload,"version","operation","profileId","payload");
+      if(command["profileId"].ToString()!=selection["profileId"].ToString()||(request["operation"].ToString()!="enroll"&&command["operation"].ToString()!="inspect"))throw new InvalidDataException("environment-profile");
+      string profileOperation=command["operation"].ToString();SortedDictionary<string,object> profilePayload=(SortedDictionary<string,object>)command["payload"];
+      if((profileOperation=="prepare"||profileOperation=="reserve-intent")&&ProfileJson.Json(profilePayload["intent"])!=ProfileJson.Json(intent))throw new InvalidDataException("environment-intent");
+      if((profileOperation=="inspect"||profileOperation=="commit")&&profilePayload["enrollmentId"].ToString()!=intent["enrollmentId"].ToString())throw new InvalidDataException("environment-intent");
+      try{reply=new WindowsProfileStore(WindowsProfileStore.FixedRoot(),null).Execute(ProfileJson.Json(command));}
+      catch(IOException){replyStatus="unavailable";reply=ProfileJson.Parse(BootstrapWire.Failure("host-profile-unavailable"));}
+      catch(InvalidDataException){replyStatus="unavailable";reply=ProfileJson.Parse(BootstrapWire.Failure("host-profile-unavailable"));}
+     }else{
+      if(payload!=null)throw new InvalidDataException("environment-payload");
+      if(operation=="artifact")reply=environment.Report();
+      else if(operation=="trust"){using(FileStream trust=assets.OpenEnvironmentAsset("wsl-authority-trust.v1.json"))reply=ProfileJson.Parse(BootstrapWire.Utf8.GetString(EnvironmentAssets.Bytes(trust,65536)));}
+      else if(operation=="observe"){
+       object proposal=new SortedDictionary<string,object>{{"version",1},{"user",outer[1]},{"home",selection["linuxHome"]},{"roots",roots}};
+       reply=ProfileJson.Parse(Observe(assets,new string[]{outer[0],outer[1],outer[2],outer[3],Convert.ToBase64String(BootstrapWire.Utf8.GetBytes(ProfileJson.Json(proposal)))}));
+      }else throw new InvalidDataException("environment-operation");
+     }
+     environment.Recheck();EnvironmentReply(linux,sequence,operation,reply,replyStatus,clock,budget);
+     if(sequence<=8)Console.Error.WriteLine("insrc S1 replied: "+operation+" "+clock.ElapsedMilliseconds+"ms");
+    }
+    if(result==null)throw new InvalidDataException("environment-round-limit");
+    SortedDictionary<string,object> closed=ProfileJson.Record(ProfileJson.Parse(AwaitProbe(ReadLine(linux.StandardOutput.BaseStream,4096),clock,budget)),"version","domain","enrollmentId","nodeExitCode","actorsClosed");
+    if((long)closed["version"]!=1||closed["domain"].ToString()!="wsl-s1-linux-closed-v1"||closed["enrollmentId"].ToString()!=intent["enrollmentId"].ToString()||(long)closed["nodeExitCode"]!=0||!(closed["actorsClosed"] is bool)||!(bool)closed["actorsClosed"])throw new InvalidDataException("linux-closure-unavailable");
+    int left=budget-2000-(int)clock.ElapsedMilliseconds;if(left<=0||!linux.WaitForExit(left)||linux.ExitCode!=0||AwaitProbe(BootstrapWire.ReadAll(linux.StandardOutput.BaseStream,1),clock,budget).Length!=0)throw new InvalidDataException("linux-closure-unavailable");
+    AwaitProbe(linuxError,clock,budget);
+    byte[] check=Encoding.ASCII.GetBytes("recheck-v1\n");AwaitProbe(observer.StandardInput.BaseStream.WriteAsync(check,0,check.Length),clock,budget);observer.StandardInput.Close();string after=AwaitProbe(ReadLine(observer.StandardOutput.BaseStream,65536),clock,budget);
+    SortedDictionary<string,object> expected=(SortedDictionary<string,object>)ProfileJson.Parse(before);expected["phase"]="after";
+    left=budget-2000-(int)clock.ElapsedMilliseconds;if(left<=0||!observer.WaitForExit(left)||observer.ExitCode!=0||ProfileJson.Json(ProfileJson.Parse(after))!=ProfileJson.Json(expected))throw new InvalidDataException("host-context-changed");
+    AwaitProbe(observerError,clock,budget);environment.Recheck();return result;
+   }finally{
+    bool unclosed=false;foreach(Process p in new Process[]{linux,observer})if(p!=null){try{bool started=p==linux?linuxStarted:observerStarted;if(started&&!p.HasExited){try{p.StandardInput.Close();}catch{}if(!p.WaitForExit(Math.Max(0,budget-(int)clock.ElapsedMilliseconds))){p.Kill();if(!p.WaitForExit(Math.Max(0,budget-(int)clock.ElapsedMilliseconds)))throw new InvalidDataException("environment-closure");}}p.Dispose();}catch{lock(Unclosed)Unclosed.Add(p);unclosed=true;}}
+    if(unclosed)throw new InvalidDataException("environment-closure-unavailable");
+   }
+  }
  }
 }

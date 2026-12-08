@@ -77,12 +77,13 @@ namespace Insrc.Wsl {
         b.Append('}');
         return;
       }
-      string[] strings=value as string[];
-      if(strings!=null) {
+      object[] elements=value as object[];
+      if(elements!=null) {
+        if(elements.Length>512)throw new InvalidDataException("profile-array-limit");
         b.Append('[');
-        for(int i=0;i<strings.Length;++i) {
+        for(int i=0;i<elements.Length;++i) {
           if(i>0)b.Append(',');
-          Serialize(strings[i],b,depth+1);
+          Serialize(elements[i],b,depth+1);
         }
         b.Append(']');
         return;
@@ -102,20 +103,32 @@ namespace Insrc.Wsl {
       while(p<s.Length&&(s[p]==' '||s[p]=='\r'||s[p]=='\n'||s[p]=='\t'))++p;
     }
     static string StringToken(string s,ref int p) {
-      int start=p++;
-      bool escaped=false;
+      ++p;StringBuilder decoded=new StringBuilder();
       while(p<s.Length) {
         char c=s[p++];
-        if(c=='"'&&!escaped) {
-          string v=new JavaScriptSerializer().Deserialize<string>(s.Substring(start,p-start));
+        if(c=='"') {
+          string v=decoded.ToString();
           for(int i=0;i<v.Length;++i)if(Char.IsSurrogate(v[i])) {
             if(!Char.IsHighSurrogate(v[i])||i+1>=v.Length||!Char.IsLowSurrogate(v[++i]))throw new InvalidDataException("profile-unicode");
           }
           return v;
         }
         if(c<' ')throw new InvalidDataException("profile-json");
-        if(c=='\\'&&!escaped)escaped=true;
-        else escaped=false;
+        if(c=='\\'){
+          if(p>=s.Length)throw new InvalidDataException("profile-json");
+          char escape=s[p++];
+          switch(escape){
+            case '"':c='"';break;case '\\':c='\\';break;case '/':c='/';break;
+            case 'b':c='\b';break;case 'f':c='\f';break;case 'n':c='\n';break;case 'r':c='\r';break;case 't':c='\t';break;
+            case 'u':
+              if(p+4>s.Length)throw new InvalidDataException("profile-unicode");
+              int code=0;for(int i=0;i<4;i++){char h=s[p++];int n=h>='0'&&h<='9'?h-'0':h>='a'&&h<='f'?h-'a'+10:h>='A'&&h<='F'?h-'A'+10:-1;if(n<0)throw new InvalidDataException("profile-unicode");code=code*16+n;}c=(char)code;break;
+            default:throw new InvalidDataException("profile-json");
+          }
+        }
+        // Decode code units ourselves: the general serializer normalizes an
+        // unpaired escaped surrogate, erasing the evidence before validation.
+        decoded.Append(c);
       }
       throw new InvalidDataException("profile-json");
     }
@@ -125,6 +138,20 @@ namespace Insrc.Wsl {
       if(p>=s.Length)throw new InvalidDataException("profile-json");
       char c=s[p];
       if(c=='"')return StringToken(s,ref p);
+      // Bootstrap inventories and native observations contain bounded arrays.
+      // Profile commands still pass their exact Record/Selection validators;
+      // accepting JSON array syntax never adds a profile operation or field.
+      if(c=='[') {
+        ++p;Space(s,ref p);List<object> values=new List<object>();
+        if(p<s.Length&&s[p]==']'){++p;return values.ToArray();}
+        while(true){
+          if(values.Count>=512)throw new InvalidDataException("profile-array-limit");
+          values.Add(Value(s,ref p,depth+1));Space(s,ref p);
+          if(p>=s.Length)throw new InvalidDataException("profile-json");
+          if(s[p++]==']')return values.ToArray();
+          if(s[p-1]!=',')throw new InvalidDataException("profile-json");
+        }
+      }
       if(c=='{') {
         ++p;
         SortedDictionary<string,object> d=new SortedDictionary<string,object>(StringComparer.Ordinal);

@@ -273,7 +273,16 @@ def observe(args, policy):
         key,sep,value=line.partition('=');require(sep and key not in release_values,'distribution-release');release_values[key]=value.strip('"')
     distribution=release_values.get('ID','')+':'+release_values.get('VERSION_ID','')+':'+release_values.get('PRETTY_NAME','')
     actual=dict(kernelRelease=kernel.release,kernelVersion=kernel.version,distributionRelease=distribution,glibcVersion=glibc)
-    require(isinstance(policy,dict) and set(policy)==set(('profile','kernelRelease','kernelVersion','distributionRelease','glibcVersion','hostBuild','wslVersion','wslExecutableVersion','contextProbeSha256','sourceActorPath','sourceActorSha256')),'probe-unqualified')
+    actor_key='sourceActorHomeRelative' if isinstance(policy,dict) and 'sourceActorHomeRelative' in policy else 'sourceActorPath'
+    require(isinstance(policy,dict) and set(policy)==set(('profile','kernelRelease','kernelVersion','distributionRelease','glibcVersion','hostBuild','wslVersion','wslExecutableVersion','contextProbeSha256',actor_key,'sourceActorSha256')),'probe-unqualified')
+    actor_path=policy[actor_key]
+    if actor_key=='sourceActorHomeRelative':
+        # Packaged S1 uses one immutable helper placement under the actual
+        # passwd home. Neither proposal JSON nor an environment variable can
+        # supply an executable path, and fixture paths never edit these bytes.
+        require(isinstance(policy['sourceActorSha256'],str) and re.fullmatch(r'[a-f0-9]{64}',policy['sourceActorSha256']),'probe-unqualified')
+        require(actor_path=='.insrc-wsl-bootstrap-v1/helpers/'+policy['sourceActorSha256']+'/insrc-source-actor','probe-unqualified')
+        actor_path=p.pw_dir+'/'+actor_path
     require(all(actual[k]==policy[k] for k in actual),'profile-unrecognized')
     root_handles=Roots();result=None
     try:
@@ -287,7 +296,7 @@ def observe(args, policy):
         require(len({v['filesystemUuid'] for v in views})==1,'filesystem-identity')
         host=interop(policy,request,before,expected_uid,root_handles,context_image)
         require(all(host[k]==policy[k] for k in ('hostBuild','wslVersion','wslExecutableVersion')),'profile-unrecognized')
-        actor=digest_image(policy['sourceActorPath'],policy['sourceActorSha256'],root_handles,expected_uid)
+        actor=digest_image(actor_path,policy['sourceActorSha256'],root_handles,expected_uid)
         require(child(['/proc/self/fd/'+str(actor),'preflight'],64,(actor,))==b'SUPPORTED\n','process-capabilities')
         result=capabilities(fixture,request['roots']['fixture']);result.update(pidfd=True,signalZero=True,subreaper=True)
         root_handles.recheck(expected_uid,mounts(read('/proc/self/mountinfo',1024*1024)))

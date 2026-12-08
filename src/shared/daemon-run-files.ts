@@ -266,7 +266,7 @@ function guardEvidence(path: string): string | undefined {
  * closed with the recomputed conflict rather than reclaiming twice.
  * A symlink throws first, so a link is never renamed whatever it targets.
  */
-function quarantineDeadGuard(path: string, owner: ProcessIdentity, read: ProcessIdentityReader, probe?: ReclaimProbe): boolean {
+function quarantineDeadGuard(path: string, owner: ProcessIdentity, read: ProcessIdentityReader, probe: ReclaimProbe | undefined, recoveryLog: (line: string) => void): boolean {
 	if (runFileIdentity(path) === undefined) return false;
 	let evidence: string | undefined;
 	let record: { owner: ProcessIdentity; nonce: string } | undefined;
@@ -331,7 +331,7 @@ function quarantineDeadGuard(path: string, owner: ProcessIdentity, read: Process
 		try { for (const entry of readdirSync(target)) if (entry.startsWith(RECLAIM_CLAIM)) unlinkSync(join(target, entry)); } catch { /* best effort */ }
 		// One best-effort recovery line; a log that cannot be written never blocks the restart.
 		const line = `insrc run-file guard recovery: quarantined stale guard at ${path} to ${target} (owner pid=${recordedOwner.pid}, start=${recordedOwner.startedAt}, nonce=${nonce})\n`;
-		try { appendFileSync(PATHS.daemonLog, line); } catch { /* best effort */ }
+		try { recoveryLog(line); } catch { /* best effort */ }
 	}
 	try { mkdirSync(path, { mode: 0o700 }); return true; }
 	catch (error) {
@@ -341,13 +341,14 @@ function quarantineDeadGuard(path: string, owner: ProcessIdentity, read: Process
 }
 
 /** Atomic directory creation serializes cooperating startup and cleanup across asynchronous close. */
-export function acquireRunFileGuard(path: string, owner: ProcessIdentity = requireProcessIdentity(process.pid), read: ProcessIdentityReader = readProcessIdentity, probe?: ReclaimProbe): RunFileGuard {
+export function acquireRunFileGuard(path: string, owner: ProcessIdentity = requireProcessIdentity(process.pid), read: ProcessIdentityReader = readProcessIdentity, probe?: ReclaimProbe,
+ recoveryLog: (line: string) => void = line => { appendFileSync(PATHS.daemonLog, line); }): RunFileGuard {
 	try { mkdirSync(path, { mode: 0o700 }); }
 	catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
 		// A conclusively dead recorded owner is quarantined with one retry; every other conflict,
 		// including one the retry loses to a competing starter, fails closed with the conflict evidence.
-		if (!quarantineDeadGuard(path, owner, read, probe)) {
+		if (!quarantineDeadGuard(path, owner, read, probe, recoveryLog)) {
 			throw new Error(runFileGuardConflict(path, read) ?? `run-file guard changed during acquisition at ${path}`);
 		}
 	}

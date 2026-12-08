@@ -101,7 +101,10 @@ export class WslAdmissionFloorStore {
   const pin = this.openPin();
   let guard: ReturnType<typeof acquireRunFileGuard> | undefined;
   try {
-   guard = acquireRunFileGuard(`${this.root}/guard`);
+   // Preserve dead-owner evidence inside this private floor namespace. The
+   // pre-application installer must never append to a user's daemon log merely
+   // because it reuses the guard primitive; native app callers keep its default.
+   guard = acquireRunFileGuard(`${this.root}/guard`, undefined, undefined, undefined, () => {});
    pin.assertPinned();
    for (const name of readdirSync(pin.dir)) {
     if (name === 'pending.json' || name === 'next.json') throw new Error('WSL floor publication requires recovery');

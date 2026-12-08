@@ -112,6 +112,18 @@ export interface WslHostProbeData {
  /** Bounded, closed Linux observation. Data only; no authority or live handle. */
  readonly linux: WslLinuxObservationV1;
 }
+/** Data decoding only. Fixed bootstrap owners also need these independent raw
+ * observations while preparing installer admission; this grants no authority. */
+export function decodeWslHostProbeData(wire: Wire, context: WslContextRefV1,
+ expected: { readonly profile: WslLinuxProfileV1; readonly roots: Readonly<Record<WslRootRole, string>> }): WslHostProbeData {
+ const checked = decodeWslV1('WslContextRefV1', canonicalJson(context));
+ const result = exactRecord(parseWslJson(wire), ['version', 'hostBeforeBase64', 'hostAfterBase64', 'linuxBase64']);
+ if (result['version'] !== 1) return fail('protocol');
+ const selection = checked.kind === 'selection' ? checked.selection : checked.binding;
+ const windows = compareWslWindowsObservations(base64(result['hostBeforeBase64'], 65536), base64(result['hostAfterBase64'], 65536), selection);
+ const linux = decodeWslLinuxObservation(base64(result['linuxBase64'], 32768), selection, expected.profile, expected.roots);
+ return Object.freeze({ windows, linux });
+}
 /** Linux-owned Node composition, not a host Node prerequisite.
  * No returned data is a qualification grant or application admission capability. */
 export class WslHostObservationProbe {
@@ -134,14 +146,10 @@ export class WslHostObservationProbe {
    bootstrapArtifactDigest: request.bootstrapArtifactDigest });
   await this.verifier.verify(captured);
   const wire = await this.observe(Object.freeze({ operation: 'observe-v1', context, budgetMs: budgetClass === 'warm' ? 15000 : 120000 }));
-  const result = exactRecord(parseWslJson(wire), ['version', 'hostBeforeBase64', 'hostAfterBase64', 'linuxBase64']);
-  if (result['version'] !== 1) return fail('protocol');
-  const selection = context.kind === 'selection' ? context.selection : context.binding;
-  const windows = compareWslWindowsObservations(base64(result['hostBeforeBase64'], 65536), base64(result['hostAfterBase64'], 65536), selection);
-  const linux = decodeWslLinuxObservation(base64(result['linuxBase64'], 32768), selection, this.linuxExpected.profile, this.linuxExpected.roots);
+  const result = decodeWslHostProbeData(wire, context, this.linuxExpected);
   // Recheck fresh authority after the actual fixed operation. A prior decision or
   // serialized digest cannot hide revocation/context/runtime changes during it.
   await this.verifier.verify(captured);
-  return Object.freeze({ windows, linux });
+  return result;
  }
 }

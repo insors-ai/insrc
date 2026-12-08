@@ -75,7 +75,7 @@ test('Fixed profile owner receives an immutable bounded snapshot and cannot retu
 test('Recorded native NTFS profile evidence matches source and strict host codecs', () => {
  // This rechecks a real Windows development run. It does not rerun Windows on
  // the coordinator host or substitute for final t16/t17 qualification.
- const proof = JSON.parse(readFileSync('docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t8-native-profile-development-2026-12-07.json','utf8'));
+ const proof = JSON.parse(readFileSync('docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t9-native-profile-development-2026-12-08.json','utf8'));
  assert.equal(proof.qualification,false);
  for (const [file,hash] of Object.entries(proof.sourceHashes)) assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,file);
  const run = proof.run;

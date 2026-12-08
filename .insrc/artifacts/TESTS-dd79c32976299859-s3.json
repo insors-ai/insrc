@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 16,
-        "contentHash": "10e1a6f01661cd2e26fa084ad11388c4ba0713261959faaa00751c64008b061e",
-        "at": "2026-12-08T05:29:18.735Z",
+        "number": 18,
+        "contentHash": "97e2141afa74a9b6116a12baf14c9d2d2aca6b0ff0169e10cb173b1a26dffded",
+        "at": "2026-12-08T05:45:19.669Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-08T05:29:18.530Z",
+    "updatedAt": "2026-12-08T05:45:19.372Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 16
+    "revision": 18
   },
   "body": {
     "tasks": [
@@ -919,6 +919,76 @@
               },
               {
                 "title": "storage-only integration cannot enable authoring provider delivery or permissions",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "7d54b6f1c",
+        "ranAt": "2026-12-08T05:45:19.372Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+                "title": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "independent file writers reject stale views and recover after proven owner exit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+                "title": "independent file writers reject stale views and recover after proven owner exit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+                "title": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 20296,
+            "titles": [
+              {
+                "title": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent",
+                "result": "pass"
+              },
+              {
+                "title": "independent file writers reject stale views and recover after proven owner exit",
+                "result": "pass"
+              },
+              {
+                "title": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
                 "result": "pass"
               }
             ],

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 26 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 29 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -203,3 +203,31 @@ Run at 2026-12-08T05:29:18.530Z on commit `9c69be683`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts` | 0 | 3 | 1.3 s |  |
+
+## t9
+
+Run at 2026-12-08T05:45:19.372Z on commit `7d54b6f1c`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: native crash boundaries preserve a complete Q&A revision and inseparable terminal intent**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | native crash boundaries preserve a complete Q&A revision and inseparable terminal intent | `vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts` |
+
+**integration: independent file writers reject stale views and recover after proven owner exit**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | independent file writers reject stale views and recover after proven owner exit | `vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts` |
+
+**integration: postpublication uncertainty cannot acknowledge or silently reapply a changed mutation**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | postpublication uncertainty cannot acknowledge or silently reapply a changed mutation | `vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts` | 0 | 3 | 20.3 s |  |

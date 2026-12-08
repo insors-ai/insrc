@@ -1,0 +1,310 @@
+{
+  "node": "v22.22.1",
+  "os": "linux",
+  "kernel": "7.0.0-44-generic",
+  "filesystemType": 16914836,
+  "scope": "Owned-child SIGKILL process loss on this local filesystem; not physical power loss.",
+  "cases": [
+    {
+      "mode": "admit",
+      "point": "rows",
+      "child": 1848915,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "d09dc92d836245eecf61d4426410b47d00ae847f9a92c49bf476a23097e7acec"
+    },
+    {
+      "mode": "admit",
+      "point": "rows-sync",
+      "child": 1848942,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "da30f01be3a3f1c7eb622995c6357f4b22b83fa5aaed041aa156b6199c37b958"
+    },
+    {
+      "mode": "admit",
+      "point": "temp",
+      "child": 1848995,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "74913f31c9bc3577d65b9b32e8a8a0a0ce3344326147928e3e8ecfe5d34e6472"
+    },
+    {
+      "mode": "admit",
+      "point": "temp-sync",
+      "child": 1849023,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "2777e9609e991be6ae8275791aec165814d52e8af10e244462503acd28069008"
+    },
+    {
+      "mode": "admit",
+      "point": "rename",
+      "child": 1849050,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 0,
+        "phase": "preparing",
+        "terminal": false
+      },
+      "headSha256": "0dbbfff3d712603efbd64cdbd02fc46ddced4fbe61f45812a245e22aa47236c6"
+    },
+    {
+      "mode": "admit",
+      "point": "directory",
+      "child": 1849103,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 0,
+        "phase": "preparing",
+        "terminal": false
+      },
+      "headSha256": "17dea5faa781227f25836bf1f7a1155a47f0f5afbe9b76a55804861014e7e84f"
+    },
+    {
+      "mode": "admit",
+      "point": "commit",
+      "child": 1849132,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 0,
+        "phase": "preparing",
+        "terminal": false
+      },
+      "headSha256": "77d1ec1aac06cc3a19e255f16e47c1378b70b8eef868078b49eef289b5458d24"
+    },
+    {
+      "mode": "resolve",
+      "point": "temp",
+      "child": 1849160,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "fd7a11201d231d22c51574c53b0b15a32045b4a162129f55aa17c4f8e89ce1ab"
+    },
+    {
+      "mode": "resolve",
+      "point": "temp-sync",
+      "child": 1849188,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "ed875c8f2ff93c2bc04b61799ce71c7fac56334ae82e116f2962c9dba4c393ff"
+    },
+    {
+      "mode": "resolve",
+      "point": "rename",
+      "child": 1849216,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "5d6907f18390b8b5e32e347b542398cad0e21564c564a750fe133eea5522d097"
+    },
+    {
+      "mode": "resolve",
+      "point": "directory",
+      "child": 1849244,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "ae2647d0aa875c7df5f9d33c0ffe12728ecf5b91d9b71814b1badb0a1ec59674"
+    },
+    {
+      "mode": "resolve",
+      "point": "commit",
+      "child": 1849271,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "6c1e543f2e75722ee2afc0634adb7534edde608ca8cd5f1144927b78c75bdfe5"
+    },
+    {
+      "mode": "metadata",
+      "point": "temp",
+      "child": 1849325,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "77aed01f59d69f8db7c72e9e7cb4ffe526ba5f77357aac128e909a30b5f3e7b8"
+    },
+    {
+      "mode": "metadata",
+      "point": "temp-sync",
+      "child": 1849352,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "fedf67851a2b107c16849ba217838335891bd83e9e342e65eb1df4d982d8a5b0"
+    },
+    {
+      "mode": "metadata",
+      "point": "rename",
+      "child": 1849381,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "c18798a8e5dcf2b2c726238e3991ca197b76c11e99bca3f04d6777c5f75cafcf"
+    },
+    {
+      "mode": "metadata",
+      "point": "directory",
+      "child": 1849410,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "505522661529d0b9ba84f875f019548f00d1365b4ec2b31c88d953b1194f6715"
+    },
+    {
+      "mode": "metadata",
+      "point": "commit",
+      "child": 1849438,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "6f6dfad54b18e65070440a7c14f215202a5f161db8a23f33a0c51db7a20f6d4e"
+    }
+  ]
+}

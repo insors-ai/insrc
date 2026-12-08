@@ -8,6 +8,7 @@ import { qaCanonicalJson, validateQaDraftAnswer, validateQaOutcome, validateQaRe
 import { QaRequestV1 } from '../../../src/shared/chat-qa.js';
 import type { QaHostMutation, QaHostStore, QaDelivery, QaProducerProof, QaIdentity, QaMemoryContext, QaMutation, QaMutationResult, QaRecord, QaValidationIssue } from '../../../src/shared/chat-qa.js';
 import type { SessionFilesFs, SessionPaths } from './session-file-store.js';
+import { headDigest, readRowsBackup } from './session-row-backup.js';
 import { isSession } from './session-store.js';
 import { inspectQaSession, qaIdentityKey, sameQaValue, readQaTranscriptRef } from './qa-session-state.js';
 import type { QaSessionInspection, QaSessionScope, QaSessionStateV1, QaTranscriptRef } from './qa-session-state.js';
@@ -118,9 +119,28 @@ export function createQaFileBinding(deps: QaFileBindingDeps): QaFileBinding {
   };
   const checkRows = (loaded: Loaded): void => {
     try {
-      // A replacement sidecar must be recovered by the owning session store first;
-      // never commit over rows whose authoritative revision is ambiguous.
-      if (deps.fs.stat(deps.paths.backup) !== undefined) throw new QaStorageRefused('storage');
+      if (deps.fs.stat(deps.paths.backup) !== undefined) {
+        // The physical lock is held. Only this exact head's backup is recovery
+        // authority; a known obsolete sidecar never overrides current rows.
+        const fs=deps.fs,raw=fs.readText(deps.paths.backup),backup=raw===undefined?undefined:readRowsBackup(raw);
+        if(!backup||loaded.inspection.kind==='unsupported'||!hasQaDurability(fs)||!writable())throw new QaStorageRefused('storage');
+        const previous=backup.headHash===headDigest(loaded.text)?backup.rows:undefined;
+        const candidate=previous??fs.readText(deps.paths.rows)??'';
+        const lines=candidate.split('\n');const tail=lines.pop();
+        if(tail!==''||lines.length<(loaded.head['rows'] as number)||lines.some(line=>{try{JSON.parse(line);return false;}catch{return true;}}))throw new QaStorageRefused('storage');
+        syncQaHead(fs,deps.paths.head,loaded.text);
+        if(previous!==undefined){
+          const temp=`${deps.paths.rows}.${process.pid}.tmp`;let ownedTemp=false;
+          try{
+            fs.writeExclusive(temp,previous);ownedTemp=true;fs.syncFile(temp);
+            if(!writable()||fs.readText(deps.paths.head)!==loaded.text||fs.readText(deps.paths.backup)!==raw)throw new QaStorageRefused('storage');
+            fs.rename(temp,deps.paths.rows);ownedTemp=false;
+          }finally{if(ownedTemp)try{fs.remove(temp);}catch{/* retain the authoritative backup */}}
+        }
+        fs.syncFile(deps.paths.rows);fs.syncDirectory(dirname(deps.paths.rows));
+        if(!writable()||fs.readText(deps.paths.head)!==loaded.text||fs.readText(deps.paths.backup)!==raw)throw new QaStorageRefused('storage');
+        fs.remove(deps.paths.backup);fs.syncDirectory(dirname(deps.paths.backup));
+      }
       const rows = deps.fs.readText(deps.paths.rows) ?? '';
       let complete = 0;
       const lines = rows.split('\n'); lines.pop();

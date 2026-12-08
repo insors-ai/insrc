@@ -23,7 +23,7 @@
  * throws, as trySaveSession expects.
  */
 import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { headDigest, backupRows, readRowsBackup } from './session-row-backup.js';
 import { isDeepStrictEqual } from 'node:util';
 import { acquireSessionFileLock } from './session-file-lock.js';
 import { hasQaDurability, publishQaHead, syncQaHead } from './qa-session-files.js';
@@ -327,17 +327,6 @@ function parseRows(text: string | undefined, path: string, log?: FileStoreLogger
   return { rows, bytes, parsed, torn: keep !== text.length };
 }
 
-/** The sidecar begins with the digest of the head whose intact rows it holds. */
-function headDigest(text: string): string {
-  return createHash('sha256').update(text).digest('hex');
-}
-
-function backupRows(backup: string | undefined, head: string | undefined): string | undefined {
-  if (head === undefined || backup === undefined) return undefined;
-  const end = backup.indexOf('\n');
-  return backup.slice(0, end) === headDigest(head) ? backup.slice(end + 1) : undefined;
-}
-
 /** The session a head and its rows make: the head's own fields without what the store added. */
 function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
   // savedAt is KEPT on the session: it is the persisted write-order signal (ISSUE-b16c94b48deb035a).
@@ -638,6 +627,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const existingHead = parseHead(existingHeadText);
     const interrupted = fs.stat(p0.backup);
     if (interrupted !== undefined) {
+      if(qa!==undefined&&!readRowsBackup(fs.readText(p0.backup)??''))throw new QaSessionWriteRefused();
       const previous = backupRows(fs.readText(p0.backup), existingHeadText);
       if (previous !== undefined) {
         writeWhole(fs, p0.rows, previous);

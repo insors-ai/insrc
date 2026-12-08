@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 16,
-        "contentHash": "5a848600327b9d5d8d13ba0ad79839bac5a11c2c68a18866be4dccff582eef2c",
-        "at": "2026-12-08T15:43:33.986Z",
+        "number": 17,
+        "contentHash": "59724b901872adba4259278f608dc09453eb297974ecdcc421e93fd2743b7d08",
+        "at": "2026-12-08T15:53:42.224Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-08T15:43:33.896Z",
+    "updatedAt": "2026-12-08T15:53:42.089Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 16
+    "revision": 17
   },
   "body": {
     "tasks": [
@@ -1197,8 +1197,8 @@
       },
       {
         "taskId": "t12",
-        "commit": "be4cfdd8d",
-        "ranAt": "2026-12-08T15:43:33.896Z",
+        "commit": "baecc44b7",
+        "ranAt": "2026-12-08T15:53:42.089Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1230,6 +1230,11 @@
                 "file": "scripts/__tests__/wsl-installed-entry.test.ts",
                 "title": "Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths",
                 "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+                "title": "Qualified status dispatch uses its enrolled socket and owner closure failure is terminal",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1240,7 +1245,7 @@
             "file": "scripts/__tests__/wsl-installed-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 36092,
+            "durationMs": 42931,
             "titles": [
               {
                 "title": "Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects",
@@ -1260,6 +1265,10 @@
               },
               {
                 "title": "Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths",
+                "result": "pass"
+              },
+              {
+                "title": "Qualified status dispatch uses its enrolled socket and owner closure failure is terminal",
                 "result": "pass"
               }
             ],

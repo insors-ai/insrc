@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 91 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 92 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -281,7 +281,7 @@ Run at 2026-12-08T14:31:20.668Z on commit `d7a6b4ec6`. Tests check: **passed**. 
 
 ## t12
 
-Run at 2026-12-08T15:43:33.896Z on commit `be4cfdd8d`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-08T15:53:42.089Z on commit `baecc44b7`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: integration: installed WSL entries refuse before fallback or startup effects**
 
@@ -292,9 +292,10 @@ Run at 2026-12-08T15:43:33.896Z on commit `be4cfdd8d`. Tests check: **passed**. 
 | pass | Changed owner runtime trust or live context cannot reach installed application fallback | `scripts/__tests__/wsl-installed-entry.test.ts` |
 | pass | Installed application entry needs a distinct production grant and rejects altered bootstrap runtime | `scripts/__tests__/wsl-installed-entry.test.ts` |
 | pass | Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths | `scripts/__tests__/wsl-installed-entry.test.ts` |
+| pass | Qualified status dispatch uses its enrolled socket and owner closure failure is terminal | `scripts/__tests__/wsl-installed-entry.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `scripts/__tests__/wsl-installed-entry.test.ts` | 0 | 5 | 36.1 s |  |
+| `scripts/__tests__/wsl-installed-entry.test.ts` | 0 | 6 | 42.9 s |  |

@@ -85,3 +85,17 @@ T1–T11 are registered-passed; T12–T17 remain. The S1 BUILD is still draft an
 must not be presented/approved until all 17 tasks finish. Source commits are
 1f4caaa9f and 6864d07a0; complete proof is d7a6b4ec6. The next activity is T12
 admission/analysis for installed shell/runtime guards.
+
+## T12 checkpoint (2026-12-08)
+
+T1–T12 passed registered validation. Installed shell/runtime wrappers now require
+a genuine enrolled qualification/production owner before fallback/effects and
+bind dispatch to its exact state/runtime. The initial status socket refusal and
+Bash pipeline descriptor issue are fixed and retained in T12 evidence. Final
+focused run b3be04bd-30f1-479f-959a-37df40d4f5c5 passes six WSL entry cases and
+six native Linux regressions; one Darwin-only case is skipped here. WSL host
+ports are modeled in these entry cases, not live Windows qualification.
+
+Continue with T13 implement admission and daemon import/worker impact analysis,
+then T14 direct CLI/MCP/recovery guards, T15 compatibility and T16/T17 actual
+Windows/WSL qualification. BUILD approval remains pending all 17 tasks.

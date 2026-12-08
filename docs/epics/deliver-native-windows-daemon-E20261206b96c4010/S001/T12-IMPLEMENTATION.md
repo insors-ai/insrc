@@ -75,3 +75,7 @@ application children drop the channel before exec. Descriptor close, bounded
 owner confirmation and failure status are retained in the final passing run.
 Earlier test fixture failures and the real descriptor failure remain in the
 retained evidence.
+
+The [final registered gate](../evidence/s1-t12-registered-gate-2026-12-08.json)
+passes all acceptance checks, typecheck and all six mapped cases without skips.
+No partial BUILD was presented or approved.

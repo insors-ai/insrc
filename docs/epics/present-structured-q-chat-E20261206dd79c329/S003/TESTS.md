@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 31 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 32 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -253,3 +253,19 @@ Run at 2026-12-08T05:56:12.540Z on commit `ff70e0369`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts` | 0 | 2 | 21.8 s |  |
+
+## t11
+
+Run at 2026-12-08T06:06:47.398Z on commit `1e3da7154`. Tests check: **passed**. 1 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: native durable Q&A input tab and acknowledgement meet reference performance budgets**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | native durable Q&A input tab and acknowledgement meet reference performance budgets | `vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts` | 0 | 1 | 63.7 s |  |

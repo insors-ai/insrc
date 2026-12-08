@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 19,
-        "contentHash": "04165fe5d4e2f8e1a061603a615fdd86456fb45c7dd2db4046fdfd8ffbdc8738",
-        "at": "2026-12-08T05:56:12.735Z",
+        "number": 20,
+        "contentHash": "f731c60c28fcbbd037204c6307a0e4d1f4eb34279b533661e929ad757da8c85f",
+        "at": "2026-12-08T06:06:47.583Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-08T05:56:12.540Z",
+    "updatedAt": "2026-12-08T06:06:47.398Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 19
+    "revision": 20
   },
   "body": {
     "tasks": [
@@ -1042,6 +1042,42 @@
               },
               {
                 "title": "delayed real file operations preserve retry decline read-only and navigation fences",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t11",
+        "commit": "1e3da7154",
+        "ranAt": "2026-12-08T06:06:47.398Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native durable Q&A input tab and acknowledgement meet reference performance budgets",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts",
+                "title": "native durable Q&A input tab and acknowledgement meet reference performance budgets",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 63698,
+            "titles": [
+              {
+                "title": "native durable Q&A input tab and acknowledgement meet reference performance budgets",
                 "result": "pass"
               }
             ],

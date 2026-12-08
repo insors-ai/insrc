@@ -45,9 +45,29 @@ any OS installation still requires the user's explicit answer. Current cached
 Ubuntu metadata knows gnome-keyring 46.1-2ubuntu0.2; do not treat that alone as a
 new qualification or execute unverified downloaded binaries.
 
-Next: admit T11 with the registered build tool and ask the analyzer for reuse
-before implementing its exact scope. T10 reused existing Linux ELF/runtime and
-build helpers; its broad analyzer call returned a tool error, so direct reads
+T11 was subsequently admitted with the registered build tool. Fresh structured
+analysis completed using four deterministic profiles/import lookups; the graph
+reported incomplete caller coverage, so actual sources and grep callers were
+also read. No T11 runner has been implemented or validated yet. Existing
+sourceRuntimeSmoke loads only five modules, without operations. Reuse candidate
+resolution and the genuine S1 admission verifier; do not mistake its bootstrap
+qualification marker for a new native harness. A new suite must have the exact
+matching private qualification anchor/harness/grant before native effects.
+
+The pending OS package request is now concrete: in Ubuntu-24.04 only,
+`sudo apt-get install --no-install-recommends gnome-keyring`. Read-only apt
+simulation succeeded: 15 new packages, zero upgrades/removals. It includes
+libgck/libgcr, GCR/GTK support, p11-kit and pinentry. No command was elevated and
+no package was installed. See the tracked s1-t11-secret-service-prerequisite
+record. The user has not answered the asynchronous request. A subsequent yes
+covers that OS package action only, never the cumulative S1 BUILD.
+
+After consent, finish the prerequisite and continue admitted T11; preserve all
+whole-Story approval discipline and exact candidate/closure scope. If choosing a
+private authenticated fixture dependency instead, explain the changed approach;
+never treat elapsed time as permission for an OS install.
+
+T10 reused existing Linux ELF/runtime and build helpers; its broad analyzer call returned a tool error, so direct reads
 were used and the limitation was reported. T11 should use fresh structured
 analysis. Preserve the source/managed/native-platform gates and the recovered
 VM session; no WSL termination/default/policy changes or live image repair.

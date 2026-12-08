@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
@@ -65,7 +65,9 @@ test('all session wrappers forward or refuse Q&A capability without generic-save
     assert.equal(f.notes, 0, 'Q&A forwarding never seeds/promotes an owner');
     assert.equal(f.bytes('fallback'), undefined); assert.equal(f.bytes('global'), undefined);
     const alias = createFileChatSessionStore({ root: f.roots.local, lockRoot: f.lockRoot, repoKey: qaScope.repoKey });
-    const aliases = createMergedChatSessionStore(f.merged, alias);
+    const lockAlias = join(f.roots.local, '..', 'lock-alias'); symlinkSync(f.lockRoot, lockAlias, 'dir');
+    const aliasedLocks = createFileChatSessionStore({ root: f.roots.local, lockRoot: lockAlias, repoKey: qaScope.repoKey });
+    const aliases = createMergedChatSessionStore(createMergedChatSessionStore(f.merged, alias), aliasedLocks);
     assert.equal((await aliases.qa!.inspect!(qaScope)).capability.safeToMutate, true, 'independent aliases of one physical root are deduplicated');
     f.safe = false;
     refused(await (await aliases.qa!.bind!(f.context)).mutate(f.patch(rev)), 'storage');

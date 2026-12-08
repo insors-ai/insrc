@@ -59,8 +59,9 @@ export function qaCanonicalRoot(root: string): string {
 interface HeldRoute { active: boolean }
 const routes = new AsyncLocalStorage<Map<string, HeldRoute>>();
 function routeIdentity(lockRoot: string, scope: QaSessionScope) {
-  const root = join(resolve(lockRoot), 'qa-routing', createHash('sha256').update(scope.repoKey).digest('hex'));
-  return { root, lockRoot: join(resolve(lockRoot), 'qa-routing-locks'), key: JSON.stringify([resolve(lockRoot), scope.repoKey, scope.sessionId]) };
+  const canonical = qaCanonicalRoot(lockRoot);
+  const root = join(canonical, 'qa-routing', createHash('sha256').update(scope.repoKey).digest('hex'));
+  return { root, lockRoot: join(canonical, 'qa-routing-locks'), key: JSON.stringify([canonical, scope.repoKey, scope.sessionId]) };
 }
 function routeHeld(key: string): boolean { return routes.getStore()?.get(key)?.active === true; }
 function enterRoute<T>(key: string, work: () => T): T {
@@ -230,7 +231,7 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
   };
   const routeScope = (id: string): { scope: QaSessionScope; lockRoot: string } | undefined => {
     const native = all.filter(s => s.lockRoot !== undefined && s.repoKey !== undefined);
-    const keys = new Set(native.map(s => JSON.stringify([s.lockRoot, s.repoKey])));
+    const keys = new Set(native.map(s => JSON.stringify([qaCanonicalRoot(s.lockRoot!), s.repoKey])));
     if (keys.size !== 1) return undefined;
     const first = native[0]; return first?.lockRoot && first.repoKey ? { scope: { repoKey: first.repoKey, sessionId: id }, lockRoot: first.lockRoot } : undefined;
   };

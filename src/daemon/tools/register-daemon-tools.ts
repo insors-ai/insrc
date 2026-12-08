@@ -14,9 +14,13 @@
 
 import type { DbClient } from '../../db/client.js';
 import { listRepos } from '../../db/repos.js';
+import { getLogger } from '../../shared/logger.js';
 import { registerTrackerRefreshHooks } from '../../workflow/tracker/refresh-hooks.js';
 import { registerBuiltinDataDrivers } from '../db/drivers/index.js';
 import { registerBuiltinTools } from './builtins/index.js';
+import { listTools } from './registry.js';
+
+const log = getLogger('daemon-tools');
 
 export function registerDaemonTools(db: DbClient): void {
 	// git:*, gh:*, file:*, shell:*, web:*, cloud:*, ... and the legacy LLM-name aliases (Read, Bash, Grep, ...).
@@ -24,4 +28,5 @@ export function registerDaemonTools(db: DbClient): void {
 	registerTrackerRefreshHooks({ registeredRepos: async () => new Set((await listRepos(db)).map(r => r.path)) });
 	// Drivers register themselves when their module is imported; this logs what is there.
 	registerBuiltinDataDrivers();
+	log.info({ count: listTools().length }, 'tools registered');
 }

@@ -14,7 +14,7 @@ import { MessageChannel } from 'node:worker_threads';
 
 import { ApprovalBroker } from '../../approval-broker.js';
 import type { ApprovalFrame } from '../../approval-broker.js';
-import { APPROVAL_ASK_OP, APPROVAL_CANCEL_OP, ApprovalHubHost, hubApprovalGate } from '../approval-hub.js';
+import { APPROVAL_ASK_OP, APPROVAL_CANCEL_OP, ApprovalHubHost, MAX_UNMATCHED_CANCELS, hubApprovalGate } from '../approval-hub.js';
 import { HubClient, serveHub } from '../channel.js';
 import type { ApprovalRequest } from '../../tools/types.js';
 
@@ -81,6 +81,10 @@ test("A closed channel resolves 'no-client'", { timeout: 10_000 }, async () => {
 		early.main.close();
 		assert.equal(await waiting, 'no-client', 'the channel closed while it waited');
 		assert.equal(await early.gate.ask(request('late')), 'no-client', 'and it was already closed');
+		// The main thread's end gives the request up too: nothing is left for a person to answer.
+		await until(() => x.broker.pendingCount === 0, 'nothing is left pending');
+		assert.deepEqual(closed(x.frames), ['w:cancelled'], 'the prompt was closed');
+		assert.deepEqual(x.broker.answer('w', 'approve'), { accepted: false }, 'a later answer is refused');
 	} finally { x.close(); }
 });
 
@@ -120,5 +124,22 @@ test("Reclaiming a channel cancels only that channel's requests", { timeout: 10_
 		// Whatever still arrives from the reclaimed channel is not shown.
 		assert.equal(await one.gate.ask(request('after')), 'cancelled');
 		assert.deepEqual(shown(x.frames), ['one', 'two']);
+	} finally { x.close(); }
+});
+
+test('A cancel that crosses its reply is not kept for ever', { timeout: 10_000 }, async () => {
+	const x = exchange();
+	try {
+		const { gate, hub, main } = x.connect();
+		const settled = gate.ask(request('s'));
+		await until(() => x.broker.pendingCount === 1, 'it is pending');
+		x.broker.answer('s', 'approve');
+		await settled;
+		hub.send(APPROVAL_CANCEL_OP, { requestId: 's' });
+		for (let i = 0; i < MAX_UNMATCHED_CANCELS * 2; i++) hub.send(APPROVAL_CANCEL_OP, { requestId: `c${i}` });
+		// A request answered after the cancels shows they have all been handled; the newest is still remembered.
+		assert.equal(await hub.request(APPROVAL_ASK_OP, request(`c${MAX_UNMATCHED_CANCELS * 2 - 1}`)), 'cancelled');
+		assert.equal(x.host._unmatchedCancelsForTests(main), MAX_UNMATCHED_CANCELS - 1);
+		assert.equal(x.broker.pendingCount, 0);
 	} finally { x.close(); }
 });

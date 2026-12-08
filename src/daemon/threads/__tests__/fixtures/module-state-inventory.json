@@ -900,7 +900,7 @@
   },
   "src/daemon/tools/convert-text.ts#tail": {
     "class": "per-thread",
-    "reason": "Keeps the model conversions of one thread serial, so one session's tool calls never reach the provider side by side. Different sessions' model calls already run side by side."
+    "reason": "Keeps the model conversions of one thread serial. No production path reaches it today: tools.call passes no conversion providers, and only tests build them, so a per-thread copy is correct."
   },
   "src/daemon/tools/executor.ts#commonSetting": {
     "class": "per-thread",

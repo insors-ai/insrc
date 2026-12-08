@@ -47,7 +47,7 @@ binary. ELF class, machine, dependencies, search paths and compatible Linux ABI
 checks are recorded. Foreign/non-runtime artifacts remain attributed data;
 unrecognized candidate-native bytes are unavailable. Candidate directories are
 checked against the actual ext4 device and mount ID throughout measurement;
-outside/broken links, non-private hardlinks, group-writable content, substitution
+outside/broken links, external hardlinks, group-writable content, substitution
 and concurrent changes refuse. Source/build/dependency/helper/protocol/schema/
 client/compiler/native/tool/Node/npm digests and exact build inputs remain
 separate. Volatile candidate prefixes in library observations are normalized
@@ -57,13 +57,13 @@ CLI and Ollama inventory records executable presence and bytes only. It invokes
 no provider commands and reads no credentials. Missing build prerequisites and
 runtime context are explicit unavailable results, never qualification success.
 
-The seven focused tests cover candidate/transitive resolver closure, omitted or
+The nine focused tests cover candidate/transitive resolver closure, omitted or
 changed binaries, unknown native bytes, wrong mounts, missing/unlocked packages,
 escaping links, non-execution of provider tools, pre-effect preparation refusal,
 and an actual ELF/system-library measurement. Synthetic foreign artifacts prove
 the collector's accounting only. The actual ELF test does not load the copied
-program. Run `8be2b0ed-de7d-42e3-9ba6-be47d1878fc7` rebuilt/typechecked with owned
-Node 22.22.1 and passed all seven tests with confirmed cleanup and no skips.
+program. Run `1c985b83-16a3-4c76-8154-e43c5db635b1` rebuilt/typechecked with owned
+Node 22.22.1 and passed all nine tests with confirmed cleanup and no skips.
 
 Actual fresh Windows/WSL preparation and registered T10 validation are the next
 checks. These source tests alone are not native application qualification.
@@ -77,3 +77,21 @@ are retained and attributed as build inputs rather than runtime load targets;
 an actual compiler fixture checks that distinction. See the retained
 [initial refusal](../evidence/s1-t10-initial-preparation-refusal-2026-12-08.json).
 The corrected actual fresh preparation and registered gate remain pending.
+
+The next actual fresh WSL npm ci and complete owned build passed, then package
+inventory exposed a built-in-name collision (`readable-stream` → npm package
+`string_decoder`). Dependency location lookup now uses Node's package subpath
+search list rather than built-in import resolution. Actual node-gyp internal
+hardlinks are retained with exact topology; missing/external links refuse and
+all candidate metadata is rechecked after measurement. Foreign-platform binary
+suffixes are attributed explicitly; unsupported candidate bytes still refuse.
+Readelf diagnostics are bounded, hashed and retained without flooding the owner
+stream. The owned Node ELF and its system dependencies, GCC internal compiler
+executables and binutils/package build tools are also inventoried. None of this
+loads candidate code or executes provider CLIs.
+
+Read-only development probes against the completed candidate measured 682
+package locations and 185 native/build artifacts with no unavailable entries.
+Those collector overlays are explicitly distinct from final committed-source
+proof; see [resolver/topology development evidence](../evidence/s1-t10-resolver-topology-development-2026-12-08.json).
+The final committed-source preparation is rerun before registered validation.

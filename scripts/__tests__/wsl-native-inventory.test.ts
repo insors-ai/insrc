@@ -1,7 +1,7 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -42,6 +42,8 @@ test('Native inventory follows candidate lock/resolver closure and detects an om
  assert.throws(()=>requireSameWslNativeInventory(before,inventoryWslCandidate(root,{tools:[]})),/inventory drift/);
  const unknown=join(root,'node_modules/parser/unknown.node');writeFileSync(unknown,'corrupt native bytes',{mode:0o600});
  const corrupt=inventoryWslCandidate(root,{tools:[]});assert.ok(corrupt.unavailable.includes('native:node_modules/parser/unknown.node'));
+ for(const platform of ['darwin-arm64','darwin-x64','win32-x64'])writeFileSync(join(root,'node_modules/parser/variant-'+platform+'.node'),'foreign platform fixture',{mode:0o600});
+ assert.ok(inventoryWslCandidate(root,{tools:[]}).natives.filter((n:{path:string})=>n.path.includes('/variant-')).every((n:{candidate:boolean})=>!n.candidate));
 });
 
 test('Candidate inventory refuses missing required packages unlocked resolution and escaping links',t=>{
@@ -54,6 +56,26 @@ test('Candidate inventory refuses missing required packages unlocked resolution 
  lock.packages['node_modules/parser/node_modules/new-transitive-native']={version:'2.0.0'};writeFileSync(lockPath,JSON.stringify(lock));
  symlinkSync(join(tmpdir(),'definitely-not-in-this-candidate'),join(root,'outside.node'));
  assert.throws(()=>inventoryWslCandidate(root,{tools:[]}),/ENOENT|external\/broken link/);
+});
+
+test('Lock packages whose names match Node built-ins retain their package dependency edges',t=>{
+ const root=fixture(t),parent=join(root,'node_modules/parser/package.json'),manifest=JSON.parse(readFileSync(parent,'utf8'));
+ manifest.dependencies.string_decoder='1.0.0';writeFileSync(parent,JSON.stringify(manifest));
+ const directory=join(root,'node_modules/string_decoder');mkdirSync(directory,{mode:0o700});
+ writeFileSync(join(directory,'package.json'),JSON.stringify({name:'string_decoder',version:'1.0.0'}),{mode:0o600});
+ const path=join(root,'package-lock.json'),lock=JSON.parse(readFileSync(path,'utf8'));lock.packages['node_modules/string_decoder']={version:'1.0.0'};writeFileSync(path,JSON.stringify(lock));
+ const result=inventoryWslCandidate(root,{tools:[]}),edge=result.packages.find((p:{name:string})=>p.name==='parser').dependencies.find((d:{name:string})=>d.name==='string_decoder');
+ assert.equal(edge.status,'resolved');assert.equal(edge.target,'node_modules/string_decoder');
+});
+
+test('Candidate hardlinks retain exact internal topology and reject external or omitted links',t=>{
+ const root=fixture(t),original=join(root,'node_modules/parser/node_modules/new-transitive-native/additional.dll');
+ const alias=join(root,'node_modules/parser/internal-alias.dll');linkSync(original,alias);
+ const inventory=inventoryWslCandidate(root,{tools:[]});
+ assert.equal(inventory.natives.length,2);assert.equal(inventory.natives.filter((n:{hardlinkTo?:string})=>n.hardlinkTo!==undefined).length,1);
+ const outside=mkdtempSync(join(tmpdir(),'insrc-wsl-inventory-outside-'));t.after(()=>rmSync(outside,{recursive:true,force:true}));
+ linkSync(original,join(outside,'external.dll'));
+ assert.throws(()=>inventoryWslCandidate(root,{tools:[]}),/external or omitted candidate hardlink/);
 });
 
 test('CLI and Ollama inventory measures presence without invoking tools or reading credentials',t=>{

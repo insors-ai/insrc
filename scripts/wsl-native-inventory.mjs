@@ -1,7 +1,7 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 // Build-time measurement only. Neither an admission grant nor a support gate.
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { constants, closeSync, fstatSync, lstatSync, openSync, readSync, readFileSync,
  readdirSync, readlinkSync, realpathSync, statfsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,14 +17,15 @@ const order = (a,b) => a < b ? -1 : a > b ? 1 : 0;
 const nativeName = /\.(?:node|so(?:\.[\w.-]+)?|dll|dylib|exe|a|wasm)$/i;
 
 /** Open once; detect replacement/content changes and hash without loading code. */
-export function inventoryFile(path) {
+export function inventoryFile(path,expected) {
  const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
  try {
   const before=fstatSync(fd,{bigint:true});need(before.isFile() && before.size<=4n*1024n**3n,'file type/size');
+  if(expected)need(before.dev===expected.dev && before.ino===expected.ino && before.mode===expected.mode && before.nlink===expected.nlink,'file substituted');
   const digest=createHash('sha256'),buffer=Buffer.alloc(65536),magic=Buffer.alloc(8);let count=0,n;
   while((n=readSync(fd,buffer,0,buffer.length,null))>0){if(count===0)buffer.copy(magic,0,0,Math.min(n,8));digest.update(buffer.subarray(0,n));count+=n;need(BigInt(count)<=before.size,'growing file');}
   const after=fstatSync(fd,{bigint:true}),named=lstatSync(path,{bigint:true});
-  need(before.dev===named.dev && before.ino===named.ino && before.mtimeNs===after.mtimeNs && before.ctimeNs===after.ctimeNs && before.size===after.size && BigInt(count)===before.size,'file changed');
+  need(before.dev===named.dev && before.ino===named.ino && before.mtimeNs===after.mtimeNs && before.ctimeNs===after.ctimeNs && named.ctimeNs===after.ctimeNs && before.size===after.size && BigInt(count)===before.size,'file changed');
   return {size:count,mode:Number(before.mode&0o777n),sha256:digest.digest('hex'),magic};
  }finally{closeSync(fd);}
 }
@@ -35,17 +36,29 @@ function executable(name, paths) {
 }
 /** Presence/digests only: never invoke cloud CLIs or inspect their sessions. */
 export function inventoryWslTools(paths=(process.env.PATH??'/usr/bin:/bin:/usr/sbin:/sbin').split(':').filter(isAbsolute)) {
- const required=['bash','git','gcc','g++','make','python3','readelf','pkg-config','ldconfig'];
- return [...required,'claude','codex','vibe','ollama','dbus-run-session','gnome-keyring-daemon'].map(name=>{
+ const required=['bash','git','gcc','g++','make','python3','readelf','pkg-config','ldconfig','as','ld','ar','ranlib','strip','tar','gzip'];
+ const tools=[...required,'claude','codex','vibe','ollama','dbus-run-session','gnome-keyring-daemon'].map(name=>{
   const path=executable(name,paths);
   if(!path)return {name,required:required.includes(name),status:'unavailable'};
   const {magic,...file}=inventoryFile(path);return {name,required:required.includes(name),status:'present',path,...file};
  });
+ const gcc=tools.find(t=>t.name==='gcc' && t.status==='present');
+ if(gcc){
+  const version=/gcc-(\d+)$/.exec(gcc.path)?.[1];
+  for(const name of ['cc1','cc1plus','collect2','lto1','lto-wrapper']){
+   const path=version?executable(name,['/usr/lib/gcc/x86_64-linux-gnu/'+version,'/usr/libexec/gcc/x86_64-linux-gnu/'+version]):null;
+   if(!path)tools.push({name:'gcc:'+name,required:['cc1','cc1plus','collect2'].includes(name),status:'unavailable'});
+   else{const {magic,...file}=inventoryFile(path);tools.push({name:'gcc:'+name,required:['cc1','cc1plus','collect2'].includes(name),status:'present',path,...file});}
+  }
+ }
+ return tools;
 }
 
 function elf(file, tools, root) {
  const readelf=tools.find(t=>t.name==='readelf' && t.status==='present');need(readelf,'readelf absent');
- const description=execFileSync(readelf.path,['-h','-l','-d','-n','-V',file],{encoding:'utf8',timeout:15000,maxBuffer:2*1024*1024,env:{PATH:'/usr/bin:/bin',LC_ALL:'C'}});
+ const inspection=spawnSync(readelf.path,['-h','-l','-d','-n','-V',file],{encoding:'utf8',timeout:15000,maxBuffer:2*1024*1024,env:{PATH:'/usr/bin:/bin',LC_ALL:'C'}});
+ need(inspection.status===0 && !inspection.error,'ELF inspection failed');
+ const description=inspection.stdout;
  const machine=/Machine:\s+([^\n]+)/.exec(description)?.[1]?.trim()??'unknown';
  const needed=[...description.matchAll(/\(NEEDED\)\s+Shared library: \[([^\]]+)\]/g)].map(m=>m[1]).sort(order);
  const searchPaths=[...description.matchAll(/\((?:RUNPATH|RPATH)\)[^\n]*\[([^\]]*)\]/g)].flatMap(m=>m[1].split(':'));
@@ -63,30 +76,34 @@ function elf(file, tools, root) {
  });
  if(!foreign && linkedLibraries.some(l=>l.status==='unavailable')){compatible=false;reason='linked library unavailable';}
  return {format:'elf',type,machine,class:/Class:\s+(\S+)/.exec(description)?.[1]??'unknown',needed,searchPaths,linkedLibraries,
-  descriptionSha256:hash(description),candidate:!foreign,compatible,reason};
+  descriptionSha256:hash(description),diagnostics:{sha256:hash(inspection.stderr),tail:inspection.stderr.slice(-2048)},candidate:!foreign,compatible,reason};
 }
 
 /** Read all actual files, not a native allowlist. Links cannot escape candidate.
  * .git and coordinator evidence are excluded from their own measured subject. */
 function tree(root,filesystem) {
- const entries=[],natives=[];let total=0;
+ const entries=[],natives=[],snapshots=new Map(),links=new Map();let total=0;
  function visit(directory){
   const fd=openSync(directory,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_DIRECTORY);
   try {
   const before=fstatSync(fd,{bigint:true}),mountId=filesystem?/^mnt_id:\s*(\d+)$/m.exec(readFileSync('/proc/self/fdinfo/'+fd,'utf8'))?.[1]:null;
+  snapshots.set(directory,before);
   if(filesystem)need(statfsSync('/proc/self/fd/'+fd).type===0xef53 && String(before.dev)===filesystem.device && mountId===filesystem.mountId,'foreign or replaced candidate mount');
   for(const name of readdirSync(directory).sort(order)){
    if(directory===root && ['.git','.insrc'].includes(name))continue;
-   const file=join(directory,name),path=relative(root,file),stat=lstatSync(file);
+   const file=join(directory,name),path=relative(root,file),stat=lstatSync(file,{bigint:true});snapshots.set(file,stat);
    need(entries.length<300000,'tree entry bound');
    if(stat.isSymbolicLink()){
     const target=readlinkSync(file);need(!isAbsolute(target) && inside(root,realpathSync(file)),'external/broken link '+path);
     entries.push({path,kind:'link',target});
    }else if(stat.isDirectory()){
-    need(!(stat.mode&0o022),'writable directory '+path);entries.push({path,kind:'directory',mode:stat.mode&0o777});visit(file);
+    need(!(stat.mode&0o022n),'writable directory '+path);entries.push({path,kind:'directory',mode:Number(stat.mode&0o777n)});visit(file);
    }else{
-    need(stat.isFile() && stat.nlink===1,'non-private or unsupported candidate file '+path);
-    const {magic,...measured}=inventoryFile(file);need(!(measured.mode&0o022),'writable file '+path);
+    need(stat.isFile() && stat.nlink>=1n,'unsupported candidate file '+path);
+    const group=links.get(stat.dev+':'+stat.ino)??{paths:[],count:stat.nlink};
+    need(group.count===stat.nlink,'hardlink topology changed');const hardlinkTo=group.paths[0];group.paths.push(path);links.set(stat.dev+':'+stat.ino,group);
+    const {magic,...measured}=inventoryFile(file,stat);need(!(measured.mode&0o022),'writable file '+path);
+    if(hardlinkTo)measured.hardlinkTo=hardlinkTo;
     total+=measured.size;need(total<=16*1024**3,'tree byte bound');entries.push({path,kind:'file',...measured});
     if(nativeName.test(name) || magic.subarray(0,4).equals(Buffer.from([127,69,76,70])))natives.push({path,...measured,elf:magic.subarray(0,4).equals(Buffer.from([127,69,76,70]))});
    }
@@ -94,7 +111,13 @@ function tree(root,filesystem) {
   const after=lstatSync(directory,{bigint:true});need(before.dev===after.dev && before.ino===after.ino && before.mtimeNs===after.mtimeNs && before.ctimeNs===after.ctimeNs,'directory changed');
   }finally{closeSync(fd);}
  }
- visit(root);return {entries,natives,total};
+ visit(root);
+ for(const group of links.values())need(BigInt(group.paths.length)===group.count,'external or omitted candidate hardlink');
+ for(const [path,before] of snapshots){
+  const now=lstatSync(path,{bigint:true});
+  need(['dev','ino','mode','uid','gid','nlink','size','mtimeNs','ctimeNs'].every(k=>now[k]===before[k]),'candidate changed during inventory');
+ }
+ return {entries,natives,total};
 }
 
 function candidatePackages(root,lock) {
@@ -117,7 +140,9 @@ function candidatePackages(root,lock) {
   for(const [name,range] of Object.entries(dependencies??{}).sort(([a],[b])=>order(a,b))){
    need(/^(?:@[a-zA-Z0-9._-]+\/)?[a-zA-Z0-9._-]+$/.test(name),'dependency name');
    const optional=Object.hasOwn(item.manifest.optionalDependencies??{},name);let target=null;
-   for(const lookup of resolver.resolve.paths(name)??[]){
+   // Dependency package locations are distinct from built-in imports such as
+   // string_decoder. Use a package subpath to obtain Node's package search list.
+   for(const lookup of resolver.resolve.paths(name+'/package.json')??[]){
     if(!inside(root,lookup))continue;
     try{const path=realpathSync(join(lookup,name));need(inside(root,path) && byRoot.has(path),'unlocked resolver target '+name);target=byRoot.get(path).path;break;}
     catch(e){if(!['ENOENT','ENOTDIR'].includes(e.code))throw e;}
@@ -140,7 +165,7 @@ export function inventoryWslCandidate(candidate,{runtimeRoot,archiveSha256,tools
  const measured=tree(root,filesystem),owners=[...closure.packages].sort((a,b)=>b.realPath.length-a.realPath.length);
  const natives=measured.natives.map(({elf:isElf,...file})=>{
   const owner=owners.find(p=>p.realPath && (file.path===p.realPath || file.path.startsWith(p.realPath+'/')));
-  const foreign=/\.(?:dll|dylib|exe|a|wasm)$/i.test(file.path)||/(?:^|\/)(?:win32|darwin|android|freebsd|linux-(?:arm|ia32|riscv|ppc|s390))[^/]*\//.test(file.path);
+  const foreign=/\.(?:dll|dylib|exe|a|wasm)$/i.test(file.path)||/(?:^|[/.-])(?:win32|darwin|android|freebsd)(?:[/.-]|$)/.test(file.path)||/(?:^|\/)linux-(?:arm|ia32|riscv|ppc|s390)[^/]*\//.test(file.path);
   const info=isElf?elf(join(root,file.path),tools,root):{format:'non-elf',candidate:!foreign,compatible:false,needed:[],reason:foreign?'foreign or non-ELF artifact; retained, never loaded by inventory':'unrecognized native bytes'};
   return {...file,package:owner?.path??null,role:owner?'dependency':'shipped-helper',...info};
  });
@@ -163,12 +188,13 @@ export function inventoryWslCandidate(candidate,{runtimeRoot,archiveSha256,tools
  for(const file of natives)if(file.candidate && !file.compatible)unavailable.push('native:'+file.path);
  let runtime=null;
  if(runtimeRoot){need(/^[a-f0-9]{64}$/.test(archiveSha256??''),'runtime archive digest');runtime={root:realpathSync(runtimeRoot),archiveSha256,inventorySha256:hash(runtimeInventory(runtimeRoot)),node:inventoryFile(join(runtimeRoot,'bin/node')),npm:inventoryFile(join(runtimeRoot,'lib/node_modules/npm/bin/npm-cli.js'))};delete runtime.node.magic;delete runtime.npm.magic;}
+ if(runtime){runtime.node.elf=elf(join(runtime.root,'bin/node'),tools,root);if(!runtime.node.elf.compatible)unavailable.push('owned-runtime:ELF-unavailable');}
  const nativeSubject=natives.map(n=>({...n,linkedLibraries:n.linkedLibraries?.map(l=>({
   ...l,path:l.path && inside(root,l.path)?'<candidate>/'+relative(root,l.path):l.path,
  }))}));
- trees.native=hash(JSON.stringify(nativeSubject));
+ trees.native=hash(JSON.stringify({files:nativeSubject,node:runtime?.node??null}));
  trees.tools=hash(JSON.stringify(tools));
- trees.node=runtime?runtime.node.sha256:null;
+ trees.node=runtime?hash(JSON.stringify({distribution:runtime.inventorySha256,node:runtime.node})):null;
  trees.npm=runtime?hash(runtimeInventory(join(runtime.root,'lib/node_modules/npm'))):null;
  return {version:1,domain:'wsl-s1-native-inventory-v1',qualification:false,status:unavailable.length?'unavailable':'measured',unavailable,
   filesystem:filesystem??null,lockSha256:hash(lockBytes),trees,treeEntries:measured.entries.length,treeBytes:measured.total,buildInputs:parts.compiler,packages:closure.packages,missingOptional:closure.missing,natives,tools,runtime};

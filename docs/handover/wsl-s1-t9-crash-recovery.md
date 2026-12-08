@@ -6,7 +6,7 @@ Repo `/home/subho/work/dev/insors/insrc`, branch `v2`, epic
 host reboot. T9 was successfully re-admitted through `insrc_build_step`;
 its earlier code analysis and approved task scope remain applicable.
 
-**T9 is in progress, not registered-passed.** Do not present/approve the
+**T9 is registered-passed following source commit `b30e542d4`.** Do not present/approve the
 cumulative S1 BUILD until all 17 tasks are built, per the user's instruction.
 No automated review endpoint, lifecycle patch, new approval or override was
 used during crash recovery. Known unrelated broad suite failures stay excluded.
@@ -140,3 +140,8 @@ skips or cancellations, confirmed child cleanup and no input/output drift.
 The recorded-evidence case rechecks public signatures, current source hashes,
 subject/operation identities, negative outcomes and fixture restoration; it
 explicitly does not rerun Windows. Registered T9 validation follows this commit.
+
+Registered T9 validation passed all acceptance checks, typechecking and four
+mapped cases (10 executed tests). See the tracked T9 registered-gate evidence.
+Next work is admitted T10 candidate inventory, then T11–T17; retain the final
+whole-Story human approval gate.

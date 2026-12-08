@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 63 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 67 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -209,3 +209,23 @@ Run at 2026-12-07T15:27:22.837Z on commit `d61acd24a`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` | 0 | 14 | 45.4 s |  |
 | `src/shared/__tests__/wsl-host-profiles.test.ts` | 0 | 6 | 0.5 s |  |
+
+## t9
+
+Run at 2026-12-08T10:14:07.150Z on commit `b30e542d4`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon | `scripts/__tests__/wsl-bootstrap-packaging.test.ts` |
+| pass | Recorded Windows bootstrap evidence matches the current signed subject and closed operations | `scripts/__tests__/wsl-bootstrap-packaging.test.ts` |
+| pass | Fixed bootstrap requests reject caller code roots keys roles and application operations | `src/shared/__tests__/wsl-bootstrap.test.ts` |
+| pass | Bootstrap floor registration survives loss or interruption without resetting authority replay state | `src/shared/__tests__/wsl-bootstrap.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `scripts/__tests__/wsl-bootstrap-packaging.test.ts` | 0 | 2 | 10.9 s |  |
+| `src/shared/__tests__/wsl-bootstrap.test.ts` | 0 | 8 | 0.6 s |  |

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 12,
-        "contentHash": "ea7c458520d796c7e3e6177ead9d38f852eb54aceed97ded9b385b297554c187",
-        "at": "2026-12-07T15:27:22.966Z",
+        "number": 13,
+        "contentHash": "46702d69c70320b3bda20173bfd0a0965eb8b8c7a7e6974c8dd7abf5ac05bf4f",
+        "at": "2026-12-08T10:14:07.209Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-07T15:27:22.837Z",
+    "updatedAt": "2026-12-08T10:14:07.150Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 12
+    "revision": 13
   },
   "body": {
     "tasks": [
@@ -867,6 +867,102 @@
               },
               {
                 "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "b30e542d4",
+        "ranAt": "2026-12-08T10:14:07.150Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+                "title": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+                "title": "Recorded Windows bootstrap evidence matches the current signed subject and closed operations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+                "title": "Fixed bootstrap requests reject caller code roots keys roles and application operations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+                "title": "Bootstrap floor registration survives loss or interruption without resetting authority replay state",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 10854,
+            "titles": [
+              {
+                "title": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded Windows bootstrap evidence matches the current signed subject and closed operations",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 646,
+            "titles": [
+              {
+                "title": "Bootstrap floor registration survives loss or interruption without resetting authority replay state",
+                "result": "pass"
+              },
+              {
+                "title": "Fixed bootstrap requests reject caller code roots keys roles and application operations",
+                "result": "pass"
+              },
+              {
+                "title": "Bootstrap record streaming preserves coalesced and split UTF-8 data while bounding every frame",
+                "result": "pass"
+              },
+              {
+                "title": "Private bootstrap headers admit only bounded correlated fixed owner operations",
+                "result": "pass"
+              },
+              {
+                "title": "Fixed owner channel refuses concurrent requests mismatched replies and premature closure",
+                "result": "pass"
+              },
+              {
+                "title": "Unavailable profile inspection leaves the serial channel usable for explicit create-only initialization",
+                "result": "pass"
+              },
+              {
+                "title": "Bootstrap policy pins public authorities and owned runtime without a production enable switch",
+                "result": "pass"
+              },
+              {
+                "title": "Bootstrap paths isolate pre-app preparation and reject overlong derived namespaces",
                 "result": "pass"
               }
             ],

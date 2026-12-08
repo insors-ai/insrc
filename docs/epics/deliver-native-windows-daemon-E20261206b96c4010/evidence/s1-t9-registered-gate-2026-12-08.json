@@ -1,0 +1,160 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t9",
+    "passed": true,
+    "checks": [
+      {
+        "check": "No host Node prerequisite or ambient Node/bash fallback; fixed bootstrap authentication and owned runtime precede dispatch and do not need installed application or daemon peer.",
+        "satisfied": true,
+        "evidence": "bootstrap.cs authenticates signed assets before launching fixed /usr/bin/python3. The Linux monitor verifies the payload and provisions the pinned runtime through fixed /bin/bash, then dispatches its owned Node. Recorded Windows evidence shows hostNodePresent=false and successful fixed operations; the bundle excludes application/database implementations."
+      },
+      {
+        "check": "Verify canonical asset inventory/digests, preserved public filenames and immutable policy before measurement; reject changed/missing packaged bootstrap/runtime/probe assets.",
+        "satisfied": true,
+        "evidence": "The packager preserves existing runtime asset filenames and signs exact inventories. Native verification pins inventory hashes and verifies signatures and asset bytes. Linux checks canonical manifests, complete enumeration, modes, digests and packaged policy; cached Node/npm is compared against verified extraction. Tests cover changed signatures, payload bytes/modes, missing assets and runtime corruption."
+      },
+      {
+        "check": "Only approved fixed operations/argv are accepted; no arbitrary executable/path/purge or app forwarding. S3/S5 later consume this authority without a reverse dependency.",
+        "satisfied": true,
+        "evidence": "Native and TypeScript request validators accept only observe/enroll/verify/qualify with exact fields. Private owner operations are bounded and correlated; process argv and executable locations are fixed. Tests reject shell/daemon/purge, caller roots, commands and keys. The bootstrap uses shared admission/enrollment primitives without importing later application owners."
+      },
+      {
+        "check": "No package change enables WSL production support or introduces Windows-native daemon artifacts.",
+        "satisfied": true,
+        "evidence": "Changes package an installer bootstrap and Linux runtime, with no production enable switch or Windows daemon target. qualify explicitly returns scope=bootstrap-only and applicationQualification/nativeQualification=unavailable."
+      },
+      {
+        "check": "integration: Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
+        "satisfied": true,
+        "evidence": "The packaging test exercises signed packaging, manifest verification, tampering, fixed monitor supervision and direct-invocation refusal. Its companion test checks current source hashes and signed subjects against recorded Windows operations without host Node. The request-rejection and floor-recovery tests exercise their named boundaries. Daemon TAP files confirm all 10 tests passed without skips."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "All acceptance checks are supported by code and passing daemon results; shared changes are limited to bootstrap integration, decoding and isolated recovery logging.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 9948,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-fa6APz/report.tap scripts/__tests__/wsl-bootstrap-packaging.test.ts\nnpx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-c7Xk2D/report.tap src/shared/__tests__/wsl-bootstrap.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 11500,
+        "outputTail": "TAP version 13\n# Subtest: Bootstrap floor registration survives loss or interruption without resetting authority replay state\nok 1 - Bootstrap floor registration survives loss or interruption without resetting authority replay state\n  ---\n  duration_ms: 34.345613\n  type: 'test'\n  ...\n# Subtest: Fixed bootstrap requests reject caller code roots keys roles and application operations\nok 2 - Fixed bootstrap requests reject caller code roots keys roles and application operations\n  ---\n  duration_ms: 6.576987\n  type: 'test'\n  ...\n# Subtest: Bootstrap record streaming preserves coalesced and split UTF-8 data while bounding every frame\nok 3 - Bootstrap record streaming preserves coalesced and split UTF-8 data while bounding every frame\n  ---\n  duration_ms: 144.61159\n  type: 'test'\n  ...\n# Subtest: Private bootstrap headers admit only bounded correlated fixed owner operations\nok 4 - Private bootstrap headers admit only bounded correlated fixed owner operations\n  ---\n  duration_ms: 0.355711\n  type: 'test'\n  ...\n# Subtest: Fixed owner channel refuses concurrent requests mismatched replies and premature closure\nok 5 - Fixed owner channel refuses concurrent requests mismatched replies and premature closure\n  ---\n  duration_ms: 2.581947\n  type: 'test'\n  ...\n# Subtest: Unavailable profile inspection leaves the serial channel usable for explicit create-only initialization\nok 6 - Unavailable profile inspection leaves the serial channel usable for explicit create-only initialization\n  ---\n  duration_ms: 0.861902\n  type: 'test'\n  ...\n# Subtest: Bootstrap policy pins public authorities and owned runtime without a production enable switch\nok 7 - Bootstrap policy pins public authorities and owned runtime without a production enable switch\n  ---\n  duration_ms: 96.815031\n  type: 'test'\n  ...\n# Subtest: Bootstrap paths isolate pre-app preparation and reject overlong derived namespaces\nok 8 - Bootstrap paths isolate pre-app preparation and reject overlong derived namespaces\n  ---\n  duration_ms: 0.759452\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 289.328711\n",
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-fa6APz/report.tap scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 10854,
+            "titles": [
+              {
+                "title": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Recorded Windows bootstrap evidence matches the current signed subject and closed operations",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/scripts___tests___wsl-bootstrap-packaging.test.ts.1796724846000.12615.tap"
+          },
+          {
+            "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-c7Xk2D/report.tap src/shared/__tests__/wsl-bootstrap.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 646,
+            "titles": [
+              {
+                "title": "Bootstrap floor registration survives loss or interruption without resetting authority replay state",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Fixed bootstrap requests reject caller code roots keys roles and application operations",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Bootstrap record streaming preserves coalesced and split UTF-8 data while bounding every frame",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Private bootstrap headers admit only bounded correlated fixed owner operations",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Fixed owner channel refuses concurrent requests mismatched replies and premature closure",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Unavailable profile inspection leaves the serial channel usable for explicit create-only initialization",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Bootstrap policy pins public authorities and owned runtime without a production enable switch",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Bootstrap paths isolate pre-app preparation and reject overlong derived namespaces",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_shared___tests___wsl-bootstrap.test.ts.1796724846647.12615.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+                "title": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+                "title": "Recorded Windows bootstrap evidence matches the current signed subject and closed operations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+                "title": "Fixed bootstrap requests reject caller code roots keys roles and application operations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+                "title": "Bootstrap floor registration survives loss or interruption without resetting authority replay state",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

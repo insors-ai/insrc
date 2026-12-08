@@ -20,6 +20,14 @@ A separate native VS Code session ran the sealed successor VSIX 0.5.26 during ma
 
 Both responses came from the same installation socket path. The private identity record and actual socket inode matched before and after each response. The native observer exited successfully. Its result SHA-256 is `2cd3bc019779d50787bc83fe8f99e3e1735e742b99868ef749921c221795a474`. The archive entry `lifetime-admission/linux/broker-timing-vscode-gateway-observation` includes the verified VSIX digest, observer source, replies, and result.
 
+## Review follow-up
+
+The reusable native VS Code fixture now requires an ordinary `daemon.status` reply after install and on both sides of upgrade. Each reply must have the request's ID and match the expected release, ready instance, and live socket identity. Upgrade requires distinct predecessor and successor instances.
+
+The observer regression passed on OrbStack, including rejection of the stale predecessor identity after socket replacement. A native smoke run of the sealed VSIX 0.5.26 also exercised the shipped Detailed Status command through two simulated daemon peers. Editor host PID 76824 observed requests 1 and 2 on distinct socket inodes. Its result SHA-256 is `1de0d96ce5d856e555d1552d3b4f7475b859a52a6df92fca759d63e0428c0a32`. The full install and upgrade evidence remains the sealed runs documented above.
+
+The seven broker and timing tests passed on the same guest with `TMPDIR`, `TMP`, and `TEMP` unset and the default `/tmp` mounted on tmpfs. The fixture selected a supported local filesystem automatically. Test harness run `57aa37b1-8c7c-406e-857b-8b260d0db628` recorded all seven passes. The archive entry `lifetime-admission/linux/broker-timing-qualification-fixture-review` holds those logs and the native smoke result.
+
 ## Terminal and retry evidence
 
 The JetBrains terminal checks used the isolated desktop's original install and upgrade shells on `/dev/pts/1` and `/dev/pts/2`. The operator typed the shell check through each terminal. The driver retained the install marker before it awaited the upgrade marker, and the archive holds screenshots and shell identities for both observations.

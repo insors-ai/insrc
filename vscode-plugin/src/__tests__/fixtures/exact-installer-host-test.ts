@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import * as vscode from 'vscode';
 import type { InstallationInspection } from '../../../../src/installer/manager-observation.js';
+import { observeDetailedStatus } from './exact-gateway-observation.js';
 
 interface ExactIdeSpec {
   home: string; userHome: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
@@ -15,7 +16,7 @@ interface ExactIdeSpec {
 }
 
 /** This test extension is outside the VSIX. It drives the real terminal host
- * and reads the production manager's public installation observation. */
+ * and checks manager readiness and ordinary extension IPC independently. */
 export async function run() {
   const spec = JSON.parse(readFileSync(process.env['INSRC_EXACT_IDE_SCENARIO']!, 'utf8')) as ExactIdeSpec;
   process.env['HOME'] = spec.userHome;
@@ -42,6 +43,10 @@ export async function run() {
       { timeout: spec.readinessMs, maxBuffer: 1024 * 1024 });
     return JSON.parse(result.stdout) as InstallationInspection;
   };
+  const observeGateway = (daemon: NonNullable<InstallationInspection['daemon']>) => observeDetailedStatus({
+    home: spec.home, endpoint: spec.endpoint, installationId: spec.installationId,
+    releaseId: daemon.releaseId, instanceId: daemon.instanceId,
+  }, () => vscode.commands.executeCommand('insrc.status.detailed'), spec.readinessMs);
   const initialTerminals = new Set(vscode.window.terminals);
   const installerTerminal = (terminal: vscode.Terminal) => terminal.name === 'Insrc Installation' && !initialTerminals.has(terminal);
   let terminal: vscode.Terminal | undefined, text = '';
@@ -59,6 +64,8 @@ export async function run() {
       assert.equal(observedBefore.daemon?.endpoint.address, spec.endpoint);
     }
     await extension.activate();
+    const predecessorGateway = spec.phase === 'upgrade' && observedBefore.daemon
+      ? await observeGateway(observedBefore.daemon) : undefined;
     progress('invoking the installed ' + spec.phase + ' command');
     const action = vscode.commands.executeCommand('insrc.daemon.' + spec.phase);
     if (spec.phase === 'upgrade') {
@@ -113,11 +120,16 @@ export async function run() {
         && value.daemon.endpoint.address === spec.endpoint && value.last?.phase === 'ready'
         && value.last.operationId !== observedBefore.last?.operationId ? value : undefined;
     }, 'The installed manager did not report the exact active release');
+    assert.ok(observation.daemon);
+    const gateway = await observeGateway(observation.daemon);
+    if (predecessorGateway) assert.notEqual(gateway.instanceId, predecessorGateway.instanceId);
+    progress('ordinary Detailed Status reached daemon ' + gateway.instanceId);
     tty.sendText('q', false);
     assert.equal(scriptDigest(), spec.scriptSha256);
     writeFileSync(spec.output, JSON.stringify({ ok: true, operationId: observation.last?.operationId,
       packageVersion: extension.packageJSON.version, scriptSha256: scriptDigest(),
-      endpoint: spec.endpoint, selected: observation.selected, daemon: observation.daemon, sawTui: true, consent: true, terminal: text }) + '\n', { flag: 'wx', mode: 0o600 });
+      endpoint: spec.endpoint, selected: observation.selected, daemon: observation.daemon, sawTui: true, consent: true,
+      gateway, predecessorGateway, terminal: text }) + '\n', { flag: 'wx', mode: 0o600 });
   } catch (error) {
     writeFileSync(spec.output, JSON.stringify({ ok: false, terminal: text,
       error: error instanceof Error ? error.message : String(error) }) + '\n', { flag: 'wx', mode: 0o600 });

@@ -272,7 +272,7 @@ Run at 2026-12-08T06:06:47.398Z on commit `1e3da7154`. Tests check: **passed**. 
 
 ## t12
 
-Run at 2026-12-08T06:31:08.090Z on commit `236fd6c8c`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+Run at 2026-12-08T13:49:23.778Z on commit `ed8fdde6a`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 the gate ran no test: every named test of this Task was reported by the builder
 

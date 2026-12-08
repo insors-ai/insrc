@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 23,
-        "contentHash": "d2ae81a251c37a7953a069d1c8b31fbac6bf5b1f81548973aeb993df3d097cb3",
-        "at": "2026-12-08T06:31:08.271Z",
+        "number": 25,
+        "contentHash": "205fdf0f0f9a358612a3be32d6601984b74b64344a741b8cf3ad7e861433c80d",
+        "at": "2026-12-08T13:49:23.851Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-08T06:31:08.090Z",
+    "updatedAt": "2026-12-08T13:49:23.778Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 23
+    "revision": 25
   },
   "body": {
     "tasks": [
@@ -1087,8 +1087,8 @@
       },
       {
         "taskId": "t12",
-        "commit": "236fd6c8c",
-        "ranAt": "2026-12-08T06:31:08.090Z",
+        "commit": "ed8fdde6a",
+        "ranAt": "2026-12-08T13:49:23.778Z",
         "testsPassed": true,
         "tests": [
           {

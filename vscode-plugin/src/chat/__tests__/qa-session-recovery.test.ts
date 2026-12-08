@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, statSync, statfsSync, utimesSync, existsSync, mkdirSync } from 'node:fs';
-import { tmpdir, release } from 'node:os';
+import { readFileSync, writeFileSync, rmSync, statSync, statfsSync, utimesSync, existsSync, mkdirSync } from 'node:fs';
+import { release } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -12,10 +12,12 @@ import type { SessionFilesFs } from '../session-file-store.js';
 import { createQaFileBinding } from '../qa-session-store.js';
 import { createQaWidgetController } from '../qa-widget-controller.js';
 import { QaPublicationUncertain } from '../qa-session-files.js';
+import { qaCanonicalJson } from '../../../../src/shared/chat-qa-validation.js';
+import { qaNativeTemp, qaNativeParent } from './qa-native-temp.js';
 import { qaPending, qaScope } from './qa-session-fixture.js';
 
 async function fixture(admitted=true){
- const dir=mkdtempSync(join(tmpdir(),'insrc-qa-crash-')),root=join(dir,'sessions'),lockRoot=join(dir,'locks'),record=qaPending();
+ const dir=qaNativeTemp('crash-'),root=join(dir,'sessions'),lockRoot=join(dir,'locks'),record=qaPending();
  const store=createFileChatSessionStore({root,lockRoot,repoKey:qaScope.repoKey,genId:()=>qaScope.sessionId});store.create('codex');
  const paths=sessionPaths(root,qaScope.sessionId),context={identity:record.identity,currentViewGeneration:()=>1,owns:()=>true,verifiesProducer:()=>true};
  const bind=(fs:SessionFilesFs=nodeSessionFilesFs)=>createQaFileBinding({root,lockRoot,paths,fs,context});
@@ -31,6 +33,7 @@ async function child(dir:string,mode:string,point='none',value='false'){
 }
 const target=(f:Awaited<ReturnType<typeof fixture>>,revision=1)=>({identity:f.record.identity,expectedRevision:revision,viewGeneration:1});
 const resolve=(f:Awaited<ReturnType<typeof fixture>>)=>({kind:'resolve' as const,target:target(f),resolutionId:'resolution',outcome:{kind:'cancelled' as const}});
+const recordDigest=(record:unknown)=>{if(record===undefined)return undefined;const canonical=qaCanonicalJson(record);assert.ok(canonical.ok);return createHash('sha256').update(canonical.value).digest('hex');};
 const evidenceRoot='docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence';
 
 test('native crash boundaries preserve a complete Q&A revision and inseparable terminal intent',async()=>{
@@ -38,18 +41,56 @@ test('native crash boundaries preserve a complete Q&A revision and inseparable t
  for(const mode of ['admit','resolve','metadata'])for(const point of mode==='admit'?['rows','rows-sync','temp','temp-sync','rename','directory','commit']:['temp','temp-sync','rename','directory','commit']){
   const f=await fixture(mode!=='admit');let c:Awaited<ReturnType<typeof child>>|undefined;
   try{
-   if(mode==='metadata'){const r=await f.bind().mutate({kind:'patch-draft',target:target(f),questionId:'q',answer:{questionId:'q',value:{type:'boolean',value:false}},activeQuestionId:'q'});assert.ok(r.ok);}
-   const before=f.bytes();c=await child(f.dir,mode,point);const pause=await c.wait(x=>x.paused===point);assert.equal(c.lines.some(x=>x.done),false,'no completion acknowledgement before kill');const exit=await c.stop();assert.equal(exit[1],'SIGKILL');
+   if(mode==='metadata'){const port=f.bind(),r=await port.mutate({kind:'patch-draft',target:target(f),questionId:'q',answer:{questionId:'q',value:{type:'boolean',value:false}},activeQuestionId:'q'});assert.ok(r.ok);assert.ok((await port.mutate({...resolve(f),target:target(f,2)})).ok);}
+   const before=f.bytes(),oldRecord=mode==='admit'?undefined:await f.bind().read(f.record.identity);c=await child(f.dir,mode,point);const pause=await c.wait(x=>x.paused===point);assert.equal(c.lines.some(x=>x.done),false,'no completion acknowledgement before kill');const exit=await c.stop();assert.equal(exit[1],'SIGKILL');
    const cold=await child(f.dir,'read');let restored;try{restored=await cold.done();}finally{await cold.stop();}
    const published=['rename','directory','commit'].includes(point);
    if(mode==='admit'){assert.equal(restored.kind,published?'supported':'legacy');if(published){assert.equal(restored.phase,'preparing');assert.equal(restored.revision,0);}}
    else if(mode==='resolve'){assert.equal(restored.phase,published?'resolved':'pending');assert.equal(restored.revision,published?2:1);assert.equal(restored.terminal,published);assert.equal(restored.delivery,published?'ready':undefined);}
-   else{assert.equal(restored.phase,'pending');assert.equal(restored.revision,2);assert.deepEqual((await f.bind().read(f.record.identity))?.draft.answers,[{questionId:'q',value:{type:'boolean',value:false}}]);}
+   else{assert.equal(restored.phase,'resolved');assert.equal(restored.revision,3);assert.equal(restored.delivery,'ready');assert.deepEqual((await f.bind().read(f.record.identity))?.draft.answers,[{questionId:'q',value:{type:'boolean',value:false}}]);}
+   let expected=oldRecord;
+   if(published&&mode==='admit')expected={...f.record,revision:0,phase:'preparing'};
+   if(published&&mode==='resolve'){
+    const at=JSON.parse(f.bytes()).qaState.records[0].terminal.at;assert.ok(Number.isFinite(Date.parse(at)));
+    expected={...f.record,revision:2,phase:'resolved',terminal:{resolutionId:'resolution',at,response:{version:1,requestId:f.record.identity.requestId,requestHash:f.record.identity.requestHash,resolutionId:'resolution',outcome:{kind:'cancelled'}}},delivery:{state:'ready',resolutionId:'resolution'}};
+   }
+   assert.equal(restored.recordSha256,recordDigest(expected),'fresh process reconstructs every request, identity, answer, tab, terminal and delivery field exactly');
    assert.equal(restored.capable,true);if(!published)assert.equal(f.bytes(),before);
    evidence.push({mode,point,child:pause.pid,closed:exit,restored,headSha256:createHash('sha256').update(f.bytes()).digest('hex')});
   }finally{await c?.stop();f.close();}
  }
- mkdirSync(evidenceRoot,{recursive:true});writeFileSync(join(evidenceRoot,'native-crash-boundaries.json'),JSON.stringify({node:process.version,os:process.platform,kernel:release(),filesystemType:statfsSync(tmpdir()).type,scope:'Owned-child SIGKILL process loss on this local filesystem; not physical power loss.',cases:evidence},null,2)+'\n');
+ const points=['read-head','stat-backup','append-rows','sync-rows','sync-head-before','sync-dir-before','exclusive-before','exclusive-partial','sync-temp','rename-before','rename-after','read-head-after','sync-head-after','sync-dir-after','cleanup'];
+ for(const point of points){
+  const admitting=['append-rows','sync-rows'].includes(point),f=await fixture(!admitting);try{
+   const before=f.bytes();let fail=true,published=false,renames=0,cleanupFailed=false,injected=0;
+   const hit=(stage:string)=>{if(fail&&point===stage){injected++;throw new Error('Native I/O fault: '+stage);}};
+   const fs:SessionFilesFs={...nodeSessionFilesFs,
+    readText(p){if(p===f.paths.head)hit(published?'read-head-after':'read-head');return nodeSessionFilesFs.readText(p);},
+    stat(p){if(p===f.paths.backup)hit('stat-backup');return nodeSessionFilesFs.stat(p);},
+        appendText(p,data){nodeSessionFilesFs.appendText(p,data);hit('append-rows');},
+    writeExclusive(p,data){hit('exclusive-before');if(fail&&point==='exclusive-partial'){injected++;nodeSessionFilesFs.writeExclusive!(p,data.slice(0,20));throw new Error('Partial exclusive write before close');}nodeSessionFilesFs.writeExclusive!(p,data);},
+    syncFile(p){nodeSessionFilesFs.syncFile!(p);if(p===f.paths.rows)hit('sync-rows');else if(p.startsWith(f.paths.head+'.')){if(fail&&point==='cleanup')throw new Error('Temp sync fault before cleanup');hit('sync-temp');}else if(p===f.paths.head)hit(published?'sync-head-after':'sync-head-before');},
+    rename(a,b){if(b===f.paths.head)hit('rename-before');nodeSessionFilesFs.rename(a,b);if(b===f.paths.head){published=true;renames++;hit('rename-after');}},
+    syncDirectory(p){nodeSessionFilesFs.syncDirectory!(p);hit(published?'sync-dir-after':'sync-dir-before');},
+    remove(p){if(fail&&point==='cleanup'){injected++;cleanupFailed=true;throw new Error('Cleanup unavailable');}nodeSessionFilesFs.remove(p);},
+   };
+   const port=f.bind(fs);let result:any,error:unknown;
+   try{result=admitting?await port.commitHost({kind:'admit',identity:f.record.identity,request:f.record.request,proof:{originTurnId:'origin',nativeSessionId:'fixture',terminalObserved:false,processExitVerified:false}}):await port.mutate(resolve(f));}catch(e){error=e;}
+   assert.ok(injected>0,'intended native boundary was actually reached: '+point);
+   const uncertain=['rename-before','rename-after','read-head-after','sync-head-after','sync-dir-after'].includes(point);
+   if(uncertain)assert.ok(error instanceof QaPublicationUncertain,point);else{assert.equal(error,undefined,point);assert.equal(result.ok,false,point);assert.ok(['storage','unsupported'].includes(result.code),point);}
+   fail=false;const cold=await child(f.dir,'read');let recovered;try{recovered=await cold.done();}finally{await cold.stop();}
+   if(published){assert.equal(recovered.phase,'resolved');assert.equal(recovered.delivery,'ready');const current=f.bytes();assert.ok((await port.mutate(resolve(f))).ok);assert.equal(renames,1,'idempotent retry does not publish again');assert.equal(f.bytes(),current);}
+   else assert.equal(f.bytes(),before,'prepublication exception preserves exact canonical bytes');
+   const at=published?JSON.parse(f.bytes()).qaState.records[0].terminal.at:undefined;
+   const expected=published?{...f.record,revision:2,phase:'resolved',terminal:{resolutionId:'resolution',at,response:{version:1,requestId:f.record.identity.requestId,requestHash:f.record.identity.requestHash,resolutionId:'resolution',outcome:{kind:'cancelled'}}},delivery:{state:'ready',resolutionId:'resolution'}}:admitting?undefined:f.record;
+   assert.equal(recovered.recordSha256,recordDigest(expected),'cold native fault recovery preserves the complete specified record');
+   if(point==='exclusive-partial'||point==='cleanup')assert.equal(existsSync(f.paths.head+'.'+process.pid+'.tmp'),true,'uncertain or failed cleanup temp is retained');
+   if(point==='cleanup')assert.equal(cleanupFailed,true);
+   evidence.push({category:'native-exception',point,published,renames,resultCode:result?.code,errorType:error instanceof Error?error.name:undefined,recovered,headSha256:createHash('sha256').update(f.bytes()).digest('hex')});
+  }finally{f.close();}
+ }
+ mkdirSync(evidenceRoot,{recursive:true});writeFileSync(join(evidenceRoot,'native-crash-boundaries.json'),JSON.stringify({node:process.version,os:process.platform,kernel:release(),filesystemType:statfsSync(qaNativeParent).type,filesystemPath:qaNativeParent,scope:'Owned-child SIGKILL process loss on this local filesystem; not physical power loss.',cases:evidence},null,2)+'\n');
 });
 
 test('independent file writers reject stale views and recover after proven owner exit',async()=>{

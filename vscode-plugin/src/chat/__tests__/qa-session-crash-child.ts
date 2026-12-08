@@ -1,4 +1,6 @@
 /** Owned child for S003 native publication qualification. Only fixture data; stdout is status-only. */
+import { createHash } from 'node:crypto';
+import { qaCanonicalJson } from '../../../../src/shared/chat-qa-validation.js';
 import { writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFileChatSessionStore, nodeSessionFilesFs, sessionPaths } from '../session-file-store.js';
@@ -21,7 +23,7 @@ const fs:SessionFilesFs={...nodeSessionFilesFs,
 const store=createFileChatSessionStore({root,lockRoot,repoKey:qaScope.repoKey,fs});
 const port=createQaFileBinding({root,lockRoot,paths,fs,context:{identity:record.identity,currentViewGeneration:()=>1,owns:()=>true,verifiesProducer:()=>true}});
 if(mode==='read'){
- const inspection=await port.inspect();const r=inspection.records[0];status({read:true,kind:inspection.kind,capable:inspection.capability.safeToMutate,revision:r?.revision,phase:r?.phase,delivery:r?.delivery?.state,terminal:!!r?.terminal});
+ const inspection=await port.inspect();const r=inspection.records[0];const canonical=r?qaCanonicalJson(r):undefined;status({recordSha256:canonical?.ok?createHash('sha256').update(canonical.value).digest('hex'):undefined,read:true,kind:inspection.kind,capable:inspection.capability.safeToMutate,revision:r?.revision,phase:r?.phase,delivery:r?.delivery?.state,terminal:!!r?.terminal});
 }else{
  let result;
  if(mode==='admit')result=await port.commitHost({kind:'admit',identity:record.identity,request:record.request,proof:{originTurnId:'origin',nativeSessionId:'test-native',terminalObserved:false,processExitVerified:false}});

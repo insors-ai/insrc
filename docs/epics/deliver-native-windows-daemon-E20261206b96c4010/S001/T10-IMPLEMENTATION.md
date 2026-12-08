@@ -1,0 +1,69 @@
+# S1 T10 — candidate native inventory
+
+This task adds a developer preparation producer and a read-only inventory. It
+does not issue grants, run application/native proving cases, install host packages,
+change installed launch paths or enable WSL production support. T11 owns native
+operations; T16/T17 retain actual final-candidate qualification.
+
+`scripts/prepare-wsl-native-candidate.mjs` requires an actual non-root WSL Linux
+session, the exact clean source commit containing the producer, an already
+reserved private qualification workspace, ext4 roots and the pinned official
+Node 22.22.1 archive. It creates a new fixture workspace and retains it on both
+success and uncertainty. There is no recursive user-state cleanup or recovery
+guess. It uses the existing offline runtime provisioner; the controller's actual
+Node bytes must match that verified extraction. npm and native headers come from
+the same owned distribution. The copied source `.npmrc` must retain its exact
+Node header pin.
+
+Preparation clones a fresh checkout without hardlinks, checks out the exact
+commit, runs the owned npm `ci --no-audit --no-fund`, then invokes the existing
+owned build coordinator and all its required build stages. HOME, npm cache and
+configuration are private; global/user npm configuration, Git hooks/global
+configuration and live providers are disabled for this explicit build. Required
+tool presence is recorded before install/build. No package-manager elevation or
+host package installation is performed. The retained records include command
+logs and their hashes, coordinator IDs, drift checks, actual closure, build
+policy, pinned header-tree digest and the inventory. This is an explicit build
+tool, with no route from the installed application or fixed environment gateway.
+
+`scripts/wsl-native-inventory.mjs` reuses the existing Linux ELF inspector and
+owned runtime inventory. It reads the actual lock v3 package locations and uses
+the candidate's Node resolver search paths for dependency edges, including
+transitive and workspace packages. Required missing packages, unlocked targets
+and escapes refuse. Missing optional platform packages remain explicit data.
+The collector never imports candidate package entrypoints.
+
+| Relationship | Direction and cardinality | Meaning |
+| --- | --- | --- |
+| Candidate → package | One candidate contains many lock locations | Each location retains actual manifest/version/integrity and workspace identity. |
+| Package → resolved package | Each dependency name resolves to zero or one candidate location | Zero is allowed only for an explicitly optional dependency; required absence refuses. Many parents can resolve to the same package. |
+| Native file → package/helper | Each measured native file has one closest package owner or explicit shipped-helper role | This is inventory attribution, not a process or installation ownership grant. |
+| ELF → linked library | One binary names many libraries | Resolve only candidate/system library paths, retain exact file digests, and report unavailable dependencies. Never use `ldd` to execute candidate code. |
+| Evidence → measured candidate | A retained record names one exact preparation | Changing a package edge, file, mode, link, helper or binary invalidates comparison; evidence is outside its own measured subject. |
+
+The collector enumerates the full actual candidate tree, detects native names
+and ELF magic rather than a five-module allowlist, and retains every discovered
+binary. ELF class, machine, dependencies, search paths and compatible Linux ABI
+checks are recorded. Foreign/non-runtime artifacts remain attributed data;
+unrecognized candidate-native bytes are unavailable. Candidate directories are
+checked against the actual ext4 device and mount ID throughout measurement;
+outside/broken links, non-private hardlinks, group-writable content, substitution
+and concurrent changes refuse. Source/build/dependency/helper/protocol/schema/
+client/compiler/native/tool/Node/npm digests and exact build inputs remain
+separate. Volatile candidate prefixes in library observations are normalized
+only for the native subject digest; raw observations are retained separately.
+
+CLI and Ollama inventory records executable presence and bytes only. It invokes
+no provider commands and reads no credentials. Missing build prerequisites and
+runtime context are explicit unavailable results, never qualification success.
+
+The five focused tests cover candidate/transitive resolver closure, omitted or
+changed binaries, unknown native bytes, wrong mounts, missing/unlocked packages,
+escaping links, non-execution of provider tools, pre-effect preparation refusal,
+and an actual ELF/system-library measurement. Synthetic foreign artifacts prove
+the collector's accounting only. The actual ELF test does not load the copied
+program. Run `471ba2be-fef4-44e2-a2c2-0576ddabb3ae` rebuilt/typechecked with owned
+Node 22.22.1 and passed all five tests with confirmed cleanup and no skips.
+
+Actual fresh Windows/WSL preparation and registered T10 validation are the next
+checks. These source tests alone are not native application qualification.

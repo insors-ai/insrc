@@ -1,0 +1,88 @@
+/* Copyright (c) Procix Software India. Licensed under the MIT License. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+const { inventoryWslCandidate, inventoryWslTools, requireSameWslNativeInventory } = await import(new URL('../wsl-native-inventory.mjs',import.meta.url).href);
+
+function fixture(t: test.TestContext): string {
+ const root=mkdtempSync(join(tmpdir(),'insrc-wsl-inventory-'));chmodSync(root,0o700);t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const put=(path:string,content:unknown)=>{mkdirSync(join(root,path,'..'),{recursive:true,mode:0o700});writeFileSync(join(root,path),typeof content==='string'?content:JSON.stringify(content),{mode:0o600});};
+ put('package.json',{name:'candidate',version:'1.0.0',dependencies:{parser:'1.0.0'}});
+ put('node_modules/parser/package.json',{name:'parser',version:'1.0.0',exports:'./index.js',dependencies:{'new-transitive-native':'2.0.0'}});
+ put('node_modules/parser/index.js',"throw new Error('inventory executed candidate code');\n");
+ put('node_modules/parser/node_modules/new-transitive-native/package.json',{name:'new-transitive-native',version:'2.0.0',main:'./index.js'});
+ put('node_modules/parser/node_modules/new-transitive-native/index.js',"throw new Error('inventory executed transitive code');\n");
+ put('node_modules/parser/node_modules/new-transitive-native/additional.dll','MZ synthetic foreign artifact: never a load/qualification proof');
+ put('node_modules/parser/binding.gyp',{targets:[{target_name:'parser',sources:['parser.cc']}]});
+ put('package-lock.json',{lockfileVersion:3,packages:{'':{name:'candidate',version:'1.0.0'},'node_modules/parser':{version:'1.0.0'},'node_modules/parser/node_modules/new-transitive-native':{version:'2.0.0'},'node_modules/unavailable-platform-optional':{version:'1.0.0',optional:true,os:['darwin']}}});
+ return root;
+}
+
+test('Native inventory follows candidate lock/resolver closure and detects an omitted native binary',t=>{
+ const root=fixture(t),before=inventoryWslCandidate(root,{tools:[]});
+ assert.equal(before.qualification,false);assert.equal(before.packages.length,3);
+ const parser=before.packages.find((p:{name:string})=>p.name==='parser');
+ assert.equal(parser.dependencies[0].target,'node_modules/parser/node_modules/new-transitive-native');
+ assert.equal(before.natives.length,1);assert.equal(before.natives[0].package,parser.dependencies[0].target);
+ assert.equal(before.natives[0].candidate,false,'foreign fixture bytes never prove candidate loading');
+ assert.equal(before.missingOptional[0].path,'node_modules/unavailable-platform-optional');
+ assert.ok(before.buildInputs.some((p:{path:string})=>p.path.endsWith('/binding.gyp')));
+ assert.match(before.trees.native,/^[a-f0-9]{64}$/);
+ if(process.platform==='linux')assert.throws(()=>inventoryWslCandidate(root,{tools:[],filesystem:{device:'0',mountId:'0'}}),/foreign or replaced candidate mount/);
+ requireSameWslNativeInventory(before,inventoryWslCandidate(root,{tools:[]}));
+ const binary=join(root,before.natives[0].path);unlinkSync(binary);
+ const omitted=inventoryWslCandidate(root,{tools:[]});
+ assert.throws(()=>requireSameWslNativeInventory(before,omitted),/omitted binary/);
+ assert.throws(()=>requireSameWslNativeInventory({...before,natives:[]},before),/omitted binary/);
+ writeFileSync(binary,'changed bytes',{mode:0o600});
+ assert.throws(()=>requireSameWslNativeInventory(before,inventoryWslCandidate(root,{tools:[]})),/inventory drift/);
+ const unknown=join(root,'node_modules/parser/unknown.node');writeFileSync(unknown,'corrupt native bytes',{mode:0o600});
+ const corrupt=inventoryWslCandidate(root,{tools:[]});assert.ok(corrupt.unavailable.includes('native:node_modules/parser/unknown.node'));
+});
+
+test('Candidate inventory refuses missing required packages unlocked resolution and escaping links',t=>{
+ const root=fixture(t),manifest=join(root,'node_modules/parser/node_modules/new-transitive-native/package.json');
+ const saved=readFileSync(manifest);unlinkSync(manifest);
+ assert.throws(()=>inventoryWslCandidate(root,{tools:[]}),/ENOENT|unavailable/);writeFileSync(manifest,saved,{mode:0o600});
+ const lockPath=join(root,'package-lock.json'),lock=JSON.parse(readFileSync(lockPath,'utf8'));
+ delete lock.packages['node_modules/parser/node_modules/new-transitive-native'];writeFileSync(lockPath,JSON.stringify(lock));
+ assert.throws(()=>inventoryWslCandidate(root,{tools:[]}),/unlocked resolver/);
+ lock.packages['node_modules/parser/node_modules/new-transitive-native']={version:'2.0.0'};writeFileSync(lockPath,JSON.stringify(lock));
+ symlinkSync(join(tmpdir(),'definitely-not-in-this-candidate'),join(root,'outside.node'));
+ assert.throws(()=>inventoryWslCandidate(root,{tools:[]}),/ENOENT|external\/broken link/);
+});
+
+test('CLI and Ollama inventory measures presence without invoking tools or reading credentials',t=>{
+ const root=fixture(t),tools=join(root,'tools');mkdirSync(tools,{mode:0o700});
+ const marker=join(root,'must-not-exist');
+ for(const name of ['codex','claude','vibe','ollama'])writeFileSync(join(tools,name),'#!/bin/sh\ntouch '+marker+'\n',{mode:0o700});
+ const inventory=inventoryWslTools([tools]);
+ assert.ok(inventory.filter((p:{status:string})=>p.status==='present').every((p:{sha256:string})=>/^[a-f0-9]{64}$/.test(p.sha256)));
+ assert.equal(existsSync(marker),false);
+ const result=inventoryWslCandidate(root,{tools:inventory});
+ assert.equal(result.status,'unavailable');assert.ok(result.unavailable.includes('tool:gcc'));
+});
+
+test('Fresh candidate preparation refuses invalid context before checkout package hooks or build effects',t=>{
+ const root=fixture(t),before=readdirSync(root).sort();
+ const result=spawnSync(process.execPath,['scripts/prepare-wsl-native-candidate.mjs',root,'a'.repeat(40),join(root,'absent-archive'),root],{encoding:'utf8',timeout:10000});
+ assert.equal(result.status,2,result.stderr);
+ assert.equal(JSON.parse(result.stdout).phase,'unavailable');
+ assert.deepEqual(readdirSync(root).sort(),before);
+ assert.equal(existsSync(join(root,'.insrc')),false);
+});
+
+test('Native ELF inventory records actual architecture and linked library bytes without executing the candidate',{
+ skip:process.platform!=='linux'||process.arch!=='x64'||!existsSync('/usr/bin/readelf'),
+},t=>{
+ const root=fixture(t),file=join(root,'node_modules/parser/node_modules/new-transitive-native/additional.dll');
+ copyFileSync('/usr/bin/true',file);chmodSync(file,0o600);
+ const result=inventoryWslCandidate(root),native=result.natives.find((n:{path:string})=>n.path.endsWith('additional.dll'));
+ assert.equal(native.format,'elf');assert.equal(native.machine,'Advanced Micro Devices X86-64');
+ assert.ok(native.needed.includes('libc.so.6'));
+ const libc=native.linkedLibraries.find((l:{name:string})=>l.name==='libc.so.6');
+ assert.equal(libc.status,'resolved');assert.match(libc.sha256,/^[a-f0-9]{64}$/);
+});

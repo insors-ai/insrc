@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 18,
-        "contentHash": "97e2141afa74a9b6116a12baf14c9d2d2aca6b0ff0169e10cb173b1a26dffded",
-        "at": "2026-12-08T05:45:19.669Z",
+        "number": 19,
+        "contentHash": "04165fe5d4e2f8e1a061603a615fdd86456fb45c7dd2db4046fdfd8ffbdc8738",
+        "at": "2026-12-08T05:56:12.735Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-08T05:45:19.372Z",
+    "updatedAt": "2026-12-08T05:56:12.540Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 18
+    "revision": 19
   },
   "body": {
     "tasks": [
@@ -989,6 +989,59 @@
               },
               {
                 "title": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "ff70e0369",
+        "ranAt": "2026-12-08T05:56:12.540Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+                "title": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "delayed real file operations preserve retry decline read-only and navigation fences",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+                "title": "delayed real file operations preserve retry decline read-only and navigation fences",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 21754,
+            "titles": [
+              {
+                "title": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle",
+                "result": "pass"
+              },
+              {
+                "title": "delayed real file operations preserve retry decline read-only and navigation fences",
                 "result": "pass"
               }
             ],

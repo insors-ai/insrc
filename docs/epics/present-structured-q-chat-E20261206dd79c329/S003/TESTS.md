@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 29 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 31 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -231,3 +231,25 @@ Run at 2026-12-08T05:45:19.372Z on commit `7d54b6f1c`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts` | 0 | 3 | 20.3 s |  |
+
+## t10
+
+Run at 2026-12-08T05:56:12.540Z on commit `ff70e0369`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle | `vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts` |
+
+**integration: delayed real file operations preserve retry decline read-only and navigation fences**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | delayed real file operations preserve retry decline read-only and navigation fences | `vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts` | 0 | 2 | 21.8 s |  |

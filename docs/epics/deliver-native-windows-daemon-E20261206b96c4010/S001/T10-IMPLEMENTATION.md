@@ -57,13 +57,13 @@ CLI and Ollama inventory records executable presence and bytes only. It invokes
 no provider commands and reads no credentials. Missing build prerequisites and
 runtime context are explicit unavailable results, never qualification success.
 
-The nine focused tests cover candidate/transitive resolver closure, omitted or
+The ten focused tests cover candidate/transitive resolver closure, omitted or
 changed binaries, unknown native bytes, wrong mounts, missing/unlocked packages,
 escaping links, non-execution of provider tools, pre-effect preparation refusal,
 and an actual ELF/system-library measurement. Synthetic foreign artifacts prove
 the collector's accounting only. The actual ELF test does not load the copied
-program. Run `1c985b83-16a3-4c76-8154-e43c5db635b1` rebuilt/typechecked with owned
-Node 22.22.1 and passed all nine tests with confirmed cleanup and no skips.
+program. Run `e01acc0b-ab8d-43af-a87c-756d1c967c30` rebuilt/typechecked with owned
+Node 22.22.1 and passed all ten tests with confirmed cleanup and no skips.
 
 Actual fresh Windows/WSL preparation and registered T10 validation are the next
 checks. These source tests alone are not native application qualification.
@@ -95,3 +95,15 @@ package locations and 185 native/build artifacts with no unavailable entries.
 Those collector overlays are explicitly distinct from final committed-source
 proof; see [resolver/topology development evidence](../evidence/s1-t10-resolver-topology-development-2026-12-08.json).
 The final committed-source preparation is rerun before registered validation.
+
+The subsequent fresh Node preparation completed but its bootstrap-only outer
+monitor refused an adopted descendant. That refusal is retained as
+[non-passing evidence](../evidence/s1-t10-bootstrap-monitor-refusal-2026-12-08.json).
+The developer fixture now uses a separate build-role owner for the complete
+build process tree. It retains a direct pidfd, becomes the actual subreaper,
+records/reaps naturally exited adopted children, requires all zero exits and
+actual ECHILD, and refuses live descendants after the closure ceiling. Forced
+cleanup never becomes passing evidence. Cleanup signals only kernel-confirmed
+owned child pidfds, and diagnostics/streams remain bounded. A real kernel test
+covers a naturally exited helper, a nonzero helper and a surviving helper, then
+requires ECHILD. T9's authenticated fixed-bootstrap monitor is unchanged.

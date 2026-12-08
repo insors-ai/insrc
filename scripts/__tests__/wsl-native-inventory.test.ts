@@ -132,3 +132,30 @@ test('Relocatable compiler output is retained as build input rather than a runti
  assert.equal(entry.machine,'Advanced Micro Devices X86-64');assert.match(entry.reason,/build input/);
  assert.ok(!result.unavailable.includes('native:node_modules/parser/compiler-output.o'));
 });
+
+test('Build owner records naturally exited adopted helpers and refuses failed or surviving descendants',{
+ skip:process.platform!=='linux'||!existsSync('/usr/bin/python3'),
+},()=>{
+ const result=spawnSync('/usr/bin/python3',['-I','-S','-B','-c',String.raw`
+import runpy,signal,os
+n=runpy.run_path('scripts/__tests__/fixtures/wsl-native-candidate-driver.py',run_name='fixture')
+def expired(*_):raise RuntimeError('owner fixture deadline')
+signal.signal(signal.SIGALRM,expired);signal.alarm(15)
+env={'PATH':'/usr/bin:/bin'}
+code="import os,time;p=os.fork();time.sleep(.02) if p==0 else os._exit(0);os._exit(0)"
+out,closed=n['build_owner'](['/usr/bin/python3','-I','-S','-B','-c',code],env)
+assert out==b'' and len(closed)==1 and closed[0]['exitCode']==0
+for code,reason in [
+ ("import os,time;p=os.fork();time.sleep(.02) if p==0 else os._exit(0);os._exit(7)",'nonzero adopted'),
+ ("import os,time;p=os.fork();os._exit(0) if p else None;os.close(1);os.close(2);time.sleep(30)",'live descendant'),
+]:
+ try:n['build_owner'](['/usr/bin/python3','-I','-S','-B','-c',code],env)
+ except RuntimeError as e:assert reason in str(e),str(e)
+ else:raise AssertionError('unclosed/failed build accepted')
+try:os.waitpid(-1,os.WNOHANG)
+except ChildProcessError:pass
+else:raise AssertionError('owner fixture leaked a child')
+print('owned build child closure checked')
+`],{encoding:'utf8',timeout:20000});
+ assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/owned build child closure checked/);
+});

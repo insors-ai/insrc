@@ -125,7 +125,7 @@ export function qaWidgetRendererSource(): string { return String.raw`function(do
     });
     paintTabs(); groupError.textContent=p.issues.filter(function(i){return !i.questionId;}).map(function(i){return i.message;}).join('\n');
     var terminal=p.record.terminal, delivery=p.record.delivery;
-    status.textContent=terminal?'Outcome recorded'+(delivery&&delivery.state==='blocked'?' — delivery blocked':delivery&&delivery.state==='completed'?' — delivery completed':' — waiting for delivery'):p.record.phase==='blocked'?'Questions blocked':p.record.phase==='preparing'?'Preparing questions':p.saveState==='error'?'Save not confirmed — local edits retained':p.saveState==='saving'?'Saving in this session…':'Saved in this session';
+    status.textContent=p.issues.some(function(i){return i.code==='snapshot-only';})?'Question snapshot — current state unavailable':terminal?'Outcome recorded'+(delivery&&delivery.state==='blocked'?' — delivery blocked':delivery&&delivery.state==='completed'?' — delivery completed':' — waiting for delivery'):p.record.phase==='blocked'?'Questions blocked':p.record.phase==='preparing'?'Preparing questions':p.saveState==='error'?'Save not confirmed — local edits retained':p.saveState==='saving'?'Saving in this session…':'Saved in this session';
     if(!body.hidden&&unboundComment())status.textContent='Comment retained in this view; choose an answer to save it.';
     summary.hidden=!body.hidden;
     if(body.hidden){summary.replaceChildren();if(terminal)el('p',summary,terminal.response.outcome.kind);var outcome=terminal&&terminal.response.outcome;

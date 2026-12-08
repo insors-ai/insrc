@@ -24,6 +24,7 @@
  */
 import type { TranscriptEntry } from './session-store.js';
 import type { TurnEvent } from './stream-events.js';
+import { qaHistoryKey, qaHistoryKeySource } from './qa-history-key.js';
 import { qaWidgetClientSource } from './qa-widget-client.js';
 import { MARKER_CLASS } from './markers.js';
 import { COLLAPSED_LINES } from './diff-sections.js';
@@ -129,7 +130,7 @@ export function toViewModel(entry: TranscriptEntry | TurnEvent): RowViewModel {
         ...(Object.keys(meta).length > 0 ? { meta } : {}),
       };
     }
-    if (entry.role === 'qa') return { kind: 'fallback', text: 'Question history is not available in this view.', collapsible: false };
+    if (entry.role === 'qa') { const key = qaHistoryKey(entry.identity); return { kind: 'fallback', text: 'Question history is not available in this view.', collapsible: false, ...(key ? { meta: { qaKey: key } } : {}) }; }
     if (entry.role === 'assistant') return { kind: 'assistant-text', role: 'assistant', text: entry.text, collapsible: true, ...(entry.at !== undefined ? { meta: { at: entry.at } } : {}) };
     // Story E20261013b2e8109f:S001: a diff row -> the diff widget; the row itself rides on `meta`.
     if (entry.role === 'diff') return { kind: 'diff', text: entry.path, collapsible: false, meta: entry };
@@ -349,7 +350,16 @@ export const RENDER_REGISTRY_STYLE =
 export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): string {
   return (
     `function(document,line){` +
-    (options.qa ? `var qaClient=null,qaAnchor=null;var qaFactory=(${qaWidgetClientSource()});function qaReset(){if(qaClient)qaClient.dispose();qaClient=null;if(qaAnchor)qaAnchor.remove();qaAnchor=null;}function qaMessage(message,post){if(message.type==='qa-state'&&!qaClient){qaAnchor=line('','insrc-qa-anchor');qaClient=qaFactory(document,qaAnchor,message.projection,post);}else if(qaClient)qaClient.receive(message);}` : '') +
+    `var qaKey=(${qaHistoryKeySource()});` +
+    (options.qa ? `var qaEntries=new Map(),qaNoticeNode=null;var qaFactory=(${qaWidgetClientSource()});
+function qaAnchor(key){var e=qaEntries.get(key);if(e)return e;var node=line('Question history is not available in this view.','insrc-qa-anchor');e={node:node,client:null,revision:-1};qaEntries.set(key,e);return e;}
+function qaReset(){qaEntries.forEach(function(e){if(e.client)e.client.dispose();e.node.remove();});qaEntries.clear();if(qaNoticeNode)qaNoticeNode.remove();qaNoticeNode=null;}
+function qaNotice(text){if(typeof text!=='string'||!text||text.length>512)return;if(!qaNoticeNode)qaNoticeNode=line('','insrc-qa-notice');qaNoticeNode.textContent=text;}
+function qaMessage(message,post){var target=message.type==='qa-state'?message.projection.target:message.target,key=qaKey(target),e=key&&qaEntries.get(key);if(!key)return;
+if(message.type==='qa-state'){var p=message.projection;if(e&&p.record.revision<e.revision)return;e=e||qaAnchor(key);e.revision=p.record.revision;e.node.__qaPending=p.record.phase==='pending'||p.record.phase==='preparing';
+if(!e.client){e.node.textContent='';e.client=qaFactory(document,e.node,p,post);}else e.client.receive(message);
+}else if(e&&e.client)e.client.receive(message);}
+function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.node)>=0){if(e.client)e.client.dispose();qaEntries.delete(key);}});}` : '') +
     `var REG={};` +
     `function register(kind,fn){REG[kind]={render:fn};}` +
     `function collapsible(el,opts){` +
@@ -500,6 +510,7 @@ export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): str
     `try{div.innerHTML=(typeof marked!=='undefined'&&marked&&marked.parse)?marked.parse(src,{gfm:true,breaks:false,headerIds:false,mangle:false}):src;guardMd(div);}catch(e){div.textContent=src;}` +
     `return div;}` +
     `function renderRow(vm){` +
+    (options.qa ? `if(vm&&vm.meta&&typeof vm.meta.qaKey==='string'){var key=vm.meta.qaKey;if(qaEntries.has(key))return null;return qaAnchor(key).node;}` : '') +
     `var r=(vm&&REG[vm.kind])||REG.fallback;` +
     `try{return r.render(vm,host);}` +
     `catch(e){try{return REG.fallback.render(vm,host);}catch(_){return null;}}}` +
@@ -511,7 +522,7 @@ export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): str
     // Story e4ce70ad1ae43d31/s1: user/assistant rows carry their `at` on meta (parity with the host).
     // Story e4ce70ad1ae43d31/s1: meta is present only when it carries something (parity with host).
     `if(entry.role==='user'){var m={};if(entry.attachments!==undefined&&entry.attachments.length>0)m.attachments=entry.attachments;if(entry.at!==undefined)m.at=entry.at;return Object.keys(m).length>0?{kind:'user',role:'user',text:entry.text,collapsible:true,meta:m}:{kind:'user',role:'user',text:entry.text,collapsible:true};}` +
-    `if(entry.role==='qa')return{kind:'fallback',text:'Question history is not available in this view.',collapsible:false};if(entry.role==='assistant')return entry.at!==undefined?{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true,meta:{at:entry.at}}:{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true};` +
+    `if(entry.role==='qa'){var qk=qaKey(entry.identity),qv={kind:'fallback',text:'Question history is not available in this view.',collapsible:false};if(qk)qv.meta={qaKey:qk};return qv;}if(entry.role==='assistant')return entry.at!==undefined?{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true,meta:{at:entry.at}}:{kind:'assistant-text',role:'assistant',text:entry.text,collapsible:true};` +
     // Story E20261013b2e8109f:S001: a diff row -> the diff widget; the row itself rides on meta.
     `if(entry.role==='diff')return {kind:'diff',text:entry.path,collapsible:false,meta:entry};` +
     // S001 (dev-chat ux polish): a replayed tool-result row -> the structured tool-result view-model.
@@ -786,7 +797,7 @@ export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): str
     // renders as its own row instead of inside a node that is no longer shown.
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
     `function withIsolatedPending(fn){var live=PEND;PEND=[];try{return fn();}finally{PEND=live;}}` +
-    `function forgetPendingIn(nodes){PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
-    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset' : '') + `};}`
+    `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
+    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice' : '') + `};}`
   );
 }

@@ -1013,6 +1013,7 @@ export function activate(context: vscode.ExtensionContext): void {
       log: panelLog,
     });
     const chatHost = createChatPanelHost({
+      qaRepoKey: chatRepoKey,
       links: linkOpener,
       sessionOutput: chatOutput, // E202611031bd72813:S001 t5: the detached-session observer's store
       attachments: {

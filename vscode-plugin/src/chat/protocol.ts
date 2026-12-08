@@ -106,6 +106,7 @@ export interface PendingDecisionTarget extends SessionActionTarget {
 }
 
 export type HostToWebview =
+  | { readonly type: 'qa-history-notice'; readonly sessionId: string; readonly viewGeneration: number; readonly text: string }
   | QaHostMessage
   // Run-config echo: the active session's provider/model/effort ('' = CLI default), posted
   // on open/switch/restore and after a set-run-config, so the bottom-right buttons follow.
@@ -145,6 +146,7 @@ export type HostToWebview =
   // session's transcript. `rows` is empty and firstIndex === before when nothing is older.
   | {
       readonly type: 'transcript-page';
+      readonly viewGeneration?: number | undefined;
       readonly sessionId: string;
       readonly before: number;
       readonly firstIndex: number;
@@ -406,6 +408,7 @@ export const HOST_TO_WEBVIEW_TYPES = [
   'turn-event',
   'turn-progress',
   'session-restored',
+  'qa-history-notice',
   'history-list',
   'active-list',
   'transcript-row',

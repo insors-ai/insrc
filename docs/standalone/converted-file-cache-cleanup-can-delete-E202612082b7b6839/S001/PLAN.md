@@ -20,8 +20,8 @@ Two tasks. First the cache module learns to protect copies across threads, prove
 
 | # | Task | Size | Status | Depends on | Tests | Derived from |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **`t1`** Protect cached copies across threads in the cache module | M | — | — | integration: A copy being read on one worker survives cleanup forced on another, and is removed once the read ends; integration: Terminating a worker that is reading releases its hold and cleanup then removes the copy; integration: Two workers converting the same source at once get the same valid copy; unit: clearConnectionCache refuses while a read is running; unit: Cleanup requested from inside a read does not fail and runs after it ends | [[c2]] [[c4]] |
-| 2 | **`t2`** Run every converted-file read of the driver inside a cache read | M | — | `t1` | integration: A converted-file query on a real driver in one worker returns every row while another worker forces cleanup; unit: Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards; unit: The existing saved-cache and converted-driver tests pass unchanged | [[c1]] [[c3]] |
+| 1 | **`t1`** Protect cached copies across threads in the cache module | M | approved r1 | — | integration: A copy being read on one worker survives cleanup forced on another, and is removed once the read ends; integration: Terminating a worker that is reading releases its hold and cleanup then removes the copy; integration: Two workers converting the same source at once get the same valid copy; unit: clearConnectionCache refuses while a read is running; unit: Cleanup requested from inside a read does not fail and runs after it ends | [[c2]] [[c4]] |
+| 2 | **`t2`** Run every converted-file read of the driver inside a cache read | M | approved r1 | `t1` | integration: A converted-file query on a real driver in one worker returns every row while another worker forces cleanup; unit: Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards; unit: The existing saved-cache and converted-driver tests pass unchanged; unit: The module-state inventory reports nothing for the converter cache or the file driver | [[c1]] [[c3]] |
 
 ### 1.1 TASK-2b7b6839e62fed75-s1-t1 — Protect cached copies across threads in the cache module
 
@@ -45,7 +45,7 @@ Resolve the copy and run the statement inside one withCacheRead in every convert
 - No lease is held after an operation settles, and the driver no longer keeps leases until close
 - No cache read is nested inside another
 - Memory-only connections and file kinds that are not converted take no lock
-- The inventory note no longer records the removed limit and the inventory test passes
+- The inventory note no longer records the removed limit, and the module-state inventory reports nothing for the converter cache or the file driver
 
 ## 2. Test-strategy coverage
 

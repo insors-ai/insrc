@@ -1,7 +1,8 @@
 # S1 T10 — candidate native inventory
 
 **Current disposition:** fresh Windows/WSL development preparation and eleven
-focused source tests pass; registered T10 validation follows this checkpoint.
+focused source tests pass; registered T10 validation passed all acceptance checks,
+typechecking and eleven mapped cases.
 
 This task adds a developer preparation producer and a read-only inventory. It
 does not issue grants, run application/native proving cases, install host packages,
@@ -133,3 +134,7 @@ recorded-evidence check validates current preparation-code hashes and the exact
 recorded candidate, not a relabeling of that candidate as a later source build.
 All records remain `qualification:false`; T11 actual native operations and T17
 final-candidate qualification remain required.
+
+[Registered T10 validation](../evidence/s1-t10-registered-gate-2026-12-08.json)
+passed. The cumulative S1 BUILD stays open until T11–T17 also complete and the
+user approves the whole Story. No partial BUILD approval was requested.

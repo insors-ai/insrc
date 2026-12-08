@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 67 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 78 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -229,3 +229,29 @@ Run at 2026-12-08T10:14:07.150Z on commit `b30e542d4`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `scripts/__tests__/wsl-bootstrap-packaging.test.ts` | 0 | 2 | 10.9 s |  |
 | `src/shared/__tests__/wsl-bootstrap.test.ts` | 0 | 8 | 0.6 s |  |
+
+## t10
+
+Run at 2026-12-08T12:39:13.057Z on commit `def8b964a`. Tests check: **passed**. 11 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: Native inventory follows candidate lock/resolver closure and detects an omitted native binary**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Native inventory follows candidate lock/resolver closure and detects an omitted native binary | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Candidate inventory refuses missing required packages unlocked resolution and escaping links | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Lock packages whose names match Node built-ins retain their package dependency edges | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Candidate hardlinks retain exact internal topology and reject external or omitted links | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | CLI and Ollama inventory measures presence without invoking tools or reading credentials | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Fresh candidate preparation refuses invalid context before checkout package hooks or build effects | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Owned npm accepts distinct private empty user and global configs without inherited settings | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Native ELF inventory records actual architecture and linked library bytes without executing the candidate | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Relocatable compiler output is retained as build input rather than a runtime load target | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Build owner records naturally exited adopted helpers and refuses failed or surviving descendants | `scripts/__tests__/wsl-native-inventory.test.ts` |
+| pass | Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure | `scripts/__tests__/wsl-native-inventory.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `scripts/__tests__/wsl-native-inventory.test.ts` | 0 | 11 | 6 s |  |

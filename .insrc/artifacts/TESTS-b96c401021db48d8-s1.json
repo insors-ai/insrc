@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 13,
-        "contentHash": "46702d69c70320b3bda20173bfd0a0965eb8b8c7a7e6974c8dd7abf5ac05bf4f",
-        "at": "2026-12-08T10:14:07.209Z",
+        "number": 14,
+        "contentHash": "03cd57f66cdf15cb4b8561ddd79c9b7878f415d688404dd3babb834f444ffc04",
+        "at": "2026-12-08T12:39:13.132Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-08T10:14:07.150Z",
+    "updatedAt": "2026-12-08T12:39:13.057Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 13
+    "revision": 14
   },
   "body": {
     "tasks": [
@@ -963,6 +963,132 @@
               },
               {
                 "title": "Bootstrap paths isolate pre-app preparation and reject overlong derived namespaces",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "def8b964a",
+        "ranAt": "2026-12-08T12:39:13.057Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Candidate inventory refuses missing required packages unlocked resolution and escaping links",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Lock packages whose names match Node built-ins retain their package dependency edges",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Candidate hardlinks retain exact internal topology and reject external or omitted links",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "CLI and Ollama inventory measures presence without invoking tools or reading credentials",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Fresh candidate preparation refuses invalid context before checkout package hooks or build effects",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Owned npm accepts distinct private empty user and global configs without inherited settings",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Native ELF inventory records actual architecture and linked library bytes without executing the candidate",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Relocatable compiler output is retained as build input rather than a runtime load target",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Build owner records naturally exited adopted helpers and refuses failed or surviving descendants",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6045,
+            "titles": [
+              {
+                "title": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary",
+                "result": "pass"
+              },
+              {
+                "title": "Candidate inventory refuses missing required packages unlocked resolution and escaping links",
+                "result": "pass"
+              },
+              {
+                "title": "Lock packages whose names match Node built-ins retain their package dependency edges",
+                "result": "pass"
+              },
+              {
+                "title": "Candidate hardlinks retain exact internal topology and reject external or omitted links",
+                "result": "pass"
+              },
+              {
+                "title": "CLI and Ollama inventory measures presence without invoking tools or reading credentials",
+                "result": "pass"
+              },
+              {
+                "title": "Fresh candidate preparation refuses invalid context before checkout package hooks or build effects",
+                "result": "pass"
+              },
+              {
+                "title": "Owned npm accepts distinct private empty user and global configs without inherited settings",
+                "result": "pass"
+              },
+              {
+                "title": "Native ELF inventory records actual architecture and linked library bytes without executing the candidate",
+                "result": "pass"
+              },
+              {
+                "title": "Relocatable compiler output is retained as build input rather than a runtime load target",
+                "result": "pass"
+              },
+              {
+                "title": "Build owner records naturally exited adopted helpers and refuses failed or surviving descendants",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure",
                 "result": "pass"
               }
             ],

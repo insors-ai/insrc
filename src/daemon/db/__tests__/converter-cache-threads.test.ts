@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { access, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Worker } from 'node:worker_threads';
+import { fileURLToPath } from 'node:url';
 import { DuckDBConnection } from '@duckdb/node-api';
 import { serialize } from 'bson';
 import { PATHS } from '../../../shared/paths.js';
@@ -20,6 +21,9 @@ import type { CacheCommand } from './fixtures/cache-lock-worker.js';
 import '../drivers/duckdb-file.js';
 import { getFactory } from '../registry.js';
 import { closeDuckDB } from '../duckdb-pool.js';
+import { IN_DAEMON_SHARED_METHODS, SHARED_STATE_METHODS } from '../../threads/method-class.js';
+import { inventoryProblems, moduleStateInventory } from '../../threads/__tests__/module-state-inventory.js';
+import type { StateEntry } from '../../threads/__tests__/module-state-inventory.js';
 import type { ConnectionConfig, FileDriver } from '../../../shared/db-driver.js';
 
 const block = createLockBlock();
@@ -305,4 +309,14 @@ test('Every converted-file operation of the driver reads inside a cache read and
 		runSpy.mock.restore();
 		readSpy.mock.restore();
 	}
+});
+
+// Only these two files: the whole-repository guard has its own test, with older failures (ISSUE 54faf773).
+test('The module-state inventory reports nothing for the converter cache or the file driver', { timeout: 120_000 }, async () => {
+	const sites = moduleStateInventory(fileURLToPath(new URL('../../../../', import.meta.url)));
+	const fixture = JSON.parse(await readFile(new URL('../../threads/__tests__/fixtures/module-state-inventory.json', import.meta.url), 'utf8')) as Record<string, StateEntry>;
+	const routed = new Set([...SHARED_STATE_METHODS, ...IN_DAEMON_SHARED_METHODS]);
+	assert.ok(sites.some(site => site.key === 'src/daemon/db/converter-cache.ts#PINS'), 'the scan reaches the cache');
+	for (const file of ['src/daemon/db/converter-cache.ts', 'src/daemon/db/drivers/duckdb-file.ts'])
+		assert.deepEqual(inventoryProblems(sites, fixture, routed, file), [], file);
 });

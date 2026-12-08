@@ -33,6 +33,8 @@ test('Unknown added native components unsupported bytes and missing required pac
  const missing=record();missing.inventory.packages=missing.inventory.packages.filter((p:{name:string})=>p.name!=='keytar');assert.throws(()=>planWslNativeCases(missing),/required package keytar/);
  const bad=record();bad.inventory.natives.find((f:{candidate:boolean})=>f.candidate).compatible=false;assert.throws(()=>planWslNativeCases(bad),/unsupported candidate ELF/);
  const escape=record();escape.inventory.natives[0].path='../outside.node';assert.throws(()=>planWslNativeCases(escape),/relative path/);
+ const inherited=record();const helper=structuredClone(inherited.inventory.natives.find((f:{package:string|null;candidate:boolean})=>f.package===null&&f.candidate));helper.path='constructor';inherited.inventory.natives.push(helper);
+ assert.throws(()=>planWslNativeCases(inherited),/undeclared shipped helper/);
 });
 
 test('Native execution subject excludes case identities but binds code runtime compiler and policy bytes',()=>{

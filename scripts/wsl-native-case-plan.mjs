@@ -52,9 +52,9 @@ export function planWslNativeCases(record){
  const packageCases=new Map();
  for(const p of inventory.packages){
   if(!p.path)continue;path(p.path);
-  const grammar=WSL_GRAMMAR_SAMPLES[p.name];
+  const grammar=Object.hasOwn(WSL_GRAMMAR_SAMPLES,p.name)?WSL_GRAMMAR_SAMPLES[p.name]:undefined;
   if(grammar)packageCases.set(p.path,grammar.map(([variant,sample])=>add({operation:'parser',package:p.path,variant,sample})));
-  else if(operations[p.name])packageCases.set(p.path,[add({operation:operations[p.name],package:p.path})]);
+  else if(Object.hasOwn(operations,p.name))packageCases.set(p.path,[add({operation:operations[p.name],package:p.path})]);
  }
  for(const required of ['tree-sitter','lmdb','@lancedb/lancedb','@duckdb/node-api','fs-ext','keytar'])
   need(inventory.packages.some(p=>p.name===required),'required package '+required);
@@ -65,10 +65,13 @@ export function planWslNativeCases(record){
   const owner=file.package===null?null:packages.get(file.package);
   need(file.package===null || owner,'missing native package owner');
   need(!owner || nativeOwners.has(owner.name),'undeclared native component '+owner?.name);
-  const key=(file.package??'helper')+'\0'+file.sha256+'\0'+JSON.stringify(file.linkedLibraries??[]);
+  // Validate every helper path before alias grouping. An unlisted copy must
+  // not inherit a known helper's case merely because its bytes are identical.
+  if(!owner)need(Object.hasOwn(helpers,file.path),'undeclared shipped helper '+file.path);
+  const key=(file.package??file.path)+'\0'+file.sha256+'\0'+JSON.stringify(file.linkedLibraries??[]);
   let id=byHash.get(key);
   if(!id){
-   if(!owner){need(helpers[file.path],'undeclared shipped helper '+file.path);id=add({operation:'helper-load',file:file.path,...helpers[file.path]});}
+   if(!owner){need(Object.hasOwn(helpers,file.path),'undeclared shipped helper '+file.path);id=add({operation:'helper-load',file:file.path,...helpers[file.path]});}
    else if(file.path.endsWith('.node'))id=add({operation:'addon-load',file:file.path,package:file.package,allowOldAbiRefusal:/\.abi115\./.test(file.path)});
    else if(file.path.endsWith('/esbuild'))id=add({operation:'esbuild-binary',file:file.path,package:file.package});
    else if(/\.so(?:\.|$)/.test(file.path))id=add({operation:'shared-library-load',file:file.path,package:file.package});

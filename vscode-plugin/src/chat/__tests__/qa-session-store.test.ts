@@ -12,6 +12,7 @@ import { createQaFileBinding } from '../qa-session-store.js';
 import { acquireSessionFileLock } from '../session-file-lock.js';
 import { QaPublicationUncertain, QaStorageRefused } from '../qa-session-files.js';
 import { qaPending, qaScope, qaState } from './qa-session-fixture.js';
+import { qaNativeTemp } from './qa-native-temp.js';
 
 function fixture(record = qaPending()) {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-qa-store-')), root = join(dir, 'sessions'), lockRoot = join(dir, 'locks');
@@ -41,6 +42,52 @@ function saved(result: QaMutationResult): QaRecord { assert.equal(result.ok, tru
 function refused(result: QaMutationResult, code: string) { assert.equal(result.ok, false); if (!result.ok) assert.equal(result.code, code); }
 const normalize = (result: unknown): unknown => JSON.parse(JSON.stringify(result, (k, v) => k === 'at' ? '<timestamp>' : v));
 const patch = (f: ReturnType<typeof fixture>, rev = 1): QaMutation => ({ kind: 'patch-draft', target: f.target(rev), questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean', value: false } }, activeQuestionId: 'q' });
+
+test('uncommitted rows cannot mask damaged committed Q&A transcript prefixes or trigger repair', async () => {
+  const dir = qaNativeTemp('committed-prefix-');
+  try {
+    const root = join(dir, 'sessions'), lockRoot = join(dir, 'locks');
+    const store = createFileChatSessionStore({ root, lockRoot, repoKey: qaScope.repoKey, genId: () => qaScope.sessionId });
+    const session = store.create('codex');
+    const message = { role: 'user' as const, text: 'committed message', at: '2026-12-07T00:00:00.000Z' };
+    session.transcript.push(message, { ...message }); // duplicate physical rows are legitimate
+    store.save(session);
+    const paths = sessionPaths(root, session.id), record = qaPending();
+    const binding = createQaFileBinding({ root, lockRoot, paths, fs: nodeSessionFilesFs, context: {
+      identity: record.identity, currentViewGeneration: () => 1, owns: () => true, verifiesProducer: () => true,
+    } });
+    const proof = { originTurnId: record.identity.originTurnId, nativeSessionId: 'native', terminalObserved: true, processExitVerified: true };
+    saved(await binding.commitHost({ kind: 'admit', identity: record.identity, request: record.request, proof }));
+    saved(await binding.commitHost({ kind: 'activate', identity: record.identity, expectedRevision: 0, proof }));
+    const head = readFileSync(paths.head, 'utf8'), rows = readFileSync(paths.rows, 'utf8');
+    const committed = rows.trimEnd().split('\n');
+    assert.equal(JSON.parse(head).rows, 3);
+    const stale = store.get(session.id)!;
+    assert.deepEqual(stale.transcript.slice(0, 2), [message, message]);
+    const command: QaMutation = { kind: 'patch-draft', target: { identity: record.identity, expectedRevision: 1, viewGeneration: 1 },
+      questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean', value: true } }, activeQuestionId: 'q' };
+    for (const index of [0, committed.length - 1]) {
+      for (const tail of ['', '{"torn":']) {
+        const damaged = [...committed]; damaged[index] = '{"broken":';
+        const bytes = damaged.join('\n') + '\n' + JSON.stringify({ ...message, text: 'uncommitted orphan' }) + '\n' + tail;
+        writeFileSync(paths.rows, bytes);
+        assert.equal((await binding.inspect()).capability.safeToMutate, false);
+        refused(await binding.mutate(command), 'storage');
+        await assert.rejects(binding.read(record.identity), e => e instanceof QaStorageRefused && e.reason === 'storage');
+        assert.equal(store.get(session.id), undefined, 'ordinary read cannot hide committed damage');
+        assert.throws(() => store.save(stale), 'ordinary save cannot normalize the damage away');
+        assert.equal(readFileSync(paths.head, 'utf8'), head);
+        assert.equal(readFileSync(paths.rows, 'utf8'), bytes, 'inspection/read/save must preserve damaged evidence, including torn tail');
+      }
+    }
+    // A valid committed prefix still permits normal recovery of an uncommitted torn tail.
+    writeFileSync(paths.rows, rows + '{"torn":');
+    assert.equal((await binding.inspect()).capability.safeToMutate, true);
+    assert.deepEqual(store.get(session.id)?.transcript, stale.transcript);
+    assert.equal(readFileSync(paths.rows, 'utf8'), rows);
+    saved(await binding.mutate(command));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
 
 test('durable Q&A transitions match S001 memory behavior across historical decisions', async () => {
   for (const outcome of [{ kind: 'submitted', answers: [{ questionId: 'q', value: { type: 'boolean', value: false } }], omittedQuestionIds: [] }, { kind: 'rejected' }, { kind: 'cancelled' }] satisfies QaOutcome[]) {

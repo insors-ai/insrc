@@ -9,6 +9,7 @@ import { QaRequestV1 } from '../../../src/shared/chat-qa.js';
 import type { QaHostMutation, QaHostStore, QaDelivery, QaProducerProof, QaIdentity, QaMemoryContext, QaMutation, QaMutationResult, QaRecord, QaValidationIssue } from '../../../src/shared/chat-qa.js';
 import type { SessionFilesFs, SessionPaths } from './session-file-store.js';
 import { headDigest, readRowsBackup } from './session-row-backup.js';
+import { hasQaCommittedRows } from './qa-session-rows.js';
 import { isSession } from './session-store.js';
 import { inspectQaSession, qaIdentityKey, sameQaValue, readQaTranscriptRef } from './qa-session-state.js';
 import type { QaSessionInspection, QaSessionScope, QaSessionStateV1, QaTranscriptRef } from './qa-session-state.js';
@@ -141,11 +142,7 @@ export function createQaFileBinding(deps: QaFileBindingDeps): QaFileBinding {
         if(!writable()||fs.readText(deps.paths.head)!==loaded.text||fs.readText(deps.paths.backup)!==raw)throw new QaStorageRefused('storage');
         fs.remove(deps.paths.backup);fs.syncDirectory(dirname(deps.paths.backup));
       }
-      const rows = deps.fs.readText(deps.paths.rows) ?? '';
-      let complete = 0;
-      const lines = rows.split('\n'); lines.pop();
-      for (const line of lines) { try { JSON.parse(line); complete++; } catch { /* preserve damaged evidence */ } }
-      if (complete < (loaded.head['rows'] as number)) throw new QaStorageRefused('storage');
+      if (!hasQaCommittedRows(deps.fs.readText(deps.paths.rows), loaded.head['rows'] as number)) throw new QaStorageRefused('storage');
     } catch { throw new QaStorageRefused('storage'); }
   };
   const recordOf = (loaded: Loaded, identity: QaIdentity) => loaded.inspection.records.find(r => sameIdentity(r.identity, identity));

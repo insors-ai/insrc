@@ -24,6 +24,7 @@
  */
 import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
 import { headDigest, backupRows, readRowsBackup } from './session-row-backup.js';
+import { hasQaCommittedRows } from './qa-session-rows.js';
 import { isDeepStrictEqual } from 'node:util';
 import { acquireSessionFileLock } from './session-file-lock.js';
 import { hasQaDurability, publishQaHead, syncQaHead } from './qa-session-files.js';
@@ -399,11 +400,15 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
       const prior = backupRows(fs.readText(p.backup), headText);
       const rowStat = fs.stat(p.rows);
-      const disk = prior === undefined ? parseRows(fs.readText(p.rows), p.rows, log) : undefined;
+      const rowText = prior === undefined ? fs.readText(p.rows) : undefined;
+      const disk = prior === undefined ? parseRows(rowText, p.rows, log) : undefined;
       // A concurrent replacement can start after the first sidecar read. Recheck the sidecar and
       // the head before accepting the canonical rows, so a cold reader sees one complete revision.
       const previous = prior ?? backupRows(fs.readText(p.backup), headText);
       if (fs.readText(p.head) !== headText) return retry ? get(id, false) : undefined;
+      // Tail rows cannot compensate for malformed/missing rows in the committed prefix.
+      // Check before tail repair can truncate any damaged evidence. Legacy parsing is unchanged.
+      if (hasQaState(head) && !hasQaCommittedRows(previous ?? rowText, head.rows ?? 0)) return undefined;
       const { rows, bytes, parsed, torn } = previous === undefined ? disk! : parseRows(previous, p.backup, log);
       let qaRepairAllowed = !hasQaState(head);
       if (!qaRepairAllowed && deps.repoKey !== undefined && deps.lockRoot !== undefined && hasQaDurability(fs)) {
@@ -572,7 +577,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (core === undefined || core.id !== incoming.id || raw['v'] !== 1 || typeof raw['rows'] !== 'number' || !Number.isSafeInteger(raw['rows']) || raw['rows'] < 0) throw new QaSessionWriteRefused();
       const p = paths(incoming.id);
       const oldRows = backupRows(fs.readText(p.backup), qaBefore) ?? fs.readText(p.rows);
-      if (parseRows(oldRows, p.rows).parsed < raw['rows']) throw new QaSessionWriteRefused();
+      if (!hasQaCommittedRows(oldRows, raw['rows'])) throw new QaSessionWriteRefused();
     }
     const qa = protectedQaState(incoming, qaExisting, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: incoming.id });
     if (qa !== undefined && deps.repoKey !== undefined) {

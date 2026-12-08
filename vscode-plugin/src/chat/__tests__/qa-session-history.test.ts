@@ -70,3 +70,13 @@ test('canonical terminal history and unsupported reference fallback remain nonac
    assert.equal(native.runs,0);assert.equal(native.decisions,0);
  }finally{native.close();}
 });
+
+
+test('valid maximum Unicode identities retain one bounded Q&A presentation key',()=>{
+ const initial=qaPending(),record={...initial,identity:{...initial.identity,originTurnId:'😀'.repeat(1024)}},ref=reference(record);
+ const inspection=inspectQaSession({id:qaScope.sessionId,qaState:qaState([record])},qaScope);assert.equal(inspection.kind,'supported');
+ const [projection]=qaHistoryProjections([ref,ref],qaScope,inspection,3,{includeUnresolved:true});assert.ok(projection);assert.ok(parseQaHostMessage({type:'qa-state',projection}));
+ const browserKey=eval('('+qaHistoryKeySource()+')');assert.equal(browserKey(record.identity),qaHistoryKey(record.identity));assert.ok(qaHistoryKey(record.identity));
+ const v=view();v.reg.appendKeyed(v.reg.toViewModel(ref),'r0');v.project(projection);v.reg.appendKeyed(v.reg.toViewModel(ref),'r1');assert.equal(walk(v.root).filter(n=>n.className==='insrc-qa').length,1);assert.deepEqual(v.post,[]);v.reg.qaReset();
+ assert.equal(qaHistoryKey({...record.identity,originTurnId:'😀'.repeat(1025)}),undefined);assert.equal(browserKey({...record.identity,originTurnId:'😀'.repeat(1025)}),null);
+});

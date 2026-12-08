@@ -1933,7 +1933,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 232708, bytes: 232819, sha256: '1c4e510c0b0a69175df4f5b708bbd569a545de0cff21fc66def518c7c32e2f49' }; // dd79c329/s3: full-identity Q&A reference mapping, retained pending anchors and generation-fenced pages; default QA remains disabled.
+const CHAT_SHELL_PIN = { chars: 232741, bytes: 232852, sha256: '70439c1bf8acd81761ee307ef58b254c6cc0ad60a9114bcdef1c3be9382d1954' }; // dd79c329/s3: full-identity history keys preserve Unicode code-point bounds; pending anchors and pages retain their existing fences.
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

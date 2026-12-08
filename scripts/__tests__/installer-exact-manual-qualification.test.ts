@@ -3,7 +3,6 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { canonicalJson, digest } from '../../src/installer/release-descriptor.js';
@@ -16,12 +15,9 @@ import { createCandidateInventory, verifyExactCandidatePhase } from '../installe
 import { snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
 import { executeQualificationTerminal } from '../installer-qualification-terminal.mjs';
 import { assertPrivateQualificationTiming } from './fixtures/private-qualification-timing.js';
+import { createPrivateQualificationScratch } from './fixtures/private-qualification-scratch.js';
 import { createRun, recoverRun } from '../test-harness/context.mjs';
 import { actorsClosed, processScope, registerChild, withRun } from '../test-harness/process.mjs';
-
-// macOS needs a short Unix socket path. Linux needs its configured local
-// test directory when /tmp is tmpfs and cannot host installer control files.
-const brokerScratch = process.platform === 'linux' ? tmpdir() : '/tmp';
 
 test('manual qualification carries coordinator input into a native terminal and closes its owned group', {
   skip: !['darwin', 'linux'].includes(process.platform),
@@ -173,7 +169,18 @@ test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', async
 });
 
 test('private-delivery-capability-rejects-other-owner-and-candidate-roles', async t => {
-  const root = await mkdtemp(join(await realpath(brokerScratch), 'iq-'));
+  const root = await createPrivateQualificationScratch('iq-');
+  let closeBroker: (() => Promise<void>) | undefined;
+  const oldHint = process.env[qualificationDeliveryHint];
+  t.after(async () => {
+    try {
+      await closeBroker?.();
+    } finally {
+      if (oldHint === undefined) delete process.env[qualificationDeliveryHint];
+      else process.env[qualificationDeliveryHint] = oldHint;
+      await rm(root, { recursive: true, force: true });
+    }
+  });
   const home = join(root, 'home'), scratch = join(root, 'scratch');
   await mkdir(home, { mode: 0o700 });
   await mkdir(scratch, { mode: 0o700 });
@@ -202,13 +209,7 @@ test('private-delivery-capability-rejects-other-owner-and-candidate-roles', asyn
       [before.href, { role: 'predecessorBundle', reference, endpoint: 'predecessor' }]]),
     descriptors: { predecessor: { content: descriptor, manifest: { path: 'before.json', bytes: Buffer.byteLength(manifestBytes), sha256: digest(manifestBytes) } } },
   });
-  const oldHint = process.env[qualificationDeliveryHint];
-  t.after(async () => {
-    await broker.close();
-    if (oldHint === undefined) delete process.env[qualificationDeliveryHint];
-    else process.env[qualificationDeliveryHint] = oldHint;
-    await rm(root, { recursive: true, force: true });
-  });
+  closeBroker = () => broker.close();
   process.env[qualificationDeliveryHint] = broker.hint;
   const client = qualificationDeliveryFor(home, target, scope.installationId);
   assert.ok(client);

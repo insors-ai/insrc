@@ -1,24 +1,22 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { TestContext } from 'node:test';
 import { promisify } from 'node:util';
 import { qualificationDeliveryHint } from '../../../src/installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery } from '../../installer-private-delivery.mjs';
-
-const brokerScratch = process.platform === 'linux' ? tmpdir() : '/tmp';
+import { createPrivateQualificationScratch } from './private-qualification-scratch.js';
 
 export async function assertPrivateQualificationTiming(t: TestContext, mode: 'installed' | 'source-replay'): Promise<void> {
-  const root = await mkdtemp(join(await realpath(brokerScratch), 'iq-timing-'));
+  const root = await createPrivateQualificationScratch('iq-timing-');
+  t.after(() => rm(root, { recursive: true, force: true }));
   const home = join(root, 'home'), scratch = join(root, 'scratch');
   await mkdir(home, { mode: 0o700 });
   await mkdir(scratch, { mode: 0o700 });
   const target = { os: process.platform, arch: process.arch, baseline: 'private-timing-test' };
   const scope = { target, home, scratch, installationId: 'proof', scenarioId: 'install-upgrade', mode: 'bundle', surface: 'manual',
     runId: 'phase', coordinatorRunId: 'coordinator', actorNonce: 'a'.repeat(64), candidateSha256: 'b'.repeat(64) };
-  t.after(() => rm(root, { recursive: true, force: true }));
   const directory = new URL(mode === 'installed' ? '../../../out/installer/' : '../../../src/installer/', import.meta.url);
   const extension = mode === 'installed' ? 'js' : 'ts';
   const source = new URL(`qualification-delivery.${extension}`, directory).href;

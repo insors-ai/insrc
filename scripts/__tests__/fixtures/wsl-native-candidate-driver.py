@@ -32,7 +32,7 @@ def main():
     signal.signal(signal.SIGALRM,expire);signal.signal(signal.SIGTERM,expire);signal.signal(signal.SIGHUP,expire);signal.alarm(5400)
     status=destination/'status.json'
     def phase(name):
-        roots.recheck(os.getuid(),rows);status.write_text(json.dumps(dict(phase=name,atMs=round(time.time()*1000))))
+        roots.recheck(os.getuid(),monitor['mounts'](monitor['read']('/proc/self/mountinfo',1024*1024)));status.write_text(json.dumps(dict(phase=name,atMs=round(time.time()*1000))))
     try:
         phase('transfer')
         bundle=destination/'base.bundle'
@@ -45,9 +45,9 @@ def main():
         require(digest(bundle)==config['baseSha256'] and digest(config['delta'])==config['deltaSha256'],'source bundle digest')
         seed=destination/'source'
         phase('clone')
-        monitor['supervised'](['/usr/bin/git','-c','core.hooksPath=/dev/null','clone','--no-hardlinks','--',str(bundle),str(seed)],environment)
-        monitor['supervised'](['/usr/bin/git','-C',str(seed),'-c','core.hooksPath=/dev/null','fetch',config['delta'],'HEAD'],environment)
-        monitor['supervised'](['/usr/bin/git','-C',str(seed),'-c','core.hooksPath=/dev/null','checkout','--detach',config['sourceCommit']],environment)
+        monitor['supervised'](['/usr/bin/git','-c','core.hooksPath=/dev/null','clone','--quiet','--no-hardlinks','--',str(bundle),str(seed)],environment)
+        monitor['supervised'](['/usr/bin/git','-C',str(seed),'-c','core.hooksPath=/dev/null','fetch','--quiet',config['delta'],'HEAD'],environment)
+        monitor['supervised'](['/usr/bin/git','-C',str(seed),'-c','core.hooksPath=/dev/null','checkout','--quiet','--detach',config['sourceCommit']],environment)
         phase('build')
         result=monitor['supervised']([config['node'],str(seed/'scripts/prepare-wsl-native-candidate.mjs'),str(seed),config['sourceCommit'],config['nodeArchive'],str(work)],environment)
         receipt=json.loads(result)

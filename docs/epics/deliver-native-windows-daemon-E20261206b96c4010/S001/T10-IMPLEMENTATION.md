@@ -57,13 +57,23 @@ CLI and Ollama inventory records executable presence and bytes only. It invokes
 no provider commands and reads no credentials. Missing build prerequisites and
 runtime context are explicit unavailable results, never qualification success.
 
-The five focused tests cover candidate/transitive resolver closure, omitted or
+The seven focused tests cover candidate/transitive resolver closure, omitted or
 changed binaries, unknown native bytes, wrong mounts, missing/unlocked packages,
 escaping links, non-execution of provider tools, pre-effect preparation refusal,
 and an actual ELF/system-library measurement. Synthetic foreign artifacts prove
 the collector's accounting only. The actual ELF test does not load the copied
-program. Run `471ba2be-fef4-44e2-a2c2-0576ddabb3ae` rebuilt/typechecked with owned
-Node 22.22.1 and passed all five tests with confirmed cleanup and no skips.
+program. Run `8be2b0ed-de7d-42e3-9ba6-be47d1878fc7` rebuilt/typechecked with owned
+Node 22.22.1 and passed all seven tests with confirmed cleanup and no skips.
 
 Actual fresh Windows/WSL preparation and registered T10 validation are the next
 checks. These source tests alone are not native application qualification.
+
+The first actual Windows/WSL preparation refused before npm installation because
+npm rejects loading `/dev/null` as both user and global configuration. The
+retained coordinator confirmed cleanup. Preparation now writes two distinct
+exclusive private empty config files; an actual owned npm `--version` case
+proves acceptance without inherited settings. Relocatable ELF compiler outputs
+are retained and attributed as build inputs rather than runtime load targets;
+an actual compiler fixture checks that distinction. See the retained
+[initial refusal](../evidence/s1-t10-initial-preparation-refusal-2026-12-08.json).
+The corrected actual fresh preparation and registered gate remain pending.

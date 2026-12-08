@@ -1,0 +1,74 @@
+{
+  "kind": "insrc-s1-t10-initial-preparation-refusal-v1",
+  "qualification": false,
+  "sourceCommit": "5c00570235d00bba087ef62d56c399926518933b",
+  "result": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t10-fresh-candidate-build",
+    "build": {
+      "exitCode": 2,
+      "elapsedMs": 29489,
+      "stdout": "{\"phase\": \"unavailable\", \"error\": \"child-unavailable\", \"scope\": \"development-build-only\"}\n",
+      "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000Cloning into '/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-92b01dec-6350-42d2-9898-45dbfb9fdeb9/source'...\nNote: switching to '57240647dec281df92550b332df92d097940baf9'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\nUpdating files:  38% (10549/27424)\rUpdating files:  39% (10696/27424)\rUpdating files:  40% (10970/27424)\rUpdating files:  41% (11244/27424)\rUpdating files:  42% (11519/27424)\rUpdating files:  42% (11743/27424)\rUpdating files:  43% (11793/27424)\rUpdating files:  44% (12067/27424)\rUpdating files:  45% (12341/27424)\rUpdating files:  46% (12616/27424)\rUpdating files:  47% (12890/27424)\rUpdating files:  48% (13164/27424)\rUpdating files:  49% (13438/27424)\rUpdating files:  50% (13712/27424)\rUpdating files:  51% (13987/27424)\rUpdating files:  52% (14261/27424)\rUpdating files:  53% (14535/27424)\rUpdating files:  54% (14809/27424)\rUpdating files:  55% (15084/27424)\rUpdating files:  56% (15358/27424)\rUpdating files:  57% (15632/27424)\rUpdating files:  58% (15906/27424)\rUpdating files:  59% (16181/27424)\rUpdating files:  60% (16455/27424)\rUpdating files:  61% (16729/27424)\rUpdating files:  61% (16888/27424)\rUpdating files:  62% (17003/27424)\rUpdating files:  63% (17278/27424)\rUpdating files:  64% (17552/27424)\rUpdating files:  65% (17826/27424)\rUpdating files:  66% (18100/27424)\rUpdating files:  66% (18351/27424)\rUpdating files:  67% (18375/27424)\rUpdating files:  68% (18649/27424)\rUpdating files:  69% (18923/27424)\rUpdating files:  70% (19197/27424)\rUpdating files:  71% (19472/27424)\rUpdating files:  72% (19746/27424)\rUpdating files:  73% (20020/27424)\rUpdating files:  74% (20294/27424)\rUpdating files:  75% (20568/27424)\rUpdating files:  76% (20843/27424)\rUpdating files:  77% (21117/27424)\rUpdating files:  78% (21391/27424)\rUpdating files:  78% (21526/27424)\rUpdating files:  79% (21665/27424)\rUpdating files:  80% (21940/27424)\rUpdating files:  81% (22214/27424)\rUpdating files:  82% (22488/27424)\rUpdating files:  83% (22762/27424)\rUpdating files:  84% (23037/27424)\rUpdating files:  85% (23311/27424)\rUpdating files:  86% (23585/27424)\rUpdating files:  87% (23859/27424)\rUpdating files:  88% (24134/27424)\rUpdating files:  89% (24408/27424)\rUpdating files:  90% (24682/27424)\rUpdating files:  91% (24956/27424)\rUpdating files:  92% (25231/27424)\rUpdating files:  93% (25505/27424)\rUpdating files:  94% (25779/27424)\rUpdating files:  95% (26053/27424)\rUpdating files:  96% (26328/27424)\rUpdating files:  96% (26583/27424)\rUpdating files:  97% (26602/27424)\rUpdating files:  98% (26876/27424)\rUpdating files:  99% (27150/27424)\rUpdating files: 100% (27424/27424)\rUpdating files: 100% (27424/27424), done.\nFrom /mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t9-assets-9a94bbf566384eadbf0dd54d8b31f869/t10.bundle\n * branch                HEAD       -> FETCH_HEAD\nPrevious HEAD position was 57240647d Record passed T9 bootstrap validation and Windows development evidence\nHEAD is now at 5c0057023 Add bounded Windows WSL candidate preparation development driver\nWSL candidate preparation unavailable: owned build command; inspect /home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-2f9aeb64-be31-4acb-b61f-c2050b4455b8/.insrc/tmp/test-harness/runs/a955c19f-7b06-4a0f-9bb8-c8e953cc97f0/child-1c695238-6b59-4e52-8f03-01e3f645f55b.log\n"
+    },
+    "jobId": "96884575-6e89-46c3-af4d-098d70a22994",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ],
+    "hostReceivedAt": 1796726247033
+  },
+  "inspection": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t10-owned-build-inspection",
+    "inspection": {
+      "exitCode": 0,
+      "elapsedMs": 5054,
+      "stdout": "{\"rows\":[{\"work\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-2f9aeb64-be31-4acb-b61f-c2050b4455b8\",\"run\":\"a955c19f-7b06-4a0f-9bb8-c8e953cc97f0\",\"cleanup\":{\"confirmedClosed\":true,\"interrupted\":false,\"cancellationErrors\":[],\"evidenceErrors\":[],\"childCloseJournal\":\"child-results.jsonl\"},\"logs\":[{\"name\":\"child-1c695238-6b59-4e52-8f03-01e3f645f55b.log\",\"tail\":\"Exit prior to config file resolving\\ncause\\ndouble-loading config \\\"/dev/null\\\" as \\\"global\\\", previously loaded as \\\"user\\\"\\n\"}]}]}\n",
+      "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000"
+    },
+    "jobId": "1d805f0b-d840-4759-9b55-cef2c298092b",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ],
+    "hostReceivedAt": 1796726339367
+  },
+  "disposition": "Refused before npm ci: npm rejects one /dev/null file loaded as user and global config. Owned coordinator cleanup confirmed; run is not passing evidence. Corrected to distinct exclusive private empty config files with an actual owned npm version regression."
+}

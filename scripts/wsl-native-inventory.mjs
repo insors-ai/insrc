@@ -49,8 +49,9 @@ function elf(file, tools, root) {
  const machine=/Machine:\s+([^\n]+)/.exec(description)?.[1]?.trim()??'unknown';
  const needed=[...description.matchAll(/\(NEEDED\)\s+Shared library: \[([^\]]+)\]/g)].map(m=>m[1]).sort(order);
  const searchPaths=[...description.matchAll(/\((?:RUNPATH|RPATH)\)[^\n]*\[([^\]]*)\]/g)].flatMap(m=>m[1].split(':'));
- const foreign=machine!=='Advanced Micro Devices X86-64' || /(?:^|[/.-])(?:musl|linuxmusl)(?:[/.-]|$)/.test(file);
- let compatible=false,reason=null;
+ const type=/Type:\s+(\S+)/.exec(description)?.[1]??'unknown';
+ const foreign=type==='REL' || machine!=='Advanced Micro Devices X86-64' || /(?:^|[/.-])(?:musl|linuxmusl)(?:[/.-]|$)/.test(file);
+ let compatible=false,reason=type==='REL'?'relocatable build input; not a runtime load target':null;
  if(!foreign){try{inspectLinuxElf(description);compatible=true;}catch(e){reason=e.message;}}
  const linkedLibraries=needed.map(name=>{
   need(/^[a-zA-Z0-9_.+-]+$/.test(name),'ELF dependency name');
@@ -61,7 +62,7 @@ function elf(file, tools, root) {
   return {name,status:'unavailable'};
  });
  if(!foreign && linkedLibraries.some(l=>l.status==='unavailable')){compatible=false;reason='linked library unavailable';}
- return {format:'elf',machine,class:/Class:\s+(\S+)/.exec(description)?.[1]??'unknown',needed,searchPaths,linkedLibraries,
+ return {format:'elf',type,machine,class:/Class:\s+(\S+)/.exec(description)?.[1]??'unknown',needed,searchPaths,linkedLibraries,
   descriptionSha256:hash(description),candidate:!foreign,compatible,reason};
 }
 

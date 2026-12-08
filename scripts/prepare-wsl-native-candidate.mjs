@@ -17,6 +17,17 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const need=(ok,message)=>{if(!ok)throw new Error('WSL candidate preparation unavailable: '+message);};
 const producerRoot=fileURLToPath(new URL('../',import.meta.url));
 
+/** npm refuses to load the same file as both user and global configuration.
+ * Distinct exclusive empty files also avoid inherited credentials/settings. */
+export function createWslCandidateBuildEnvironment(work) {
+ need(realpathSync(work)===work && statSync(work).uid===process.getuid() && !(statSync(work).mode&0o077),'private build environment');
+ for(const name of ['home','npm-cache'])mkdirSync(join(work,name),{mode:0o700});
+ for(const name of ['user.npmrc','global.npmrc'])writeFileSync(join(work,name),'',{flag:'wx',mode:0o600});
+ return {PATH:'/usr/bin:/bin:/usr/sbin:/sbin',LANG:'C.UTF-8',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_ALLOW_PROTOCOL:'file',
+  HOME:join(work,'home'),npm_config_cache:join(work,'npm-cache'),npm_config_userconfig:join(work,'user.npmrc'),npm_config_globalconfig:join(work,'global.npmrc'),
+  npm_config_target:'22.22.1',npm_config_runtime:'node',ONNXRUNTIME_NODE_INSTALL_CUDA:'skip',INSRC_LIVE_TESTS:'0'};
+}
+
 /** Retain the entire owned build/evidence workspace on success or uncertainty.
  * The caller is an explicit developer/qualification owner, never a launch path.
  * Final guarded native proving cases and qualification signatures are separate. */
@@ -39,9 +50,8 @@ export async function prepareWslNativeCandidate({source,commit,nodeArchive,quali
  need(git(['rev-parse','HEAD']).trim()===commit && git(['status','--porcelain','--untracked-files=all'])==='','exact clean source checkout');
  need(inventoryFile(nodeArchive).sha256===archiveSha256,'pinned official Node archive');
  const work=join(qualificationWork,'fixture','native-'+randomUUID());mkdirSync(work,{mode:0o700});
- for(const name of ['home','npm-cache'])mkdirSync(join(work,name),{mode:0o700});
+ const env=createWslCandidateBuildEnvironment(work);
  const run=createRun(work,{mode:'build',budgets:{runMs:7200000,buildMs:3600000,fileMs:3600000}});
- const env={...clean,HOME:join(work,'home'),npm_config_cache:join(work,'npm-cache'),npm_config_userconfig:'/dev/null',npm_config_globalconfig:'/dev/null',npm_config_target:'22.22.1',npm_config_runtime:'node',ONNXRUNTIME_NODE_INSTALL_CUDA:'skip',INSRC_LIVE_TESTS:'0'};
  run.environment=()=>({...env,INSRC_TEST_RUN_ID:run.runId,INSRC_TEST_ROOT:work});
  let result;
  await withRun(run,async scope=>{
@@ -82,7 +92,7 @@ export async function prepareWslNativeCandidate({source,commit,nodeArchive,quali
   }finally{closeSync(pin);}
   result={version:1,domain:'wsl-s1-candidate-preparation-v1',qualification:false,sourceCommit:commit,work,checkout,
    producerSha256:inventoryFile(fileURLToPath(import.meta.url)).sha256,headerInventorySha256:hash(runtimeInventory(join(runtime,'include/node'))),
-   buildPolicy:{nodeVersion:'22.22.1',target:'linux-x64',nativeHeaders:'owned-runtime/include/node',npmCommand:['ci','--no-audit','--no-fund'],cuda:'skip',liveProviders:false,userConfig:'/dev/null',globalConfig:'/dev/null',umask:'0077'},
+   buildPolicy:{nodeVersion:'22.22.1',target:'linux-x64',nativeHeaders:'owned-runtime/include/node',npmCommand:['ci','--no-audit','--no-fund'],cuda:'skip',liveProviders:false,userConfig:'private-empty',globalConfig:'distinct-private-empty',umask:'0077'},
    controllerRunId:run.runId,buildRunId:build.runId,installLogSha256:inventoryFile(install.log).sha256,prepared,inventory};
  });
  result.cleanup=JSON.parse(readFileSync(join(run.workspace,'cleanup.json'),'utf8'));

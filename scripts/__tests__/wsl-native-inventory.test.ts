@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 const { inventoryWslCandidate, inventoryWslTools, requireSameWslNativeInventory } = await import(new URL('../wsl-native-inventory.mjs',import.meta.url).href);
+const { createWslCandidateBuildEnvironment } = await import(new URL('../prepare-wsl-native-candidate.mjs',import.meta.url).href);
 
 function fixture(t: test.TestContext): string {
  const root=mkdtempSync(join(tmpdir(),'insrc-wsl-inventory-'));chmodSync(root,0o700);t.after(()=>rmSync(root,{recursive:true,force:true}));
@@ -75,6 +76,17 @@ test('Fresh candidate preparation refuses invalid context before checkout packag
  assert.equal(existsSync(join(root,'.insrc')),false);
 });
 
+test('Owned npm accepts distinct private empty user and global configs without inherited settings',t=>{
+ const root=fixture(t),work=join(root,'build-environment');mkdirSync(work,{mode:0o700});
+ const env=createWslCandidateBuildEnvironment(work);
+ assert.notEqual(env.npm_config_userconfig,env.npm_config_globalconfig);
+ assert.equal(readFileSync(env.npm_config_userconfig,'utf8'),'');assert.equal(readFileSync(env.npm_config_globalconfig,'utf8'),'');
+ const npm=resolve(dirname(process.execPath),'../lib/node_modules/npm/bin/npm-cli.js');
+ const observed=spawnSync(process.execPath,[npm,'--version'],{cwd:root,env,encoding:'utf8',timeout:15000});
+ assert.equal(observed.status,0,observed.stderr);assert.match(observed.stdout.trim(),/^\d+\.\d+\.\d+$/);
+ assert.throws(()=>createWslCandidateBuildEnvironment(work),/EEXIST/,'partial environment must not be silently reused');
+});
+
 test('Native ELF inventory records actual architecture and linked library bytes without executing the candidate',{
  skip:process.platform!=='linux'||process.arch!=='x64'||!existsSync('/usr/bin/readelf'),
 },t=>{
@@ -85,4 +97,16 @@ test('Native ELF inventory records actual architecture and linked library bytes 
  assert.ok(native.needed.includes('libc.so.6'));
  const libc=native.linkedLibraries.find((l:{name:string})=>l.name==='libc.so.6');
  assert.equal(libc.status,'resolved');assert.match(libc.sha256,/^[a-f0-9]{64}$/);
+});
+
+test('Relocatable compiler output is retained as build input rather than a runtime load target',{
+ skip:process.platform!=='linux'||process.arch!=='x64'||!existsSync('/usr/bin/readelf')||!existsSync('/usr/bin/gcc'),
+},t=>{
+ const root=fixture(t),object=join(root,'node_modules/parser/compiler-output.o');
+ const compiler=spawnSync('/usr/bin/gcc',['-x','c','-c','-o',object,'-'],{input:'int inventory_fixture(void){return 1;}\n',encoding:'utf8',timeout:15000});
+ assert.equal(compiler.status,0,compiler.stderr);chmodSync(object,0o600);
+ const result=inventoryWslCandidate(root),entry=result.natives.find((n:{path:string})=>n.path.endsWith('compiler-output.o'));
+ assert.equal(entry.format,'elf');assert.equal(entry.type,'REL');assert.equal(entry.candidate,false);
+ assert.equal(entry.machine,'Advanced Micro Devices X86-64');assert.match(entry.reason,/build input/);
+ assert.ok(!result.unavailable.includes('native:node_modules/parser/compiler-output.o'));
 });

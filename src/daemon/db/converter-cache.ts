@@ -5,6 +5,7 @@ import { join, relative, isAbsolute, resolve, dirname } from 'node:path';
 import { PATHS } from '../../shared/paths.js';
 import type { FileExecutionPolicy } from '../../shared/connection-management.js';
 import { getLogger } from '../../shared/logger.js';
+import { getLockManager } from '../../shared/locks/lock-manager.js';
 const log = getLogger('converter-cache');
 export const CONVERTER_VERSION = 'cm-typed-v2';
 export interface SavedCacheIdentity {
@@ -25,7 +26,11 @@ interface Sidecar {
 	readonly sourceFingerprint: string;
 	readonly outputFingerprint: string;
 }
+// These record this thread's own work. What keeps another thread from deleting a copy is the
+// named lock below: every read holds it shared, every deletion takes it exclusive.
 const INFLIGHT = new Map<string, Promise<string>>(), PINS = new Map<string, number>(), CLEARING = new Set<string>();
+const CACHE_LOCK = 'converter-cache', PUBLISH_LOCK = 'converter-cache-publish', LOCK_WAIT_MS = 60_000;
+const BUSY = 'Saved cache generation busy';
 function identityJson(identity: SavedCacheIdentity): string {
 	const values = [identity.canonicalRoot, identity.connectionId, identity.revision, identity.sourceIdentity, identity.converterVersion, identity.optionsDigest];
 	if (values.some(value => typeof value !== 'string' || !value.length) || !isAbsolute(identity.canonicalRoot) || !isAbsolute(identity.sourceIdentity))
@@ -161,13 +166,49 @@ function pin(path: string): SavedCacheLease {
 			scheduleCap();
 		} };
 }
+/** Runs `read` while no thread may delete a cached copy: resolve and finish reading copies inside it. */
+export async function withCacheRead<T>(read: () => Promise<T>): Promise<T> {
+	try {
+		return await getLockManager().request(CACHE_LOCK, { mode: 'shared', timeoutMs: LOCK_WAIT_MS }, () => read());
+	}
+	finally {
+		scheduleCap();
+	}
+}
+/** Replaces an absent or invalid `dest` with the completed `staging` output, then writes its sidecar. */
+async function publish(staging: string, retired: string, dest: string, metadata: Sidecar): Promise<void> {
+	let moved = false;
+	if (await lstat(dest).then(() => true).catch(() => false)) {
+		if (PINS.has(dest))
+			throw new Error(BUSY);
+		await rename(dest, retired);
+		moved = true;
+	}
+	try {
+		await rename(staging, dest);
+	}
+	catch (error) {
+		if (moved)
+			await rename(retired, dest);
+		throw error;
+	}
+	const metaStage = dest + '.meta.pending-' + randomUUID();
+	try {
+		await writeFile(metaStage, JSON.stringify(metadata), { mode: 0o600, flag: 'wx' });
+		await rename(metaStage, dest + '.meta');
+	}
+	finally {
+		await rm(metaStage, { force: true });
+	}
+}
+/** A caller that reads the returned path does so inside {@link withCacheRead}. */
 export async function ensureCached(identity: SavedCacheIdentity, convert: (source: string, dest: string) => Promise<{
 	rowCount: number;
 	durationMs: number;
 }>): Promise<SavedCacheLease> {
 	const identityKey = key(identity), existing = INFLIGHT.get(identityKey);
 	if (CLEARING.has(identityKey))
-		throw new Error('Saved cache generation busy');
+		throw new Error(BUSY);
 	if (existing) {
 		await existing;
 		return ensureCached(identity, convert);
@@ -178,38 +219,18 @@ export async function ensureCached(identity: SavedCacheIdentity, convert: (sourc
 			return dest;
 		await privateDirectory(dirname(dest));
 		const staging = join(dirname(dest), '.pending-' + randomUUID()), retired = join(dirname(dest), '.retired-' + randomUUID());
-		let moved = false;
 		try {
 			const result = await convert(identity.sourceIdentity, staging), after = await fingerprint(identity.sourceIdentity);
 			if (after.digest !== source.digest || after.stamp !== source.stamp)
 				throw new Error('Saved conversion source changed');
 			const output = await outputFingerprint(staging), metadata: Sidecar = { version: 2, identity, sourceFingerprint: source.digest, outputFingerprint: output };
-			// Invalid/corrupt same-content outputs may be replaced; pinned generations are never removed.
-			if (await lstat(dest).then(() => true).catch(() => false)) {
-				if (PINS.has(dest))
-					throw new Error('Saved cache generation busy');
-				await rename(dest, retired);
-				moved = true;
-			}
-			try {
-				await rename(staging, dest);
-			}
-			catch (error) {
-				if (moved)
-					await rename(retired, dest);
-				throw error;
-			}
-			const metaStage = dest + '.meta.pending-' + randomUUID();
-			try {
-				await writeFile(metaStage, JSON.stringify(metadata), { mode: 0o600, flag: 'wx' });
-				await rename(metaStage, dest + '.meta');
-			}
-			finally {
-				await rm(metaStage, { force: true });
-			}
-			if (moved)
-				await rm(retired, { recursive: true, force: true });
-			log.info({ identity: identityKey, rowCount: result.rowCount }, 'saved conversion cached');
+			await getLockManager().request(PUBLISH_LOCK, { mode: 'exclusive', timeoutMs: LOCK_WAIT_MS }, async () => {
+				// Another thread may have published this content meanwhile: its copy may be in use, keep it.
+				if (await fresh(identity, dest, source.digest))
+					return;
+				await publish(staging, retired, dest, metadata);
+				log.info({ identity: identityKey, rowCount: result.rowCount }, 'saved conversion cached');
+			});
 			return dest;
 		}
 		finally {
@@ -232,8 +253,8 @@ export async function ensureCached(identity: SavedCacheIdentity, convert: (sourc
 /** Invalidates only this full owner/source/options generation; sources are outside this tree. */
 export async function clearConnectionCache(identity: SavedCacheIdentity): Promise<void> {
 	const identityKey = key(identity);
-	if (CLEARING.has(identityKey))
-		throw new Error('Saved cache generation busy');
+	if (CLEARING.has(identityKey) || getLockManager().holds(CACHE_LOCK))
+		throw new Error(BUSY);
 	CLEARING.add(identityKey);
 	try {
 		const work = INFLIGHT.get(identityKey);
@@ -241,9 +262,13 @@ export async function clearConnectionCache(identity: SavedCacheIdentity): Promis
 			await work;
 		const directory = cacheDirFor(identity);
 		if ([...PINS].some(([path, count]) => count > 0 && path.startsWith(directory + '/')))
-			throw new Error('Saved cache generation busy');
-		await privateDirectory(dirname(directory));
-		await rm(directory, { recursive: true, force: true });
+			throw new Error(BUSY);
+		await getLockManager().request(CACHE_LOCK, { mode: 'exclusive', ifAvailable: true }, async lock => {
+			if (!lock)
+				throw new Error(BUSY);
+			await privateDirectory(dirname(directory));
+			await rm(directory, { recursive: true, force: true });
+		});
 	}
 	finally {
 		CLEARING.delete(identityKey);
@@ -256,6 +281,9 @@ export function _resetForTests(): void {
 let capWork: Promise<void> | undefined;
 let capRequested = false;
 function scheduleCap(): void {
+	// Inside a read nothing may be deleted, and a nested request is refused: the read's end asks again.
+	if (getLockManager().holds(CACHE_LOCK))
+		return;
 	capRequested = true;
 	if (capWork)
 		return;
@@ -318,16 +346,23 @@ async function enforceCap(): Promise<void> {
 			total += size;
 		}
 	}
+	if (total <= cap)
+		return;
 	entries.sort((a, b) => a.mtime - b.mtime);
-	for (const entry of entries) {
-		if (total <= cap)
-			break;
-		if (PINS.has(entry.path) || INFLIGHT.has(entry.identity))
-			continue;
-		await rm(entry.path, { recursive: true, force: true });
-		await rm(entry.path + '.meta', { force: true });
-		total -= entry.size;
-	}
+	// Never wait: while any thread is reading, the cache stays over its limit until a read ends.
+	await getLockManager().request(CACHE_LOCK, { mode: 'exclusive', ifAvailable: true }, async lock => {
+		if (!lock)
+			return;
+		for (const entry of entries) {
+			if (total <= cap)
+				break;
+			if (PINS.has(entry.path) || INFLIGHT.has(entry.identity))
+				continue;
+			await rm(entry.path, { recursive: true, force: true });
+			await rm(entry.path + '.meta', { force: true });
+			total -= entry.size;
+		}
+	});
 }
 export async function _settleForTests(): Promise<void> {
 	while (capWork)

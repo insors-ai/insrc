@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 32 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 32 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -269,3 +269,21 @@ Run at 2026-12-08T06:06:47.398Z on commit `1e3da7154`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts` | 0 | 1 | 63.7 s |  |
+
+## t12
+
+Run at 2026-12-08T06:31:08.090Z on commit `236fd6c8c`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**smoke: S003 canonical backend extension builds and browser import boundaries pass**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json
+
+**smoke: S003 all required current and affected predecessor cases pass without missing or skipped coverage**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json
+
+**smoke: S003 qualification and critical self-review bind exact sources approved artifacts and retained evidence**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json

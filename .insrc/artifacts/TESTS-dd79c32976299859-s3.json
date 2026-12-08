@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 20,
-        "contentHash": "f731c60c28fcbbd037204c6307a0e4d1f4eb34279b533661e929ad757da8c85f",
-        "at": "2026-12-08T06:06:47.583Z",
+        "number": 23,
+        "contentHash": "d2ae81a251c37a7953a069d1c8b31fbac6bf5b1f81548973aeb993df3d097cb3",
+        "at": "2026-12-08T06:31:08.271Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-08T06:06:47.398Z",
+    "updatedAt": "2026-12-08T06:31:08.090Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 20
+    "revision": 23
   },
   "body": {
     "tasks": [
@@ -1084,6 +1084,49 @@
             "otherFailures": []
           }
         ]
+      },
+      {
+        "taskId": "t12",
+        "commit": "236fd6c8c",
+        "ranAt": "2026-12-08T06:31:08.090Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "S003 canonical backend extension builds and browser import boundaries pass",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json"
+            }
+          },
+          {
+            "name": "S003 all required current and affected predecessor cases pass without missing or skipped coverage",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json"
+            }
+          },
+          {
+            "name": "S003 qualification and critical self-review bind exact sources approved artifacts and retained evidence",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
       }
     ]
   },

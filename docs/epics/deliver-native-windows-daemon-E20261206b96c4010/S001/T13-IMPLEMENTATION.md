@@ -72,3 +72,7 @@ The prior shell-started process exit cause was not established or patched.
 Actual Windows/WSL enrollment/native qualification and affected macOS evidence
 remain T15-T17. No production activation, delivery receipt or human BUILD
 approval is claimed. S1 BUILD remains pending all 17 tasks.
+
+The [registered T13 gate](../evidence/s1-t13-registered-gate-2026-12-08.json)
+passes all acceptance checks, typecheck and all six required cases without skips.
+No partial BUILD was presented or approved.

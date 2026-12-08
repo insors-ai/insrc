@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 92 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 98 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -299,3 +299,24 @@ Run at 2026-12-08T15:53:42.089Z on commit `baecc44b7`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `scripts/__tests__/wsl-installed-entry.test.ts` | 0 | 6 | 42.9 s |  |
+
+## t13
+
+Run at 2026-12-08T16:36:03.336Z on commit `fc98ba22e`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Direct daemon refusal precedes actual effectful/native import and first store-open sentinel**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Direct unprepared daemon refuses before the actual production body module is loaded | `scripts/__tests__/wsl-daemon-entry.test.ts` |
+| pass | Unsupported native backend platform is refused before actual daemon body imports | `scripts/__tests__/wsl-daemon-entry.test.ts` |
+| pass | Direct signed daemon loads real native and store sentinels only after admission and retains pre-existing port paths | `scripts/__tests__/wsl-daemon-entry.test.ts` |
+| pass | Qualified direct entry reaches the actual production dependency graph while invalid grants cannot | `scripts/__tests__/wsl-daemon-entry.test.ts` |
+| pass | WSL daemon workers admit before native bodies serialize starts and fence queued shutdown work | `scripts/__tests__/wsl-daemon-entry.test.ts` |
+| pass | Direct daemon rejects a genuine owner returned for a different application operation | `scripts/__tests__/wsl-daemon-entry.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `scripts/__tests__/wsl-daemon-entry.test.ts` | 0 | 6 | 30.5 s |  |

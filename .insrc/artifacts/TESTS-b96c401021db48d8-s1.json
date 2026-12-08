@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 17,
-        "contentHash": "59724b901872adba4259278f608dc09453eb297974ecdcc421e93fd2743b7d08",
-        "at": "2026-12-08T15:53:42.224Z",
+        "number": 18,
+        "contentHash": "c6a56b3f37a0e357a3528be46c3eba2aac5cba31d49debb79ac6d943b0a31fd4",
+        "at": "2026-12-08T16:36:03.382Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-08T15:53:42.089Z",
+    "updatedAt": "2026-12-08T16:36:03.336Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 17
+    "revision": 18
   },
   "body": {
     "tasks": [
@@ -1269,6 +1269,87 @@
               },
               {
                 "title": "Qualified status dispatch uses its enrolled socket and owner closure failure is terminal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t13",
+        "commit": "fc98ba22e",
+        "ranAt": "2026-12-08T16:36:03.336Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Direct daemon refusal precedes actual effectful/native import and first store-open sentinel",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
+                "title": "Direct unprepared daemon refuses before the actual production body module is loaded",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
+                "title": "Unsupported native backend platform is refused before actual daemon body imports",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
+                "title": "Direct signed daemon loads real native and store sentinels only after admission and retains pre-existing port paths",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
+                "title": "Qualified direct entry reaches the actual production dependency graph while invalid grants cannot",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
+                "title": "WSL daemon workers admit before native bodies serialize starts and fence queued shutdown work",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
+                "title": "Direct daemon rejects a genuine owner returned for a different application operation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 30536,
+            "titles": [
+              {
+                "title": "Direct unprepared daemon refuses before the actual production body module is loaded",
+                "result": "pass"
+              },
+              {
+                "title": "Unsupported native backend platform is refused before actual daemon body imports",
+                "result": "pass"
+              },
+              {
+                "title": "Direct signed daemon loads real native and store sentinels only after admission and retains pre-existing port paths",
+                "result": "pass"
+              },
+              {
+                "title": "Qualified direct entry reaches the actual production dependency graph while invalid grants cannot",
+                "result": "pass"
+              },
+              {
+                "title": "WSL daemon workers admit before native bodies serialize starts and fence queued shutdown work",
+                "result": "pass"
+              },
+              {
+                "title": "Direct daemon rejects a genuine owner returned for a different application operation",
                 "result": "pass"
               }
             ],

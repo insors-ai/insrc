@@ -99,3 +99,29 @@ ports are modeled in these entry cases, not live Windows qualification.
 Continue with T13 implement admission and daemon import/worker impact analysis,
 then T14 direct CLI/MCP/recovery guards, T15 compatibility and T16/T17 actual
 Windows/WSL qualification. BUILD approval remains pending all 17 tasks.
+
+## T13 checkpoint (2026-12-08)
+
+T1–T13 passed registered validation. Direct daemon index.js now admits before
+its preserved main body and independently guards compiled WSL workers. Exact
+Node/operation checks, pre-existing-port path retention, source-fallback refusal
+and queued shutdown fencing are covered. Final coordinator run
+c50ed591-ed6f-46f3-86cd-1ac23760495d passes 17 cases with no skips; 34 additional
+native regression cases completed in an earlier batch. That earlier batch
+remains incomplete due to an unchanged standalone TypeScript worker import
+failure, independently reproduced at baseline 4e9f9fda9 and retained as unavailable
+coverage. Central-launcher worker/session/shared-state suites pass.
+
+A broad analyze reuse probe stalled its MCP session. The existing installed
+shell controller shut down the daemon but its started process did not persist.
+The installed CLI's detached startDaemon helper restored it (PID 210696 at this
+checkpoint); registered narrow analysis and build validation then succeeded.
+The shell-started exit cause is unconfirmed. No daemon rebuild, VM change or
+untracked defect patch was made during that recovery. The earlier reconnect
+prompt no longer needs action.
+
+Continue with T14 implement admission, direct CLI/MCP and independent trusted
+source/release recovery analysis. Preserve genuine installer bootstrap without
+selected application payload; do not blindly require an application-role grant
+for fixed installer recovery. Then T15 compatibility and T16/T17 actual native
+Windows/WSL qualification remain. BUILD approval stays pending all 17 tasks.

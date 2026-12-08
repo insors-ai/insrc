@@ -35,37 +35,34 @@ console safely. result.py requires matching job IDs. Never print fixture-server
 tokens or test-issuer private keys. Do not mutate source/tests during a checkout
 coordinator run. No current host test run or guest build remains active.
 
-The user has not yet answered an asynchronous question about installing
-GNOME Keyring for T11's isolated credential case. No host/guest OS package
-installation or elevation has been done. Actual guest checks show D-Bus and
-libsecret available, no Secret Service activation file/provider, and no
-libgck-1-0/libgcr-base-3-1. Recheck whether a wholly private authenticated fixture
-dependency can meet T11 without OS installation before treating this as blocked;
-any OS installation still requires the user's explicit answer. Current cached
-Ubuntu metadata knows gnome-keyring 46.1-2ubuntu0.2; do not treat that alone as a
-new qualification or execute unverified downloaded binaries.
+The user explicitly approved GNOME Keyring installation. It completed in
+Ubuntu-24.04 using WSL's explicit root account after non-interactive sudo refused
+for lack of a password. Exactly 15 new packages were installed, with no upgrades
+or removals. Non-root verification confirms subhoghosh UID 1000, GNOME Keyring
+46.1, D-Bus 1.14.10 and libsecret 0.21.4. This consent covers OS installation
+only, never BUILD approval. See evidence/s1-t11-secret-service-installed-2026-12-08.json.
+The original prerequisite record remains historical pre-install evidence.
 
-T11 was subsequently admitted with the registered build tool. Fresh structured
-analysis completed using four deterministic profiles/import lookups; the graph
-reported incomplete caller coverage, so actual sources and grep callers were
-also read. No T11 runner has been implemented or validated yet. Existing
-sourceRuntimeSmoke loads only five modules, without operations. Reuse candidate
-resolution and the genuine S1 admission verifier; do not mistake its bootstrap
-qualification marker for a new native harness. A new suite must have the exact
-matching private qualification anchor/harness/grant before native effects.
+T11 is admitted and in progress. The new closed case policy maps 70 cases onto
+all 185 measured native/build artifacts, retaining foreign/compiler inputs as
+non-runtime evidence. A post-install inventory remeasurement confirms every
+non-tool tree is identical to T10. Its exact record remains in the guest and in
+the ignored controller directory; receipt SHA is recorded in the install evidence.
+Seven focused tests passed (80c44b54-e954-4616-9124-05d1d01b40aa), including genuine
+qualification signature refusal before effects, real parser/flock operations,
+failed-case kernel closure, and changed-native-byte refusal before dlopen.
 
-The pending OS package request is now concrete: in Ubuntu-24.04 only,
-`sudo apt-get install --no-install-recommends gnome-keyring`. Read-only apt
-simulation succeeded: 15 new packages, zero upgrades/removals. It includes
-libgck/libgcr, GCR/GTK support, p11-kit and pinentry. No command was elevated and
-no package was installed. See the tracked s1-t11-secret-service-prerequisite
-record. The user has not answered the asynchronous request. A subsequent yes
-covers that OS package action only, never the cumulative S1 BUILD.
-
-After consent, finish the prerequisite and continue admitted T11; preserve all
-whole-Story approval discipline and exact candidate/closure scope. If choosing a
-private authenticated fixture dependency instead, explain the changed approach;
-never treat elapsed time as permission for an OS install.
+The private suite entry uses the genuine S1 verifier/enroller and current native
+Windows observation/profile owners. A live observation produced the 70-case
+plan. A new private enrollment matching this harness is now being attempted;
+no actual native-suite pass or registered T11 validation is claimed yet. Existing
+T9 bootstrap-only anchors never authorize the new harness. Private controller
+scripts/ephemeral grants remain ignored under .insrc/tmp/t11-wsl. Do not expose
+issuer private keys or fixture bridge tokens. Candidate and harness changes
+require fresh matching measurements/grants. The suite's bounded Python children
+use pidfds and require actual ECHILD; the credential case has private HOME/XDG
+and a private D-Bus/Secret Service with synthetic data and confirmed deletion.
+Retained private fixtures mean handle/process closure, not recursive deletion.
 
 T10 reused existing Linux ELF/runtime and build helpers; its broad analyzer call returned a tool error, so direct reads
 were used and the limitation was reported. T11 should use fresh structured

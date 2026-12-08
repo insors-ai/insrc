@@ -1,0 +1,55 @@
+/* Copyright (c) Procix Software India. Licensed under the MIT License. */
+import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { WslAdmissionVerifier } from '../out/shared/wsl-runtime-admission.js';
+import { planWslNativeCases } from './wsl-native-case-plan.mjs';
+import { canonicalJson } from '../out/design/corpus/canonical.js';
+
+/** Stable material only. Per-case paths, run IDs, clocks, logs, grants and
+ * closure records remain external evidence, never their own execution subject. */
+export function wslNativeExecutionSubject(record,{archiveDigest,admissionPolicyDigest}){
+ if(!/^[a-f0-9]{64}$/.test(archiveDigest)||!/^[a-f0-9]{64}$/.test(admissionPolicyDigest))throw new Error('native subject inputs');
+ const hash=value=>createHash('sha256').update(canonicalJson(value,1048576)).digest('hex');
+ const trees={...record.inventory.trees,compiler:hash({configuration:record.inventory.trees.compiler,headers:record.headerInventorySha256,policy:record.buildPolicy})};
+ // sc2's closed schema has no separate dependency field. Installed JavaScript
+ // is executable build material too; never discard it with the extra key.
+ trees.build=hash({output:trees.build,dependencies:trees.dependencies});
+ delete trees.dependencies;
+ const manifest={version:1,sourceCommit:record.sourceCommit,lockDigest:record.inventory.lockSha256,trees,archiveDigest,admissionPolicyDigest};
+ return {version:1,sourceCommit:record.sourceCommit,linuxTarget:'linux-x64',nodeVersion:'22.22.1',lockDigest:record.inventory.lockSha256,
+  archiveDigest,manifestDigest:hash(manifest),trees,admissionPolicyDigest};
+}
+
+/** Trusted in-process owner composition, never request-provided admission or
+ * closure flags. The concrete native owner retains directory/process handles,
+ * authenticates the harness bytes and enforces the grant's fixture namespace.
+ * This module does not register a CLI, gateway or application entrypoint. */
+export async function runWslNativeSuite({verifier,request,record,owner}) {
+ if(!(verifier instanceof WslAdmissionVerifier) || request.role!=='qualification'
+  || request.operation!=='control' || request.context?.kind!=='enrolled')throw new Error('qualification owner required');
+ const plan=planWslNativeCases(record);
+ const expected=wslNativeExecutionSubject(record,{archiveDigest:request.subject?.archiveDigest,admissionPolicyDigest:request.subject?.admissionPolicyDigest});
+ if(canonicalJson(expected)!==canonicalJson(request.subject))throw new Error('candidate subject mismatch');
+ await owner.verifyHarness(plan);
+ const admitted=await verifier.verify(request);
+ const root=join(admitted.context.binding.stateRoot,'native-fixtures',randomUUID());
+ const results=[];let scope,closure,error;
+ try{
+  scope=await owner.open(root,plan,admitted);
+  for(const definition of plan.cases){
+   await owner.recheck(scope,plan,admitted);
+   try{
+    const observed=await owner.run(definition,scope);
+    if(observed?.id!==definition.id || observed.operation!==definition.operation)throw new Error('case correlation');
+    results.push({id:definition.id,result:'pass',observed});
+   }catch(failure){results.push({id:definition.id,result:'fail',reason:String(failure.message??failure).slice(0,1024)});break;}
+  }
+ }catch(failure){error=String(failure.message??failure).slice(0,1024);}
+ finally{if(scope)closure=await owner.close(scope);}
+ if(!scope || !closure || closure.actorsClosed!==true || closure.fixtureClosed!==true)throw new Error('native fixture closure unavailable');
+ await owner.verifyHarness(plan);await verifier.verify(request);
+ const passed=!error && results.length===plan.cases.length && results.every(r=>r.result==='pass');
+ return {version:1,domain:'wsl-s1-native-suite-result-v1',qualification:false,phase:passed?'passed':'unavailable',
+  sourceCommit:plan.sourceCommit,plan,results,closure,...(error?{reason:error}:{})};
+}

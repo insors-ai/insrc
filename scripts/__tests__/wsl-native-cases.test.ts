@@ -1,0 +1,119 @@
+/* Copyright (c) Procix Software India. Licensed under the MIT License. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+const {planWslNativeCases}=await import(new URL('../wsl-native-case-plan.mjs',import.meta.url).href);
+const {runWslNativeSuite,wslNativeExecutionSubject}=await import(new URL('../wsl-native-suite.mjs',import.meta.url).href);
+const {WslAdmissionVerifier,wslAuthoritySigningBytes}=await import(new URL('../../out/shared/wsl-runtime-admission.js',import.meta.url).href);
+const {WslAdmissionFloorStore}=await import(new URL('../../out/shared/wsl-floor-store.js',import.meta.url).href);
+const {fingerprintWslExecutionV1}=await import(new URL('../../out/shared/wsl-evidence.js',import.meta.url).href);
+const {canonicalJson}=await import(new URL('../../out/design/corpus/canonical.js',import.meta.url).href);
+const source='docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t10-native-candidate-inventory-2026-12-08.json';
+const record=()=>JSON.parse(readFileSync(source,'utf8'));
+
+test('Native case policy accounts for every measured runtime artifact and all shipped grammar versions',()=>{
+ const input=record(),plan=planWslNativeCases(input);
+ assert.equal(plan.coverage.length,input.inventory.natives.length);
+ assert.ok(plan.coverage.filter((f:{kind:string})=>f.kind==='runtime').every((f:{cases:string[]})=>f.cases.length>0));
+ for(const operation of ['parser','lmdb','lance','duckdb','flock','credential','watcher','canvas','sharp','msgpackr','onnx-load','oracle-load','helper-load'])assert.ok(plan.cases.some((c:{operation:string})=>c.operation===operation),operation);
+ for(const p of input.inventory.packages.filter((p:{name:string})=>p.name.startsWith('tree-sitter-')||p.name==='@derekstride/tree-sitter-sql'))assert.ok(plan.cases.some((c:{operation:string;package:string})=>c.operation==='parser'&&c.package===p.path),p.path);
+ assert.deepEqual(plan,planWslNativeCases(input));
+});
+
+test('Unknown added native components unsupported bytes and missing required packages cannot inherit a pass',()=>{
+ const input=record();input.inventory.packages.push({path:'node_modules/new-native',name:'new-native',version:'1.0.0'});
+ const native=structuredClone(input.inventory.natives.find((f:{candidate:boolean})=>f.candidate));native.path='node_modules/new-native/new.node';native.package='node_modules/new-native';input.inventory.natives.push(native);
+ assert.throws(()=>planWslNativeCases(input),/undeclared native component/);
+ const missing=record();missing.inventory.packages=missing.inventory.packages.filter((p:{name:string})=>p.name!=='keytar');assert.throws(()=>planWslNativeCases(missing),/required package keytar/);
+ const bad=record();bad.inventory.natives.find((f:{candidate:boolean})=>f.candidate).compatible=false;assert.throws(()=>planWslNativeCases(bad),/unsupported candidate ELF/);
+ const escape=record();escape.inventory.natives[0].path='../outside.node';assert.throws(()=>planWslNativeCases(escape),/relative path/);
+});
+
+test('Native execution subject excludes case identities but binds code runtime compiler and policy bytes',()=>{
+ const input=record(),options={archiveDigest:'a'.repeat(64),admissionPolicyDigest:'b'.repeat(64)},subject=wslNativeExecutionSubject(input,options);
+ assert.ok(fingerprintWslExecutionV1(subject).fingerprint);
+ const moved=structuredClone(input);moved.work='/different-fixture';moved.controllerRunId='different-run';moved.cleanup={actorsClosed:false};
+ assert.deepEqual(wslNativeExecutionSubject(moved,options),subject);
+ moved.inventory.trees.native='c'.repeat(64);assert.notDeepEqual(wslNativeExecutionSubject(moved,options),subject);
+ const dependency=record();dependency.inventory.trees.dependencies='d'.repeat(64);assert.notDeepEqual(wslNativeExecutionSubject(dependency,options),subject);
+});
+
+function authority(t:test.TestContext){
+ const vectors=JSON.parse(readFileSync('src/assets/wsl/wsl-authority-v1.vectors.json','utf8'));
+ const directory=mkdtempSync(join(tmpdir(),'insrc-native-suite-auth-'));chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
+ const floors=new WslAdmissionFloorStore(directory,'source',vectors.authorityId);floors.initializeNew();
+ const data=record(),subject=wslNativeExecutionSubject(data,{archiveDigest:'a'.repeat(64),admissionPolicyDigest:vectors.policyDigest});
+ const body=structuredClone(vectors.grants.qualification.body);body.payload.artifactFingerprint=fingerprintWslExecutionV1(subject).fingerprint;
+ const seed=createHash('sha256').update('insrc WSL test-only qualification').digest();
+ const key=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),seed]),format:'der',type:'pkcs8'});
+ const envelope=canonicalJson({payload:Buffer.from(canonicalJson(body)).toString('base64'),signature:sign(null,wslAuthoritySigningBytes('qualification',body),key).toString('base64')});
+ const binding=vectors.context.qualification.binding;
+ const observation={context:vectors.context.qualification,environment:vectors.environment,anchor:{purpose:'qualification',installationId:binding.installationId,stateRoot:binding.stateRoot,harnessFingerprint:vectors.harnessFingerprint,fixtureNamespaceDigest:vectors.fixtureNamespaceDigest}};
+ const verifier=new WslAdmissionVerifier({lane:'source',rootKey:createPublicKey({key:Buffer.from(vectors.publicKeys.root,'base64'),format:'der',type:'spki'}),floors,
+  readCurrentTrust:async()=>vectors.trust.wire,observeCurrent:async()=>observation,verifyInstallerArtifact:async()=>{throw new Error('not an installer test');},verifyApplicationArtifact:async()=>{},now:()=>vectors.now});
+ return {verifier,record:data,request:{role:'qualification',operation:'control',context:observation.context,policy:vectors.policy,envelope,subject}};
+}
+
+test('Genuine qualification signature and candidate subject precede fixture creation and native calls',async t=>{
+ const auth=authority(t);let effects=0;
+ const owner={verifyHarness:async()=>{},open:async()=>{effects++;return {};},recheck:async()=>{},run:async()=>{effects++;},close:async()=>({actorsClosed:true,fixtureClosed:true})};
+ const invalid=JSON.parse(auth.request.envelope);invalid.signature=Buffer.alloc(64).toString('base64');
+ await assert.rejects(runWslNativeSuite({...auth,request:{...auth.request,envelope:canonicalJson(invalid)},owner}));
+ assert.equal(effects,0);
+ const changed=structuredClone(auth.record);changed.inventory.trees.native='d'.repeat(64);
+ await assert.rejects(runWslNativeSuite({...auth,record:changed,owner}),/subject mismatch/);assert.equal(effects,0);
+ await assert.rejects(runWslNativeSuite({...auth,request:{...auth.request,role:'production'},owner}),/qualification owner/);assert.equal(effects,0);
+});
+
+test('Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification',async t=>{
+ const auth=authority(t);let calls=0,closed=0;
+ const owner={verifyHarness:async()=>{},open:async(root:string)=>({root}),recheck:async()=>{},run:async(definition:{id:string;operation:string})=>{calls++;return {id:definition.id,operation:definition.operation};},close:async()=>{closed++;return {actorsClosed:true,fixtureClosed:true};}};
+ const simulated=await runWslNativeSuite({...auth,owner});assert.equal(simulated.phase,'passed');assert.equal(simulated.qualification,false);assert.equal(calls,simulated.plan.cases.length);assert.equal(closed,1);
+ const failed=await runWslNativeSuite({...auth,owner:{...owner,run:async()=>{throw new Error('missing native prerequisite');}}});assert.equal(failed.phase,'unavailable');assert.equal(failed.results[0].result,'fail');assert.equal(closed,2);
+ await assert.rejects(runWslNativeSuite({...auth,owner:{...owner,close:async()=>({actorsClosed:false,fixtureClosed:true})}}),/closure unavailable/);
+});
+
+test('Private native owner performs real parser and flock operations and proves exact child closure',t=>{
+ const root=mkdtempSync(join(tmpdir(),'insrc-native-owner-'));chmodSync(root,0o700);t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const worker=resolve('scripts/__tests__/fixtures/wsl-native-case-worker.mjs');
+ const workerSha256=createHash('sha256').update(readFileSync(worker)).digest('hex');
+ const definitions=[
+  {id:'parser-proof',operation:'parser',package:'node_modules/tree-sitter-javascript',variant:'default',sample:'const value = 1;'},
+  {id:'flock-proof',operation:'flock',package:'node_modules/fs-ext'},
+  {id:'native-only-package',operation:'addon-load',package:'node_modules/@duckdb/node-bindings-linux-x64',file:'node_modules/@duckdb/node-bindings-linux-x64/duckdb.node'},
+  {id:'parser-failure',operation:'parser',package:'node_modules/tree-sitter-javascript',variant:'default',sample:'function {'},
+ ];
+ for(const definition of definitions){
+  const directory=mkdtempSync(join(root,'case-'));chmodSync(directory,0o700);
+  const paths=['node_modules/tree-sitter/build/Release/tree_sitter_runtime_binding.node','node_modules/tree-sitter-javascript/prebuilds/linux-x64/tree-sitter-javascript.node','node_modules/fs-ext/build/Release/fs_ext.node','node_modules/@duckdb/node-bindings-linux-x64/duckdb.node'];
+  const nativePins=paths.map(path=>({path,sha256:createHash('sha256').update(readFileSync(path)).digest('hex')}));
+  const child=spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
+   input:JSON.stringify({node:process.execPath,candidate:process.cwd(),directory,definition,nativePins,workerSha256}),
+   env:{PATH:'/usr/bin:/bin'},encoding:'utf8',timeout:45000,maxBuffer:65536,
+  });
+  assert.ifError(child.error);assert.equal(child.signal,null);assert.equal(child.status,definition.id==='parser-failure'?2:0,child.stdout+'\n'+child.stderr);
+  const receipt=JSON.parse(child.stdout);assert.equal(receipt.actorsClosed,true);assert.equal(receipt.kernelNoChildren,true);
+  if(definition.id==='parser-failure')assert.equal(receipt.phase,'unavailable');
+  else{assert.equal(receipt.observed.id,definition.id);assert.ok(receipt.observed.nativeLoads.length>0);assert.ok(receipt.observed.libraries.length>0);}
+ }
+});
+
+test('Changed native bytes are refused before dlopen and the private owner still proves closure',t=>{
+ const root=mkdtempSync(join(tmpdir(),'insrc-native-drift-'));chmodSync(root,0o700);t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const directory=mkdtempSync(join(root,'case-'));chmodSync(directory,0o700);
+ const bytes=readFileSync('node_modules/fs-ext/build/Release/fs_ext.node');const expected=createHash('sha256').update(bytes).digest('hex');
+ bytes[0]=bytes[0]!^1;writeFileSync(join(root,'fixture.node'),bytes,{mode:0o600});
+ const workerSha256=createHash('sha256').update(readFileSync('scripts/__tests__/fixtures/wsl-native-case-worker.mjs')).digest('hex');
+ const child=spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
+  input:JSON.stringify({node:process.execPath,candidate:root,directory,workerSha256,nativePins:[{path:'fixture.node',sha256:expected}],definition:{id:'changed-native',operation:'addon-load',file:'fixture.node'}}),
+  env:{PATH:'/usr/bin:/bin'},encoding:'utf8',timeout:45000,maxBuffer:65536,
+ });
+ assert.ifError(child.error);assert.equal(child.signal,null);assert.equal(child.status,2);
+ const receipt=JSON.parse(child.stdout);assert.match(receipt.error,/native byte drift/);assert.equal(receipt.actorsClosed,true);assert.equal(receipt.kernelNoChildren,true);
+});

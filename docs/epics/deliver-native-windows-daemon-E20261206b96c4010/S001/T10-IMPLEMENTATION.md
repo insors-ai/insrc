@@ -1,5 +1,8 @@
 # S1 T10 — candidate native inventory
 
+**Current disposition:** fresh Windows/WSL development preparation and eleven
+focused source tests pass; registered T10 validation follows this checkpoint.
+
 This task adds a developer preparation producer and a read-only inventory. It
 does not issue grants, run application/native proving cases, install host packages,
 change installed launch paths or enable WSL production support. T11 owns native
@@ -107,3 +110,26 @@ cleanup never becomes passing evidence. Cleanup signals only kernel-confirmed
 owned child pidfds, and diagnostics/streams remain bounded. A real kernel test
 covers a naturally exited helper, a nonzero helper and a surviving helper, then
 requires ECHILD. T9's authenticated fixed-bootstrap monitor is unchanged.
+
+Final fresh development preparation passed against exact commit
+`d3bbccffb5ee80e49eb02fc00de2de2537f5e98c` in job
+`23b3c8d2-b890-4933-aa5b-037567a59a15`. It ran authenticated owned npm ci and
+all required daemon build stages, measured 682 package locations and 185
+native/build artifacts, recorded 27 build/provider tools, and reported no
+unavailable required input. The outer owner recorded one naturally exited
+adopted helper with exit code zero and proved ECHILD; both build coordinators
+also confirmed closure. No bootstrap-only closure refusal was overridden.
+
+The exact 853,310-byte inventory has SHA-256
+`03f671ba26f12ed240243fb8df8a6eefa2a0dfae733b31daa4d42bc903bfb389`.
+[Development result](../evidence/s1-t10-native-candidate-development-2026-12-08.json)
+and [complete inventory](../evidence/s1-t10-native-candidate-inventory-2026-12-08.json)
+retain source hashes, runtime/headers, package edges, native topology/ELF/system
+libraries, toolchain and build records. Export bytes were independently hashed.
+
+Focused run `821d5dc1-def6-42b6-a8bb-1551730e738e` rebuilt/typechecked and passed
+all eleven cases, with zero skips/failures and confirmed cleanup. The added
+recorded-evidence check validates current preparation-code hashes and the exact
+recorded candidate, not a relabeling of that candidate as a later source build.
+All records remain `qualification:false`; T11 actual native operations and T17
+final-candidate qualification remain required.

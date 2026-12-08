@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 const { inventoryWslCandidate, inventoryWslTools, requireSameWslNativeInventory } = await import(new URL('../wsl-native-inventory.mjs',import.meta.url).href);
@@ -158,4 +159,35 @@ else:raise AssertionError('owner fixture leaked a child')
 print('owned build child closure checked')
 `],{encoding:'utf8',timeout:20000});
  assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/owned build child closure checked/);
+});
+
+test('Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure',()=>{
+ const directory='docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence';
+ const proof=JSON.parse(readFileSync(join(directory,'s1-t10-native-candidate-development-2026-12-08.json'),'utf8'));
+ const digest=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
+ assert.equal(proof.qualification,false);
+ for(const [file,sha] of Object.entries(proof.sourceHashes))assert.equal(digest(readFileSync(file)),sha,file);
+ const bytes=readFileSync(join(directory,proof.inventoryFile));assert.equal(digest(bytes),proof.inventorySha256);
+ const record=JSON.parse(bytes.toString()),inventory=record.inventory;
+ assert.equal(record.qualification,false);assert.equal(record.sourceCommit,proof.sourceCommit);
+ assert.equal(record.producerSha256,proof.sourceHashes['scripts/prepare-wsl-native-candidate.mjs']);
+ assert.equal(proof.run.jobId,proof.dispatch.jobId);assert.equal(proof.run.build.exitCode,0);
+ const result=JSON.parse(proof.run.build.stdout);
+ assert.equal(result.phase,'completed');assert.equal(result.actorsClosed,true);assert.equal(result.sourceCommit,record.sourceCommit);
+ assert.equal(result.receipt.sha256,proof.inventorySha256);assert.equal(result.receipt.qualification,false);
+ assert.ok(result.adoptedClosed.length>0);assert.ok(result.adoptedClosed.every((p:{exitCode:number})=>p.exitCode===0));
+ assert.equal(record.cleanup.confirmedClosed,true);assert.equal(proof.innerCleanup.confirmedClosed,true);
+ assert.equal(record.prepared.buildExitCode,0);assert.equal(record.prepared.runId,record.buildRunId);
+ assert.equal(record.buildPolicy.nodeVersion,'22.22.1');assert.equal(record.buildPolicy.nativeHeaders,'owned-runtime/include/node');
+ assert.equal(record.buildPolicy.liveProviders,false);assert.notEqual(record.buildPolicy.userConfig,record.buildPolicy.globalConfig);
+ assert.equal(inventory.status,'measured');assert.deepEqual(inventory.unavailable,[]);
+ assert.equal(inventory.packages.length,result.packageCount);assert.equal(inventory.natives.length,result.nativeCount);
+ assert.equal(result.packageCount,682);assert.equal(result.nativeCount,185);
+ assert.equal(inventory.runtime.archiveSha256,'07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e');
+ assert.equal(inventory.runtime.node.elf.machine,'Advanced Micro Devices X86-64');assert.equal(inventory.runtime.node.elf.compatible,true);
+ assert.ok(inventory.tools.filter((t:{required:boolean})=>t.required).every((t:{status:string})=>t.status==='present'));
+ for(const name of ['tree-sitter','tree-sitter-typescript','lmdb','@lancedb/lancedb','@duckdb/node-api','fs-ext','keytar'])assert.ok(inventory.packages.some((p:{name:string})=>p.name===name),name);
+ assert.ok(inventory.natives.some((n:{hardlinkTo?:string})=>n.hardlinkTo!==undefined));
+ assert.ok(inventory.natives.filter((n:{candidate:boolean})=>n.candidate).every((n:{compatible:boolean})=>n.compatible));
+ assert.equal(proof.export.jobId,proof.export.dispatch.jobId);assert.equal(proof.export.inventorySha256,proof.inventorySha256);
 });

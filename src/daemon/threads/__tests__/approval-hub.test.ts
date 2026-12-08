@@ -14,7 +14,7 @@ import { MessageChannel } from 'node:worker_threads';
 
 import { ApprovalBroker } from '../../approval-broker.js';
 import type { ApprovalFrame } from '../../approval-broker.js';
-import { APPROVAL_ASK_OP, APPROVAL_CANCEL_OP, ApprovalHubHost, MAX_UNMATCHED_CANCELS, hubApprovalGate } from '../approval-hub.js';
+import { APPROVAL_ASK_OP, APPROVAL_CANCEL_OP, ApprovalHubHost, MAX_REMEMBERED_SETTLED, hubApprovalGate } from '../approval-hub.js';
 import { HubClient, serveHub } from '../channel.js';
 import type { ApprovalRequest } from '../../tools/types.js';
 
@@ -127,7 +127,7 @@ test("Reclaiming a channel cancels only that channel's requests", { timeout: 10_
 	} finally { x.close(); }
 });
 
-test('A cancel that crosses its reply is not kept for ever', { timeout: 10_000 }, async () => {
+test('A cancel that crosses its reply is not kept, and no early cancel is forgotten', { timeout: 10_000 }, async () => {
 	const x = exchange();
 	try {
 		const { gate, hub, main } = x.connect();
@@ -136,10 +136,13 @@ test('A cancel that crosses its reply is not kept for ever', { timeout: 10_000 }
 		x.broker.answer('s', 'approve');
 		await settled;
 		hub.send(APPROVAL_CANCEL_OP, { requestId: 's' });
-		for (let i = 0; i < MAX_UNMATCHED_CANCELS * 2; i++) hub.send(APPROVAL_CANCEL_OP, { requestId: `c${i}` });
-		// A request answered after the cancels shows they have all been handled; the newest is still remembered.
-		assert.equal(await hub.request(APPROVAL_ASK_OP, request(`c${MAX_UNMATCHED_CANCELS * 2 - 1}`)), 'cancelled');
-		assert.equal(x.host._unmatchedCancelsForTests(main), MAX_UNMATCHED_CANCELS - 1);
-		assert.equal(x.broker.pendingCount, 0);
+		const early = Array.from({ length: MAX_REMEMBERED_SETTLED * 2 }, (_, i) => `c${i}`);
+		for (const requestId of early) hub.send(APPROVAL_CANCEL_OP, { requestId });
+		// The oldest is asked first: it is still remembered, however many came after it.
+		assert.equal(await hub.request(APPROVAL_ASK_OP, request('c0')), 'cancelled');
+		assert.equal(x.host._unmatchedCancelsForTests(main), early.length - 1, 'the late cancel of s was not kept');
+		for (const requestId of early.slice(1)) assert.equal(await hub.request(APPROVAL_ASK_OP, request(requestId)), 'cancelled');
+		assert.equal(x.host._unmatchedCancelsForTests(main), 0);
+		assert.deepEqual(shown(x.frames), ['s'], 'none of the cancelled requests was shown');
 	} finally { x.close(); }
 });

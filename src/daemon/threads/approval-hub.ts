@@ -28,10 +28,10 @@ export const APPROVAL_ASK_OP = 'approval.ask';
 export const APPROVAL_CANCEL_OP = 'approval.cancel';
 
 /**
- * How many cancels with no waiting request one channel keeps. A cancel can cross its own reply on the way, and
- * nothing then asks for that id again, so the oldest are dropped.
+ * How many finished requests one channel remembers. A cancel can cross its own reply on the way; for a remembered
+ * request it is ignored, and so not mistaken for a cancel that is ahead of its request, which is kept.
  */
-export const MAX_UNMATCHED_CANCELS = 32;
+export const MAX_REMEMBERED_SETTLED = 32;
 
 /** The worker's gate. */
 export function hubApprovalGate(hub: Pick<HubClient, 'request' | 'send'>): ApprovalGate {
@@ -62,6 +62,8 @@ interface Channel {
 	readonly waiting: Map<string, AbortController>;
 	/** Cancels that were handled before their request. */
 	readonly cancelled: Set<string>;
+	/** The last requests that finished, oldest first. */
+	readonly settled: Set<string>;
 }
 
 /** The main thread's end, serving every worker's channel against the daemon's one gate. */
@@ -95,17 +97,20 @@ export class ApprovalHubHost {
 		const controller = new AbortController();
 		state.waiting.set(request.requestId, controller);
 		try { return await this.gate.ask(request, controller.signal); }
-		finally { state.waiting.delete(request.requestId); }
+		finally {
+			state.waiting.delete(request.requestId);
+			state.settled.add(request.requestId);
+			// A set keeps insertion order, so the first is the oldest.
+			if (state.settled.size > MAX_REMEMBERED_SETTLED) state.settled.delete(state.settled.values().next().value!);
+		}
 	}
 
 	private cancel(channel: object, requestId: string): void {
 		if (this.reclaimed.has(channel)) return;
 		const state = this.channel(channel);
 		const waiting = state.waiting.get(requestId);
-		if (waiting !== undefined) { waiting.abort(); return; }
-		state.cancelled.add(requestId);
-		// A set keeps insertion order, so the first is the oldest.
-		if (state.cancelled.size > MAX_UNMATCHED_CANCELS) state.cancelled.delete(state.cancelled.values().next().value!);
+		if (waiting !== undefined) waiting.abort();
+		else if (!state.settled.has(requestId)) state.cancelled.add(requestId);
 	}
 
 	/** Test seam: how many unmatched cancels the channel holds. */
@@ -115,7 +120,7 @@ export class ApprovalHubHost {
 
 	private channel(channel: object): Channel {
 		let state = this.channels.get(channel);
-		if (state === undefined) this.channels.set(channel, state = { waiting: new Map(), cancelled: new Set() });
+		if (state === undefined) this.channels.set(channel, state = { waiting: new Map(), cancelled: new Set(), settled: new Set() });
 		return state;
 	}
 }

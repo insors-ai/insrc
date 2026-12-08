@@ -1,0 +1,155 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t11",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Exercise every parser grammar, LMDB and Lance persistence, DuckDB query, flock and required native/helper load paths through candidate resolution. Any additional inventoried native component has a declared proving load/operation case.",
+        "satisfied": true,
+        "evidence": "The case policy covers all installed grammar locations and 185 inventoried artifacts, including 52 runtime entries. Operations implement actual parsing, LMDB/Lance reopen-and-delete, DuckDB SELECT, flock contention and explicit addon/library/helper loads. Candidate resolution and native hashes are checked. Retained WSL evidence records all 70 cases completed; the daemon-passed tests verify inventory coverage, evidence hashes and required operations."
+      },
+      {
+        "check": "Credential CRUD uses synthetic data in a disposable D-Bus/Secret Service session with confirmed deletion. No user keychain/credential copy or product CLI direct store access.",
+        "satisfied": true,
+        "evidence": "The Python owner launches private dbus-daemon and gnome-keyring-daemon processes with fixture-local HOME/XDG directories. The credential operation uses random synthetic values and asserts absent/set/read/delete/absent. Retained evidence reports synthetic-crud-deletion-confirmed and closed service children. No user credential copying or product CLI store access appears in the implementation."
+      },
+      {
+        "check": "Retain owned child/fixture closure and bounded logs/case IDs/expected and observed outcomes; missing required case/dependency/closure is unavailable/fail, not skip/pass.",
+        "satisfied": true,
+        "evidence": "Owners enforce deadlines, bounded streams, retained pidfds, service stop/wait and kernel ECHILD confirmation. Results retain case definitions, IDs, observations, logs and 70 closure receipts outside case roots. Missing packages, unknown components, failed cases and uncertain closure fail or become unavailable. Daemon-passed tests exercise these refusals, real parser/flock/native loads, failed-child closure and recorded full-suite evidence."
+      },
+      {
+        "check": "Use only isolated fixture namespaces under matching qualification grants; no full backend/provider/lifecycle suite or destructive cleanup is claimed.",
+        "satisfied": true,
+        "evidence": "Signed qualification admission binds the candidate subject, enrollment, harness and fixture namespace before fixture creation. Recorded fixtures reside under the isolated qualification anchor. Changes are confined to native fixture scripts, focused tests and supporting evidence/documentation. Fixture data is explicitly retained after handle/process closure; evidence remains qualification:false and makes no full-suite or destructive-cleanup claim."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "All acceptance checks are supported by the implementation and retained execution evidence; the required smoke tests substantiate their claims and passed in the daemon run.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10044,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-tSWnJh/report.tap scripts/__tests__/wsl-native-cases.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 852,
+        "outputTail": "TAP version 13\n# Subtest: Native case policy accounts for every measured runtime artifact and all shipped grammar versions\nok 1 - Native case policy accounts for every measured runtime artifact and all shipped grammar versions\n  ---\n  duration_ms: 9.059719\n  type: 'test'\n  ...\n# Subtest: Unknown added native components unsupported bytes and missing required packages cannot inherit a pass\nok 2 - Unknown added native components unsupported bytes and missing required packages cannot inherit a pass\n  ---\n  duration_ms: 15.083848\n  type: 'test'\n  ...\n# Subtest: Native execution subject excludes case identities but binds code runtime compiler and policy bytes\nok 3 - Native execution subject excludes case identities but binds code runtime compiler and policy bytes\n  ---\n  duration_ms: 11.187815\n  type: 'test'\n  ...\n# Subtest: Genuine qualification signature and candidate subject precede fixture creation and native calls\nok 4 - Genuine qualification signature and candidate subject precede fixture creation and native calls\n  ---\n  duration_ms: 26.293674\n  type: 'test'\n  ...\n# Subtest: Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification\nok 5 - Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification\n  ---\n  duration_ms: 42.786745\n  type: 'test'\n  ...\n# Subtest: Private native owner performs real parser and flock operations and proves exact child closure\nok 6 - Private native owner performs real parser and flock operations and proves exact child closure\n  ---\n  duration_ms: 291.843325\n  type: 'test'\n  ...\n# Subtest: Changed native bytes are refused before dlopen and the private owner still proves closure\nok 7 - Changed native bytes are refused before dlopen and the private owner still proves closure\n  ---\n  duration_ms: 46.445137\n  type: 'test'\n  ...\n# Subtest: Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure\nok 8 - Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure\n  ---\n  duration_ms: 7.513824\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 453.485657\n",
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-native-cases.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-tSWnJh/report.tap scripts/__tests__/wsl-native-cases.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 852,
+            "titles": [
+              {
+                "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Unknown added native components unsupported bytes and missing required packages cannot inherit a pass",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Native execution subject excludes case identities but binds code runtime compiler and policy bytes",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Genuine qualification signature and candidate subject precede fixture creation and native calls",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Private native owner performs real parser and flock operations and proves exact child closure",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Changed native bytes are refused before dlopen and the private owner still proves closure",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/scripts___tests___wsl-native-cases.test.ts.1796740279868.12615.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "Disposable native fixtures prove parser/storage/flock/credential operations and exact owned closure",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Unknown added native components unsupported bytes and missing required packages cannot inherit a pass",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Native execution subject excludes case identities but binds code runtime compiler and policy bytes",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Genuine qualification signature and candidate subject precede fixture creation and native calls",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Private native owner performs real parser and flock operations and proves exact child closure",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Changed native bytes are refused before dlopen and the private owner still proves closure",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 78 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 86 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -255,3 +255,26 @@ Run at 2026-12-08T12:39:13.057Z on commit `def8b964a`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `scripts/__tests__/wsl-native-inventory.test.ts` | 0 | 11 | 6 s |  |
+
+## t11
+
+Run at 2026-12-08T14:31:20.668Z on commit `d7a6b4ec6`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**smoke: Disposable native fixtures prove parser/storage/flock/credential operations and exact owned closure**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Native case policy accounts for every measured runtime artifact and all shipped grammar versions | `scripts/__tests__/wsl-native-cases.test.ts` |
+| pass | Unknown added native components unsupported bytes and missing required packages cannot inherit a pass | `scripts/__tests__/wsl-native-cases.test.ts` |
+| pass | Native execution subject excludes case identities but binds code runtime compiler and policy bytes | `scripts/__tests__/wsl-native-cases.test.ts` |
+| pass | Genuine qualification signature and candidate subject precede fixture creation and native calls | `scripts/__tests__/wsl-native-cases.test.ts` |
+| pass | Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification | `scripts/__tests__/wsl-native-cases.test.ts` |
+| pass | Private native owner performs real parser and flock operations and proves exact child closure | `scripts/__tests__/wsl-native-cases.test.ts` |
+| pass | Changed native bytes are refused before dlopen and the private owner still proves closure | `scripts/__tests__/wsl-native-cases.test.ts` |
+| pass | Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure | `scripts/__tests__/wsl-native-cases.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `scripts/__tests__/wsl-native-cases.test.ts` | 0 | 8 | 0.9 s |  |

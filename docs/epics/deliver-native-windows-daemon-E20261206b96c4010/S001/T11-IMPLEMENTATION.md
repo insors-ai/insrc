@@ -3,8 +3,8 @@
 The corrected development run passed all 70 cases on the retained T10 candidate
 in Ubuntu-24.04 WSL, as subhoghosh (UID 1000). Its final admission remeasured the
 candidate inventory. Every case owner and the outer controller confirmed actual
-child closure. Registered task validation is the next gate; the cumulative S1
-BUILD remains open until all 17 tasks finish.
+child closure. Registered T11 validation passed: all four acceptance checks, clean typecheck
+and eight mapped tests. The cumulative S1 BUILD remains open until all 17 tasks finish.
 
 The candidate is source commit `d3bbccffb5ee80e49eb02fc00de2de2537f5e98c`, with
 owned Node 22.22.1, ABI 127. Harness implementation is `1f4caaa9f` plus
@@ -75,3 +75,6 @@ This is development evidence under isolated ephemeral qualification authority.
 It is explicitly `qualification:false`. Final fresh build/support qualification
 and production-facing entry guards remain T12–T17 work; no production activation
 or human BUILD approval is claimed here.
+
+The [registered gate receipt](../evidence/s1-t11-registered-gate-2026-12-08.json)
+records the daemon-run checks. No partial BUILD was presented or approved.

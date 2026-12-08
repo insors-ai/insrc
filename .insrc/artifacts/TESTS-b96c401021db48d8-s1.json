@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 14,
-        "contentHash": "03cd57f66cdf15cb4b8561ddd79c9b7878f415d688404dd3babb834f444ffc04",
-        "at": "2026-12-08T12:39:13.132Z",
+        "number": 15,
+        "contentHash": "a0fcb7a60e6670ccbcb76b3442f5a073697b50968bbf99e4a3cd7b4fc6728817",
+        "at": "2026-12-08T14:31:20.749Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-08T12:39:13.057Z",
+    "updatedAt": "2026-12-08T14:31:20.668Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 14
+    "revision": 15
   },
   "body": {
     "tasks": [
@@ -1089,6 +1089,105 @@
               },
               {
                 "title": "Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t11",
+        "commit": "d7a6b4ec6",
+        "ranAt": "2026-12-08T14:31:20.668Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Disposable native fixtures prove parser/storage/flock/credential operations and exact owned closure",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Unknown added native components unsupported bytes and missing required packages cannot inherit a pass",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Native execution subject excludes case identities but binds code runtime compiler and policy bytes",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Genuine qualification signature and candidate subject precede fixture creation and native calls",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Private native owner performs real parser and flock operations and proves exact child closure",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Changed native bytes are refused before dlopen and the private owner still proves closure",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-native-cases.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 852,
+            "titles": [
+              {
+                "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
+                "result": "pass"
+              },
+              {
+                "title": "Unknown added native components unsupported bytes and missing required packages cannot inherit a pass",
+                "result": "pass"
+              },
+              {
+                "title": "Native execution subject excludes case identities but binds code runtime compiler and policy bytes",
+                "result": "pass"
+              },
+              {
+                "title": "Genuine qualification signature and candidate subject precede fixture creation and native calls",
+                "result": "pass"
+              },
+              {
+                "title": "Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification",
+                "result": "pass"
+              },
+              {
+                "title": "Private native owner performs real parser and flock operations and proves exact child closure",
+                "result": "pass"
+              },
+              {
+                "title": "Changed native bytes are refused before dlopen and the private owner still proves closure",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
                 "result": "pass"
               }
             ],

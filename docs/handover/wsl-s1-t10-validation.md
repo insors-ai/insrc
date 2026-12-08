@@ -78,3 +78,10 @@ The latest frozen harness sources are 1f4caaa9f plus 6864d07a0.
 Earlier failed/unused preparations are retained under .insrc/tmp/t11-wsl/attempt*.
 The current private controller/issuer is .insrc/tmp/t11-wsl; never print its
 issuer keys or fixture bridge tokens. No foreground guest job remains active.
+
+T11 registered validation now passed all four acceptance checks, typecheck and
+eight mapped cases. Its receipt is evidence/s1-t11-registered-gate-2026-12-08.json.
+T1–T11 are registered-passed; T12–T17 remain. The S1 BUILD is still draft and
+must not be presented/approved until all 17 tasks finish. Source commits are
+1f4caaa9f and 6864d07a0; complete proof is d7a6b4ec6. The next activity is T12
+admission/analysis for installed shell/runtime guards.

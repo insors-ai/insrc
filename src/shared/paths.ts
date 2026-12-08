@@ -1,7 +1,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { observeWslPresence } from './wsl-environment.js';
-import { wslEntryPathContext } from './wsl-entry-context.js';
+import { currentWslEntryPathOwner } from './wsl-entry-context.js';
 
 function layout(INSRC_DIR: string, LOG_DIR: string) { return {
   insrc:       INSRC_DIR,
@@ -141,7 +141,7 @@ export const PATHS: typeof native = new Proxy(native, {
   get(target, property, receiver) {
     const presence = observeWslPresence();
     if (presence === 'native-linux' || presence === 'other-platform') return Reflect.get(target, property, receiver);
-    const owner = wslEntryPathContext.getStore();
+    const owner = currentWslEntryPathOwner();
     if (!owner) throw new Error('WSL application paths require authenticated entry admission');
     const context = owner(), key = context.stateRoot + ':' + context.qualification;
     let paths = scoped.get(key);

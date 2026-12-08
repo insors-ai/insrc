@@ -6,11 +6,11 @@ import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { observeWslPresence } from './wsl-environment.js';
 import { WslAdmissionVerifier } from './wsl-runtime-admission.js';
-import type { WslAdmissionRequest } from './wsl-runtime-admission.js';
+import type { WslAdmissionRequest, WslApplicationOperation } from './wsl-runtime-admission.js';
 import type { OwnedToolchain } from './owned-node-runtime.js';
 import { parseWslJson } from './wsl-codec.js';
 import { canonicalJson } from '../design/corpus/canonical.js';
-import { wslEntryPathContext } from './wsl-entry-context.js';
+import { wslEntryPathContext, installWslApplicationPathOwner } from './wsl-entry-context.js';
 export { WslAdmissionVerifier, wslAuthoritySigningBytes } from './wsl-runtime-admission.js';
 export { WslAdmissionFloorStore } from './wsl-floor-store.js';
 export { WslLinuxAnchorStore } from './wsl-enrollment.js';
@@ -33,6 +33,13 @@ export interface WslEntryScope {
 }
 const admitted = new WeakSet<WslEntryLease>();
 const current = new AsyncLocalStorage<WslEntryLease>();
+let application: WslEntryLease | undefined;
+function nativeApplication(presence: ReturnType<typeof observeWslPresence>): boolean {
+ if (presence === 'native-linux') return true;
+ if (presence !== 'other-platform') return false;
+ if (process.platform === 'darwin') return true;
+ throw new Error('Unsupported native backend platform; Windows applications must run within WSL');
+}
 
 /** In-process trusted owner composition. No wire boolean, environment variable
  * or serialized admission reference can create this lease. The fixed packaged
@@ -59,6 +66,7 @@ export class WslEntryLease {
   const lease = new WslEntryLease(verifier, retained, owned, closeOwner, decision.bootId); admitted.add(lease); return lease;
  }
  get role(): 'qualification' | 'production' { return this.request.role; }
+ get operation(): WslApplicationOperation { return this.request.operation; }
  async recheck(root: string, stateRoot = this.scope.stateRoot): Promise<void> {
   if (!admitted.has(this) || this.closed || !this.scope.installations.some(value => value.root === realpathSync(root))
    || stateRoot !== this.scope.stateRoot) throw new Error('WSL entry context differs from its owned installation');
@@ -87,8 +95,8 @@ export class WslEntryLease {
  * application is admitted by the retained owner, never by MODE=bootstrap. */
 export async function requireWslEntry(installationRoot: string | undefined, stateRoot: string): Promise<OwnedToolchain | undefined> {
  const presence = observeWslPresence();
- if (presence === 'other-platform' || presence === 'native-linux') return undefined;
- const lease = current.getStore();
+ if (nativeApplication(presence)) return undefined;
+ const lease = current.getStore() ?? application;
  if (!lease || !admitted.has(lease)) throw new Error('WSL application entry is unqualified: authenticated enrolled owner required before fallback');
  const root = installationRoot ?? lease.scope.installations[0]!.root;
  await lease.recheck(root, stateRoot); return lease.installation(root).toolchain;
@@ -108,7 +116,7 @@ function regular(path: string, limit: number): Buffer {
 
 /** Independent installer code authentication only. It cannot mint application
  * admission: the authenticated factory must still return a genuine sc2 lease. */
-export async function openInstalledWslEntry(root: string, operation: 'cli' | 'mcp' | 'control'): Promise<WslEntryLease> {
+export async function openInstalledWslEntry(root: string, operation: WslApplicationOperation): Promise<WslEntryLease> {
  if (!installerKey || !payloadDigest || realpathSync(root) !== root) throw new Error('Authenticated WSL installed owner is unavailable');
  const assets = join(root, 'out/wsl-owner'), wire = regular(join(assets, 'assets.v1.json'), 1024 * 1024);
  const key = createPublicKey({ key: Buffer.from(installerKey, 'base64'), format: 'der', type: 'spki' });
@@ -128,15 +136,21 @@ export async function openInstalledWslEntry(root: string, operation: 'cli' | 'mc
   if (realpathSync(path) !== path || createHash('sha256').update(regular(path, 64 * 1024 * 1024)).digest('hex') !== entry.sha256) throw new Error('Changed WSL entry owner bytes');
  }
  if (!seen.has('out/wsl-owner/factory.mjs') || !seen.has('out/shared/wsl-entry-admission.js')) throw new Error('Incomplete WSL entry code inventory');
+ const runtime = manifest.runtime as { executables?: { path: string; sha256: string }[] };
+ const executable = runtime?.executables?.find(value => value.path === realpathSync(process.execPath));
+ if (!executable || createHash('sha256').update(regular(executable.path, 268435456)).digest('hex') !== executable.sha256) throw new Error('WSL entry requires its authenticated owned Node before loading the owner');
  const factory = await import(pathToFileURL(join(assets, 'factory.mjs')).href) as { open: (operation: string, root: string) => Promise<unknown> };
  const lease = await factory.open(operation, root);
  if (!(lease instanceof WslEntryLease) || !admitted.has(lease)) throw new Error('WSL entry factory did not return a genuine application owner');
- try { await lease.recheck(root); return lease; } catch (error) { await lease.close(); throw error; }
+ try {
+  if (lease.operation !== operation) throw new Error('WSL entry owner returned a different application operation');
+  await lease.recheck(root); return lease;
+ } catch (error) { await lease.close(); throw error; }
 }
 
-export async function withInstalledWslEntry<T>(root: string, operation: 'cli' | 'mcp' | 'control', action: () => Promise<T>): Promise<T> {
+export async function withInstalledWslEntry<T>(root: string, operation: WslApplicationOperation, action: () => Promise<T>): Promise<T> {
  const presence = observeWslPresence();
- if (presence === 'other-platform' || presence === 'native-linux') return action();
+ if (nativeApplication(presence)) return action();
  const lease = await openInstalledWslEntry(root, operation);
  try {
   if (realpathSync(process.execPath) !== lease.installation(root).runtime) throw new Error('WSL application is running a different owned runtime');
@@ -144,13 +158,45 @@ export async function withInstalledWslEntry<T>(root: string, operation: 'cli' | 
  } finally { await lease.close(); }
 }
 
+/** The installed application keeps its in-process admission through callbacks
+ * and pre-existing Node ports. It is not a process supervisor or an external
+ * ownership grant. Native startup remains the original dynamic body import.
+ * Healthy natural completion closes pins; existing fatal/SIGKILL paths retain
+ * their kernel-only exit semantics and never gain a native exit hook. */
+export async function runInstalledWslApplication(root: string, operation: WslApplicationOperation, loadBody: () => Promise<unknown>): Promise<void> {
+ const presence = observeWslPresence();
+ if (nativeApplication(presence)) { await loadBody(); return; }
+ const lease = await openInstalledWslEntry(root, operation);
+ let removePaths = (): void => {}, closing: Promise<void> | undefined;
+ const close = (): Promise<void> => closing ??= (async () => {
+  process.off('beforeExit', beforeExit);
+  if (application === lease) application = undefined;
+  removePaths(); await lease.close();
+ })();
+ const beforeExit = (): void => { void close().catch(error => {
+  process.stderr.write(`WSL entry closure unavailable: ${String(error instanceof Error ? error.message : error).slice(0, 2048)}\n`);
+  process.exitCode = 2;
+ }); };
+ try {
+  if (realpathSync(process.execPath) !== lease.installation(root).runtime) throw new Error('WSL application is running a different owned runtime');
+  if (application) throw new Error('WSL application entry already installed');
+  application = lease;
+  removePaths = installWslApplicationPathOwner(() => {
+   if (!admitted.has(lease)) throw new Error('WSL application paths outlived their entry');
+   return { stateRoot: lease.scope.stateRoot, qualification: lease.role === 'qualification' };
+  });
+  process.once('beforeExit', beforeExit);
+  await lease.run(root, loadBody);
+ } catch (error) { await close(); throw error; }
+}
+
 /** Called only while importing the application body after entry admission.
  * Native Linux/macOS retain their existing layout; qualified WSL state comes
  * from the live binding rather than an environment-selected alternate home. */
 export function wslEntryPaths(): { stateRoot: string; qualification: boolean } | undefined {
  const presence = observeWslPresence();
- if (presence === 'other-platform' || presence === 'native-linux') return undefined;
- const lease = current.getStore();
+ if (nativeApplication(presence)) return undefined;
+ const lease = current.getStore() ?? application;
  if (!lease || !admitted.has(lease)) throw new Error('WSL application paths require entry admission');
  return { stateRoot: lease.scope.stateRoot, qualification: lease.role === 'qualification' };
 }

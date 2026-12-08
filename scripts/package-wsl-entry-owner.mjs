@@ -3,7 +3,7 @@
 // or grant issuer. A prepared capsule still needs separate sc2 application proof.
 import assert from 'node:assert/strict';
 import { createHash,createPrivateKey,createPublicKey,sign,constants } from 'node:crypto';
-import { mkdirSync,writeFileSync,readFileSync,realpathSync,mkdtempSync,rmSync } from 'node:fs';
+import { mkdirSync,writeFileSync,readFileSync,realpathSync,mkdtempSync,rmSync,existsSync } from 'node:fs';
 import { join,dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { build,stop } from 'esbuild';
@@ -39,7 +39,12 @@ export async function packageWslEntryOwner({sourceRoot,installationRoot,runtimeR
   put('out/wsl-owner/runtime-inventory.v1.json',Buffer.from(runtimeInventory(runtime)));
   for(const name of ['fs-ext.js','package.json','build/Release/fs_ext.node'])put('node_modules/fs-ext/'+name,readFileSync(join(source,'node_modules/fs-ext',name)));
   files.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
-  const runtimeDescriptor={root:runtime,inventory:'out/wsl-owner/runtime-inventory.v1.json'};
+  const runtimeDescriptor={root:runtime,inventory:'out/wsl-owner/runtime-inventory.v1.json',
+   executables:[join(runtime,'bin/node'),...(existsSync(join(root,'tools/node'))?[join(root,'tools/node')]:[])].map(path=>{
+    assert.equal(realpathSync(path),path);const sha256=hash(readFileSync(path));
+    assert.equal(sha256,hash(readFileSync(join(runtime,'bin/node'))),'application Node must match the authenticated official runtime');
+    return {path,sha256};
+   })};
   const payloadDigest=hash(canonicalJson({files,runtime:runtimeDescriptor},1048576));
   const core=await build({absWorkingDir:source,entryPoints:['src/shared/wsl-entry-admission.ts'],bundle:true,platform:'node',format:'esm',target:'node22',write:false,logLevel:'silent',
    banner:{js:'import { createRequire as __createRequire } from "node:module";const require=__createRequire(import.meta.url);'},

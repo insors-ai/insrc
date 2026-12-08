@@ -81,6 +81,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
+import { createQaRetentionGuard } from './chat/qa-session-routing.js';
 import { createFallbackEvictionGuard, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
 import { areSessionFilesIgnored, canonicalPath, createKnownSessionIds, isLocalRootContractHeld, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
@@ -729,7 +730,8 @@ export function activate(context: vscode.ExtensionContext): void {
         raw.save(s, opts); // forward save options (e.g. replaceFrom replay cuts) untouched
       },
     });
-    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    let qaEvictionGuard: (sessionId: string) => boolean = () => false;
+    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id) });
     // While the local root fails git verification, writes to it are refused outright (writeGuard)
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
@@ -738,7 +740,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // tracked transcripts under the root — are re-verified on EVERY write/read-repair, so a rule
     // removal or a newly tracked file inside the 30 s window still refuses local writes.
     const localWriteAllowed = (id: string): boolean => isLocalRootSafe() && isLocalRootContractHeld(chatProjectRoot) && areSessionFilesIgnored(chatProjectRoot, id);
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
     // Only FALLBACK evictions may suppress a promoted id's local copy — legacy/local evictions of
     // a duplicate id must not. Kept in a DURABLE append-only registry beside the fallback root, so
     // suppression survives extension reloads and is shared with other windows.
@@ -755,9 +757,10 @@ export function activate(context: vscode.ExtensionContext): void {
       lockRoot,
       logger: panelLog,
       maxSessions: 200,
-      evictGuard: (id) => fallbackEvictionGuard(id),
+      evictGuard: (id) => qaEvictionGuard(id) && fallbackEvictionGuard(id),
       onEvict: (id) => onSessionEvict(id),
     });
+    qaEvictionGuard = createQaRetentionGuard([localChatStore, fallbackChatStore, legacyChatStore]);
     fallbackEvictionGuard = createFallbackEvictionGuard({ local: localChatStore, fallback: fallbackChatStore, promoted: promotedIds, evicted: fallbackEvictedIds });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
     // in-session ignore-rule change redirects them), else to the private fallback. Both candidates

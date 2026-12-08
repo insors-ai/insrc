@@ -424,7 +424,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
             inspectQaSession(raw, { repoKey: deps.repoKey, sessionId: id }).kind === 'supported';
         } catch { /* preserve unsupported raw state */ }
       }
-      if (previous === undefined && torn && qaRepairAllowed && (deps.repairOnRead?.(id) ?? true)) {
+      if (previous === undefined && torn && qaRepairAllowed && qaCapability.canWrite?.(id) === true && (deps.repairOnRead?.(id) ?? true)) {
         const release = acquire(id, 0);
         try {
           if (release !== undefined && fs.stat(p.backup) === undefined && fs.readText(p.head) === headText &&
@@ -482,6 +482,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
           try { if (!qaMayEvict(parseQaProtectedHead(text!), deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id })) continue; }
           catch { continue; }
         }
+        if (qaCapability.canEvict?.(head.id) !== true) continue;
         heads.push(head);
       }
     }
@@ -528,6 +529,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // (Pre-checked in save(); defense here.) Refuse loudly — never delete without the record.
       throw new WriteRefusedError(head.id, deps.root);
     }
+    if (qaCapability.canEvict?.(head.id) !== true) throw new QaSessionWriteRefused();
     try {
       fs.remove(p.head); // the head first: a session without a head is not a session
       fs.remove(p.rows);
@@ -568,6 +570,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const saveLocked = (incoming: ChatSession, opts?: SaveOptions): void => {
+    if (qaCapability.canWrite?.(incoming.id) !== true) throw new QaSessionWriteRefused();
     // Q&A authority is independent of legacy activity timestamps and mutable cached objects.
     const qaPath = paths(incoming.id).head;
     const qaBefore = fs.readText(qaPath);
@@ -856,8 +859,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     return out;
   };
 
-  const store: ChatSessionStore & { hasHead(id: string): boolean } = {
-    qa: createQaFileCapability({ root: deps.root, repoKey: deps.repoKey, lockRoot: deps.lockRoot, fs, paths,
+  const qaCapability = createQaFileCapability({ root: deps.root, repoKey: deps.repoKey, lockRoot: deps.lockRoot, fs, paths,
       writeGuard: deps.writeGuard, store: () => store, presence: id => {
       try {
         const text = fs.readText(paths(id).head);
@@ -867,7 +869,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         const core = parseHead(text);
         return core !== undefined && core.id === id ? 'absent' : 'unknown';
       } catch { return 'unknown'; }
-    } }),
+    } });
+  const store: ChatSessionStore & { hasHead(id: string): boolean } = {
+    qa: qaCapability,
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
       const session = draft(provider, run);

@@ -7,6 +7,7 @@ import { createFileChatSessionStore, sessionPaths } from '../session-file-store.
 import { createFallbackEvictionGuard, createInMemoryChatSessionStore, createMementoChatSessionStore, createMergedChatSessionStore, createVerifiedStore, INDEX_KEY, SESSION_PREFIX } from '../session-store.js';
 import type { ChatSessionStore, MementoLike } from '../session-store.js';
 import type { QaHostStore, QaMemoryContext, QaMutationResult, QaRecord } from '../../../../src/shared/chat-qa.js';
+import { createQaRetentionGuard } from '../qa-session-routing.js';
 import { QaSessionWriteRefused } from '../qa-session-guards.js';
 import { qaPending, qaScope, qaState } from './qa-session-fixture.js';
 
@@ -163,4 +164,38 @@ test('native completed retention preserves unsupported live and unreadable Q&A h
     assert.equal(f.bytes('fallback'), undefined, 'a sole supported completed home follows the existing cap');
     assert.equal(f.evictionLog.has(f.initial.id), true); assert.equal(f.promoted.has(f.initial.id), true);
   } finally { f.close(); }
+});
+
+
+test('retention cannot resolve conflicting Q&A authority in any physical root pair', async () => {
+  for (const pair of [['local', 'fallback'], ['local', 'global'], ['fallback', 'global']] as const) {
+    const [first, second] = pair, f = fixture(first, 1);
+    try {
+      const port = await f.admit();
+      saved(await port.mutate({ kind: 'resolve', target: { identity: f.record.identity, expectedRevision: 1, viewGeneration: 1 }, resolutionId: 'done', outcome: { kind: 'cancelled' } }));
+      for (const [expectedRevision, next] of [
+        [2, { state: 'launch-intent', resolutionId: 'done', attemptId: 'attempt' }],
+        [3, { state: 'running', resolutionId: 'done', attemptId: 'attempt', continuationTurnId: 'continuation', pid: 123, startedAt: 456 }],
+        [4, { state: 'completed', resolutionId: 'done', continuationTurnId: 'continuation' }],
+      ] as const) saved(await port.commitHost({ kind: 'delivery-transition', identity: f.record.identity, expectedRevision, resolutionId: 'done', ownershipToken: 'owner', next }));
+      const original = f.bytes(first)!, sourcePaths = sessionPaths(f.roots[first], f.initial.id), targetPaths = sessionPaths(f.roots[second], f.initial.id);
+      mkdirSync(f.roots[second], { recursive: true });
+      const divergent = JSON.parse(original); divergent.qaState.records[0].revision += 100; divergent.qaState.records[0].terminal.response.outcome = { kind: 'rejected' };
+      const duplicate = JSON.stringify(divergent); writeFileSync(targetPaths.head, duplicate); writeFileSync(targetPaths.rows, readFileSync(sourcePaths.rows));
+      const globalGuard = createQaRetentionGuard([f.local, f.fallback, f.global]);
+      assert.equal(globalGuard(f.initial.id), false);
+      assert.equal((await f.merged.qa!.inspect!(qaScope)).capability.safeToMutate, false);
+      assert.throws(() => f[first].save({ ...f[first].get(f.initial.id)!, title: 'Cannot modify a conflicting root directly' }), QaSessionWriteRefused);
+      const native = await f[first].qa!.bind!(f.context);
+      const refusedNative = await native.commitHost({ kind: 'admit', identity: f.record.identity, request: f.record.request, proof: f.proof });
+      assert.equal(refusedNative.ok, false, 'a concrete capability also observes registered conflicting peers');
+      for (const root of pair) {
+        const draft = f[root].draft('codex'); f[root].save({ ...draft, id: root + '-new' });
+        assert.equal(f.bytes(first), original); assert.equal(f.bytes(second), duplicate, 'cap pressure retains both completed copies');
+      }
+      assert.equal((await f.merged.qa!.inspect!(qaScope)).capability.safeToMutate, false, 'retention cannot silently restore mutation authority');
+      refused(await port.mutate(f.patch(5)), 'unsupported');
+      assert.equal(f.notes, 0, 'no suppression marker is recorded for a conflicting owner');
+    } finally { f.close(); }
+  }
 });

@@ -1474,6 +1474,7 @@ export function createFallbackEvictionGuard(deps: {
 }): (sessionId: string) => boolean {
   return (id) => {
     const qaAbsent = () => qaPresenceOf(deps.local, id) === 'absent' && qaPresenceOf(deps.fallback, id) === 'absent';
+    if (deps.fallback.qa?.canEvict?.(id) === false) return false;
     if (!qaAbsent()) {
       // A sole, natively supported completed home follows the ordinary retention policy.
       // Any surviving/unknown sibling remains conservatively retained; no cross-root copy.

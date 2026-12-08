@@ -6,12 +6,12 @@ import { dirname, join, resolve, basename } from 'node:path';
 import type { QaHostStore, QaMemoryContext, QaMutationResult } from '../../../src/shared/chat-qa.js';
 import type { ChatSessionStore } from './session-store.js';
 import { isSession, ownsReplay, surplusRows } from './session-store.js';
-import { hasQaState, parseQaProtectedHead, QaSessionWriteRefused } from './qa-session-guards.js';
+import { hasQaState, parseQaProtectedHead, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
 import { inspectQaSession } from './qa-session-state.js';
 import type { QaSessionInspection, QaSessionScope } from './qa-session-state.js';
 import { createQaFileBinding } from './qa-session-store.js';
 import type { QaFileBinding, QaFileBindingDeps } from './qa-session-store.js';
-import { hasQaDurability, QaStorageRefused } from './qa-session-files.js';
+import { hasQaDurability, syncQaHead, QaStorageRefused } from './qa-session-files.js';
 import { acquireSessionFileLock, waitForSessionFileLock } from './session-file-lock.js';
 
 type Presence = 'absent' | 'present' | 'unknown';
@@ -22,6 +22,8 @@ export interface QaSessionCapability {
   /** Private composition surfaces; not serialized or exposed to the webview. */
   sources?(): readonly QaPhysicalSource[];
   home?(id: string): string | undefined;
+  canEvict?(id: string): boolean;
+  canWrite?(id: string): boolean;
 }
 export interface QaPhysicalSource {
   readonly key: string;
@@ -34,6 +36,8 @@ export interface QaPhysicalSource {
   allowed(id: string): boolean;
   snapshot(scope: QaSessionScope): QaSessionInspection;
   bind(context: QaMemoryContext, guard: () => boolean): QaFileBinding;
+  retainWith?(sources: readonly QaPhysicalSource[]): void;
+  retentionReady?(id: string): boolean;
 }
 const unavailable = (reason: string): QaSessionInspection => ({ kind: 'unsupported', capability: { supportedVersion: 1, safeToMutate: false, reason }, reason, records: [] });
 const readOnly = (inspection: QaSessionInspection, reason: string): QaSessionInspection => ({ ...inspection, capability: { supportedVersion: 1, safeToMutate: false, reason } });
@@ -106,7 +110,20 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
   readonly store: () => ChatSessionStore;
   readonly presence: (id: string) => Presence;
 }): QaSessionCapability {
-  const canonical = qaCanonicalRoot(deps.root);
+  const canonical = qaCanonicalRoot(deps.root), retentionPeers = new Set<QaPhysicalSource>();
+  const peerWriteAllowed = (id: string): boolean => {
+    try {
+      const peers = [...retentionPeers], groups = new Map<string, QaPhysicalSource[]>();
+      for (const peer of peers) { const group = groups.get(peer.key) ?? []; if (!group.includes(peer)) group.push(peer); groups.set(peer.key, group); }
+      const signals = [...groups.values()].map(group => ({ group, values: group.map(peer => peer.presence(id)) }));
+      if (signals.some(({ values }) => new Set(values).size !== 1 || values.some(p => p !== 'absent' && p !== 'present'))) return false;
+      const bearing = signals.filter(({ values }) => values[0] === 'present');
+      if (bearing.length > 1 || bearing.length === 1 && bearing[0]!.group[0]!.key !== source.key) return false;
+      if (!bearing.length) return true; // retain ordinary legacy behavior before Q&A exists
+      const scope = deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: id };
+      return scope !== undefined && groups.get(source.key)!.every(peer => peer.supports(scope) && peer.allowed(id));
+    } catch { return false; }
+  };
   const source: QaPhysicalSource = {
     key: 'file:' + canonical, repoKey: deps.repoKey, lockRoot: deps.lockRoot, store: deps.store, presence: deps.presence,
     exists(id) { try { return deps.fs.stat(deps.paths(id).head) !== undefined; } catch { return true; } },
@@ -122,14 +139,30 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
         return source.supports(scope) && source.allowed(scope.sessionId) ? inspection : readOnly(inspection, 'storage');
       } catch { return unavailable('storage'); }
     },
+    retainWith(peers) { for (const peer of peers) retentionPeers.add(peer); },
+    retentionReady(id) {
+      try {
+        if (!deps.repoKey || !source.supports({ repoKey: deps.repoKey, sessionId: id }) || !source.allowed(id)) return false;
+        const inspection = source.snapshot({ repoKey: deps.repoKey, sessionId: id });
+        if (inspection.kind !== 'supported' || !inspection.capability.safeToMutate) return false;
+        const session = deps.store().get(id);
+        if (!session || !hasQaState(session) || !qaMayEvict(session, { repoKey: deps.repoKey, sessionId: id })) return false;
+        const path = deps.paths(id), text = deps.fs.readText(path.head);
+        if (text === undefined || !qaMayEvict(parseQaProtectedHead(text), { repoKey: deps.repoKey, sessionId: id })) return false;
+        if (deps.fs.stat(path.rows) !== undefined) deps.fs.syncFile!(path.rows);
+        syncQaHead(deps.fs, path.head, text);
+        return true;
+      } catch { return false; }
+    },
     bind(context, guard) {
       const scope = { repoKey: context.identity.repoKey, sessionId: context.identity.sessionId };
       if (!source.supports(scope)) return refusedPort();
       return createQaFileBinding({ root: deps.root, lockRoot: deps.lockRoot, paths: deps.paths(scope.sessionId), fs: deps.fs, context,
-        writeGuard: () => source.allowed(scope.sessionId) && guard() });
+        writeGuard: () => source.allowed(scope.sessionId) && peerWriteAllowed(scope.sessionId) && guard() });
     },
   };
-  return createQaRouter([source], () => source.key);
+  const capability = createQaRouter([source], () => source.key);
+  return { ...capability, canEvict: id => retentionAllowed([...retentionPeers], id), canWrite: peerWriteAllowed };
 }
 
 export interface QaRouter extends QaSessionCapability {
@@ -152,7 +185,28 @@ export function createQaWrapperRouter(stores: readonly ChatSessionStore[], prefe
     const index = stores.indexOf(preferred(id)); return index < 0 ? undefined : capabilities[index]?.home?.(id);
   });
 }
+/** A conflicting copy cannot be deleted to turn a read-only sibling into a writable owner. */
+function retentionAllowed(sources: readonly QaPhysicalSource[], id: string): boolean {
+  try {
+    const groups = new Map<string, QaPhysicalSource[]>();
+    for (const source of sources) { const group = groups.get(source.key) ?? []; if (!group.includes(source)) group.push(source); groups.set(source.key, group); }
+    const states = [...groups.values()].map(group => ({ group, signals: group.map(source => source.presence(id)) }));
+    if (states.some(({ signals }) => new Set(signals).size !== 1 || signals.some(p => p !== 'absent' && p !== 'present'))) return false;
+    const bearing = states.filter(({ signals }) => signals[0] === 'present');
+    if (!bearing.length) return true;
+    if (bearing.length !== 1) return false;
+    const owners = bearing[0]!.group;
+    if (states.some(({ group }) => group[0]!.key !== owners[0]!.key && group.some(source => source.exists(id)))) return false;
+    return owners.every(owner => owner.retentionReady?.(id) === true);
+  } catch { return false; }
+}
+export function createQaRetentionGuard(stores: readonly ChatSessionStore[]): (id: string) => boolean {
+  const sources = stores.flatMap(store => store.qa?.sources?.() ?? []);
+  for (const source of sources) source.retainWith?.(sources);
+  return id => stores.every(store => store.qa?.sources !== undefined) && retentionAllowed(sources, id);
+}
 function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string) => string | undefined): QaRouter {
+  for (const source of all) source.retainWith?.(all);
   // The extension's merged/verified composition can expose the same fallback several times.
   const groups = new Map<string, QaPhysicalSource[]>();
   for (const source of all) {
@@ -222,7 +276,7 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
     });
   };
   return {
-    presence, sources: () => all, home, inspect,
+    presence, sources: () => all, home, inspect, canEvict: id => retentionAllowed(all, id),
     async bind(context) {
       const scope = { repoKey: context.identity.repoKey, sessionId: context.identity.sessionId }, bindings = new Map<string, QaFileBinding>();
       const run = async <T>(write: boolean, work: (port: QaFileBinding) => Promise<T>): Promise<T> => {

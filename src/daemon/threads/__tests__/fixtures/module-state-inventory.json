@@ -376,15 +376,15 @@
   },
   "src/daemon/db/converter-cache.ts#CLEARING": {
     "class": "per-thread",
-    "reason": "Pins and in-flight conversions of this thread's own file drivers. A conversion is published by atomic rename of a content-addressed file, so two threads converting one source write the same bytes. Known limit: size-cap eviction does not see another thread's pins, so that thread's query then fails and can be run again."
+    "reason": "This thread's own bookkeeping of its conversions, leases and clears. Across threads a copy is protected by named locks: every read holds 'converter-cache' shared and deletion takes it exclusive; copies are published one thread at a time under 'converter-cache-publish'."
   },
   "src/daemon/db/converter-cache.ts#INFLIGHT": {
     "class": "per-thread",
-    "reason": "Pins and in-flight conversions of this thread's own file drivers. A conversion is published by atomic rename of a content-addressed file, so two threads converting one source write the same bytes. Known limit: size-cap eviction does not see another thread's pins, so that thread's query then fails and can be run again."
+    "reason": "This thread's own bookkeeping of its conversions, leases and clears. Across threads a copy is protected by named locks: every read holds 'converter-cache' shared and deletion takes it exclusive; copies are published one thread at a time under 'converter-cache-publish'."
   },
   "src/daemon/db/converter-cache.ts#PINS": {
     "class": "per-thread",
-    "reason": "Pins and in-flight conversions of this thread's own file drivers. A conversion is published by atomic rename of a content-addressed file, so two threads converting one source write the same bytes. Known limit: size-cap eviction does not see another thread's pins, so that thread's query then fails and can be run again."
+    "reason": "This thread's own bookkeeping of its conversions, leases and clears. Across threads a copy is protected by named locks: every read holds 'converter-cache' shared and deletion takes it exclusive; copies are published one thread at a time under 'converter-cache-publish'."
   },
   "src/daemon/db/converter-cache.ts#capRequested": {
     "class": "per-thread",

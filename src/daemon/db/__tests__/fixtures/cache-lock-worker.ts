@@ -5,6 +5,7 @@ import { PATHS } from '../../../../shared/paths.js';
 import { installLockManager } from '../../../../shared/locks/lock-manager.js';
 import { ensureCached, withCacheRead, clearConnectionCache, _settleForTests } from '../../converter-cache.js';
 import type { SavedCacheIdentity } from '../../converter-cache.js';
+import type { FileDriver } from '../../../../shared/db-driver.js';
 
 const { block, insrc } = workerData as { block: SharedArrayBuffer; insrc: string };
 installLockManager(block);
@@ -20,14 +21,51 @@ const copy = async (source: string, dest: string) => {
 
 export interface CacheCommand {
 	readonly id: number;
-	readonly op: 'read' | 'open-gate' | 'clear';
+	readonly op: 'read' | 'query' | 'open-gate' | 'clear';
+	/** For 'query': a bson file under its connection root. */
+	readonly connection?: { readonly root: string; readonly path: string };
 	readonly identity?: SavedCacheIdentity;
 	/** Hold the conversion until the 'convert' gate opens. */
 	readonly gateConversion?: boolean;
 	readonly gate?: string;
 }
 
+/** A count through the real file driver, paused after the copy is resolved and before it is read. */
+async function query(command: CacheCommand): Promise<number> {
+	const { DuckDBConnection } = await import('@duckdb/node-api');
+	await import('../../drivers/duckdb-file.js');
+	const { getFactory } = await import('../../registry.js');
+	const { closeDuckDB } = await import('../../duckdb-pool.js');
+	const { fileExecutionPolicy } = await import('../../file-policy.js');
+	const run = DuckDBConnection.prototype.run, read = DuckDBConnection.prototype.runAndReadAll;
+	DuckDBConnection.prototype.run = function (sql, ...args) {
+		return /^INSTALL/i.test(sql) ? Promise.reject(new Error('extension installation disabled in this test')) : run.call(this, sql, ...args);
+	};
+	DuckDBConnection.prototype.runAndReadAll = async function (sql, ...args) {
+		if (sql.startsWith('SELECT')) {
+			const open = gate('read');
+			port.postMessage({ id: command.id, event: 'reading' });
+			await open;
+		}
+		return read.call(this, sql, ...args);
+	};
+	const { root, path } = command.connection!;
+	const config = { id: 'query', kind: 'bson', path };
+	const driver = await getFactory('bson')!(config, { fileExecutionPolicy: fileExecutionPolicy(config, { lookupRoot: root, ownerId: 'owner', revision: 'r', persistence: 'saved-cache' }) }) as FileDriver;
+	try {
+		const result = await driver.aggregate!(undefined, { aggregations: [{ column: '*', function: 'count' }] });
+		return Number(result.values['*__count']);
+	}
+	finally {
+		await driver.close();
+		await closeDuckDB();
+		await _settleForTests();
+	}
+}
+
 async function run(command: CacheCommand): Promise<unknown> {
+	if (command.op === 'query')
+		return query(command);
 	if (command.op === 'open-gate') {
 		gates.get(command.gate!)!();
 		return null;

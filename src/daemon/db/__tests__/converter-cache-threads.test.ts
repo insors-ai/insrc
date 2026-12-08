@@ -3,18 +3,24 @@
  * one thread's cleanup never deletes a copy another is reading. The cache limit is almost nothing,
  * so every cleanup wants to delete everything.
  */
-import test, { after, afterEach, beforeEach } from 'node:test';
+import test, { after, afterEach, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { access, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Worker } from 'node:worker_threads';
+import { DuckDBConnection } from '@duckdb/node-api';
+import { serialize } from 'bson';
 import { PATHS } from '../../../shared/paths.js';
-import { createLockBlock, installLockManager, watchWorker } from '../../../shared/locks/lock-manager.js';
+import { createLockBlock, getLockManager, installLockManager, watchWorker } from '../../../shared/locks/lock-manager.js';
 import { environment, deferred } from './fixtures/saved-management-fixture.js';
 import { fileExecutionPolicy } from '../file-policy.js';
-import { savedCacheIdentity, ensureCached, withCacheRead, clearConnectionCache, isCached, _resetForTests, _settleForTests } from '../converter-cache.js';
+import { savedCacheIdentity, ensureCached, withCacheRead, clearConnectionCache, isCached, cacheRoot, _resetForTests, _settleForTests } from '../converter-cache.js';
 import type { SavedCacheIdentity } from '../converter-cache.js';
 import type { CacheCommand } from './fixtures/cache-lock-worker.js';
+import '../drivers/duckdb-file.js';
+import { getFactory } from '../registry.js';
+import { closeDuckDB } from '../duckdb-pool.js';
+import type { ConnectionConfig, FileDriver } from '../../../shared/db-driver.js';
 
 const block = createLockBlock();
 installLockManager(block);
@@ -27,7 +33,7 @@ after(() => {
 		process.env['INSRC_CONVERTER_CACHE_MB'] = previousCap;
 });
 
-type Event = { id: number; event: string; path?: string; message?: string; value?: { path: string; content: string } | null };
+type Event = { id: number; event: string; path?: string; message?: string; value?: unknown };
 
 class CacheThread {
 	private readonly inbox: Event[] = [];
@@ -120,7 +126,7 @@ test('A copy being read on one worker survives cleanup forced on another, and is
 	await forceCleanup(other);
 	assert.equal(await exists(path!), true, 'a copy another thread is reading is kept');
 	reader.send({ op: 'open-gate', gate: 'read' });
-	assert.equal((await reader.next(read, 'done')).value?.content.length, 4096);
+	assert.equal(((await reader.next(read, 'done')).value as { content: string }).content.length, 4096);
 	assert.equal(await exists(path!), false, 'the end of the last read removes it');
 	assert.equal(await isCached(other), false, 'and what the put-off cleanup left');
 });
@@ -157,8 +163,8 @@ test('Two workers converting the same source at once get the same valid copy', a
 		assert.equal(await isCached(shared), true);
 		first.send({ op: 'open-gate', gate: 'read' });
 		second.send({ op: 'open-gate', gate: 'read' });
-		assert.equal((await first.next(a, 'done')).value?.content.length, 4096);
-		assert.equal((await second.next(b, 'done')).value?.content.length, 4096);
+		assert.equal(((await first.next(a, 'done')).value as { content: string }).content.length, 4096);
+		assert.equal(((await second.next(b, 'done')).value as { content: string }).content.length, 4096);
 	}
 	finally {
 		process.env['INSRC_CONVERTER_CACHE_MB'] = '0.000001';
@@ -210,4 +216,93 @@ test('Cleanup requested from inside a read does not fail and runs after it ends'
 	await assert.rejects(withCacheRead(async () => { throw new Error('statement failed'); }), /statement failed/);
 	await forceCleanup(held);
 	assert.equal(await isCached(held), false, 'a failed read leaves no hold behind');
+});
+
+const documents = (count: number) => Buffer.concat(Array.from({ length: count }, (_, id) => serialize({ id, amount: id % 7, at: new Date(Date.UTC(2026, 0, 1) + id * 86_400_000) })));
+async function fileDriver(kind: string, name: string, content: Buffer | string, persistence: 'saved-cache' | 'memory-only'): Promise<FileDriver> {
+	const root = join(env.directory, name);
+	await mkdir(root);
+	const path = join(root, 'data.' + kind);
+	await writeFile(path, content);
+	const config: ConnectionConfig = { id: name, kind, path };
+	return await getFactory(kind)!(config, { fileExecutionPolicy: fileExecutionPolicy(config, { lookupRoot: root, ownerId: 'owner', revision: 'r', persistence }) }) as FileDriver;
+}
+
+test('A converted-file query on a real driver in one worker returns every row while another worker forces cleanup', async () => {
+	const root = join(env.directory, 'query');
+	await mkdir(root);
+	const path = join(root, 'data.bson');
+	await writeFile(path, documents(1002));
+	const other = await source('other');
+	const reader = await CacheThread.start();
+	const query = reader.send({ op: 'query', connection: { root, path } });
+	await reader.next(query, 'reading');
+	const copies = (await readdir(cacheRoot(), { recursive: true })).filter(name => name.endsWith('.parquet'));
+	assert.equal(copies.length, 1);
+	const held = join(cacheRoot(), copies[0]!);
+	await forceCleanup(other);
+	assert.equal(await exists(held), true, 'the copy the query is about to read is kept');
+	reader.send({ op: 'open-gate', gate: 'read' });
+	assert.equal((await reader.next(query, 'done')).value, 1002);
+	assert.equal(await exists(held), false, 'an open or closed driver holds no copy once its read ended');
+});
+
+test('Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards', async () => {
+	const reads = (): number => getLockManager().query().held.filter(hold => hold.name === 'converter-cache').length;
+	const statements: { sql: string; underRead: boolean }[] = [];
+	let fail = false;
+	const run = DuckDBConnection.prototype.run, readAll = DuckDBConnection.prototype.runAndReadAll;
+	const runSpy = mock.method(DuckDBConnection.prototype, 'run', function (this: DuckDBConnection, sql: string, ...args: unknown[]) {
+		return /^INSTALL/i.test(sql) ? Promise.reject(new Error('extension installation disabled in this test')) : run.call(this, sql, ...args as []);
+	});
+	const readSpy = mock.method(DuckDBConnection.prototype, 'runAndReadAll', function (this: DuckDBConnection, sql: string, ...args: unknown[]) {
+		statements.push({ sql, underRead: reads() > 0 });
+		if (fail && sql.startsWith('SELECT'))
+			return Promise.reject(new Error('statement failed'));
+		return readAll.call(this, sql, ...args as []);
+	});
+	const drivers: FileDriver[] = [];
+	try {
+		const driver = await fileDriver('bson', 'converted', documents(20), 'saved-cache');
+		drivers.push(driver);
+		const operations: Record<string, () => Promise<unknown>> = {
+			describe: () => driver.describe(),
+			sample: () => driver.sample!(undefined, { limit: 5 }),
+			sampleShape: () => driver.sampleShape!({ limit: 5 }),
+			aggregate: () => driver.aggregate!(undefined, { aggregations: [{ column: '*', function: 'count' }] }),
+			distinct: () => driver.distinct!(undefined, { column: 'amount', topN: 5 }),
+			histogram: () => driver.histogram!(undefined, { column: 'amount', buckets: 4, mode: 'equal-width' }),
+			correlationMatrix: () => driver.correlationMatrix!(undefined, { columns: ['id', 'amount'], method: 'pearson' }),
+			outliers: () => driver.outliers!(undefined, { column: 'amount', method: 'iqr' }),
+			temporalTrend: () => driver.temporalTrend!(undefined, { timestampColumn: 'at', valueColumn: 'amount' }),
+		};
+		for (const [name, operation] of Object.entries(operations)) {
+			statements.length = 0;
+			await operation();
+			assert.ok(statements.length > 0, name);
+			assert.deepEqual(statements.filter(statement => !statement.underRead), [], name);
+			assert.equal(reads(), 0, name);
+			_resetForTests(); // throws while this thread still holds a lease
+			await _settleForTests();
+		}
+		fail = true;
+		await assert.rejects(driver.sample!(undefined, { limit: 5 }), /statement failed/);
+		fail = false;
+		assert.equal(reads(), 0);
+		_resetForTests();
+		for (const [kind, name, content, persistence] of [['csv', 'native', 'a,b\n1,2\n', 'saved-cache'], ['bson', 'private', documents(3), 'memory-only']] as const) {
+			const other = await fileDriver(kind, name, content, persistence);
+			drivers.push(other);
+			statements.length = 0;
+			assert.equal((await other.sample!(undefined, { limit: 5 })).rows.length > 0, true);
+			assert.deepEqual(statements.filter(statement => statement.underRead), [], name + ' takes no cache lock');
+		}
+	}
+	finally {
+		for (const driver of drivers)
+			await driver.close();
+		await closeDuckDB();
+		runSpy.mock.restore();
+		readSpy.mock.restore();
+	}
 });

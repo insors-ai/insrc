@@ -225,7 +225,7 @@ spawn_daemon() {
  insrc_wsl_entry_check || return 2
 	[ -f "$DAEMON_ENTRY" ] || die "built daemon not found at $DAEMON_ENTRY -- run '$0 update' first" 4
 	log "spawning daemon ($DAEMON_ENTRY)"
-	( cd "$DAEMON_ROOT" && exec env INSRC_MODE=daemon "$NODE_BIN" --import tsx/esm "$DAEMON_ENTRY" >>"$DAEMON_LOG" 2>&1 </dev/null ) &
+	( insrc_wsl_entry_drop_fds && cd "$DAEMON_ROOT" && exec env INSRC_MODE=daemon "$NODE_BIN" --import tsx/esm "$DAEMON_ENTRY" >>"$DAEMON_LOG" 2>&1 </dev/null ) &
 	disown 2>/dev/null || true
 }
 
@@ -269,7 +269,7 @@ socket_status() {
  insrc_wsl_entry_check || return 2
 	"$NODE_BIN" -e '
 		const net = require("node:net");
-		const sock = process.env.HOME + "/.insrc/daemon.sock";
+		const sock = process.argv[1];
 		const s = net.createConnection(sock);
 		let buf = "";
 		s.on("connect", () => s.write(JSON.stringify({ id: 1, method: "daemon.status", params: {} }) + "\n"));
@@ -281,7 +281,7 @@ socket_status() {
 			s.end();
 		});
 		s.on("error", e => { console.error("daemon not reachable:", e.code || e.message); process.exit(1); });
-	'
+	' "$SOCK_FILE"
 }
 
 # ---------------------------------------------------------------------------
@@ -316,7 +316,7 @@ source_lifecycle() {
  fi
  insrc_wsl_entry_check || return 4
  operation="$1"; [ "$operation" != update-local ] || operation=update
- if result=$(PATH="$(dirname "$runtime"):$PATH" "$runtime" "$manager/out/bin/insrc-source-control.js" "$operation" "$INSRC_ENTRY_STATE_ROOT" "$logical" 2>&1); then
+ if result=$(insrc_wsl_entry_drop_fds && PATH="$(dirname "$runtime"):$PATH" "$runtime" "$manager/out/bin/insrc-source-control.js" "$operation" "$INSRC_ENTRY_STATE_ROOT" "$logical" 2>&1); then
   local summary
   if summary=$(printf '%s' "$result" | "$NODE_BIN" -e 'let t="";process.stdin.on("data",b=>t+=b);process.stdin.on("end",()=>{const r=JSON.parse(t);if(r.decision)process.stdout.write(r.decision+": "+r.detail);else if(typeof r.running==="boolean")process.stdout.write(r.running?"daemon running (pid "+r.pid+", release "+r.launch.commit+")":"daemon stopped");else process.stdout.write("source lifecycle reconciled")})'); then log "$summary"; else log 'source controller completed'; fi
   return 0

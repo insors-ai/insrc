@@ -6,7 +6,7 @@
 # Private state is assigned only from our own authenticated entry owner. Never
 # inherit a caller's claimed admission, process id, state path or toolchain.
 INSRC_WSL_OWNER_PID= INSRC_WSL_OWNER_READ= INSRC_WSL_OWNER_WRITE=
-INSRC_WSL_OWNER_ROOT=
+INSRC_WSL_OWNER_ROOT= INSRC_WSL_OWNER_SHELL=
 INSRC_ENTRY_STATE_ROOT="$HOME/.insrc" INSRC_ENTRY_ROLE=
 INSRC_ENTRY_NODE= INSRC_ENTRY_NPM= INSRC_ENTRY_IDENTITY=
 
@@ -26,13 +26,25 @@ insrc_wsl_suspected() {
 }
 
 insrc_wsl_field() { IFS= read -r -t 150 -d '' -u "$INSRC_WSL_OWNER_READ" "$1"; }
+insrc_wsl_entry_drop_fds() {
+  [ -n "$INSRC_WSL_OWNER_PID" ] || return 0
+  eval 'exec {INSRC_WSL_OWNER_READ}<&- {INSRC_WSL_OWNER_WRITE}>&-'
+  INSRC_WSL_OWNER_PID= INSRC_WSL_OWNER_READ= INSRC_WSL_OWNER_WRITE=
+}
+insrc_wsl_entry_finish() {
+  local status="$1"
+  [ "${BASHPID:-$$}" = "$INSRC_WSL_OWNER_SHELL" ] || return "$status"
+  trap - EXIT
+  if ! insrc_wsl_entry_close; then status=2; fi
+  exit "$status"
+}
 insrc_wsl_entry_close() {
   [ -n "$INSRC_WSL_OWNER_PID" ] || return 0
   local reply='' pid="$INSRC_WSL_OWNER_PID" result=0
   printf 'close-v1\n' >&"$INSRC_WSL_OWNER_WRITE" || result=2
   if [ "$result" -eq 0 ]; then insrc_wsl_field reply && [ "$reply" = CLOSED ] || result=2; fi
   wait "$pid" || result=2
-  INSRC_WSL_OWNER_PID= INSRC_WSL_OWNER_READ= INSRC_WSL_OWNER_WRITE=
+  insrc_wsl_entry_drop_fds
   return "$result"
 }
 insrc_wsl_entry_check() {
@@ -41,7 +53,7 @@ insrc_wsl_entry_check() {
   printf 'check-v1\n' >&"$INSRC_WSL_OWNER_WRITE" && insrc_wsl_field reply && [ "$reply" = OK ]
 }
 insrc_wsl_entry_open() {
-  local root="$1" operation="$2" bootstrap encoded reply=''
+  local root="$1" operation="$2" bootstrap encoded reply='' original_read original_write
   insrc_wsl_suspected || return 0
   if [ -n "$INSRC_WSL_OWNER_PID" ]; then [ "$root" = "$INSRC_WSL_OWNER_ROOT" ] && insrc_wsl_entry_check; return $?; fi
   # This literal is rendered in an authenticated packaged entry before its
@@ -54,15 +66,20 @@ insrc_wsl_entry_open() {
   # macOS's Bash 3 retains its existing runtime behavior.
   eval 'coproc INSRC_WSL_ENTRY { /usr/bin/python3 -I -S -B -c "$bootstrap" "$root" "$operation"; }'
   INSRC_WSL_OWNER_PID="${INSRC_WSL_ENTRY_PID:-}"
-  INSRC_WSL_OWNER_READ="${INSRC_WSL_ENTRY[0]:-}" INSRC_WSL_OWNER_WRITE="${INSRC_WSL_ENTRY[1]:-}"
-  [ -n "$INSRC_WSL_OWNER_PID" ] && [ -n "$INSRC_WSL_OWNER_READ" ] && [ -n "$INSRC_WSL_OWNER_WRITE" ] || return 2
+  original_read="${INSRC_WSL_ENTRY[0]:-}" original_write="${INSRC_WSL_ENTRY[1]:-}"
+  [ -n "$INSRC_WSL_OWNER_PID" ] && [ -n "$original_read" ] && [ -n "$original_write" ] || return 2
+  # Bash closes its special coproc descriptors in pipeline subshells. Ordinary
+  # owned duplicates retain the same private channel for synchronous helpers.
+  eval 'exec {INSRC_WSL_OWNER_READ}<&"$original_read" {INSRC_WSL_OWNER_WRITE}>&"$original_write"'
+  eval 'exec {original_read}<&- {original_write}>&-'
+  INSRC_WSL_OWNER_SHELL="${BASHPID:-$$}"
   if ! { insrc_wsl_field reply && [ "$reply" = READY ] && insrc_wsl_field INSRC_ENTRY_STATE_ROOT && insrc_wsl_field INSRC_ENTRY_ROLE && insrc_wsl_field INSRC_ENTRY_NODE && insrc_wsl_field INSRC_ENTRY_NPM && insrc_wsl_field INSRC_ENTRY_IDENTITY; }; then
     wait "$INSRC_WSL_OWNER_PID" || :
-    INSRC_WSL_OWNER_PID= INSRC_WSL_OWNER_READ= INSRC_WSL_OWNER_WRITE=
+    insrc_wsl_entry_drop_fds
     return 2
   fi
   INSRC_WSL_OWNER_ROOT="$root"
-  trap 'insrc_wsl_entry_close' EXIT
+  trap 'insrc_wsl_entry_finish "$?"' EXIT
 }
 
 insrc_source_toolchain() {

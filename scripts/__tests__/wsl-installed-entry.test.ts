@@ -4,7 +4,8 @@ import test from 'node:test';
 import { readFileSync,writeFileSync,mkdirSync,existsSync,cpSync,copyFileSync,chmodSync,rmSync } from 'node:fs';
 import { join,resolve } from 'node:path';
 import { createHash,createPrivateKey,createPublicKey,generateKeyPairSync,sign } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawnSync,spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { ownedSourceFixture,nativeOptions } from './helpers/owned-source-fixture.js';
 const {packageWslEntryOwner}=await import(new URL('../package-wsl-entry-owner.mjs',import.meta.url).href);
 const {canonicalJson}=await import(new URL('../../out/design/corpus/canonical.js',import.meta.url).href);
@@ -46,7 +47,7 @@ export async function open(operation,root){
  verifyInstallerArtifact:async()=>{throw Error('not an installer owner');},
  verifyApplicationArtifact:async subject=>{if(createHash('sha256').update(readFileSync(c.target)).digest('hex')!==subject.trees.source||createHash('sha256').update(readFileSync(c.runtime)).digest('hex')!==subject.trees.node)throw Error('changed application bytes');},now:()=>v.vectors.now});
  return WslEntryLease.open(verifier,{role:c.role,operation,context:v.context,policy:v.vectors.policy,envelope:v.envelope,subject:v.subject},
- {stateRoot:c.state,installations:[{root:c.root,runtime:c.runtime,toolchain:c.toolchain}]},async()=>{});
+ {stateRoot:c.state,installations:[{root:c.root,runtime:c.runtime,toolchain:c.toolchain}]},async()=>{if(existsSync(c.data+'.close-fail'))throw Error('fixture owner close failed');});
  }`;
 }
 const linuxOptions={...nativeOptions,skip:nativeOptions.skip||process.platform!=='linux'||process.arch!=='x64'};
@@ -118,6 +119,8 @@ await lease.run(c.root,async()=>{
  assert.equal(await resolveSourceLaunch(c.state),undefined);
  await assert.rejects(resolveOwnedToolchain(c.root,c.state+'/different'),/context differs/);
 });
+
+
 await lease.close();
 const retained=await open('control',c.root);
 const changed=JSON.parse(readFileSync(c.data,'utf8'));
@@ -133,4 +136,25 @@ process.stdout.write('typed owned entry checked');
   const r=spawnSync(join(f.distribution,'bin/node'),[module],{env:{...f.env,NODE_OPTIONS:'',NODE_PATH:'',WSL_DISTRO_NAME:'S1-port-model'},encoding:'utf8',timeout:30000});
   assert.equal(r.status,0,r.stdout+r.stderr);assert.match(r.stdout,/typed owned entry checked/);assert.equal(existsSync(m.effect),false);assert.equal(existsSync(f.fakeTrace),false);
  }finally{f.clean();}
+});
+
+test('Qualified status dispatch uses its enrolled socket and owner closure failure is terminal',linuxOptions,async()=>{
+ const {privateKey}=generateKeyPairSync('rsa',{modulusLength:3072});
+ const f=ownedSourceFixture();const servers:ReturnType<typeof createServer>[]=[];
+ try{
+  const m=model(f);await packageWslEntryOwner({sourceRoot:resolve('.'),installationRoot:f.seed,runtimeRoot:f.distribution,factorySource:factory(m.config),signingKey:privateKey.export({format:'pem',type:'pkcs8'})});
+  mkdirSync(join(f.home,'.insrc'),{recursive:true});writeFileSync(join(m.config.state,'daemon.pid'),String(process.pid));
+  const calls:string[]=[];
+  for(const [name,path]of [['enrolled',join(m.config.state,'daemon.sock')],['decoy',join(f.home,'.insrc/daemon.sock')]] as const){
+   const server=createServer(socket=>{socket.on('data',bytes=>{calls.push(name);assert.equal(JSON.parse(bytes.toString()).method,'daemon.status');socket.end(JSON.stringify({id:1,result:{running:true}})+'\n');});});servers.push(server);
+   await new Promise<void>((yes,no)=>{server.once('error',no);server.listen(path,yes);});
+  }
+  const child=spawn('/bin/bash',[join(f.scripts,'daemon-ctl.sh'),'status'],{env:{...f.env,WSL_DISTRO_NAME:'S1-port-model',INSRC_DAEMON_ROOT:f.seed},stdio:['ignore','pipe','pipe']});let output='';
+  child.stdout.on('data',bytes=>{output+=bytes;});child.stderr.on('data',bytes=>{output+=bytes;});
+  const timer=setTimeout(()=>child.kill('SIGKILL'),30000);
+  try{assert.equal(await new Promise<number|null>((yes,no)=>{child.once('error',no);child.once('close',yes);}),0,output);}finally{clearTimeout(timer);}
+  assert.deepEqual(calls,['enrolled']);
+  const failed=spawnSync('/bin/bash',['-c','. "$1"; insrc_wsl_entry_open "$2" control || exit 2; printf "" > "$3"; exit 0','entry-close-test',join(f.scripts,'node-runtime-env.sh'),f.seed,m.data+'.close-fail'],{env:{...f.env,WSL_DISTRO_NAME:'S1-port-model'},encoding:'utf8',timeout:30000});
+  assert.equal(failed.status,2,failed.stdout+failed.stderr);assert.match(failed.stderr,/entry owner did not close|fixture owner close failed/);
+ }finally{await Promise.all(servers.map(server=>new Promise<void>(yes=>server.close(()=>yes()))));f.clean();}
 });

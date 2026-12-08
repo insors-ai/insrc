@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 15,
-        "contentHash": "a0fcb7a60e6670ccbcb76b3442f5a073697b50968bbf99e4a3cd7b4fc6728817",
-        "at": "2026-12-08T14:31:20.749Z",
+        "number": 16,
+        "contentHash": "5a848600327b9d5d8d13ba0ad79839bac5a11c2c68a18866be4dccff582eef2c",
+        "at": "2026-12-08T15:43:33.986Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-08T14:31:20.668Z",
+    "updatedAt": "2026-12-08T15:43:33.896Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 15
+    "revision": 16
   },
   "body": {
     "tasks": [
@@ -1188,6 +1188,78 @@
               },
               {
                 "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t12",
+        "commit": "be4cfdd8d",
+        "ranAt": "2026-12-08T15:43:33.896Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "integration: installed WSL entries refuse before fallback or startup effects",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+                "title": "Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+                "title": "Prepared source and bundle entries require genuine qualification and use only its bound toolchain",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+                "title": "Changed owner runtime trust or live context cannot reach installed application fallback",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+                "title": "Installed application entry needs a distinct production grant and rejects altered bootstrap runtime",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+                "title": "Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-installed-entry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 36092,
+            "titles": [
+              {
+                "title": "Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects",
+                "result": "pass"
+              },
+              {
+                "title": "Prepared source and bundle entries require genuine qualification and use only its bound toolchain",
+                "result": "pass"
+              },
+              {
+                "title": "Changed owner runtime trust or live context cannot reach installed application fallback",
+                "result": "pass"
+              },
+              {
+                "title": "Installed application entry needs a distinct production grant and rejects altered bootstrap runtime",
+                "result": "pass"
+              },
+              {
+                "title": "Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths",
                 "result": "pass"
               }
             ],

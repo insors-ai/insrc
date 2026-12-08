@@ -39,8 +39,8 @@ T13/T14 tasks; T12 does not claim those later tasks complete.
 
 [Retained evidence](../evidence/s1-t12-installed-entry-development-2026-12-08.json)
 contains source hashes, coordinator results, logs, closure and a baseline
-comparison. Final focused run `2b882d40-7116-47b0-bb68-05d97fe861c4` passes
-all five required WSL entry cases, three native CLI cases and three typed
+comparison. Final focused run `b3be04bd-30f1-479f-959a-37df40d4f5c5` passes
+all six required WSL entry cases, three native CLI cases and three typed
 owned-runtime cases. One Darwin-only CLI case is skipped on this Linux host.
 The coordinator build/typecheck passes and cleanup is confirmed.
 
@@ -58,3 +58,20 @@ message; this failure is retained and was not edited or relabeled as a pass.
 No new macOS qualification, VM production activation or human BUILD approval is
 claimed. Full compatibility/matrix coverage and actual Windows/WSL evidence
 remain T15-T17.
+
+## Registered refusal and correction
+
+The [initial registered refusal](../evidence/s1-t12-initial-registered-refusal-2026-12-08.json)
+found status dispatch still selecting its socket through HOME. It now receives
+the exact admitted SOCK_FILE as an argument. A real two-socket fixture confirms
+only the enrolled endpoint receives daemon.status; the home-derived decoy
+receives nothing. The same case proves an owner-close failure overrides a
+successful command exit.
+
+This execution also exposed Bash closing its special coprocess descriptors in
+pipeline subshells. Ordinary owned duplicates now retain the channel for those
+synchronous helpers. Only the original shell closes/waits the owner; detached
+application children drop the channel before exec. Descriptor close, bounded
+owner confirmation and failure status are retained in the final passing run.
+Earlier test fixture failures and the real descriptor failure remain in the
+retained evidence.

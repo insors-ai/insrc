@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 23 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 26 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -175,3 +175,31 @@ Run at 2026-12-08T05:21:01.170Z on commit `e2838a814`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-session-history.test.ts` | 0 | 2 | 0.7 s |  |
+
+## t8
+
+Run at 2026-12-08T05:29:18.530Z on commit `9c69be683`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: normal chat restoration binds saved Q&A drafts under a fresh owned view**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | normal chat restoration binds saved Q&A drafts under a fresh owned view | `vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts` |
+
+**integration: restored outcomes stay fixed and follow-up corrections enter the ordinary message path**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | restored outcomes stay fixed and follow-up corrections enter the ordinary message path | `vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts` |
+
+**integration: storage-only integration cannot enable authoring provider delivery or permissions**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | storage-only integration cannot enable authoring provider delivery or permissions | `vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts` | 0 | 3 | 1.3 s |  |

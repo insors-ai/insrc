@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 15,
-        "contentHash": "cc7504264237d23dba4a8361bfd401e66d5f605e26c03323db92123c6b930106",
-        "at": "2026-12-08T05:21:01.349Z",
+        "number": 16,
+        "contentHash": "10e1a6f01661cd2e26fa084ad11388c4ba0713261959faaa00751c64008b061e",
+        "at": "2026-12-08T05:29:18.735Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s3",
     "createdAt": "2026-12-07T13:51:07.672Z",
-    "updatedAt": "2026-12-08T05:21:01.170Z",
+    "updatedAt": "2026-12-08T05:29:18.530Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 15
+    "revision": 16
   },
   "body": {
     "tasks": [
@@ -849,6 +849,76 @@
               },
               {
                 "title": "canonical terminal history and unsupported reference fallback remain nonactionable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "9c69be683",
+        "ranAt": "2026-12-08T05:29:18.530Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "normal chat restoration binds saved Q&A drafts under a fresh owned view",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+                "title": "normal chat restoration binds saved Q&A drafts under a fresh owned view",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+                "title": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "storage-only integration cannot enable authoring provider delivery or permissions",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+                "title": "storage-only integration cannot enable authoring provider delivery or permissions",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1285,
+            "titles": [
+              {
+                "title": "normal chat restoration binds saved Q&A drafts under a fresh owned view",
+                "result": "pass"
+              },
+              {
+                "title": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path",
+                "result": "pass"
+              },
+              {
+                "title": "storage-only integration cannot enable authoring provider delivery or permissions",
                 "result": "pass"
               }
             ],

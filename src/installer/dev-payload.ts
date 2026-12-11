@@ -227,11 +227,18 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
 } = {}): DevWorkerWork {
   const record = parseDevPreparation(input);
   return async (base, scope, signal, stage, integrity) => {
+    const startedAt = new Date().toISOString(), durationsMs: Record<string, number> = {};
+    let phaseStarted = performance.now();
+    const completed = (phase: string) => {
+      const now = performance.now(); durationsMs[phase] = Math.round(now - phaseStarted); phaseStarted = now;
+    };
     const paths = devWorkerPaths(location.home, record);
     if (location.installationId !== record.installationId || base.root !== paths.checkout || stage !== paths.stage
       || base.runId !== record.coordinatorRunId || relative(paths.home, base.root).startsWith('..')) throw new InstallerError('identity-mismatch', 'Payload workload belongs to another private attempt');
     const sharedToolchain = await verifyDevToolchain(location, record.sourceOffer.runtime, { signal, integrity });
+    completed('runtime');
     const source = await prepareDevGit(base, scope, record, { location, ...(options.predecessor ? { predecessor: options.predecessor } : {}), signal });
+    completed('source');
     const toolchain = await prepareDevSdk(base, sharedToolchain);
     const environment = ownedDevBuildEnvironment(base, toolchain, base.environment());
     const run: BuildRun = { ...base, environment: () => environment };
@@ -241,10 +248,13 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
       writeOwned(join(run.workspace, 'dev-build-policy.json'), canonicalJson({ schemaVersion: 1, nodeVersion: '22.22.1', npmVersion: '10.9.4', cuda: environment['ONNXRUNTIME_NODE_INSTALL_CUDA'] }), 0o600);
     });
     await checkDevPrerequisites(run, scope, toolchain, environment); signal.throwIfAborted();
+    completed('prerequisites');
     await installDevDependencies(run, scope, toolchain, environment); signal.throwIfAborted();
+    completed('npmCi');
     if (inputFingerprint(run.root) !== source.inputFingerprint) throw new InstallerError('source-build-failed', 'Dependency installation changed accepted build inputs');
     const build = await loadDevBuildHelpers(run);
     await build.prepareBuild(run, scope, { npmCli: toolchain.npmCli }); signal.throwIfAborted(); run.assertOwner();
+    completed('build');
     const prepared = JSON.parse((await readBoundedFile(join(run.workspace, 'prepared.json'), BUNDLE_LIMITS.descriptorBytes)).toString('utf8')) as Record<string, unknown>;
     const inputDigest = inputFingerprint(run.root), outputDigest = fingerprint(run.root, ['out', 'packages/project-memory/dist']);
     if (inputDigest !== source.inputFingerprint || prepared['runId'] !== run.runId || prepared['canonicalRoot'] !== run.root
@@ -255,7 +265,12 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
         ? await sealDevVersion(run, scope, record, location, source, signal, integrity)
         : await assemble(run, scope, record, stage, location, source, signal, sharedToolchain.directory, toolchain.directory, integrity);
       if (inputFingerprint(run.root) !== inputDigest || fingerprint(run.root, ['out', 'packages/project-memory/dist']) !== outputDigest) throw new InstallerError('source-build-failed', 'Build inputs or compiled outputs changed during packaging');
-      signal.throwIfAborted(); run.assertOwner(); return result;
+      signal.throwIfAborted(); run.assertOwner();
+      completed('sealAndProbe');
+      if (record.schemaVersion === 2) {
+        writeOwned(join(run.workspace, 'dev-build-timing.json'), canonicalJson({ schemaVersion: 1, runId: run.runId, startedAt, durationsMs }), 0o600);
+      }
+      return result;
     });
   };
 }

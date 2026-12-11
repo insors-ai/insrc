@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { constants, createWriteStream, existsSync } from 'node:fs';
-import { mkdir, open, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, readdir, realpath, statfs, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -507,8 +507,11 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
         return { operationId, evidence: await executeQualificationTerminal({ ...shared, operationId, upgrade: endpoint === 'successor' }) };
       }
       if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'predecessor');
+      const availableBefore = await statfs(home);
+      const installStarted = performance.now();
       daemonClosed = false;
       const first = await execute('predecessor', transitionBefore);
+      const installTerminalMs = Math.round(performance.now() - installStarted);
       observed.terminals.predecessor = first.evidence;
       evidence.push(observed.terminals.predecessor);
       observed.predecessor = await observeExactInstallation({ ...shared, operationId: first.operationId, expected: transitionBefore });
@@ -517,19 +520,31 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       await broker.observe();
       broker.advance();
       if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'successor');
+      const upgradeStarted = performance.now();
       const second = await execute('successor', transitionAfter);
+      const upgradeTerminalMs = Math.round(performance.now() - upgradeStarted);
       observed.terminals.successor = second.evidence;
       evidence.push(observed.terminals.successor);
       observed.successor = await observeExactInstallation({ ...shared, operationId: second.operationId,
         expected: transitionAfter, predecessorId: observed.predecessor.releaseId });
       if (second.instanceId && second.instanceId !== observed.successor.instanceId) throw new Error('Packaged IDE observed a different successor instance');
+      if (scenario.mode === 'dev' && !observed.successor.versionDirectory) throw new Error('Exact dev successor was not built in its timestamped version');
       evidence.push(...observed.successor.evidence);
       observed.exits.predecessor = await retainExactExit(location, second.operationId, observed.predecessor.instanceId, evidenceRoot);
       evidence.push(observed.exits.predecessor);
+      const stopStarted = performance.now();
       const [stopLog, successorExit] = await stopExactInstallation({ ...shared, observed: observed.successor, operationId: 'final-stop' });
+      const stopMs = Math.round(performance.now() - stopStarted);
       daemonClosed = true;
       observed.exits.successor = successorExit;
       evidence.push(stopLog, successorExit);
+      if (scenario.mode === 'dev' && observed.successor.versionDirectory) {
+        const availableAfter = await statfs(home), name = 'exact-dev-transition-timing.json';
+        await writeJSON(join(evidenceRoot, name), { installTerminalMs, upgradeTerminalMs, stopMs, interactiveBudgetMs,
+          freeBytesBefore: availableBefore.bsize * availableBefore.bavail, freeBytesAfter: availableAfter.bsize * availableAfter.bavail,
+          predecessor: observed.predecessor.versionDirectory ?? null, successor: observed.successor.versionDirectory });
+        evidence.push(await describeQualificationEvidence(evidenceRoot, name, { singleLink: true }));
+      }
       const transferred = await broker.observe();
       if (transferred.errors.length) throw new Error('Exact private delivery recorded a failed transfer');
       if (slowGuest) {

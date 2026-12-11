@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { copyFile, lstat, open, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, open, readFile, readdir, realpath, statfs, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { parseInstaller, parseManagerRequest, parseReleaseManifest } from '../out/installer/schemas.js';
@@ -7,7 +7,10 @@ import { parseDevReleaseReceipt } from '../out/installer/dev.js';
 import { parseQualificationReleaseContent, parseReleaseDescriptor } from '../out/installer/release-descriptor.js';
 import { managerInspectionFlag } from '../out/installer/manager-observation.js';
 import { readShutdownExit } from '../out/installer/lifetime-receipts.js';
-import { inspectController, readPrivateOperationData } from '../out/installer/controller-store.js';
+import { ControllerStore, inspectController, readPrivateOperationData, resolveInstalledReleaseDirectory } from '../out/installer/controller-store.js';
+import { readDevCutover, readDevPlacement } from '../out/installer/dev-cutover.js';
+import { devWorkerPaths, readVerifiedDevSourceResult } from '../out/installer/dev-worker.js';
+import { readBoundedFile } from '../out/installer/safe-zip.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
@@ -76,8 +79,74 @@ async function readManagerOutput(result) {
   return lines.filter(line => line.startsWith('{')).map(line => JSON.parse(line));
 }
 
+async function readEvidence(file) {
+  return JSON.parse((await readBoundedFile(file, 64 * 1024)).toString('utf8'));
+}
+
+async function recordExactDevVersion(location, placement, operationId, observed, evidenceRoot) {
+  const { directory, binding, preparation } = placement;
+  const link = readDevPlacement(location), cutover = readDevCutover(location, operationId);
+  if (link.kind !== 'link' || link.target !== binding.versionName || await realpath(join(location.home, 'daemon')) !== directory
+    || cutover?.phase !== 'ready' || cutover.ready.instanceId !== observed.daemon.instanceId
+    || cutover.successor.releaseId !== observed.daemon.releaseId || binding.operationId !== operationId) {
+    throw new Error('Exact dev launch does not match the committed physical cutover');
+  }
+  const paths = devWorkerPaths(location.home, preparation);
+  const result = await readVerifiedDevSourceResult(location.home, preparation);
+  const build = await readEvidence(join(paths.workspace, 'prepared.json'));
+  const closure = await readEvidence(paths.closure);
+  if (result.outcome !== 'prepared' || paths.checkout !== directory || paths.stage !== directory || build.runId !== preparation.coordinatorRunId
+    || build.canonicalRoot !== directory || build.runtimeExecutable !== observed.selected.node || build.buildExitCode !== 0
+    || result.inventorySha256 !== binding.inventorySha256 || existsSync(join(location.home, 'dev/checkouts', preparation.attemptId))
+    || existsSync(join(location.home, 'install/staging', `${operationId}-${preparation.attemptId}`))) {
+    throw new Error('Exact dev payload lacks its in-place owned build and closure');
+  }
+  for (const name of ['out', 'node_modules']) {
+    const expected = join(directory, name);
+    if (await realpath(expected) !== expected) throw new Error('Exact dev runtime tree is outside the built version');
+  }
+  const timingFile = join(paths.workspace, 'dev-build-timing.json');
+  const workerTiming = existsSync(timingFile) ? await readEvidence(timingFile) : null;
+  if (workerTiming && workerTiming.runId !== build.runId) throw new Error('Dev build timing belongs to another worker');
+  const operations = join(location.home, 'install', 'operations', operationId);
+  const stamp = async file => (await lstat(file)).mtimeMs;
+  const capacity = await statfs(directory);
+  const data = { binding, cutover, build, closure, workerTiming, runtimeTrees: { built: directory, staged: paths.stage },
+    durability: { passed: true, barrier: process.platform === 'darwin' ? 'F_FULLFSYNC' : 'syncfs', proof: 'committed-version-binding' },
+    freeBytes: capacity.bsize * capacity.bavail,
+    observedAtMs: { workerResult: await stamp(paths.result), durableBinding: await stamp(join(location.home, 'install', 'dev-versions', `${binding.releaseId}.json`)),
+      symlinkStaged: await stamp(join(location.home, 'daemon')), cutoverReady: await stamp(join(operations, 'dev-cutover.json')),
+      selectionCommitted: await stamp(join(location.home, 'install', 'controller.json')) },
+  };
+  if (cutover.prior.kind === 'link') {
+    if (cutover.lifecycle.kind === 'running') {
+      const exits = join(location.home, 'install', 'shutdown-receipts', operationId);
+      const entries = await readdir(exits);
+      if (entries.length !== 1 || !/^[a-f0-9]{64}\.json$/.test(entries[0])) throw new Error('Exact dev cutover lacks its owned shutdown receipt');
+      data.observedAtMs.predecessorExit = await stamp(join(exits, entries[0]));
+    }
+    const store = ControllerStore.acquire(location);
+    try { data.retirement = store.readDevRetirement(binding.releaseId) ?? null; }
+    finally { store.close(); }
+    if (!data.retirement || data.retirement.predecessor.versionName !== cutover.prior.target) throw new Error('Dev upgrade has no exact predecessor retirement record');
+    const previous = join(location.home, cutover.prior.target);
+    data.retirement.placementPresent = existsSync(previous);
+    if (data.retirement.phase === 'removed') {
+      if (data.retirement.placementPresent || existsSync(join(location.home, `.retiring-${cutover.prior.target}`))) throw new Error('Retired predecessor still occupies a code directory');
+      for (const kind of ['git', 'scratch']) {
+        const archive = join(location.home, 'install', 'dev-retirements', `${binding.releaseId}.${kind}`);
+        if (!(await lstat(archive)).isDirectory()) throw new Error('Retired predecessor metadata is missing');
+      }
+    }
+    data.observedAtMs.retirement = await stamp(join(location.home, 'install', 'dev-retirements', `${binding.releaseId}.json`));
+  }
+  const name = binding.releaseId + '.dev-layout.json';
+  await writeFile(join(evidenceRoot, name), JSON.stringify(data, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  return name;
+}
+
 export async function observeExactInstallation({ run, scope, location, mode, expected, target, env, evidenceRoot, operationId, predecessorId }) {
-  const directory = join(location.home, 'releases', expected.releaseId);
+  const placement = resolveInstalledReleaseDirectory(location, expected.releaseId), { directory } = placement;
   const receiptName = mode === 'bundle' ? '.release.json' : '.dev-release.json';
   const installed = JSON.parse(await readFile(join(directory, receiptName), 'utf8'));
   const manifest = mode === 'bundle' ? (installed.schemaVersion === 3
@@ -118,9 +187,11 @@ export async function observeExactInstallation({ run, scope, location, mode, exp
   }
   const copy = expected.releaseId + '.installed.json';
   await copyFile(join(directory, receiptName), join(evidenceRoot, copy));
+  if (placement.binding) evidenceNames.push(await recordExactDevVersion(location, placement, operationId, observed, evidenceRoot));
   const runtime = await describeQualificationEvidence(location.home, relative(location.home, executable), { singleLink: true });
   return {
     executable, manager, instanceId: observed.daemon.instanceId, releaseId: manifest.releaseId, sourceCommit: manifest.sourceCommit, runtime,
+    ...(placement.binding && { versionDirectory: directory }),
     evidence: await Promise.all([...evidenceNames, copy].map(path => describeQualificationEvidence(evidenceRoot, path, { singleLink: true }))),
   };
 }

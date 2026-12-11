@@ -17,6 +17,7 @@ import { inspectQaSession, qaIdentityKey, sameQaValue, readQaTranscriptRef } fro
 import type { QaSessionInspection, QaSessionScope, QaSessionStateV1, QaSessionStateV2, QaTranscriptRef } from './qa-session-state.js';
 import { parseQaProtectedHead } from './qa-session-guards.js';
 import { hasQaDurability, publishQaHead, syncQaHead, withQaFileLock, QaStorageRefused, QaPublicationUncertain } from './qa-session-files.js';
+import { qaHostWritesAllowed } from './qa-host-admission.js';
 
 export interface QaFileBindingDeps {
   readonly root: string;
@@ -125,7 +126,7 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
   const owned = (i: QaIdentity, generation: number) => sameSession(i) && sameIdentity(i, deps.context.identity) && generation === deps.context.currentViewGeneration();
   const hostOwned = (i: QaIdentity) => sameSession(i) && sameIdentity(i, deps.context.identity);
   const proofValid = (i: QaIdentity, proof: QaProducerProof) => proof.originTurnId === i.originTurnId && deps.context.verifiesProducer(clone(proof));
-  const writable = () => deps.writeGuard?.() ?? true;
+  const writable = () => qaHostWritesAllowed(deps.lockRoot) && (deps.writeGuard?.() ?? true);
   const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
     if (pending >= 64) return Promise.reject(new QaStorageRefused('storage'));
     pending++;

@@ -543,7 +543,12 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
         throw new StoreUnavailable(`the chat queue was made by a newer plugin (schema ${version}); reload or update this window`);
       }
       if (qaConfig) {
-        if (version === QA_QUEUE_SCHEMA_VERSION) verifyQaQueueV4(db);
+        if (version === QA_QUEUE_SCHEMA_VERSION) {
+          verifyQaQueueV4(db);
+          const domain = nativeQaDomain();
+          if (db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value'] !== domain)
+            db.prepare("UPDATE meta SET value=? WHERE key='qa_native_domain'").run(domain);
+        }
         else if (version === SESSION_LEASE_SCHEMA_VERSION && qaPrepared) qaPrepared.apply();
         else throw new StoreUnavailable('Q&A queue changed before protected cutover');
         return;

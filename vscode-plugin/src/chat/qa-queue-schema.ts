@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import type { SqliteDatabase } from './chat-queue-store.js';
 import { acquireSessionFileLock } from './session-file-lock.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
-import { isNativeQaCutoverAuthority, verifyQaCensusDomain } from './qa-cutover-census.js';
+import { isNativeQaCutoverAuthority, verifyQaCensusDomain, nativeQaDomain } from './qa-cutover-census.js';
 
 export const QA_QUEUE_SCHEMA_VERSION = 4;
 export interface QaLegacyWriter {
@@ -23,9 +23,10 @@ export interface QaCutoverInventory {
 }
 /** Host-owned inventory/maintenance lease. Never sourced from browser, model or settings JSON. */
 export interface QaCutoverAuthority {
-  capture(queuePath: string): QaCutoverInventory;
+  capture(queuePath: string, cliGroups?: readonly number[]): QaCutoverInventory;
   /** Verify the same complete inventory generation remains exclusively held. */
   holds(inventory: QaCutoverInventory): boolean;
+  release?(): void;
 }
 export interface QaQueueCutover {
   readonly authority?: QaCutoverAuthority | undefined;
@@ -110,7 +111,8 @@ export function prepareQaQueueCutover(db: SqliteDatabase, path: string, options:
   const release = acquireSessionFileLock(joinCutoverRoot(path), resolve(path), 'schema4', 0);
   if (!release) return fail('another Q&A queue cutover owns this repository');
   try {
-    const inventory = structuredClone(options.authority.capture(resolve(path)));
+    const cliGroups = db.prepare('SELECT cli_pid FROM session_leases WHERE cli_pid IS NOT NULL').all().map(row => Number(row['cli_pid']));
+    const inventory = structuredClone(options.authority.capture(resolve(path), cliGroups));
     verifyInventory(db, path, inventory, options.authority, observe);
     const version = db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'];
     if (version !== '3') return fail('Q&A cutover requires the current schema3 queue');
@@ -120,20 +122,20 @@ export function prepareQaQueueCutover(db: SqliteDatabase, path: string, options:
     syncAncestry(backupPath);
     const backupHash = createHash('sha256').update(readFileSync(backupPath)).digest('hex');
     const generation = randomUUID();
-    return { backupPath, generation, release,
+    return { backupPath, generation, release() { options.authority!.release?.(); release(); },
       apply() {
         if (db.prepare('PRAGMA data_version').get()?.['data_version'] !== dataVersion) fail('queue changed during Q&A backup; retry with fresh inventory');
         verifyInventory(db, path, inventory, options.authority!, observe);
         for (const sql of schema) db.exec(sql);
         for (const [key, value] of Object.entries({ schema_version: '4', qa_min_writer: '4', qa_generation: generation,
-          qa_backup_path: backupPath, qa_backup_sha256: backupHash, qa_inventory_generation: inventory.generation }))
+          qa_backup_path: backupPath, qa_backup_sha256: backupHash, qa_inventory_generation: inventory.generation, qa_native_domain: nativeQaDomain() }))
           db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(key, value);
         installQaQueueFences(db);
         if (!options.authority!.holds(inventory)) fail('Q&A cutover ownership changed before commit');
       },
       finish() { syncAncestry(path); verifyQaQueueV4(db); },
     };
-  } catch (error) { release(); throw error; } // Owned backup remains evidence on every failure.
+  } catch (error) { options.authority.release?.(); release(); throw error; } // Owned backup remains evidence on every failure.
 }
 const joinCutoverRoot = (path: string): string => resolve(dirname(path), '.qa-cutover-locks');
 export function installQaQueueFences(db: SqliteDatabase): void {
@@ -145,6 +147,7 @@ const fence = (table: string, operation: string): string => `CREATE TRIGGER queu
 const normalizedSql = (sql: string): string => sql.trim().replace(/\s+/g, ' ');
 /** Reopen verifies persisted capability and all fences; it never silently repairs/downgrades. */
 export function verifyQaQueueV4(db: SqliteDatabase): void {
+  verifyQaCensusDomain(db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value']);
   if (db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'] !== '4' ||
       db.prepare("SELECT value FROM meta WHERE key='qa_min_writer'").get()?.['value'] !== '4' ||
       !id(db.prepare("SELECT value FROM meta WHERE key='qa_generation'").get()?.['value'])) fail('incomplete schema4 capability metadata');

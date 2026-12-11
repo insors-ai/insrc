@@ -12,9 +12,9 @@ import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
 import type { captureRuntimeHome } from './_owned-runtime-home.js';
 
-export function controlSource(entry: 'discovery-entry' | 'manager-entry', target: Target): string {
+export function bundleFixtureControl(entry: URL, target: Target): string {
   const bundle = buildSync({
-    entryPoints: [fileURLToPath(new URL(`../../../out/installer/${entry}.js`, import.meta.url))],
+    entryPoints: [fileURLToPath(entry)],
     bundle: true, platform: 'node', format: 'esm', target: 'node22', write: false, metafile: true,
     define: { __INSRC_INSTALLER_TARGET__: JSON.stringify(target) },
     banner: { js: 'import {createRequire as __insrcCreateRequire} from "node:module"; const require=__insrcCreateRequire(import.meta.url);' },

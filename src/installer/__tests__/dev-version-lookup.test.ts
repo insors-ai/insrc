@@ -21,7 +21,7 @@ import type { LaunchAdmission, ManagerPeers } from '../peer-contracts.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
 import { parseInstaller } from '../schemas.js';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
-import { controlSource } from './_installed-control-fixture.js';
+import { bundleFixtureControl } from './_installed-control-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 
 const predecessorId = 'old', operationId = 'prepared-op';
@@ -49,7 +49,8 @@ async function fixture() {
       const hooks = [{ id: 'fixture', version: '1', module: 'out/hooks/fixture.js' }];
       const payload = new Map<string, Buffer | string>([
         ['package.json', '{"type":"module"}'], ['package-lock.json', '{"packages":{"":{}}}'], ['bootstrap.mjs', '// bootstrap'],
-        ['manager.mjs', controlSource('manager-entry', target)], ['out/daemon/index.js', 'export {};'], ['out/cli/index.js', 'export {};'],
+        ['manager.mjs', bundleFixtureControl(new URL('../manager-entry.ts', import.meta.url), target)],
+        ['out/daemon/index.js', 'export {};'], ['out/cli/index.js', 'export {};'],
         [wrapperEntry, 'export {};'], [hooks[0]!.module, 'export {};'],
         ['native/control.node', readFileSync(new URL('../../../out/installer/native/control.node', import.meta.url))],
       ]);
@@ -130,6 +131,7 @@ test('discovery, managed launch, TUI and migrations consume the same physical ca
       assert.equal(observation.selected?.managerEntry, join(directory, 'manager.mjs'));
       // The packaged reader runs from stdin without a native addon beside it.
       // Only the receipt-bound installed manager can load its own addon.
+      const inspectionProgram = bundleFixtureControl(new URL('../discovery-entry.ts', import.meta.url), target);
       const inspector = f.capture.trackChild(spawnFixture(f.runtime.node,
         ['--input-type=module', '-', location.home, location.installationId, ''],
         { cwd: location.home, env: {}, stdio: ['pipe', 'pipe', 'pipe'] }));
@@ -137,7 +139,7 @@ test('discovery, managed launch, TUI and migrations consume the same physical ca
       inspector.stdout!.on('data', bytes => { stdout += String(bytes); });
       inspector.stderr!.on('data', bytes => { diagnostic += String(bytes); });
       const inspectionClosed = once(inspector, 'close');
-      inspector.stdin!.end(controlSource('discovery-entry', target));
+      inspector.stdin!.end(inspectionProgram);
       assert.deepEqual(await inspectionClosed, [0, null], diagnostic);
       const inspection = parseInstaller('installationInspection', JSON.parse(stdout) as unknown);
       assert.deepEqual(inspection.selected, observation.selected, stdout);

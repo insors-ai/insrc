@@ -24,7 +24,7 @@ import { canonicalJson, digest, parseReleaseDescriptor } from '../release-descri
 import type { ReleaseDescriptor } from '../release-descriptor.js';
 import { privateRuntimeIdentity } from '../runtime-policy.js';
 import { parseInstaller } from '../schemas.js';
-import { controlSource, installedControlFixture } from './_installed-control-fixture.js';
+import { bundleFixtureControl, installedControlFixture } from './_installed-control-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 
@@ -33,6 +33,10 @@ const targetName = `${target.os}-${target.arch}` as InstallerTarget;
 const bootstrap = { url: 'https://fixture.invalid/bootstrap', sha256: 'a'.repeat(64), bytes: 10 };
 const native = { url: 'https://fixture.invalid/native', sha256: 'b'.repeat(64), bytes: 10 };
 const assets = { [targetName]: { target, bootstrap, native } };
+
+function controlSource(entry: 'discovery-entry' | 'manager-entry'): string {
+  return bundleFixtureControl(new URL(`../../../out/installer/${entry}.js`, import.meta.url), target);
+}
 
 type Capture = Awaited<ReturnType<typeof ownedRuntimeHome>>;
 function harness(capture: Capture, source: string) {
@@ -128,8 +132,8 @@ function replaceFixtureManager(candidate: PreparedCandidate, receipt: '.release.
 test('canonical managed discovery binds bundle and dev selection to exact daemon evidence', async () => {
   const f = await managerFixture();
   try {
-    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry', target)));
-    const manager = controlSource('manager-entry', target);
+    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
+    const manager = controlSource('manager-entry');
     writeFileSync(join(f.old.directory, f.old.manifest.managerEntry), manager);
     const writeMcpEntry = (directory: string) => {
       const entry = join(directory, INSTALLED_MCP_ENTRY);
@@ -281,7 +285,7 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
 test('the canonical asset preserves verification and refuses malformed or cancelled inspector I/O', async () => {
   const f = await managerFixture();
   try {
-    const source = renderInstallerBootstrap('posix', assets, controlSource('discovery-entry', target));
+    const source = renderInstallerBootstrap('posix', assets, controlSource('discovery-entry'));
     const h = harness(f.capture!, source);
     const script = Buffer.from(source);
     assert.ok(script.length > 128 * 1024, 'the executed fixture exercises the stdin lane beyond a single Linux argv limit');
@@ -306,7 +310,7 @@ test('the canonical asset preserves verification and refuses malformed or cancel
     writeFileSync(h.script, source);
 
     const entry = join(f.old.directory, f.old.manifest.managerEntry);
-    writeFileSync(entry, controlSource('manager-entry', target));
+    writeFileSync(entry, controlSource('manager-entry'));
     await installedControlFixture(f.location, f.target, f.old, f.capture);
     const unlistedMcp = join(f.old.directory, INSTALLED_MCP_ENTRY);
     mkdirSync(dirname(unlistedMcp), { recursive: true });
@@ -365,9 +369,9 @@ test('canonical discovery verifies the live drain through the installed control 
     });
   });
   try {
-    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry', target)));
+    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
     const managerEntry = join(f.old.directory, f.old.manifest.managerEntry);
-    writeFileSync(managerEntry, controlSource('manager-entry', target));
+    writeFileSync(managerEntry, controlSource('manager-entry'));
     const mcpEntry = join(f.old.directory, INSTALLED_MCP_ENTRY);
     mkdirSync(dirname(mcpEntry), { recursive: true });
     writeFileSync(mcpEntry, 'export {};');

@@ -2,12 +2,26 @@
  * This constructs test receipts, never a qualified production publication. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
 import type { InstallationLocation, Target } from '../contracts.js';
 import type { PreparedCandidate } from '../bundle.js';
 import { canonicalJson, digest, parseReleaseDescriptor } from '../release-descriptor.js';
 import { collectTree, inventoryFor } from '../../../scripts/installer-payload.mjs';
+import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
 import type { captureRuntimeHome } from './_owned-runtime-home.js';
+
+export function controlSource(entry: 'discovery-entry' | 'manager-entry', target: Target): string {
+  const bundle = buildSync({
+    entryPoints: [fileURLToPath(new URL(`../../../out/installer/${entry}.js`, import.meta.url))],
+    bundle: true, platform: 'node', format: 'esm', target: 'node22', write: false, metafile: true,
+    define: { __INSRC_INSTALLER_TARGET__: JSON.stringify(target) },
+    banner: { js: 'import {createRequire as __insrcCreateRequire} from "node:module"; const require=__insrcCreateRequire(import.meta.url);' },
+  });
+  assertManagerBoundary(bundle.metafile);
+  return bundle.outputFiles[0]!.text;
+}
 
 export async function installedControlFixture(location: InstallationLocation, target: Target, candidate: PreparedCandidate, capture?: ReturnType<typeof captureRuntimeHome>) {
   const { runtime } = await devRuntimeFixture(location.home, target, location.installationId, capture);

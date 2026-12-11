@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import { ControllerStore } from '../controller-store.js';
 import type { ControllerSnapshot, Target } from '../contracts.js';
 import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
@@ -18,7 +19,9 @@ import { observeInstallation } from '../manager-observation.js';
 import { migrationJournalScope } from '../migration-journal.js';
 import type { LaunchAdmission, ManagerPeers } from '../peer-contracts.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
+import { parseInstaller } from '../schemas.js';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
+import { controlSource } from './_installed-control-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 
 const predecessorId = 'old', operationId = 'prepared-op';
@@ -46,7 +49,7 @@ async function fixture() {
       const hooks = [{ id: 'fixture', version: '1', module: 'out/hooks/fixture.js' }];
       const payload = new Map<string, Buffer | string>([
         ['package.json', '{"type":"module"}'], ['package-lock.json', '{"packages":{"":{}}}'], ['bootstrap.mjs', '// bootstrap'],
-        ['manager.mjs', '// manager'], ['out/daemon/index.js', 'export {};'], ['out/cli/index.js', 'export {};'],
+        ['manager.mjs', controlSource('manager-entry', target)], ['out/daemon/index.js', 'export {};'], ['out/cli/index.js', 'export {};'],
         [wrapperEntry, 'export {};'], [hooks[0]!.module, 'export {};'],
         ['native/control.node', readFileSync(new URL('../../../out/installer/native/control.node', import.meta.url))],
       ]);
@@ -99,6 +102,11 @@ test('canonical version lookup verifies binding, receipt and native runtime with
     await assert.rejects(resolveInstalledControl(f.location, f.releaseId, f.target), { code: 'candidate-conflict' });
     writeFileSync(addon, addonBytes);
 
+    const bindingRoot = join(f.location.home, 'install', 'dev-versions');
+    chmodSync(bindingRoot, 0o755);
+    try { await assert.rejects(resolveInstalledControl(f.location, f.releaseId, f.target), { code: 'candidate-conflict' }); }
+    finally { chmodSync(bindingRoot, 0o700); }
+
     const legacy = join(f.location.home, 'releases', f.releaseId);
     mkdirSync(legacy, { recursive: true, mode: 0o700 });
     await assert.rejects(resolveInstalledControl(f.location, f.releaseId, f.target), { code: 'candidate-conflict' });
@@ -120,6 +128,19 @@ test('discovery, managed launch, TUI and migrations consume the same physical ca
     try {
       const observation = await observeInstallation(new InstallerManager(location, target, {}));
       assert.equal(observation.selected?.managerEntry, join(directory, 'manager.mjs'));
+      // The packaged reader runs from stdin without a native addon beside it.
+      // Only the receipt-bound installed manager can load its own addon.
+      const inspector = f.capture.trackChild(spawnFixture(f.runtime.node,
+        ['--input-type=module', '-', location.home, location.installationId, ''],
+        { cwd: location.home, env: {}, stdio: ['pipe', 'pipe', 'pipe'] }));
+      let stdout = '', diagnostic = '';
+      inspector.stdout!.on('data', bytes => { stdout += String(bytes); });
+      inspector.stderr!.on('data', bytes => { diagnostic += String(bytes); });
+      const inspectionClosed = once(inspector, 'close');
+      inspector.stdin!.end(controlSource('discovery-entry', target));
+      assert.deepEqual(await inspectionClosed, [0, null], diagnostic);
+      const inspection = parseInstaller('installationInspection', JSON.parse(stdout) as unknown);
+      assert.deepEqual(inspection.selected, observation.selected, stdout);
       assert.ok((await retryCommand(location, target, releaseId)).includes(join(directory, 'bootstrap.mjs')));
       const { candidate } = await resolveInstalledControl(location, releaseId, target);
       const identity = { protocolVersion: 1 as const, installationId: location.installationId, instanceId: 'ready-instance', releaseId, state: 'ready' as const };

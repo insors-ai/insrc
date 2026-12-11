@@ -6,9 +6,6 @@ import { createServer } from 'node:net';
 import type { Socket } from 'node:net';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { buildSync } from 'esbuild';
-import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
 import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
 import { verifyInstallerAssets } from '../../../vscode-plugin/src/installer-assets.js';
 import type { InstallerTarget } from '../../../vscode-plugin/src/installer-assets.js';
@@ -27,7 +24,7 @@ import { canonicalJson, digest, parseReleaseDescriptor } from '../release-descri
 import type { ReleaseDescriptor } from '../release-descriptor.js';
 import { privateRuntimeIdentity } from '../runtime-policy.js';
 import { parseInstaller } from '../schemas.js';
-import { installedControlFixture } from './_installed-control-fixture.js';
+import { controlSource, installedControlFixture } from './_installed-control-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 
@@ -36,17 +33,6 @@ const targetName = `${target.os}-${target.arch}` as InstallerTarget;
 const bootstrap = { url: 'https://fixture.invalid/bootstrap', sha256: 'a'.repeat(64), bytes: 10 };
 const native = { url: 'https://fixture.invalid/native', sha256: 'b'.repeat(64), bytes: 10 };
 const assets = { [targetName]: { target, bootstrap, native } };
-
-function controlSource(entry: 'discovery-entry' | 'manager-entry') {
-  const bundle = buildSync({
-    entryPoints: [fileURLToPath(new URL(`../../../out/installer/${entry}.js`, import.meta.url))],
-    bundle: true, platform: 'node', format: 'esm', target: 'node22', write: false, metafile: true,
-    define: { __INSRC_INSTALLER_TARGET__: JSON.stringify(target) },
-    banner: { js: 'import {createRequire as __insrcCreateRequire} from "node:module"; const require=__insrcCreateRequire(import.meta.url);' },
-  });
-  assertManagerBoundary(bundle.metafile);
-  return bundle.outputFiles[0]!.text;
-}
 
 type Capture = Awaited<ReturnType<typeof ownedRuntimeHome>>;
 function harness(capture: Capture, source: string) {
@@ -142,8 +128,8 @@ function replaceFixtureManager(candidate: PreparedCandidate, receipt: '.release.
 test('canonical managed discovery binds bundle and dev selection to exact daemon evidence', async () => {
   const f = await managerFixture();
   try {
-    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
-    const manager = controlSource('manager-entry');
+    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry', target)));
+    const manager = controlSource('manager-entry', target);
     writeFileSync(join(f.old.directory, f.old.manifest.managerEntry), manager);
     const writeMcpEntry = (directory: string) => {
       const entry = join(directory, INSTALLED_MCP_ENTRY);
@@ -295,7 +281,7 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
 test('the canonical asset preserves verification and refuses malformed or cancelled inspector I/O', async () => {
   const f = await managerFixture();
   try {
-    const source = renderInstallerBootstrap('posix', assets, controlSource('discovery-entry'));
+    const source = renderInstallerBootstrap('posix', assets, controlSource('discovery-entry', target));
     const h = harness(f.capture!, source);
     const script = Buffer.from(source);
     assert.ok(script.length > 128 * 1024, 'the executed fixture exercises the stdin lane beyond a single Linux argv limit');
@@ -320,7 +306,7 @@ test('the canonical asset preserves verification and refuses malformed or cancel
     writeFileSync(h.script, source);
 
     const entry = join(f.old.directory, f.old.manifest.managerEntry);
-    writeFileSync(entry, controlSource('manager-entry'));
+    writeFileSync(entry, controlSource('manager-entry', target));
     await installedControlFixture(f.location, f.target, f.old, f.capture);
     const unlistedMcp = join(f.old.directory, INSTALLED_MCP_ENTRY);
     mkdirSync(dirname(unlistedMcp), { recursive: true });
@@ -379,9 +365,9 @@ test('canonical discovery verifies the live drain through the installed control 
     });
   });
   try {
-    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
+    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry', target)));
     const managerEntry = join(f.old.directory, f.old.manifest.managerEntry);
-    writeFileSync(managerEntry, controlSource('manager-entry'));
+    writeFileSync(managerEntry, controlSource('manager-entry', target));
     const mcpEntry = join(f.old.directory, INSTALLED_MCP_ENTRY);
     mkdirSync(dirname(mcpEntry), { recursive: true });
     writeFileSync(mcpEntry, 'export {};');

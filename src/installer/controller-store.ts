@@ -119,7 +119,11 @@ export function resolveInstalledReleaseDirectory(location: InstallationLocation,
   const file = join(root, `${releaseId}.json`);
   try {
     assertLocalControlRoot(root);
-    if (present(root) && !controlBinding().safePath(root, true, true)) throw new InstallerError('candidate-conflict', 'Dev version binding root is not private');
+    // POSIX discovery runs from stdin before any installed native addon is trusted.
+    const info = lstatSync(root, { throwIfNoEntry: false });
+    if (info && (!info.isDirectory() || info.uid !== process.geteuid?.() || (info.mode & 0o077) !== 0)) {
+      throw new InstallerError('candidate-conflict', 'Dev version binding root is not private');
+    }
     if (!present(file)) return { directory: legacy };
     const binding = parseDevVersionBinding(readRecord(file));
     if (binding.releaseId !== releaseId || present(legacy)) throw new InstallerError('candidate-conflict', 'Ambiguous installed release placement');

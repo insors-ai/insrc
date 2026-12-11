@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  CHAT_DISABLED_NEWER_PLUGIN_NOTICE, CHAT_DISABLED_NO_SQLITE_NOTICE, chatDisabledOtherNotice, chatIsOffered, classifyOpenFailure, createQueueFactory, processAliveCheck, queuePathOf, repoKeyOf, WINDOW_KEY_STATE, windowKeyOf,
+  CHAT_DISABLED_NEWER_PLUGIN_NOTICE, CHAT_DISABLED_NO_SQLITE_NOTICE, chatDisabledOtherNotice, chatIsOffered, classifyOpenFailure, createQueueFactory, formatOwnerIdentity, parseOwnerIdentity, processAliveCheck, queuePathOf, repoKeyOf, WINDOW_KEY_STATE, windowKeyOf,
 } from '../chat-queue-setup.js';
 import type { SqliteDatabase } from '../chat-queue-store.js';
 import { observeProcess, processDeparted } from '../session-lock.js';
@@ -28,6 +28,54 @@ test('process observation distinguishes absence, reuse and unknown identity', ()
     assert.equal(processDeparted(observe(pid), 41), false);
   }
   assert.equal(processAliveCheck(() => true, () => undefined)(3, 41), true);
+});
+
+// ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t1): owner identity bound to its pid.
+const MARK = 'linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:6826';
+
+test('processAliveCheck: calls without an identity argument behave exactly as before (CLI start-tick path and bare path)', () => {
+  const isAlive = (pid: number) => pid === 7 || pid === 8;
+  const startOf = (pid: number) => (pid === 7 ? 100 : pid === 8 ? 200 : undefined);
+  const before = (pid: number, startedAt?: number) => !processDeparted(observeProcess(pid, isAlive, startOf), startedAt);
+  for (const withReader of [false, true]) {
+    const alive = withReader ? processAliveCheck(isAlive, startOf, () => { throw new Error('must not be read'); }) : processAliveCheck(isAlive, startOf);
+    for (const [pid, startedAt] of [[7, undefined], [7, 100], [7, 101], [8, 200], [9, undefined], [9, 5]] as const) {
+      assert.equal(alive(pid, startedAt), before(pid, startedAt), `pid ${pid} startedAt ${String(startedAt)} (reader ${withReader})`);
+    }
+  }
+});
+
+test('processAliveCheck: identity bound to the same pid decides by identity (absent/different = departed, same = alive)', () => {
+  const marks = new Map<number, string>([[9576, 'linux:new-boot:1234'], [12, MARK]]);
+  // the bare probe says every pid is alive: only the identity can say departed
+  const alive = processAliveCheck(() => true, () => 1, (pid) => marks.get(pid));
+  assert.equal(alive(9576, undefined, formatOwnerIdentity(9576, MARK)), false, 'pid reused by another process: departed');
+  assert.equal(alive(4242, undefined, formatOwnerIdentity(4242, MARK)), false, 'pid gone: departed');
+  assert.equal(alive(12, undefined, formatOwnerIdentity(12, MARK)), true, 'same identity: alive');
+});
+
+test('processAliveCheck: an identity reader that throws yields alive', () => {
+  const alive = processAliveCheck(() => false, () => undefined, () => { throw new Error('unverifiable'); });
+  assert.equal(alive(12, undefined, formatOwnerIdentity(12, MARK)), true);
+});
+
+test('processAliveCheck: an identity bound to a different pid is ignored (legacy path) (ac6)', () => {
+  let read = 0;
+  const reader = () => { read += 1; return 'linux:other:1'; };
+  // a pre-fix window claimed the turn: pid 31 written beside the previous owner's identity (pid 30)
+  assert.equal(processAliveCheck(() => true, () => undefined, reader)(31, undefined, formatOwnerIdentity(30, MARK)), true, 'live bare probe decides: alive, never departed');
+  assert.equal(processAliveCheck(() => false, () => undefined, reader)(31, undefined, formatOwnerIdentity(30, MARK)), false, 'absent bare probe decides');
+  assert.equal(read, 0, 'the mismatched identity is never consulted');
+});
+
+test("owner identity: format/parse round-trips 'linux:<boot>:<ticks>', splits on first '@', malformed -> no identity", () => {
+  assert.deepEqual(parseOwnerIdentity(formatOwnerIdentity(9576, MARK)), { pid: 9576, startedAt: MARK });
+  assert.deepEqual(parseOwnerIdentity('12@darwin:Fri Dec 11 20:09:03 2026@x'), { pid: 12, startedAt: 'darwin:Fri Dec 11 20:09:03 2026@x' });
+  for (const bad of [undefined, null, '', '@x', '12@', 'x@y', '0@m', '-1@m', '1.5@m', '99999999999999999999@m', MARK]) {
+    assert.equal(parseOwnerIdentity(bad), undefined, String(bad));
+  }
+  // a malformed identity is no identity: the bare path decides
+  assert.equal(processAliveCheck(() => true, () => undefined, () => 'other')(5, undefined, 'garbage'), true);
 });
 
 const here = fileURLToPath(new URL('.', import.meta.url));

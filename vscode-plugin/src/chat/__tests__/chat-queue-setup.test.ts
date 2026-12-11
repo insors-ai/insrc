@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  CHAT_DISABLED_NEWER_PLUGIN_NOTICE, CHAT_DISABLED_NO_SQLITE_NOTICE, chatDisabledOtherNotice, chatIsOffered, classifyOpenFailure, createQueueFactory, formatOwnerIdentity, parseOwnerIdentity, processAliveCheck, queuePathOf, repoKeyOf, WINDOW_KEY_STATE, windowKeyOf,
+  CHAT_DISABLED_NEWER_PLUGIN_NOTICE, CHAT_DISABLED_NO_SQLITE_NOTICE, chatDisabledOtherNotice, chatIsOffered, classifyOpenFailure, captureOwnerIdentity, createQueueFactory, formatOwnerIdentity, parseOwnerIdentity, processAliveCheck, queuePathOf, repoKeyOf, WINDOW_KEY_STATE, windowKeyOf,
 } from '../chat-queue-setup.js';
 import type { SqliteDatabase } from '../chat-queue-store.js';
 import { observeProcess, processDeparted } from '../session-lock.js';
@@ -173,4 +173,29 @@ test('when the queue cannot be opened the chat is disabled with a notice chosen 
   rmSync(dir, { recursive: true, force: true });
   assert.equal(classifyOpenFailure(new Error('weird')), 'other');
   assert.equal(chatIsOffered(() => undefined), true, 'with a queue factory the chat is offered');
+});
+
+// ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t6): this window's identity at activation.
+test('owner identity capture: a throwing reader yields undefined and one warning', () => {
+  const warnings: string[] = [];
+  assert.equal(captureOwnerIdentity(77, (m) => warnings.push(m), () => { throw new Error('unsupported platform'); }), undefined);
+  assert.equal(warnings.length, 1, 'one warning');
+  assert.match(warnings[0]!, /pid 77.*could not be read.*unsupported platform/);
+  const quiet: string[] = [];
+  assert.equal(captureOwnerIdentity(77, (m) => quiet.push(m), () => undefined), undefined, 'an unreadable identity is no identity');
+  assert.equal(quiet.length, 1);
+  const none: string[] = [];
+  assert.equal(captureOwnerIdentity(77, (m) => none.push(m), () => 'linux:boot:9'), formatOwnerIdentity(77, 'linux:boot:9'));
+  assert.deepEqual(none, [], 'no warning when the identity is read');
+});
+
+test('extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive', () => {
+  const ext = code(read('..', '..', 'extension.ts'));
+  assert.match(ext, /const chatHostStartedAt = captureOwnerIdentity\(process\.pid, \(m\) => panelLog\.warn\(m\)\);/, 'captured once at activation, warning through the panel log');
+  assert.match(ext, /const chatOwnerIsAlive = processAliveCheck\(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf\);/);
+  const sites = [...ext.matchAll(/hostPid: process\.pid,[^\n]*\n?[^\n]*/g)].map((m) => m[0]);
+  assert.equal(sites.length, 2, 'the chat host and the file session locks');
+  for (const site of sites) assert.match(site, /hostStartedAt: chatHostStartedAt/, `identity beside hostPid in: ${site}`);
+  assert.match(ext, /hostPid: process\.pid,\s*\.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\),\s*isAlive: chatOwnerIsAlive,/, 'chat host');
+  assert.match(ext, /createFileSessionLocks\(\{[^}]*hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive,/, 'file session locks');
 });

@@ -106,6 +106,22 @@ export function defaultIdentityOf(pid: number): string | undefined {
 }
 
 /**
+ * ISSUE-056392991699e275: this window's own owner identity, read once at activation. When it cannot be
+ * read (unsupported platform, unreadable /proc) the window records no identity — its turns and locks
+ * stay legacy (bare pid probe, observer fallback) — and one warning says so.
+ */
+export function captureOwnerIdentity(pid: number, warn: (message: string) => void, identityOf: (pid: number) => string | undefined = defaultIdentityOf): string | undefined {
+  try {
+    const startedAt = identityOf(pid);
+    if (startedAt !== undefined) return formatOwnerIdentity(pid, startedAt);
+    warn(`[chat] this window's process identity (pid ${pid}) could not be read; its chat turns are recorded by pid only`);
+  } catch (err) {
+    warn(`[chat] this window's process identity (pid ${pid}) could not be read (${err instanceof Error ? err.message : String(err)}); its chat turns are recorded by pid only`);
+  }
+  return undefined;
+}
+
+/**
  * Treat an unverified departure as still occupied for legacy queue callers.
  *
  * ISSUE-056392991699e275: with an `identityOf` reader and an owner `identity` bound to the same pid,

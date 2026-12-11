@@ -190,3 +190,39 @@ T15 umask closure: registered77-case run on `8a5c707d9` had75pass/2 source-consu
 
 
 T15 completed: registered validation on `f0de77892` passed all77 mapped cases with clean typecheck; persisted TASKS build verdict at2026-12-11T19:07:02.911Z is pass: repository assertions and retained native evidence satisfy all four checks. The MCP transport timed out at300s, but the daemon completed and persisted the governed result; no duplicate validation was started. T1–T15 now pass. Commit/push these gate records, then admit T16 through registered build implement. T16/T17 and full-story human BUILD approval remain outstanding.
+
+### T16 native enrollment progress (2026-12-12)
+
+T16 is admitted in the isolated `work/wsl-s1` checkout. Fresh native preflight and
+owned-runtime verification passed. Four native enrollment steps passed with
+Windows/Linux child and metadata-descriptor closure: fresh-empty enroll/retry and
+profile-A generations1/2. Both generations share installation
+`ffe0197a-61bf-4a3a-8846-18d69c7211f9`; the separate fresh/retry installation is
+`685fe62e-a7a6-4ed9-a1ce-52c2b0df0c00`. Full retained public evidence and exact
+initial harness are S001/evidence/s1-t16-native-2026-12-12. T16 installer maximum
+is now18; include it in every later issuer helper. Native boot was
+`a464d1cc-8801-4aaa-bb2b-1b6b6ce4c7a5`.
+
+Windows returned to a wallpaper-only display and the next console job did not
+post a result; user unlock is pending. The owned host dispatcher was stopped
+only after the current VM job completed with closure. No VM/distribution reset
+or security/default/clock changes. There are no active test coordinators or
+known active native cases. Do not rerun an unclosed or unknown native job blindly.
+
+Resume from isolated ignored `.insrc/tmp/t16-wsl/`: existing four passes are in
+`results/`; `run-queue.py` coordinates a hash-pinned fixed current-user Windows
+worker `queue-worker.ps1`. It is prepared but **not launched**; `queue-state.json`
+must not already exist before a new queue. The worker runs only four fixed job
+kinds and keeps console automation out of subsequent jobs, so display lock does
+not require repeated sign-in. Dispatch it once using the original ignored T9
+SPICE bridge after unlock; run the isolated queue controller. Queue/transport
+URLs and issuer PEMs are private: never print or commit them. The issuer reads
+original T9 test keys by reference, and both main/supplemental issuers include all
+current counters. Fixed scripts, native jobs, receipts and inputs must remain
+hashed and bounded. Native refusal/ACL/argv cases and all remaining fault/profile
+cases still need execution; supplemental harness is prepared in isolated
+`.insrc/tmp/t16-wsl-sentinel/`. Full details are S001/T16-IMPLEMENTATION.md.
+
+Do not validate T16 from partial evidence, begin T17 before T16 passes, or present
+partial Story BUILD approval. T17 still requires a fresh exact WSL source/native
+build and the complete native component inventory.

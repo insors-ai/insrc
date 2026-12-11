@@ -49,6 +49,13 @@
         "choice": "Bind the owner identity to its pid: store one value embedding the pid ('<pid>@<startedAt>') in LiveTurn.ownerHostStartedAt and LockFileRecord.hostStartedAt; a gate uses the identity only when its embedded pid equals ownerHostPid / hostPid, otherwise the record is treated as legacy (bare probe plus the observer's bounded fallback). Add proving test ac6: a liveTurn whose identity names a different pid than ownerHostPid is evaluated by the legacy rule, never as departed.",
         "rationale": "User chose the recommended option: prevents a pre-fix window that follows a turn (spreading liveTurn, turn-lifecycle.ts:619) from leaving a stale identity that makes fixed windows misjudge a live owner as departed.",
         "resolvedAt": "2026-12-11T15:36:16.987Z"
+      },
+      "qca20a209": {
+        "question": "[From s8 ts1 partial] The standalone Story carries no acceptance criteria; ac1-ac5 in the test strategy are derived from the approved ISSUE fix intent: ac1 observer finalizes a detached turn whose owner pid now carries a different identity, and leaves it while the identity matches; ac2 follow (and so Stop's re-follow) takes over from a departed owner identity and still skips a matching one; ac3 the chat lock's host-only holder check uses identity, legacy locks keep the bare probe; ac4 legacy token-less records finalize only after the grace period once the CLI is verifiably departed; ac5 processAliveCheck without an identity argument is unchanged and an unreadable identity yields alive. Confirm these as the Story's acceptance criteria.",
+        "status": "resolved",
+        "choice": "Confirm ac1–ac5",
+        "rationale": "User accepted ac1-ac5 as derived from the approved ISSUE fix intent; ac6 (pid-bound identity) added by the resolution of q555d27ca.",
+        "resolvedAt": "2026-12-11T15:36:38.953Z"
       }
     }
   },

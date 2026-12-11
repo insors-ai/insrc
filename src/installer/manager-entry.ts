@@ -48,8 +48,8 @@ export async function managerMain(args: readonly string[] = process.argv.slice(2
     return;
   }
   const directory = dirname(entry), installed = await readInstalledReceipt(directory, target);
-  if (directory !== join(location.home, 'releases', installed.manifest.releaseId)) throw new InstallerError('candidate-conflict', 'Manager control is outside its canonical installation release');
-  const { runtime } = await resolveInstalledControl(location, installed.manifest.releaseId, target);
+  const { candidate, runtime } = await resolveInstalledControl(location, installed.manifest.releaseId, target);
+  if (entry !== join(candidate.directory, candidate.manifest.managerEntry)) throw new InstallerError('candidate-conflict', 'Manager control is outside its canonical installation release');
   assertRuntimeBinding(location, runtime);
   const manager = new InstallerManager(location, target, productionPeers(target, location, runtime), event => process.stdout.write(JSON.stringify(event) + '\n'));
   const current = manager.inspect();

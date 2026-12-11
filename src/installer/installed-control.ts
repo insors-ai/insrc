@@ -17,7 +17,7 @@ export async function readInstalledInventory(directory: string, expected: string
   if (digest(bytes) !== expected) throw new InstallerError('candidate-conflict', 'Installed inventory differs from its bound receipt');
   signal?.throwIfAborted(); return inventory;
 }
-export async function verifyInstalledControl(directory: string, manifest: ReleaseManifest, inventory: PayloadInventory, signal?: AbortSignal): Promise<void> {
+export async function verifyInstalledControl(directory: string, manifest: ReleaseManifest, inventory: Pick<PayloadInventory, 'files'>, signal?: AbortSignal): Promise<void> {
   const files = new Map(inventory.files.map(file => [file.path, file]));
   const names = new Set(['bootstrap.mjs', 'native/control.node', manifest.managerEntry, manifest.tuiEntry, manifest.daemonEntry,
     ...manifest.migrations.map(hook => hook.module)]);

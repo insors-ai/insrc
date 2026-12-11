@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { closeSync, constants, existsSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readlinkSync, readSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, isAbsolute, sep } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, RuntimeIdentity } from './contracts.js';
@@ -13,9 +13,9 @@ import type { StagedRuntime } from './runtime-acquire.js';
 import { runtimeStorePaths } from './runtime-policy.js';
 import { RUNTIME_LIMITS } from './runtime-metadata.js';
 import type { BootstrapHashes } from './bootstrap-control.js';
-import { BUNDLE_LIMITS } from './release-descriptor.js';
-import { assertDevVersionName, devVersionName } from './dev.js';
-import type { DevVersionDirectory } from './dev.js';
+import { BUNDLE_LIMITS, canonicalJson } from './release-descriptor.js';
+import { assertDevVersionName, devVersionName, parseDevPreparation, parseDevVersionBinding } from './dev.js';
+import type { DevPreparationRecord, DevVersionBinding, DevVersionDirectory } from './dev.js';
 
 export type ControllerInspection = { kind: 'missing' } | { kind: 'present'; snapshot: ControllerSnapshot } | { kind: 'corrupt'; reason: string };
 export type CommitPoint = 'temp-flushed' | 'replaced' | 'directory-flushed';
@@ -91,6 +91,59 @@ export function assertOwnedDevVersionDirectory(location: InstallationLocation, v
     throw new InstallerError('candidate-conflict', 'Dev version directory differs from the original reservation');
   }
   return path.directory;
+}
+
+const devBindingRoot = (location: InstallationLocation) => join(location.home, 'install', 'dev-versions');
+
+function devBindingPreparation(location: InstallationLocation, binding: DevVersionBinding) {
+  const input = readPrivateOperationData(location, binding.operationId, 'dev-preparation');
+  const record = input === undefined ? undefined : parseDevPreparation(input);
+  if (binding.installationId !== location.installationId || record?.schemaVersion !== 2 || record.stage !== 'prepared'
+    || record.operationId !== binding.operationId || record.installationId !== binding.installationId
+    || record.sourceOffer.releaseId !== binding.releaseId || record.versionName !== binding.versionName
+    || record.directoryIdentity.device !== binding.directoryIdentity.device || record.directoryIdentity.inode !== binding.directoryIdentity.inode) {
+    throw new InstallerError('candidate-conflict', 'Dev version binding lacks its exact completed preparation');
+  }
+  return record;
+}
+
+/** Resolve from the protected release binding. The stable alias never supplies a physical path. */
+export function resolveInstalledReleaseDirectory(location: InstallationLocation, releaseId: string):
+  { directory: string; binding?: undefined; preparation?: undefined }
+  | { directory: string; binding: DevVersionBinding; preparation: Extract<DevPreparationRecord, { schemaVersion: 2 }> } {
+  assertToken(releaseId); assertRelativeFile(releaseId);
+  const legacy = join(location.home, 'releases', releaseId);
+  if (location.daemonEndpoint.kind !== 'unix') return { directory: legacy };
+  const root = devBindingRoot(location);
+  const file = join(root, `${releaseId}.json`);
+  try {
+    assertLocalControlRoot(root);
+    if (present(root) && !controlBinding().safePath(root, true, true)) throw new InstallerError('candidate-conflict', 'Dev version binding root is not private');
+    if (!present(file)) return { directory: legacy };
+    const binding = parseDevVersionBinding(readRecord(file));
+    if (binding.releaseId !== releaseId || present(legacy)) throw new InstallerError('candidate-conflict', 'Ambiguous installed release placement');
+    const preparation = devBindingPreparation(location, binding);
+    const directory = assertOwnedDevVersionDirectory(location, binding);
+    return { directory, binding, preparation };
+  } catch (cause) {
+    if (cause instanceof InstallerError && cause.code === 'candidate-conflict') throw cause;
+    throw new InstallerError('candidate-conflict', 'Installed dev version binding could not be verified', { cause });
+  }
+}
+
+/** Gate ordinary startup and observation on the committed placement. */
+export function assertSelectedDevVersion(location: InstallationLocation, binding: DevVersionBinding, directory: string): void {
+  const state = inspectController(location);
+  if (state.kind !== 'present') throw new InstallerError('candidate-conflict', 'Dev version has no valid installation controller');
+  if (state.snapshot.installation.activeReleaseId !== binding.releaseId) return;
+  const alias = join(location.home, 'daemon');
+  try {
+    const stat = lstatSync(alias);
+    if (stat.isSymbolicLink() && stat.uid === process.getuid?.() && readlinkSync(alias) === binding.versionName && realpathSync(alias) === directory) return;
+  } catch (cause) {
+    throw new InstallerError('candidate-conflict', 'Selected dev version alias cannot be verified', { cause });
+  }
+  throw new InstallerError('candidate-conflict', 'Selected dev version alias conflicts with the controller');
 }
 /** Read-only inspection: no identity allocation, mkdir, application DB or lock. */
 export function inspectController(location: InstallationLocation): ControllerInspection {
@@ -212,6 +265,23 @@ export class ControllerStore {
     const bytes = JSON.stringify(value);
     if (!bytes || Buffer.byteLength(bytes) > MAX_CONTROL_BYTES) throw new InstallerError('record-invalid', 'Migration completion exceeds its bound');
     this.#writePrivateRecord(join(this.#root, 'migration-completions'), releaseId, bytes, false);
+    flushDirectory(this.#root);
+  }
+  writeDevVersionBinding(input: DevVersionBinding): void {
+    this.assertHeld();
+    const value = parseDevVersionBinding(input);
+    const state = this.inspect();
+    if (state.kind !== 'present' || state.snapshot.installation.delivery.mode !== 'dev'
+      || state.snapshot.operation?.operationId !== value.operationId || state.snapshot.operation.phase !== 'preparing') {
+      throw new InstallerError('phase-conflict', 'Dev binding publication requires its preparing operation');
+    }
+    devBindingPreparation(this.location, value);
+    assertOwnedDevVersionDirectory(this.location, value);
+    const { binding, directory } = resolveInstalledReleaseDirectory(this.location, value.releaseId);
+    if (binding ? canonicalJson(binding) !== canonicalJson(value) : present(directory)) {
+      throw new InstallerError('candidate-conflict', 'Dev release ID is already bound to a different placement');
+    }
+    if (!binding) this.#writePrivateRecord(devBindingRoot(this.location), value.releaseId, canonicalJson(value), false);
     flushDirectory(this.#root);
   }
   #writePrivateRecord(directory: string, name: string, bytes: string, replace: boolean): void {

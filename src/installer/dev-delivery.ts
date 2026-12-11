@@ -16,7 +16,7 @@ import type { DevPreparationRecord, DevReleaseReceipt, DevSourceOffer, Preparati
 import { inspectLocalDevSource, inspectManagedDevCheckout, ownedDevGit, resolveDevSource } from './dev-git.js';
 import { devWorkerPaths, launchDevWorker, readClosedDevFailure, readVerifiedDevBuildResult, readVerifiedDevSourceResult } from './dev-worker.js';
 import { devBuildEnvironment, verifyDevToolchain } from './dev-toolchain.js';
-import { readDevPayloadMetadata, verifyDevPayload } from './dev-payload.js';
+import { readInstalledDevPayloadReceipt, verifyDevPayload } from './dev-payload.js';
 import { rememberCandidateIntegrity, verifyCandidateIntegrity } from './candidate-integrity.js';
 import { assertIntegrityOperationCurrent, bindIntegritySignal, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
@@ -118,7 +118,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
     if (predecessorId) {
       // No implicit bundle/legacy adoption. Selected source preflight is done
       // by the fresh worker, or below when reusing an existing payload.
-      predecessor = (await readDevPayloadMetadata(join(store.location.home, 'releases', predecessorId), target, { ...(context.signal ? { signal: context.signal } : {}) })).receipt;
+      predecessor = await readInstalledDevPayloadReceipt(store.location, predecessorId, target, context.signal);
       const prior = predecessor.sourceOffer;
       if (canonicalJson(prior.delivery) !== canonicalJson(offer.delivery) || canonicalJson(prior.target) !== canonicalJson(offer.target)
         || canonicalJson(prior.runtime) !== canonicalJson(offer.runtime) || prior.recipeVersion !== offer.recipeVersion) throw new InstallerError('source-incompatible', 'Selected dev provenance differs from the accepted source recipe');
@@ -196,7 +196,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
       try {
         const verified = await openPreparedDev(location, candidate.releaseId, target, { integrity });
         if (canonicalJson(verified) !== canonicalJson(candidate)) throw new InstallerError('candidate-conflict', 'Dev candidate differs from its stored immutable receipt/payload');
-        await readDevPayloadMetadata(candidate.directory, target);
+        await readInstalledDevPayloadReceipt(location, candidate.releaseId, target);
         await verifyCandidateIntegrity(candidate, location, integrity);
       } catch (cause) { invalidateIntegrityOperation(integrity); throw cause; }
     },

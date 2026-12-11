@@ -11,6 +11,7 @@ import type { CommandScope } from '../../scripts/test-harness/process.mjs';
 import { fingerprint, inputFingerprint } from '../../scripts/test-harness/build.mjs';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { InstallationLocation } from './contracts.js';
+import { assertOwnedDevVersionDirectory } from './controller-store.js';
 import { devHashSchema, devNonceSchema, devObjectSchema, devPreparationSchema, devTokenSchema, parseDevPreparation, parseDevRecord } from './dev.js';
 import type { DevPreparationRecord } from './dev.js';
 import { devPreparationPaths, parseDevReleaseReceipt } from './dev.js';
@@ -102,7 +103,10 @@ function containedDirectories(home: string, relative: string): string {
 }
 export function devWorkerPaths(home: string, input: DevPreparationRecord) {
   const record = parseDevPreparation(input), root = normalizeHome(home, record.sourceOffer.target.os);
-  const paths = devPreparationPaths(record.operationId, record.attemptId), checkout = join(root, paths.checkoutRelativePath);
+  const paths = devPreparationPaths(record.operationId, record.attemptId, record.schemaVersion === 2 ? record.versionName : undefined);
+  const checkout = record.schemaVersion === 2
+    ? assertOwnedDevVersionDirectory(resolveInstallationLocation(record.installationId, { home: root, os: record.sourceOffer.target.os }), record)
+    : join(root, paths.checkoutRelativePath);
   if (!record.coordinatorRunId || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(record.coordinatorRunId)) throw uncertain('Worker needs its persisted coordinator UUID before admission');
   const privateRoot = join(checkout, '.insrc/tmp/dev-preparation');
   return { home: root, checkout, stage: join(root, paths.stageRelativePath), privateRoot,

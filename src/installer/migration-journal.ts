@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { PreparedCandidate } from './bundle.js';
 import { InstallerError } from './contracts.js';
 import type { HookReference, InstallationLocation } from './contracts.js';
-import { inspectController, readPrivateControlRecord } from './controller-store.js';
+import { inspectController, readPrivateControlRecord, resolveInstalledReleaseDirectory } from './controller-store.js';
 import type { DaemonDataLease } from './daemon-data-lease.js';
 import { flushDirectory } from './durability.js';
 import { parseLaunchAdmission } from './lifecycle-evidence.js';
@@ -68,11 +68,14 @@ export function migrationJournalScope(location: InstallationLocation, candidate:
   admission: LaunchAdmission, fromReleaseId: string): MigrationJournalScope {
   const parsed = parseLaunchAdmission(admission, location, admission);
   assertToken(fromReleaseId); assertRelativeFile(fromReleaseId);
+  const { directory, binding } = resolveInstalledReleaseDirectory(location, candidate.releaseId);
   if (parsed.purpose !== 'migration' || candidate.releaseId !== parsed.candidateReleaseId
-    || candidate.directory !== join(location.home, 'releases', candidate.releaseId)
+    || candidate.directory !== directory
     || candidate.inventorySha256 !== parsed.candidateInventorySha256 || fromReleaseId === candidate.releaseId
+    || (binding && (binding.descriptorSha256 !== candidate.descriptorSha256 || binding.inventorySha256 !== candidate.inventorySha256))
     || inventoryBytes.length > BUNDLE_LIMITS.inventoryBytes || digest(inventoryBytes) !== candidate.inventorySha256) throw invalid();
-  const inventory = parseApplicationInventory(JSON.parse(inventoryBytes.toString('utf8')) as unknown);
+  const input = JSON.parse(inventoryBytes.toString('utf8')) as unknown;
+  const inventory = parseApplicationInventory(binding ? { schemaVersion: 1, files: privateRecord(input, ['schemaVersion', 'files', 'workspaceLinks'])['files'] } : input);
   const manifest = parseReleaseManifest(candidate.manifest, { target: candidate.manifest.target, predecessorId: fromReleaseId });
   if (manifest.releaseId !== candidate.releaseId) throw invalid();
   const digests = new Map(inventory.files.map(file => [file.path, file.sha256]));

@@ -10,6 +10,7 @@ import type { CommandScope } from '../../scripts/test-harness/process.mjs';
 import { inputFingerprint, withWriter } from '../../scripts/test-harness/build.mjs';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { Delivery, HookReference, InstallationLocation, RuntimeIdentity, Target } from './contracts.js';
+import { resolveInstalledReleaseDirectory } from './controller-store.js';
 import { canonicalJson } from './release-descriptor.js';
 import { createDevSourceOffer, devHashSchema, devNonceSchema, devObjectSchema, devPreparationPaths, devTokenSchema,
   parseDevDelivery, parseDevPreparation, parseDevRecord, parseDevReleaseReceipt, parseDevSourceOffer, parseSourceMigrations } from './dev.js';
@@ -109,12 +110,19 @@ export async function inspectManagedDevCheckout(location: InstallationLocation, 
   try {
     realTree(checkout);
     realTree(join(checkout, '.insrc/tmp/dev-preparation'));
-    const identity = parseDevRecord(identityValidator, JSON.parse((await readBoundedFile(join(checkout, '.insrc/tmp/dev-preparation/identity.json'), MAX_CONTROL_BYTES)).toString('utf8')));
-    if (identity.installationId !== location.installationId || identity.sourceSha256 !== receipt.sourceOffer.sourceSha256
-      || receipt.checkoutRelativePath !== devPreparationPaths(identity.operationId, identity.attemptId).checkoutRelativePath) throw new Error('foreign preparation');
-    const { sourceSha256: _sourceDigest, ...identityFields } = identity;
-    const record = parseDevPreparation({ ...identityFields, sourceOffer: receipt.sourceOffer,
-      ...devPreparationPaths(identity.operationId, identity.attemptId), stage: 'building' });
+    let record: DevPreparationRecord;
+    if (receipt.schemaVersion === 3) {
+      const { binding, directory, preparation } = resolveInstalledReleaseDirectory(location, receipt.manifest.releaseId);
+      if (!binding || checkout !== directory || canonicalJson(preparation.sourceOffer) !== canonicalJson(receipt.sourceOffer)) throw new Error('foreign preparation');
+      record = preparation;
+    } else {
+      const identity = parseDevRecord(identityValidator, JSON.parse((await readBoundedFile(join(checkout, '.insrc/tmp/dev-preparation/identity.json'), MAX_CONTROL_BYTES)).toString('utf8')));
+      if (identity.installationId !== location.installationId || identity.sourceSha256 !== receipt.sourceOffer.sourceSha256
+        || receipt.checkoutRelativePath !== devPreparationPaths(identity.operationId, identity.attemptId).checkoutRelativePath) throw new Error('foreign preparation');
+      const { sourceSha256: _sourceDigest, ...identityFields } = identity;
+      record = parseDevPreparation({ ...identityFields, sourceOffer: receipt.sourceOffer,
+        ...devPreparationPaths(identity.operationId, identity.attemptId), stage: 'building' });
+    }
     if ((await readVerifiedDevSourceResult(home, record)).outcome !== 'prepared') throw new Error('unprepared source');
     const origin = (await git(['config', '--get', 'remote.origin.url'], checkout)).text.trim();
     if (parseDevDelivery({ ...receipt.sourceOffer.delivery, repository: origin }).repository !== receipt.sourceOffer.delivery.repository

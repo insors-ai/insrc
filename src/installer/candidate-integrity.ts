@@ -1,16 +1,16 @@
 /** Private application authority. No field on a receipt/candidate/wire can mint it. */
 import { lstat } from 'node:fs/promises';
 import type { Stats } from 'node:fs';
-import { join } from 'node:path';
 import type { PreparedCandidate } from './bundle.js';
 import type { InstallationLocation } from './contracts.js';
 import { InstallerError } from './contracts.js';
 import { assertToken } from './location.js';
-import { canonicalJson, digest } from './release-descriptor.js';
+import { canonicalJson } from './release-descriptor.js';
 import type { PayloadInventory } from './release-descriptor.js';
 import { assertVerifiedPayloadInventory, verifyPayloadInventory, verifyPublishedPayload } from './safe-zip.js';
-import { readInstalledReceipt } from './installed-receipt.js';
-import { readInstalledInventory } from './installed-control.js';
+import { resolveInstalledMetadata } from './installed-receipt.js';
+import { resolveInstalledReleaseDirectory } from './controller-store.js';
+import { verifyDevVersionInventory } from './dev-version-inventory.js';
 import { closedRuntimeOperation } from './runtime-acquire.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import { assertIntegrityOperationCurrent, integrityOperationSignals, invalidateIntegrityOperation as invalidateCandidateIntegrity } from './operation-integrity.js';
@@ -30,18 +30,13 @@ function current(operation: CandidateIntegrityOperation | undefined, location: I
 }
 function identity(candidate: PreparedCandidate, location: InstallationLocation): string {
   assertToken(candidate.releaseId);
-  if (candidate.directory !== join(location.home, 'releases', candidate.releaseId)) throw conflict('Application candidate is outside its immutable installation location');
+  if (candidate.directory !== resolveInstalledReleaseDirectory(location, candidate.releaseId).directory) throw conflict('Application candidate is outside its immutable installation location');
   return canonicalJson(candidate);
 }
 async function metadata(candidate: PreparedCandidate, location: InstallationLocation, signal?: AbortSignal) {
-  identity(candidate, location); signal?.throwIfAborted();
-  const installed = await readInstalledReceipt(candidate.directory, candidate.manifest.target);
-  const record = installed.mode === 'bundle' ? installed.descriptor : installed.receipt;
-  const expected: PreparedCandidate = { directory: candidate.directory, releaseId: installed.manifest.releaseId, manifest: installed.manifest,
-    descriptorSha256: digest(canonicalJson(record)), payloadSha256: installed.manifest.payloadSha256, inventorySha256: record.inventorySha256 };
-  if (canonicalJson(expected) !== canonicalJson(candidate)) throw conflict('Application candidate differs from its immutable receipt');
-  const inventory = await readInstalledInventory(candidate.directory, record.inventorySha256, signal);
-  return { installed, inventory };
+  const actual = await resolveInstalledMetadata(location, candidate.releaseId, candidate.manifest.target, signal);
+  if (canonicalJson(actual.candidate) !== canonicalJson(candidate)) throw conflict('Application candidate differs from its immutable receipt');
+  return actual;
 }
 /** Transfer an actual closed full-check result across same-inode publication.
  * T7 can supply the inventory checked by its qualified parent finalizer. */
@@ -74,9 +69,18 @@ export async function verifyCandidateIntegrity(candidate: PreparedCandidate, loc
     const signal = state ? AbortSignal.any([deadline, ...state.signals]) : deadline;
     await closedRuntimeOperation((async () => {
       const actual = await metadata(candidate, location, signal);
+      if (actual.installed.mode === 'dev' && actual.installed.receipt.schemaVersion === 3) {
+        await verifyDevVersionInventory(candidate.directory, actual.inventory, actual.installed.receipt, signal);
+        const root = await lstat(candidate.directory);
+        const checkedIdentity = identity(candidate, location);
+        current(operation, location); signal.throwIfAborted();
+        if (state) state.candidates.set(candidate, { identity: checkedIdentity, root });
+        return;
+      }
       let inventory: PayloadInventory;
       if (actual.installed.mode === 'bundle') inventory = await verifyPublishedPayload(candidate.directory, actual.installed.descriptor, signal, operation);
       else {
+        if (actual.inventory.schemaVersion !== 1) throw conflict('Legacy candidate requires its original inventory format');
         inventory = actual.inventory;
         await verifyPayloadInventory(candidate.directory, inventory, { receipt: '.dev-release.json', signal, operation });
       }

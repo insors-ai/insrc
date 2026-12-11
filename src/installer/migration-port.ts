@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { PreparedCandidate } from './bundle.js';
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation, OperationRecord } from './contracts.js';
-import { inspectController } from './controller-store.js';
+import { inspectController, resolveInstalledReleaseDirectory } from './controller-store.js';
 import { probeDataLease } from './daemon-data-lease.js';
 import { migrationReceiptPath, parseLaunchAdmission } from './lifecycle-evidence.js';
 import { readMigrationExit } from './lifetime-receipts.js';
@@ -50,7 +50,7 @@ function evidence(admission: LaunchAdmission, journal?: MigrationJournal): Migra
 export function migrationPort(location: InstallationLocation, waitMs = operationTimeBudgets().manager.fileMs): MigrationPort {
   async function scopeFor(candidate: PreparedCandidate, admission: LaunchAdmission, fromReleaseId: string) {
     assertToken(admission.candidateReleaseId); assertRelativeFile(admission.candidateReleaseId);
-    const directory = join(location.home, 'releases', admission.candidateReleaseId);
+    const { directory } = resolveInstalledReleaseDirectory(location, admission.candidateReleaseId);
     if (candidate.directory !== directory) throw uncertain('Migration evidence must use the exact installed candidate directory');
     const bytes = await readBoundedFile(join(directory, 'inventory.json'), BUNDLE_LIMITS.inventoryBytes);
     return migrationJournalScope(location, candidate, bytes, admission, fromReleaseId);

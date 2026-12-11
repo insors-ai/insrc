@@ -4,7 +4,7 @@ import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readSy
 import { join, posix, win32 } from 'node:path';
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation, ManagerEvent, ManagerRequest, Target } from './contracts.js';
-import { ControllerStore, inspectController } from './controller-store.js';
+import { ControllerStore, inspectController, resolveInstalledReleaseDirectory } from './controller-store.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
 import type { ManagerPeers } from './peer-contracts.js';
@@ -17,17 +17,16 @@ export interface TuiExit { code: number | null; signal: NodeJS.Signals | null }
 const quotePosix = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 const quotePowerShell = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
-function launchCommand(location: InstallationLocation, target: Target, releaseId: string, node: string): string {
-  assertToken(releaseId);
-  const paths = target.os === 'win32' ? win32 : posix, root = paths.join(location.home, 'releases', releaseId);
+function launchCommand(location: InstallationLocation, target: Target, root: string, node: string): string {
+  const paths = target.os === 'win32' ? win32 : posix;
   const bootstrap = paths.join(root, 'bootstrap.mjs');
   const quote = target.os === 'win32' ? quotePowerShell : quotePosix;
   return (target.os === 'win32' ? '& ' : '') + [node, bootstrap, '--launch-tui', '--home', location.home, '--installation-id', location.installationId].map(quote).join(' ');
 }
 
 export async function retryCommand(location: InstallationLocation, target: Target, releaseId: string): Promise<string> {
-  const { runtime } = await resolveInstalledControl(location, releaseId, target);
-  return launchCommand(location, target, releaseId, runtime.node);
+  const { candidate, runtime } = await resolveInstalledControl(location, releaseId, target);
+  return launchCommand(location, target, candidate.directory, runtime.node);
 }
 
 export async function migrationRetryCommand(location: InstallationLocation, target: Target, releaseId: string, operationId: string): Promise<string> {
@@ -57,7 +56,7 @@ export async function selectInstalledTui(location: InstallationLocation, target:
   const { candidate, runtime, installed } = await resolveInstalledControl(location, id, target);
   if (installed.mode !== snapshot.installation.delivery.mode) throw new InstallerError('candidate-conflict', 'Selected control receipt differs from delivery mode');
   const manifest = parseReleaseManifest(candidate.manifest, { target });
-  if (candidate.releaseId !== id || candidate.directory !== join(location.home, 'releases', id)) throw new InstallerError('candidate-conflict', 'Selected release identity differs');
+  if (candidate.releaseId !== id) throw new InstallerError('candidate-conflict', 'Selected release identity differs');
   const observed = await peers.lifecycle.observe(location);
   const again = inspectController(location);
   if (again.kind !== 'present' || JSON.stringify(again.snapshot) !== JSON.stringify(snapshot) || observed.state !== 'present'
@@ -117,13 +116,15 @@ export async function publishInstalledLauncher(location: InstallationLocation, t
       assertToken(previous);
       const paths = target.os === 'win32' ? win32 : posix, identity = privateRuntimeIdentity(target);
       const canonicalNode = paths.join(runtimeStorePaths(location.home, identity).directory, identity.relativeExecutable);
-      const legacyNode = paths.join(location.home, 'releases', previous, 'tools/node', identity.relativeExecutable);
+      const legacyRelease = paths.join(location.home, 'releases', previous);
+      const legacyNode = paths.join(legacyRelease, 'tools/node', identity.relativeExecutable);
       // Prove the entire private template before distinguishing an unavailable
       // predecessor from unrelated/user-modified bytes. Neither case is replaced.
-      if (existing === launcherContents(target, previous, launchCommand(location, target, previous, legacyNode))) {
+      if (existing === launcherContents(target, previous, launchCommand(location, target, legacyRelease, legacyNode))) {
         throw new InstallerError('legacy-runtime-format', `Owned launcher for ${previous} uses an embedded Node runtime. Retain ${file} and reinstall the launcher after inspecting the predecessor; automatic migration is unavailable.`);
       }
-      if (existing !== launcherContents(target, previous, launchCommand(location, target, previous, canonicalNode))) throw new Error('Launcher template differs');
+      const placement = resolveInstalledReleaseDirectory(location, previous);
+      if (existing !== launcherContents(target, previous, launchCommand(location, target, placement.directory, canonicalNode))) throw new Error('Launcher template differs');
       try { await retryCommand(location, target, previous); }
       catch (cause) { throw new InstallerError('launcher-predecessor-unresolvable', `Owned launcher predecessor ${previous} cannot be verified. Retain ${file}; inspect its release receipt, control files and shared Node runtime before retrying.`, { cause }); }
       const current = lstatSync(file), check = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));

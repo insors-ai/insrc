@@ -10,10 +10,9 @@ import { resolveControlRuntime } from './runtime-binding.js';
 import { privateRuntimeIdentity } from './runtime-policy.js';
 import { canonicalJson } from './release-descriptor.js';
 import { DevWorkerInput, executeDevWorker } from './dev-worker.js';
-import { createDevPreparationWork, readDevPayloadMetadata } from './dev-payload.js';
+import { createDevPreparationWork, readInstalledDevPayloadReceipt } from './dev-payload.js';
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
-import { join } from 'node:path';
 import { assertExpectedOfferId, runTerminalInstall } from './terminal-install.js';
 import { terminalAbort } from './terminal-abort.js';
 import { InstallerManager } from './manager.js';
@@ -64,7 +63,7 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
       await admitOwnedQualificationTiming(location.home, target, location.installationId, 'dev-preparation');
       integrity = createIntegrityOperation(location, record.operationId, () => channel.controller.signal.throwIfAborted(), channel.controller.signal);
       await resolveControlRuntime(location, record.sourceOffer.runtime, { signal: channel.controller.signal, integrity });
-      const predecessor = record.predecessorId ? (await readDevPayloadMetadata(join(location.home, 'releases', record.predecessorId), target, { signal: channel.controller.signal })).receipt : undefined;
+      const predecessor = record.predecessorId ? await readInstalledDevPayloadReceipt(location, record.predecessorId, target, channel.controller.signal) : undefined;
       await executeDevWorker(location.home, launch, { signal: channel.controller.signal, environment: process.env, integrity,
         work: createDevPreparationWork(location, record, { ...(predecessor ? { predecessor } : {}) }) });
     } finally { invalidateIntegrityOperation(integrity); channel.dispose(); }

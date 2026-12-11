@@ -8,6 +8,7 @@ import type { CommandScope } from '../../scripts/test-harness/process.mjs';
 import { fingerprint, inputFingerprint, withWriter } from '../../scripts/test-harness/build.mjs';
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation, Target } from './contracts.js';
+import { resolveInstalledReleaseDirectory } from './controller-store.js';
 import { parseDevPreparation, parseDevReleaseReceipt } from './dev.js';
 import type { DevPreparationRecord, DevReleaseReceipt, DevSourceOffer } from './dev.js';
 import { prepareDevGit } from './dev-git.js';
@@ -22,6 +23,7 @@ import { invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 import { readInstalledInventory } from './installed-control.js';
+import { resolveInstalledMetadata } from './installed-receipt.js';
 import { assertMigrationPublication, migrationControlEntry, migrationHookEntry, migrationPublicationEntries } from './migration-control.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseApplicationInventory } from './release-descriptor.js';
 import type { InventoryFile, PayloadInventory } from './release-descriptor.js';
@@ -65,7 +67,7 @@ function writeOwned(file: string, bytes: Buffer | string, mode: number): void {
   try { writeFileSync(fd, bytes); if (process.platform !== 'win32') fchmodSync(fd, mode); fsyncSync(fd); }
   finally { closeSync(fd); }
 }
-function requireEntries(receipt: DevReleaseReceipt, inventory: PayloadInventory): void {
+function requireEntries(receipt: DevReleaseReceipt, inventory: Pick<PayloadInventory, 'files'>): void {
   const files = new Map(inventory.files.map(file => [file.path, file]));
   const manifest = receipt.manifest;
   const migrationEntries = manifest.migrations.length || files.has(migrationControlEntry) || files.has(migrationHookEntry)
@@ -78,13 +80,23 @@ function requireEntries(receipt: DevReleaseReceipt, inventory: PayloadInventory)
   if (manifest.managerEntry !== 'manager.mjs' || inventory.files.some(file => file.path === '.dev-release.json')) throw new InstallerError('candidate-conflict', 'Dev receipt/control membership differs');
 }
 
+export async function readInstalledDevPayloadReceipt(location: InstallationLocation, releaseId: string, target: Target, signal?: AbortSignal): Promise<DevReleaseReceipt> {
+  const { directory, binding } = resolveInstalledReleaseDirectory(location, releaseId);
+  if (!binding) return (await readDevPayloadMetadata(directory, target, { signal })).receipt;
+  const { installed, inventory } = await resolveInstalledMetadata(location, releaseId, target, signal);
+  if (installed.mode !== 'dev') throw new InstallerError('candidate-conflict', 'Expected a dev payload receipt');
+  requireEntries(installed.receipt, inventory);
+  return installed.receipt;
+}
+
 /** Bounded receipt/inventory evidence, without source tools or app-tree traversal. */
 export async function readDevPayloadMetadata(directory: string, target: Target, options: {
-  expectedReceipt?: DevReleaseReceipt; signal?: AbortSignal;
+  expectedReceipt?: DevReleaseReceipt; signal?: AbortSignal | undefined;
 } = {}): Promise<{ receipt: DevReleaseReceipt; inventory: PayloadInventory }> {
   options.signal?.throwIfAborted(); local(directory);
   const raw = await readBoundedFile(join(directory, '.dev-release.json'), BUNDLE_LIMITS.descriptorBytes);
   const receipt = parseDevReleaseReceipt(JSON.parse(raw.toString('utf8')));
+  if (receipt.schemaVersion !== 2) throw new InstallerError('candidate-conflict', 'Timestamped dev payload requires its private version binding');
   if (raw.toString('utf8') !== canonicalJson(receipt) || canonicalJson(receipt.manifest.target) !== canonicalJson(target)
     || (options.expectedReceipt && canonicalJson(receipt) !== canonicalJson(parseDevReleaseReceipt(options.expectedReceipt)))) throw new InstallerError('candidate-conflict', 'Dev receipt differs from the expected immutable source/payload');
   const inventory = await readInstalledInventory(directory, receipt.inventorySha256, options.signal), canonical = canonicalJson(inventory);
@@ -184,6 +196,7 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
   predecessor?: DevReleaseReceipt;
 } = {}): DevWorkerWork {
   const record = parseDevPreparation(input);
+  if (record.schemaVersion !== 1) throw new InstallerError('preparation-uncertain', 'Timestamped build preparation is not enabled');
   return async (base, scope, signal, stage, integrity) => {
     const paths = devWorkerPaths(location.home, record);
     if (location.installationId !== record.installationId || base.root !== paths.checkout || stage !== paths.stage

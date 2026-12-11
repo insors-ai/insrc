@@ -1,5 +1,5 @@
 /** Private startup frame shared by the wrapper and its exact child. */
-import { basename, dirname, join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { PreparedCandidate } from './bundle.js';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { InstallationLocation, Target } from './contracts.js';
@@ -70,12 +70,10 @@ export async function readInstalledLaunch(entry: string, entryRole: 'daemon' | '
 		home: suppliedHome, os: target.os,
 		...(target.os === 'win32' ? { userSid: controlBinding().userSid() } : {}),
 	});
-	if (suppliedHome !== normalizeHome(suppliedHome, target.os)
-		|| release !== join(location.home, 'releases', basename(release))) throw invalid();
+	if (suppliedHome !== normalizeHome(suppliedHome, target.os)) throw invalid();
 	assertPrivateLifecycleRoot(location);
 	const input = frame['admission'] as LaunchAdmission;
 	const admission = parseLaunchAdmission(input, location, input);
-	if (basename(release) !== admission.candidateReleaseId) throw invalid();
 	const { resolveInstalledControl } = await import('../installer/installed-receipt.js');
 	const { assertRuntimeBinding } = await import('../installer/runtime-binding.js');
 	const { candidate, runtime, inventory } = await resolveInstalledControl(location, admission.candidateReleaseId, target);

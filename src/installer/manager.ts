@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { InstallerError, LaunchNotStartedError } from './contracts.js';
 import type { ControllerSnapshot, DependencyDecision, Delivery, ImmediateStopEligibility, InstallationLocation, ManagerEvent, ManagerRequest, MigrationContext, OperationRecord, Target, UpgradeOffer } from './contracts.js';
-import { ControllerStore, inspectController, readPrivateOperationData } from './controller-store.js';
+import { ControllerStore, inspectController, readPrivateOperationData, resolveInstalledReleaseDirectory } from './controller-store.js';
 import type { ControllerInspection } from './controller-store.js';
 import { parseInstaller, parseManagerRequest, parseReleaseManifest } from './schemas.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseQualificationReleaseContent, parseReleaseDescriptor } from './release-descriptor.js';
@@ -247,7 +247,7 @@ export class InstallerManager {
   }
   async #verify(active: Active, candidate: PreparedCandidate): Promise<void> {
     parseReleaseManifest(candidate.manifest, { target: this.target, ...(candidate.releaseId !== active.snapshot.installation.activeReleaseId ? { predecessorId: active.snapshot.installation.activeReleaseId } : {}) });
-    if (candidate.directory !== join(this.location.home, 'releases', candidate.releaseId) || candidate.releaseId !== candidate.manifest.releaseId || candidate.payloadSha256 !== candidate.manifest.payloadSha256 || !hash(candidate.descriptorSha256) || !hash(candidate.inventorySha256)) fail('candidate-conflict', 'Candidate identity or immutable location differs');
+    if (candidate.directory !== resolveInstalledReleaseDirectory(this.location, candidate.releaseId).directory || candidate.releaseId !== candidate.manifest.releaseId || candidate.payloadSha256 !== candidate.manifest.payloadSha256 || !hash(candidate.descriptorSha256) || !hash(candidate.inventorySha256)) fail('candidate-conflict', 'Candidate identity or immutable location differs');
     // Ordinary start/restart open bounded installed control metadata. Full app
     // verification belongs to install/upgrade and each fresh recovery owner.
     if (['install', 'upgrade', 'retry-migration'].includes(active.request.action)) {

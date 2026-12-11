@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796966658907-6h7hch",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-11T05:27:25.319Z",
+    "epicCreatedAt": "2026-12-10T13:25:35.284Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 186134,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "cde1f331284b83a1",
+    "epicSlug": "build-dev-daemon-upgrades-once-switch",
+    "storyId": "s1",
+    "lldRunId": "wf-1796965948121-s1bkhg",
+    "lldEffectiveHash": "153ca25733ea83b1bfaf9e575e0cbe9bd1e0340a4c88b531f355fb755ed610e1",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d9abc7a252d45bd85be197622b1332b76e78ec83bc11c09a423b9cfd0bc77e89",
+        "at": "2026-12-11T05:27:25.425Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T05:31:26.902Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "4e8b393cbb2b2f9c9ee9d9da8578d47e2e6ad11a"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Build and verify the dev daemon in the directory where it will run, then connect that directory to the existing launch and inspection paths. Change the stable symlink under the installer lock after confirmed graceful shutdown, and keep recovery evidence until the successor is ready and earlier actors have closed. Use focused tests while implementing and finish with sealed native upgrade checks on macOS and Linux."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Define owned dev version paths and receipts",
+        "summary": "Add the timestamped dev layout and its bounded path, receipt, inventory and binding contracts. Preserve the old dev and bundle schemas and keep production activation gated.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Reserve one private daemon-YYYYMMddHHmm sibling under operation ownership, recording directory identity. Reject foreign/linked paths and handle occupied minute names without reuse.",
+          "Validate the exact release/source/version and receipt/inventory hashes. Admit only explicitly approved contained npm workspace links and reject external links, hard-link aliases, alternate runtime paths and membership changes.",
+          "Open earlier managed dev and bundle records through their established layout. Keep recovery of old in-flight attempt records intact."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "timestamp allocation and receipt binding reject occupied names, foreign roots and owner mismatch"
+          },
+          {
+            "level": "unit",
+            "name": "new dev inventory validates contained npm workspace links and rejects out-of-tree or ambiguous runtime files"
+          },
+          {
+            "level": "unit",
+            "name": "legacy dev preparation records and bundle receipts retain their established paths"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Resolve canonical dev versions at launch and discovery",
+        "summary": "Teach existing control readers, admission and inspection to resolve exact new dev versions through the binding. Keep common lifecycle and public endpoint contracts stable.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Use one canonical physical-path resolver across installer controller validation, manager and worker entrypoints, installed launcher/TUI, lifecycle admission, discovery, integrity and migration consumers.",
+          "Before using an installed dev version, correlate release, directory identity, receipt, runtime and operation. Fail closed on binding conflict or unjournaled alias mismatch. Preserve bundle and old dev read behavior and normal no-build startup."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "canonical version lookup verifies binding, receipt and native runtime without source work"
+          },
+          {
+            "level": "integration",
+            "name": "discovery, managed launch, TUI and migrations consume the same physical candidate"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Build and seal dev versions in place",
+        "summary": "Use the accepted dev worker to sync and compile directly in the reserved target. Generate and verify the runtime seal in place, and complete durability checks before a candidate is admitted.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Use one Git/npm/build attempt per source, pinned Node/npm, existing native probes and closure proof. Hash and validate the files already present and generate control metadata without creating a second dependency tree.",
+          "Complete the approved same-filesystem Darwin/Linux durability pass after build writes close. Barrier, integrity, probe or closure failure leaves the old daemon and selection intact.",
+          "Verify preparation replay can reopen a closed, matching candidate without rebuilding. Exercise focused fixtures while the new production cutover remains gated."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "dev source builds once inside its timestamped version and creates no second runtime tree"
+          },
+          {
+            "level": "integration",
+            "name": "native durability and probe failures preserve the incumbent and closed preparation reopens without rebuilding"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Journal symlink cutover and legacy directory conversion",
+        "summary": "Implement and exercise the private cutover transaction through verified readiness. Handle absent, old managed and admitted real-directory predecessors, and keep the production switch gated until recovery and retirement are integrated.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Persist the exact prior placement and verified candidate before any live-path change. Require authenticated graceful exit and released data ownership, and consume the existing migration check/run/test handoff.",
+          "Create or replace the stable relative daemon link as journaled, verify an admitted legacy real-directory rename and its interrupted boundaries, and preserve foreign or edited paths. Keep the verified old install addressable until commit.",
+          "Launch the canonical successor and publish final selection only when authenticated IPC proves its expected instance, endpoint and data ownership.",
+          "Inject interruption before and after both the admitted real-directory rename and stable-link rename. Establish the prior owner through exact on-disk and lifecycle evidence, including verified stopped states."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "authenticated graceful shutdown and migration precede the stable alias switch"
+          },
+          {
+            "level": "integration",
+            "name": "real-directory adoption and link rename boundaries preserve exact prior ownership"
+          },
+          {
+            "level": "integration",
+            "name": "the successor commits selection only after exact instance readiness at the existing endpoint"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Reconcile interrupted cutovers and restore safe predecessors",
+        "summary": "Integrate the existing launch and migration recovery rules with the persisted symlink transaction. Exercise restarts from interrupted phases without enabling incomplete production cutovers.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "Recover deterministically across pre-shutdown, lease release, legacy conversion, link rename, admission, exact readiness, commit and cleanup. Give pending transitions a busy/blocked read state and never launch two data owners.",
+          "Restore and restart the prior version only when successor closure and prior data compatibility are proved. Otherwise retain both directories and the diagnosable operation for explicit recovery.",
+          "Replay old-format interrupted upgrades through their existing paths. Keep the launch operation gated until exact identity, data ownership, old-data compatibility and safe recovery are all verified."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "interrupted dev cutover reconciles symlink and controller without a duplicate owner"
+          },
+          {
+            "level": "integration",
+            "name": "failed successor restores and verifies the prior daemon only when data compatibility and actor exit are proved"
+          },
+          {
+            "level": "integration",
+            "name": "interrupted old-layout dev and bundle operations retain their existing recovery behavior"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Retire the previous version after verified readiness",
+        "summary": "Persist and execute bounded predecessor retirement. Enable the complete production dev path only after safe rollback and post-ready retirement are integrated.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t5"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c5",
+          "c6"
+        ],
+        "acceptanceChecks": [
+          "Authorize retirement only after committed successor selection, exact authenticated readiness and closure of predecessor and earlier control/TUI actors.",
+          "Use the operation’s recorded clean owned prior path and identity. Retain edited, foreign or still-open paths. Preserve shared runtime, user data and lifecycle evidence, and keep ordinary startup available if retirement is pending.",
+          "Reconcile interrupted retirement idempotently. Keep first-install retry cleanup separate. Exercise the normal fresh-install and upgrade entry points with the completed transaction."
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "predecessor retirement waits for a ready successor and closes all earlier actors"
+          },
+          {
+            "level": "integration",
+            "name": "interrupted cleanup is idempotent and preserves edits, user data, shared runtime and unrelated directories"
+          },
+          {
+            "level": "integration",
+            "name": "fresh dev install and upgrade use the complete cutover path while first-install cleanup stays separate"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Validate the dev upgrade on native macOS and Linux",
+        "summary": "Qualify the complete implementation against the repeated USB-backed macOS failure. Collect exact guest evidence and run the final test sweep after all implementation tasks.",
+        "size": "L",
+        "order": 7,
+        "dependsOn": [
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "Freeze one source revision and qualify matching sealed target-native inputs on isolated macOS UTM and Linux OrbStack homes under the approved slow profile. Verify actual dev install and upgrade, canonical build paths, ready identities, the absence of a second runtime tree, and appropriately scoped retirement.",
+          "Record source, npm and build, sealing, shutdown, symlink switch, readiness and cleanup timings, free space, native durability proof and actor closure. Preserve the earlier Mac timeout as a separate failure. Require the revised macOS dev install and upgrade to finish within the existing phase limits.",
+          "Verify both packaged IDEs against native published-equivalent archives bound to the sealed source. Exercise unchanged bundle lifecycle behavior and the ordinary gateway. Run the final suite only after all implementation tasks and preserve reproduced baseline failures separately."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c6",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "macOS UTM exact dev install and upgrade complete within the slow-profile phase limits"
+          },
+          {
+            "level": "live",
+            "name": "Linux OrbStack exact dev install and upgrade preserve daemon and storage contracts"
+          },
+          {
+            "level": "live",
+            "name": "packaged VS Code and JetBrains reconnect and bundle lifecycle regressions pass on qualified native inputs"
+          },
+          {
+            "level": "smoke",
+            "name": "final story suite completes with recorded ownership and baseline reconciliation"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "dev resolver rejects foreign aliases and accepts old receipts and contained workspace links",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "real directory conversion and minute collisions preserve existing code and state",
+        "coveredByTaskIds": [
+          "t1",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "dev build runs once in timestamped target and creates no second runtime tree",
+        "coveredByTaskIds": [
+          "t3",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "dev upgrade switches after exact graceful shutdown and retires only after exact readiness and actor closure",
+        "coveredByTaskIds": [
+          "t4",
+          "t6",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "interrupted dev cutover reconciles link and controller without duplicate owners",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "failed successor restores eligible predecessor and blocks rollback when data is incompatible",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "dev durability failure leaves incumbent running and keeps bundle guarantees",
+        "coveredByTaskIds": [
+          "t1",
+          "t3",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "macOS UTM and Linux OrbStack dev install and upgrade run the built directory and compare phase timings",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "packaged IDE gateway and bundle lifecycle regressions pass with the unchanged endpoint",
+        "coveredByTaskIds": [
+          "t2",
+          "t7"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone Issue-anchored bugfix.",
+      "storiesCovered": [],
+      "findings": "The approved LLD consumes the earlier installer contracts. There is no built sibling to analyze under this standalone issue.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:11"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:128"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:35"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:77"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:177"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:244"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:219"
+    }
+  ]
+}

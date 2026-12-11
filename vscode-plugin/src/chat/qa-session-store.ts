@@ -75,7 +75,7 @@ function copyCommand(input: unknown): unknown {
   return result;
 }
 function deliveryAllowed(before: QaDelivery, after: QaDelivery): boolean {
-  if (before.resolutionId !== after.resolutionId || before.state === 'completed' || before.state === 'blocked') return false;
+  if (before.resolutionId !== after.resolutionId || before.state === 'completed' || before.state === 'blocked' || before.state === 'skipped' || after.state === 'skipped') return false;
   if (after.state === 'blocked') return true;
   if (before.state === 'ready') return after.state === 'launch-intent';
   if (before.state === 'launch-intent') return after.state === 'running' && before.attemptId === after.attemptId;

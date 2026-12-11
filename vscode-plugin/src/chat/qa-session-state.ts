@@ -8,6 +8,11 @@ import { qaCanonicalJson, validateQaDraftAnswer } from '../../../src/shared/chat
 import type { QaIdentity, QaRecord, QaRequestV1 as Request, QaTerminal } from '../../../src/shared/chat-qa.js';
 
 export interface QaSessionStateV1 { readonly version: 1; readonly minimumQaReader: 1; readonly records: readonly QaRecord[] }
+/** Recovery writes require this version; legacy readers must continue refusing it. */
+export interface QaSessionStateV2 {
+  readonly version: 2; readonly minimumQaReader: 2; readonly records: readonly QaRecord[];
+  readonly recoveryEvents: readonly import('../../../src/shared/chat-qa.js').QaRecoveryEvent[];
+}
 export interface QaSessionExtension { readonly qaState?: QaSessionStateV1 | undefined }
 export interface QaReadCapability { readonly supportedVersion: 1; readonly safeToMutate: boolean; readonly reason?: string | undefined }
 export interface QaTranscriptRef { readonly role: 'qa'; readonly at: string; readonly identity: QaIdentity; readonly requestSnapshot: Request; readonly terminalSnapshot?: QaTerminal | undefined }

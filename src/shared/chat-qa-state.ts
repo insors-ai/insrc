@@ -3,7 +3,8 @@ import { Type, type TProperties } from '@sinclair/typebox';
 import { Ajv } from 'ajv';
 import { QA_ANSWER_SCHEMA, QA_OUTCOME_SCHEMA, QA_REQUEST_SCHEMA } from './chat-qa-schema.js';
 import { qaCanonicalJson, validateQaDraftAnswer, validateQaOutcome, validateQaRequest } from './chat-qa-validation.js';
-import type { QaDelivery, QaHostMutation, QaHostStore, QaIdentity, QaMemoryContext, QaMutation, QaMutationResult, QaRecord, QaValidationIssue } from './chat-qa.js';
+import type { QaDelivery, QaHostMutation, QaHostStore, QaIdentity, QaMemoryContext, QaMutation, QaMutationResult, QaRecord, QaRecoveryEvent, QaValidationIssue } from './chat-qa.js';
+import { prepareQaRecovery, readQaRecoveryCommit } from './chat-qa-recovery.js';
 
 const object = <T extends TProperties>(properties: T) => Type.Object(properties, { additionalProperties: false });
 const text = (maxLength = 1024) => Type.String({ minLength: 1, maxLength, pattern: '\\S' });
@@ -55,7 +56,7 @@ function copyCommand(input: unknown): unknown {
 }
 
 function deliveryAllowed(before: QaDelivery, after: QaDelivery): boolean {
-  if (before.resolutionId !== after.resolutionId || before.state === 'completed' || before.state === 'blocked') return false;
+  if (before.resolutionId !== after.resolutionId || before.state === 'completed' || before.state === 'blocked' || before.state === 'skipped' || after.state === 'skipped') return false;
   if (after.state === 'blocked') return true;
   if (before.state === 'ready') return after.state === 'launch-intent';
   if (before.state === 'launch-intent') return after.state === 'running' && before.attemptId === after.attemptId;
@@ -67,6 +68,8 @@ export function createQaMemoryStore(context: QaMemoryContext): QaHostStore {
   // A binding never changes repo/session, but the host may advance its trusted current turn.
   const { repoKey, sessionId } = context.identity;
   const records = new Map<string, QaRecord>();
+  const recoveryEvents: QaRecoveryEvent[] = [];
+  const recoveryCommands = new Map<string, string>();
   const sameSession = (i: QaIdentity) => i.repoKey === repoKey && i.sessionId === sessionId;
   const owned = (i: QaIdentity) => sameSession(i) && equalIdentity(i, context.identity);
   const success = (record: QaRecord): QaMutationResult => ({ ok: true, record: clone(record), savedRevision: record.revision });
@@ -115,6 +118,26 @@ export function createQaMemoryStore(context: QaMemoryContext): QaHostStore {
       return save({ ...record, revision: record.revision + 1, draft: { answers, activeQuestionId: command.activeQuestionId } });
     },
     async commitHost(input) {
+      const recovery = readQaRecoveryCommit(input);
+      if (recovery) {
+        const { identity } = recovery.request;
+        if (!owned(identity) || !context.owns(recovery.proof.ownershipToken)) return refuse('not-owner');
+        const current = records.get(key(identity));
+        if (!current || !equalIdentity(current.identity, identity)) return refuse('stale');
+        const acceptedCommand = recoveryCommands.get(recovery.request.recoveryId);
+        if (acceptedCommand !== undefined && acceptedCommand !== canonical(recovery)) return refuse('stale', current);
+        let authorization: unknown;
+        try { authorization = context.authorizeRecovery?.(clone(recovery.request), clone(recovery.proof)); }
+        catch { return refuse('not-owner', current); }
+        const result = prepareQaRecovery(current, recovery, authorization, recoveryEvents, [...records.values()]);
+        if (!result.ok) return refuse(result.code, current);
+        if (!owned(identity) || !context.owns(recovery.proof.ownershipToken)) return refuse('not-owner', current);
+        if (result.event) {
+          recoveryEvents.push(clone(result.event));
+          recoveryCommands.set(recovery.request.recoveryId, canonical(recovery)!);
+        }
+        return save(result.record);
+      }
       const raw = copyCommand(input);
       if (!hostShape(raw) || !hostShape(input)) return refuse('invalid');
       const command = raw as QaHostMutation;

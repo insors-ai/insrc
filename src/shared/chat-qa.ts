@@ -22,11 +22,13 @@ export type QaValidation<T> = { readonly ok: true; readonly value: T } | { reado
 export interface QaIdentity { readonly repoKey: string; readonly sessionId: string; readonly originTurnId: string; readonly requestId: string; readonly requestHash: string }
 export interface QaDraft { readonly answers: readonly QaAnswer[]; readonly activeQuestionId: string }
 export interface QaTerminal { readonly resolutionId: string; readonly at: string; readonly response: QaResponseV1 }
-export type QaDelivery = { readonly state: 'ready'; readonly resolutionId: string }
+export type QaDeliveryV1 = { readonly state: 'ready'; readonly resolutionId: string }
   | { readonly state: 'launch-intent'; readonly resolutionId: string; readonly attemptId: string }
   | { readonly state: 'running'; readonly resolutionId: string; readonly attemptId: string; readonly continuationTurnId: string; readonly pid: number; readonly startedAt: number }
   | { readonly state: 'completed'; readonly resolutionId: string; readonly continuationTurnId: string }
   | { readonly state: 'blocked'; readonly resolutionId: string; readonly reason: 'delivery-unknown' | 'failed' | 'unsupported'; readonly message: string };
+export type QaDelivery = QaDeliveryV1
+  | { readonly state: 'skipped'; readonly resolutionId: string; readonly recoveryId: string; readonly at: string };
 export interface QaRecord { readonly identity: QaIdentity; readonly request: QaRequestV1; readonly revision: number;
   readonly phase: 'preparing' | 'pending' | 'resolved' | 'blocked'; readonly draft: QaDraft;
   readonly terminal?: QaTerminal | undefined; readonly delivery?: QaDelivery | undefined }
@@ -40,9 +42,42 @@ export interface QaProducerProof { readonly originTurnId: string; readonly nativ
 export type QaHostMutation = { readonly kind: 'admit'; readonly identity: QaIdentity; readonly request: QaRequestV1; readonly proof: QaProducerProof }
   | { readonly kind: 'activate'; readonly identity: QaIdentity; readonly expectedRevision: number; readonly proof: QaProducerProof }
   | { readonly kind: 'delivery-transition'; readonly identity: QaIdentity; readonly expectedRevision: number; readonly resolutionId: string; readonly next: QaDelivery; readonly ownershipToken: string };
-export interface QaHostStore extends QaStore { commitHost(command: QaHostMutation): Promise<QaMutationResult> }
+export type QaRecoveryAction = 'retry-delivery' | 'skip-delivery' | 'restart-session' | 'cancel-request';
+export type QaRecoveryControl = QaRecoveryAction | 'check-status' | 'stop-and-recover' | 'recover-new-chat';
+export interface QaRecoveryRequest {
+  readonly identity: QaIdentity; readonly expectedRevision: number; readonly recoveryId: string; readonly action: QaRecoveryAction;
+  readonly resolutionId?: string | undefined; readonly expectedAttemptId?: string | undefined;
+}
+/** References only. The host verifies these against its scoped authorization/process registry. */
+export interface QaRecoveryProof { readonly authorizationId: string; readonly ownershipToken: string; readonly processProofRef: string }
+export interface QaRecoveryCommit { readonly kind: 'recover'; readonly request: QaRecoveryRequest; readonly proof: QaRecoveryProof }
+export interface QaRecoveryEvent {
+  readonly recoveryId: string; readonly identity: QaIdentity; readonly action: QaRecoveryAction; readonly at: string;
+  readonly resolutionId?: string | undefined; readonly priorAttemptId?: string | undefined;
+  readonly nextAttemptId?: string | undefined; readonly bindingHash?: string | undefined;
+}
+/** Trusted, command-bound facts returned by the host registry, never by the browser/model. */
+export interface QaRecoveryAuthorization {
+  readonly request: QaRecoveryRequest; readonly proof: QaRecoveryProof; readonly at: string;
+  readonly priorProcess: 'exit-proven' | 'no-child-proven';
+  readonly priorAttemptId?: string | undefined; readonly nextAttemptId?: string | undefined;
+  readonly bindingHash?: string | undefined; readonly cancellationResolutionId?: string | undefined;
+}
+export interface QaHostStore extends QaStore { commitHost(command: QaHostMutation | QaRecoveryCommit): Promise<QaMutationResult> }
 export const QaHostStore = Object.freeze({ memory: createQaMemoryStore });
-export interface QaMemoryContext { readonly identity: QaIdentity; currentViewGeneration(): number; owns(token: string): boolean; verifiesProducer(proof: QaProducerProof): boolean }
+export interface QaMemoryContext {
+  readonly identity: QaIdentity; currentViewGeneration(): number; owns(token: string): boolean; verifiesProducer(proof: QaProducerProof): boolean;
+  /** Absence explicitly refuses recovery; normal v1 behavior is unchanged. */
+  authorizeRecovery?(request: QaRecoveryRequest, proof: QaRecoveryProof): QaRecoveryAuthorization | undefined;
+}
 export interface QaQueueBarrier { readonly identity: QaIdentity; readonly resolutionId?: string | undefined; readonly reason: 'pending' | 'delivery' | 'blocked' }
 export interface QaContinuationItem { readonly kind: 'qa-continuation'; readonly key: string; readonly identity: QaIdentity; readonly resolutionId: string; readonly response: QaResponseV1; readonly providerSessionId: string }
 export interface QaDispatchEligibility { readonly allowed: boolean; readonly barrier?: QaQueueBarrier | undefined; readonly reason?: string | undefined }
+export interface QaDeliveryAttempt {
+  readonly key: string; readonly attemptId: string; readonly recoveryId?: string | undefined;
+  readonly bindingHash: string; readonly state: 'reserved' | 'spawned' | 'completed' | 'failed' | 'unknown' | 'skipped';
+}
+export interface QaRecoveryTransfer {
+  readonly recoveryId: string; readonly fromSessionId: string; readonly toSessionId: string;
+  readonly queuedMessageKeys: readonly string[];
+}

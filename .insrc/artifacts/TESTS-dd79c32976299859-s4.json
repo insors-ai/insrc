@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 5,
-        "contentHash": "f531c7e43811e836ba5dc18117b18e31ec641697de68154a5035ab81b62b9980",
-        "at": "2026-12-11T11:51:32.192Z",
+        "number": 7,
+        "contentHash": "787cb93a649ab80ff6d17bac401c56e2888554fb5d2f2cc3b159454d1cf8204c",
+        "at": "2026-12-11T15:04:28.142Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s4",
     "createdAt": "2026-12-11T11:32:48.929Z",
-    "updatedAt": "2026-12-11T11:51:32.053Z",
+    "updatedAt": "2026-12-11T15:04:27.968Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 5
+    "revision": 7
   },
   "body": {
     "tasks": [
@@ -174,6 +174,148 @@
               },
               {
                 "title": "recovery projections contain current state without exposing historical audit",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "5884ce923",
+        "ranAt": "2026-12-11T14:51:55.397Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native v2 recovery publication and v1 migration are atomic and lossless",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "native v2 recovery publication and v1 migration are atomic and lossless",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "v2 recovery refuses unverified scope ownership proofs and damaged committed storage",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "recovery publication uncertainty retains actual work and identical retry semantics",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "recovery publication uncertainty retains actual work and identical retry semantics",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "automatic migration fault boundaries retain either old or complete recovery state",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 886,
+            "titles": [
+              {
+                "title": "native v2 recovery publication and v1 migration are atomic and lossless",
+                "result": "pass"
+              },
+              {
+                "title": "recovery publication uncertainty retains actual work and identical retry semantics",
+                "result": "pass"
+              },
+              {
+                "title": "v2 recovery refuses unverified scope ownership proofs and damaged committed storage",
+                "result": "pass"
+              },
+              {
+                "title": "automatic migration fault boundaries retain either old or complete recovery state",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "a82c21bae",
+        "ranAt": "2026-12-11T15:04:27.968Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "generic session writes preserve canonical v2 recovery audit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "generic session writes preserve canonical v2 recovery audit",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "v2 generic reads preserve damaged committed prefixes and recover only safe tails",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "explicit v2 admission preserves legacy history while default admissions stay v1",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "v2 capability routing and retention preserve physical ownership and staging pins",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "v2 capability routing and retention preserve physical ownership and staging pins",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 901,
+            "titles": [
+              {
+                "title": "generic session writes preserve canonical v2 recovery audit",
+                "result": "pass"
+              },
+              {
+                "title": "v2 generic reads preserve damaged committed prefixes and recover only safe tails",
+                "result": "pass"
+              },
+              {
+                "title": "explicit v2 admission preserves legacy history while default admissions stay v1",
+                "result": "pass"
+              },
+              {
+                "title": "v2 capability routing and retention preserve physical ownership and staging pins",
                 "result": "pass"
               }
             ],

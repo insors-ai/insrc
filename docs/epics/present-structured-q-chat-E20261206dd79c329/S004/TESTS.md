@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 16 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -54,3 +54,51 @@ Run at 2026-12-11T11:51:32.053Z on commit `46340bf3e`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts` | 0 | 2 | 1.5 s |  |
 | `vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts` | 0 | 2 | 0.8 s |  |
+
+## t3
+
+Run at 2026-12-11T14:51:55.397Z on commit `5884ce923`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: native v2 recovery publication and v1 migration are atomic and lossless**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | native v2 recovery publication and v1 migration are atomic and lossless | `vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts` |
+| pass | v2 recovery refuses unverified scope ownership proofs and damaged committed storage | `vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts` |
+
+**integration: recovery publication uncertainty retains actual work and identical retry semantics**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | recovery publication uncertainty retains actual work and identical retry semantics | `vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts` |
+| pass | automatic migration fault boundaries retain either old or complete recovery state | `vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts` | 0 | 4 | 0.9 s |  |
+
+## t4
+
+Run at 2026-12-11T15:04:27.968Z on commit `a82c21bae`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: generic session writes preserve canonical v2 recovery audit**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | generic session writes preserve canonical v2 recovery audit | `vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts` |
+| pass | v2 generic reads preserve damaged committed prefixes and recover only safe tails | `vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts` |
+| pass | explicit v2 admission preserves legacy history while default admissions stay v1 | `vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts` |
+
+**integration: v2 capability routing and retention preserve physical ownership and staging pins**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | v2 capability routing and retention preserve physical ownership and staging pins | `vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts` | 0 | 4 | 0.9 s |  |

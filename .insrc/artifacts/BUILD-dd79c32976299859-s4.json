@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 5,
-        "contentHash": "3ade058688e35ba4918009213daa0bbf3365d01310064bb6f93232c9bd69b72c",
-        "at": "2026-12-11T11:52:37.885Z",
+        "number": 7,
+        "contentHash": "0287e35040843254f2b0a95669d8a137866bc9a07a837af754747327c515cad4",
+        "at": "2026-12-11T15:06:12.503Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "dd79c32976299859",
     "storyId": "s4",
-    "revision": 5,
-    "updatedAt": "2026-12-11T11:51:32.053Z",
+    "revision": 7,
+    "updatedAt": "2026-12-11T15:04:27.968Z",
     "authoredBy": "controller",
     "epicSlug": "present-structured-q-chat"
   },
@@ -43,9 +43,17 @@
       {
         "id": "t2",
         "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
       }
     ],
-    "summary": "Epic impact: s1 request/answer and normal-transition semantics and independent component budgets remain unchanged; s2 retains its ordinary protocol while receiving closed recovery-control parsers and current-only skipped projections; s3 keeps reader1 strict and gains explicit reader2/event correlation without enabling durable recovery writes yet. Pure recovery and legacy/schema suites passed in the eight-file owned run 1fd62cc1-7000-4b96-a020-1a3a25e6927b; added independent compile parity and adversarial v1/v2/control tests. No production authoring, queue or native recovery integration is enabled.",
+    "summary": "Epic impact: s1 immutable request/decision and normal default-v1 admission semantics remain; s2 protocol and widget behavior are unchanged; s3 generic-save, replay-anchor, committed-prefix, physical-routing and retention safeguards now support v2 without losing audit. Wrappers forward host-only version/proof/history and migration capabilities; v2 cleanup defaults to refusal until a trusted quiescence guard excludes execution/control/transfer staging. Stale snapshots preserve canonical state, forged conflicting audit refuses, and explicit v2 admissions preserve legacy history. Current routing/publication/wrapper suites passed in owned run 01a7fbc0-5285-41bf-96d3-88a4014ee452, with existing guards/store/reader suites passing in prior unchanged-source runs. Queue quiescence wiring and actual native delivery remain later tasks; production authoring remains disabled.",
     "testRecord": {
       "md": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/TESTS.md"
     },
@@ -55,80 +63,318 @@
           "file": "src/shared/__tests__/chat-qa-recovery.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "src/shared/chat-qa-recovery.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "src/shared/chat-qa-state.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "src/shared/chat-qa.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/qa-recovery-protocol.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/qa-session-state.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/qa-session-store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "src/shared/chat-qa-validation.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/qa-widget-protocol.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-11T11:51:32.053Z"
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t10.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t11.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t12.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t13.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t14.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t15.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t16.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t17.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t18.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t19.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t2.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t20.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t21.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t22.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t23.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t24.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t25.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t26.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t3.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t4.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t5.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t6.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t7.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t8.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s4-t9.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-dd79c32976299859-s4.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-dd79c32976299859-s4.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-session-guards.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-session-routing.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-file-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T15:04:27.968Z"
       }
     ],
-    "commit": "46340bf3e"
+    "commit": "a82c21bae"
   },
   "citations": []
 }

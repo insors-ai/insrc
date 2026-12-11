@@ -88,6 +88,7 @@ function assertRetirementSelection(store: ControllerStore, record: DevRetirement
 
 type TreeEntry = [path: string, identity: string];
 const maximumEntries = 200_000;
+const scratchPath = '.insrc/tmp';
 
 function entryIdentity(stat: BigIntStats): string {
   const modeAndIdentity = `${stat.dev}:${stat.ino}:${stat.uid}:${stat.mode}`;
@@ -109,7 +110,11 @@ async function captureRemovalTree(directory: string, identity: DevVersionBinding
     if (stat.uid !== root.uid || stat.dev !== root.dev || (!stat.isDirectory() && !stat.isSymbolicLink() && (!stat.isFile() || stat.nlink !== 1n))) {
       throw uncertain('Retained predecessor contains a foreign or special entry');
     }
-    if (stat.isDirectory()) for (const name of (await readdir(path)).sort()) await visit(join(relative, name), depth + 1);
+    if (relative === scratchPath) {
+      if (!stat.isDirectory()) throw uncertain('Predecessor scratch is outside its owned directory');
+    } else if (stat.isDirectory()) {
+      for (const name of (await readdir(path)).sort()) await visit(join(relative, name), depth + 1);
+    }
     entries.push([relative, entryIdentity(stat)]);
   }
   await visit('', 0);
@@ -153,13 +158,14 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
     if (!existing || existing.phase === 'removed') return existing ? 'removed' : 'none';
     let record = existing;
     const transition = readDevCutover(location, record.operationId);
-    if (transition?.phase !== 'ready' || transition.lifecycle.kind === 'never-started' || transition.lifecycle.releaseId !== record.predecessor.releaseId
+    if (transition?.phase !== 'ready' || !transition.ready || transition.lifecycle.kind === 'never-started' || transition.lifecycle.releaseId !== record.predecessor.releaseId
       || transition.prior.kind !== 'link' || transition.prior.target !== record.predecessor.versionName
       || canonicalJson(transition.successor) !== canonicalJson(record.successor)) throw uncertain('Retirement lacks committed cutover evidence');
+    const readyInstanceId = transition.ready.instanceId;
     const ready = async () => {
       const observed = await lifecycle.observe(location);
       return observed.state === 'present' && observed.identity.protocolVersion === 1 && observed.identity.state === 'ready'
-        && observed.identity.releaseId === successorId && observed.identity.installationId === location.installationId
+        && observed.identity.releaseId === successorId && observed.identity.instanceId === readyInstanceId && observed.identity.installationId === location.installationId
         && canonicalJson(observed.endpoint) === canonicalJson(location.daemonEndpoint);
     };
     if (!await ready()) return 'pending';
@@ -212,7 +218,19 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
           save(store, 'deleting');
         });
       }
-      await removeVerifiedEntries(quarantine, remaining, signal);
+      const scratch = remaining.find(([path]) => path === scratchPath);
+      const archive = join(location.home, 'install', 'dev-retirements', `${successorId}.scratch`);
+      if (scratch) {
+        const [device, inode] = scratch[1].split(':');
+        if (!device || !inode) throw uncertain('Retirement scratch has no verified identity');
+        withController(location, store => {
+          assertRetirementSelection(store, record);
+          store.archiveDevRetirementScratch(previous, successorId, { device, inode });
+        });
+      }
+      const archived = await lstat(archive, { bigint: true });
+      if (!archived.isDirectory() || entryIdentity(archived) !== tree.get(scratchPath)) throw uncertain('Preserved predecessor scratch changed');
+      await removeVerifiedEntries(quarantine, remaining.filter(([path]) => path !== scratchPath), signal);
       flushDirectory(location.home);
       withController(location, store => {
         if (canonicalJson(read(store, successorId)) !== canonicalJson(record)) throw uncertain('Retirement checkpoint changed after removal');

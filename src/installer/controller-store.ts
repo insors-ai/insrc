@@ -324,6 +324,23 @@ export class ControllerStore {
     controlBinding().publishDirectory(this.#handle, source, join(this.location.home, `.retiring-${version.versionName}`));
     flushDirectory(this.location.home);
   }
+  archiveDevRetirementScratch(version: DevVersionDirectory, successorId: string, identity: DevVersionDirectory['directoryIdentity']): void {
+    this.assertHeld(); assertDevVersionName(version.versionName); assertToken(successorId);
+    const directory = join(this.location.home, `.retiring-${version.versionName}`);
+    const root = lstatSync(directory, { bigint: true });
+    if (!root.isDirectory() || String(root.dev) !== version.directoryIdentity.device || String(root.ino) !== version.directoryIdentity.inode) {
+      throw new InstallerError('dev-retirement-uncertain', 'Dev retirement directory changed before scratch preservation');
+    }
+    const source = join(directory, '.insrc', 'tmp'), target = join(this.#root, 'dev-retirements', `${successorId}.scratch`);
+    assertLocalControlRoot(source);
+    const scratch = lstatSync(source, { bigint: true });
+    if (!scratch.isDirectory() || scratch.uid !== root.uid || scratch.dev !== root.dev
+      || String(scratch.dev) !== identity.device || String(scratch.ino) !== identity.inode) {
+      throw new InstallerError('dev-retirement-uncertain', 'Dev retirement scratch changed before preservation');
+    }
+    controlBinding().publishDirectory(this.#handle, source, target);
+    flushDirectory(dirname(target)); flushDirectory(dirname(source));
+  }
   retainLegacyDaemon(operationId: string, identity: DevVersionDirectory['directoryIdentity']): void {
     this.#assertDevCutoverOperation(operationId);
     const { home } = this.location, current = join(home, 'daemon');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import type { PreparedCandidate } from '../bundle.js';
@@ -149,7 +149,9 @@ test('predecessor retirement waits for a ready successor and closes all earlier 
     const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
     assert.equal(await retire(), 'pending'); // Observation still names the old daemon.
     f.state.observation = { state: 'present', endpoint: f.location.daemonEndpoint,
-      identity: { ...f.identity, instanceId: f.state.activations.at(-1)!.childInstanceId, releaseId: f.next().releaseId } };
+      identity: { ...f.identity, instanceId: 'different-instance', releaseId: f.next().releaseId } };
+    assert.equal(await retire(), 'pending'); // The release matches but its activation instance does not.
+    f.state.observation.identity.instanceId = f.state.activations.at(-1)!.childInstanceId;
     assert.equal(await retire(), 'pending'); // An earlier control/TUI actor still has its OS lock.
     assert.equal(existsSync(f.old.directory), true);
     assert.ok(closeOld); closeOld();
@@ -177,6 +179,8 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     assert.equal(result.state.phase, 'ready', result.state.message);
     const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
     const quarantine = join(f.home, `.retiring-${basename(f.old.directory)}`), edit = join(f.old.directory, 'bootstrap.mjs');
+    const keptScratch = 'dev-preparation/local-notes.txt';
+    writeFileSync(join(f.old.directory, '.insrc/tmp', keptScratch), 'Saved test notes');
     const keep = ['application-data', 'runtimes/fixture/marker', 'daemon-202001010000/marker'].map(name => join(f.home, name));
     for (const path of keep) { mkdirSync(dirname(path), { recursive: true, mode: 0o700 }); writeFileSync(path, path); }
     writeFileSync(edit, 'external edit');
@@ -213,6 +217,7 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     assert.equal(await retire(), 'removed');
     assert.equal(existsSync(quarantine), false);
     for (const path of keep) assert.equal(existsSync(path), true);
+    assert.equal(readFileSync(join(f.home, 'install/dev-retirements', `${f.next().releaseId}.scratch`, keptScratch), 'utf8'), 'Saved test notes');
   } finally { await f.close(); }
 
   const edited = await fixture('link');

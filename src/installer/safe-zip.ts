@@ -10,7 +10,7 @@ import { pipeline } from 'node:stream/promises';
 import { InstallerError } from './contracts.js';
 import { assertRelativeFile } from './location.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseInventory, parseApplicationInventory } from './release-descriptor.js';
-import type { BundleDescriptor, PayloadInventory } from './release-descriptor.js';
+import type { BundleDescriptor, InventoryFile, PayloadInventory } from './release-descriptor.js';
 import { closeOwnedFile } from './owned-file.js';
 import type { CandidateIntegrityOperation } from './candidate-integrity.js';
 const verifiedInventories = new WeakMap<PayloadInventory, { root: Stats; canonicalSha256: string; operation: CandidateIntegrityOperation | undefined; signal: AbortSignal | undefined }>();
@@ -153,6 +153,28 @@ export async function verifyPublishedPayload(directory: string, descriptor: Bund
   await verifyPayloadInventory(directory, inventory, { receipt: '.release.json', signal, operation });
   validatePayloadEntries(inventory, descriptor); return inventory;
 }
+/** Hash a regular file through one owned handle and recheck both file identities. */
+export async function verifyInventoryFile(file: string, record: InventoryFile, stat: Stats, signal?: AbortSignal): Promise<void> {
+  if (!stat.isFile() || stat.nlink !== 1 || stat.size !== record.bytes
+    || (process.platform !== 'win32' && ((stat.mode & 0o111) ? 0o755 : 0o644) !== record.mode)) throw unsafe('Immutable payload membership differs');
+  const handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    const initial = await handle.stat();
+    if (!sameInode(stat, initial) || !initial.isFile() || initial.nlink !== 1 || initial.size !== record.bytes) throw unsafe('Immutable payload changed before reading');
+    const hash = createHash('sha256'), buffer = Buffer.alloc(256 * 1024); let bytes = 0;
+    while (true) {
+      signal?.throwIfAborted(); const result = await handle.read(buffer, 0, buffer.length, null); signal?.throwIfAborted();
+      if (!result.bytesRead) break;
+      bytes += result.bytesRead; if (bytes > record.bytes) throw unsafe('Immutable payload grew'); hash.update(buffer.subarray(0, result.bytesRead));
+    }
+    const after = await handle.stat(), current = await lstat(file);
+    if (bytes !== record.bytes || hash.digest('hex') !== record.sha256 || !sameInode(initial, after) || !sameInode(initial, current)
+      || after.nlink !== 1 || current.nlink !== 1 || after.size !== initial.size || current.size !== initial.size
+      || after.mode !== initial.mode || current.mode !== initial.mode || after.mtimeMs !== initial.mtimeMs || current.mtimeMs !== initial.mtimeMs
+      || after.ctimeMs !== initial.ctimeMs || current.ctimeMs !== initial.ctimeMs) throw unsafe('Immutable payload digest or identity differs');
+  } finally { await closeOwnedFile(handle); }
+}
+
 /** Shared complete tree verification; receipt mode is explicit and never inferred. */
 export async function verifyPayloadInventory(directory: string, input: PayloadInventory, options: { receipt: '.release.json' | '.dev-release.json'; signal?: AbortSignal | undefined; operation?: CandidateIntegrityOperation | undefined }): Promise<void> {
   verifiedInventories.delete(input);
@@ -175,23 +197,8 @@ export async function verifyPayloadInventory(directory: string, input: PayloadIn
       if (stat.isDirectory()) { await visit(file, relative); continue; }
       if (relative === 'inventory.json' || relative === options.receipt) continue;
       const record = expected.get(relative);
-      if (!record || stat.size !== record.bytes || (process.platform !== 'win32' && ((stat.mode & 0o111) ? 0o755 : 0o644) !== record.mode)) throw unsafe('Immutable payload membership differs');
-      const handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
-      try {
-        const initial = await handle.stat();
-        if (!sameInode(stat, initial) || !initial.isFile() || initial.nlink !== 1 || initial.size !== record.bytes) throw unsafe('Immutable payload changed before reading');
-        const hash = createHash('sha256'), buffer = Buffer.alloc(256 * 1024); let bytes = 0;
-        while (true) {
-          signal?.throwIfAborted(); const result = await handle.read(buffer, 0, buffer.length, null); signal?.throwIfAborted();
-          if (!result.bytesRead) break;
-          bytes += result.bytesRead; if (bytes > record.bytes) throw unsafe('Immutable payload grew'); hash.update(buffer.subarray(0, result.bytesRead));
-        }
-        const after = await handle.stat(), current = await lstat(file);
-        if (bytes !== record.bytes || hash.digest('hex') !== record.sha256 || !sameInode(initial, after) || !sameInode(initial, current)
-          || after.nlink !== 1 || current.nlink !== 1 || after.size !== initial.size || current.size !== initial.size
-          || after.mode !== initial.mode || current.mode !== initial.mode || after.mtimeMs !== initial.mtimeMs || current.mtimeMs !== initial.mtimeMs
-          || after.ctimeMs !== initial.ctimeMs || current.ctimeMs !== initial.ctimeMs) throw unsafe('Immutable payload digest or identity differs');
-      } finally { await closeOwnedFile(handle); }
+      if (!record) throw unsafe('Immutable payload membership differs');
+      await verifyInventoryFile(file, record, stat, signal);
       expected.delete(relative);
     }
   }

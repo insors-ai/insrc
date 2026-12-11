@@ -28,12 +28,19 @@ export function acceptResolvedDevSource(location: InstallationLocation, predeces
   if (acceptedOfferId !== devUpgradeOfferId(location, predecessorId, offer)) throw new InstallerError('offer-stale', 'Upgrade acceptance differs from the exact current source offer');
   return offer;
 }
-export interface DevPreparationRecord {
-  schemaVersion: 1; installationId: string; operationId: string; sourceOffer: DevSourceOffer;
+interface PreparationFields {
+  installationId: string; operationId: string; sourceOffer: DevSourceOffer;
   predecessorId?: string | undefined; attemptId: string; workerNonce: string;
   checkoutRelativePath: string; stageRelativePath: string; coordinatorRunId?: string | undefined;
   stage: 'accepted' | 'building' | 'prepared' | 'failed' | 'cancelled'; resultRelativePath?: string | undefined;
 }
+export interface DevVersionDirectory {
+  versionName: string;
+  directoryIdentity: { device: string; inode: string };
+}
+export type DevPreparationRecord = PreparationFields & (
+  { schemaVersion: 1 } | ({ schemaVersion: 2 } & DevVersionDirectory)
+);
 export interface PreparationContext {
   operationId: string; signal?: AbortSignal | undefined;
   /** In-process authority from the owning manager; never checkpoint/wire data. */
@@ -41,9 +48,19 @@ export interface PreparationContext {
   readCheckpoint(): DevPreparationRecord | undefined;
   checkpoint(record: DevPreparationRecord): void;
 }
-export interface DevReleaseReceipt {
-  schemaVersion: 2; mode: 'dev'; sourceOffer: DevSourceOffer; manifest: ReleaseManifest;
+interface ReceiptFields {
+  mode: 'dev'; sourceOffer: DevSourceOffer; manifest: ReleaseManifest;
   inventorySha256: string; checkoutRelativePath: string;
+}
+export type DevReleaseReceipt = ReceiptFields & (
+  { schemaVersion: 2 } | ({ schemaVersion: 3 } & DevVersionDirectory)
+);
+export interface DevVersionBinding extends DevVersionDirectory {
+  schemaVersion: 1;
+  installationId: string;
+  releaseId: string;
+  descriptorSha256: string;
+  inventorySha256: string;
 }
 
 export const devHashSchema = { type: 'string', pattern: '^[a-f0-9]{64}$' };
@@ -52,6 +69,14 @@ export const devNonceSchema = { type: 'string', minLength: 32, maxLength: 128, p
 export const devObjectSchema = (properties: Record<string, object>, required = Object.keys(properties)) =>
   ({ type: 'object', properties, required, additionalProperties: false });
 const pathSchema = { type: 'string', minLength: 1, maxLength: 1024 };
+const versionNamePattern = /^daemon-(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/;
+const versionFields = {
+  versionName: { type: 'string', pattern: versionNamePattern.source },
+  directoryIdentity: devObjectSchema({
+    device: { type: 'string', pattern: '^(0|[1-9][0-9]{0,19})$' },
+    inode: { type: 'string', pattern: '^[1-9][0-9]{0,19}$' },
+  }),
+};
 const intentProperties = {
   kind: { const: 'dev-source' }, delivery: installerSchemas.delivery,
   sourceCommit: { type: 'string', pattern: '^(?:[a-f0-9]{40}|[a-f0-9]{64})$' },
@@ -59,20 +84,32 @@ const intentProperties = {
 };
 export const devSourceOfferSchema = devObjectSchema({ ...intentProperties, releaseId: devTokenSchema, sourceSha256: devHashSchema });
 const checkpointProperties = {
-  schemaVersion: { const: 1 }, installationId: devTokenSchema, operationId: devTokenSchema,
+  installationId: devTokenSchema, operationId: devTokenSchema,
   sourceOffer: devSourceOfferSchema, predecessorId: devTokenSchema, attemptId: devTokenSchema, workerNonce: devNonceSchema,
   checkoutRelativePath: pathSchema, stageRelativePath: pathSchema, coordinatorRunId: devTokenSchema,
   stage: { enum: ['accepted', 'building', 'prepared', 'failed', 'cancelled'] }, resultRelativePath: pathSchema,
 };
-export const devPreparationSchema = devObjectSchema(checkpointProperties,
-  Object.keys(checkpointProperties).filter(key => !['predecessorId', 'coordinatorRunId', 'resultRelativePath'].includes(key)));
+const checkpointRequired = ['schemaVersion', ...Object.keys(checkpointProperties)
+  .filter(key => !['predecessorId', 'coordinatorRunId', 'resultRelativePath'].includes(key))];
+export const devPreparationSchema = { oneOf: [
+  devObjectSchema({ schemaVersion: { const: 1 }, ...checkpointProperties }, checkpointRequired),
+  devObjectSchema({ schemaVersion: { const: 2 }, ...checkpointProperties, ...versionFields }, [...checkpointRequired, ...Object.keys(versionFields)]),
+] };
 const ajv = new Ajv({ strict: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
 const intentValidator = ajv.compile<DevSourceIntent>(devObjectSchema(intentProperties));
 const offerValidator = ajv.compile<DevSourceOffer>(devSourceOfferSchema);
 const checkpointValidator = ajv.compile<DevPreparationRecord>(devPreparationSchema);
 const pathIdentityValidator = ajv.compile(devObjectSchema({ operationId: devTokenSchema, attemptId: devTokenSchema }));
-const receiptValidator = ajv.compile<DevReleaseReceipt>(devObjectSchema({ schemaVersion: { const: 2 }, mode: { const: 'dev' },
-  sourceOffer: devSourceOfferSchema, manifest: installerSchemas.manifest, inventorySha256: devHashSchema, checkoutRelativePath: pathSchema }));
+const receiptFields = { mode: { const: 'dev' }, sourceOffer: devSourceOfferSchema, manifest: installerSchemas.manifest,
+  inventorySha256: devHashSchema, checkoutRelativePath: pathSchema };
+const receiptValidator = ajv.compile<DevReleaseReceipt>({ oneOf: [
+  devObjectSchema({ schemaVersion: { const: 2 }, ...receiptFields }),
+  devObjectSchema({ schemaVersion: { const: 3 }, ...receiptFields, ...versionFields }),
+] });
+const bindingValidator = ajv.compile<DevVersionBinding>(devObjectSchema({
+  schemaVersion: { const: 1 }, installationId: devTokenSchema, releaseId: devTokenSchema,
+  descriptorSha256: devHashSchema, inventorySha256: devHashSchema, ...versionFields,
+}));
 const hooksValidator = ajv.compile<{ schemaVersion: 1; migrations: HookReference[] }>(devObjectSchema({
   schemaVersion: { const: 1 }, migrations: { type: 'array', maxItems: 512, items: installerSchemas.hook },
 }));
@@ -155,11 +192,32 @@ export function parseDevSourceOffer(input: unknown): DevSourceOffer {
   return expected;
 }
 
-export function devPreparationPaths(operationId: string, attemptId: string): { checkoutRelativePath: string; stageRelativePath: string; resultRelativePath: string } {
+export function devVersionName(now: Date): string {
+  const iso = now.toISOString();
+  const name = 'daemon-' + iso.slice(0, 16).replaceAll(/[-T:]/g, '');
+  assertDevVersionName(name);
+  return name;
+}
+
+export function assertDevVersionName(name: string): void {
+  const match = versionNamePattern.exec(name);
+  if (match?.[0] === name) {
+    const [, year, month, day, hour, minute] = match;
+    const stamp = `${year}-${month}-${day}T${hour}:${minute}:00.000Z`;
+    const time = Date.parse(stamp);
+    if (Number.isFinite(time) && new Date(time).toISOString() === stamp) return;
+  }
+  throw new InstallerError('path-invalid', 'Expected a valid UTC minute for the dev version directory');
+}
+
+export function devPreparationPaths(operationId: string, attemptId: string, versionName?: string): {
+  checkoutRelativePath: string; stageRelativePath: string; resultRelativePath: string;
+} {
   // Parse tokens via the same bounded schema used by checkpoints before interpolating.
   parseDevRecord(pathIdentityValidator, { operationId, attemptId });
-  const checkoutRelativePath = `dev/checkouts/${attemptId}`;
-  const paths = { checkoutRelativePath, stageRelativePath: `install/staging/${operationId}-${attemptId}`,
+  if (versionName !== undefined) assertDevVersionName(versionName);
+  const checkoutRelativePath = versionName ?? `dev/checkouts/${attemptId}`;
+  const paths = { checkoutRelativePath, stageRelativePath: versionName ?? `install/staging/${operationId}-${attemptId}`,
     resultRelativePath: `${checkoutRelativePath}/.insrc/tmp/dev-preparation/result.json` };
   for (const path of Object.values(paths)) assertRelativeFile(path);
   return paths;
@@ -167,7 +225,10 @@ export function devPreparationPaths(operationId: string, attemptId: string): { c
 export function parseDevPreparation(input: unknown): DevPreparationRecord {
   const record = parseDevRecord(checkpointValidator, input);
   record.sourceOffer = parseDevSourceOffer(record.sourceOffer);
-  const paths = devPreparationPaths(record.operationId, record.attemptId);
+  if (record.schemaVersion === 2 && record.sourceOffer.target.os === 'win32') {
+    throw new InstallerError('target-unsupported', 'The timestamped dev layout requires a qualified POSIX target');
+  }
+  const paths = devPreparationPaths(record.operationId, record.attemptId, record.schemaVersion === 2 ? record.versionName : undefined);
   for (const key of ['checkoutRelativePath', 'stageRelativePath', 'resultRelativePath'] as const) {
     if (record[key] !== undefined && record[key] !== paths[key]) throw new InstallerError('identity-mismatch', 'Preparation path differs from its owned attempt');
   }
@@ -192,18 +253,44 @@ export function parseDevReleaseReceipt(input: unknown): DevReleaseReceipt {
   receipt.sourceOffer = parseDevSourceOffer(receipt.sourceOffer);
   const offer = receipt.sourceOffer, manifest = parseReleaseManifest(receipt.manifest, { target: offer.target });
   assertRelativeFile(receipt.checkoutRelativePath);
-  if (!/^dev\/checkouts\/[^/]+$/.test(receipt.checkoutRelativePath)) throw new InstallerError('path-invalid', 'Dev receipt must name one retained checkout');
-  const attemptId = receipt.checkoutRelativePath.split('/')[2]!;
-  devPreparationPaths('receipt', attemptId);
+  if (receipt.schemaVersion === 3) {
+    assertDevVersionName(receipt.versionName);
+    if (offer.target.os === 'win32' || receipt.checkoutRelativePath !== receipt.versionName) {
+      throw new InstallerError('path-invalid', 'Dev receipt must name its timestamped POSIX checkout');
+    }
+  } else {
+    if (!/^dev\/checkouts\/[^/]+$/.test(receipt.checkoutRelativePath)) throw new InstallerError('path-invalid', 'Dev receipt must name one retained checkout');
+    devPreparationPaths('receipt', receipt.checkoutRelativePath.split('/')[2]!);
+  }
   if (manifest.releaseId !== offer.releaseId || manifest.sourceCommit !== offer.sourceCommit
     || canonicalJson(manifest.runtime) !== canonicalJson(offer.runtime) || manifest.payloadSha256 !== receipt.inventorySha256
     || manifest.compatiblePredecessors.includes(manifest.releaseId)) throw new InstallerError('candidate-conflict', 'Dev receipt source, manifest or inventory identity differs');
   return receipt;
 }
 
+export function parseDevVersionBinding(input: unknown): DevVersionBinding {
+  const binding = parseDevRecord(bindingValidator, input);
+  assertDevVersionName(binding.versionName);
+  if (!/^dev-[a-f0-9]{48}$/.test(binding.releaseId)) throw new InstallerError('identity-mismatch', 'Expected a source-derived dev release ID');
+  return binding;
+}
+
+export function assertDevVersionBinding(input: unknown, location: InstallationLocation, receipt: DevReleaseReceipt): DevVersionBinding {
+  const binding = parseDevVersionBinding(input);
+  if (receipt.schemaVersion !== 3 || binding.installationId !== location.installationId || binding.releaseId !== receipt.manifest.releaseId
+    || binding.versionName !== receipt.versionName || binding.directoryIdentity.device !== receipt.directoryIdentity.device
+    || binding.directoryIdentity.inode !== receipt.directoryIdentity.inode || binding.inventorySha256 !== receipt.inventorySha256
+    || binding.descriptorSha256 !== digest(canonicalJson(receipt))) {
+    throw new InstallerError('candidate-conflict', 'Dev version binding differs from its installation or receipt');
+  }
+  return binding;
+}
+
 /** Pure metadata reconstruction. Actual immutable file/runtime verification belongs to delivery.open. */
 export function devCandidateFromReceipt(directory: string, input: unknown, inventoryInput: unknown): PreparedCandidate {
-  const receipt = parseDevReleaseReceipt(input), inventory: PayloadInventory = parseApplicationInventory(inventoryInput);
+  const receipt = parseDevReleaseReceipt(input);
+  if (receipt.schemaVersion !== 2) throw new InstallerError('candidate-conflict', 'Timestamped dev releases require a verified version binding');
+  const inventory: PayloadInventory = parseApplicationInventory(inventoryInput);
   if (Buffer.byteLength(canonicalJson(inventory)) > BUNDLE_LIMITS.inventoryBytes || inventory.files.some(file => file.path === '.dev-release.json')
     || digest(canonicalJson(inventory)) !== receipt.inventorySha256) throw new InstallerError('candidate-conflict', 'Dev inventory differs from its receipt');
   const root = normalizeHome(directory, receipt.manifest.target.os);

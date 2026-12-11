@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { closeSync, constants, existsSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, isAbsolute, sep } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, RuntimeIdentity } from './contracts.js';
@@ -14,6 +14,8 @@ import { runtimeStorePaths } from './runtime-policy.js';
 import { RUNTIME_LIMITS } from './runtime-metadata.js';
 import type { BootstrapHashes } from './bootstrap-control.js';
 import { BUNDLE_LIMITS } from './release-descriptor.js';
+import { assertDevVersionName, devVersionName } from './dev.js';
+import type { DevVersionDirectory } from './dev.js';
 
 export type ControllerInspection = { kind: 'missing' } | { kind: 'present'; snapshot: ControllerSnapshot } | { kind: 'corrupt'; reason: string };
 export type CommitPoint = 'temp-flushed' | 'replaced' | 'directory-flushed';
@@ -60,6 +62,36 @@ function safeRoot(location: InstallationLocation): void {
     if (process.platform !== 'win32' && (s.uid !== process.getuid?.() || (s.mode & 0o077) !== 0)) throw new InstallerError('permissions-invalid', 'Installer control directory must be private');
   }
 }
+
+function devVersionPath(location: InstallationLocation, name: string): { directory: string; uid: number; device: bigint } {
+  assertDevVersionName(name);
+  if (location.daemonEndpoint.kind !== 'unix') throw new InstallerError('target-unsupported', 'Dev version directories require a POSIX installation');
+  safeRoot(location);
+  const root = lstatSync(location.home, { bigint: true }), uid = process.getuid?.();
+  if (uid === undefined) throw new InstallerError('target-unsupported', 'Dev version directories require a POSIX owner');
+  if (!root.isDirectory() || root.uid !== BigInt(uid) || (root.mode & 0o022n) !== 0n || realpathSync(location.home) !== location.home) {
+    throw new InstallerError('permissions-invalid', 'Dev version parent must be a real, owner-controlled installation home');
+  }
+  return { directory: join(location.home, name), uid, device: root.dev };
+}
+
+function devVersionIdentity(path: ReturnType<typeof devVersionPath>): DevVersionDirectory['directoryIdentity'] {
+  const stat = lstatSync(path.directory, { bigint: true });
+  if (!stat.isDirectory() || stat.uid !== BigInt(path.uid) || (stat.mode & 0o077n) !== 0n || stat.dev !== path.device
+      || realpathSync(path.directory) !== path.directory) {
+    throw new InstallerError('candidate-conflict', 'Dev version must be a private, real directory on the installation filesystem');
+  }
+  return { device: String(stat.dev), inode: String(stat.ino) };
+}
+
+/** Reopen the exact directory reserved by the manager without following an alias. */
+export function assertOwnedDevVersionDirectory(location: InstallationLocation, version: DevVersionDirectory): string {
+  const path = devVersionPath(location, version.versionName), actual = devVersionIdentity(path);
+  if (actual.device !== version.directoryIdentity.device || actual.inode !== version.directoryIdentity.inode) {
+    throw new InstallerError('candidate-conflict', 'Dev version directory differs from the original reservation');
+  }
+  return path.directory;
+}
 /** Read-only inspection: no identity allocation, mkdir, application DB or lock. */
 export function inspectController(location: InstallationLocation): ControllerInspection {
   try {
@@ -104,6 +136,26 @@ export class ControllerStore {
     safeRoot(this.location);
   }
   inspect(): ControllerInspection { return inspectController(this.location); }
+  reserveDevVersion(operationId: string, now = new Date()): DevVersionDirectory {
+    this.assertHeld();
+    const current = this.inspect();
+    if (current.kind !== 'present' || current.snapshot.installation.delivery.mode !== 'dev'
+        || current.snapshot.operation?.operationId !== operationId || current.snapshot.operation.phase !== 'preparing') {
+      throw new InstallerError('phase-conflict', 'Dev version allocation requires an owned preparing operation');
+    }
+    const versionName = devVersionName(now), path = devVersionPath(this.location, versionName);
+    try { mkdirSync(path.directory, { mode: 0o700 }); }
+    catch (cause) {
+      if ((cause as NodeJS.ErrnoException).code === 'EEXIST') {
+        throw new InstallerError('version-minute-busy', 'This dev version minute is occupied. Retry with a fresh timestamp.', { cause });
+      }
+      throw cause;
+    }
+    const directoryIdentity = devVersionIdentity(path);
+    this.assertHeld();
+    flushDirectory(path.directory); flushDirectory(this.location.home);
+    return { versionName, directoryIdentity };
+  }
   /** expectedRevision=null is explicit first enrollment, never a recovery shortcut. */
   commit(next: ControllerSnapshot, expectedRevision: number | null, checkpoint?: (point: CommitPoint) => void): void {
     this.assertHeld();

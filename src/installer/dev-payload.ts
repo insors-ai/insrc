@@ -11,6 +11,8 @@ import type { InstallationLocation, Target } from './contracts.js';
 import { resolveInstalledReleaseDirectory } from './controller-store.js';
 import { parseDevPreparation, parseDevReleaseReceipt } from './dev.js';
 import type { DevPreparationRecord, DevReleaseReceipt, DevSourceOffer } from './dev.js';
+import { collectDevVersionInventory } from './dev-version-inventory.js';
+import type { DevVersionInventory } from './dev-version-inventory.js';
 import { prepareDevGit } from './dev-git.js';
 import type { DevGitPreparation } from './dev-git.js';
 import { checkDevPrerequisites, installDevDependencies, loadDevBuildHelpers, ownedDevBuildEnvironment, prepareDevSdk, verifyDevToolchain } from './dev-toolchain.js';
@@ -24,7 +26,7 @@ import type { IntegrityOperation } from './operation-integrity.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 import { readInstalledInventory } from './installed-control.js';
 import { resolveInstalledMetadata } from './installed-receipt.js';
-import { assertMigrationPublication, migrationControlEntry, migrationHookEntry, migrationPublicationEntries } from './migration-control.js';
+import { assertMigrationControlMarker, assertMigrationPublication, migrationControlEntry, migrationHookEntry, migrationPublicationEntries } from './migration-control.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseApplicationInventory } from './release-descriptor.js';
 import type { InventoryFile, PayloadInventory } from './release-descriptor.js';
 import { readBoundedFile, verifyPayloadInventory } from './safe-zip.js';
@@ -122,9 +124,14 @@ export async function verifyDevPayload(directory: string, target: Target, locati
 export function assembleDevReleaseMetadata(files: PayloadFiles, inventory: PayloadInventory, offer: DevSourceOffer,
   checkoutRelativePath: string, source: Pick<DevGitPreparation, 'compatiblePredecessors' | 'migrations'>) {
   assertMigrationPublication(files);
+  return encodeDevReleaseMetadata(inventory, offer, checkoutRelativePath, source);
+}
+function encodeDevReleaseMetadata(inventory: PayloadInventory | DevVersionInventory, offer: DevSourceOffer, checkoutRelativePath: string,
+  source: Pick<DevGitPreparation, 'compatiblePredecessors' | 'migrations'>, version?: Extract<DevPreparationRecord, { schemaVersion: 2 }>) {
   const inventoryBytes = canonicalJson(inventory);
   const inventorySha256 = digest(inventoryBytes);
-  const receipt = parseDevReleaseReceipt({ schemaVersion: 2, mode: 'dev', sourceOffer: offer, inventorySha256, checkoutRelativePath,
+  const receipt = parseDevReleaseReceipt({ ...(version ? { schemaVersion: 3, versionName: version.versionName, directoryIdentity: version.directoryIdentity } : { schemaVersion: 2 }),
+    mode: 'dev', sourceOffer: offer, inventorySha256, checkoutRelativePath,
     manifest: { schemaVersion: 1, releaseId: offer.releaseId, sourceCommit: offer.sourceCommit, target: offer.target, runtime: offer.runtime,
       payloadSha256: inventorySha256, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1,
       compatiblePredecessors: source.compatiblePredecessors, migrations: source.migrations } });
@@ -135,6 +142,29 @@ export function assembleDevReleaseMetadata(files: PayloadFiles, inventory: Paylo
     throw new InstallerError('archive-unsafe', 'Dev payload exceeds inventory/expanded bounds');
   }
   return { inventoryBytes, inventorySha256, receipt, receiptBytes };
+}
+
+async function sealDevVersion(run: BuildRun, scope: CommandScope, record: Extract<DevPreparationRecord, { schemaVersion: 2 }>,
+  location: InstallationLocation, source: DevGitPreparation, signal: AbortSignal, integrity?: IntegrityOperation): Promise<{ inventorySha256: string }> {
+  const { helpers } = await packaging(run), offer = record.sourceOffer;
+  const scratch = join(run.workspace, 'dev-control');
+  mkdirSync(scratch, { mode: 0o700 });
+  for (const [entry, destination] of [['terminal-entry.js', 'bootstrap.mjs'], ['manager-entry.js', 'manager.mjs']] as const) {
+    const control = join(scratch, destination);
+    await helpers.bundleControlEntrypoint(run, scope, acceptedFile(run.root, `out/installer/${entry}`), control, offer.target);
+    signal.throwIfAborted(); run.assertOwner();
+    writeOwned(join(run.root, destination), await readBoundedFile(control, 16 * 1024 ** 2), 0o644);
+  }
+  mkdirSync(join(run.root, 'native'), { mode: 0o700 });
+  writeOwned(join(run.root, 'native/control.node'), await readBoundedFile(acceptedFile(run.root, 'out/installer/native/control.node'), 16 * 1024 ** 2), 0o755);
+  const inventory = await collectDevVersionInventory(run.root, record, signal);
+  const { inventoryBytes, inventorySha256, receiptBytes } = encodeDevReleaseMetadata(inventory, offer, record.checkoutRelativePath, source, record);
+  assertMigrationControlMarker(await readBoundedFile(join(run.root, migrationControlEntry), 256));
+  writeOwned(join(run.root, 'inventory.json'), inventoryBytes, 0o600);
+  writeOwned(join(run.root, '.dev-release.json'), receiptBytes, 0o600);
+  await helpers.probePayload(run, scope, run.root, offer.target, { location, identity: offer.runtime,
+    resolveRuntime: () => resolveOperationRuntime(location, offer.runtime, integrity, { signal }) });
+  return { inventorySha256 };
 }
 
 async function assemble(run: BuildRun, scope: CommandScope, record: DevPreparationRecord, stage: string,
@@ -196,7 +226,6 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
   predecessor?: DevReleaseReceipt;
 } = {}): DevWorkerWork {
   const record = parseDevPreparation(input);
-  if (record.schemaVersion !== 1) throw new InstallerError('preparation-uncertain', 'Timestamped build preparation is not enabled');
   return async (base, scope, signal, stage, integrity) => {
     const paths = devWorkerPaths(location.home, record);
     if (location.installationId !== record.installationId || base.root !== paths.checkout || stage !== paths.stage
@@ -222,7 +251,9 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
       || prepared['runtimeExecutable'] !== realpathSync(toolchain.node) || prepared['buildExitCode'] !== 0
       || prepared['inputFingerprint'] !== inputDigest || prepared['outputFingerprint'] !== outputDigest) throw new InstallerError('source-build-failed', 'Canonical build evidence differs from accepted source/output');
     return build.withWriter(run, scope, async () => {
-      const result = await assemble(run, scope, record, stage, location, source, signal, sharedToolchain.directory, toolchain.directory, integrity);
+      const result = record.schemaVersion === 2
+        ? await sealDevVersion(run, scope, record, location, source, signal, integrity)
+        : await assemble(run, scope, record, stage, location, source, signal, sharedToolchain.directory, toolchain.directory, integrity);
       if (inputFingerprint(run.root) !== inputDigest || fingerprint(run.root, ['out', 'packages/project-memory/dist']) !== outputDigest) throw new InstallerError('source-build-failed', 'Build inputs or compiled outputs changed during packaging');
       signal.throwIfAborted(); run.assertOwner(); return result;
     });

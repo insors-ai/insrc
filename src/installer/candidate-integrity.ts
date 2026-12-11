@@ -10,7 +10,8 @@ import type { PayloadInventory } from './release-descriptor.js';
 import { assertVerifiedPayloadInventory, verifyPayloadInventory, verifyPublishedPayload } from './safe-zip.js';
 import { resolveInstalledMetadata } from './installed-receipt.js';
 import { resolveInstalledReleaseDirectory } from './controller-store.js';
-import { verifyDevVersionInventory } from './dev-version-inventory.js';
+import { assertVerifiedDevVersionInventory, verifyDevVersionInventory } from './dev-version-inventory.js';
+import type { DevVersionInventory } from './dev-version-inventory.js';
 import { closedRuntimeOperation } from './runtime-acquire.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import { assertIntegrityOperationCurrent, integrityOperationSignals, invalidateIntegrityOperation as invalidateCandidateIntegrity } from './operation-integrity.js';
@@ -54,6 +55,21 @@ export async function rememberCandidateIntegrity(candidate: PreparedCandidate, l
     })(), signal);
   } catch (cause) { invalidateCandidateIntegrity(operation); throw cause; }
 }
+
+/** Promote the verified, durable in-place scan into the manager's live operation. */
+export async function rememberDevVersionIntegrity(candidate: PreparedCandidate, location: InstallationLocation, inventory: DevVersionInventory,
+  operation?: CandidateIntegrityOperation): Promise<void> {
+  try {
+    const state = current(operation, location);
+    if (!state) return;
+    const checkedIdentity = identity(candidate, location);
+    await assertVerifiedDevVersionInventory(inventory, candidate.directory, candidate.inventorySha256);
+    const root = await lstat(candidate.directory);
+    await assertVerifiedDevVersionInventory(inventory, candidate.directory, candidate.inventorySha256);
+    current(operation, location);
+    state.candidates.set(candidate, { identity: checkedIdentity, root });
+  } catch (cause) { invalidateCandidateIntegrity(operation); throw cause; }
+}
 /** Full activation/recovery check once per trusted live operation. Plain data or
  * missing context performs a fresh check; bounded control opening is separate. */
 export async function verifyCandidateIntegrity(candidate: PreparedCandidate, location: InstallationLocation, operation?: CandidateIntegrityOperation): Promise<void> {
@@ -70,11 +86,9 @@ export async function verifyCandidateIntegrity(candidate: PreparedCandidate, loc
     await closedRuntimeOperation((async () => {
       const actual = await metadata(candidate, location, signal);
       if (actual.installed.mode === 'dev' && actual.installed.receipt.schemaVersion === 3) {
-        await verifyDevVersionInventory(candidate.directory, actual.inventory, actual.installed.receipt, signal);
-        const root = await lstat(candidate.directory);
-        const checkedIdentity = identity(candidate, location);
-        current(operation, location); signal.throwIfAborted();
-        if (state) state.candidates.set(candidate, { identity: checkedIdentity, root });
+        const inventory = await verifyDevVersionInventory(candidate.directory, actual.inventory, actual.installed.receipt, signal);
+        signal.throwIfAborted();
+        await rememberDevVersionIntegrity(candidate, location, inventory, operation);
         return;
       }
       let inventory: PayloadInventory;

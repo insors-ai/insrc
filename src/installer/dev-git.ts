@@ -128,7 +128,9 @@ export async function inspectManagedDevCheckout(location: InstallationLocation, 
     if (parseDevDelivery({ ...receipt.sourceOffer.delivery, repository: origin }).repository !== receipt.sourceOffer.delivery.repository
       || (await git(['rev-parse', '--verify', 'HEAD'], checkout)).text.trim() !== receipt.sourceOffer.sourceCommit
       || (await git(['rev-parse', '--abbrev-ref', 'HEAD'], checkout)).text.trim() !== 'HEAD') throw new Error('changed origin or HEAD');
-    if ((await git(['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none'], checkout)).text) throw new Error('dirty or conflicting checkout');
+    const status = (await git(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none'], checkout)).text;
+    const generated = new Set(['?? bootstrap.mjs', '?? manager.mjs', '?? native/control.node', '?? inventory.json', '?? .dev-release.json']);
+    if (status.split('\0').some(entry => entry && (receipt.schemaVersion === 2 || !generated.has(entry)))) throw new Error('dirty or conflicting checkout');
   } catch (cause) { throw new InstallerError('source-dirty', 'Selected managed checkout is missing, changed or foreign; retain it and resolve source changes before upgrade', { cause }); }
 }
 

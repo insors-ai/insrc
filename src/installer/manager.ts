@@ -374,7 +374,16 @@ export class InstallerManager {
       const value = active.store.readOperationData(active.request.operationId, 'dev-preparation');
       return value === undefined ? undefined : validate(value);
     };
-    return { operationId: active.request.operationId, signal, integrity: this.#integrity(active), readCheckpoint: read, checkpoint: input => {
+    return { operationId: active.request.operationId, signal, integrity: this.#integrity(active), readCheckpoint: read,
+      reserveVersion: () => {
+        this.#assertCurrent(active); signal?.throwIfAborted();
+        return active.store.reserveDevVersion(active.request.operationId);
+      },
+      bindVersion: binding => {
+        this.#assertCurrent(active); signal?.throwIfAborted();
+        active.store.writeDevVersionBinding(binding);
+      },
+      checkpoint: input => {
       this.#assertCurrent(active);
       if (active.snapshot.operation?.phase !== 'preparing') fail('preparation-uncertain', 'Preparation metadata requires its live preparing owner');
       const record = validate(input), previous = read();

@@ -47,6 +47,8 @@ export interface PreparationContext {
   integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation | undefined;
   readCheckpoint(): DevPreparationRecord | undefined;
   checkpoint(record: DevPreparationRecord): void;
+  reserveVersion?(): DevVersionDirectory;
+  bindVersion?(binding: DevVersionBinding): void;
 }
 interface ReceiptFields {
   mode: 'dev'; sourceOffer: DevSourceOffer; manifest: ReleaseManifest;

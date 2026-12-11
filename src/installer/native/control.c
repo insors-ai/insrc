@@ -250,6 +250,25 @@ static napi_value exit_current_process(napi_env e, napi_callback_info info) {
   _Exit(0);
 }
 #endif
+#if defined(__APPLE__) || defined(__linux__)
+static napi_value dev_filesystem_barrier(napi_env e, napi_callback_info info) {
+  napi_value arg[2]; size_t argc=2; int32_t fd=-1; struct stat st;
+  if (napi_get_cb_info(e,info,&argc,arg,NULL,NULL)!=napi_ok || argc!=1
+      || napi_get_value_int32(e,arg[0],&fd)!=napi_ok || fd<0 || fstat(fd,&st)!=0
+      || !S_ISREG(st.st_mode) || st.st_nlink!=1 || st.st_uid!=geteuid())
+    return fail(e,"durability-invalid","Dev barrier requires an owned regular file descriptor");
+  int result;
+  do {
+#ifdef __APPLE__
+    result=fcntl(fd,F_FULLFSYNC);
+#else
+    result=syncfs(fd);
+#endif
+  } while (result<0 && errno==EINTR);
+  if (result<0) return fail(e,"durability-failed","Dev filesystem durability barrier failed");
+  return nothing(e);
+}
+#endif
 static napi_value init(napi_env e,napi_value exports) {
   napi_property_descriptor props[]={
     {"acquire",NULL,acquire,NULL,NULL,NULL,napi_default,NULL}, {"held",NULL,held,NULL,NULL,NULL,napi_default,NULL},
@@ -260,6 +279,9 @@ static napi_value init(napi_env e,napi_value exports) {
     {"safePath",NULL,safe_path,NULL,NULL,NULL,napi_default,NULL}
 #ifndef _WIN32
     ,{"exitCurrentProcess",NULL,exit_current_process,NULL,NULL,NULL,napi_default,NULL}
+#endif
+#if defined(__APPLE__) || defined(__linux__)
+    ,{"devFilesystemBarrier",NULL,dev_filesystem_barrier,NULL,NULL,NULL,napi_default,NULL}
 #endif
   };
   napi_define_properties(e,exports,sizeof(props)/sizeof(props[0]),props);return exports;

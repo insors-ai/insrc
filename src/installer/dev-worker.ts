@@ -15,6 +15,7 @@ import { assertOwnedDevVersionDirectory } from './controller-store.js';
 import { devHashSchema, devNonceSchema, devObjectSchema, devPreparationSchema, devTokenSchema, parseDevPreparation, parseDevRecord } from './dev.js';
 import type { DevPreparationRecord } from './dev.js';
 import { devPreparationPaths, parseDevReleaseReceipt } from './dev.js';
+import { readDevVersionInventory, verifyDevVersionInventory } from './dev-version-inventory.js';
 import { normalizeHome, assertLocalControlRoot, resolveInstallationLocation } from './location.js';
 import { resolveControlRuntime, resolveOperationRuntime } from './runtime-binding.js';
 import { assertIntegrityOperationCurrent, createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
@@ -160,13 +161,19 @@ function closureEvidence(record: DevPreparationRecord, paths: ReturnType<typeof 
     closesSha256: digest(closes.raw), disposalsSha256: digest(disposals.raw), admittedCommands: ids.size,
     commandsSucceeded: closes.rows.every(row => row['code'] === 0 && row['signal'] === null && row['timedOut'] === false && row['launchError'] === null) };
 }
-async function verifyStagedMetadata(record: DevPreparationRecord, paths: ReturnType<typeof devWorkerPaths>, inventorySha256: string): Promise<import('./release-descriptor.js').PayloadInventory> {
+async function verifyStagedMetadata(record: DevPreparationRecord, paths: ReturnType<typeof devWorkerPaths>, inventorySha256: string) {
   realParents(paths.home, join(paths.stage, '.dev-release.json'));
   const receiptBytes = bytes(join(paths.stage, '.dev-release.json')), receipt = parseDevReleaseReceipt(JSON.parse(receiptBytes));
-  const inventoryBytes = bytes(join(paths.stage, 'inventory.json'), 32 * 1024 * 1024), inventory = parseApplicationInventory(JSON.parse(inventoryBytes));
+  const inventoryBytes = bytes(join(paths.stage, 'inventory.json'), 32 * 1024 * 1024);
+  const input: unknown = JSON.parse(inventoryBytes);
+  const inventory = receipt.schemaVersion === 3 ? await readDevVersionInventory(paths.stage, input, inventorySha256) : parseApplicationInventory(input);
   if (canonicalJson(receipt.sourceOffer) !== canonicalJson(record.sourceOffer) || receipt.checkoutRelativePath !== record.checkoutRelativePath
     || receipt.inventorySha256 !== inventorySha256 || digest(inventoryBytes) !== inventorySha256 || canonicalJson(inventory) !== inventoryBytes
     || canonicalJson(receipt) !== receiptBytes) throw uncertain('Worker staged identity differs');
+  if (record.schemaVersion === 2 ? receipt.schemaVersion !== 3 || receipt.versionName !== record.versionName
+    || canonicalJson(receipt.directoryIdentity) !== canonicalJson(record.directoryIdentity) : receipt.schemaVersion !== 2) {
+    throw uncertain('Worker stage layout differs from its reservation');
+  }
   const required = ['bootstrap.mjs', 'manager.mjs', 'native/control.node',
     receipt.manifest.daemonEntry, receipt.manifest.managerEntry, receipt.manifest.tuiEntry];
   for (const name of required) {
@@ -174,7 +181,7 @@ async function verifyStagedMetadata(record: DevPreparationRecord, paths: ReturnT
     const stat = lstatSync(join(paths.stage, name));
     if (!stat.isFile() || stat.isSymbolicLink()) throw uncertain('Worker stage has missing or linked control entries');
   }
-  return inventory;
+  return { receipt, inventory };
 }
 
 export class DevWorkerInput {
@@ -273,8 +280,12 @@ async function readDevResult(home: string, record: DevPreparationRecord, verific
         if (!closure.commandsSucceeded || closure.admittedCommands === 0) throw uncertain('Prepared command evidence differs');
         if (verification !== 'source') {
           if (fingerprint(paths.checkout, ['out', 'packages/project-memory/dist']) !== result.outputFingerprint) throw uncertain('Prepared output evidence differs');
-          const inventory = await verifyStagedMetadata(expected, paths, result.inventorySha256!);
-          if (verification === 'full') await verifyPayloadInventory(paths.stage, inventory, { receipt: '.dev-release.json' });
+          const { receipt, inventory } = await verifyStagedMetadata(expected, paths, result.inventorySha256!);
+          if (verification === 'full') {
+            if (receipt.schemaVersion === 3) await verifyDevVersionInventory(paths.stage, inventory, receipt);
+            else if (inventory.schemaVersion === 1) await verifyPayloadInventory(paths.stage, inventory, { receipt: '.dev-release.json' });
+            else throw uncertain('Legacy worker stage has a timestamped inventory');
+          }
         }
       }
       // Reconcile a result whose rename completed before a directory-flush

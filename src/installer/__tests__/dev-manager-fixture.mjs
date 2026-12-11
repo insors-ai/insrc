@@ -12,7 +12,7 @@ import { withRun } from '../../../scripts/test-harness/process.mjs';
 import { createDevPayloadRepository } from './dev-source-fixture.mjs';
 import {createDevManagerPeers} from './dev-manager-peers-fixture.mjs';
 const { DevWorkerInput, executeDevWorker } = await import('../dev-worker.ts');
-const { createDevPreparationWork, verifyDevPayload, readDevPayloadMetadata } = await import('../dev-payload.ts');
+const { createDevPreparationWork, verifyDevPayload, readInstalledDevPayloadReceipt } = await import('../dev-payload.ts');
 const { devDelivery } = await import('../dev-delivery.ts');
 const { resolveInstallationLocation } = await import('../location.ts');
 const { requireTerminal } = await import('../terminal-admission.ts');
@@ -30,7 +30,7 @@ if (mode === '--dev-preparation-worker') {
   try {
     const launch = await channel.launch, record = launch.checkpoint, home = process.argv[3];
     const location = resolveInstallationLocation(record.installationId, { home });
-    const predecessor = record.predecessorId ? (await readDevPayloadMetadata(join(home, 'releases', record.predecessorId), record.sourceOffer.target)).receipt : undefined;
+    const predecessor = record.predecessorId ? await readInstalledDevPayloadReceipt(location, record.predecessorId, record.sourceOffer.target) : undefined;
     await executeDevWorker(home, launch, { environment: process.env, signal: channel.controller.signal,
       work: createDevPreparationWork(location, record, { ...(predecessor ? { predecessor } : {}) }) });
   } catch (error) { process.stderr.write(`${error.code ?? 'worker-error'}: controlled preparation refused\n`); process.exitCode = 2; }

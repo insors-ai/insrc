@@ -17,22 +17,26 @@ import { inspectLocalDevSource, inspectManagedDevCheckout, ownedDevGit, resolveD
 import { devWorkerPaths, launchDevWorker, readClosedDevFailure, readVerifiedDevBuildResult, readVerifiedDevSourceResult } from './dev-worker.js';
 import { devBuildEnvironment, verifyDevToolchain } from './dev-toolchain.js';
 import { readInstalledDevPayloadReceipt, verifyDevPayload } from './dev-payload.js';
-import { rememberCandidateIntegrity, verifyCandidateIntegrity } from './candidate-integrity.js';
+import { rememberCandidateIntegrity, rememberDevVersionIntegrity, verifyCandidateIntegrity } from './candidate-integrity.js';
 import { assertIntegrityOperationCurrent, bindIntegritySignal, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
-import { resolveInstalledControl } from './installed-receipt.js';
+import { readInstalledReceipt, resolveInstalledControl } from './installed-receipt.js';
 import { assertToken } from './location.js';
-import { canonicalJson } from './release-descriptor.js';
+import { BUNDLE_LIMITS, canonicalJson, digest } from './release-descriptor.js';
 import { runtimeArchive } from './runtime-policy.js';
 import { parseInstaller, parseReleaseManifest } from './schemas.js';
 import { readBoundedFile } from './safe-zip.js';
 import type { DeliveryPort } from './peer-contracts.js';
-import { flushDirectoryTree, flushParents } from './durability.js';
+import { flushDevVersion, flushDirectoryTree, flushParents } from './durability.js';
+import { verifyDevVersionInventory } from './dev-version-inventory.js';
+import { resolveInstalledReleaseDirectory } from './controller-store.js';
 
 export interface DevDeliveryOptions {
   /** Internal target-specific control entrypoint, never a manager request field. */
   workerEntrypoint: string;
   environment?: (() => NodeJS.ProcessEnv) | undefined;
+  /** Route isolated preparation through the timestamped layout while cutover is gated. */
+  versionedPreparation?: true;
 }
 function uncertain(message: string, cause?: unknown): InstallerError { return new InstallerError('preparation-uncertain', message, { cause }); }
 async function ownedScope<T>(environment: NodeJS.ProcessEnv, work: (run: BuildRun, scope: CommandScope, deadline: Readonly<{ expiresAt: number; reserveMs: number }>) => Promise<T>): Promise<T> {
@@ -62,10 +66,46 @@ export async function openPreparedDev(location: InstallationLocation, releaseId:
   if (installed.mode !== 'dev') throw new InstallerError('candidate-conflict', 'Selected release is not dev delivery');
   return candidate;
 }
+
+async function finalVersion(store: PreparationLease, record: Extract<DevPreparationRecord, { schemaVersion: 2 }>, target: Target,
+  context: PreparationContext): Promise<PreparedCandidate> {
+  if (!context.bindVersion) throw uncertain('Timestamped preparation requires its private binding writer');
+  const { checkout } = devWorkerPaths(store.location.home, record);
+  const { integrity } = context, releaseId = record.sourceOffer.releaseId;
+  const budget = AbortSignal.timeout(operationTimeBudgets().manager.fileMs);
+  const signal = context.signal ? AbortSignal.any([context.signal, budget]) : budget;
+  const result = await readVerifiedDevBuildResult(store.location.home, record);
+  if (result.outcome !== 'prepared') throw uncertain('Timestamped version has no closed successful build');
+  const installed = await readInstalledReceipt(checkout, target);
+  if (installed.mode !== 'dev' || installed.receipt.schemaVersion !== 3) throw uncertain('Timestamped version has no matching dev receipt');
+  const receipt = installed.receipt;
+  const pkg = JSON.parse((await readBoundedFile(join(checkout, 'package.json'), MAX_CONTROL_BYTES)).toString('utf8')) as { insrcInstaller?: unknown };
+  if (receipt.inventorySha256 !== result.inventorySha256 || canonicalJson(receipt.sourceOffer) !== canonicalJson(record.sourceOffer)
+    || canonicalJson(receipt.manifest.compatiblePredecessors) !== canonicalJson(record.predecessorId ? [record.predecessorId] : [])
+    || canonicalJson(receipt.manifest.migrations) !== canonicalJson(parseSourceMigrations(pkg.insrcInstaller))) {
+    throw new InstallerError('candidate-conflict', 'Timestamped receipt differs from its exact prepared source and build');
+  }
+  const bytes = await readBoundedFile(join(checkout, 'inventory.json'), BUNDLE_LIMITS.inventoryBytes);
+  const inventory = await verifyDevVersionInventory(checkout, JSON.parse(bytes.toString('utf8')) as unknown, receipt, signal);
+  await readVerifiedDevBuildResult(store.location.home, record);
+  store.assertHeld(); signal.throwIfAborted();
+  try { await flushDevVersion(checkout, inventory, signal); }
+  catch (cause) { throw uncertain('Dev version durability could not be established; retain the closed build for recovery', cause); }
+  store.assertHeld(); signal.throwIfAborted();
+  context.checkpoint({ ...record, stage: 'prepared' });
+  context.bindVersion({ schemaVersion: 1, installationId: record.installationId, operationId: record.operationId, releaseId,
+    versionName: record.versionName, directoryIdentity: record.directoryIdentity, descriptorSha256: digest(canonicalJson(receipt)),
+    inventorySha256: receipt.inventorySha256 });
+  const candidate = await openPreparedDev(store.location, releaseId, target, { signal, integrity });
+  await rememberDevVersionIntegrity(candidate, store.location, inventory, integrity);
+  return candidate;
+}
+
 async function finalStage(store: PreparationLease, record: DevPreparationRecord, target: Target, context: PreparationContext): Promise<PreparedCandidate> {
   store.assertHeld(); context.signal?.throwIfAborted();
   const current = context.readCheckpoint();
   if (!current || !['building', 'prepared'].includes(current.stage) || canonicalJson({ ...current, stage: record.stage }) !== canonicalJson(record)) throw uncertain('Finalization lacks its matching admitted attempt');
+  if (record.schemaVersion === 2) return finalVersion(store, record, target, context);
   const destination = join(store.location.home, 'releases', record.sourceOffer.releaseId), published = existsSync(destination);
   const proof = published ? readVerifiedDevSourceResult : readVerifiedDevBuildResult;
   const result = await proof(store.location.home, record);
@@ -97,6 +137,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
   const runtime: RuntimeIdentity = { version: PRIVATE_NODE_VERSION, target, sha256: runtimeArchive(target).sha256,
     relativeExecutable: target.os === 'win32' ? 'node.exe' : 'bin/node' };
   const inherited = () => options.environment?.() ?? process.env;
+  const versioned = options.versionedPreparation === true && target.os !== 'win32';
   async function guarded<T>(location: InstallationLocation, context: PreparationContext, work: () => Promise<T>): Promise<T> {
     try { bindIntegritySignal(context.integrity, location, context.signal); assertIntegrityOperationCurrent(context.integrity, location, context.operationId); return await work(); }
     catch (cause) { invalidateIntegrityOperation(context.integrity); throw cause; }
@@ -124,7 +165,8 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
         || canonicalJson(prior.runtime) !== canonicalJson(offer.runtime) || prior.recipeVersion !== offer.recipeVersion) throw new InstallerError('source-incompatible', 'Selected dev provenance differs from the accepted source recipe');
     }
     const toolchain = await verifyDevToolchain(store.location, offer.runtime, { requireCurrentProcess: false, signal: context.signal, integrity: context.integrity }), environment = devBuildEnvironment(toolchain, inherited());
-    const destination = join(store.location.home, 'releases', offer.releaseId);
+    const { directory: destination, binding } = resolveInstalledReleaseDirectory(store.location, offer.releaseId);
+    if (binding) throw uncertain('A timestamped candidate must be replayed through its original preparation');
     if (existsSync(destination)) {
       let verified: Awaited<ReturnType<typeof verifyDevPayload>>;
       try { verified = await verifyDevPayload(destination, target, store.location, { integrity: context.integrity, ...(context.signal ? { signal: context.signal } : {}) }); }
@@ -145,8 +187,10 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
       store.assertHeld(); context.signal?.throwIfAborted(); return candidate;
     }
     const attemptId = randomUUID(), operationId = context.operationId;
-    const record = parseDevPreparation({ schemaVersion: 1, installationId: store.location.installationId, operationId, sourceOffer: offer,
-      ...(predecessorId ? { predecessorId } : {}), attemptId, workerNonce: randomBytes(32).toString('hex'), ...devPreparationPaths(operationId, attemptId),
+    if (versioned && !context.reserveVersion) throw uncertain('Timestamped preparation requires its private allocator');
+    const version = versioned ? context.reserveVersion!() : undefined;
+    const record = parseDevPreparation({ ...(version ? { schemaVersion: 2, ...version } : { schemaVersion: 1 }), installationId: store.location.installationId, operationId, sourceOffer: offer,
+      ...(predecessorId ? { predecessorId } : {}), attemptId, workerNonce: randomBytes(32).toString('hex'), ...devPreparationPaths(operationId, attemptId, version?.versionName),
       coordinatorRunId: randomUUID(), stage: 'accepted' });
     context.checkpoint(record); // Durable acceptance precedes every worker admission.
     context.checkpoint({ ...record, stage: 'building' });
@@ -172,6 +216,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
           || inspected.snapshot.operation.phase !== 'preparing' || record.operationId !== context.operationId || record.installationId !== store.location.installationId
           || record.predecessorId !== inspected.snapshot.installation.activeReleaseId
           || canonicalJson(record.sourceOffer.delivery) !== canonicalJson(parseDevDelivery(inspected.snapshot.installation.delivery))) throw uncertain('Recovery lacks its original preparing source/checkpoint');
+        if (record.schemaVersion === 2 && !versioned) throw uncertain('Timestamped preparation is not enabled for this control build');
         // Source-only proof also works after native publication moved the stage.
         // A failed attempt may retain edited source, so retry separately proves
         // its actor closure without granting cleanup/deletion of those edits.

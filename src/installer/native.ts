@@ -12,6 +12,7 @@ interface ControlBinding {
   localVolume(directory: string): boolean;
   safePath(path: string, directory: boolean, privateOwner: boolean): boolean;
   exitCurrentProcess?: () => never;
+  devFilesystemBarrier?: (anchor: number) => void;
 }
 
 /** The calling-process primitive is qualified independently of release enablement. */

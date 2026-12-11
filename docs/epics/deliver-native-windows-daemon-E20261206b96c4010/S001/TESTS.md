@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 98 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 106 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -320,3 +320,26 @@ Run at 2026-12-11T15:20:59.255Z on commit `f96dce196`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `scripts/__tests__/wsl-daemon-entry.test.ts` | 0 | 6 | 29.9 s |  |
+
+## t14
+
+Run at 2026-12-11T16:02:40.299Z on commit `bad28f10b`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Direct CLI/MCP/recovery entry admission preserves TTY, stdio and no-daemon bootstrap**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports | `scripts/__tests__/wsl-direct-entry.test.ts` |
+| pass | Signed CLI keeps real pipe refusal and real PTY admission before lazy UI imports | `scripts/__tests__/wsl-direct-entry.test.ts` |
+| pass | Signed MCP runs the real logger session and SDK server with clean stdio and no daemon | `scripts/__tests__/wsl-direct-entry.test.ts` |
+| pass | Independent signed recovery works with an empty anchor no selected payload and no socket | `scripts/__tests__/wsl-direct-entry.test.ts` |
+| pass | Recovery code tampering and wrong role fail before body imports and installer cannot route applications | `scripts/__tests__/wsl-direct-entry.test.ts` |
+| pass | Qualification grant cannot replace independent installer recovery authority | `scripts/__tests__/wsl-direct-entry.test.ts` |
+| pass | Actual native smoke entry requires application authority for the exact candidate before loading modules | `scripts/__tests__/wsl-direct-entry.test.ts` |
+| pass | Installer recovery cannot run the actual native smoke entry | `scripts/__tests__/wsl-direct-entry.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `scripts/__tests__/wsl-direct-entry.test.ts` | 0 | 8 | 47.3 s |  |

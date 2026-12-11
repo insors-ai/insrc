@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 19,
-        "contentHash": "d2df3da94ae9051b9452ba7895a71e46613e8e71a206983e1c9d021e0251f7bc",
-        "at": "2026-12-11T15:20:59.346Z",
+        "number": 20,
+        "contentHash": "a1613d98c80b1b47a095f2e682aa2d3249fb72700fcc1ce9356c710ec893e5eb",
+        "at": "2026-12-11T16:02:40.624Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-11T15:20:59.255Z",
+    "updatedAt": "2026-12-11T16:02:40.299Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 19
+    "revision": 20
   },
   "body": {
     "tasks": [
@@ -1350,6 +1350,105 @@
               },
               {
                 "title": "Direct daemon rejects a genuine owner returned for a different application operation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t14",
+        "commit": "bad28f10b",
+        "ranAt": "2026-12-11T16:02:40.299Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Direct CLI/MCP/recovery entry admission preserves TTY, stdio and no-daemon bootstrap",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Signed CLI keeps real pipe refusal and real PTY admission before lazy UI imports",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Signed MCP runs the real logger session and SDK server with clean stdio and no daemon",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Independent signed recovery works with an empty anchor no selected payload and no socket",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Recovery code tampering and wrong role fail before body imports and installer cannot route applications",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Qualification grant cannot replace independent installer recovery authority",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Actual native smoke entry requires application authority for the exact candidate before loading modules",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+                "title": "Installer recovery cannot run the actual native smoke entry",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 47328,
+            "titles": [
+              {
+                "title": "Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports",
+                "result": "pass"
+              },
+              {
+                "title": "Signed CLI keeps real pipe refusal and real PTY admission before lazy UI imports",
+                "result": "pass"
+              },
+              {
+                "title": "Signed MCP runs the real logger session and SDK server with clean stdio and no daemon",
+                "result": "pass"
+              },
+              {
+                "title": "Independent signed recovery works with an empty anchor no selected payload and no socket",
+                "result": "pass"
+              },
+              {
+                "title": "Recovery code tampering and wrong role fail before body imports and installer cannot route applications",
+                "result": "pass"
+              },
+              {
+                "title": "Qualification grant cannot replace independent installer recovery authority",
+                "result": "pass"
+              },
+              {
+                "title": "Actual native smoke entry requires application authority for the exact candidate before loading modules",
+                "result": "pass"
+              },
+              {
+                "title": "Installer recovery cannot run the actual native smoke entry",
                 "result": "pass"
               }
             ],

@@ -84,7 +84,7 @@
   },
   "sourceSha256": {
     "src/bin/insrc-mcp.ts": "73843b96b3ab1c1d6ccf307800bac5187d9022a30a9cd0a95d42fbd80b23ac23",
-    "src/cli/index.tsx": "6d8914742fb41b30d7b74e3315ebd467edb615f816cb200fbc7b89a7a893b3ad",
+    "src/cli/index.tsx": "11d904911c8cf4dabf439ad4527d51bcdf2df9a659028729f2c48ce9d6996639",
     "src/bin/insrc-release-bootstrap.ts": "507bb388c0a9fc7f62dcebd6138561d3630ef64e8a7be07ac2bc6bc55b0cbe5c",
     "src/bin/insrc-release-bootstrap-body.ts": "026c3eb026630e19fedfd12ffade4ce3557485f7bab998c66de166fd685222d7",
     "src/bin/insrc-source-recovery.ts": "ceb6f0a60810ad211ed6958bab7cf5a1c880705298861d7a597c779bb2f895d5",
@@ -94,7 +94,7 @@
     "src/shared/owned-node-runtime.ts": "bd622b036f39e91b76d5bced96502aa156bcdab182a37b08ecf3799bb6a70ba1",
     "src/daemon/source-predecessor.ts": "ebf4ab8a25db9b5082b95f17bf65b9812533e0f067d4cc475e3267c10e9b765a",
     "scripts/package-wsl-entry-owner.mjs": "42e2ddf13ae6fa8b8639d4cddef860112f64f0b34f0231f0c5b8f4d82a4c6216",
-    "scripts/__tests__/wsl-direct-entry.test.ts": "881f4cd982efb1909993fd4d666aa4c36efc27d2b507a00ce2cf894f6d3299e2"
+    "scripts/__tests__/wsl-direct-entry.test.ts": "4c3a1161564ea4ad773d7197bf3469ba4173e48a0d2e53c33176aa359f9e3159"
   },
   "limits": [
     "Linux-host modeled Windows/artifact observation ports; no live Windows qualification",
@@ -122,5 +122,45 @@
       "runId": "f4268fa0-db13-4237-a4e3-693c03aa1482",
       "outcome": "signed source3, recovery1, T12/T13 entries12 and SDK1 passed; missing-root diagnostic and duplicate test declaration failed; cleanup confirmed"
     }
-  ]
+  ],
+  "followup": {
+    "runId": "50aff654-b8b1-4956-843e-3fefdd215810",
+    "results": [
+      {
+        "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+        "childId": "a752babe-a397-4368-a280-9330b5b29e43",
+        "log": ".insrc/tmp/test-harness/runs/50aff654-b8b1-4956-843e-3fefdd215810/0-scripts___tests___wsl-direct-entry.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/50aff654-b8b1-4956-843e-3fefdd215810/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 8,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "change": "Non-TTY CLI preserves stderr/exit1 while allowing explicit admission lease closure. Both pipe refusal and successful PTY completion now prove close."
+  },
+  "initialRegisteredGate": {
+    "sourceCommit": "bad28f10b",
+    "passed": true,
+    "mappedCases": 8,
+    "typecheckClean": true
+  }
 }

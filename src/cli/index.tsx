@@ -29,7 +29,8 @@ await runInstalledWslApplication(root, 'cli', async () => {
 	// ink needs a TTY: stdout for the render, stdin for raw-mode key input.
 	if (process.stdout.isTTY !== true || process.stdin.isTTY !== true) {
 		process.stderr.write('insrc requires an interactive terminal (TTY).\n');
-		process.exit(1);
+		process.exitCode = 1;
+		return;
 	}
 
 	const { render } = await import('ink');

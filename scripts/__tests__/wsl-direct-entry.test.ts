@@ -44,6 +44,7 @@ test('Signed CLI keeps real pipe refusal and real PTY admission before lazy UI i
  const f=ownedSourceFixture();try{
   const {m,target}=await application(f,'cli/index');const trace=join(f.root,'cli-imports'),preload=loadSentinel(f,[target],trace);
   const piped=exec(f,target,[],preload);assert.equal(piped.status,1,piped.stderr);assert.match(piped.stderr,/requires an interactive terminal \(TTY\)/);assert.equal(piped.stdout,'');assert.equal(existsSync(trace),false);
+  assert.equal(readFileSync(m.data+'.owner-close','utf8'),'closed\n');
   const ui=join(f.root,'ui-ports.mjs');
   writeFileSync(ui,`import{registerHooks}from'node:module';import{appendFileSync}from'node:fs';const entry=${JSON.stringify(url(target))};registerHooks({resolve(specifier,ctx,next){if(ctx.parentURL===entry&&['ink','react','./app.js','./services/index.js','./ui/terminal.js'].includes(specifier)){appendFileSync(${JSON.stringify(trace)},specifier+'\\n');if(process.env.INSRC_MODE!=='daemon'||!process.stdin.isTTY||!process.stdout.isTTY)throw Error('TTY/mode not preserved');const source=specifier==='ink'?'export const render=()=>({waitUntilExit:async()=>{process.stdout.write("UI_PORT_REACHED\\\\n");}});':specifier==='react'?'export const createElement=()=>({});':specifier==='./app.js'?'export const App=()=>null;':specifier==='./services/index.js'?'export const makeServices=()=>({});':'export const clearTerminal=()=>{};';return{url:'data:text/javascript,'+encodeURIComponent(source),shortCircuit:true};}return next(specifier,ctx);}});`);
   // A real kernel PTY, bounded and reaped; only UI services are modeled.
@@ -67,7 +68,7 @@ finally: os.close(fd)
 print(json.dumps({'exit':os.waitstatus_to_exitcode(status),'output':data.decode('utf8','replace')}))`],{encoding:'utf8',timeout:30000});
   assert.equal(pty.status,0,pty.stderr);const result=JSON.parse(pty.stdout);assert.equal(result.exit,0,result.output);assert.match(result.output,/UI_PORT_REACHED/);
   assert.deepEqual(readFileSync(trace,'utf8').trim().split('\n'),['ink','react','./app.js','./services/index.js','./ui/terminal.js']);
-  assert.equal(readFileSync(m.data+'.owner-close','utf8'),'closed\n');
+  assert.equal(readFileSync(m.data+'.owner-close','utf8'),'closed\nclosed\n');
  }finally{f.clean();}
 });
 

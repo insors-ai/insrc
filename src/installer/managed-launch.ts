@@ -70,7 +70,9 @@ export async function readInstalledLaunch(entry: string, entryRole: 'daemon' | '
 		home: suppliedHome, os: target.os,
 		...(target.os === 'win32' ? { userSid: controlBinding().userSid() } : {}),
 	});
-	if (suppliedHome !== normalizeHome(suppliedHome, target.os)) throw invalid();
+	const releaseParent = dirname(release);
+	if (suppliedHome !== normalizeHome(suppliedHome, target.os)
+		|| (releaseParent !== location.home && releaseParent !== join(location.home, 'releases'))) throw invalid();
 	assertPrivateLifecycleRoot(location);
 	const input = frame['admission'] as LaunchAdmission;
 	const admission = parseLaunchAdmission(input, location, input);

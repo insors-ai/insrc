@@ -70,8 +70,12 @@ export interface TurnLifecycleDeps {
   readonly locks: SessionLocks;
   readonly lockTimeoutMs: () => number;
   readonly hostPid: number;
+  /** ISSUE-056392991699e275: this window's pid-bound identity (formatOwnerIdentity), written beside
+   * ownerHostPid whenever this window takes a turn; undefined when it could not be read. */
+  readonly hostStartedAt?: string | undefined;
   readonly processStartTime: (pid: number) => number | undefined;
-  readonly isAlive: (pid: number) => boolean;
+  /** Liveness of a pid; with an owner `identity` (processAliveCheck) a reused pid reads as departed. */
+  readonly isAlive: (pid: number, startedAt?: number, identity?: string) => boolean;
   /** Whether the panel is open; a closed panel is told nothing. */
   readonly isOpen: () => boolean;
   readonly logger: ChatPanelLogger;
@@ -215,6 +219,19 @@ function keepNativeSession(s: ChatSession, ev: TurnEvent): void {
 }
 
 const isTerminal = (ev: TurnEvent): ev is TurnEvent & { kind: 'done' | 'error' } => ev.kind === 'done' || ev.kind === 'error';
+
+/** ISSUE-056392991699e275: `live` owned by `hostPid`, carrying exactly that host's identity — a
+ * stale identity from a previous owner is never kept beside the new pid. */
+export function withOwner(live: LiveTurn, hostPid: number, hostStartedAt: string | undefined): LiveTurn {
+  const { ownerHostStartedAt: _stale, ...rest } = live;
+  return { ...rest, ownerHostPid: hostPid, ...(hostStartedAt !== undefined ? { ownerHostStartedAt: hostStartedAt } : {}) };
+}
+
+/** ISSUE-056392991699e275: `live` orphaned by a detach (owner 0), with no owner identity. */
+export function orphaned(live: LiveTurn): LiveTurn {
+  const { ownerHostStartedAt: _gone, ...rest } = live;
+  return { ...rest, ownerHostPid: 0 };
+}
 
 export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
   const log = deps.logger;
@@ -469,6 +486,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
           s.liveTurn = {
             cursor: { turnId, generation: gen, offset },
             ownerHostPid: deps.hostPid,
+            ...(deps.hostStartedAt !== undefined ? { ownerHostStartedAt: deps.hostStartedAt } : {}),
             transcriptLen: s.transcript.length,
             turnStartLen: s.transcript.length,
             ...(proc.pid !== undefined ? { pid: proc.pid, startedAt: deps.processStartTime(proc.pid) ?? null } : {}),
@@ -526,7 +544,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
             runningTurns.delete(s.liveTurn.cursor.turnId); // resumable now
             // E202611031bd72813:S001 t5: the turn is ORPHANED (owner 0 = no live window), so the
             // background observer — in this or any other window — reconciles it.
-            s.liveTurn = { ...s.liveTurn, ownerHostPid: 0 };
+            s.liveTurn = orphaned(s.liveTurn);
           }
           trySave(s); // the cursor and the rows handled so far
           finishIterator(it); // stop reading; the CLI keeps writing to the session file
@@ -604,7 +622,9 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     const original = s.liveTurn;
     if (original === undefined || following?.sessionId === s.id || runningTurns.has(original.cursor.turnId)) return;
     // ownerHostPid 0 = orphaned by a detach: no window owns it, so any (re)loaded window may follow.
-    if (original.ownerHostPid !== 0 && original.ownerHostPid !== deps.hostPid && deps.isAlive(original.ownerHostPid)) return; // another window follows it
+    // ISSUE-056392991699e275: judged by the owner's identity when it has one, so a pid reused by another
+    // process (or thread) after a crash no longer looks like a live owner.
+    if (original.ownerHostPid !== 0 && original.ownerHostPid !== deps.hostPid && deps.isAlive(original.ownerHostPid, undefined, original.ownerHostStartedAt)) return; // another window follows it
     let adapter;
     try {
       adapter = deps.providers.get(s.provider);
@@ -616,7 +636,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     const observed = s.observerCheckpoint;
     const sawQaTerminal = live.decoder?.qa?.parser.ended === true ||
       (live.decoder?.qaMode !== undefined && observed?.turnId === live.cursor.turnId && observed.generation === live.cursor.generation && observed.offset === live.cursor.offset && observed.sawTerminal === true);
-    s.liveTurn = { ...live, ownerHostPid: deps.hostPid };
+    s.liveTurn = withOwner(live, deps.hostPid, deps.hostStartedAt);
     trySave(s);
     pinLive(s); // the follow cursor is registered too (refcounted with any observer pin)
     const ctl = new AbortController();
@@ -769,7 +789,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
       // NOTE: the pin is NOT released here — the turn's output may be unread, and the observer's
       // takeover registers the same generation under the same readerId (refcounted), so releasing
       // here could delete an archive the saved cursor still needs.
-      fs2.liveTurn = { ...fs2.liveTurn, ownerHostPid: 0 };
+      fs2.liveTurn = orphaned(fs2.liveTurn);
       trySave(fs2);
     }
     resumedProc = undefined;

@@ -14,6 +14,7 @@ import type { ProviderRegistry, ResumeRequest, RunOptions, StreamAdapter, TurnPr
 import type { ChatSession, LiveTurn } from '../session-store.js';
 import type { TurnEvent } from '../stream-events.js';
 import { fakeLiveProc, tick, waitFor, type FakeLiveProc } from './fixtures.js';
+import { formatOwnerIdentity, processAliveCheck } from '../chat-queue-setup.js';
 
 /** An event channel the test pushes into and a turn reads from. */
 interface Feed {
@@ -152,7 +153,7 @@ interface Harness {
   readonly saves: Array<LiveTurn | undefined>;
   open: boolean;
 }
-function harness(o: { providers: ProviderRegistry; locks?: SessionLocks; isAlive?: (pid: number) => boolean; warnings?: string[] }): Harness {
+function harness(o: { providers: ProviderRegistry; locks?: SessionLocks; isAlive?: (pid: number, startedAt?: number, identity?: string) => boolean; warnings?: string[]; hostStartedAt?: string }): Harness {
   const saves: Array<LiveTurn | undefined> = [];
   const h: Harness = {
     open: true,
@@ -166,6 +167,7 @@ function harness(o: { providers: ProviderRegistry; locks?: SessionLocks; isAlive
     locks: o.locks ?? createMemorySessionLocks({ graceMs: 50 }),
     lockTimeoutMs: () => 60_000,
     hostPid: 7,
+    ...(o.hostStartedAt !== undefined ? { hostStartedAt: o.hostStartedAt } : {}),
     processStartTime: (pid) => pid + 1,
     isAlive: o.isAlive ?? (() => true),
     isOpen: () => h.open,
@@ -1493,4 +1495,96 @@ test('E202611031bd72813:S001 t5: follow() restores the follow cursor\'s OWN deco
   assert.ok(h.session.liveTurn!.cursor.offset > 100, 'and the offset advanced in the same save');
   resumes[0]!.feed.push(done('old', 'n1'));
   await waitFor(() => f.calls.includes('end'));
+});
+
+// ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t3): owner identity in the turn lifecycle.
+const OLD_OWNER = formatOwnerIdentity(99, 'linux:old-boot:3200038');
+const SELF = formatOwnerIdentity(7, 'linux:this-boot:4242');
+/** pid 99 is present (the bare probe would say alive) and now carries `current99` as its identity. */
+const identityAlive = (current99: string | undefined) => processAliveCheck(() => true, () => undefined, (pid) => (pid === 99 ? current99 : undefined));
+
+test('turn-lifecycle: follow takes over a turn whose owner pid now carries a different identity', async () => {
+  const { adapter, resumes } = scriptedAdapter();
+  // the crash case: pid 99 was reused (by another process or a thread id) after the owner died
+  const h = harness({ providers: registry(adapter), isAlive: identityAlive('linux:this-boot:12'), hostStartedAt: SELF });
+  h.session.liveTurn = { ...savedTurn(99), ownerHostStartedAt: OLD_OWNER };
+  h.lc.follow(h.session, followSink(h).sink);
+  await waitFor(() => resumes.length === 1);
+  assert.equal(h.saves[0]?.ownerHostPid, 7, 'ownership is taken from the departed owner');
+  assert.equal(h.saves[0]?.ownerHostStartedAt, SELF, "and stamped with this window's identity");
+  resumes[0]!.proc.exitNow();
+});
+
+test('turn-lifecycle: follow still skips a turn whose owner identity matches a live window', async () => {
+  const { adapter, resumes } = scriptedAdapter();
+  const h = harness({ providers: registry(adapter), isAlive: identityAlive('linux:old-boot:3200038'), hostStartedAt: SELF });
+  h.session.liveTurn = { ...savedTurn(99), ownerHostStartedAt: OLD_OWNER };
+  h.lc.follow(h.session, followSink(h).sink);
+  await tick(20);
+  assert.equal(resumes.length, 0, "a live window's turn is not followed");
+  assert.equal(h.session.liveTurn?.ownerHostPid, 99);
+  assert.equal(h.session.liveTurn?.ownerHostStartedAt, OLD_OWNER, 'its ownership is untouched');
+  // ac6: an identity bound to another pid (a pre-fix window wrote its own pid beside it) is ignored;
+  // the bare probe (alive) decides, so the live pre-fix owner is not taken over
+  const legacy = harness({ providers: registry(adapter), isAlive: identityAlive('linux:anything:1'), hostStartedAt: SELF });
+  legacy.session.liveTurn = { ...savedTurn(99), ownerHostStartedAt: formatOwnerIdentity(98, 'linux:old-boot:1') };
+  legacy.lc.follow(legacy.session, followSink(legacy).sink);
+  await tick(20);
+  assert.equal(resumes.length, 0, 'a mismatched identity never makes a live owner look departed');
+});
+
+test("turn-lifecycle: start and follow claim write ownerHostPid with this window's identity, overwriting a stale one", async () => {
+  const live = scriptedAdapter();
+  const h = harness({ providers: registry(live.adapter), hostStartedAt: SELF });
+  const p = h.lc.start(h.session, REQ, recSink().sink);
+  await waitFor(() => live.runs.length === 1);
+  assert.equal(h.session.liveTurn?.ownerHostPid, 7);
+  assert.equal(h.session.liveTurn?.ownerHostStartedAt, SELF, 'start writes pid and identity together');
+  live.runs[0]!.feed.push(done('t1'));
+  await p;
+  live.runs[0]!.proc.exitNow();
+
+  // follow claim over a dead owner: the previous owner's identity never survives beside the new pid
+  const f = scriptedAdapter();
+  const h2 = harness({ providers: registry(f.adapter), isAlive: () => false, hostStartedAt: SELF });
+  h2.session.liveTurn = { ...savedTurn(99), ownerHostStartedAt: OLD_OWNER };
+  h2.lc.follow(h2.session, followSink(h2).sink);
+  await waitFor(() => f.resumes.length === 1);
+  assert.equal(h2.session.liveTurn?.ownerHostStartedAt, SELF);
+  f.resumes[0]!.proc.exitNow();
+
+  // a window that could not read its identity claims without one: the stale identity is dropped
+  const g = scriptedAdapter();
+  const h3 = harness({ providers: registry(g.adapter), isAlive: () => false });
+  h3.session.liveTurn = { ...savedTurn(99), ownerHostStartedAt: OLD_OWNER };
+  h3.lc.follow(h3.session, followSink(h3).sink);
+  await waitFor(() => g.resumes.length === 1);
+  assert.equal(h3.session.liveTurn?.ownerHostPid, 7);
+  assert.equal('ownerHostStartedAt' in (h3.session.liveTurn ?? {}), false, 'no stale identity beside the new pid');
+  g.resumes[0]!.proc.exitNow();
+});
+
+test('turn-lifecycle: detach orphans the turn without ownerHostStartedAt', async () => {
+  // detach of a turn this window started
+  const live = scriptedAdapter();
+  const h = harness({ providers: registry(live.adapter), hostStartedAt: SELF });
+  void h.lc.start(h.session, REQ, recSink().sink);
+  await waitFor(() => live.runs.length === 1 && h.session.liveTurn !== undefined);
+  live.runs[0]!.feed.push(delta('t1'));
+  await waitFor(() => h.session.liveTurn?.ownerHostStartedAt === SELF);
+  await h.lc.detach();
+  assert.equal(h.session.liveTurn?.ownerHostPid, 0, 'orphaned');
+  assert.equal('ownerHostStartedAt' in (h.session.liveTurn ?? {}), false, 'with no owner identity');
+  live.runs[0]!.proc.exitNow();
+
+  // detach of a FOLLOWED turn
+  const d = scriptedAdapter();
+  const h2 = harness({ providers: registry(d.adapter), isAlive: () => false, hostStartedAt: SELF });
+  h2.session.liveTurn = { ...savedTurn(99), ownerHostStartedAt: OLD_OWNER };
+  h2.lc.follow(h2.session, followSink(h2).sink);
+  await waitFor(() => d.resumes.length === 1);
+  await h2.lc.detach();
+  assert.equal(h2.session.liveTurn?.ownerHostPid, 0, 'orphaned');
+  assert.equal('ownerHostStartedAt' in (h2.session.liveTurn ?? {}), false, 'with no owner identity');
+  d.resumes[0]!.proc.exitNow();
 });

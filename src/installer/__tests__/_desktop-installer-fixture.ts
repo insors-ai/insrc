@@ -65,16 +65,18 @@ export async function bundleDesktopFixtureControls(f: Fixture) {
             const source = readFileSync(path, 'utf8');
             assert.ok(source.includes('ask: question => terminal.question(question, { signal: abort.signal })'));
             const instrumented = source.replace('const terminal = createInterface', `
-              writeFileSync(join(location.home, 'vscode-fixture-terminal-device'), String(fstatSync(0).rdev));
+              writeFileSync(joinFixturePath(location.home, 'vscode-fixture-terminal-device'), String(fstatSync(0).rdev));
               const terminal = createInterface`).replace('ask: question => terminal.question(question, { signal: abort.signal })', `
               ask: question => {
                 const answer = terminal.question(question, { signal: abort.signal });
-                appendFileSync(join(location.home, 'vscode-fixture-prompts'), question + '\\n');
+                appendFileSync(joinFixturePath(location.home, 'vscode-fixture-prompts'), question + '\\n');
                 return answer;
               }`).replace('process.exitCode = result.code;', `
-              writeFileSync(join(location.home, 'vscode-fixture-terminal-result'), JSON.stringify(result));
+              writeFileSync(joinFixturePath(location.home, 'vscode-fixture-terminal-result'), JSON.stringify(result));
               process.exitCode = result.code;`);
-            return { contents: "import {appendFileSync, fstatSync, writeFileSync} from 'node:fs';\n" + instrumented, loader: 'ts' };
+            const imports = "import {appendFileSync, fstatSync, writeFileSync} from 'node:fs';\n"
+              + "import {join as joinFixturePath} from 'node:path';\n";
+            return { contents: imports + instrumented, loader: 'ts' };
           });
         },
       }],

@@ -120,6 +120,13 @@ function headerPath(rest: string): string | undefined {
 }
 
 /**
+ * A copy of `s` with its own memory. A string cut from the patch can be a view into it, and one
+ * kept line or path then keeps the whole patch alive (ISSUE-b22b1ba5a2d4c3d9). Everything a
+ * section holds goes through this.
+ */
+const own = (s: string): string => Buffer.from(s, 'utf8').toString('utf8');
+
+/**
  * The sections of a patch, in the patch's order. Never throws: a file part it cannot read is
  * skipped up to the next `diff --git` line, and the sections read before it are kept.
  */
@@ -161,7 +168,7 @@ export function parsePatch(patch: string): DiffSection[] {
           break;
         }
         out.push({
-          path, oldStart: 0, oldLines: 0, newStart: 0, newLines: 0, added: 0, removed: 0, lines: [], binary: true,
+          path: own(path), oldStart: 0, oldLines: 0, newStart: 0, newLines: 0, added: 0, removed: 0, lines: [], binary: true,
           ...(fileState !== undefined ? { fileState } : {}),
         });
         skipFile(); // a binary file has no sections
@@ -195,7 +202,7 @@ export function parsePatch(patch: string): DiffSection[] {
       let broken = false;
       const keep = (l: string): void => {
         total++;
-        if (kept.length < MAX_SECTION_LINES) kept.push(l);
+        if (kept.length < MAX_SECTION_LINES) kept.push(own(l));
       };
       while (i < lines.length && (oldLeft > 0 || newLeft > 0)) {
         const l = lines[i]!;
@@ -231,7 +238,7 @@ export function parsePatch(patch: string): DiffSection[] {
         i++;
       }
       out.push({
-        path, oldStart, oldLines, newStart, newLines, added, removed, lines: kept,
+        path: own(path), oldStart, oldLines, newStart, newLines, added, removed, lines: kept,
         ...(total > kept.length ? { omitted: total - kept.length } : {}),
         ...(fileState !== undefined ? { fileState } : {}),
       });

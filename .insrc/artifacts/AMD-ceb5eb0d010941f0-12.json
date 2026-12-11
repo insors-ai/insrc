@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-25c8b66d-d68f-4e1a-819d-037da85564f0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T04:12:44.338Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c8a8f5838ae124e5818fa783821dcc7ceb86e07f14ff65ac7ec5999fae22d0d8",
+        "at": "2026-12-07T04:12:44.338Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:23:05.291Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-12 in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-12",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "storyBoundary.addConsumer",
+      "contractId": "sc4",
+      "consumer": "s12"
+    },
+    "rationale": "s12 reads the review settings through ReviewSettingsStore.read and, from the daemon method behind the chat approval card, applies the approve-patterns change for every held version of the clicked language; today s12's boundary lists no dependency and sc4's consumers do not include it. It also consumes sc1 (the new bootstrapVersion field), sc5, sc6 and sc7, rows the AMD-8 boundary lacks; this proposal names the one consumption that is an approval written by a chat click, which conflicts with the s6 boundary text ('is the only way a person records an approval'). That wording has no typed amendment of its own: s6's LLD, the sc9 section and the Review settings description need a back-flow edit so that the Review settings surface stays the full view and the chat card is a second route to the same sc4 change. The rule that no agent-facing tool writes the tooling permission or an approval is unchanged.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796616356971-donnv5",
+      "storyId": "s12",
+      "stepId": "s5"
+    },
+    "proposedAt": "2026-12-07T04:12:44.337Z"
+  },
+  "citations": []
+}

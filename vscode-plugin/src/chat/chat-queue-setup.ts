@@ -12,9 +12,10 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { ChatPanelLogger } from './chat-panel.js';
-import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type SqliteDatabase } from './chat-queue-store.js';
+import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type SqliteDatabase, type SessionQueueStore } from './chat-queue-store.js';
 import { createChatQueueWorker, createSessionQueueWorker, type ChatQueueWorker, type QueuedTurnRunner } from './chat-queue-worker.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
+import type { QaQueueCutover } from './qa-queue-schema.js';
 
 /** The workspace-state key of this window's queue key. */
 export const WINDOW_KEY_STATE = 'insrc.chat.windowKey';
@@ -90,6 +91,7 @@ export interface QueueFactoryDeps {
   readonly claim: LeaseClaim;
   readonly isAlive: (pid: number, startedAt?: number) => boolean;
   readonly mode?: 'session-leases' | undefined;
+  readonly qa?: QaQueueCutover | undefined;
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
   readonly log: ChatPanelLogger;
   /** Shows a notice to the user (once per window). */
@@ -103,7 +105,16 @@ export interface QueueFactoryDeps {
 export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurnRunner) => ChatQueueWorker) | undefined {
   try {
     if (deps.mode === 'session-leases') {
-      const store = createChatQueueStore({ ...deps, mode: 'session-leases', protectLegacyWriters: true });
+      let store: SessionQueueStore;
+      try { store = createChatQueueStore({ ...deps, mode: 'session-leases', protectLegacyWriters: true }); }
+      catch (error) {
+        if (!deps.qa) throw error;
+        // This succeeds only if cutover did not commit. A v4/newer/damaged queue
+        // refuses the v3 constructor; never downgrade it to force ordinary sends.
+        try { store = createChatQueueStore({ ...deps, qa: undefined, mode: 'session-leases', protectLegacyWriters: true }); }
+        catch { throw error; }
+        deps.log.warn(`[chat-queue] Q&A cutover unavailable; ordinary schema3 chat retained: ${error instanceof Error ? error.message : String(error)}`);
+      }
       return (runner) => createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log });
     }
     const store = createChatQueueStore({ path: deps.path, openDatabase: deps.openDatabase, now: deps.now, pluginVersion: deps.pluginVersion, log: deps.log });

@@ -18,6 +18,8 @@ import type { AttachmentRef } from './attachment-store.js';
 import type { ChatPanelLogger } from './chat-panel.js';
 import { isRetryableCause, MAX_INFRA_RETRIES, RETRY_DELAYS_MS } from './chat-failure.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
+import { prepareQaQueueCutover, verifyQaQueueV4, QA_QUEUE_SCHEMA_VERSION } from './qa-queue-schema.js';
+import type { QaPreparedCutover, QaQueueCutover } from './qa-queue-schema.js';
 
 /** At most this many rows live in a repository's queue; done rows are deleted at once. */
 export const QUEUE_RECORD_BOUND = 500;
@@ -254,6 +256,8 @@ export interface SessionQueueStoreDeps extends ChatQueueStoreDeps {
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
   /** Production cutover also backs up the legacy file and fences older SQLite connections. */
   readonly protectLegacyWriters?: boolean | undefined;
+  /** Explicit host capability, never inferred from a setting or empty presence rows. */
+  readonly qa?: QaQueueCutover | undefined;
 }
 
 /** The store cannot be used: the database could not be opened, or another plugin made a newer schema. */
@@ -394,7 +398,8 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps): ChatQueueStore &
 export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStoreDeps): (ChatQueueStore & ChatQueueLeases) | SessionQueueStore {
   const { now } = deps;
   const sessionConfig = 'mode' in deps ? deps : undefined;
-  const expectedSchema = sessionConfig === undefined ? SCHEMA_VERSION : SESSION_LEASE_SCHEMA_VERSION;
+  const qaConfig = sessionConfig?.qa;
+  const expectedSchema = qaConfig ? QA_QUEUE_SCHEMA_VERSION : sessionConfig === undefined ? SCHEMA_VERSION : SESSION_LEASE_SCHEMA_VERSION;
   let db: SqliteDatabase;
   try {
     mkdirSync(dirname(deps.path), { recursive: true });
@@ -493,16 +498,30 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     }
   }
 
-  const protectedCutover = sessionConfig?.protectLegacyWriters === true;
+  const protectedCutover = qaConfig !== undefined || sessionConfig?.protectLegacyWriters === true;
+  let qaPrepared: QaPreparedCutover | undefined;
   let backupPath: string | undefined;
   let backedUpVersion: number | undefined;
   try {
     db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
     db.exec('PRAGMA journal_mode = WAL');
-    db.exec('PRAGMA synchronous = NORMAL');
+    db.exec(qaConfig ? 'PRAGMA synchronous = FULL' : 'PRAGMA synchronous = NORMAL');
     if (sessionConfig !== undefined) {
       if (protectedCutover && db.function === undefined) throw new StoreUnavailable('this VS Code SQLite runtime cannot safely upgrade the chat queue');
       db.function?.('insrc_queue_v3_writer', () => 1);
+      if (qaConfig) {
+        db.function!('insrc_queue_v4_writer', () => 1);
+        if (db.prepare('SELECT insrc_queue_v4_writer() AS qualified').get()?.['qualified'] !== 1)
+          throw new StoreUnavailable('this SQLite runtime cannot qualify schema4 writer fencing');
+      }
+    }
+    if (qaConfig) {
+      if (!hasTable('meta')) throw new StoreUnavailable('Q&A cutover requires an established schema3 queue; ordinary chat remains available');
+      const version = schemaVersion();
+      if (version === SESSION_LEASE_SCHEMA_VERSION) qaPrepared = prepareQaQueueCutover(db, deps.path, qaConfig, sessionConfig?.observe);
+      else if (version !== QA_QUEUE_SCHEMA_VERSION) throw new StoreUnavailable(version !== undefined && version > QA_QUEUE_SCHEMA_VERSION
+        ? 'the chat queue was made by a newer plugin; reload or update this window'
+        : 'Q&A queue has an unsupported schema; preserve its files and use the matching plugin');
     }
     if (protectedCutover && hasTable('meta')) {
       const version = schemaVersion();
@@ -522,6 +541,12 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       if (version !== undefined && version > expectedSchema) {
         throw new StoreUnavailable(`the chat queue was made by a newer plugin (schema ${version}); reload or update this window`);
       }
+      if (qaConfig) {
+        if (version === QA_QUEUE_SCHEMA_VERSION) verifyQaQueueV4(db);
+        else if (version === SESSION_LEASE_SCHEMA_VERSION && qaPrepared) qaPrepared.apply();
+        else throw new StoreUnavailable('Q&A queue changed before protected cutover');
+        return;
+      }
       if (version === SESSION_LEASE_SCHEMA_VERSION) {
         if (protectedCutover) protectWrites();
         return;
@@ -540,6 +565,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)`).run(String(expectedSchema));
       if (protectedCutover) protectWrites();
     });
+    qaPrepared?.finish();
     initialized = true;
   } catch (err) {
     try {
@@ -552,6 +578,8 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     }
     if (err instanceof StoreUnavailable) throw err;
     throw new StoreUnavailable(`the chat queue could not be prepared: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    qaPrepared?.release();
   }
 
   const liveCount = (): number => num(db.prepare(`SELECT COUNT(*) AS n FROM messages`).get()?.['n']) ?? 0;

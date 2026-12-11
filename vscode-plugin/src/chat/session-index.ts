@@ -1,0 +1,115 @@
+/**
+ * Story E20261211a21e8a34:S001 t1 — a session's rows behind one interface, with an index that
+ * answers the questions about rows without scanning them.
+ *
+ * A vscode-free module. The log reads a transcript array; the index holds row positions and flags,
+ * never row text. Rows are appended or the tail is cut, and the log follows either on its next use.
+ */
+import type { AttachmentRef } from './attachment-store.js';
+import type { TranscriptEntry } from './session-store.js';
+
+export interface SessionIndex {
+  /** How many rows have role 'user'. */
+  readonly userRows: number;
+  /** True when any Q&A reference row exists. */
+  readonly hasQa: boolean;
+  /** The rows of the latest agent response (the pinned reply), oldest first; empty with none. */
+  readonly pinnedRows: readonly number[];
+  /** The row that holds the latest version of diff section `sid`, when it was saved again. */
+  latestDiff(sid: string): number | undefined;
+  /** True when the latest version of section `sid` says the change was undone. */
+  diffWithdrawn(sid: string): boolean;
+  /** The row of the sent message that carries this attachment. */
+  attachmentRow(attachmentId: string): number | undefined;
+}
+
+export interface TranscriptLog {
+  readonly totalRows: number;
+  row(index: number): TranscriptEntry | undefined;
+  /** The rows from `from` up to but not including `end`. */
+  slice(from: number, end: number): readonly TranscriptEntry[];
+  readonly index: SessionIndex;
+}
+
+/** The attachment of that id on a sent message. */
+export function sentAttachment(log: TranscriptLog, attachmentId: string): AttachmentRef | undefined {
+  const at = log.index.attachmentRow(attachmentId);
+  if (at === undefined) return undefined;
+  const row = log.row(at);
+  return row?.role === 'user' ? row.attachments?.find((a) => a.id === attachmentId) : undefined;
+}
+
+class Index implements SessionIndex {
+  userRows = 0;
+  hasQa = false;
+  pinnedRows: number[] = [];
+  private readonly diffs = new Map<string, { at: number; withdrawn: boolean }>();
+  private readonly withdrawnSections = new Set<string>();
+  private readonly attachments = new Map<string, number>();
+  /** The rows of each stamped response, and the current run of unstamped assistant rows. */
+  private readonly turns = new Map<string, number[]>();
+  private legacyRun: number[] = [];
+
+  /** Rows are added in order, once each. The pinned-reply rule is latestAssistantPin's. */
+  add(row: TranscriptEntry, at: number): void {
+    const response = row.role === 'assistant' && row.info !== true ? row : undefined;
+    if (response === undefined || response.turnId !== undefined) this.legacyRun = [];
+    if (response !== undefined) {
+      if (response.turnId === undefined) {
+        this.legacyRun.push(at);
+        this.pinnedRows = this.legacyRun;
+      } else {
+        const rows = this.turns.get(response.turnId) ?? [];
+        rows.push(at);
+        this.turns.set(response.turnId, rows);
+        this.pinnedRows = rows;
+      }
+    }
+    if (row.role === 'user') {
+      this.userRows++;
+      for (const a of row.attachments ?? []) if (!this.attachments.has(a.id)) this.attachments.set(a.id, at);
+    }
+    if (row.role === 'qa') this.hasQa = true;
+    if (row.role === 'diff') {
+      if (row.replaces !== undefined) this.diffs.set(row.replaces, { at, withdrawn: row.withdrawn === true });
+      else if (row.sid !== undefined && row.withdrawn === true) this.withdrawnSections.add(row.sid);
+    }
+  }
+
+  latestDiff(sid: string): number | undefined {
+    return this.diffs.get(sid)?.at;
+  }
+
+  diffWithdrawn(sid: string): boolean {
+    return this.diffs.get(sid)?.withdrawn ?? this.withdrawnSections.has(sid);
+  }
+
+  attachmentRow(attachmentId: string): number | undefined {
+    return this.attachments.get(attachmentId);
+  }
+}
+
+/** A log over a transcript held in memory. */
+export function logOver(transcript: readonly TranscriptEntry[]): TranscriptLog {
+  let index = new Index();
+  let indexed = 0;
+  let lastIndexed: TranscriptEntry | undefined;
+  const sync = (): Index => {
+    // A cut shows as a shorter array, or as another row where the last indexed one was.
+    if (indexed > 0 && transcript[indexed - 1] !== lastIndexed) {
+      index = new Index();
+      indexed = 0;
+    }
+    for (; indexed < transcript.length; indexed++) {
+      lastIndexed = transcript[indexed]!;
+      index.add(lastIndexed, indexed);
+    }
+    return index;
+  };
+  return {
+    get totalRows() { return transcript.length; },
+    row: (i) => transcript[i],
+    slice: (from, end) => transcript.slice(from, end),
+    get index() { return sync(); },
+  };
+}

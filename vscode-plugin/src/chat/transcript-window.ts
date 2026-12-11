@@ -11,7 +11,9 @@
  * Rows are identified by their absolute index in the transcript: rows are only ever appended, so
  * an index is stable for the life of a session.
  */
-import type { DiffRow, TranscriptEntry } from './session-store.js';
+import { logOver } from './session-index.js';
+import type { TranscriptLog } from './session-index.js';
+import type { TranscriptEntry } from './session-store.js';
 
 /** Rows in a page. Fixed: not a setting. */
 export const PAGE_ROWS = 100;
@@ -45,7 +47,7 @@ export function latestWindow(transcript: readonly TranscriptEntry[], pageRows: n
 export function pageBefore(transcript: readonly TranscriptEntry[], before: number, pageRows: number = PAGE_ROWS): TranscriptPage {
   const end = Math.min(Math.max(0, Math.trunc(before)), transcript.length);
   const firstIndex = pageStart(transcript, end, Math.max(1, Math.trunc(pageRows)));
-  return { firstIndex, rows: latestDiffVersions(transcript, firstIndex, end) };
+  return { firstIndex, rows: latestDiffVersions(logOver(transcript), firstIndex, end) };
 }
 
 /**
@@ -54,23 +56,12 @@ export function pageBefore(transcript: readonly TranscriptEntry[], before: numbe
  * anywhere later in the transcript whose `replaces` is that sid, keeping its own sid; a row that
  * has `replaces` is given as it is (it draws nothing). The match is on the id, never on position.
  */
-function latestDiffVersions(transcript: readonly TranscriptEntry[], firstIndex: number, end: number): readonly TranscriptEntry[] {
-  const page = transcript.slice(firstIndex, end);
-  const wanted = new Set<string>();
-  for (const row of page) {
-    if (row.role === 'diff' && row.sid !== undefined && row.replaces === undefined) wanted.add(row.sid);
-  }
-  if (wanted.size === 0) return page;
-  const latest = new Map<string, DiffRow>();
-  for (let i = firstIndex; i < transcript.length; i++) {
-    const row = transcript[i]!;
-    if (row.role === 'diff' && row.replaces !== undefined && wanted.has(row.replaces)) latest.set(row.replaces, row);
-  }
-  if (latest.size === 0) return page;
-  return page.map((row): TranscriptEntry => {
+export function latestDiffVersions(log: TranscriptLog, firstIndex: number, end: number): readonly TranscriptEntry[] {
+  return log.slice(firstIndex, end).map((row): TranscriptEntry => {
     if (row.role !== 'diff' || row.sid === undefined || row.replaces !== undefined) return row;
-    const newer = latest.get(row.sid);
-    if (newer === undefined) return row;
+    const at = log.index.latestDiff(row.sid);
+    const newer = at === undefined ? undefined : log.row(at);
+    if (newer?.role !== 'diff') return row;
     const { replaces: _replaces, ...content } = newer;
     return { ...content, sid: row.sid };
   });

@@ -1,0 +1,267 @@
+timeout src/agent/providers/__tests__/ollama-readonly-session.test.ts tests=? pass=? fail=? top-level-ok=5
+failed src/analyze/context/__tests__/invariants.test.ts tests=? pass=? fail=? top-level-ok=21
+failed src/analyze/context/__tests__/pipeline-outcome.test.ts tests=? pass=? fail=? top-level-ok=21
+failed src/analyze/context/__tests__/provider-failure-kinds.test.ts tests=3 pass=0 fail=3 top-level-ok=0
+      not ok: Vibe outage on every part of a divided call gives typed model-failed with no prefix; malformed Vibe reply gives invalid-answer
+      not ok: all four adapters, output cap and Vibe single-pass prefix verified together after every caller is moved
+      not ok: real Vibe, Claude and Codex adapters make exactly one attempt on a failing reply; Ollama request carries num_predict 8,192 for parts; malformed replies give invalid-answer, transport failures give mod
+failed src/analyze/context/__tests__/role-router-global-tiers.test.ts tests=3 pass=2 fail=1 top-level-ok=2
+      not ok: role-router-global-tiers.test.ts: a repo's tasks choice picks the tier while runner, model and effort come from the global tier; byRepo coreFloor still clamps
+failed src/analyze/context/__tests__/role-router.test.ts tests=17 pass=16 fail=1 top-level-ok=16
+      not ok: empty tiering → peripheral (mid) role resolves to the shipped mid default (claude sonnet), no clamp
+failed src/cli/__tests__/cli-services-sites.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: cli-services-sites.test.ts: the scan of src/cli/services finds two sites, one named exemption and five no-site files
+failed src/cli/__tests__/s5-tests-typecheck.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: s5-tests-typecheck.test.ts: tsc over the TUI and model tests s5 changed reports no errors
+failed src/cli/services/__tests__/daemon-ctl-install-marker.test.ts tests=5 pass=0 fail=5 top-level-ok=0
+      not ok: S001 t2: --skip-install leaves npm uncalled; an empty lockfile hash installs and writes no marker
+      not ok: S001 t2: daemon-ctl.sh installs on a stale or missing marker, with -std=c++17 appended to CXXFLAGS
+      not ok: S001 t2: daemon-ctl.sh update retries after a failed install (exit 4), then skips on a matching marker
+      not ok: owned marker includes lock and toolchain and rejects the old lock-only format
+      not ok: shell and TUI updates share the same owned toolchain install marker
+failed src/cli/services/__tests__/daemon-stop-forced.test.ts tests=13 pass=12 fail=1 top-level-ok=12
+      not ok: Real orphaned guard owner death prevents maintenance restart
+failed src/config/__tests__/installer-defs.test.ts tests=2 pass=0 fail=2 top-level-ok=0
+      not ok: S001 t3: the installer builds with -std=c++17 and writes the install marker after npm install, in both identical copies
+      not ok: installer-defs.test.ts: both installer copies are identical with no tier-model or tool-loop literal; a step-4b dry run writes the file's defaults
+failed src/config/__tests__/retired-roles.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: the scope picker's role is gone from the role taxonomy and from the VS Code extension's declared settings, the two agree in both directions, and the reconcile drops a value stored for the role under `
+failed src/config/__tests__/tier-defaults.test.ts tests=5 pass=4 fail=1 top-level-ok=4
+      not ok: src/config/__tests__/tier-defaults.test.ts: the plugin's copy of the installer is identical to the script
+failed src/daemon/__tests__/build-commands-doc.test.ts tests=4 pass=3 fail=1 top-level-ok=3
+      not ok: build-commands-doc.test.ts: docs/daemon.md and the other live docs name repo-config.json and INSRC_REPO_CONFIG in line with the code
+failed src/daemon/__tests__/client-family.test.ts tests=? pass=? fail=? top-level-ok=2
+failed src/daemon/__tests__/daemon-ctl-node-path.test.ts tests=10 pass=9 fail=1 top-level-ok=9
+      not ok: daemon-ctl.sh start spawns the daemon and stop reaches the lifecycle helper under a node-free GUI PATH (the original startup failure)
+failed src/daemon/__tests__/daemon-ctl-source.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: daemon-ctl-source.test.ts: daemon-ctl.sh update with --repo-url and --branch points origin at the URL, switches to the branch and fast-forwards, and refuses a dirty tree and local-only commits
+failed src/daemon/__tests__/daemon-doc-repo-table.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: daemon-doc-repo-table.test.ts: docs/daemon.md lists the methods of the table and the refusal codes
+passed src/daemon/__tests__/git-hooks-methods.test.ts tests=2 pass=2 fail=0 top-level-ok=2
+failed src/daemon/__tests__/handler-runtime.test.ts tests=13 pass=11 fail=2 top-level-ok=11
+      not ok: the runtime function builds the handler tables with stub indexing dependencies and their key sets equal the recorded single-thread key sets plus the methods added since
+      not ok: workflow.approvePipeline, tracker.sync and tracker.setup are registered and answer their requests
+failed src/daemon/__tests__/keystore-consumers.test.ts tests=3 pass=0 fail=0 top-level-ok=0
+      not ok: consumers: notify, web and keys handlers read through the vault
+      not ok: ipc: keys.get reports exists:true for an empty saved secret
+      not ok: ipc: keys.set with a non-string value is refused and other secrets stay readable after a restart
+failed src/daemon/__tests__/linux-installed-lifecycle.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: Linux normal install, update and restart unchanged
+failed src/daemon/__tests__/managed-release-bootstrap.test.ts tests=4 pass=1 fail=1 top-level-ok=3
+      not ok: Only an authorized channel tag can reach checkout and npm
+failed src/daemon/__tests__/managed-release-inventory.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: Changed native code, loadable data, bindings, signature policy, injected modules, symlinks and unidentified variance fail closed
+failed src/daemon/__tests__/managed-release-staging.test.ts tests=7 pass=2 fail=2 top-level-ok=5
+      not ok: Release provenance, changed bytes and absent legacy declaration
+      not ok: Tagged compatibility rejects a conflicting declaration and admits a known historical predecessor
+failed src/daemon/__tests__/model-literal-scan.test.ts tests=3 pass=2 fail=1 top-level-ok=2
+      not ok: model-literal-scan.test.ts: the scan passes on the tree and fails on an injected literal; exclusions name their owning Story
+failed src/daemon/__tests__/on-demand-open.test.ts tests=6 pass=0 fail=0 top-level-ok=0
+      not ok: boot: a daemon start reads nothing from the Keychain and opens its socket
+      not ok: on-demand: a plain listing of an unmanaged repository touches nothing
+      not ok: on-demand: a refused Keychain read reports secret-unavailable and the next request retries
+      not ok: on-demand: a refused first-time set-up leaves nothing on disk
+      not ok: on-demand: shutdown closes every root opened on demand
+      not ok: on-demand: the first management request opens the repository and a later one does not reopen it
+failed src/daemon/__tests__/repo-call-audit.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: repo-call-audit.test.ts: every method of the handler registry and every step phase has an audit entry marked modifying, read-only or daemon-store
+failed src/daemon/__tests__/repo-call-table.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: repo-call-table.test.ts: every registered RPC method and step phase is a table row or on the reviewed read-only list, and every row names a registered method
+failed src/daemon/__tests__/repo-completeness.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: repo.list, repo.stats and daemon.status carry completeness beside the unchanged status: a complete repository reads complete, one whose full index is running reads not complete while its status is ind
+timeout src/daemon/__tests__/search-filter.test.ts tests=? pass=? fail=? top-level-ok=0
+      not ok: search.callers across repositories leaves out the entities of a repository under index
+failed src/daemon/__tests__/search-guard.test.ts tests=? pass=? fail=? top-level-ok=0
+      not ok: search requests: search.callers / search.callees / search.by_file / search.closure / entity.summary / repo.depends_on / locate.inferParents about a repository being indexed answer 'repo-indexing: ...'
+failed src/daemon/__tests__/source-release-promotion.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: Published installer and both IDEs embed the same trusted verifier
+failed src/daemon/__tests__/source-transaction-host.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: Native source transaction composes real startup guards, store probes and retained actor lifecycle
+failed src/daemon/db/__tests__/composed-probe-logs.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: CM-S2-A9: composed daemon and child logs contain no source credential or data canaries
+failed src/daemon/db/__tests__/driver-field-audit.test.ts tests=? pass=? fail=? top-level-ok=2
+      not ok: CM-S1-L: typed production acquisition aliases and factory sites have explicit migration classifications
+failed src/daemon/db/__tests__/duckdb-file-driver.test.ts tests=22 pass=21 fail=1 top-level-ok=9
+      not ok: DuckDBFileDriver -- pool path-escape guard
+      not ok: rejects file paths that escape the repo root
+failed src/daemon/db/__tests__/oracle-live-probe.test.ts tests=? pass=? fail=? top-level-ok=0
+passed src/daemon/db/__tests__/other-kv-probes.test.ts tests=3 pass=3 fail=0 top-level-ok=3
+passed src/daemon/db/__tests__/redis-mongo-probes.test.ts tests=2 pass=2 fail=0 top-level-ok=2
+failed src/daemon/db/__tests__/removal-production-affinity.test.ts tests=2 pass=0 fail=2 top-level-ok=0
+      not ok: CM-S4-AFFINITY: production single-thread daemon advertises default features but refuses unregistered roots and private consumers before use
+      not ok: CM-S4-AFFINITY: production threaded daemon advertises default features but refuses unregistered roots and private consumers before use
+failed src/daemon/db/__tests__/session-cleanup.test.ts tests=5 pass=3 fail=2 top-level-ok=3
+      not ok: CM-S3-EXPIRY: actual end/exact deadline/restart during use/construction/probe/conversion/close failure; zero leaked handles
+      not ok: CM-S3-RECONNECT: before-deadline resume preserves entries and cancels revoked-generation work
+      not ok: actual daemon shutdown waits for owned use and reports close failure=false
+      not ok: actual daemon shutdown waits for owned use and reports close failure=true
+      not ok: rejected queue drain still closes native resources and ends once with failure
+      not ok: shutdown backstop refuses success while actual owned callback work remains held
+failed src/daemon/db/__tests__/session-release-gate.test.ts tests=3 pass=2 fail=1 top-level-ok=2
+      not ok: CM-S3-GATE: stale/missing/mixed source+compiled evidence fails closed and release stays disabled
+timeout src/daemon/db/__tests__/session-resources.test.ts tests=? pass=? fail=? top-level-ok=10
+failed src/daemon/db/__tests__/session-service-isolation.test.ts tests=2 pass=0 fail=2 top-level-ok=0
+      not ok: CM-S3-ISOLATION: two real workbenches/roots SQL+KV positive rows, replay and full route canary snapshots
+      not ok: CM-S4-SOURCE: real PostgreSQL and Redis survive both-scope removal failed close retry and same-ID recreation
+failed src/daemon/db/__tests__/session-source-inventory.test.ts tests=3 pass=1 fail=2 top-level-ok=1
+      not ok: CM-S3-INVENTORY: production boundaries have explicit reviewed classifications and unchanged baseline
+      not ok: CM-S4-GATE: reviewed removal sources include pure helpers owner boundaries and pending global affinity
+failed src/daemon/task-progress/__tests__/executor-qualification.test.ts tests=3 pass=2 fail=1 top-level-ok=2
+      not ok: S2 real daemon routes concurrent workflow and analysis progress to isolated observers
+failed src/daemon/task-progress/__tests__/executor-relay.test.ts tests=7 pass=6 fail=1 top-level-ok=6
+      not ok: S2 quiet owner renews activity and worker loss fences stale evidence
+failed src/daemon/threads/__tests__/channel.test.ts tests=3 pass=1 fail=2 top-level-ok=1
+      not ok: a worker's hub request is answered with its own requestId
+      not ok: closing the port rejects every pending hub request with HubUnavailableError
+failed src/daemon/threads/__tests__/main-services.test.ts tests=3 pass=1 fail=2 top-level-ok=1
+      not ok: a worker started before the embedding bootstrap settles embeds with the decided backend after the push
+      not ok: a worker started with the request entry answers a request, relays stream frames, aborts on cancel and names an uncloneable reply
+failed src/daemon/threads/__tests__/maintenance-lock.test.ts tests=16 pass=15 fail=1 top-level-ok=15
+      not ok: a prune-timer write scheduled to fire during compaction waits for the maintenance lock and lands in the compacted store; getGraphStore called on a worker during compaction rejects with MaintenanceInPr
+failed src/daemon/threads/__tests__/module-state-inventory.test.ts tests=6 pass=4 fail=2 top-level-ok=4
+      not ok: module-state inventory: every module-scope mutable value the session worker can load is classified (full guard over the repo)
+      not ok: module-state inventory: every scanned key under src/daemon/ has a valid fixture entry, and the s3 families are one-owner on the shared-state worker or shared-store
+failed src/daemon/threads/__tests__/purge-shared.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: purge: session.delete on a session worker drops the chat from the shared-state pool and its todos cleanup events reach an open todos.subscribe
+failed src/daemon/threads/__tests__/registry-board.test.ts tests=9 pass=7 fail=2 top-level-ok=7
+      not ok: a status published from a worker appears in a main-thread snapshot
+      not ok: board: forgetRun hub binding removes a run published from a worker; ownerThreadId is the publishing thread
+failed src/daemon/threads/__tests__/router.test.ts tests=7 pass=4 fail=3 top-level-ok=4
+      not ok: a socket closed during a unary request on a worker: the handler completes (its side effect is visible) and no reply is written; during a stream request the stream's AbortSignal fires
+      not ok: an admin or indexing request reaches its registered target and a session request runs on the main thread
+      not ok: debug-status called right after other requests reports each client's lastMethod exactly as today, including 'daemon.debug-status' for the caller itself
+failed src/daemon/threads/__tests__/worker-model-registry.test.ts tests=2 pass=0 fail=2 top-level-ok=0
+      not ok: worker-model-registry.test.ts: a worker started after the asset copy and store changed reports the new models while the main thread's registry keeps the old ones
+      not ok: worker-model-registry.test.ts: a worker started with INSRC_MODEL_CATALOG_DIR pointing at a corrupted copy fails its start with ModelCatalogValidationError
+failed src/daemon/threads/__tests__/worker-stores.test.ts tests=? pass=? fail=? top-level-ok=0
+      not ok: a daemon worker and the main thread contend for the same named lock
+      not ok: a reader on one thread sees only whole LMDB transactions while a worker writes, and vectors never precede their graph row
+      not ok: a throwing withWriteTxn callback on a worker leaves none of its writes visible to the main thread
+      not ok: a worker that has not declared the store owner is refused on the live LMDB and Lance paths, and startDaemonWorker refuses a main thread
+      not ok: no module outside src/daemon and src/db calls declareLiveStoreOwner
+      not ok: two workers' artifact-vector and config writes are read back from a third thread
+failed src/daemon/tools/__tests__/approval-class-mapping.test.ts tests=7 pass=5 fail=2 top-level-ok=5
+      not ok: approval-class-mapping.test.ts: the tool ids and input schemas match the snapshot taken before the rewrite
+      not ok: approval-class-mapping.test.ts: the twelve git tools of Story s4 are registered, ten of them reads and two per-input
+passed src/daemon/tools/__tests__/shell-helper-tree-kill.test.ts tests=4 pass=4 fail=0 top-level-ok=4
+passed src/daemon/tools/__tests__/typecheck-config.test.ts tests=3 pass=3 fail=0 top-level-ok=3
+failed src/daemon/tools/builtins/file/__tests__/live-store-file-refusal.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: file tools: each tool's own execute refuses the store file and its lock file, by direct path and through a symbolic link
+failed src/daemon/tools/builtins/git/__tests__/git-approval.test.ts tests=? pass=? fail=? top-level-ok=5
+      not ok: every typebox input schema serialises to the same JSON as the schema it replaced
+      not ok: git_log limit 0 and 501, git_diff maxBytes 100 and git_diff context 51 are rejected, git_show maxBytes 100 is clamped, and the schemas are unchanged
+failed src/daemon/tools/builtins/git/__tests__/git-registration.test.ts tests=? pass=? fail=? top-level-ok=2
+passed src/daemon/tools/builtins/git/__tests__/git-tools-integration.test.ts tests=13 pass=13 fail=0 top-level-ok=13
+passed src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts tests=4 pass=4 fail=0 top-level-ok=4
+failed src/daemon/tools/builtins/search/__tests__/grep-live-store.test.ts tests=3 pass=2 fail=1 top-level-ok=2
+      not ok: Allowed roots retain real ripgrep without ambient configuration or symlink following
+failed src/db/__tests__/cross-thread-stores.test.ts tests=2 pass=0 fail=2 top-level-ok=0
+      not ok: a Lance write in one thread is read from another with readConsistencyInterval 0 and missed with it unset
+      not ok: two threads' DuckDB queries run one after the other behind the one permit and both succeed
+failed src/db/__tests__/store-guard.test.ts tests=5 pass=4 fail=1 top-level-ok=4
+      not ok: a worker terminated while holding a permit has it reclaimed and another worker then acquires it
+timeout src/db/__tests__/todos-lmdb.test.ts tests=? pass=? fail=? top-level-ok=27
+failed src/db/graph/__tests__/store-health-threads.test.ts tests=3 pass=0 fail=2 top-level-ok=0
+      not ok: after locks-lost in a worker, getStoreHealth on the main thread reports it, runReaderCheck does not probe and a second detection does not log
+      not ok: locks-lost recorded in a worker makes the main thread's next getGraphStore and withWriteTxn fail with LmdbStoreLocksLostError and write nothing
+      not ok: the full locks-lost record reaches the main thread and every other worker through the hub
+failed src/db/graph/__tests__/traversal.test.ts tests=? pass=? fail=? top-level-ok=28
+failed src/db/lance/__tests__/lance-cross-thread.test.ts tests=2 pass=0 fail=2 top-level-ok=0
+      not ok: a worker adding vectors while another thread searches the same table: both finish and the process lives
+      not ok: several worker threads and this one searching while writer workers write the whole time: all finish and the process lives
+passed src/db/lance/__tests__/response-segment-vec.test.ts tests=9 pass=9 fail=0 top-level-ok=9
+passed src/db/lance/__tests__/working-memory-bullets.test.ts tests=11 pass=11 fail=0 top-level-ok=11
+failed src/indexer/__tests__/doc-relations-provider.test.ts tests=5 pass=4 fail=1 top-level-ok=4
+      not ok: cheap Ollama and explicit mid CLI selection work with and without a router
+failed src/indexer/__tests__/project-memory-isolation.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: project-memory-survives-real-index-rebuild-and-isolated-reset-with-pending-queue
+failed src/indexer/__tests__/summary-sweep-progress.test.ts tests=8 pass=6 fail=2 top-level-ok=6
+      not ok: a summary never starts while code work is queued, even when the sweep wakes from its wait just before a code job arrives
+      not ok: an edited document queued while the indexer's sweep is paused for code work runs before the sweep's next document
+failed src/mcp/__tests__/workflow-run-dispatch.test.ts tests=8 pass=7 fail=1 top-level-ok=7
+      not ok: handleWorkflowRun: START returns runId + next:poll + guidance
+failed src/shared/__tests__/connection-manager-compatibility.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-COMPAT: both clients old/missing/malformed capability refusal, no legacy mutation fallback and unchanged legacy projections
+failed src/shared/__tests__/connection-manager-corpus.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: CM-S5-SYNC-FIXTURES: JUnit reads the identical packaged corpus and rejects digest/version drift
+failed src/shared/__tests__/connection-manager-isolation.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-WINDOW: two real project owners, same roots/IDs, overlapping RPC IDs and isolated replies/disposal
+failed src/shared/__tests__/connection-manager-kotlin-draft.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: CM-S5-FORM-KT: Kotlin descriptor/credential serialization and dirty navigation parity without Settings persistence
+failed src/shared/__tests__/connection-manager-kotlin-entry.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-ENTRY-KT: native Settings and AnAction actual Project selection, chooser cancel/no-project and global Apply/reset independence
+failed src/shared/__tests__/connection-manager-kotlin-model.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-STATE-KT: Kotlin sc7 model matches common state/effect transcripts without platform I/O
+failed src/shared/__tests__/connection-manager-kotlin-mutation.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-OUTCOME-KT: project-memory unknown-operation retention and scope-lane recovery with no repeated create
+failed src/shared/__tests__/connection-manager-kotlin-owner.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-OWNER-KT: actual PROJECT Disposable owner independent from APP gateway and manager views
+failed src/shared/__tests__/connection-manager-kotlin-removal.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-REMOVE-KT: S004 snapshots plus actual Kotlin effect paths preserve old-generation cleanup and source-data guarantee
+failed src/shared/__tests__/connection-manager-kotlin-render.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-RENDER-KT: native Swing manager event wiring, EDT/disposal guards, labels/password controls and immediate-action separation
+failed src/shared/__tests__/connection-manager-kotlin-test.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-TEST-KT: Kotlin test identity/cancel parity, disposed-view and EDT delivery guards
+failed src/shared/__tests__/connection-manager-kotlin-transport.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-TRANSPORT-KT: actual Kotlin socket UTF8 framing, partial writes, multiplexing, bounded limits, disposal and one-shot compatibility
+failed src/shared/__tests__/connection-manager-kotlin-wire.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-WIRE-KT: Kotlin v2 DTO decoding matches common corpus and preserves legacy gateway types
+failed src/shared/__tests__/connection-manager-packaging.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-PACKAGING: fresh targeted Node22 typecheck/bundle/runtime and JDK21 compile/assemble smoke; no early full suite
+failed src/shared/__tests__/connection-manager-parity.test.ts tests=3 pass=0 fail=3 top-level-ok=0
+      not ok: CM-S5-SYNC: actual client bundle inputs exclude daemon storage and provider implementations
+      not ok: CM-S5-SYNC: complete TypeScript and Kotlin wire/sc7 outputs match and divergent consumer controls fail
+      not ok: CM-S5-SYNC: native signed-operation recovery matrix preserves original attempts revisions and cleanup targets
+failed src/shared/__tests__/connection-manager-privacy.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S5-PRIVACY: actual client adapters poison/count persistence/log/telemetry/artifact sinks and verify zero temporary leakage
+failed src/shared/__tests__/connection-manager-release.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: CM-S5-GATE: default runtime policy preserves authorization and independent release-audit evidence
+failed src/shared/__tests__/project-memory-platform-evidence.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: store-macos-apfs-linux-ext4-production-evidence-matches-current-source
+failed src/shared/__tests__/project-memory-resource-evidence.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: project-memory-resource-study-has-current-source-complete-corpora-and-honest-bounds
+failed src/shared/__tests__/source-actor-boot.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: Native source actor proves old subtree closure after an actual Linux fixture restart
+failed src/shared/__tests__/source-actor-native.test.ts tests=6 pass=5 fail=1 top-level-ok=5
+      not ok: Detached source updater retains independent native ownership across incumbent closure
+failed src/shared/__tests__/source-installation.test.ts tests=3 pass=2 fail=1 top-level-ok=2
+      not ok: Linux source journal serializes competing writers
+failed src/shared/locks/__tests__/lock-manager-threads.test.ts tests=9 pass=0 fail=9 top-level-ok=0
+      not ok: a waiting worker is woken within 50 ms of another worker's release
+      not ok: a worker terminated at each point of a grant leaves nothing held
+      not ok: a worker's ifAvailable exclusive gets null while the main thread holds shared, then gets the lock
+      not ok: holder metadata written on one worker is read on another
+      not ok: opposite-order nested bounded waits end in one LockTimeoutError and nothing stays held
+      not ok: terminated holder and waiter are reclaimed and a third worker gets the lock
+      not ok: watchWorker reclaims a terminated worker's hold and pending request without an explicit reclaim
+      not ok: watchWorker uses the threadId captured at registration
+      not ok: writer preference across three workers
+failed src/shared/locks/__tests__/lock-manager.test.ts tests=22 pass=21 fail=1 top-level-ok=21
+      not ok: a lock wait keeps its thread alive until it completes
+passed src/understanding/__tests__/identity-registry.test.ts tests=2 pass=2 fail=0 top-level-ok=2
+failed src/understanding/__tests__/storage.test.ts tests=2 pass=1 fail=1 top-level-ok=1
+      not ok: Complete namespace inventory opens fresh and existing stores without data loss
+failed src/workflow/__tests__/artifact-write-inventory.test.ts tests=10 pass=9 fail=1 top-level-ok=9
+      not ok: every writer file is inventoried, annotated and classified as the design says
+failed src/workflow/__tests__/define-extend-gate.test.ts tests=? pass=? fail=? top-level-ok=3
+failed src/workflow/__tests__/docs-ids.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: the docs name the lowercase story form and the anchor rule and do not mention the removed command
+passed src/workflow/__tests__/epic-impact-build-check.test.ts tests=3 pass=3 fail=0 top-level-ok=3
+failed src/workflow/__tests__/feedback-carry-finalize.test.ts tests=? pass=? fail=? top-level-ok=2
+timeout src/workflow/__tests__/gate-approve.test.ts tests=? pass=? fail=? top-level-ok=1
+failed src/workflow/__tests__/id-removal.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: no source file, bin entry or write-inventory row refers to src/workflow/id.ts or the migration tool
+failed src/workflow/__tests__/lld-authoring-gates.test.ts tests=27 pass=26 fail=1 top-level-ok=26
+      not ok: stored: a stored LLD with no storyTitle renders byte-identically
+failed src/workflow/__tests__/plan-gate.test.ts tests=? pass=? fail=? top-level-ok=9
+failed src/workflow/__tests__/tracker-issue-persistence.test.ts tests=? pass=? fail=? top-level-ok=11
+failed src/workflow/convert/__tests__/convert-preview.test.ts tests=4 pass=3 fail=1 top-level-ok=1
+      not ok: src/workflow/convert/__tests__/convert-preview.test.ts
+failed src/workflow/runners/build/__tests__/build-record.test.ts tests=? pass=? fail=? top-level-ok=44
+timeout src/workflow/runners/build/__tests__/completion-record.test.ts tests=? pass=? fail=? top-level-ok=11
+failed src/workflow/runners/build/__tests__/range-base.test.ts tests=47 pass=46 fail=1 top-level-ok=46
+      not ok: src/workflow/runners/build/__tests__/range-base.test.ts
+failed src/workflow/runners/build/__tests__/test-record.test.ts tests=? pass=? fail=? top-level-ok=7
+passed src/workflow/tasks/__tests__/task-set-create.test.ts tests=3 pass=3 fail=0 top-level-ok=1
+passed src/workflow/team/__tests__/sighting-store.test.ts tests=9 pass=9 fail=0 top-level-ok=9
+passed src/workflow/tracker/__tests__/attach.test.ts tests=1 pass=1 fail=0 top-level-ok=1

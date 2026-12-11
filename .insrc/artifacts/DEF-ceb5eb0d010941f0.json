@@ -25,9 +25,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "e5f6357e1f153ff98aea5f917b21b061aa47ab58416f2d70c03fe84beb81095a",
-        "at": "2026-12-05T09:25:53.140Z",
+        "number": 2,
+        "contentHash": "9151941acf15b659f0abaf72b74c0fc45fcc44823e2142003f34f95f9dbb1b3e",
+        "at": "2026-12-06T18:40:21.810Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -36,19 +36,19 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-05T10:28:35.966Z",
+        "at": "2026-12-06T19:14:40.270Z",
         "override": {
-          "reason": "Automated design review is unavailable (being rewritten). The user approved this definition in chat after it was presented."
+          "reason": "Automated design review is unavailable (being rewritten). The user approved DEF revision 2 (adds s12 section 6.12) in chat after it was presented; ac2/ac5 are known stale against the version-number flag decision and will be fixed in a later revision."
         }
       }
     },
-    "revision": 1,
+    "revision": 2,
     "envelope": {
       "description": "",
       "references": [],
@@ -1327,6 +1327,97 @@
               "k6",
               "k5"
             ]
+          }
+        ]
+      },
+      {
+        "id": "s12",
+        "title": "Security bootstrap on repository registration",
+        "userValue": "A newly registered repository is prepared once with everything the security review, the build gate, the analyzer and the package tool need (settled patterns for each language and tool version), so none of them meets a repository with nothing stored. A flag in the repository's own settings entry makes this happen once, survives removing and registering the repository again, and is trusted only when the bootstrap finished and is still current.",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "a repository that is registered for the first time and has no bootstrap flag",
+            "when": "the registration succeeds",
+            "then": "the daemon starts the security bootstrap for it without making the registration wait or fail, even if the bootstrap fails",
+            "operationalizes": []
+          },
+          {
+            "id": "ac2",
+            "given": "a running bootstrap",
+            "when": "it finishes for every registered language",
+            "then": "the flag is written last, by the daemon alone, stating the state (complete or partial), when it ran, the languages covered and the digest of their default groups",
+            "operationalizes": []
+          },
+          {
+            "id": "ac3",
+            "given": "a bootstrap that failed, was cancelled, or was cut short by a restart",
+            "when": "the flag has not been written",
+            "then": "the flag stays unset, and the next registration or retry runs the bootstrap again",
+            "operationalizes": []
+          },
+          {
+            "id": "ac4",
+            "given": "a repository that was removed and registered again, whose entry says the bootstrap is complete and current",
+            "when": "it is registered again",
+            "then": "the bootstrap is skipped and nothing stored is regenerated",
+            "operationalizes": []
+          },
+          {
+            "id": "ac5",
+            "given": "a repository whose flag is complete but names fewer languages or an older digest than the registry now has",
+            "when": "it is registered again or the daemon starts",
+            "then": "the flag is treated as out of date and the bootstrap runs again for what is new or changed",
+            "operationalizes": []
+          },
+          {
+            "id": "ac6",
+            "given": "a repository settings file that cannot be read or is malformed",
+            "when": "the bootstrap checks or writes the flag",
+            "then": "the repository is not treated as bootstrapped, the file is not overwritten, and the bootstrap reports that settings are unreadable",
+            "operationalizes": []
+          },
+          {
+            "id": "ac7",
+            "given": "an agent-facing tool or the generic repository settings call",
+            "when": "it tries to set, clear or change the flag",
+            "then": "the call is refused, and only the daemon's bootstrap and the Review settings re-run change it",
+            "operationalizes": []
+          },
+          {
+            "id": "ac8",
+            "given": "two registrations or a registration and a re-run for the same repository at the same time",
+            "when": "both start the bootstrap",
+            "then": "one bootstrap runs and the other waits for it or reports that it is running",
+            "operationalizes": []
+          },
+          {
+            "id": "ac9",
+            "given": "a language whose new patterns would drop files the defaults match",
+            "when": "the bootstrap settles it",
+            "then": "the version is stored as held for a person to approve in the Review settings surface, the bootstrap approves nothing, and project tooling permission is not changed",
+            "operationalizes": []
+          },
+          {
+            "id": "ac10",
+            "given": "a running bootstrap",
+            "when": "the person cancels it or its time limit passes",
+            "then": "it stops, writes no flag, and the Review settings surface and the daemon log show what finished and what did not; model calls ran one at a time",
+            "operationalizes": []
+          },
+          {
+            "id": "ac11",
+            "given": "a repository whose bootstrap is complete",
+            "when": "the person asks to regenerate from the Review settings surface",
+            "then": "the bootstrap runs again, changes only what regeneration changes, and clears no other setting",
+            "operationalizes": []
+          },
+          {
+            "id": "ac12",
+            "given": "a daemon older than the one that wrote the flag",
+            "when": "it writes other keys of the same entry",
+            "then": "it keeps the flag key it does not know",
+            "operationalizes": []
           }
         ]
       }

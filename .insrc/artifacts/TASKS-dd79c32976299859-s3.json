@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a6054ec6-ca0b-4d63-a1f8-0360a84e8035",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.774Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "The Tasks of s3",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "2c41e61c61d16e190c35c4ce053c17903607d56f139b3612c286e624c8afeabd",
+        "at": "2026-12-07T13:43:06.774Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "planRevision": 1,
+    "taskIds": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8",
+      "t9",
+      "t10",
+      "t11",
+      "t12"
+    ],
+    "nextNumber": 13
+  },
+  "citations": []
+}

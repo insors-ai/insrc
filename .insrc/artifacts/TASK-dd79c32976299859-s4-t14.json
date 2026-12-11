@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6d553155-26f2-49f0-b713-28bf3a7eccac",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.545Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Integrate host recovery commands and targeted status",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t13",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#595",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8f4446629a5f3c6157222059e4f37feaf101eb5b11ac030edf3d8df71033600f",
+        "at": "2026-12-11T11:15:56.545Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.547Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integrate host recovery commands and targeted status",
+    "summary": "Wire the host/worker protocol bridge, command authorization and current-view/operation status without implementing the browser control row yet.",
+    "size": "M",
+    "order": 14,
+    "acceptanceChecks": [
+      "Current targeted recovery controls dispatch only to their scoped host/control owner; observational status/Stop do not become delivery-changing commits.",
+      "Record/recovery generation and current view/revision checks reject stale or forged actions/status without granting tool/workflow approval.",
+      "Expose accurate progress/available actions for every failure and preserve the normal pending/terminal projection and actual-work semantics."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "host recovery controls and statuses are scoped to current view record and operation"
+      },
+      {
+        "level": "integration",
+        "name": "observational recovery and forged actions cannot mutate delivery or grant approvals"
+      }
+    ],
+    "planTaskId": "t14"
+  },
+  "citations": []
+}

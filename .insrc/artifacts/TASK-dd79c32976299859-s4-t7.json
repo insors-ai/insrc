@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f7955961-8987-4116-ace7-82e0096d3052",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.520Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement unique outcome attempts and head queue reconciliation",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#588",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2f33c792b517ddbfb21c19f0aadbd4963fe9af17b6c5686ee0cf76fd8312444d",
+        "at": "2026-12-11T11:15:56.520Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.521Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement unique outcome attempts and head queue reconciliation",
+    "summary": "Materialize canonical terminal+ready into one logical outcome with distinct attempt/process/completion metadata.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Full identity/hash/resolution key is stable; upsert and current-attempt CAS are idempotent across independent connections.",
+      "Ready/completed/skipped/missing/unknown/conflicting head observations reconcile conservatively; no transcript-derived authority or fabricated absence.",
+      "Internal work is not addressable by ordinary cancel/resend/dismiss/retry actions and is not dropped because the user outbox is full."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "one logical Q&A outcome reconciles unique current attempts without ordinary message replay"
+      },
+      {
+        "level": "integration",
+        "name": "completed skipped and uncertain heads reconcile queue receipts conservatively"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

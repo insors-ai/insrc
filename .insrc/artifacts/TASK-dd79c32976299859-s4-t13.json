@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ee0d175b-12c3-43e0-95e2-0c14522345c2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.541Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Prepare recovery chats and destination attachment custody",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t12",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#594",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "45df08f0778af577ab318b0dc8b59d6b40bf2747a617ce5203331202c17ddd74",
+        "at": "2026-12-11T11:15:56.541Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.543Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prepare recovery chats and destination attachment custody",
+    "summary": "Wire destination head creation, safe bounded attachment copies/synchronization and retention pins before queue transfer publication.",
+    "size": "M",
+    "order": 13,
+    "acceptanceChecks": [
+      "Destination chat/native identity is independent; never resumes uncertain old native handle or fabricates canonical decisions from corrupt source snapshots.",
+      "Validate owned source references/path/symlink/actual bytes; destination owns synchronized copies and remains valid after source removal/eviction.",
+      "Failed copy/fsync/commit leaves source intact and staged owned cleanup/pins correct; view switches only after confirmed exact transfer receipt."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "recovery destination owns durable attachment copies after source deletion"
+      },
+      {
+        "level": "integration",
+        "name": "failed recovery preparation retains source data and staging custody"
+      }
+    ],
+    "planTaskId": "t13"
+  },
+  "citations": []
+}

@@ -3,6 +3,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import {
   COLLAPSED_LINES,
   MAX_NEW_SECTIONS_PER_CHECK,
@@ -229,4 +231,37 @@ test('reconcileSections: beyond the limit new sections are kept hidden, counted 
   const small = reconcileSections([], many.slice(0, 3), 0, 2);
   assert.deepEqual(small.ops.map((o) => o.op), ['add', 'add']);
   assert.deepEqual(small.overflow, { sections: 1, files: 1 });
+});
+
+// ISSUE-b22b1ba5a2d4c3d9: a section kept after parsing must not keep its patch alive. A string
+// cut from the patch is only a view into it, so each retained line cost a whole patch.
+test('the strings parsePatch returns do not keep the patch alive', () => {
+  setFlagsFromString('--expose-gc');
+  const gc = runInNewContext('gc') as () => void;
+  const patchOf = (n: number): string => {
+    const name = `src/generated/page-number-${n}.html`;
+    const added = Array.from({ length: 2_000 }, (_, i) => `+line ${n}.${i} ${'x'.repeat(2_000)}`);
+    // Joined and re-read so the patch is one flat string, as git's output is.
+    return Buffer.from(
+      [`diff --git a/${name} b/${name}`, 'new file mode 100644', '--- /dev/null', `+++ b/${name}`,
+        `@@ -0,0 +1,${added.length} @@`, ...added, ''].join('\n'),
+    ).toString();
+  };
+
+  gc();
+  const before = process.memoryUsage().heapUsed;
+  const kept: DiffSection[] = [];
+  for (let n = 0; n < 20; n++) {
+    const section = parsePatch(patchOf(n))[0]!;
+    // one line and the path of each patch, as a history row would hold
+    kept.push({ ...section, lines: section.lines.slice(0, 1) });
+  }
+  gc();
+  const grown = process.memoryUsage().heapUsed - before;
+
+  assert.equal(kept.length, 20);
+  assert.equal(kept[7]!.path, 'src/generated/page-number-7.html');
+  assert.equal(kept[7]!.lines[0], `+line 7.0 ${'x'.repeat(2_000)}`);
+  // the 20 patches are about 80 MB; what is kept of them is about 40 KB
+  assert.ok(grown < 15 * 1024 * 1024, `heap grew by ${Math.round(grown / 1024 / 1024)} MB`);
 });

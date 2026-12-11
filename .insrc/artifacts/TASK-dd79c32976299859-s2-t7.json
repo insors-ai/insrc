@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e606cb2b-b016-4e26-bf52-4d7021008ae5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:58.005Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Qualify browser behavior accessibility theme and CSP",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#562",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "be3f97613321f793a0998d16dd8e006a39ceee5761467535cef49ae503db64b8",
+        "at": "2026-12-07T05:10:58.005Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:58.007Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify browser behavior accessibility theme and CSP",
+    "summary": "Exercise the actual nonce chat shell with the memory controller in local Chrome; verify native interactions, theme/accessibility, maximum-size layout and no authority or CSP regression.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Required browser cases run without skips against actual shell/renderer/controller: keyboard tabs/radios/checkboxes, error focus, IME/caret preservation and immutable terminal states.",
+      "Light/dark/high-contrast and narrow/wide views are legible with icon-only named actions; script-like text cannot execute, CSP stays restrictive and no external assets/runtime eval are introduced.",
+      "Use the existing local Chrome fixture approach and actual shell/controller integration, run required browser cases without skips, retain native-theme screenshots and exact source/browser evidence.",
+      "Full-size/narrow layouts, late state/ack, question-local DOM ids, retained error text, real keyboard/pointer activation and read-only terminal summaries behave as approved."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: real browser interactions preserve keyboard focus drafts and terminal outcomes"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: native theme layouts and restrictive CSP preserve icon accessibility and inert text"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

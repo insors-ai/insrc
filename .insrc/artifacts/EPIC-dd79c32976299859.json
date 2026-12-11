@@ -34,6 +34,17 @@
           "revision": 3,
           "at": "2026-12-06T15:37:18.562Z",
           "externalId": "7460007623"
+        },
+        {
+          "target": {
+            "entityId": "HLD-dd79c32976299859",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/HLD.md"
+          },
+          "revision": 6,
+          "at": "2026-12-11T05:56:01.127Z",
+          "externalId": "7611561719"
         }
       ],
       "binding": {

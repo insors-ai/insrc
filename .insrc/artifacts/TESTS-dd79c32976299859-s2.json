@@ -1,0 +1,536 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 21,
+        "contentHash": "f5a3ab904b7de8a44c88684fccedbe6e2e6cca6b32875986353e6d7fe1486901",
+        "at": "2026-12-07T12:11:15.353Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "createdAt": "2026-12-07T05:20:18.102Z",
+    "updatedAt": "2026-12-07T12:11:15.186Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "epicSlug": "present-structured-q-chat",
+    "revision": 21
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "2c5a0358b",
+        "ranAt": "2026-12-07T05:37:00.725Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: targeted QA wire guards preserve sc3 and reject malformed actions",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+                "title": "targeted QA wire guards preserve sc3 and reject malformed actions",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: maximum QA components fit bounded envelopes without browser runtime validators",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+                "title": "maximum QA components fit bounded envelopes without browser runtime validators",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 801,
+            "titles": [
+              {
+                "title": "targeted QA wire guards preserve sc3 and reject malformed actions",
+                "result": "pass"
+              },
+              {
+                "title": "maximum QA components fit bounded envelopes without browser runtime validators",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "06a288117",
+        "ranAt": "2026-12-07T05:54:52.961Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: serialized drafts acknowledge committed revisions and deduplicate identical edits",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+                "title": "serialized drafts acknowledge committed revisions and deduplicate identical edits",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: foreign stale failed and conflicting draft mutations leave records unchanged",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+                "title": "foreign stale failed and conflicting draft mutations leave records unchanged",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 732,
+            "titles": [
+              {
+                "title": "serialized drafts acknowledge committed revisions and deduplicate identical edits",
+                "result": "pass"
+              },
+              {
+                "title": "foreign stale failed and conflicting draft mutations leave records unchanged",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "85354cd13",
+        "ranAt": "2026-12-07T06:04:03.695Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: explicit group outcomes preserve validation immutability and resolution identity",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+                "title": "explicit group outcomes preserve validation immutability and resolution identity",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: reject and cancel bypass answer completeness without delivery or approval side effects",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+                "title": "reject and cancel bypass answer completeness without delivery or approval side effects",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 801,
+            "titles": [
+              {
+                "title": "serialized drafts acknowledge committed revisions and deduplicate identical edits",
+                "result": "pass"
+              },
+              {
+                "title": "explicit group outcomes preserve validation immutability and resolution identity",
+                "result": "pass"
+              },
+              {
+                "title": "reject and cancel bypass answer completeness without delivery or approval side effects",
+                "result": "pass"
+              },
+              {
+                "title": "foreign stale failed and conflicting draft mutations leave records unchanged",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "160a41fa1",
+        "ranAt": "2026-12-07T06:15:16.248Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: native QA controls cover all configurations and immutable terminal summaries",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+                "title": "native QA controls cover all configurations and immutable terminal summaries",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: labelled tabs icon actions and escaped text preserve keyboard and theme semantics",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+                "title": "labelled tabs icon actions and escaped text preserve keyboard and theme semantics",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 294,
+            "titles": [
+              {
+                "title": "native QA controls cover all configurations and immutable terminal summaries",
+                "result": "pass"
+              },
+              {
+                "title": "labelled tabs icon actions and escaped text preserve keyboard and theme semantics",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "27620dbbe",
+        "ranAt": "2026-12-07T06:30:23.008Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: dirty overlays survive delayed lost duplicate and foreign acknowledgements",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+                "title": "dirty overlays survive delayed lost duplicate and foreign acknowledgements",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: submit flushes final edits while reject and cancel fence refused drafts",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+                "title": "submit flushes final edits while reject and cancel fence refused drafts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: stable updates preserve composition caret navigation and explicit recovery",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+                "title": "stable updates preserve composition caret navigation and explicit recovery",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 850,
+            "titles": [
+              {
+                "title": "native QA controls cover all configurations and immutable terminal summaries",
+                "result": "pass"
+              },
+              {
+                "title": "labelled tabs icon actions and escaped text preserve keyboard and theme semantics",
+                "result": "pass"
+              },
+              {
+                "title": "dirty overlays survive delayed lost duplicate and foreign acknowledgements",
+                "result": "pass"
+              },
+              {
+                "title": "submit flushes final edits while reject and cancel fence refused drafts",
+                "result": "pass"
+              },
+              {
+                "title": "stable updates preserve composition caret navigation and explicit recovery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "9e1de8424",
+        "ranAt": "2026-12-07T06:43:40.796Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: injected memory QA runs through the existing targeted chat shell",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
+                "title": "injected memory QA runs through the existing targeted chat shell",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: production defaults legacy decisions and chat switching remain unchanged",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
+                "title": "production defaults legacy decisions and chat switching remain unchanged",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2124,
+            "titles": [
+              {
+                "title": "injected memory QA runs through the existing targeted chat shell",
+                "result": "pass"
+              },
+              {
+                "title": "production defaults legacy decisions and chat switching remain unchanged",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "a90225fd2",
+        "ranAt": "2026-12-07T06:55:16.714Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: real browser interactions preserve keyboard focus drafts and terminal outcomes",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
+                "title": "real browser interactions preserve keyboard focus drafts and terminal outcomes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: native theme layouts and restrictive CSP preserve icon accessibility and inert text",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
+                "title": "native theme layouts and restrictive CSP preserve icon accessibility and inert text",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5464,
+            "titles": [
+              {
+                "title": "real browser interactions preserve keyboard focus drafts and terminal outcomes",
+                "result": "pass"
+              },
+              {
+                "title": "native theme layouts and restrictive CSP preserve icon accessibility and inert text",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "b800f9fa3",
+        "ranAt": "2026-12-07T07:01:07.512Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: trusted maximum size input and tab transitions meet recorded p95 budgets",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
+                "title": "trusted maximum size input and tab transitions meet recorded p95 budgets",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: delayed memory acknowledgements remain truthful without blocking input paint",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
+                "title": "delayed memory acknowledgements remain truthful without blocking input paint",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 13402,
+            "titles": [
+              {
+                "title": "trusted maximum size input and tab transitions meet recorded p95 budgets",
+                "result": "pass"
+              },
+              {
+                "title": "delayed memory acknowledgements remain truthful without blocking input paint",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "4df4be2c3",
+        "ranAt": "2026-12-07T12:11:15.186Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "S002 backend and extension build typecheck bundle and browser import boundaries pass",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: run a572d9f8-f5f0-410f-91b6-7019dcebd5c1, result pass, 967/967 tests across 29 files, canonical builds/typechecks/bundle and fresh browser/timing checks"
+            }
+          },
+          {
+            "name": "All S002 acceptance and affected S001 legacy regression cases pass without missing or skipped required coverage",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json: run a572d9f8-f5f0-410f-91b6-7019dcebd5c1, result pass, 967/967 tests across 29 files, canonical builds/typechecks/bundle and fresh browser/timing checks"
+            }
+          },
+          {
+            "name": "S002 critical self-review and qualification evidence bind the exact source snapshot and approved upstream artifacts",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/SELF-REVIEW.md and qualification.json: exact current sourceManifest, approvedArtifacts, sourceCommit 25ffa07bc, confirmedClosed cleanup"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

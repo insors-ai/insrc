@@ -84,7 +84,7 @@ var target=last-KEEP+1,kids=term.children,cut=target,i;
 for(i=kids.length-1;i>=0;i--){var r=rowOf(kids[i]);
 if(r<=target&&r>first&&isUserRow(kids[i])){if(last-r+1<=MAX)cut=r;break;}}
 var gone=[];
-while(term.firstChild&&rowOf(term.firstChild)<cut)gone.push(term.removeChild(term.firstChild));
+for(i=kids.length-1;i>=0;i--){if(rowOf(kids[i])<cut&&!kids[i].__qaPending)gone.push(term.removeChild(kids[i]));}
 if(gone.length===0)return false;
 first=cut;
 if(reg){reg.forgetKeysBefore(cut);reg.forgetPendingIn(gone);}
@@ -108,6 +108,7 @@ var rows=page.rows||[],start=page.firstIndex;
 if(rows.length===0||typeof start!=='number'||start<0||start>=first){showBar();return false;}
 following();
 var oldTop=term.scrollTop,oldHeight=term.scrollHeight,held=term.children.length,anchor=term.firstChild;
+for(var a=0;a<term.children.length;a++){if(!term.children[a].__qaPending||rowOf(term.children[a])>=first){anchor=term.children[a];break;}}
 rendering=true;
 try{reg.withIsolatedPending(function(){for(var i=0;i<rows.length;i++)renderOne(rows[i],start+i);});}
 finally{rendering=false;}

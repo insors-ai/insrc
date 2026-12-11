@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-435b6f97-aa75-4478-a0a7-d8be2ded62f1",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:57.999Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Reconcile optimistic edits and terminal intents",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#560",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "271dc6fef227783e84836328d141cf1eb153b0092c1d6106cfd2c39fe3dc8365",
+        "at": "2026-12-07T05:10:57.999Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:58.000Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Reconcile optimistic edits and terminal intents",
+    "summary": "Implement per-question dirty overlays, single in-flight draft, bounded coalescing, targeted ack/state reconciliation and stable DOM updates without caret or IME loss.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Input paints immediately; at most one immutable draft command is in flight and <=32 question edits are coalesced. Typing and tab changes never resolve.",
+      "Matching acknowledgements clear only their captured local sequences; delayed/duplicate/foreign/regressing replies, receipt eviction and lost ack cannot erase newer edits or claim false Saved.",
+      "Submit freezes and flushes the final visible snapshot before one resolve; Reject/Cancel fence queued unsent writes and settle in-flight ordering without requiring valid draft answers.",
+      "Save/conflict failures retain text and expose explicit retry/reload; bounded identical retry, IME, caret/selection/scroll, alternative-mode buffers and view invalidation behave as approved.",
+      "Closing, switching chat, blur, Escape and ordinary textarea Enter never imply rejection, cancellation, submission or a new provider turn.",
+      "An in-flight draft validation refusal cannot trap Reject/Cancel behind Submit's completeness/save-flush rules; each non-answer action fences unsent drafts and resolves at the current revision after settling the in-flight result."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: dirty overlays survive delayed lost duplicate and foreign acknowledgements"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: submit flushes final edits while reject and cancel fence refused drafts"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: stable updates preserve composition caret navigation and explicit recovery"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

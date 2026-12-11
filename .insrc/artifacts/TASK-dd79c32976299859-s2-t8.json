@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0efe8cf3-9ad5-4388-8cc6-e703cde48731",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:58.008Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Measure UI latency and memory acknowledgements",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#563",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "29d26dcfe907a1b7d4a053b740070eb5d07c7f22afd468a2ac328bc9564c3fd6",
+        "at": "2026-12-07T05:10:58.008Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:58.010Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Measure UI latency and memory acknowledgements",
+    "summary": "Add reproducible trusted-input timing qualification over the proven browser fixture, with maximum-size data and slow/failing memory-store scenarios.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "After warmup and at request bounds, >=100 trusted edits and >=40 tab transitions demonstrate p95 input-to-paint<=100ms and tab-switch<=150ms on recorded reference hardware/browser/VS Code versions.",
+      "Memory mutation-to-ack p95<=500ms and slow/failing port input independence are measured; filesystem durability/storage latency and native-provider delivery remain explicitly unqualified.",
+      "Retain at least the required raw timing samples, percentile calculation, warmup, request sizes, source hashes and reference CPU/RAM/OS/browser/VS Code version metadata. Missing browser or insufficient samples is a qualification failure rather than a passing skip.",
+      "Measure actual keyboard/pointer input-to-paint and tab transitions through the real shell; do not substitute synchronous fake-DOM timing, LLM time or zero-delay mock acknowledgements for UI/port latency."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: trusted maximum size input and tab transitions meet recorded p95 budgets"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: delayed memory acknowledgements remain truthful without blocking input paint"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

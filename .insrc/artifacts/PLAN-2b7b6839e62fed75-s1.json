@@ -1,0 +1,221 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796736633308-q14231",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-08T13:32:34.668Z",
+    "epicCreatedAt": "2026-12-08T05:01:35.268Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 119722,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2b7b6839e62fed75",
+    "epicSlug": "converted-file-cache-cleanup-can-delete",
+    "storyId": "s1",
+    "lldRunId": "wf-1796707759628-vp8fi9",
+    "lldEffectiveHash": "e87bf846b366eed029b66ee568588ecb2219d543caec8998fd3714fcccc370bd",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "eb3aae7f86e03a97e5c53d432ae58a5f3f045b1c04b45a1c2d596c159f12dd61",
+        "at": "2026-12-08T13:32:35.271Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-08T14:25:09.692Z"
+      }
+    },
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "revision": 2,
+    "rangeBase": "cbbb42c3d21e0404b9796390037961848b013b33"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Two tasks. First the cache module learns to protect copies across threads, proven with two real worker threads; then the DuckDB file driver does every converted-file read under that protection and stops holding copies between reads. No client, protocol or cache layout change."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Protect cached copies across threads in the cache module",
+        "summary": "Add withCacheRead, publish copies one thread at a time keeping an already valid copy, and delete in cleanup and clearing only while no thread holds a cache read.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "withCacheRead holds 'converter-cache' shared with a 60 second limit and schedules cleanup after the read settles, whether it succeeded or failed",
+          "Cleanup and clearConnectionCache delete only under 'converter-cache' exclusive requested without waiting; clearConnectionCache answers 'Saved cache generation busy' when it cannot have it",
+          "Cleanup is not started from inside a read, so no nested lock request is made",
+          "Publication runs under 'converter-cache-publish' with a 60 second limit and keeps a destination that is already a valid copy",
+          "Cache identity, folder layout and sidecar format are unchanged and a copy is still published by rename",
+          "A copy read on one worker thread is not deleted by another, and a terminated reader's hold no longer stops cleanup",
+          "The existing saved-cache identity tests pass unchanged"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends"
+          },
+          {
+            "level": "integration",
+            "name": "Terminating a worker that is reading releases its hold and cleanup then removes the copy"
+          },
+          {
+            "level": "integration",
+            "name": "Two workers converting the same source at once get the same valid copy"
+          },
+          {
+            "level": "unit",
+            "name": "clearConnectionCache refuses while a read is running"
+          },
+          {
+            "level": "unit",
+            "name": "Cleanup requested from inside a read does not fail and runs after it ends"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Run every converted-file read of the driver inside a cache read",
+        "summary": "Resolve the copy and run the statement inside one withCacheRead in every converted-file operation, release leases when the read ends, and update the module-state inventory note.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "describe, sample, sampleShape, aggregate, distinct and each statement for histogram, correlationMatrix, outliers and temporalTrend resolve the copy and run inside one withCacheRead",
+          "No lease is held after an operation settles, and the driver no longer keeps leases until close",
+          "No cache read is nested inside another",
+          "Memory-only connections and file kinds that are not converted take no lock",
+          "The inventory note no longer records the removed limit, and the module-state inventory reports nothing for the converter cache or the file driver"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup"
+          },
+          {
+            "level": "unit",
+            "name": "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards"
+          },
+          {
+            "level": "unit",
+            "name": "The existing saved-cache and converted-driver tests pass unchanged"
+          },
+          {
+            "level": "unit",
+            "name": "The module-state inventory reports nothing for the converter cache or the file driver"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Terminating a worker that is reading releases its hold and cleanup then removes the copy",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Two workers converting the same source at once get the same valid copy",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "clearConnectionCache refuses while a read is running",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Cleanup requested from inside a read does not fail and runs after it ends",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "The existing saved-cache and converted-driver tests pass unchanged",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 DuckDBFileDriver reads"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Cached copy invariants, ensureCached, clearConnectionCache and withCacheRead"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 error paths and test strategy for driver reads"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 cross-thread lock names and maintenance-hold rule"
+    }
+  ]
+}

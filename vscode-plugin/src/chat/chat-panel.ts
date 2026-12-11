@@ -13,6 +13,11 @@
 import { renderTerminalStyle, surfaceClass, terminalTheme, type TerminalTheme } from './design-tokens.js';
 import { MARKER_CLASS, markerFor, markerWebviewSource } from './markers.js';
 import type { DiffSection } from './diff-sections.js';
+import { createQaWidgetController, type QaWidgetController } from './qa-widget-controller.js';
+import { parseQaEnvelope, parseQaTarget, type QaViewTarget } from './qa-widget-protocol.js';
+import { qaHistoryRows, qaHistoryProjections, qaHistoryNotice, unavailableQaHistory } from './qa-session-history.js';
+import { QA_WIDGET_STYLE } from './qa-widget-renderer.js';
+import type { QaIdentity, QaRecord, QaStore } from '../../../src/shared/chat-qa.js';
 import { renderRegistryWebviewSource, RENDER_REGISTRY_STYLE } from './render-registry.js';
 // S001 (bugfix): the bundled `marked` UMD (committed generated string) — evaluated first in the
 // one nonce'd webview script so `marked.parse` is available to the render registry (no CDN; CSP-safe).
@@ -23,7 +28,7 @@ import { envelope, type WebviewToHost, type HostToWebview, type PermissionMode, 
 import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, type AttachmentRef, type AttachmentStore } from './attachment-store.js';
 // S001 (bugfix): classifyPermissionDenial is the pure classifier that tells a tool-permission gate
 // apart from a working-directory / sandbox-allowlist block (the two must not share an Approve path).
-import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type StreamAdapter } from './cli-adapter.js';
+import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type QaAdapterCheckpoint, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
@@ -214,6 +219,11 @@ export function latestAssistantPin(transcript: readonly TranscriptEntry[]): Assi
 }
 
 export interface ChatPanelHostDeps {
+  /** Canonical queue/store repository scope; does not enable admission or delivery. */
+  readonly qaRepoKey?: string | undefined;
+  /** S002 private development/test seam. Production constructors never supply it.
+   * Only trusted setup returns an admitted memory record; UI candidates cannot call it. */
+  readonly qaMemoryBinding?: ((view: { sessionId: string; viewGeneration: number }) => { store: QaStore; initialRecord: QaRecord } | undefined) | undefined;
   createPanel(opts: { viewType: string; title: string }): ChatPanelChannel;
   readonly providers: ProviderRegistry;
   readonly catalogReachable?: (() => Promise<boolean>) | undefined;
@@ -375,8 +385,23 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   let channel: ChatPanelChannel | undefined;
   let disposed = false;
   let session: ChatSession | undefined;
+  const qaEnabled = deps.qaMemoryBinding !== undefined || deps.qaRepoKey !== undefined;
   let viewGeneration = 0;
   let targetedActions = false;
+  let qaController: QaWidgetController | undefined;
+  let qaBoundTarget: QaViewTarget | undefined;
+  let qaDeferredIdentity: QaIdentity | undefined;
+  let qaRestoring: Promise<void> = Promise.resolve();
+  const disposeQaView = (): void => {
+    qaController?.dispose(); qaController = undefined;
+    qaBoundTarget = undefined; qaDeferredIdentity = undefined;
+    qaRestoring = Promise.resolve();
+  };
+  const needsQaRestore = (s: ChatSession): boolean => {
+    if(s.transcript.some(row=>row.role==='qa'))return true;
+    try{return deps.store.qa !== undefined && deps.store.qa.presence(s.id)!=='absent';}
+    catch{return true;}
+  };
   let nextPendingTurn = 0;
   // Story E202610138d4b90c9:S001: messages another pane handed over, waiting their turn (see drain).
   // Whether the webview has posted 'ready' since the channel was wired. The session is not the
@@ -861,16 +886,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           ? (live.turnStartLen ?? live.transcriptLen ?? cp?.transcriptLen) // never 0: a missing stamp must not delete earlier history
           : (cp?.transcriptLen ?? live.transcriptLen);
       if (cp === undefined) {
+        // A QA-bearing live cursor already owns its paired decoder. Re-reading from the
+        // turn's start would discard its emitted ledger, or bypass a corrupt checkpoint.
+        const hasQaTransport = live.decoder?.qa !== undefined || live.decoder?.qaMode !== undefined;
         try {
-          const rc = await out.recoverTurn(s.id, turnId);
+          const rc = hasQaTransport ? undefined : await out.recoverTurn(s.id, turnId);
           if (rc !== undefined) {
-            cp = { turnId, generation: rc.generation, offset: rc.offset, selectionSeq: 0 };
+            cp = { turnId, generation: rc.generation, offset: rc.offset, selectionSeq: 0, ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
             anchorIsTurnStart = true;
           }
         } catch { /* fall back below */ }
         // Fallback: the liveTurn cursor PAIRED WITH the lifecycle's own decoder state for this turn —
         // never the advanced offset with an empty decoder (that would lose a split-marker prefix).
-        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}) };
+        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
       }
       // AFTER the anchor is known: the persisted rows below this cut are kept; everything the pass
       // re-reads past the anchor is collected as pending rows and REPLACES the persisted rows above
@@ -891,7 +919,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // heldPins (once per generation, across passes/ticks) — dropped only when the pass caught
       // up or reached a real terminal; between ticks an unread generation stays pinned.
       const readerId = `host-${hostPid}`; // one pin per reader: another window's observer may pin the same generation
-      const ingest = async (from: { generation: number; offset: number }, decSeq: number, decBuf: string) => {
+      const ingest = async (from: { generation: number; offset: number }, decSeq: number, decBuf: string, qa: QaAdapterCheckpoint | undefined, qaMode: 1 | 'blocked' | undefined) => {
         const cursor = { sessionId: s.id, turnId, generation: from.generation, offset: from.offset };
         const pinKey = `${s.id}:${cursor.generation}`;
         if (!heldPins.has(pinKey)) {
@@ -909,10 +937,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         watchdog.unref?.();
         // seed the decoder-carried fields from the checkpoint: an idle, budget-aborted pass gets no
         // onDecoderState callback, and the checkpoint write below must not drop what the previous pass captured
-        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; rows: number } | undefined };
+        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
         try {
           const events = resume(
-            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
+            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
             {
               drain: true, // read the WHOLE segment, past the terminal event — caught-up means drained
               signal: ctl.signal,
@@ -926,6 +954,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
               onDecoderState: (ds) => {
                 st.seq = ds.selectionSeq;
                 st.buf = ds.selectionBuffer;
+                st.qa = ds.qa !== undefined ? structuredClone(ds.qa) : undefined;
+                if (st.qaMode !== 'blocked') st.qaMode = ds.qaMode;
                 // capture the native session id as soon as the decoder sees it (codex thread.started /
                 // claude init) — a budget-limited pass that consumed it before completing still persists it
                 if (ds.sessionId !== undefined) st.nativeSessionId = ds.sessionId;
@@ -938,10 +968,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           );
           for await (const ev of events) {
             st.ingestedAny = true;
+            if (ev.kind === 'qa-diagnostic' && ev.code === 'checkpoint-invalid') {
+              st.qaMode = 'blocked';
+              if (st.qa) st.qa = { ...st.qa, blocked: true };
+            }
             // capture the pre-terminal cursor+decoder+transcript length BEFORE the terminal event's
             // row is appended, so a budget rewind replays from a point whose transcriptLen excludes it
             if ((ev.kind === 'done' || (ev.kind === 'error' && ev.observationFailure !== true)) && st.preTerminal === undefined) {
-              st.preTerminal = { generation: st.last.generation, offset: st.last.offset, seq: st.seq, buf: st.buf, rows: pendingRows.length };
+              st.preTerminal = { generation: st.last.generation, offset: st.last.offset, seq: st.seq, buf: st.buf, qa: st.qa !== undefined ? structuredClone(st.qa) : undefined, qaMode: st.qaMode, rows: pendingRows.length };
             }
             // collect the event's transcript row exactly like the live path maps it (rowForEvent), so
             // an observer-completed detached chat reopens with its output, not an empty transcript.
@@ -1014,7 +1048,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         }
         return { ...st, cursor };
       };
-      let pass = await ingest({ generation: cp.generation, offset: cp.offset }, cp.selectionSeq, cp.selectionBuffer ?? '');
+      let pass = await ingest({ generation: cp.generation, offset: cp.offset }, cp.selectionSeq, cp.selectionBuffer ?? '', cp.qa, cp.qaMode);
       // SegmentGone / output-read failure recovery: re-anchor into the oldest retained generation
       // that still holds this turn and replay from its start with a FRESH decoder. Replay is
       // lossless, not duplicating: persisted requests dedupe by requestId on re-ingest.
@@ -1027,7 +1061,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
             // turn-start length (never below the pass-start cut when the stamp is missing)
             pendingRows = [];
             replayCut = live.turnStartLen ?? replayCut;
-            pass = await ingest(rc, 0, '');
+            pass = await ingest(rc, 0, '', undefined, pass.qa !== undefined || pass.qaMode !== undefined ? 'blocked' : undefined);
           }
         } catch { /* keep the failed pass */ }
       }
@@ -1048,6 +1082,20 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const persistAt = rewind ? (pass.preTerminal ?? pass.last) : pass.last;
       const persistSeq = rewind ? (pass.preTerminal?.seq ?? pass.seq) : pass.seq;
       const persistBuf = rewind ? (pass.preTerminal?.buf ?? pass.buf) : pass.buf;
+      let persistQa = rewind && pass.preTerminal ? pass.preTerminal.qa : pass.qa;
+      const persistQaMode = pass.qaMode === 'blocked' ? 'blocked' : rewind && pass.preTerminal ? pass.preTerminal.qaMode : pass.qaMode;
+      // The lexical carry rewinds with its cursor; the already-emitted turn ledger is
+      // monotonic, like declaredIds. Keep it so replaying an EOF closing delimiter cannot
+      // publish the same nonactionable candidate a second time.
+      const emitted = pass.qa?.parser?.emitted;
+      if (rewind && persistQa && emitted && pass.qa?.parser.position.turnId === turnId) {
+        persistQa = { ...persistQa, parser: { ...persistQa.parser, emitted } };
+      }
+      if (persistQaMode === 'blocked') {
+        const at = persistQa?.parser?.position;
+        persistQa = at?.turnId === turnId && at.generation === persistAt.generation && at.offset === persistAt.offset && persistQa
+          ? { ...persistQa, blocked: true } : undefined;
+      }
       // A rewind keeps only the rows collected up to the pre-terminal point.
       const keptRows = rewind ? (pass.preTerminal?.rows ?? 0) : pendingRows.length;
       let checkpointSaved = false;
@@ -1067,7 +1115,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const merged = [...fresh.transcript.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
         const toSave: ChatSession = { ...fresh, transcript: merged };
         if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
-        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
+        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
         // A replay cut marker persists and only ever moves to the EARLIEST cut: the discarded
         // region is cumulative ([minCut, ...) is authoritative), so a later replay at a larger
         // cut must not widen the window into previously discarded rows.
@@ -1157,10 +1205,58 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     postRunConfig(s);
     const window = latestWindow(s.transcript);
     viewGeneration += 1;
+    disposeQaView();
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
-    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length, pin: latestAssistantPin(s.transcript) });
+    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length, pin: latestAssistantPin(s.transcript) });
+    if (deps.qaMemoryBinding) {
+      try {
+        const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
+        if(binding && binding.initialRecord.identity.sessionId===s.id) {
+          const target:QaViewTarget={...binding.initialRecord.identity,viewGeneration};
+          qaController=createQaWidgetController({store:binding.store,initialRecord:binding.initialRecord,
+            currentTarget:()=>!disposed&&session?.id===target.sessionId&&viewGeneration===target.viewGeneration?target:undefined,post});
+          void qaController.show();
+        }
+      } catch { log.warn('[chat] QA memory binding refused'); }
+    }
+    if (deps.qaRepoKey && !deps.qaMemoryBinding && needsQaRestore(s)) {
+      const generation=viewGeneration, scope={repoKey:deps.qaRepoKey,sessionId:s.id};
+      const current=()=>!disposed&&channel!==undefined&&session===s&&viewGeneration===generation;
+      qaRestoring=(async()=>{
+        let inspection;
+        try { inspection=await deps.store.qa?.inspect?.(scope)??unavailableQaHistory(); }
+        catch { inspection=unavailableQaHistory(); }
+        if(!current())return;
+        const pending=inspection.capability.safeToMutate?inspection.records.find(r=>r.phase==='pending'):undefined;
+        if(pending&&deps.store.qa?.bind){
+          const target:QaViewTarget={...pending.identity,viewGeneration:generation};
+          qaBoundTarget=target;qaDeferredIdentity=pending.identity;
+          try {
+            const port=await deps.store.qa.bind({identity:pending.identity,
+              currentViewGeneration:()=>current()&&qaBoundTarget===target?generation:-1,
+              owns:()=>false,verifiesProducer:()=>false});
+            if(!current()||qaBoundTarget!==target)return;
+            qaController=createQaWidgetController({store:port,initialRecord:pending,
+              currentTarget:()=>current()&&qaBoundTarget===target?target:undefined,
+              post:message=>{
+                if(!current()||qaBoundTarget!==target)return;
+                if(message.type==='qa-state'&&message.projection.record.phase!=='pending')qaDeferredIdentity=undefined;
+                post(message);
+              }});
+          }catch{
+            if(!current()||qaBoundTarget!==target)return;
+            qaBoundTarget=undefined;qaDeferredIdentity=undefined;
+            inspection={...inspection,capability:{supportedVersion:1 as const,safeToMutate:false,reason:'storage'}};
+          }
+        }
+        if(!current())return;
+        const notice=qaHistoryNotice(inspection);if(notice)post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:notice});
+        for(const projection of qaHistoryProjections(window.rows,scope,inspection,generation,{includeUnresolved:true,deferIdentity:qaDeferredIdentity}))post({type:'qa-state',projection});
+        await qaController?.show();
+      })().catch(()=>{if(current())post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:'Question state is unavailable. The saved data has been left unchanged.'});});
+    }
     postOutbox(); // Epic E20261014613abdb3 Story S002: each chat shows its own outbox
   };
 
@@ -2125,6 +2221,18 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     let shown: PresentedTurn | undefined;
     rt.turns.follow(s, {
       onEvent: (ev) => {
+        const cp = s.observerCheckpoint, live = s.liveTurn;
+        const terminal = ev.kind === 'done' || ev.kind === 'error' && ev.observationFailure !== true;
+        const alreadyStored = terminal && live?.decoder?.qaMode !== undefined && cp?.turnId === ev.turnId && cp.sawTerminal === true && cp.rewound !== true &&
+          Number.isSafeInteger(cp.transcriptLen) && cp.transcriptLen! > 0 && cp.transcriptLen! <= s.transcript.length &&
+          live.cursor.turnId === cp.turnId && live.cursor.generation === cp.generation && live.cursor.offset === cp.offset;
+        if (alreadyStored) {
+          // The adapter verified this terminal in the source prefix and waited for departure.
+          // It is already in the restored transcript; finish its permission batch without
+          // appending or rendering a second terminal row.
+          rt.approvals.endTurn(ev.turnId); persistQueueSnapshot(rt);
+          return;
+        }
         ensureRealTurnProgress(s, ev);
         if (shown === undefined) shown = beginPresented();
         presentDeclared(shown, ev, s, () => session === s);
@@ -2168,6 +2276,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   /** The panel is gone: its webview no longer listens, so nothing waits for 'ready' until a new one posts it. */
   const markViewGone = (): void => {
+    disposeQaView();
     webviewReady = false;
   };
 
@@ -2521,7 +2630,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // The ground and text are set here too: the shared sheet's `.insrc-term-diff` rule would paint them.
       `.insrc-term-diff{border:1px solid var(--border-lit);border-radius:6px;margin:6px 0;overflow:hidden;background:var(--panel);color:var(--fg);}` +
       // S001 sc1: the shared collapse/chevron primitive styles (icon-only chevron + 3-line clamp, k6 a/b).
-      RENDER_REGISTRY_STYLE +
+      RENDER_REGISTRY_STYLE + (qaEnabled ? QA_WIDGET_STYLE : '') +
       // S001 (bugfix) — full mock parity (k5, docs/epics/…/mocks.html): the .msg card system.
       // A message is a column of a `.insrc-who` role label above a bordered `.insrc-bubble`
       // (user = right-aligned blue card; assistant = magenta-left-border card). Reuses the sc1
@@ -2731,8 +2840,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `const markerFor=${markerWebviewSource()};` +
       // S001 sc1: the render registry, single-sourced with render-registry.ts, embedded in THIS one nonce'd script.
       // line() is pre-registered as the 'fallback' renderer; t4/S003/S004 register the concrete row renderers.
-      `const reg=(${renderRegistryWebviewSource()})(document,line);` +
+      `const reg=(${renderRegistryWebviewSource({qa:qaEnabled})})(document,line);` +
       `pager.attach(reg);` +
+      (qaEnabled ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(m.type==='qa-history-notice'&&m.sessionId===cur&&m.viewGeneration===viewGen)reg.qaNotice(m.text);var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
       // S004 ac2: the approval card's approve/deny buttons post a permission-decision the host
       // relays to the live turn's CLI (adapter.decide). Wired once via the sc1 decision sink.
       `reg.onApprovalDecision(function(requestId,decision,target){vs.postMessage({v:1,payload:{type:'permission-decision',requestId:requestId,decision:decision,target:target}});});` +
@@ -2941,7 +3051,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `else if(m.type==='transcript-row'){pager.track(m.rowIndex,function(){var r=m.row;if(r&&r.role==='diff'&&r.replaces!=null){reg.redrawDiff(r);}else if(r){reg.renderRow(reg.toViewModel(r));}});}` +
       // Story E20261012ddc4ede1:S001: an older page the reader asked for; the pager puts it above
       // the held rows and keeps the reader's place (a page it did not ask for is discarded).
-      `else if(m.type==='transcript-page'){pager.prepend(m);}` +
+      `else if(m.type==='transcript-page'){if(m.viewGeneration!==undefined&&m.viewGeneration!==viewGen)return;pager.prepend(m);}` +
       // S001 ac1/lc1: the live user-row echo — reconciled to ONE row via its stable key.
       `else if(m.type==='turn-running'){if(m.sessionId===cur){pendingTurn=m.pendingTurnId||null;if(!activeProgress){setRunning(true);setProgress('working\\u2026',pendingTurn?null:undefined);}}}` +
       `else if(m.type==='turn-progress'){if(m.progress&&m.progress.turnId===m.target.turnId){pendingTurn=null;projectProgress(m.progress);}else if(!m.progress&&((activeProgress&&activeProgress.turnId===m.target.turnId)||pendingTurn===m.target.turnId)){setRunning(false);setIdle();}}` +
@@ -2956,7 +3066,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // the reconciliation map for the fresh replay.
       // Story E20261012ddc4ede1:S001: the posted rows are a window of the transcript starting at
       // absolute index firstIndex (0 when absent); each row is keyed and stamped by its absolute index.
-      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;var _ns=m.sessionId||'';if(_ns!==cur&&typeof obPanel!=='undefined'&&obPanel){obPanel.open=false;obPanel.hidden=true;obList.textContent='';obBox.hidden=true;obSum.textContent='';obSum.hidden=true;obNote.textContent='';obNote.hidden=true;obSession='';}cur=_ns;if(histPos<promptHist.length&&box)box.value='';promptHist=[];histPos=0;t.textContent='';reg.resetKeys();` +
+      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;var _ns=m.sessionId||'';if(_ns!==cur&&typeof obPanel!=='undefined'&&obPanel){obPanel.open=false;obPanel.hidden=true;obList.textContent='';obBox.hidden=true;obSum.textContent='';obSum.hidden=true;obNote.textContent='';obNote.hidden=true;obSession='';}cur=_ns;` + (qaEnabled ? `reg.qaReset();` : '') + `if(histPos<promptHist.length&&box)box.value='';promptHist=[];histPos=0;t.textContent='';reg.resetKeys();` +
       `var _rows=m.transcript||[],_first=typeof m.firstIndex==='number'?m.firstIndex:0,_total=typeof m.total==='number'?m.total:_first+_rows.length;` +
       `started=_total>0;` +
       // 475c05cb4d0b796a/s1: apply the restore pin and progress state BEFORE the pager's final
@@ -3548,6 +3658,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const msg = env.payload as WebviewToHost;
     const rt = selected();
     switch (msg.type) {
+      case 'qa-draft':
+      case 'qa-resolve': {
+        const action=parseQaEnvelope(message);
+        if(action)void qaController?.handle(action);
+        else {
+          // Refuse malformed owned frames without turning a valid inner action
+          // in an invalid envelope into a write. Never copy an oversized answer.
+          let target:QaViewTarget|undefined;
+          try { const d=Object.getOwnPropertyDescriptor(msg,'target');target=parseQaTarget(d&&'value' in d?d.value:undefined); } catch { /* not a wire target */ }
+          if(target)void qaController?.handle({type:'qa-invalid',target});
+        }
+        return;
+      }
       case 'ready':
         // S001 (bugfix): the webview attached its listener and is ready to receive. (Re)send the
         // full view state. Fires on the initial load AND every VS-Code webview reload (the panel
@@ -3694,7 +3817,16 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         if (session === undefined || session.id !== msg.sessionId) return;
         const page = pageBefore(session.transcript, msg.before);
         const before = Math.min(Math.max(0, msg.before), session.transcript.length);
-        post({ type: 'transcript-page', sessionId: session.id, before, firstIndex: page.firstIndex, rows: [...page.rows], total: session.transcript.length });
+        const active=session,generation=viewGeneration,repoKey=deps.qaRepoKey;
+        const scope=repoKey?{repoKey,sessionId:active.id}:undefined;
+        post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(page.rows,scope) : [...page.rows], total: active.transcript.length });
+        if(scope&&!deps.qaMemoryBinding&&needsQaRestore(active))void(async()=>{
+          await qaRestoring;
+          if(disposed||session!==active||viewGeneration!==generation)return;
+          const inspection=await deps.store.qa?.inspect?.(scope).catch(()=>unavailableQaHistory())??unavailableQaHistory();
+          if(disposed||session!==active||viewGeneration!==generation)return;
+          for(const projection of qaHistoryProjections(page.rows,scope,inspection,generation,{deferIdentity:qaDeferredIdentity}))post({type:'qa-state',projection});
+        })();
         return;
       }
       case 'set-edit-mode': {

@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-72e580d9-3d04-4f70-bcc0-1651e338f115",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.604Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Prepare final authoring readiness and operational recovery guide",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t16",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t19",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t21",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t22",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t23",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t24",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#606",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fc247a33f20a804c63e8d54df2295cdecd1d7cd69ea1755a9e7c2d60f1a5a7b1",
+        "at": "2026-12-11T11:15:56.605Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.608Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prepare final authoring readiness and operational recovery guide",
+    "summary": "Wire the production flag/capability checks and document supported cutover, diagnostics and recovery operation.",
+    "size": "M",
+    "order": 25,
+    "acceptanceChecks": [
+      "Host authoring requires supported protected queue/sc4v2/current lease and qualified installed provider tuple; model/browser cannot enable it.",
+      "Keep production default disabled until complete S004 qualification and human BUILD approval; disabling new authoring still permits supported restore/recovery.",
+      "Guide covers real schema3->4/v1->2 migration, all recovery/transfer controls, data preservation, unavailable capability/ownership diagnosis and explicit activation/install boundary; no raw-file-repair instructions or automatic downgrade."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "production Q&A authoring requires explicit flag and current qualified capabilities"
+      },
+      {
+        "level": "integration",
+        "name": "disabled or lost authoring capability preserves supported restoration and recovery"
+      }
+    ],
+    "planTaskId": "t25"
+  },
+  "citations": []
+}

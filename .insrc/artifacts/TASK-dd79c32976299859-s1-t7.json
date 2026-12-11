@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9923624b-58ae-4e09-8267-7c4aa622dc76",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:31:43.284Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify S001 contracts and legacy chat compatibility",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#552",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "09e823e53e9be410a59cb5846a70b26152e030c2ba92de10967c9afa546e3b15",
+        "at": "2026-12-06T18:31:43.284Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:43.285Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify S001 contracts and legacy chat compatibility",
+    "summary": "Complete cross-provider fixture, strict type/bundle and existing chat regression qualification; self-review the complete S001 change, retain exact source/test evidence and prepare the final BUILD handoff. Correct any S001 integration gaps within this tracked story.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Every S001 acceptance criterion has passing mapped schema/semantic/state/decoder/provider-fixture coverage, with no skipped/missing required cases.",
+      "Backend and extension typechecks/build import boundaries pass and affected legacy selection/plain-output/permission/checkpoint regressions remain unchanged.",
+      "Production QA remains disabled: no widget, persistent QA heads, queue cutover, provider continuation or native-session support claim is introduced.",
+      "Self-review and BUILD evidence distinguish fixture-proven behavior from S004 native qualification, and preserve current approved LLD/HLD references."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
+      },
+      {
+        "level": "smoke",
+        "name": "Backend build and extension typecheck pass for the complete S001 source snapshot"
+      },
+      {
+        "level": "smoke",
+        "name": "Extension bundle keeps pure QA contracts free of daemon storage and provider imports"
+      },
+      {
+        "level": "smoke",
+        "name": "Affected legacy chat and queue regression suites pass without skipped required cases"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

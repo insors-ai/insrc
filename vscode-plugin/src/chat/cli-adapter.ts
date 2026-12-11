@@ -49,6 +49,9 @@ import { parseMarker, SegmentGone, type SegmentCursor, type SessionOutput, type 
 
 import type { VibeDispatchState, VibeExitEvidence, VibeSessionRequest, VibeTurnRequest } from '../../../src/shared/vibe-adapter.js';
 import { buildArgv, readExitEvidence, vibeMcpNaming } from '../../../src/shared/vibe-adapter.js';
+import { QA_REQUEST_SCHEMA } from '../../../src/shared/chat-qa.js';
+import { QaEnvelopeDecoder, type QaDecoded, type QaDecoderCheckpoint, type QaSourcePosition } from './qa-envelope-decoder.js';
+import { qaCanonicalJson } from '../../../src/shared/chat-qa-validation.js';
 
 export type ProviderId = 'claude' | 'codex' | 'vibe';
 
@@ -92,6 +95,8 @@ export interface TurnRequest {
    */
   readonly model?: string | undefined;
   readonly effort?: string | undefined;
+  /** S001 development/test opt-in only. Production callers leave this absent until S004. */
+  readonly qa?: { readonly version: 1 } | undefined;
 }
 
 /** The started CLI process of a turn, handed to the caller so it can tie a session lease to it. */
@@ -116,7 +121,17 @@ export interface TurnProcess {
 
 export type TurnCursor = SegmentCursor;
 
+/** Bounded parser/replay transport only; contains no user draft or dispatch authority. */
+export interface QaAdapterCheckpoint {
+  readonly version: 1;
+  readonly parser: QaDecoderCheckpoint;
+  readonly items: readonly { readonly id: string; readonly seen: number; readonly completed: boolean }[];
+  readonly blocked: boolean;
+}
+
 export interface ResumeRequest {
+  /** Explicit development/test opt-in for a fresh replay from the turn's start. */
+  readonly qa?: { readonly version: 1 } | undefined;
   readonly cursor: SegmentCursor;
   /** The turn's CLI process, as recorded when it started. */
   readonly pid: number | undefined;
@@ -134,6 +149,8 @@ export interface ResumeRequest {
     /** tool_use id -> command, and -> edit file path: without them a budget boundary between tool_use and tool_result loses the correlation. */
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    readonly qa?: QaAdapterCheckpoint | undefined;
+    readonly qaMode?: 1 | 'blocked' | undefined;
   } | undefined;
   /**
    * E202611031bd72813:S001 t5: a terminal was already ingested at/before this cursor (checkpoint
@@ -154,6 +171,8 @@ export interface ResumeOptions {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    readonly qa?: QaAdapterCheckpoint | undefined;
+    readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
   /** Aborting it stops following; the process is left running. */
   readonly signal?: AbortSignal | undefined;
@@ -185,6 +204,8 @@ export interface RunOptions {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    readonly qa?: QaAdapterCheckpoint | undefined;
+    readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
   /**
    * MR3-R2 (manual review): cancellation predicate rechecked immediately BEFORE the child spawn —
@@ -379,6 +400,7 @@ const NOOP_LOGGER: AdapterLogger = { warn: () => {}, error: () => {} };
 
 /** Mutable per-turn state a mapper may thread across lines (e.g. the captured native session id). */
 interface TurnState {
+  qa?: { decoder: QaEnvelopeDecoder; items: Map<string, { seen: number; completed: boolean }>; blocked: boolean };
   /** Expected native request identity, reconstructed from the durable host turn id. */
   requestUuid?: string;
   /** Most recent native result; legacy readers defer it until the segment ends. */
@@ -634,7 +656,7 @@ function extractSelectionMarkers(turnId: string, incoming: string, state: TurnSt
  * none for empty text); otherwise the visible (stripped) text becomes the delta and each complete
  * marker becomes a SelectionRequestEvent that follows it.
  */
-function emitAssistantText(turnId: string, raw: string, state: TurnState): TurnEvent[] {
+function emitLegacyAssistantText(turnId: string, raw: string, state: TurnState): TurnEvent[] {
   if (state.selectionBuffer === undefined && !raw.includes(SELECT_FENCE_OPEN)) {
     return raw === '' ? [] : [{ kind: 'assistant-delta', turnId, text: raw }];
   }
@@ -643,6 +665,117 @@ function emitAssistantText(turnId: string, raw: string, state: TurnState): TurnE
   if (text !== '') out.push({ kind: 'assistant-delta', turnId, text });
   out.push(...events);
   return out;
+}
+
+/** Source identity, rather than text equality, distinguishes snapshots from independent prose. */
+function assistantItem(provider: ProviderId, id: unknown, block = 0): string | undefined {
+  return typeof id === 'string' && id !== '' && id.length <= 512 ? `${provider}:${id}:${block}` : undefined;
+}
+function qaEvents(turnId: string, decoded: readonly QaDecoded[], state: TurnState): TurnEvent[] {
+  return decoded.flatMap((event): TurnEvent[] => {
+    if (event.kind === 'text') return state.qa?.blocked ? [{ kind: 'assistant-delta', turnId, text: event.text }] : emitLegacyAssistantText(turnId, event.text, state);
+    if (event.kind === 'candidate') return [{ kind: 'qa-request-candidate', turnId, requestId: event.requestId, request: event.request, canonical: event.canonical }];
+    if (event.code === 'checkpoint-invalid' && state.qa) state.qa.blocked = true;
+    return [{ ...event, kind: 'qa-diagnostic', turnId }];
+  });
+}
+function emitAssistantText(turnId: string, raw: string, state: TurnState, itemId?: string, mode: 'delta' | 'snapshot' = 'delta'): TurnEvent[] {
+  const qa = state.qa;
+  if (!qa) return emitLegacyAssistantText(turnId, raw, state);
+  if (qa.blocked) return raw ? [{ kind: 'assistant-delta', turnId, text: raw }] : [];
+  let text = raw;
+  if (itemId !== undefined) {
+    let item = qa.items.get(itemId);
+    if (!item && qa.items.size >= 64) {
+      // Preserve pending prose before disabling interpretation. Do not promote a candidate
+      // merely because this budget boundary looks like EOF, or re-scan rejected text as legacy actions.
+      const pending: TurnEvent[] = state.selectionBuffer ? [{ kind: 'assistant-delta', turnId, text: state.selectionBuffer }] : [];
+      delete state.selectionBuffer;
+      for (const event of qa.decoder.finish()) {
+        if (event.kind === 'text') pending.push({ kind: 'assistant-delta', turnId, text: event.text });
+        else if (event.kind === 'diagnostic') pending.push({ ...event, kind: 'qa-diagnostic', turnId });
+      }
+      qa.blocked = true;
+      return [...pending, { kind: 'qa-diagnostic', turnId, code: 'source-limit', message: 'Q&A assistant source bookkeeping limit reached.' }, ...(raw ? [{ kind: 'assistant-delta' as const, turnId, text: raw }] : [])];
+    }
+    item ??= { seen: 0, completed: false };
+    if (mode === 'snapshot') {
+      if (item.completed || raw.length < item.seen) return [];
+      text = raw.slice(item.seen);
+      item.seen = raw.length; item.completed = true;
+    } else {
+      if (item.completed) return [];
+      item.seen += raw.length;
+    }
+    qa.items.set(itemId, item);
+  }
+  return qaEvents(turnId, qa.decoder.push(text), state);
+}
+function finishQa(turnId: string, state: TurnState): TurnEvent[] {
+  if (!state.qa) return [];
+  const pending = qaEvents(turnId, state.qa.decoder.push(''), state);
+  return state.qa.blocked ? pending : [...pending, ...qaEvents(turnId, state.qa.decoder.finish(), state)];
+}
+function withQaTerminal(turnId: string, events: TurnEvent[], state: TurnState): TurnEvent[] {
+  return state.qa ? events.flatMap(event => event.kind === 'done' || event.kind === 'error' ? [...finishQa(turnId, state), event] : [event]) : events;
+}
+function restoreQa(position: QaSourcePosition, input?: unknown): NonNullable<TurnState['qa']> {
+  position = { turnId: position.turnId, generation: position.generation, offset: position.offset };
+  if (input === undefined) return { decoder: new QaEnvelopeDecoder(position), items: new Map(), blocked: false };
+  let parser: unknown = {}, items: QaAdapterCheckpoint['items'] = [], blocked = false, valid = false;
+  if (input && typeof input === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(input))) {
+    const keys = Reflect.ownKeys(input);
+    if (keys.length === 4 && keys.every(k => typeof k === 'string' && ['version', 'parser', 'items', 'blocked'].includes(k))) {
+      const fields = Object.getOwnPropertyDescriptors(input);
+      if (Object.values(fields).every(p => 'value' in p) && fields['version']?.value === 1 && typeof fields['blocked']?.value === 'boolean') {
+        const copied = qaCanonicalJson(fields['items']?.value);
+        if (copied.ok) {
+          const rows: unknown = JSON.parse(copied.value);
+          const original = fields['items']?.value;
+          const closed = Array.isArray(original) && original.every(r => isRecord(r) && Object.keys(r).length === 3);
+          if (closed && Array.isArray(rows) && rows.length <= 64 && rows.every(r => isRecord(r) && Object.keys(r).length === 3 && typeof r['id'] === 'string' && r['id'].length > 0 && r['id'].length <= 540 && Number.isSafeInteger(r['seen']) && (r['seen'] as number) >= 0 && (r['seen'] as number) <= position.offset && typeof r['completed'] === 'boolean') && new Set(rows.map(r => r.id)).size === rows.length) {
+            valid = true; parser = fields['parser']?.value; items = rows; blocked = fields['blocked']!.value;
+          }
+        }
+      }
+    }
+  }
+  const decoder = new QaEnvelopeDecoder(position, valid && parser !== undefined ? parser : {});
+  return { decoder, items: new Map(items.map(({ id, seen, completed }) => [id, { seen, completed }])), blocked: blocked || decoder.checkpoint().mode === 'disabled' };
+}
+function qaSnapshot(state: TurnState, position: QaSourcePosition): QaAdapterCheckpoint | undefined {
+  if (!state.qa) return undefined;
+  position = { turnId: position.turnId, generation: position.generation, offset: position.offset };
+  let parser: QaDecoderCheckpoint;
+  try { parser = state.qa.decoder.checkpoint(position); }
+  catch { state.qa = restoreQa(position, {}); state.qa.blocked = true; parser = state.qa.decoder.checkpoint(position); }
+  return { version: 1, parser, items: [...state.qa.items].map(([id, item]) => ({ id, ...item })), blocked: state.qa.blocked };
+}
+/** Validate and copy transport at an existing host cursor; absence is refusal, never fresh mode. */
+export function checkedQaCheckpoint(position: QaSourcePosition, input: unknown): QaAdapterCheckpoint {
+  const state: TurnState = { qa: restoreQa(position, input === undefined ? {} : input) };
+  return qaSnapshot(state, position)!;
+}
+function mapSourceLine(mapper: ProviderMapper, line: string, turnId: string, state: TurnState, cursor?: TurnCursor): TurnEvent[] {
+  const before = state.qa ? { version: 1 as const, parser: state.qa.decoder.checkpoint(), items: [...state.qa.items].map(([id, item]) => ({ id, ...item })), blocked: state.qa.blocked } : undefined;
+  const selectionBuffer = state.selectionBuffer, selectionSeq = state.selectionSeq;
+  let events: TurnEvent[];
+  try { events = parseMarker(line) !== undefined ? [] : mapper.mapLine(line, turnId, state); }
+  catch (error) {
+    if (before) {
+      state.qa = restoreQa(before.parser.position, before);
+      if (selectionBuffer === undefined) delete state.selectionBuffer; else state.selectionBuffer = selectionBuffer;
+      if (selectionSeq === undefined) delete state.selectionSeq; else state.selectionSeq = selectionSeq;
+    }
+    throw error;
+  }
+  const aligned = state.qa && cursor ? qaEvents(turnId, state.qa.decoder.push('', { turnId: cursor.turnId, generation: cursor.generation, offset: cursor.offset }), state) : [];
+  if (state.qa?.blocked) events = events.filter(e => e.kind !== 'qa-request-candidate');
+  return [...aligned, ...withQaTerminal(turnId, events, state)];
+}
+function qaAuthoringInstructions(): string {
+  const example = { version: 1, id: 'proceed', title: 'Next step', questions: [{ id: 'confirm', type: 'boolean', title: 'Proceed?', prompt: 'Continue with this step?', required: true, feedback: 'comment' }] };
+  return '\n\nStructured Q&A capability version 1 is enabled for this turn. Use only boolean, single, multiple or text questions from the fixed schema. Mark each question required or optional. Emit at most one question group, then end your turn and wait. Selection never sends an answer: only explicit group Submit, Reject or Cancel produces an outcome. Do not emit legacy insrc:select markers for this group. Use an exact column-zero envelope, outside all other Markdown fences, quotes and lists.\nSmall valid example:\n```insrc:qa\n' + JSON.stringify(example) + '\n```\nQ&A request schema (version 1):\n' + JSON.stringify(QA_REQUEST_SCHEMA);
 }
 
 /** Build a UnifiedDiff (single hunk) from a claude Edit/Write tool_use input. Best-effort, hunk-shaped. */
@@ -750,15 +883,15 @@ const claudeMapper: ProviderMapper = {
       return [{ kind: 'status', turnId, phase: 'thinking' }];
     }
     if (type === 'assistant') {
-      const message = obj['message'] as { content?: unknown } | undefined;
+      const message = obj['message'] as { content?: unknown; id?: unknown } | undefined;
       const content = Array.isArray(message?.content) ? (message?.content as Array<Record<string, unknown>>) : [];
       const out: TurnEvent[] = [];
-      for (const block of content) {
+      for (const [blockIndex, block] of content.entries()) {
         const btype = block['type'];
         if (btype === 'text' && typeof block['text'] === 'string') {
           // S004: extract any `insrc:select` marker(s) — the visible text streams as an
           // assistant-delta, a complete marker becomes a selection-request (raw fence stripped).
-          out.push(...emitAssistantText(turnId, block['text'] as string, state));
+          out.push(...emitAssistantText(turnId, block['text'] as string, state, assistantItem('claude', message?.id, blockIndex), 'snapshot'));
         } else if (btype === 'tool_use') {
           const toolName = typeof block['name'] === 'string' ? (block['name'] as string) : 'tool';
           const input = (block['input'] as Record<string, unknown> | undefined) ?? {};
@@ -799,7 +932,7 @@ const claudeMapper: ProviderMapper = {
       // content carries tool_result block(s). Surface each as a ToolResultEvent, correlating the
       // command from the preceding tool_use (via tool_use_id) when we tracked one. Previously this
       // line hit the noise fall-through and returned [] — that was the legibility gap.
-      const message = obj['message'] as { content?: unknown } | undefined;
+      const message = obj['message'] as { content?: unknown; id?: unknown } | undefined;
       const content = Array.isArray(message?.content) ? (message?.content as Array<Record<string, unknown>>) : [];
       const out: TurnEvent[] = [];
       for (const block of content) {
@@ -931,7 +1064,8 @@ const codexMapper: ProviderMapper = {
     if (type.endsWith('.delta') || type === 'agent_message_delta') {
       const text = typeof obj['delta'] === 'string' ? (obj['delta'] as string) : typeof obj['text'] === 'string' ? (obj['text'] as string) : '';
       // S004: extract any `insrc:select` marker(s) from the streamed delta (buffered across chunks).
-      return emitAssistantText(turnId, text, state);
+      if (state.qa && !(type === 'agent_message_delta' || type === 'agent_message.delta' || type === 'response.output_text.delta' || (type === 'item.delta' && approvalItemType === 'agent_message'))) return [];
+      return emitAssistantText(turnId, text, state, assistantItem('codex', obj['item_id'] ?? approvalItem?.['id'] ?? obj['id']));
     }
     if (type === 'item.completed' || type === 'agent_message') {
       const item = (obj['item'] as Record<string, unknown> | undefined) ?? obj;
@@ -998,7 +1132,8 @@ const codexMapper: ProviderMapper = {
       }
       const text = typeof item['text'] === 'string' ? (item['text'] as string) : '';
       // S004: a completed assistant message item may also carry an `insrc:select` marker.
-      return emitAssistantText(turnId, text, state);
+      if (state.qa && itemType !== 'agent_message' && !(itemType === 'message' && item['role'] === 'assistant')) return [];
+      return emitAssistantText(turnId, text, state, assistantItem('codex', item['id']), 'snapshot');
     }
     if (type === 'turn.completed' || type === 'thread.completed' || type === 'result') {
       // Story S004: a failed codex result carries its error text (a string, or an object with a message, or the result text).
@@ -1152,10 +1287,10 @@ export const vibeMapper: ProviderMapper = {
     const content = Array.isArray(obj['content']) ? (obj['content'] as Array<Record<string, unknown>>) : [];
     if (role === 'assistant') {
       const out: TurnEvent[] = [];
-      for (const block of content) {
+      for (const [blockIndex, block] of content.entries()) {
         const btype = block['type'];
         if (btype === 'text' && typeof block['text'] === 'string') {
-          out.push(...emitAssistantText(turnId, block['text'] as string, state));
+          out.push(...emitAssistantText(turnId, block['text'] as string, state, assistantItem('vibe', obj['id'] ?? obj['messageId'], blockIndex), 'snapshot'));
         } else if (btype === 'tool_call') {
           const toolName = typeof block['name'] === 'string' ? (block['name'] as string) : 'tool';
           // vibe carries the arguments as a JSON string in `arguments_json`.
@@ -1270,6 +1405,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       const { resume: _drop, ...rest } = req;
       effectiveReq = rest;
     }
+    if (effectiveReq.qa?.version === 1) effectiveReq = { ...effectiveReq, prompt: effectiveReq.prompt + qaAuthoringInstructions() };
     let ollama: ChatOllamaTarget | undefined;
     try {
       if (deps.resolveOllamaTarget !== undefined) ollama = await deps.resolveOllamaTarget(effectiveReq);
@@ -1433,6 +1569,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       proc.exit.then(close, () => close({ code: null, signal: null }));
     }
     const state: TurnState = requestUuid === undefined ? {} : { requestUuid };
+    if (req.qa?.version === 1) state.qa = restoreQa({ turnId, generation: segment?.cursor.generation ?? 0, offset: segment?.cursor.offset ?? 0 });
     let sawError = false;
     let sawDone = false;
     let inputFailure: Error | undefined;
@@ -1495,7 +1632,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         let events: TurnEvent[] | undefined;
         try {
           // Host-written marker lines (session output segments) are never CLI events.
-          events = parseMarker(next.value) !== undefined ? [] : mapper.mapLine(next.value, turnId, state);
+          events = mapSourceLine(mapper, next.value, turnId, state, proc.cursor);
         } catch {
           log.warn(`[chat:${mapper.id}] skipped unparseable stream line`);
         } finally {
@@ -1537,7 +1674,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
           }
           // Checkpoint before terminal yield: consumers commonly return immediately at done.
           if (terminal && proc.cursor !== undefined) {
-            opts?.onDecoderState?.(decoderSnapshot(state));
+            opts?.onDecoderState?.(decoderSnapshot(state, proc.cursor));
             opts?.onProgress?.(proc.cursor);
           }
           // Review r2 (0196de296): a native vibe error row (mapLine's own type:'error' branch)
@@ -1556,18 +1693,14 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         // decoder progress (selectionSeq / split-marker buffer) with it.
         const at = proc.cursor;
         // decoder state FIRST, then the offset (same consistent-save ordering as resume)
-        opts?.onDecoderState?.({
-          selectionSeq: state.selectionSeq ?? 0,
-          selectionBuffer: state.selectionBuffer ?? '',
-          ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),
-          ...(state.toolCommands !== undefined ? { toolCommands: { ...state.toolCommands } } : {}),
-          ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}),
-        });
+        opts?.onDecoderState?.(decoderSnapshot(state, at));
         if (at !== undefined) opts?.onProgress?.(at);
       }
       if (inputFailure !== undefined) throw inputFailure;
       // stdout closed without a terminal event: the process is ending; report how.
       const { code, signal } = await proc.exit;
+      yield* finishQa(turnId, state);
+      if (state.qa && proc.cursor) { opts?.onDecoderState?.(decoderSnapshot(state, proc.cursor)); opts?.onProgress?.(proc.cursor); }
       terminal = true;
       if (isVibeDirectSpawn) {
         // Review r1 (a5afdf302): the live-emitted done and a reattached reader's done must
@@ -1603,6 +1736,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // error event, never a thrown/rejected generator — unless a terminal event
       // already went out. The stream is unusable, so the process is stopped.
       if (!terminal) {
+        yield* finishQa(turnId, state);
         terminal = true;
         proc.kill('SIGTERM');
         // s3/t6: the vibe direct-spawn route's stdin-write gate -- classify a write/end
@@ -1735,6 +1869,23 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       yield { kind: 'error', turnId, message: `${mapper.id} turn output is not kept, so it cannot be resumed` };
       return;
     }
+    let qaState: TurnState['qa'];
+    try {
+      if (req.decoderState?.qaMode === 'blocked') qaState = restoreQa(req.cursor, {});
+      else if (req.decoderState?.qa !== undefined) qaState = restoreQa(req.cursor, req.decoderState.qa);
+      else if (req.decoderState?.qaMode === 1) qaState = restoreQa(req.cursor, {}); // Never infer fresh state from a missing checkpoint.
+      else if (req.qa?.version === 1) {
+        // Fresh mode is valid only at a verified turn-start anchor, never as a fallback
+        // for missing state at an advanced offset.
+        const start = await sessionOutput.recoverTurn(req.cursor.sessionId, turnId).catch(() => undefined);
+        const atStart = start?.generation === req.cursor.generation && start.offset === req.cursor.offset;
+        qaState = restoreQa(req.cursor, atStart ? undefined : {});
+      }
+    } catch {
+      yield { kind: 'qa-diagnostic', turnId, code: 'checkpoint-invalid', message: 'Q&A output cursor is invalid.' };
+      yield { kind: 'error', turnId, message: 'The saved Q&A output cursor cannot be resumed.', observationFailure: true };
+      return;
+    }
     const killGroup = deps.killGroup ?? defaultKillGroup;
     const pid = req.pid;
     const observe = () => observeProcess(pid, deps.isAlive, deps.processStartTime);
@@ -1807,6 +1958,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     // E202611031bd72813:S001 t5: restore the persisted decoder state instead of starting empty, so a
     // resumed read never reuses a selection id (sel-<turn>-<seq>) or loses a split marker.
     const state: TurnState = requestUuid === undefined ? {} : { requestUuid };
+    if (qaState !== undefined) state.qa = qaState;
+    let lastQaCursor = req.cursor;
     if (req.decoderState?.selectionSeq !== undefined) state.selectionSeq = req.decoderState.selectionSeq;
     if (req.decoderState?.selectionBuffer !== undefined) state.selectionBuffer = req.decoderState.selectionBuffer;
     // the native session id captured by an earlier pass (codex thread.started / claude init) survives the resume
@@ -1826,6 +1979,35 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     let sawTerminalInDrain = req.sawTerminal === true;
     try {
       opts?.onAttach?.(handle);
+      // Publish a refusal even when no native row arrives: observer recovery must not
+      // mistake a corrupt/idle decoder for permission to start Q&A again at the turn's start.
+      if (state.qa?.blocked) {
+        const diagnostics = qaEvents(turnId, state.qa.decoder.push(''), state);
+        opts?.onDecoderState?.(decoderSnapshot(state, req.cursor));
+        opts?.onProgress?.(req.cursor);
+        yield* diagnostics;
+      }
+      if (state.qa && req.sawTerminal === true && opts?.drain !== true) {
+        // A QA foreground handoff can start after an observer's terminal cursor.
+        // Reconstruct only native completion evidence in an isolated mapper state;
+        // never replay its visible events or infer success from a checkpoint boolean.
+        const prefix: TurnState = requestUuid === undefined ? {} : { requestUuid };
+        let known: Extract<TurnEvent, { kind: 'done' | 'error' }> | undefined;
+        for await (const { line } of sessionOutput.tail(req.cursor, { finished: () => true, fromTurnStart: true, beforeOffset: req.cursor.offset, signal: opts?.signal })) {
+          try { known = mapper.mapLine(line, turnId, prefix).find((e): e is Extract<TurnEvent, { kind: 'done' | 'error' }> => e.kind === 'done' || e.kind === 'error' && e.observationFailure !== true); }
+          catch { log.warn(`[chat:${mapper.id}] skipped unparseable terminal-prefix line`); }
+          if (known || aborted()) break;
+        }
+        if (aborted()) return;
+        if (known) {
+          if (!await waitForDeparture()) return;
+          if (state.sessionId === undefined && prefix.sessionId !== undefined) state.sessionId = prefix.sessionId;
+          opts?.onDecoderState?.(decoderSnapshot(state, req.cursor)); opts?.onProgress?.(req.cursor);
+          yield known.kind === 'done' ? doneEvent(known.ok, known.message, known.replayUnsafe)
+            : mapper.id === 'vibe' ? doneEvent(false, known.message, true) : known;
+          return;
+        }
+      }
       // A caller that carries no saved decoder state (a reloaded live reader) has a saved cursor
       // that holds identity but not the result: rebuild it from the turn's prefix without replaying
       // visible events. The background observer passes its decoder state and checkpoint, so it never
@@ -1852,13 +2034,15 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // E202611031bd72813:S001 t5: an ABSENT pid is not 'finished' (unverifiable) — the read ends at
       // the turn-end marker or a verified-dead recorded pid only.
       for await (const { line, cursor } of sessionOutput.tail(req.cursor, { finished: follower.check, signal: opts?.signal })) {
+        if (aborted()) return; // A buffered tail batch must still honor the saved frame boundary.
+        lastQaCursor = cursor;
         let events: TurnEvent[];
         try {
           // tail() consumes and never yields marker lines (they end its own iteration instead,
           // per its own contract) -- parseMarker(line) here is always undefined by construction;
           // kept for defense only. The real turn-end marker is read separately, below, via
           // sessionOutput.readTurnEndMarker.
-          events = parseMarker(line) !== undefined ? [] : mapper.mapLine(line, turnId, state);
+          events = mapSourceLine(mapper, line, turnId, state, cursor);
         } catch {
           log.warn(`[chat:${mapper.id}] skipped unparseable stream line`);
           continue;
@@ -1868,7 +2052,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
           // its rewind has a pre-terminal point (sync decision D8); any other follower checkpoints first.
           if ((ev.kind === 'done' || ev.kind === 'error') && opts?.drain !== true) {
             if (!await waitForDeparture()) return;
-            opts?.onDecoderState?.(decoderSnapshot(state));
+            opts?.onDecoderState?.(decoderSnapshot(state, cursor));
             opts?.onProgress?.(cursor);
           }
           // Review r2 (0196de296): mirror run()'s own conservative classification of a native
@@ -1886,13 +2070,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         }
         // decoder state FIRST, then the offset: the lifecycle saves liveTurn on both, and the
         // later (offset) save must already carry this line's decoder state — no stale-buffer window.
-        opts?.onDecoderState?.({
-          selectionSeq: state.selectionSeq ?? 0,
-          selectionBuffer: state.selectionBuffer ?? '',
-          ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),
-          ...(state.toolCommands !== undefined ? { toolCommands: { ...state.toolCommands } } : {}),
-          ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}),
-        });
+        opts?.onDecoderState?.(decoderSnapshot(state, cursor));
         opts?.onProgress?.(cursor);
       }
     } catch (err) {
@@ -1927,6 +2105,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // a genuine read error (not file-not-found) can reach this catch.
       const vibeTurnEndMarker = await sessionOutput.readTurnEndMarker(req.cursor).catch(() => undefined);
       if (vibeTurnEndMarker !== undefined) {
+        yield* finishQa(turnId, state);
+        if (state.qa) { opts?.onDecoderState?.(decoderSnapshot(state, lastQaCursor)); opts?.onProgress?.(lastQaCursor); }
         const replayUnsafe = vibeTurnEndMarker.unknown === true || vibeTurnEndMarker.vibeOutcome !== 'ok';
         yield doneEvent(!replayUnsafe, undefined, replayUnsafe ? true : undefined);
         return;
@@ -1950,14 +2130,18 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
 }
 
 /** The decoder progress a reader reports with every checkpoint (selection ids, split marker, correlations). */
-function decoderSnapshot(state: TurnState): {
+function decoderSnapshot(state: TurnState, position?: TurnCursor): {
   readonly selectionSeq: number;
   readonly selectionBuffer: string;
   readonly sessionId?: string | undefined;
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  readonly qa?: QaAdapterCheckpoint | undefined;
+  readonly qaMode?: 1 | 'blocked' | undefined;
 } {
+  const qa = position && state.qa ? qaSnapshot(state, position) : undefined;
   return {
+    ...(qa ? { qa, qaMode: qa.blocked || qa.parser.mode === 'disabled' ? 'blocked' as const : 1 as const } : {}),
     selectionSeq: state.selectionSeq ?? 0,
     selectionBuffer: state.selectionBuffer ?? '',
     ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),

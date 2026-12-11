@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-712aab0a-95fb-4786-bb7b-525d77ae88cf",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.517Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement transactional session gates and ordinary eligibility",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#587",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c5509371b9a6da57aab1c7595c7a7e35dc46ee7924e06e7bd1a43b6e326ac1b3",
+        "at": "2026-12-11T11:15:56.517Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.519Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement transactional session gates and ordinary eligibility",
+    "summary": "Reserve producer gates and enforce pending/delivery/recovery waits in the actual queue head/ack transaction and outbox explanation.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Every ordinary dispatch path rechecks gate/current lease/FIFO/capacity in one transaction, including retries/review-pane messages.",
+      "One pending chat does not globally block others; capacity6 and one execution per session remain unchanged.",
+      "Producer reservation exists before authoring/spawn and only current matching no-request/pending transfer can clear it; snapshot waits are explanatory only."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "transactional Q&A gates preserve same-session FIFO and cross-session capacity"
+      },
+      {
+        "level": "unit",
+        "name": "stale eligibility snapshots cannot bypass a new Q&A gate"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

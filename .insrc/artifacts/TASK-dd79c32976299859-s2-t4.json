@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-889c6bfd-44ce-47f4-a96e-14636012da33",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:57.996Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Render native question controls and summaries",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#559",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d3f832fcee0fd67c5d2b1a260fbdcd325d9cfda0fd7ec24a639cea882f06ffde",
+        "at": "2026-12-07T05:10:57.996Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:57.997Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Render native question controls and summaries",
+    "summary": "Implement the private QA renderer in the existing source-factory seam: single/group layout, all native controls, theme tokens, icon-only actions, keyboard navigation, first-error focus and immutable summaries.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "All 20 requiredness/type/allowed-feedback configurations render without preselected answers; single question omits tabs and groups preserve question/option ordering.",
+      "Native radio/checkbox/text controls, comment/exclusive alternative modes and optional terminal feedback follow sc1 without serializing inactive values.",
+      "Labelled roving tabs, native keyboard semantics, textarea newlines, focus/error descriptions and icon accessible names/tooltips work; icons use fixed currentColor and VS Code theme tokens.",
+      "Agent strings are escaped text, DOM ids are host-scoped, and terminal/preparing/blocked/non-owner summaries have no actionable edit controls."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: native QA controls cover all configurations and immutable terminal summaries"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: labelled tabs icon actions and escaped text preserve keyboard and theme semantics"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

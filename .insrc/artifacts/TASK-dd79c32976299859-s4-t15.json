@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-500e8736-cb3a-4c3a-ae4e-bba77776b7ee",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.549Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement accessible recovery controls and queue transfer selection",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#596",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8fb26cc7180f5e9d4c47d22f4401404a45cb2b556aa61539825ed529840cff3e",
+        "at": "2026-12-11T11:15:56.549Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.552Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement accessible recovery controls and queue transfer selection",
+    "summary": "Render the separate icon-only recovery UI and explicit transfer selection using the completed host bridge; retain existing answer/composer behavior.",
+    "size": "M",
+    "order": 15,
+    "acceptanceChecks": [
+      "Every failure exposes a working appropriate recovery/status/Stop/retry/skip/restart/cancel/new-chat/copy/export route with retained composer/outbox/local text.",
+      "Readonly accepted answers stay immutable while separate recovery controls work; stale targets/statuses cannot suppress current actions or reopen editing.",
+      "Icon-only monochrome theme controls, accessible names/tooltips/focus, uncertainty confirmation, skipped-versus-delivered labels and reload progress match saved mocks."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "recovery controls preserve readonly answers composer drafts and actionable errors"
+      },
+      {
+        "level": "integration",
+        "name": "recovery icons confirmation and transfer selection preserve accessibility and explicit intent"
+      }
+    ],
+    "planTaskId": "t15"
+  },
+  "citations": []
+}

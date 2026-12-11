@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-063a1132-5f69-4b19-9789-7635b3c890ab",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:10:58.011Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Complete cross-story qualification and BUILD handoff",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s2-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#564",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4b94205f490d78dc6997b6bfeab88db1ac62f3b8b9dfb65328709f47f9146659",
+        "at": "2026-12-07T05:10:58.012Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:58.013Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Complete cross-story qualification and BUILD handoff",
+    "summary": "Critically self-review the whole S002 implementation against approved LLD and completed S001; correct in-scope integration gaps and retain final build/test evidence.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "Every S002 ac1–ac5 maps to substantive passing cases with no skipped/missing required coverage, including acknowledgement/terminal races, malformed targets and all configured question modes.",
+      "Backend/extension typechecks, canonical build/bundle, CSP/import boundaries and affected S001/legacy chat regressions pass on a recorded stable source snapshot.",
+      "S001 canonical limits, historical resolution uniqueness, immutable state and checkpoint/decoder behavior remain intact; production authoring/durability/queue/provider cutover stay out of S002.",
+      "Self-review, generated companions and BUILD summary include complete Epic impact for s1, exact approved HLD/LLD/PLAN bindings, known test-runner limits and fixture/memory-only qualification boundaries."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "S002 backend and extension build typecheck bundle and browser import boundaries pass"
+      },
+      {
+        "level": "smoke",
+        "name": "All S002 acceptance and affected S001 legacy regression cases pass without missing or skipped required coverage"
+      },
+      {
+        "level": "smoke",
+        "name": "S002 critical self-review and qualification evidence bind the exact source snapshot and approved upstream artifacts"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

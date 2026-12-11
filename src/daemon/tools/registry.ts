@@ -35,7 +35,8 @@ export function registerTool(tool: Tool): void {
     }
   }
 
-  log.info({ id: tool.id, aliases: tool.aliases ?? [] }, 'tool registered');
+  // Every daemon thread registers every tool, so one line per tool is debug; registerDaemonTools reports the total.
+  log.debug({ id: tool.id, aliases: tool.aliases ?? [] }, 'tool registered');
 }
 
 /** Resolve a name to a canonical Tool. Honors aliases. */

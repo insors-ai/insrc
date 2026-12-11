@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-148ca5d9-d461-4148-972c-8f0d43d2a097",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.506Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement approved recovery contracts and pure reference semantics",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#582",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e6a95e3f1a734c53f2d79559fd642d996dbeaaadde95a6cfb7f46ec387cccac6",
+        "at": "2026-12-11T11:15:56.506Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.508Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement approved recovery contracts and pure reference semantics",
+    "summary": "Implement the revised sc2/sc3/sc4/sc5 type vocabulary and deterministic memory recovery behavior; retain sc1 answer semantics and normal v1 behavior.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Normal draft/resolve/delivery commands retain existing semantics; only host-authorized recover can leave needs-attention and create a new attempt or skipped disposition.",
+      "RecoveryId idempotence, identity/revision/attempt/proof checks and immutable terminal/hash/resolution hold for every action; status/Stop are not resend authority.",
+      "Keep compilation-safe existing consumers behind disabled production authoring and name intentional shared-source deltas. Only minimal exhaustiveness guards may keep existing consumers compiling; no partial production recovery is enabled."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "normal Q&A transitions preserve v1 semantics alongside authorized recovery"
+      },
+      {
+        "level": "unit",
+        "name": "recovery reference transitions preserve immutable decisions and idempotent recovery identities"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

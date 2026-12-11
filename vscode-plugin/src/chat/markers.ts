@@ -46,6 +46,8 @@ export const WAITING_LABEL = 'Waiting for the previous turn to finish';
 export function markerFor(event: TurnEvent): MarkerLine | null {
   switch (event.kind) {
     case 'assistant-delta':
+    case 'qa-request-candidate':
+    case 'qa-diagnostic':
       return null;
     case 'status':
       switch (event.phase) {

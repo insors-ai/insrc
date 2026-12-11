@@ -565,9 +565,12 @@ test('createVerifiedStore over REAL file stores: a corrupted (unreadable, unlist
     writeFileSync(head, '{"v":1,"id":"');
     assert.equal(local.get(seed.id), undefined);
     assert.equal(local.list().some((c) => c.id === seed.id), false);
-    store.append(seed.id, r('d', '2026-01-01T00:00:04.000Z')); // fallback becomes [a,c,d]
+    assert.throws(() => store.append(seed.id, r('d', '2026-01-01T00:00:04.000Z')), /protected Q&A state/,
+      'an undecodable head cannot prove the Q&A field absent; no fallback write is accepted');
+    assert.deepEqual(fallback.get(seed.id)!.transcript.map(x => x.text), ['a', 'c']);
     assert.equal(promoted.ids().has(seed.id), false, 'an unreadable local source is not proof of absence — no promotion');
     writeFileSync(head, goodHead); // head repaired
+    store.append(seed.id, r('d', '2026-01-01T00:00:04.000Z')); // retry after the raw head becomes readable
     assert.deepEqual(
       store.get(seed.id)!.transcript.map((x) => x.text).sort(),
       ['a', 'b', 'c', 'd'],

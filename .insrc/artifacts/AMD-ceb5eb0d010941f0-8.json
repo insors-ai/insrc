@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-059b9fcb-2620-422a-957a-53df5783b020",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:40:21.823Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0f21813148409b261ff6ef81685dd631b8c5e84edfb24797ca3950086cfb12f2",
+        "at": "2026-12-06T18:40:21.824Z",
+        "by": {
+          "id": "insrc:define",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T19:15:25.025Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-8 (storyBoundary.addStory for s12) in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-8",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "storyBoundary.addStory",
+      "storyId": "s12",
+      "internal": "Private implementation of s12: Security bootstrap on repository registration"
+    },
+    "rationale": "Extends Epic `language-owned-coverage-foundation-reviews` (ceb5eb0d010941f0): adds Story s12, the security bootstrap on repository registration, building on its approved DEF and HLD (sc4 review settings, sc6 pattern settlement, sc7 gatherer) and on the code in src/daemon/handler-runtime.ts (repo.add) and src/workflow/config/repo-config-store.ts (the repo-config writer).",
+    "proposedBy": {
+      "workflow": "define",
+      "runId": "wf-1796582373748-xmvmxt",
+      "storyId": "s12",
+      "stepId": "scope.assess"
+    },
+    "proposedAt": "2026-12-06T18:40:21.820Z"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:360",
+      "quotedText": "'repo.add': async (params) => {"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:430",
+      "quotedText": "'repo.remove': async (params) => {"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/config/repo-config-store.ts:224",
+      "quotedText": "export function writeRepoEntryKeys("
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:416",
+      "quotedText": "const buildDefaults: BuildDefaultsOutcome = await applyBuildDefaults("
+    },
+    {
+      "id": "c5",
+      "kind": "doc",
+      "ref": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/HLD.md:518",
+      "quotedText": "**Phase G: other tools stop guessing, after TypeScript**"
+    }
+  ]
+}

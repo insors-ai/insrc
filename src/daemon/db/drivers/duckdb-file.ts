@@ -47,7 +47,7 @@ import { clampFileLimit } from './file-common.js';
 import { POSTGRES_DIALECT, compileAggregateExprs, compileDistinct, compileWhere, executeCorrelationMatrix, executeHistogram, executeOutliers, executeTemporalTrend, readAggregateRow, readDistinctCount, readDistinctRows, } from './rdbms-common.js';
 import type { OrchestratorDeps } from './rdbms-common.js';
 import { inferShape } from './shape-common.js';
-import { savedCacheIdentity, ensureCached } from '../converter-cache.js';
+import { savedCacheIdentity, ensureCached, withCacheRead } from '../converter-cache.js';
 import { avroConverter } from './converters/avro.js';
 import { bsonConverter } from './converters/bson.js';
 import { fixedWidthConverter } from './converters/fixed-width.js';
@@ -290,7 +290,6 @@ class DuckDBFileDriver implements FileDriver {
 	private readonly schemaCache = new Map<string, SchemaDescription>();
 	private memoryReady: Promise<void> | undefined;
 	private closed = false;
-	private readonly cachePins = new Map<string, () => void>();
 	constructor(readonly id: string, kind: DuckDBFileKind, private readonly path: string, private readonly csvOpts: ResolvedCsvOptions, private readonly isDirectory: boolean, private readonly recursive: boolean, private readonly hivePartitioning: boolean, private readonly execution: OwnedFileExecutionResource, private readonly sourcePaths: readonly string[], private readonly connectionOptions: Readonly<Record<string, unknown>> | undefined, context?: DriverFactoryContext) {
 		this.#runtimeLog = driverResourceLog('db-duckdb-file', context);
 		this.kind = kind;
@@ -305,17 +304,18 @@ class DuckDBFileDriver implements FileDriver {
 		const cacheKey = this.kind === 'xlsx' && !this.isDirectory ? target ?? '' : '';
 		if (this.execution.policy.persistence === 'memory-only' && this.schemaCache.has(cacheKey))
 			return this.schemaCache.get(cacheKey)!;
-		const readPath = await this.readerPath(target);
-		const expr = this.readerExpr();
-		const sql = `DESCRIBE SELECT * FROM ${expr}`;
-		this.#runtimeLog.emit('debug', () => ({ fields: { id: this.id, sql }, message: 'describe' }));
-		const rows = await this.execution.withConnection(async (conn) => {
-			const reader = await conn.runAndReadAll(sql, [readPath]);
-			return reader.getRowObjects();
+		const rows = await this.withReader(target, async (readPath) => {
+			const sql = `DESCRIBE SELECT * FROM ${this.readerExpr()}`;
+			this.#runtimeLog.emit('debug', () => ({ fields: { id: this.id, sql }, message: 'describe' }));
+			const described = await this.execution.withConnection(async (conn) => {
+				const reader = await conn.runAndReadAll(sql, [readPath]);
+				return reader.getRowObjects();
+			});
+			if (described.length === 0) {
+				throw new Error(`data-driver: ${this.kind} '${readPath}' has no columns`);
+			}
+			return described;
 		});
-		if (rows.length === 0) {
-			throw new Error(`data-driver: ${this.kind} '${readPath}' has no columns`);
-		}
 		const columns: ColumnDescription[] = rows.map(r => ({
 			name: String(r['column_name']),
 			type: String(r['column_type']),
@@ -338,7 +338,6 @@ class DuckDBFileDriver implements FileDriver {
 		const schema = await this.describe(target);
 		const cols = schema.columns.map(c => c.name);
 		const limit = clampFileLimit(opts.limit);
-		const readPath = await this.readerPath(target);
 		const expr = this.readerExpr();
 		// WHERE compiled via the same compileWhere helper RDBMS drivers
 		// use -- structured clauses, parametrised values, column names
@@ -348,11 +347,10 @@ class DuckDBFileDriver implements FileDriver {
 		const whereText = where.text === '' ? '' : ` ${where.text}`;
 		const sql = `SELECT * FROM ${expr}${whereText} LIMIT ${limit}`;
 		this.#runtimeLog.emit('debug', () => ({ fields: { id: this.id, sql }, message: 'sample' }));
-		const params = [readPath, ...where.values];
-		const rows = await this.execution.withConnection(async (conn) => {
-			const reader = await conn.runAndReadAll(sql, params as never[]);
+		const rows = await this.withReader(target, (readPath) => this.execution.withConnection(async (conn) => {
+			const reader = await conn.runAndReadAll(sql, [readPath, ...where.values] as never[]);
 			return normalizeBigInts(reader.getRowObjects());
-		});
+		}));
 		return {
 			target: target ?? this.displayTarget(),
 			columns: cols,
@@ -368,13 +366,12 @@ class DuckDBFileDriver implements FileDriver {
 		// So: pull a sample via DuckDB (fast streaming), run the
 		// existing inferShape over the materialised rows.
 		const limit = Math.min(Math.max(1, opts.limit), 1000);
-		const readPath = await this.readerPath();
 		const expr = this.readerExpr();
 		const sql = `SELECT * FROM ${expr} LIMIT ${limit}`;
-		const rows = await this.execution.withConnection(async (conn) => {
+		const rows = await this.withReader(undefined, (readPath) => this.execution.withConnection(async (conn) => {
 			const reader = await conn.runAndReadAll(sql, [readPath]);
 			return normalizeBigInts(reader.getRowObjects()) as readonly unknown[];
-		});
+		}));
 		return inferShape(rows);
 	}
 	async aggregate(target: string | undefined, request: AggregateRequest): Promise<AggregateResult> {
@@ -386,31 +383,28 @@ class DuckDBFileDriver implements FileDriver {
 		// parameter resolution unambiguous when the SELECT list contains
 		// `$N` references (count_where) before the FROM clause.
 		const aggExprs = compileAggregateExprs(request, cols, POSTGRES_DIALECT, 2);
-		const readPath = await this.readerPath(target);
 		const expr = this.readerExprWithPathParam('$1');
 		const whereStart = 2 + aggExprs.values.length;
 		const where = compileWhere(request.where ?? [], cols, POSTGRES_DIALECT, whereStart);
 		const whereClause = where.text === '' ? '' : ` ${where.text}`;
 		const sql = `SELECT ${aggExprs.exprs.join(', ')} FROM ${expr}${whereClause}`;
 		this.#runtimeLog.emit('debug', () => ({ fields: { id: this.id, sql }, message: 'aggregate' }));
-		const params = [readPath, ...aggExprs.values, ...where.values];
-		const row = await this.execution.withConnection(async (conn) => {
-			const reader = await conn.runAndReadAll(sql, params as never[]);
+		const row = await this.withReader(target, (readPath) => this.execution.withConnection(async (conn) => {
+			const reader = await conn.runAndReadAll(sql, [readPath, ...aggExprs.values, ...where.values] as never[]);
 			const first = reader.getRowObjects()[0] as Readonly<Record<string, unknown>> | undefined;
 			return first === undefined ? undefined : normalizeBigInts(first);
-		});
+		}));
 		return { target: target ?? this.displayTarget(), values: readAggregateRow(row, aggExprs.keys) };
 	}
 	async distinct(target: string | undefined, request: DistinctRequest): Promise<DistinctResult> {
 		const schema = await this.describe(target);
 		const cols = schema.columns.map(c => c.name);
-		const readPath = await this.readerPath(target);
 		// FROM clause is the reader-function expression; pass it as
 		// `asTableExpr` so compileDistinct doesn't quote-target the
 		// connection path (which isn't a SQL identifier).
 		const compiled = compileDistinct(target ?? this.displayTarget(), request, cols, POSTGRES_DIALECT, { asTableExpr: this.readerExpr() });
 		this.#runtimeLog.emit('debug', () => ({ fields: { id: this.id }, message: 'distinct' }));
-		const [countRow, valueRows] = await this.execution.withConnection(async (conn) => {
+		const [countRow, valueRows] = await this.withReader(target, (readPath) => this.execution.withConnection(async (conn) => {
 			const cReader = await conn.runAndReadAll(compiled.distinctCountSql, [readPath]);
 			const vReader = await conn.runAndReadAll(compiled.topValuesSql, [readPath]);
 			const cRaw = cReader.getRowObjects()[0] as Readonly<Record<string, unknown>> | undefined;
@@ -419,7 +413,7 @@ class DuckDBFileDriver implements FileDriver {
 				cRaw === undefined ? undefined : normalizeBigInts(cRaw),
 				normalizeBigInts(vRaw),
 			] as const;
-		});
+		}));
 		return {
 			target: target ?? this.displayTarget(),
 			column: request.column,
@@ -430,25 +424,24 @@ class DuckDBFileDriver implements FileDriver {
 	async histogram(target: string | undefined, request: HistogramRequest): Promise<HistogramResult> {
 		const schema = await this.describe(target);
 		const cols = schema.columns.map(c => c.name);
-		return executeHistogram(request, await this.orchestratorDeps(target, cols));
+		return executeHistogram(request, this.orchestratorDeps(target, cols));
 	}
 	async correlationMatrix(target: string | undefined, request: CorrelationMatrixRequest): Promise<CorrelationMatrixResult> {
 		const schema = await this.describe(target);
 		const cols = schema.columns.map(c => c.name);
-		return executeCorrelationMatrix(request, await this.orchestratorDeps(target, cols));
+		return executeCorrelationMatrix(request, this.orchestratorDeps(target, cols));
 	}
 	async outliers(target: string | undefined, request: OutlierRequest): Promise<OutlierResult> {
 		const schema = await this.describe(target);
 		const cols = schema.columns.map(c => c.name);
-		return executeOutliers(request, await this.orchestratorDeps(target, cols));
+		return executeOutliers(request, this.orchestratorDeps(target, cols));
 	}
 	async temporalTrend(target: string | undefined, request: TemporalTrendRequest): Promise<TemporalTrendResult> {
 		const schema = await this.describe(target);
 		const cols = schema.columns.map(c => c.name);
-		return executeTemporalTrend({ ...await this.orchestratorDeps(target, cols), request });
+		return executeTemporalTrend({ ...this.orchestratorDeps(target, cols), request });
 	}
-	private async orchestratorDeps(target: string | undefined, cols: readonly string[]): Promise<OrchestratorDeps> {
-		const readPath = await this.readerPath(target);
+	private orchestratorDeps(target: string | undefined, cols: readonly string[]): OrchestratorDeps {
 		const fromExpr = this.readerExprWithPathParam('$1');
 		return {
 			target: target ?? this.displayTarget(),
@@ -457,32 +450,22 @@ class DuckDBFileDriver implements FileDriver {
 			asTableExpr: fromExpr,
 			paramStartIndex: 2,
 			aggregate: (req) => this.aggregate(target, req),
-			runRows: async (sql, values) => {
-				const params = [readPath, ...values];
-				return await this.execution.withConnection(async (conn) => {
-					const reader = await conn.runAndReadAll(sql, params as never[]);
-					return normalizeBigInts(reader.getRowObjects() as readonly Readonly<Record<string, unknown>>[]);
-				});
-			},
+			runRows: (sql, values) => this.withReader(target, (readPath) => this.execution.withConnection(async (conn) => {
+				const reader = await conn.runAndReadAll(sql, [readPath, ...values] as never[]);
+				return normalizeBigInts(reader.getRowObjects() as readonly Readonly<Record<string, unknown>>[]);
+			})),
 		};
 	}
 	async close(): Promise<void> {
 		this.closed = true;
 		this.schemaCache.clear();
-		try {
-			await this.execution.close();
-		}
-		finally {
-			for (const release of this.cachePins.values())
-				release();
-			this.cachePins.clear();
-		}
+		await this.execution.close();
 	}
 	// ---------------------------------------------------------------------------
 	// Helpers
 	// ---------------------------------------------------------------------------
 	/** SQL `read_xxx(?, ...)` expression. The `?` binds to the
-	 *  caller-provided path / glob from `readerPath()`. */
+	 *  caller-provided path / glob from `withReader()`. */
 	private displayTarget(): string {
 		return this.execution.policy.persistence === 'memory-only' ? this.id : this.path;
 	}
@@ -503,29 +486,39 @@ class DuckDBFileDriver implements FileDriver {
 		return this.readerExpr().replace('?', placeholder);
 	}
 	/**
-	 * Resolve the path / glob bound to the reader function's first
-	 * parameter. For native kinds this is sync and trivial. For
-	 * converted kinds it stages the source through the converter
-	 * cache (Phase 2 + 3) -- so the SQL always reads cached Parquet,
-	 * never the original.
+	 * Run `read` with the path / glob bound to the reader function's first
+	 * parameter. For converted kinds the source is staged through the
+	 * converter cache, so the SQL always reads cached Parquet, never the
+	 * original; the copies are kept (on every thread) until `read` settles,
+	 * and no longer. `read` must not start another read of this driver.
 	 *
 	 * `target` is honored for xlsx (Phase 2.5): each sheet becomes a
 	 * separate Parquet, and `target` selects which one. For every
 	 * other kind `target` is ignored (the connection is already a
 	 * single logical table).
 	 */
-	private async readerPath(target?: string): Promise<string | ReturnType<typeof listValue>> {
+	private async withReader<T>(target: string | undefined, read: (readPath: string | ReturnType<typeof listValue>) => Promise<T>): Promise<T> {
 		if (this.closed)
 			throw new Error('File driver closed');
 		if (this.execution instanceof MemoryFileExecution) {
 			const execution = this.execution;
 			await this.loadMemoryReader(execution);
-			return execution.table(this.kind === 'xlsx' && !this.isDirectory ? target : undefined);
+			return read(await execution.table(this.kind === 'xlsx' && !this.isDirectory ? target : undefined));
 		}
-		if (!isConvertedKind(this.kind)) {
-			return resolveReaderPath(this.kind, this.path, this.isDirectory, this.recursive);
+		const kind = this.kind;
+		if (!isConvertedKind(kind)) {
+			return read(await resolveReaderPath(kind, this.path, this.isDirectory, this.recursive));
 		}
-		return this.ensureConvertedAndGlob(this.kind, target);
+		return withCacheRead(async () => {
+			const releases: (() => void)[] = [];
+			try {
+				return await read(await this.ensureConvertedAndGlob(kind, releases, target));
+			}
+			finally {
+				for (const release of releases)
+					release();
+			}
+		});
 	}
 	private async loadMemoryReader(execution: MemoryFileExecution): Promise<void> {
 		if (this.closed) throw new Error('File driver closed');
@@ -550,25 +543,20 @@ class DuckDBFileDriver implements FileDriver {
 	 * tree. `target` is not yet plumbed for directory-of-xlsx --
 	 * uncommon enough to defer.
 	 */
-	private async cacheSource(kind: 'avro' | 'bson' | 'fixed-width' | 'xlsx', source: string): Promise<string> {
+	private async cacheSource(kind: 'avro' | 'bson' | 'fixed-width' | 'xlsx', source: string, releases: (() => void)[]): Promise<string> {
 		const identity = await savedCacheIdentity(this.execution.policy, source, kind);
 		const lease = await ensureCached(identity, async (input, dest) => {
 			const result = await CONVERTERS[kind].convertFile(input, dest, this.connectionOptions);
 			return { rowCount: result.rowCount, durationMs: result.durationMs };
 		});
-		if (this.closed) {
-			lease.release();
+		releases.push(lease.release);
+		if (this.closed)
 			throw new Error('File driver closed');
-		}
-		if (this.cachePins.has(lease.path))
-			lease.release();
-		else
-			this.cachePins.set(lease.path, lease.release);
 		return lease.path;
 	}
-	private async ensureConvertedAndGlob(kind: 'avro' | 'bson' | 'fixed-width' | 'xlsx', target?: string): Promise<string | ReturnType<typeof listValue>> {
+	private async ensureConvertedAndGlob(kind: 'avro' | 'bson' | 'fixed-width' | 'xlsx', releases: (() => void)[], target?: string): Promise<string | ReturnType<typeof listValue>> {
 		if (!this.isDirectory) {
-			const dest = await this.cacheSource(kind, this.path);
+			const dest = await this.cacheSource(kind, this.path, releases);
 			if (kind !== 'xlsx')
 				return dest;
 			if (target) {
@@ -583,7 +571,7 @@ class DuckDBFileDriver implements FileDriver {
 		const sources = await walkSourceTree(this.path, { recursive: this.recursive, ...(pattern === undefined ? {} : { pattern }) });
 		const outputs: string[] = [];
 		for (const source of sources) {
-			const dest = await this.cacheSource(kind, source);
+			const dest = await this.cacheSource(kind, source, releases);
 			if (kind === 'xlsx')
 				for (const sheet of (await readdir(dest)).filter(name => name.endsWith('.parquet')).sort())
 					outputs.push(join(dest, sheet));

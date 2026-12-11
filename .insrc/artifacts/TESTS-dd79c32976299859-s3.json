@@ -1,0 +1,1134 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 25,
+        "contentHash": "205fdf0f0f9a358612a3be32d6601984b74b64344a741b8cf3ad7e861433c80d",
+        "at": "2026-12-08T13:49:23.851Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "createdAt": "2026-12-07T13:51:07.672Z",
+    "updatedAt": "2026-12-08T13:49:23.778Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "epicSlug": "present-structured-q-chat",
+    "revision": 25
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "b9d65619d",
+        "ranAt": "2026-12-07T13:51:07.672Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "persisted Q&A validation preserves exact shared semantics and component bounds",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+                "title": "persisted Q&A validation preserves exact shared semantics and component bounds",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+                "title": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 741,
+            "titles": [
+              {
+                "title": "persisted Q&A validation preserves exact shared semantics and component bounds",
+                "result": "pass"
+              },
+              {
+                "title": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "eecfde49a",
+        "ranAt": "2026-12-07T14:02:51.676Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Q&A acknowledgement follows durable publication and directory synchronization",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+                "title": "Q&A acknowledgement follows durable publication and directory synchronization",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "publication-stage failures distinguish definite refusal from uncertainty",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+                "title": "publication-stage failures distinguish definite refusal from uncertainty",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "native session publication requires real synchronization and existing lock identity",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-files.integration.test.ts",
+                "title": "native session publication requires real synchronization and existing lock identity",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-files.integration.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 626,
+            "titles": [
+              {
+                "title": "native session publication requires real synchronization and existing lock identity",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 321,
+            "titles": [
+              {
+                "title": "Q&A acknowledgement follows durable publication and directory synchronization",
+                "result": "pass"
+              },
+              {
+                "title": "publication-stage failures distinguish definite refusal from uncertainty",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "98f9d6c09",
+        "ranAt": "2026-12-07T14:54:57.780Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "generic stale and forged session saves cannot replace canonical Q&A",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+                "title": "generic stale and forged session saves cannot replace canonical Q&A",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Q&A retention repair replay and metadata writes preserve state and durability",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+                "title": "Q&A retention repair replay and metadata writes preserve state and durability",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 561,
+            "titles": [
+              {
+                "title": "generic stale and forged session saves cannot replace canonical Q&A",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A retention repair replay and metadata writes preserve state and durability",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "3cbdf7d99",
+        "ranAt": "2026-12-07T15:11:27.696Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "durable Q&A transitions match S001 memory behavior across historical decisions",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "durable Q&A transitions match S001 memory behavior across historical decisions",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "independent response budget and committed-row integrity hold at the file boundary",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 706,
+            "titles": [
+              {
+                "title": "durable Q&A transitions match S001 memory behavior across historical decisions",
+                "result": "pass"
+              },
+              {
+                "title": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+                "result": "pass"
+              },
+              {
+                "title": "independent response budget and committed-row integrity hold at the file boundary",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "09e15fb07",
+        "ranAt": "2026-12-07T15:22:13.751Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+                "title": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+                "title": "maximum request anchors and owner revocation preserve host boundaries",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "admission anchors are durable idempotent and inert before canonical head publication",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+                "title": "admission anchors are durable idempotent and inert before canonical head publication",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 954,
+            "titles": [
+              {
+                "title": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+                "result": "pass"
+              },
+              {
+                "title": "admission anchors are durable idempotent and inert before canonical head publication",
+                "result": "pass"
+              },
+              {
+                "title": "maximum request anchors and owner revocation preserve host boundaries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "e0037626a",
+        "ranAt": "2026-12-08T05:01:36.096Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "all session wrappers forward or refuse Q&A capability without generic-save fallback",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "all session wrappers forward or refuse Q&A capability without generic-save fallback",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "native completed retention preserves unsupported live and unreadable Q&A homes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "retention cannot resolve conflicting Q&A authority in any physical root pair",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+                "title": "root retargeting cannot hide acknowledged Q&A or redirect publication cleanup",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+                "title": "nested merge (write target > other project-side candidate > legacy global): continuity across a root flip",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+                "title": "createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+                "title": "createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 726,
+            "titles": [
+              {
+                "title": "new sessions (create/draft + first save) go only to the project-local primary",
+                "result": "pass"
+              },
+              {
+                "title": "list() merges legacy + primary, deduplicated by id with the primary winning",
+                "result": "pass"
+              },
+              {
+                "title": "get()/hasMessages() fall back to the legacy store",
+                "result": "pass"
+              },
+              {
+                "title": "writes to an existing legacy session stay in the legacy store (no copy into the project)",
+                "result": "pass"
+              },
+              {
+                "title": "writes to a primary-owned session stay in the primary store",
+                "result": "pass"
+              },
+              {
+                "title": "activeChats() merges both stores, deduplicated by id with the primary winning",
+                "result": "pass"
+              },
+              {
+                "title": "hasMessages is owner-routed: a legacy copy does not add messages to a primary-owned id",
+                "result": "pass"
+              },
+              {
+                "title": "activeChats precedence: a legacy active record does not resurface a primary-owned (purged) id",
+                "result": "pass"
+              },
+              {
+                "title": "list() is ordered by updatedAt descending across both stores",
+                "result": "pass"
+              },
+              {
+                "title": "nested merge (write target > other project-side candidate > legacy global): continuity across a root flip",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: continuation keeps every row; local root byte-identical when unsafe",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted session keeps the fallback as its home after the local root verifies safe again",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: seeding out of an UNSAFE local root does not repair (truncate) its torn rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: get -> append -> save(original object) keeps the appended row (no whole-write drop)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a session-specific write-guard refusal on the (root-safe) local root redirects to the fallback — never dropped",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a refused append on an existing local session redirects WITHOUT duplicating the row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an unsafe append handoff UNIONS divergent rows from both stores — no source-only row is lost",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: if the fallback cannot persist the session, the handoff is NOT recorded (the local source stays readable)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: rows with the same fields in a different property order are ONE row (stable key)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a FAILED union seed followed by a successful fallback append does NOT promote (incomplete copy must not hide local-only rows)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an UNREADABLE local source (listed but get() fails) blocks promotion of an incomplete copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: a corrupted (unreadable, unlisted) local head blocks promotion of an incomplete copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: intact local head with a MISSING rows file is damaged, not empty — blocks promotion",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id still unions local-only rows added after promotion, but stays suppressed after fallback eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: appending a row identical to an existing one persists TWO rows (multiplicity); a cross-writer retry of the same row is still deduped at the disk level",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id with a transiently UNREADABLE fallback still reads the local copy (only positive eviction suppresses it)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: suppression needs BOTH a positive eviction record AND fallback-list omission — a partial record or an orphan marker never hides local history",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a write-ahead eviction RECORD on an unreadable-but-present fallback head does NOT suppress the local copy — only a truly deleted fallback copy does",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promotion whose durable append FAILED is not trusted, is retried on the next write, and only a durable promotion survives a reload to suppress an evicted fallback copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: save options (replaceFrom) survive a forwarding wrapper like extension noteIds — a replay cut through it does not resurrect discarded rows",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut saved into the FALLBACK home also trims the stale local copy (promoted reads must not resurrect the discarded segment)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): ordinary incremental saves through the verified wrapper re-read the rows file ZERO times",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut into the fallback home is NOT resurrected by promoted reads even when the local trim is refused (git guard)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut during the INITIAL fallback handoff does not resurrect discarded rows (seed honors the cut, read honors the persisted replayFrom)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: the persisted replayFrom marker survives a later ordinary save (cut == baseLen does not clear it)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom — a later cut at a larger index does not resurrect the first discarded region",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: after a replay handoff, a later ORDINARY save does not seed the discarded rows back (seed honors the persisted replayFrom, not just the current option)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: local-root RECOVERY after a failed promotion does not resurrect discarded rows (write side honors the persisted marker)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: with conflicting persisted markers (local cut 1, fallback cut 2) the EARLIEST cut wins on reads",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: an authoritative LOCAL replacement (local marker set, stale fallback) is NOT complete — eviction refused",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store: ordinary incremental saves through the verified wrapper do not re-read the rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore + file store: an explicit replay cut (save with replaceFrom) replaces the discarded segment without resurrecting it, keeping the concurrent suffix",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a fallback-created id stays in the fallback for its lifetime — after the local root recovers, get() and list() agree on the same head",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: across a reload the guard still refuses an undurable promotion, then evicts only with a durable promotion + write-ahead eviction record",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: an INCOMPLETE fallback copy (local-only rows missing) is never evicted behind a local sibling",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (get() undefined) still blocks the eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and merges destination-surplus rows into it once",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted read preserves multiplicity in a fallback copy even when the local copy is absent",
+                "result": "pass"
+              },
+              {
+                "title": "merged history feed: one list() + N hasMessages costs O(1) head scans per store",
+                "result": "pass"
+              },
+              {
+                "title": "shouldRemoveAssetsOnEvict: assets go only when NO owner retains the head",
+                "result": "pass"
+              },
+              {
+                "title": "merged history (list + hasMessages) never reads/truncates rows files — ownership comes from heads",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: append/setStatus while local is safe never resurrect fallback rows beyond the local replayFrom marker",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over file stores (fake fs): incremental saves with a RETAINED dual copy re-read neither rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay saved to the fallback while promotion recording FAILS is still the authoritative copy on reads (both copies marked, fallback newer)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: continuation after root recovery keeps the fallback replay replacement (both copies marked, equal marker, fallback newer)",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fallback (equal replayFrom) is NOT complete — eviction refused",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replay authority on equal markers uses the persisted SAVE time, not row timestamps (concurrent suffix ties)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of a retained PRE-REPLAY object does not resurrect the discarded row (destination marker cuts the supplied copy)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of an already-MARKED stale clone does not overwrite a newer marked replacement (equal replayFrom, destination saved later)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows, same root): a retained object saved after ANOTHER window replayed does not resurrect the discarded row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows, same root): a retained MARKED object saved after another window replayed does not resurrect the discarded row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of an unmarked stale clone LONGER than the destination does not resurrect discarded rows beyond the replay cut",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): get() after a handoff-seeded save re-reads the rows file ZERO times",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh message appended to the retained object AFTER another window replayed survives reconciliation",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): fresh append survives a LONGER cross-window replay; and a cross-window append is not hidden by the lastSaved fast path",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: saving a stale pre-replay clone does not clear the persisted replayFrom marker",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an explicit replay save keeps its ADVANCED checkpoint fields while forcing the earliest replayFrom",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh append on a merely LOADED (never saved here) object survives another window replay",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replay tail keeps the multiplicity of a fresh row identical to a pre-cut row; intervening get() does not orphan the retained baseline",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a repeated get() of the same grown object does not reclassify the fresh append as baseline",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a retained object SAVED SHORTER keeps the shrunk baseline — a later fresh append survives",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh row identical to the destination row at the SAME index keeps its multiplicity",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): concurrent appends keep disk order in the saved object (no cache/disk divergence)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: recovery seed transfers the AUTHORITATIVE copy checkpoint (newer generation/offset on equal markers), not the destination stale one",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: recovery seed persists an advanced checkpoint even when transcript and replayFrom are identical",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save cannot regress the authoritative checkpoint cursor (gen/offset)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save does not resurrect consumed optional checkpoint fields (selectionBuffer)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an explicit replay save keeps its new checkpoint even when the persisted lastActivityAt is newer",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save never regresses the persisted replayFrom marker (earliest wins)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a damaged destination (rows lost, head kept) is re-seeded from the intact fallback instead of silently dropping an append",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut at exactly the retained object tracked count truncates disk rows another window appended (replaceFrom == count)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replaceFrom beyond a retained object tracked count still truncates externally appended disk rows",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a get() between another window append and a save does not mask the divergence (no cached incomplete history)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): after a cross-window reconciliation, incremental saves keep zero rereads",
+                "result": "pass"
+              },
+              {
+                "title": "a later replay turn owns the full transcript, checkpoint and summary in either root",
+                "result": "pass"
+              },
+              {
+                "title": "an unmarked done local head owns its id before the active purge and suppresses a running fallback",
+                "result": "pass"
+              },
+              {
+                "title": "merged history and its message filter read the durable promotion file once per batch",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 805,
+            "titles": [
+              {
+                "title": "all session wrappers forward or refuse Q&A capability without generic-save fallback",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories",
+                "result": "pass"
+              },
+              {
+                "title": "native completed retention preserves unsupported live and unreadable Q&A homes",
+                "result": "pass"
+              },
+              {
+                "title": "retention cannot resolve conflicting Q&A authority in any physical root pair",
+                "result": "pass"
+              },
+              {
+                "title": "root retargeting cannot hide acknowledged Q&A or redirect publication cleanup",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "e2838a814",
+        "ranAt": "2026-12-08T05:21:01.170Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Q&A transcript references paginate and deduplicate without affecting legacy roles",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+                "title": "Q&A transcript references paginate and deduplicate without affecting legacy roles",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "canonical terminal history and unsupported reference fallback remain nonactionable",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+                "title": "canonical terminal history and unsupported reference fallback remain nonactionable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 725,
+            "titles": [
+              {
+                "title": "Q&A transcript references paginate and deduplicate without affecting legacy roles",
+                "result": "pass"
+              },
+              {
+                "title": "canonical terminal history and unsupported reference fallback remain nonactionable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "9c69be683",
+        "ranAt": "2026-12-08T05:29:18.530Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "normal chat restoration binds saved Q&A drafts under a fresh owned view",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+                "title": "normal chat restoration binds saved Q&A drafts under a fresh owned view",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+                "title": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "storage-only integration cannot enable authoring provider delivery or permissions",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+                "title": "storage-only integration cannot enable authoring provider delivery or permissions",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1285,
+            "titles": [
+              {
+                "title": "normal chat restoration binds saved Q&A drafts under a fresh owned view",
+                "result": "pass"
+              },
+              {
+                "title": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path",
+                "result": "pass"
+              },
+              {
+                "title": "storage-only integration cannot enable authoring provider delivery or permissions",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "7d54b6f1c",
+        "ranAt": "2026-12-08T05:45:19.372Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+                "title": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "independent file writers reject stale views and recover after proven owner exit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+                "title": "independent file writers reject stale views and recover after proven owner exit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+                "title": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 20296,
+            "titles": [
+              {
+                "title": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent",
+                "result": "pass"
+              },
+              {
+                "title": "independent file writers reject stale views and recover after proven owner exit",
+                "result": "pass"
+              },
+              {
+                "title": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "ff70e0369",
+        "ranAt": "2026-12-08T05:56:12.540Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+                "title": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "delayed real file operations preserve retry decline read-only and navigation fences",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+                "title": "delayed real file operations preserve retry decline read-only and navigation fences",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 21754,
+            "titles": [
+              {
+                "title": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle",
+                "result": "pass"
+              },
+              {
+                "title": "delayed real file operations preserve retry decline read-only and navigation fences",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t11",
+        "commit": "1e3da7154",
+        "ranAt": "2026-12-08T06:06:47.398Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native durable Q&A input tab and acknowledgement meet reference performance budgets",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts",
+                "title": "native durable Q&A input tab and acknowledgement meet reference performance budgets",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 63698,
+            "titles": [
+              {
+                "title": "native durable Q&A input tab and acknowledgement meet reference performance budgets",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t12",
+        "commit": "ed8fdde6a",
+        "ranAt": "2026-12-08T13:49:23.778Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "S003 canonical backend extension builds and browser import boundaries pass",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json"
+            }
+          },
+          {
+            "name": "S003 all required current and affected predecessor cases pass without missing or skipped coverage",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json"
+            }
+          },
+          {
+            "name": "S003 qualification and critical self-review bind exact sources approved artifacts and retained evidence",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

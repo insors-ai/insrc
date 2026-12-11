@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6ec1d008-4df5-423b-b586-c7f6f8da05e1",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.564Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify transfer and attachment publication crash recovery",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t12",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t13",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t15",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t17",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#599",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e63a085ec69ed92e17822261cd3d89fb5a7a052040d82845c74d23f75ff84095",
+        "at": "2026-12-11T11:15:56.564Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.566Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify transfer and attachment publication crash recovery",
+    "summary": "Use the owned crash harness for destination/copy/queue-transfer boundaries and source-retention races.",
+    "size": "M",
+    "order": 18,
+    "acceptanceChecks": [
+      "Actually crash/fault destination head, transfer reservation, each attachment copy/sync, queue commit/receipt/view-switch boundary; cold readers preserve source-or-destination state without lost/duplicate work.",
+      "Concurrent claim/change refuses transfer atomically; staged pins prevent premature eviction/sweep, and destination attachments survive source deletion after completion.",
+      "All children/temp copies/profiles are owned and closed; retained per-boundary hashes and evidence distinguish real native proof from fixture-order checks."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native recovery transfer crashes preserve messages and destination attachment custody"
+      },
+      {
+        "level": "integration",
+        "name": "transfer staging pins and cleanup survive source retention races"
+      }
+    ],
+    "planTaskId": "t18"
+  },
+  "citations": []
+}

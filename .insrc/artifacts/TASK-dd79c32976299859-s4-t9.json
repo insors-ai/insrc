@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b133caa0-4288-4daf-8e09-6c618dd53dd4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.526Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Coordinate explicit retry skip restart and cancellation",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#590",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "9d50845461ab319dca9a9223d1dbd72823a7325c6790ac0e645da4d3aed4ed74",
+        "at": "2026-12-11T11:15:56.526Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.528Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Coordinate explicit retry skip restart and cancellation",
+    "summary": "Bind the approved delivery-changing recovery actions to canonical proof/CAS and current queue attempts.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "Retry uses the identical accepted response in a distinct explicit attempt; skip commits non-delivery without claiming success or a provider call.",
+      "Restart uses a user-authorized fresh native binding after verified old exit, preserving history and approval ceiling; no silent provider retarget/grant.",
+      "Cancel applies only before terminal; valid pending/stalled requests and invalid staging have correct separate outcomes/discard. Partial/uncertain recovery remains actionable and idempotent."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "explicit retry skip restart and cancellation preserve immutable Q&A outcomes"
+      },
+      {
+        "level": "integration",
+        "name": "conflicting recovery commands and stale generations cannot create a second attempt"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

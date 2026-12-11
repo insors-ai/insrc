@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-34512dd2-1787-4f27-84be-6b65c4858fca",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.760Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Qualify disk-backed browser restoration and retry behavior",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#576",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "69404e26a54f60c851d8c9f5811adb4d8544443523b6f0ae3b6b16743ad27008",
+        "at": "2026-12-07T13:43:06.761Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.762Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify disk-backed browser restoration and retry behavior",
+    "summary": "Drive actual nonce shell and real file binding for supported/read-only restore, all immutable outcomes, separate corrections, stale views and delayed/refused publication; no memory-store substitution.",
+    "size": "M",
+    "order": 10,
+    "acceptanceChecks": [
+      "Actual browser tests exercise supported and read-only restore, repeated ready/pagination, all terminal kinds and separate correction row with no provider/permission side effects.",
+      "2.3second writes crossing both retry clocks preserve local text, exact write counts, Reject/Cancel fences, read-only latches and tab/focus."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle"
+      },
+      {
+        "level": "integration",
+        "name": "delayed real file operations preserve retry decline read-only and navigation fences"
+      }
+    ],
+    "planTaskId": "t10"
+  },
+  "citations": []
+}

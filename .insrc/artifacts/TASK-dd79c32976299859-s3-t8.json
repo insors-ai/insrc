@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-4681f618-8453-4b4f-8632-54ffd832510c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.753Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Bind durable Q&A to ordinary chat restoration",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#574",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4c19f25576d0da047ae4d39b0fb7af74684d2b0c50ba674115dfca08d0cc8387",
+        "at": "2026-12-07T13:43:06.754Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.755Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Bind durable Q&A to ordinary chat restoration",
+    "summary": "Replace production restore's lack of durable binding for supported saved state with the sc4 binding, fresh generation/target ownership and existing S002 controllers; retain memory injection only for tests.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "Switch/reopen/ready/panel reload/fresh host and daemon restart restore acknowledged saved drafts/tab automatically, without cancellation or auto-submission; preparing/blocked/unknown/terminal stay nonactionable.",
+      "Dispose prior controller before async bind and recheck session/generation on completion; pending anchors outside latest page still surface once and old projections/actions cannot revive writes.",
+      "Retain S002 read-only latch, retry coalescing, definitive/uncertain fences, dirty overlays and frozen navigation. Normal correction remains a separate user message, original terminal immutable; S004 queue/barrier/provider cutover not implemented."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "normal chat restoration binds saved Q&A drafts under a fresh owned view"
+      },
+      {
+        "level": "integration",
+        "name": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path"
+      },
+      {
+        "level": "integration",
+        "name": "storage-only integration cannot enable authoring provider delivery or permissions"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

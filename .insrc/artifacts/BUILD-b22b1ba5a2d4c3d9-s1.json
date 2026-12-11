@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "567402677e66325aa23309df1a62a77ae1c5bdf24493a62680826928ce545e44",
+        "at": "2026-12-11T14:41:44.345Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T14:44:56.583Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-bbaf772d-62cb-43aa-b26f-989984391208",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T14:37:27.613Z",
+    "epicCreatedAt": "2026-12-11T14:36:37.842Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b22b1ba5a2d4c3d9",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "One function's output strings must be copies. One production file and its test; one production caller.",
+    "epicSlug": "stop-kept-diff-lines-from-holding",
+    "updatedAt": "2026-12-11T14:41:00.051Z"
+  },
+  "body": {
+    "focus": "Stop kept diff lines from holding the whole git patch in memory: every string parsePatch (vscode-plugin/src/chat/diff-sections.ts) returns is an independent copy, so the patch can be freed once a check finishes. Section contents do not change. A test shows the heap no longer grows with the size of the diffs.",
+    "producesLld": false,
+    "commit": "b5daaef9f",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "parsePatch now returns its own copy of every kept diff line and path, so the git patch can be freed after each check. A new test grew the heap by 77 MB before the change and passes after it. Related chat tests and both type checks pass. The full chat suite has 10 failures in docs-review, extension-wiring, link-opener and review-frame tests that are the same without this change.",
+    "testRecord": {
+      "md": "docs/standalone/stop-kept-diff-lines-from-holding-E20261211b22b1ba5/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/diff-sections.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T14:41:00.051Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/diff-sections.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T14:41:00.051Z"
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "store-87aa3a38-7126-41fa-8735-2edd8c9b96c7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T04:27:06.283Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "",
+      "parent": {
+        "entityId": "EPIC-dd79c32976299859",
+        "type": "EPIC",
+        "relation": "derived-from"
+      },
+      "references": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-dd79c32976299859-s3",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/LLD.md"
+          },
+          "revision": 2,
+          "at": "2026-12-07T13:07:32.161Z",
+          "externalId": "7482986839"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-dd79c32976299859-s3",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-07T13:47:06.230Z",
+          "externalId": "7484015716"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#566",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-12-07T13:07:18.262Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-12-07T13:07:20.706Z"
+          }
+        ]
+      }
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",
+        "at": "2026-12-07T04:27:06.283Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {},
+  "citations": []
+}

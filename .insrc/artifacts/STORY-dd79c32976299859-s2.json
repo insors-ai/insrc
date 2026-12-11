@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "store-1b4c8ae8-cba3-4604-b8ae-41aeb0bd2ad3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T04:27:06.282Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "envelope": {
+      "description": "",
+      "parent": {
+        "entityId": "EPIC-dd79c32976299859",
+        "type": "EPIC",
+        "relation": "derived-from"
+      },
+      "references": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-dd79c32976299859-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/LLD.md"
+          },
+          "revision": 2,
+          "at": "2026-12-07T05:00:15.621Z",
+          "externalId": "7472290763"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-dd79c32976299859-s2",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-07T05:13:34.848Z",
+          "externalId": "7472510888"
+        },
+        {
+          "target": {
+            "entityId": "LLD-dd79c32976299859-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/LLD.md"
+          },
+          "revision": 3,
+          "at": "2026-12-07T05:34:46.349Z",
+          "externalId": "7472882942"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#555",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-12-07T05:00:05.570Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-12-07T05:00:07.610Z"
+          }
+        ]
+      }
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",
+        "at": "2026-12-07T04:27:06.282Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {},
+  "citations": []
+}

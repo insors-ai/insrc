@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1f69e677-9565-41ec-8023-ef57b45cdb67",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.586Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify actual Codex delivery and recovery",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t20",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#603",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b5eb358691e67d7c246f901ca970a56d383fe684a5ed8dc863fd60ace180366e",
+        "at": "2026-12-11T11:15:56.586Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.589Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify actual Codex delivery and recovery",
+    "summary": "Run the full native acceptance matrix through the installed Codex CLI using the owned harness.",
+    "size": "M",
+    "order": 22,
+    "acceptanceChecks": [
+      "Actual mixed Q&A generation, Submit/Reject/Cancel and correction resume the exact origin or explicitly restarted context before queued markers.",
+      "Explicit retry/skip/restart/request-cancel plus owned stop/disconnect/reattach have exact immutable-response/process/order evidence and separate tool permission behavior.",
+      "Retain binary/version/configuration and source-bound results with all children closed; no tool-allowlist assumptions, global MCP changes or skipped qualification."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Codex native Q&A outcomes and recovery resume the exact originating session"
+      },
+      {
+        "level": "live",
+        "name": "Codex native interrupted recovery preserves ordering process proof and independent permissions"
+      }
+    ],
+    "planTaskId": "t22"
+  },
+  "citations": []
+}

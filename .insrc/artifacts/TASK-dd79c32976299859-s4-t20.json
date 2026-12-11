@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-86397d8a-0cce-432d-a027-63584af08149",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.574Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Build owned native provider qualification harness",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t15",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t17",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t18",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#601",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "cf692e4f5286230a2db9d345453229b50110c1f6d1575dd183110c1aed10cd2a",
+        "at": "2026-12-11T11:15:56.574Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.577Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build owned native provider qualification harness",
+    "summary": "Prepare sequential real-CLI fixtures and evidence accounting for request/outcome/recovery delivery without global configuration changes.",
+    "size": "M",
+    "order": 20,
+    "acceptanceChecks": [
+      "Production adapters/native OAuth/session output and owned fixtures record exact binary/version, native identities, hashes, argv/process receipts and closure without answer/auth logs.",
+      "Explicit native opt-in and serial admission enforce no parallel provider calls; missing auth/binary/quota/capability is blocked evidence, never a skipped pass.",
+      "Harness supports all terminal outcomes, retry/skip/restart/cancel and actual stop/disconnect/reattach while preserving independent approval and no-MCP-reconfiguration constraints.",
+      "Use recorded per-file/run budgets sufficient for the native matrix and actual child closure; MCP notification timeout is not a provider deadline or test verdict."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "native provider qualification harness enforces serial owned runs and complete evidence"
+      },
+      {
+        "level": "integration",
+        "name": "native qualification timeouts retain actual process ownership until verified closure"
+      }
+    ],
+    "planTaskId": "t20"
+  },
+  "citations": []
+}

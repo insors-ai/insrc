@@ -395,6 +395,8 @@ export function inDaemonTarget(method: string, view: InDaemonRouteView): { reado
 
 /** Served on the main thread, which owns their state and pushes it to every worker (Story 5d393a4b): the IDE's tool settings. */
 export const MAIN_THREAD_STATE_METHODS: ReadonlySet<string> = new Set([
+	// The one approval broker (bugfix 276a059d): workers ask it over their hub channel.
+	'approval.subscribe', 'approval.answer',
 	'scratchpad.list.capabilities', 'scratchpad.list.query', 'scratchpad.list.reconcile', 'scratchpad.list.cancel',
 	'tools.config.set', 'progress.origin.open', 'progress.origin.bind', 'progress.origin.revoke',
 	'progress.attach', 'progress.read', 'progress.detach', 'progress.control', 'progress.subscribe',

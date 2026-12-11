@@ -1,0 +1,435 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 21,
+        "contentHash": "1f0115d872a90d330a9027d1ffa704ea7077a433c5a2c2ad3319af6c5e710c6c",
+        "at": "2026-12-07T12:13:59.035Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-d7dff2f2-8175-4539-9800-0767e06476cb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:20:18.102Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s2",
+    "revision": 21,
+    "updatedAt": "2026-12-07T12:11:15.186Z",
+    "authoredBy": "controller",
+    "epicSlug": "present-structured-q-chat"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      },
+      {
+        "id": "t8",
+        "passed": true
+      },
+      {
+        "id": "t9",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: s1 sc1/sc2/sc5 shared sources remain unchanged, hash-checked against S001 qualification; all 20 affected S001 files pass. Production admission, durable QA head, queue cutover and native-provider delivery remain disabled for S003/S004.\n\nS002's critical self-review corrections are complete: queued jobs recheck the owned read-only latch; stale editable projections cannot reopen that view or claim Saved; identical pending draft and terminal retries share the actual operation through deadlines; completed typed storage refusals release the failed slot for Reject/Cancel while thrown/deadline results remain fenced; and frozen tab navigation preserves client selection/focus without another draft. Regressions cover failures before/after terminal clicks, 2.3-second refusal crossing both retry clocks, fresh Reject after refused Cancel, unknown-write fences, and native keyboard/pointer navigation across acknowledgements.\n\nQualification a572d9f8-f5f0-410f-91b6-7019dcebd5c1 binds runtime/test/source commit 25ffa07bc and all current source hashes: 967/967 tests across 29 files, zero failure/cancellation/skip/todo or missing declared cases. Canonical backend/extension builds and typechecks, bundle/browser import boundary, actual Chrome nonce/CSP/themes/IME/terminal cases and reference-machine 100-edit/40-tab performance budgets passed with owned cleanup confirmed. Exact current raw p95 values, all samples, source/log hashes, companion hashes and machine/browser/VS Code metadata are retained in docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json and adjacent browser/performance files. The revised critical SELF-REVIEW.md records findings, fixes and acceptance mapping.\n\nApproved bindings: HLD-dd79c32976299859 r3 contentHash a84a5177132939f713a6e55f2ef3fe025a33a64d11d50f35b302fd3f78947636; LLD-dd79c32976299859-s2 r3 contentHash 0b5ee2ad9959ca8867c09071a61c47b07fadf75441e492f51774d610a416780f; PLAN-dd79c32976299859-s2 r1 contentHash c0ef199f61bbdc9a377d6577e5da943447cd12bf61d7258b3a8dc2d765344536. Qualification also binds their exact document hashes.\n\nLimits: chat-panel alone retains its disclosed --test-force-exit fixture requirement; confirmed coordinator child closure does not prove natural handle disposal inside that legacy fixture. This is affected-surface qualification, not a repository-wide all-tests claim. Local Chrome with VS Code token palettes and injected memory binding is qualified; installed VS Code GUI, filesystem durability/storage latency and native-provider delivery are not. Status claims saved in this session or outcome recorded waiting for delivery.",
+    "testRecord": {
+      "md": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t2.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t3.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t4.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t5.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t6.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t7.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t8.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-dd79c32976299859-s2-t9.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-dd79c32976299859-s2.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-dd79c32976299859-s2.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/protocol-contract.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-widget-protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/design-evidence/transport-budget-check.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/sequence-diagram.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/ux-mock.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-widget-controller.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-widget-renderer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-widget-client.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/render-registry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/browser-interactions.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/browser-layouts.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-1100-top.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-1100.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-360-top.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-360.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-1100-top.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-1100.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-360-top.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-360.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-1100-top.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-1100.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-360-top.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-360.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/performance-delayed.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/performance.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/SELF-REVIEW.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualify-s002.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualification.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:11:15.186Z"
+      }
+    ],
+    "commit": "4df4be2c3"
+  },
+  "citations": []
+}

@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b223db3d-8674-43ab-b9dc-df6f3523a4ae",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:31:43.274Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Implement the pure revisioned Q&A memory contract",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#548",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b99b917d9408de68432335ece740340cca9371a05c239ba92860d91e2b3c7292",
+        "at": "2026-12-06T18:31:43.274Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:43.275Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement the pure revisioned Q&A memory contract",
+    "summary": "Implement proposed src/shared/chat-qa-state.ts pure transitions and QaHostStore.memory with injected trusted context, defensive copies, scoped single unresolved request, revision checks, immutable outcomes and constrained delivery vocabulary. No disk persistence, queue dispatch or provider calls.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Admission/activation enforce scoped identity, trusted successful producer proof and verified exit; one unresolved group per session is preserved.",
+      "Drafts allow incomplete structurally valid edits; wrong owner/view/revision and invalid transitions leave records unchanged.",
+      "Resolve stores one immutable outcome plus ready intent; identical resolutionId/payload retry is idempotent even with old revision and conflicts are rejected.",
+      "Returned values cannot alias internal state; delivery transitions cannot change resolution/attempt authority or regress completed state."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-state.test.ts: trusted admission activation and scoped draft CAS preserve ownership"
+      },
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-state.test.ts: immutable terminal retries and delivery transitions reject conflicting mutations"
+      },
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-state.test.ts: snapshots cannot mutate stored state and refusals leave revisions unchanged"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -9783,6 +9783,10 @@
           "open"
         ],
         [
+          "serialization",
+          "publish"
+        ],
+        [
           "filesystem-read",
           "readdir"
         ],
@@ -9851,10 +9855,6 @@
           "rm"
         ],
         [
-          "filesystem-write",
-          "rm"
-        ],
-        [
           "filesystem-read",
           "stat"
         ],
@@ -9868,8 +9868,8 @@
         ]
       ],
       "siteCount": 45,
-      "sitesDigest": "2194857be45e6c2d346853c25285fef1059db122e5d59c0554c7ce0da4fd72c3",
-      "sourceDigest": "3605a7c48065f40dafc22ebf138bad1b17cbba6c4f63716ef970f827a163774d"
+      "sitesDigest": "0fb221c7209bdd930a0645a11103060a58a1ba35fdea358c198049e3fa50e49d",
+      "sourceDigest": "3c0214299cde63c4f642c441710004aecaca116f9af69d1f4426a5c10a08caed"
     },
     "src/daemon/db/draft-test.ts": {
       "classification": "saved-foundation-boundary",
@@ -10548,7 +10548,7 @@
       ],
       "siteCount": 24,
       "sitesDigest": "ef7db7997129f4acb2806705c7f516d715c04b8e842c397fb9d511ad7bb93a03",
-      "sourceDigest": "53e9fc1c0d6b10e195e3f9e0810ae187509e17e33edff1cccdb3d650376a142a"
+      "sourceDigest": "aeaa9c1086e260b3cc401d768db37255e293ca5338dbb5b9cde2fc4685e39816"
     },
     "src/daemon/db/drivers/dynamodb.ts": {
       "classification": "owned-driver-foundation",

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-96775ea9-595f-4ecd-a04d-af3e9a8f0301",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.533Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Integrate serialized native outcome dispatch and completion",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#592",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0bd95364b3de746829ed886c2f21024204c092ea82609df2b5d72916fd36ebd2",
+        "at": "2026-12-11T11:15:56.533Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.535Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integrate serialized native outcome dispatch and completion",
+    "summary": "Use existing adapters/session locks/shouldSpawn/process receipts to deliver current outcome attempts and recover observers safely.",
+    "size": "M",
+    "order": 11,
+    "acceptanceChecks": [
+      "Durable launch intent and reservation precede spawn; record receipt/running and require correlated success plus real exit before completed.",
+      "No missing receipt/EOF/timeout implies no-child or success; post-spawn uncertainty never automatically resends or frees the session.",
+      "Original native binding, permission follow-up chains and new-Q&A gate transfer are correct; late old completion cannot clear newer work."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "serialized Q&A dispatch preserves origin binding and verified process completion"
+      },
+      {
+        "level": "integration",
+        "name": "uncertain native dispatch and new question handoff never release or bypass the current gate"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

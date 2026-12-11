@@ -25,9 +25,11 @@ import type { EmbedderBackend } from '../../indexer/embedder.js';
 import type { IndexRunView } from '../../indexer/run-record.js';
 import { installLockManager } from '../../shared/locks/lock-manager.js';
 import { enableMaintenanceLock } from '../../shared/locks/maintenance-lock.js';
+import { installApprovalGate } from '../approval.js';
 import { getModelRegistry } from '../model-registry.js';
 import { TOOL_SETTINGS_OP, replaceToolSettings } from '../tools/config.js';
 import type { ToolSettings } from '../tools/config.js';
+import { hubApprovalGate } from './approval-hub.js';
 import { HubClient } from './channel.js';
 import { INDEX_RUNS_OP, KEYSTORE_OP } from './main-services.js';
 import { forwardKeystoreCalls } from '../../shared/keystore.js';
@@ -81,6 +83,8 @@ export function startDaemonWorker(init: DaemonWorkerInit): HubClient {
   if(typeof token!=='string')throw new Error('Invalid artifact queue receipt');
   return async()=>{await hub.request(ARTIFACT_WRITE_RELEASE,{token});};
  });
+	// A tool that needs approval here asks the main thread's broker, where the clients are subscribed.
+	installApprovalGate(hubApprovalGate(hub));
 	// Only the main thread touches the Keychain (ISSUE-fefa97b991537da7).
 	forwardKeystoreCalls(call => hub.request(KEYSTORE_OP, call));
 	wireWorkerStoreHealth(hub);

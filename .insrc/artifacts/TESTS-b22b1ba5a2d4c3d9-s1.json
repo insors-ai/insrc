@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "ab1687bb8ad7bc1b43a10fd2c4115165e6bf92df44890a3ae450e3932d4872fd",
+        "at": "2026-12-11T14:41:00.209Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "b22b1ba5a2d4c3d9",
+    "storyId": "s1",
+    "createdAt": "2026-12-11T14:41:00.051Z",
+    "updatedAt": "2026-12-11T14:41:00.051Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-11T14:36:37.842Z",
+    "epicSlug": "stop-kept-diff-lines-from-holding",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "b5daaef9f",
+        "ranAt": "2026-12-11T14:41:00.051Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/diff-sections.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/diff-sections.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/diff-sections.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 417,
+            "titles": [
+              {
+                "title": "parsePatch: one entry per section, with path, ranges, counts and lines, for two sections of one file",
+                "result": "pass"
+              },
+              {
+                "title": "parsePatch: a new file, a deleted file, a binary file, a name with a space and a quoted name",
+                "result": "pass"
+              },
+              {
+                "title": "parsePatch: a section over 400 lines is cut, the rest counted in omitted, and added and removed count the whole section",
+                "result": "pass"
+              },
+              {
+                "title": "parsePatch: an empty patch gives no sections and an unreadable file part is skipped without a throw",
+                "result": "pass"
+              },
+              {
+                "title": "reconcileSections: a new section is added, an unchanged one gives no operation and a changed one is updated under the same id",
+                "result": "pass"
+              },
+              {
+                "title": "reconcileSections: sections that join update the lower id and withdraw the other, and a section that is gone is withdrawn",
+                "result": "pass"
+              },
+              {
+                "title": "reconcileSections: beyond the limit new sections are kept hidden, counted in overflow, and never produce an operation later",
+                "result": "pass"
+              },
+              {
+                "title": "the strings parsePatch returns do not keep the patch alive",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

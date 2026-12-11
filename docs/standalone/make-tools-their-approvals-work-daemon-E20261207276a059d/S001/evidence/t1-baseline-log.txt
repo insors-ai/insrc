@@ -1,0 +1,24 @@
+$ python3 -I list-baseline-log.py ~/.claude/projects/<project>/fe8a94e3-2c3f-45a7-9754-6818c7f3e6a7.jsonl
+2026-12-07T06:44:41.898Z call   mcp__insrc__insrc_build_step | 
+2026-12-07T06:44:42.804Z call   Bash | Check working tree state and Node version
+2026-12-07T06:44:55.649Z call   Bash | Read the worker starter and session worker entry
+2026-12-07T06:44:56.951Z call   Bash | Read the worker test harness and daemon start-up
+2026-12-07T06:45:00.827Z call   Bash | See which build the running daemon uses
+2026-12-07T06:45:08.665Z call   Bash | Build and time session worker starts before the change
+2026-12-07T06:45:45.224Z result Build and time session worker starts before the change
+    > @insrc/backend@0.2.1 build
+    > node scripts/test-harness/build.mjs
+    /tmp/insrc-worker-timing-eTz2Iz
+    {"firstMs":443,"medianMs":447,"minMs":435,"maxMs":477}
+    {"firstMs":457,"medianMs":444,"minMs":431,"maxMs":461}
+2026-12-07T06:45:47.877Z call   Bash | Read the tool, rule and driver registries
+2026-12-07T06:45:49.134Z call   Bash | Read the driver registry and tools.call handler
+2026-12-07T06:45:51.538Z call   Bash | Find every caller of the three registrars
+2026-12-07T06:45:54.231Z call   Bash | Look for registrations outside the three registrars
+2026-12-07T06:45:56.620Z call   Bash | Check the two other tool registrations
+2026-12-07T06:46:02.824Z call   Bash | Read the builtin registrar and state inventory format
+2026-12-07T06:46:08.081Z call   Bash | Check the database client type
+2026-12-07T06:46:12.809Z call   Write | /home/subho/work/dev/insors/insrc/src/daemon/tools/register-daemon-tools.ts
+2026-12-07T06:46:13.362Z call   Read | /home/subho/work/dev/insors/insrc/src/daemon/index.ts
+2026-12-07T06:46:13.910Z call   Read | /home/subho/work/dev/insors/insrc/src/daemon/threads/session-worker.ts
+2026-12-07T06:46:23.335Z call   Bash | Wire the new start-up function and typecheck

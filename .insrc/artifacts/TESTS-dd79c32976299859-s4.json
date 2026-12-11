@@ -1,0 +1,329 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 7,
+        "contentHash": "787cb93a649ab80ff6d17bac401c56e2888554fb5d2f2cc3b159454d1cf8204c",
+        "at": "2026-12-11T15:04:28.142Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "createdAt": "2026-12-11T11:32:48.929Z",
+    "updatedAt": "2026-12-11T15:04:27.968Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "epicSlug": "present-structured-q-chat",
+    "revision": 7
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "ae9572fc1",
+        "ranAt": "2026-12-11T11:38:48.016Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "normal Q&A transitions preserve v1 semantics alongside authorized recovery",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "normal Q&A transitions preserve v1 semantics alongside authorized recovery",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "recovery reference transitions preserve immutable decisions and idempotent recovery identities",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "recovery reference transitions preserve immutable decisions and idempotent recovery identities",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "recovery proof bindings and all refusal paths preserve the current revision",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "canonical recovery events prevent conflicting identities attempts and resolution reuse",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 533,
+            "titles": [
+              {
+                "title": "normal Q&A transitions preserve v1 semantics alongside authorized recovery",
+                "result": "pass"
+              },
+              {
+                "title": "recovery reference transitions preserve immutable decisions and idempotent recovery identities",
+                "result": "pass"
+              },
+              {
+                "title": "recovery proof bindings and all refusal paths preserve the current revision",
+                "result": "pass"
+              },
+              {
+                "title": "canonical recovery events prevent conflicting identities attempts and resolution reuse",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "46340bf3e",
+        "ranAt": "2026-12-11T11:51:32.053Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Q&A readers strictly separate v1 v2 and future recovery state",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+                "title": "Q&A readers strictly separate v1 v2 and future recovery state",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+                "title": "recovery projections contain current state without exposing historical audit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "targeted recovery controls reject forged oversized and stale metadata",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+                "title": "targeted recovery controls reject forged oversized and stale metadata",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+                "title": "recovery wire schemas retain independent public type parity",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1546,
+            "titles": [
+              {
+                "title": "targeted recovery controls reject forged oversized and stale metadata",
+                "result": "pass"
+              },
+              {
+                "title": "recovery wire schemas retain independent public type parity",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 803,
+            "titles": [
+              {
+                "title": "Q&A readers strictly separate v1 v2 and future recovery state",
+                "result": "pass"
+              },
+              {
+                "title": "recovery projections contain current state without exposing historical audit",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "5884ce923",
+        "ranAt": "2026-12-11T14:51:55.397Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native v2 recovery publication and v1 migration are atomic and lossless",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "native v2 recovery publication and v1 migration are atomic and lossless",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "v2 recovery refuses unverified scope ownership proofs and damaged committed storage",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "recovery publication uncertainty retains actual work and identical retry semantics",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "recovery publication uncertainty retains actual work and identical retry semantics",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+                "title": "automatic migration fault boundaries retain either old or complete recovery state",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 886,
+            "titles": [
+              {
+                "title": "native v2 recovery publication and v1 migration are atomic and lossless",
+                "result": "pass"
+              },
+              {
+                "title": "recovery publication uncertainty retains actual work and identical retry semantics",
+                "result": "pass"
+              },
+              {
+                "title": "v2 recovery refuses unverified scope ownership proofs and damaged committed storage",
+                "result": "pass"
+              },
+              {
+                "title": "automatic migration fault boundaries retain either old or complete recovery state",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "a82c21bae",
+        "ranAt": "2026-12-11T15:04:27.968Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "generic session writes preserve canonical v2 recovery audit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "generic session writes preserve canonical v2 recovery audit",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "v2 generic reads preserve damaged committed prefixes and recover only safe tails",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "explicit v2 admission preserves legacy history while default admissions stay v1",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "v2 capability routing and retention preserve physical ownership and staging pins",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+                "title": "v2 capability routing and retention preserve physical ownership and staging pins",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 901,
+            "titles": [
+              {
+                "title": "generic session writes preserve canonical v2 recovery audit",
+                "result": "pass"
+              },
+              {
+                "title": "v2 generic reads preserve damaged committed prefixes and recover only safe tails",
+                "result": "pass"
+              },
+              {
+                "title": "explicit v2 admission preserves legacy history while default admissions stay v1",
+                "result": "pass"
+              },
+              {
+                "title": "v2 capability routing and retention preserve physical ownership and staging pins",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

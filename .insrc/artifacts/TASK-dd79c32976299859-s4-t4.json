@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-bff1c383-fad7-4886-8b59-80b4d1d3ee93",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.513Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Preserve v2 audit through generic stores wrappers and retention",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#585",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "6305bbd557c8e9df26062c11fecad95c1e5fbcfeefc912a7d1184ec279cc53f1",
+        "at": "2026-12-11T11:15:56.513Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.514Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Preserve v2 audit through generic stores wrappers and retention",
+    "summary": "Forward version/proof capabilities and protect recovery audit/current state across ordinary save/replay/root routing and eviction.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Stale generic snapshots cannot remove/regress v2 events/current attempt or revive an answer; forged higher/equal-conflicting state refuses.",
+      "Pinned physical roots, duplicate-owner ambiguity, reader refusal and committed-prefix/orphan/torn-tail preservation remain intact.",
+      "Retention protects live execution/control/transfer staging; skipped cleanup is explicit and does not erase unresolved evidence."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "generic session writes preserve canonical v2 recovery audit"
+      },
+      {
+        "level": "integration",
+        "name": "v2 capability routing and retention preserve physical ownership and staging pins"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

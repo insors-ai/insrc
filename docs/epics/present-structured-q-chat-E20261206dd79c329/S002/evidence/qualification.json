@@ -1,0 +1,4520 @@
+{
+  "schemaVersion": 1,
+  "story": "dd79c32976299859/s2",
+  "completedAt": "2026-12-07T12:06:18.271Z",
+  "sourceCommit": "25ffa07bce9603aab0bf8a839f30a34dce105d57",
+  "platform": "linux",
+  "arch": "x64",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "runId": "a572d9f8-f5f0-410f-91b6-7019dcebd5c1",
+  "workspace": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1",
+  "result": "pass",
+  "testMode": "node --test; chat-panel only uses --test-force-exit; owned per-file budgets and literal top-level test-name completeness checks",
+  "buildStages": [
+    [
+      "scripts/clean-output.mjs"
+    ],
+    [
+      "/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js",
+      "run",
+      "build",
+      "--workspace",
+      "@insrc/project-memory"
+    ],
+    [
+      "node_modules/typescript/bin/tsc",
+      "--inlineSources"
+    ],
+    [
+      "/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js",
+      "run",
+      "typecheck:tools"
+    ],
+    [
+      "scripts/forbidden-spawn-scan.mjs",
+      "--fail"
+    ],
+    [
+      "build-process-broker.mjs"
+    ],
+    [
+      "build-shutdown-watchdog.mjs"
+    ],
+    [
+      "scripts/check-model-definitions.mjs"
+    ],
+    [
+      "copy-assets.mjs"
+    ],
+    [
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "vscode-plugin/tsconfig.json"
+    ],
+    [
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "vscode-plugin/tsconfig.webview.json"
+    ],
+    [
+      "vscode-plugin/esbuild.mjs"
+    ],
+    [
+      "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualify-s002.mjs",
+      "--bundle-probe"
+    ]
+  ],
+  "approvedArtifacts": [
+    {
+      "id": "HLD-dd79c32976299859",
+      "revision": 3,
+      "contentHash": "a84a5177132939f713a6e55f2ef3fe025a33a64d11d50f35b302fd3f78947636",
+      "document": "docs/epics/present-structured-q-chat-E20261206dd79c329/HLD.md",
+      "documentSha256": "988d8bd4dc196b3d2ef7b05ba09e2aa3f3ed25528675a994f56c619b293502e5"
+    },
+    {
+      "id": "LLD-dd79c32976299859-s2",
+      "revision": 3,
+      "contentHash": "0b5ee2ad9959ca8867c09071a61c47b07fadf75441e492f51774d610a416780f",
+      "document": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/LLD.md",
+      "documentSha256": "ecad4e1b09a5c0cdcaf94f0b5eecaed7ace7b46733ac5b388eaedfa454ffa4b3"
+    },
+    {
+      "id": "PLAN-dd79c32976299859-s2",
+      "revision": 1,
+      "contentHash": "c0ef199f61bbdc9a377d6577e5da943447cd12bf61d7258b3a8dc2d765344536",
+      "document": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/PLAN.md",
+      "documentSha256": "36749a50f38d5c78c3e5144b7b317821c4dd30e624b774cb4007c36585a6152f"
+    }
+  ],
+  "browserEvidence": {
+    "browser-interactions.json": {
+      "sha256": "f00a998ea3c27565ed3881dad2c0de5831c70040a0c2f6d979ccdf413fa5d8c7",
+      "data": {
+        "at": "2026-12-07T12:05:45.270Z",
+        "node": "v22.22.1",
+        "reference": {
+          "os": "linux",
+          "release": "7.0.0-44-generic",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "ramBytes": 65501941760,
+          "vscode": "1.148.0\n661626d0e72f97806550790a98fb87116c9db825\nx64"
+        },
+        "sources": {
+          "src/shared/chat-qa.ts": "59c10503b2dc7cc5917fd924ab057ab727241b222e5c7d9bbcd0aef1d232fc32",
+          "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+          "src/shared/chat-qa-state.ts": "23e364a35191952e54aadeff60bee0fcc5f1717af2df7707e6c3c846737ea74b",
+          "src/shared/chat-qa-validation.ts": "a0a6cf16a98e9f0c6e4b3c3ab5a7a0b489782a27df400e86b9429d51b39295b2",
+          "vscode-plugin/src/chat/qa-widget-protocol.ts": "75345f3ec38e2420c12aa12b47b2047ab55f303634febc3dfcb189be5ac2a6d0",
+          "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+          "vscode-plugin/src/chat/qa-widget-renderer.ts": "35d63d76c72ac6bc6eae930fea8417ac09399d3b2c29c1a6e9319596c2ff8668",
+          "vscode-plugin/src/chat/qa-widget-client.ts": "59f38cb5f678af48a1f8301f7212fae26de08f9a5611096727feffbf8e18b037",
+          "vscode-plugin/src/chat/chat-panel.ts": "da602d9137edaf887f63eb1c54dbf014ab433ef7cfefc7e1db25dc3038bbd5ac",
+          "vscode-plugin/src/chat/render-registry.ts": "ff8b09dfe11e4825d48e2a79a2720a321bfdd6c5359cffb2570e89a80b311cc1",
+          "vscode-plugin/src/chat/protocol.ts": "aa4b5b0288212e448c132c2c474184bf0661428359f108ccc9f0175675979c7f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+          "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+          "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+          "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
+          "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "cd82872b33cd7bc99985733063b29d029304a46119709db4639ab4f5eac1a23f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c3e6f5c305e9221eeafa02a21a91931ee92b227d4036154f521acc0e9e112391"
+        },
+        "result": "pass",
+        "browser": "Google Chrome 158.0.8127.88",
+        "checks": [
+          "trusted keyboard tab/radio/checkbox",
+          "invalid Submit first-error focus",
+          "delayed port IME composition/caret/selection/scroll",
+          "textarea newline and Escape inert",
+          "immutable submitted/rejected/cancelled summaries",
+          "exclusive alternative mode buffers",
+          "failed-save text retention and explicit reload",
+          "post-terminal native/stale interactions cannot mutate outcomes"
+        ],
+        "limits": [
+          "Local Chrome with the actual nonce shell and injected memory controller, not the installed VS Code GUI or native provider delivery."
+        ]
+      }
+    },
+    "browser-layouts.json": {
+      "sha256": "f879e9214227555cfff53e0ac347b48b5ae9837fce19db543778f73491a287a4",
+      "data": {
+        "at": "2026-12-07T12:05:46.895Z",
+        "node": "v22.22.1",
+        "reference": {
+          "os": "linux",
+          "release": "7.0.0-44-generic",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "ramBytes": 65501941760,
+          "vscode": "1.148.0\n661626d0e72f97806550790a98fb87116c9db825\nx64"
+        },
+        "sources": {
+          "src/shared/chat-qa.ts": "59c10503b2dc7cc5917fd924ab057ab727241b222e5c7d9bbcd0aef1d232fc32",
+          "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+          "src/shared/chat-qa-state.ts": "23e364a35191952e54aadeff60bee0fcc5f1717af2df7707e6c3c846737ea74b",
+          "src/shared/chat-qa-validation.ts": "a0a6cf16a98e9f0c6e4b3c3ab5a7a0b489782a27df400e86b9429d51b39295b2",
+          "vscode-plugin/src/chat/qa-widget-protocol.ts": "75345f3ec38e2420c12aa12b47b2047ab55f303634febc3dfcb189be5ac2a6d0",
+          "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+          "vscode-plugin/src/chat/qa-widget-renderer.ts": "35d63d76c72ac6bc6eae930fea8417ac09399d3b2c29c1a6e9319596c2ff8668",
+          "vscode-plugin/src/chat/qa-widget-client.ts": "59f38cb5f678af48a1f8301f7212fae26de08f9a5611096727feffbf8e18b037",
+          "vscode-plugin/src/chat/chat-panel.ts": "da602d9137edaf887f63eb1c54dbf014ab433ef7cfefc7e1db25dc3038bbd5ac",
+          "vscode-plugin/src/chat/render-registry.ts": "ff8b09dfe11e4825d48e2a79a2720a321bfdd6c5359cffb2570e89a80b311cc1",
+          "vscode-plugin/src/chat/protocol.ts": "aa4b5b0288212e448c132c2c474184bf0661428359f108ccc9f0175675979c7f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+          "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+          "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+          "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
+          "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "cd82872b33cd7bc99985733063b29d029304a46119709db4639ab4f5eac1a23f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c3e6f5c305e9221eeafa02a21a91931ee92b227d4036154f521acc0e9e112391"
+        },
+        "result": "pass",
+        "browser": "Google Chrome 158.0.8127.88",
+        "requestBytes": 262144,
+        "questions": 32,
+        "choiceOptions": 32,
+        "layouts": [
+          {
+            "theme": "light",
+            "width": 360,
+            "root": {
+              "left": 14,
+              "right": 331
+            },
+            "overflow": false,
+            "icons": [
+              {
+                "name": "Optional feedback",
+                "title": "Optional feedback",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Submit group",
+                "title": "Submit group",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Reject group",
+                "title": "Reject group",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Cancel group",
+                "title": "Cancel group",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Retry saving",
+                "title": "Retry saving",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Reload authoritative answers",
+                "title": "Reload authoritative answers",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              }
+            ],
+            "uniqueIds": true,
+            "foreignAssets": 0
+          },
+          {
+            "theme": "light",
+            "width": 1100,
+            "root": {
+              "left": 14,
+              "right": 1071
+            },
+            "overflow": false,
+            "icons": [
+              {
+                "name": "Optional feedback",
+                "title": "Optional feedback",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Submit group",
+                "title": "Submit group",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Reject group",
+                "title": "Reject group",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Cancel group",
+                "title": "Cancel group",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Retry saving",
+                "title": "Retry saving",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              },
+              {
+                "name": "Reload authoritative answers",
+                "title": "Reload authoritative answers",
+                "text": "",
+                "stroke": "rgb(59, 59, 59)",
+                "color": "rgb(59, 59, 59)"
+              }
+            ],
+            "uniqueIds": true,
+            "foreignAssets": 0
+          },
+          {
+            "theme": "dark",
+            "width": 360,
+            "root": {
+              "left": 14,
+              "right": 331
+            },
+            "overflow": false,
+            "icons": [
+              {
+                "name": "Optional feedback",
+                "title": "Optional feedback",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Submit group",
+                "title": "Submit group",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Reject group",
+                "title": "Reject group",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Cancel group",
+                "title": "Cancel group",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Retry saving",
+                "title": "Retry saving",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Reload authoritative answers",
+                "title": "Reload authoritative answers",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              }
+            ],
+            "uniqueIds": true,
+            "foreignAssets": 0
+          },
+          {
+            "theme": "dark",
+            "width": 1100,
+            "root": {
+              "left": 14,
+              "right": 1071
+            },
+            "overflow": false,
+            "icons": [
+              {
+                "name": "Optional feedback",
+                "title": "Optional feedback",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Submit group",
+                "title": "Submit group",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Reject group",
+                "title": "Reject group",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Cancel group",
+                "title": "Cancel group",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Retry saving",
+                "title": "Retry saving",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              },
+              {
+                "name": "Reload authoritative answers",
+                "title": "Reload authoritative answers",
+                "text": "",
+                "stroke": "rgb(204, 204, 204)",
+                "color": "rgb(204, 204, 204)"
+              }
+            ],
+            "uniqueIds": true,
+            "foreignAssets": 0
+          },
+          {
+            "theme": "high-contrast",
+            "width": 360,
+            "root": {
+              "left": 14,
+              "right": 331
+            },
+            "overflow": false,
+            "icons": [
+              {
+                "name": "Optional feedback",
+                "title": "Optional feedback",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Submit group",
+                "title": "Submit group",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Reject group",
+                "title": "Reject group",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Cancel group",
+                "title": "Cancel group",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Retry saving",
+                "title": "Retry saving",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Reload authoritative answers",
+                "title": "Reload authoritative answers",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              }
+            ],
+            "uniqueIds": true,
+            "foreignAssets": 0
+          },
+          {
+            "theme": "high-contrast",
+            "width": 1100,
+            "root": {
+              "left": 14,
+              "right": 1071
+            },
+            "overflow": false,
+            "icons": [
+              {
+                "name": "Optional feedback",
+                "title": "Optional feedback",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Submit group",
+                "title": "Submit group",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Reject group",
+                "title": "Reject group",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Cancel group",
+                "title": "Cancel group",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Retry saving",
+                "title": "Retry saving",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              },
+              {
+                "name": "Reload authoritative answers",
+                "title": "Reload authoritative answers",
+                "text": "",
+                "stroke": "rgb(255, 255, 255)",
+                "color": "rgb(255, 255, 255)"
+              }
+            ],
+            "uniqueIds": true,
+            "foreignAssets": 0
+          }
+        ],
+        "csp": {
+          "runtimeCompilation": "blocked",
+          "violations": []
+        },
+        "limits": [
+          "VS Code token palettes rendered by local Chrome; installed VS Code webview chrome is not qualified."
+        ]
+      }
+    },
+    "performance.json": {
+      "sha256": "e4e7b6a1f5473be3b3b5612c5ac57eb3b5b31f4fea61006cf48f6a83ce5599f0",
+      "data": {
+        "at": "2026-12-07T12:06:09.753Z",
+        "node": "v22.22.1",
+        "reference": {
+          "os": "linux",
+          "release": "7.0.0-44-generic",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "ramBytes": 65501941760,
+          "vscode": "1.148.0\n661626d0e72f97806550790a98fb87116c9db825\nx64"
+        },
+        "sources": {
+          "src/shared/chat-qa.ts": "59c10503b2dc7cc5917fd924ab057ab727241b222e5c7d9bbcd0aef1d232fc32",
+          "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+          "src/shared/chat-qa-state.ts": "23e364a35191952e54aadeff60bee0fcc5f1717af2df7707e6c3c846737ea74b",
+          "src/shared/chat-qa-validation.ts": "a0a6cf16a98e9f0c6e4b3c3ab5a7a0b489782a27df400e86b9429d51b39295b2",
+          "vscode-plugin/src/chat/qa-widget-protocol.ts": "75345f3ec38e2420c12aa12b47b2047ab55f303634febc3dfcb189be5ac2a6d0",
+          "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+          "vscode-plugin/src/chat/qa-widget-renderer.ts": "35d63d76c72ac6bc6eae930fea8417ac09399d3b2c29c1a6e9319596c2ff8668",
+          "vscode-plugin/src/chat/qa-widget-client.ts": "59f38cb5f678af48a1f8301f7212fae26de08f9a5611096727feffbf8e18b037",
+          "vscode-plugin/src/chat/chat-panel.ts": "da602d9137edaf887f63eb1c54dbf014ab433ef7cfefc7e1db25dc3038bbd5ac",
+          "vscode-plugin/src/chat/render-registry.ts": "ff8b09dfe11e4825d48e2a79a2720a321bfdd6c5359cffb2570e89a80b311cc1",
+          "vscode-plugin/src/chat/protocol.ts": "aa4b5b0288212e448c132c2c474184bf0661428359f108ccc9f0175675979c7f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+          "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+          "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+          "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
+          "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "cd82872b33cd7bc99985733063b29d029304a46119709db4639ab4f5eac1a23f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c3e6f5c305e9221eeafa02a21a91931ee92b227d4036154f521acc0e9e112391"
+        },
+        "result": "pass",
+        "browser": "Google Chrome 158.0.8127.88",
+        "requestBytes": 262144,
+        "questions": 32,
+        "optionsPerChoice": 32,
+        "warmup": {
+          "edits": 10,
+          "tabs": 2
+        },
+        "definition": "Trusted native input/click capture to the second real requestAnimationFrame after the event; port mutation start to the matching browser-received qa-ack using same-machine epoch-aligned performance clocks.",
+        "percentile": "nearest rank: sorted[ceil(0.95*n)-1]",
+        "budgetsMs": {
+          "inputPaint": 100,
+          "tabPaint": 150,
+          "mutationToAck": 500
+        },
+        "p95Ms": {
+          "inputPaint": 30.5,
+          "tabPaint": 33.69999998807907,
+          "mutationToAck": 34.143310546875
+        },
+        "raw": {
+          "inputs": [
+            {
+              "ms": 32.5,
+              "frame1": 893,
+              "frame2": 909.6,
+              "trusted": true
+            },
+            {
+              "ms": 18.799999982118607,
+              "frame1": 943,
+              "frame2": 959.6,
+              "trusted": true
+            },
+            {
+              "ms": 20.200000017881393,
+              "frame1": 992.932,
+              "frame2": 1009.6,
+              "trusted": true
+            },
+            {
+              "ms": 31,
+              "frame1": 1059.7,
+              "frame2": 1076.3,
+              "trusted": true
+            },
+            {
+              "ms": 19.200000017881393,
+              "frame1": 1109.632,
+              "frame2": 1126.3,
+              "trusted": true
+            },
+            {
+              "ms": 19.80000001192093,
+              "frame1": 1159.632,
+              "frame2": 1176.3,
+              "trusted": true
+            },
+            {
+              "ms": 18.099999994039536,
+              "frame1": 1209.632,
+              "frame2": 1226.3,
+              "trusted": true
+            },
+            {
+              "ms": 20.799999982118607,
+              "frame1": 1259.7,
+              "frame2": 1276.3,
+              "trusted": true
+            },
+            {
+              "ms": 17.799999982118607,
+              "frame1": 1309.632,
+              "frame2": 1326.3,
+              "trusted": true
+            },
+            {
+              "ms": 22.400000005960464,
+              "frame1": 1376.366,
+              "frame2": 1393,
+              "trusted": true
+            },
+            {
+              "ms": 19.799999982118607,
+              "frame1": 1426.332,
+              "frame2": 1443,
+              "trusted": true
+            },
+            {
+              "ms": 18,
+              "frame1": 1476.332,
+              "frame2": 1493,
+              "trusted": true
+            },
+            {
+              "ms": 20.19999998807907,
+              "frame1": 1526.332,
+              "frame2": 1542.9,
+              "trusted": true
+            },
+            {
+              "ms": 25.900000005960464,
+              "frame1": 1593,
+              "frame2": 1609.6,
+              "trusted": true
+            },
+            {
+              "ms": 18.599999994039536,
+              "frame1": 1643,
+              "frame2": 1659.6,
+              "trusted": true
+            },
+            {
+              "ms": 20,
+              "frame1": 1692.932,
+              "frame2": 1709.6,
+              "trusted": true
+            },
+            {
+              "ms": 18,
+              "frame1": 1743,
+              "frame2": 1759.6,
+              "trusted": true
+            },
+            {
+              "ms": 21.099999994039536,
+              "frame1": 1792.932,
+              "frame2": 1809.6,
+              "trusted": true
+            },
+            {
+              "ms": 18,
+              "frame1": 1842.932,
+              "frame2": 1859.6,
+              "trusted": true
+            },
+            {
+              "ms": 19.400000005960464,
+              "frame1": 1909.666,
+              "frame2": 1926.3,
+              "trusted": true
+            },
+            {
+              "ms": 19.799999982118607,
+              "frame1": 1959.632,
+              "frame2": 1976.3,
+              "trusted": true
+            },
+            {
+              "ms": 17.80000001192093,
+              "frame1": 2009.632,
+              "frame2": 2026.3,
+              "trusted": true
+            },
+            {
+              "ms": 16.200000017881393,
+              "frame1": 2076.298,
+              "frame2": 2093,
+              "trusted": true
+            },
+            {
+              "ms": 20.899999976158142,
+              "frame1": 2142.998,
+              "frame2": 2159.6,
+              "trusted": true
+            },
+            {
+              "ms": 19.69999998807907,
+              "frame1": 2192.932,
+              "frame2": 2209.6,
+              "trusted": true
+            },
+            {
+              "ms": 21.599999994039536,
+              "frame1": 2242.932,
+              "frame2": 2259.6,
+              "trusted": true
+            },
+            {
+              "ms": 21.400000005960464,
+              "frame1": 2292.932,
+              "frame2": 2309.6,
+              "trusted": true
+            },
+            {
+              "ms": 18.19999998807907,
+              "frame1": 2342.932,
+              "frame2": 2359.6,
+              "trusted": true
+            },
+            {
+              "ms": 20.700000017881393,
+              "frame1": 2392.932,
+              "frame2": 2409.6,
+              "trusted": true
+            },
+            {
+              "ms": 19.200000017881393,
+              "frame1": 2442.932,
+              "frame2": 2459.6,
+              "trusted": true
+            },
+            {
+              "ms": 21,
+              "frame1": 2492.932,
+              "frame2": 2509.6,
+              "trusted": true
+            },
+            {
+              "ms": 21.299999982118607,
+              "frame1": 2542.932,
+              "frame2": 2559.6,
+              "trusted": true
+            },
+            {
+              "ms": 18.599999994039536,
+              "frame1": 2592.932,
+              "frame2": 2609.6,
+              "trusted": true
+            },
+            {
+              "ms": 20.899999976158142,
+              "frame1": 2642.932,
+              "frame2": 2659.5,
+              "trusted": true
+            },
+            {
+              "ms": 21.200000017881393,
+              "frame1": 2692.9,
+              "frame2": 2709.6,
+              "trusted": true
+            },
+            {
+              "ms": 17.200000017881393,
+              "frame1": 2742.932,
+              "frame2": 2759.6,
+              "trusted": true
+            },
+            {
+              "ms": 21.200000017881393,
+              "frame1": 2809.6,
+              "frame2": 2826.2,
+              "trusted": true
+            },
+            {
+              "ms": 18.400000005960464,
+              "frame1": 2859.6,
+              "frame2": 2876.2,
+              "trusted": true
+            },
+            {
+              "ms": 17.099999994039536,
+              "frame1": 2909.532,
+              "frame2": 2926.3,
+              "trusted": true
+            },
+            {
+              "ms": 19.599999994039536,
+              "frame1": 2976.298,
+              "frame2": 2992.9,
+              "trusted": true
+            },
+            {
+              "ms": 16.80000001192093,
+              "frame1": 3026.3,
+              "frame2": 3042.9,
+              "trusted": true
+            },
+            {
+              "ms": 19.200000017881393,
+              "frame1": 3092.9,
+              "frame2": 3109.5,
+              "trusted": true
+            },
+            {
+              "ms": 17.19999998807907,
+              "frame1": 3142.9,
+              "frame2": 3159.6,
+              "trusted": true
+            },
+            {
+              "ms": 16,
+              "frame1": 3209.598,
+              "frame2": 3226.2,
+              "trusted": true
+            },
+            {
+              "ms": 17.400000005960464,
+              "frame1": 3276.3,
+              "frame2": 3292.8,
+              "trusted": true
+            },
+            {
+              "ms": 19.599999994039536,
+              "frame1": 3342.9,
+              "frame2": 3359.6,
+              "trusted": true
+            },
+            {
+              "ms": 30,
+              "frame1": 3409.6,
+              "frame2": 3426.2,
+              "trusted": true
+            },
+            {
+              "ms": 19.30000001192093,
+              "frame1": 3459.6,
+              "frame2": 3476.2,
+              "trusted": true
+            },
+            {
+              "ms": 30.599999994039536,
+              "frame1": 3526.2,
+              "frame2": 3542.8,
+              "trusted": true
+            },
+            {
+              "ms": 30.700000017881393,
+              "frame1": 3592.866,
+              "frame2": 3609.6,
+              "trusted": true
+            },
+            {
+              "ms": 17.30000001192093,
+              "frame1": 3642.932,
+              "frame2": 3659.6,
+              "trusted": true
+            },
+            {
+              "ms": 18.5,
+              "frame1": 3709.598,
+              "frame2": 3726.2,
+              "trusted": true
+            },
+            {
+              "ms": 16.5,
+              "frame1": 3759.532,
+              "frame2": 3776.2,
+              "trusted": true
+            },
+            {
+              "ms": 29.5,
+              "frame1": 3842.9,
+              "frame2": 3859.5,
+              "trusted": true
+            },
+            {
+              "ms": 19.700000017881393,
+              "frame1": 3892.832,
+              "frame2": 3909.5,
+              "trusted": true
+            },
+            {
+              "ms": 16.900000005960464,
+              "frame1": 3942.9,
+              "frame2": 3959.6,
+              "trusted": true
+            },
+            {
+              "ms": 29.19999998807907,
+              "frame1": 4026.264,
+              "frame2": 4042.9,
+              "trusted": true
+            },
+            {
+              "ms": 17.5,
+              "frame1": 4076.232,
+              "frame2": 4092.9,
+              "trusted": true
+            },
+            {
+              "ms": 16.799999982118607,
+              "frame1": 4142.9,
+              "frame2": 4159.5,
+              "trusted": true
+            },
+            {
+              "ms": 20,
+              "frame1": 4209.566,
+              "frame2": 4226.2,
+              "trusted": true
+            },
+            {
+              "ms": 26.80000001192093,
+              "frame1": 4276.198,
+              "frame2": 4292.8,
+              "trusted": true
+            },
+            {
+              "ms": 28.599999994039536,
+              "frame1": 4342.8,
+              "frame2": 4359.5,
+              "trusted": true
+            },
+            {
+              "ms": 18.5,
+              "frame1": 4392.832,
+              "frame2": 4409.5,
+              "trusted": true
+            },
+            {
+              "ms": 16.299999982118607,
+              "frame1": 4442.9,
+              "frame2": 4459.5,
+              "trusted": true
+            },
+            {
+              "ms": 30.900000005960464,
+              "frame1": 4526.2,
+              "frame2": 4542.8,
+              "trusted": true
+            },
+            {
+              "ms": 19.599999994039536,
+              "frame1": 4576.2,
+              "frame2": 4592.9,
+              "trusted": true
+            },
+            {
+              "ms": 23.599999994039536,
+              "frame1": 4642.9,
+              "frame2": 4659.5,
+              "trusted": true
+            },
+            {
+              "ms": 19,
+              "frame1": 4692.832,
+              "frame2": 4709.5,
+              "trusted": true
+            },
+            {
+              "ms": 18.5,
+              "frame1": 4742.9,
+              "frame2": 4759.5,
+              "trusted": true
+            },
+            {
+              "ms": 15.799999982118607,
+              "frame1": 4792.832,
+              "frame2": 4809.5,
+              "trusted": true
+            },
+            {
+              "ms": 17.200000017881393,
+              "frame1": 4859.566,
+              "frame2": 4876.1,
+              "trusted": true
+            },
+            {
+              "ms": 19.30000001192093,
+              "frame1": 4926.166,
+              "frame2": 4942.8,
+              "trusted": true
+            },
+            {
+              "ms": 17.5,
+              "frame1": 4976.132,
+              "frame2": 4992.8,
+              "trusted": true
+            },
+            {
+              "ms": 19.599999994039536,
+              "frame1": 5042.8,
+              "frame2": 5059.4,
+              "trusted": true
+            },
+            {
+              "ms": 24.600000023841858,
+              "frame1": 5109.5,
+              "frame2": 5126.1,
+              "trusted": true
+            },
+            {
+              "ms": 30.5,
+              "frame1": 5192.8,
+              "frame2": 5209.5,
+              "trusted": true
+            },
+            {
+              "ms": 24.5,
+              "frame1": 5259.5,
+              "frame2": 5276.1,
+              "trusted": true
+            },
+            {
+              "ms": 25.30000001192093,
+              "frame1": 5326.1,
+              "frame2": 5342.8,
+              "trusted": true
+            },
+            {
+              "ms": 29.19999998807907,
+              "frame1": 5392.8,
+              "frame2": 5409.5,
+              "trusted": true
+            },
+            {
+              "ms": 16.100000023841858,
+              "frame1": 5442.832,
+              "frame2": 5459.4,
+              "trusted": true
+            },
+            {
+              "ms": 15.300000011920929,
+              "frame1": 5509.466,
+              "frame2": 5526.2,
+              "trusted": true
+            },
+            {
+              "ms": 23.099999994039536,
+              "frame1": 5592.864,
+              "frame2": 5609.5,
+              "trusted": true
+            },
+            {
+              "ms": 20.400000005960464,
+              "frame1": 5642.832,
+              "frame2": 5659.5,
+              "trusted": true
+            },
+            {
+              "ms": 19.399999976158142,
+              "frame1": 5709.5,
+              "frame2": 5726.1,
+              "trusted": true
+            },
+            {
+              "ms": 18,
+              "frame1": 5759.5,
+              "frame2": 5776.2,
+              "trusted": true
+            },
+            {
+              "ms": 22.200000017881393,
+              "frame1": 5809.532,
+              "frame2": 5826.1,
+              "trusted": true
+            },
+            {
+              "ms": 21.099999994039536,
+              "frame1": 5859.5,
+              "frame2": 5876.1,
+              "trusted": true
+            },
+            {
+              "ms": 16.600000023841858,
+              "frame1": 5909.5,
+              "frame2": 5926.2,
+              "trusted": true
+            },
+            {
+              "ms": 18.599999994039536,
+              "frame1": 5976.198,
+              "frame2": 5992.8,
+              "trusted": true
+            },
+            {
+              "ms": 18.299999982118607,
+              "frame1": 6042.8,
+              "frame2": 6059.5,
+              "trusted": true
+            },
+            {
+              "ms": 20.200000017881393,
+              "frame1": 6109.498,
+              "frame2": 6126.1,
+              "trusted": true
+            },
+            {
+              "ms": 17,
+              "frame1": 6159.432,
+              "frame2": 6176.1,
+              "trusted": true
+            },
+            {
+              "ms": 24.30000001192093,
+              "frame1": 6242.8,
+              "frame2": 6259.4,
+              "trusted": true
+            },
+            {
+              "ms": 25,
+              "frame1": 6309.4,
+              "frame2": 6326.1,
+              "trusted": true
+            },
+            {
+              "ms": 29.5,
+              "frame1": 6376.1,
+              "frame2": 6392.8,
+              "trusted": true
+            },
+            {
+              "ms": 24.899999976158142,
+              "frame1": 6442.798,
+              "frame2": 6459.5,
+              "trusted": true
+            },
+            {
+              "ms": 24.400000005960464,
+              "frame1": 6509.498,
+              "frame2": 6526.1,
+              "trusted": true
+            },
+            {
+              "ms": 18.900000005960464,
+              "frame1": 6559.432,
+              "frame2": 6576.1,
+              "trusted": true
+            },
+            {
+              "ms": 20.299999982118607,
+              "frame1": 6609.432,
+              "frame2": 6626.1,
+              "trusted": true
+            },
+            {
+              "ms": 18.19999998807907,
+              "frame1": 6659.432,
+              "frame2": 6676.1,
+              "trusted": true
+            }
+          ],
+          "tabs": [
+            {
+              "ms": 23.900000005960464,
+              "frame1": 6742.8,
+              "frame2": 6759.4,
+              "trusted": true
+            },
+            {
+              "ms": 33.900000005960464,
+              "frame1": 6809.4,
+              "frame2": 6826.1,
+              "trusted": true
+            },
+            {
+              "ms": 34,
+              "frame1": 6876.098,
+              "frame2": 6892.7,
+              "trusted": true
+            },
+            {
+              "ms": 29.69999998807907,
+              "frame1": 6942.7,
+              "frame2": 6959.4,
+              "trusted": true
+            },
+            {
+              "ms": 20.299999982118607,
+              "frame1": 6992.732,
+              "frame2": 7009.4,
+              "trusted": true
+            },
+            {
+              "ms": 18.400000005960464,
+              "frame1": 7042.732,
+              "frame2": 7059.4,
+              "trusted": true
+            },
+            {
+              "ms": 20.200000017881393,
+              "frame1": 7109.466,
+              "frame2": 7126.1,
+              "trusted": true
+            },
+            {
+              "ms": 19.69999998807907,
+              "frame1": 7159.432,
+              "frame2": 7176.1,
+              "trusted": true
+            },
+            {
+              "ms": 17.899999976158142,
+              "frame1": 7226.1,
+              "frame2": 7242.7,
+              "trusted": true
+            },
+            {
+              "ms": 18.599999994039536,
+              "frame1": 7292.8,
+              "frame2": 7309.4,
+              "trusted": true
+            },
+            {
+              "ms": 18.5,
+              "frame1": 7359.466,
+              "frame2": 7376,
+              "trusted": true
+            },
+            {
+              "ms": 19.69999998807907,
+              "frame1": 7426,
+              "frame2": 7442.7,
+              "trusted": true
+            },
+            {
+              "ms": 19.200000017881393,
+              "frame1": 7492.766,
+              "frame2": 7509.4,
+              "trusted": true
+            },
+            {
+              "ms": 33.69999998807907,
+              "frame1": 7576.064,
+              "frame2": 7592.7,
+              "trusted": true
+            },
+            {
+              "ms": 20.19999998807907,
+              "frame1": 7626.1,
+              "frame2": 7642.7,
+              "trusted": true
+            },
+            {
+              "ms": 19.30000001192093,
+              "frame1": 7692.766,
+              "frame2": 7709.4,
+              "trusted": true
+            },
+            {
+              "ms": 18.900000005960464,
+              "frame1": 7759.4,
+              "frame2": 7776,
+              "trusted": true
+            },
+            {
+              "ms": 20,
+              "frame1": 7826.066,
+              "frame2": 7842.7,
+              "trusted": true
+            },
+            {
+              "ms": 18.100000023841858,
+              "frame1": 7892.7,
+              "frame2": 7909.4,
+              "trusted": true
+            },
+            {
+              "ms": 17.599999994039536,
+              "frame1": 7959.398,
+              "frame2": 7976,
+              "trusted": true
+            },
+            {
+              "ms": 18.400000005960464,
+              "frame1": 8026.1,
+              "frame2": 8042.7,
+              "trusted": true
+            },
+            {
+              "ms": 19.200000017881393,
+              "frame1": 8092.7,
+              "frame2": 8109.3,
+              "trusted": true
+            },
+            {
+              "ms": 19.700000017881393,
+              "frame1": 8159.366,
+              "frame2": 8176,
+              "trusted": true
+            },
+            {
+              "ms": 17.5,
+              "frame1": 8226.066,
+              "frame2": 8242.7,
+              "trusted": true
+            },
+            {
+              "ms": 18.5,
+              "frame1": 8292.766,
+              "frame2": 8309.3,
+              "trusted": true
+            },
+            {
+              "ms": 19.5,
+              "frame1": 8359.366,
+              "frame2": 8376,
+              "trusted": true
+            },
+            {
+              "ms": 18.700000017881393,
+              "frame1": 8426.066,
+              "frame2": 8442.7,
+              "trusted": true
+            },
+            {
+              "ms": 21.200000017881393,
+              "frame1": 8492.698,
+              "frame2": 8509.4,
+              "trusted": true
+            },
+            {
+              "ms": 32.29999998211861,
+              "frame1": 8559.398,
+              "frame2": 8576,
+              "trusted": true
+            },
+            {
+              "ms": 33,
+              "frame1": 8626,
+              "frame2": 8642.7,
+              "trusted": true
+            },
+            {
+              "ms": 18,
+              "frame1": 8676.032,
+              "frame2": 8692.7,
+              "trusted": true
+            },
+            {
+              "ms": 25.900000005960464,
+              "frame1": 8759.364,
+              "frame2": 8776,
+              "trusted": true
+            },
+            {
+              "ms": 32.70000001788139,
+              "frame1": 8826,
+              "frame2": 8842.7,
+              "trusted": true
+            },
+            {
+              "ms": 19,
+              "frame1": 8876.032,
+              "frame2": 8892.6,
+              "trusted": true
+            },
+            {
+              "ms": 20,
+              "frame1": 8942.7,
+              "frame2": 8959.3,
+              "trusted": true
+            },
+            {
+              "ms": 33.20000001788139,
+              "frame1": 9009.3,
+              "frame2": 9026,
+              "trusted": true
+            },
+            {
+              "ms": 32.900000005960464,
+              "frame1": 9076.066,
+              "frame2": 9092.6,
+              "trusted": true
+            },
+            {
+              "ms": 33.599999994039536,
+              "frame1": 9142.7,
+              "frame2": 9159.3,
+              "trusted": true
+            },
+            {
+              "ms": 18.30000001192093,
+              "frame1": 9192.7,
+              "frame2": 9209.3,
+              "trusted": true
+            },
+            {
+              "ms": 31,
+              "frame1": 9276,
+              "frame2": 9292.7,
+              "trusted": true
+            }
+          ],
+          "acks": [
+            {
+              "editId": "6526515b-1447-4d6b-9e99-e4074a9aea64",
+              "receivedEpoch": 1796645161367
+            },
+            {
+              "editId": "1e3e5564-65b5-4087-b30e-843d033fab39",
+              "receivedEpoch": 1796645161415.9
+            },
+            {
+              "editId": "2dd2442d-82e8-4f2a-8f3a-71767f6b1c03",
+              "receivedEpoch": 1796645161471.5
+            },
+            {
+              "editId": "c530321a-b63c-4797-8059-63df0c81c25a",
+              "receivedEpoch": 1796645161533.2
+            },
+            {
+              "editId": "e3c3ea3c-8a7c-4b64-94a2-7064de17415f",
+              "receivedEpoch": 1796645161582.7998
+            },
+            {
+              "editId": "1999e72f-3181-42f7-9d90-1ac594c6f1b8",
+              "receivedEpoch": 1796645161634.5999
+            },
+            {
+              "editId": "8f7f3acb-4dbe-44bf-bfc8-37fb01672090",
+              "receivedEpoch": 1796645161681.7
+            },
+            {
+              "editId": "ff05a76b-e1ec-4f01-a84a-28fd0dd2c589",
+              "receivedEpoch": 1796645161734.7
+            },
+            {
+              "editId": "54d64d30-82a5-483b-a9c0-6d98d9c98bd7",
+              "receivedEpoch": 1796645161780.5
+            },
+            {
+              "editId": "7a9dcd12-a304-429b-a8ba-06583f01f40c",
+              "receivedEpoch": 1796645161849.2998
+            },
+            {
+              "editId": "380c95a7-54fc-4067-b116-8abcad141615",
+              "receivedEpoch": 1796645161901.2998
+            },
+            {
+              "editId": "172fc429-5669-457a-a0a7-cdb3f6b45dcf",
+              "receivedEpoch": 1796645161948.4
+            },
+            {
+              "editId": "d03e2ea2-231f-46a6-85ee-1ba81ba2a8e3",
+              "receivedEpoch": 1796645162009.9
+            },
+            {
+              "editId": "bc6f7d3c-9a5d-4349-941a-11034cd024a9",
+              "receivedEpoch": 1796645162067.4
+            },
+            {
+              "editId": "a8452f16-5ce4-4f75-bb94-9f70829994a2",
+              "receivedEpoch": 1796645162115.7998
+            },
+            {
+              "editId": "2391b5f0-3fa9-4e1f-ad4e-a397d0fb74d4",
+              "receivedEpoch": 1796645162167.9
+            },
+            {
+              "editId": "d5e1148c-da67-4255-a41a-c0dadacc3201",
+              "receivedEpoch": 1796645162214.5999
+            },
+            {
+              "editId": "5d6e34bf-54f3-4aca-b214-477b162e51d4",
+              "receivedEpoch": 1796645162268.0999
+            },
+            {
+              "editId": "b0859aad-619a-49fb-b8b9-cdb15502ed4f",
+              "receivedEpoch": 1796645162317
+            },
+            {
+              "editId": "b1b47367-8b7f-4f49-9eb2-a00f0dc6fcfc",
+              "receivedEpoch": 1796645162382.7998
+            },
+            {
+              "editId": "500f816c-902b-49e2-8508-837e38accd3b",
+              "receivedEpoch": 1796645162434.5999
+            },
+            {
+              "editId": "cab48cdb-af82-4a61-96e5-2ed291cbf5cd",
+              "receivedEpoch": 1796645162487.2
+            },
+            {
+              "editId": "a74fd51b-b2a9-4ea8-81de-e13c46a3ed81",
+              "receivedEpoch": 1796645162549.5999
+            },
+            {
+              "editId": "9295acfc-74a3-4a7d-904f-668f3cf35883",
+              "receivedEpoch": 1796645162616.0999
+            },
+            {
+              "editId": "0eedbcc5-a6c3-44ee-b961-4ebb24b4e05f",
+              "receivedEpoch": 1796645162664.2
+            },
+            {
+              "editId": "135ccad9-97a5-4fab-a0ca-d2265feaf407",
+              "receivedEpoch": 1796645162714.5
+            },
+            {
+              "editId": "da517904-8cb8-4020-a064-b0d8f51cbf99",
+              "receivedEpoch": 1796645162767.5
+            },
+            {
+              "editId": "ef1f2fca-42ce-4d91-8808-18e833d1fcb1",
+              "receivedEpoch": 1796645162814.7998
+            },
+            {
+              "editId": "6d2a6aa4-69d1-4ef3-adc4-18b2481caaf9",
+              "receivedEpoch": 1796645162866.5
+            },
+            {
+              "editId": "26bf91e0-4027-4fa7-9ec7-367563634fac",
+              "receivedEpoch": 1796645162914.7
+            },
+            {
+              "editId": "97476678-6164-482a-b704-911a1ccecce7",
+              "receivedEpoch": 1796645162964.2998
+            },
+            {
+              "editId": "17c7ecf5-fdfa-4775-a337-882d0b9d6200",
+              "receivedEpoch": 1796645163017
+            },
+            {
+              "editId": "b30b866a-7905-4ced-970c-d752084e0dd3",
+              "receivedEpoch": 1796645163064.7998
+            },
+            {
+              "editId": "5673f8bf-bf53-46c3-aa4c-739753743e87",
+              "receivedEpoch": 1796645163114.7998
+            },
+            {
+              "editId": "4a728c31-564b-49fd-b5cf-7b8e4df7c5d1",
+              "receivedEpoch": 1796645163168.9
+            },
+            {
+              "editId": "88d71db2-120f-4cc3-bc00-9b6c78a6d5ae",
+              "receivedEpoch": 1796645163214.7
+            },
+            {
+              "editId": "d6d9ea23-9b19-4fb7-9aea-ef6f8ec66727",
+              "receivedEpoch": 1796645163284.0999
+            },
+            {
+              "editId": "eea39c85-5695-4fca-9533-b7bc2d355501",
+              "receivedEpoch": 1796645163335.2
+            },
+            {
+              "editId": "deb5aab4-ad29-40fe-8541-d43b44cf94b1",
+              "receivedEpoch": 1796645163383.0999
+            },
+            {
+              "editId": "df890c20-54c7-458b-be04-2ea002c246f8",
+              "receivedEpoch": 1796645163452.2
+            },
+            {
+              "editId": "64999945-cfe7-424a-a7bd-2f9afdc2611f",
+              "receivedEpoch": 1796645163500.0999
+            },
+            {
+              "editId": "c47313cc-554e-4540-a419-ab8539145445",
+              "receivedEpoch": 1796645163568.4
+            },
+            {
+              "editId": "cb086416-5666-40bf-a55e-ee482a7445c3",
+              "receivedEpoch": 1796645163620.5
+            },
+            {
+              "editId": "0efdf4b0-fc33-4865-809a-bf6b8e84dddc",
+              "receivedEpoch": 1796645163685.5
+            },
+            {
+              "editId": "5d3bbdd2-b7cd-458b-b530-46cc538a4a14",
+              "receivedEpoch": 1796645163749.7
+            },
+            {
+              "editId": "04f32c13-b538-4c20-a6c7-262de5a0202c",
+              "receivedEpoch": 1796645163822.2
+            },
+            {
+              "editId": "75f58d73-d43c-4d1e-9db0-2a2aaa963979",
+              "receivedEpoch": 1796645163883.2998
+            },
+            {
+              "editId": "5ecc5191-de50-4193-9e14-a1260206f973",
+              "receivedEpoch": 1796645163938.7
+            },
+            {
+              "editId": "a8c729e8-91ca-4668-b0a4-243f1cccc771",
+              "receivedEpoch": 1796645164005.2998
+            },
+            {
+              "editId": "78c0ac5b-c458-460a-93a7-6afef427abf1",
+              "receivedEpoch": 1796645164068.7
+            },
+            {
+              "editId": "b2fed597-8264-4b9a-9d6e-e9e1c2544ac4",
+              "receivedEpoch": 1796645164117.7998
+            },
+            {
+              "editId": "3323d70f-7577-4bc5-b859-b26da09a0544",
+              "receivedEpoch": 1796645164185.9
+            },
+            {
+              "editId": "3a215884-3fb1-430e-8400-57b6f95b5f30",
+              "receivedEpoch": 1796645164239.2
+            },
+            {
+              "editId": "85e74a40-18a2-47d9-9c9d-e2cbd6ae9cb0",
+              "receivedEpoch": 1796645164316.4
+            },
+            {
+              "editId": "5c3e3bf9-1c73-4cf7-8866-2db115fa2a87",
+              "receivedEpoch": 1796645164368.7998
+            },
+            {
+              "editId": "d1be7cf5-5777-48e7-ac23-2c29b3584a05",
+              "receivedEpoch": 1796645164422.7
+            },
+            {
+              "editId": "bf2312c7-89da-4a2b-a2b2-e88ea4b6667a",
+              "receivedEpoch": 1796645164501.7
+            },
+            {
+              "editId": "a2f42de2-9f50-4ee9-92d1-d67c80ac1bda",
+              "receivedEpoch": 1796645164553.5999
+            },
+            {
+              "editId": "d701d2db-7c34-41b1-9d27-5b53cb20471a",
+              "receivedEpoch": 1796645164616.2998
+            },
+            {
+              "editId": "7a5e57dd-fb79-4628-98fc-184a69c5b328",
+              "receivedEpoch": 1796645164692.2998
+            },
+            {
+              "editId": "cada3160-0eea-4be8-8688-a18649a2fa49",
+              "receivedEpoch": 1796645164757.0999
+            },
+            {
+              "editId": "eaad4347-4d98-499d-9a25-76e2146ca536",
+              "receivedEpoch": 1796645164817.4
+            },
+            {
+              "editId": "d9394f5a-d220-422d-aeec-af521a748a6a",
+              "receivedEpoch": 1796645164869.5999
+            },
+            {
+              "editId": "8f2f45f6-eaf2-4e0d-ae09-fa5e99b23cb4",
+              "receivedEpoch": 1796645164921.4
+            },
+            {
+              "editId": "35168531-92de-412d-b173-94f689cf4496",
+              "receivedEpoch": 1796645164999.5999
+            },
+            {
+              "editId": "fb06244c-635f-42b5-9bfe-0c83d0f3fd4c",
+              "receivedEpoch": 1796645165062.0999
+            },
+            {
+              "editId": "c166edde-afc1-46f8-adb1-fc200d35ab47",
+              "receivedEpoch": 1796645165116.9
+            },
+            {
+              "editId": "82f97257-27f3-4139-80c2-71cd29944ceb",
+              "receivedEpoch": 1796645165167.4
+            },
+            {
+              "editId": "0244b468-d3c0-43b8-b0b0-668e31574838",
+              "receivedEpoch": 1796645165220.2
+            },
+            {
+              "editId": "c85294e0-2f2a-40ad-a390-d87f3dbf361c",
+              "receivedEpoch": 1796645165268
+            },
+            {
+              "editId": "8104e6de-bd4d-4e1d-b084-134858209c49",
+              "receivedEpoch": 1796645165332.2
+            },
+            {
+              "editId": "20beb322-4770-4df0-a8cc-d00d8df9ff75",
+              "receivedEpoch": 1796645165401.5
+            },
+            {
+              "editId": "00681880-0631-47b2-b4fa-37b093b93b70",
+              "receivedEpoch": 1796645165450
+            },
+            {
+              "editId": "8f93ea56-8316-4464-8055-52602f7bad78",
+              "receivedEpoch": 1796645165527.7998
+            },
+            {
+              "editId": "55ba93a3-d43a-40ff-af9c-425be4e6cae1",
+              "receivedEpoch": 1796645165605.4
+            },
+            {
+              "editId": "79e673dc-663a-47d3-bead-99a8b602830d",
+              "receivedEpoch": 1796645165678
+            },
+            {
+              "editId": "9ab017df-7b56-4157-b1b0-884a00772683",
+              "receivedEpoch": 1796645165743.7
+            },
+            {
+              "editId": "5bfead5e-0b3a-46f4-a32f-624bfb654464",
+              "receivedEpoch": 1796645165806.4
+            },
+            {
+              "editId": "5557fad1-dc20-4188-867b-8b764366c4b6",
+              "receivedEpoch": 1796645165869.9
+            },
+            {
+              "editId": "45008ee7-e1a3-4a9c-9bd2-8c8f793a5bdd",
+              "receivedEpoch": 1796645165920.5
+            },
+            {
+              "editId": "eee9ea70-b83d-4a2c-9499-c81a9bdbf9d4",
+              "receivedEpoch": 1796645165996
+            },
+            {
+              "editId": "1e23b181-dd75-421a-8495-df1acc77770d",
+              "receivedEpoch": 1796645166065.0999
+            },
+            {
+              "editId": "38bc4865-d822-4953-9c79-00a25c83bc78",
+              "receivedEpoch": 1796645166133
+            },
+            {
+              "editId": "2adff741-45a8-4d9a-8e7c-a7432847fe34",
+              "receivedEpoch": 1796645166184.4
+            },
+            {
+              "editId": "9769573f-4f36-4fbd-b596-1083c10eca2a",
+              "receivedEpoch": 1796645166230.2998
+            },
+            {
+              "editId": "88b68e37-e1dc-4829-819b-15a725e16c4a",
+              "receivedEpoch": 1796645166281.4
+            },
+            {
+              "editId": "4a028688-2275-4bd6-9cd7-c5f40bc36031",
+              "receivedEpoch": 1796645166336.7
+            },
+            {
+              "editId": "dc143069-a0dd-43e7-af7b-c898df88942d",
+              "receivedEpoch": 1796645166384.2
+            },
+            {
+              "editId": "bda9a1e8-fb6c-498a-80de-756e1ea17e65",
+              "receivedEpoch": 1796645166451.5
+            },
+            {
+              "editId": "008d5cf6-fe3e-4f3d-928c-47e6ede3ed46",
+              "receivedEpoch": 1796645166515.2998
+            },
+            {
+              "editId": "b09f789d-59ae-4e21-ad2a-da1adc7442bc",
+              "receivedEpoch": 1796645166585.9
+            },
+            {
+              "editId": "6ef58b60-d0a8-48cb-bf1e-bd098fc7b4c8",
+              "receivedEpoch": 1796645166647.4
+            },
+            {
+              "editId": "b2fca13d-258c-4e22-a028-8029aa4dcb61",
+              "receivedEpoch": 1796645166727.5
+            },
+            {
+              "editId": "d3046c18-e29f-456d-864a-934eac65db02",
+              "receivedEpoch": 1796645166790.2
+            },
+            {
+              "editId": "4ec25431-f856-46f3-b510-5819b2fb9c4a",
+              "receivedEpoch": 1796645166861.4
+            },
+            {
+              "editId": "b8262679-b9e9-4aef-8c61-f3790791d0a4",
+              "receivedEpoch": 1796645166928.2998
+            },
+            {
+              "editId": "74f17c81-5649-48d8-878d-e825a2598148",
+              "receivedEpoch": 1796645166984
+            },
+            {
+              "editId": "13ebdbf8-06c4-4601-a742-cc9b3bd3b83c",
+              "receivedEpoch": 1796645167032.4
+            },
+            {
+              "editId": "28e2d7de-99b3-407c-861a-38a7117eb90a",
+              "receivedEpoch": 1796645167085.0999
+            },
+            {
+              "editId": "b3066bea-a6ea-4d74-a8ba-e296b1d6a572",
+              "receivedEpoch": 1796645167145.7998
+            },
+            {
+              "editId": "423b8b69-32ae-47a3-964d-b90367b110fd",
+              "receivedEpoch": 1796645167218.2
+            },
+            {
+              "editId": "77dd0d6b-8f71-45ba-be2b-1dcd925f0ba2",
+              "receivedEpoch": 1796645167285.0999
+            },
+            {
+              "editId": "919f4e76-d670-4d2f-bbfc-aff6a40cddde",
+              "receivedEpoch": 1796645167355.9
+            },
+            {
+              "editId": "d772788a-49a8-4be9-b3e7-6ecbb7fcd697",
+              "receivedEpoch": 1796645167415.4
+            },
+            {
+              "editId": "a0469584-6fdc-4ba7-9064-9bf7f0caab4d",
+              "receivedEpoch": 1796645167467.4
+            },
+            {
+              "editId": "aa3409b7-8741-4dfd-b71c-568fbb3f33df",
+              "receivedEpoch": 1796645167515.5
+            },
+            {
+              "editId": "02cafab5-6f91-4455-aa6d-2c233d75c777",
+              "receivedEpoch": 1796645167583.2
+            },
+            {
+              "editId": "3f459150-a9cc-47e8-aa96-09f5e2b5e0f5",
+              "receivedEpoch": 1796645167635.0999
+            },
+            {
+              "editId": "43562e0c-0914-4316-bdfc-e3253c4728de",
+              "receivedEpoch": 1796645167702.4
+            },
+            {
+              "editId": "7a6f7e83-1735-402b-b68f-83373cb0799a",
+              "receivedEpoch": 1796645167769.0999
+            },
+            {
+              "editId": "fdb6cc4b-d133-4618-94c2-73c6a65d1cbc",
+              "receivedEpoch": 1796645167834.0999
+            },
+            {
+              "editId": "a1f74bbd-1bd5-4e49-ae46-3b802528d341",
+              "receivedEpoch": 1796645167901.0999
+            },
+            {
+              "editId": "2a621bd0-57ce-41bf-a2b9-2371e8294b31",
+              "receivedEpoch": 1796645167969.9
+            },
+            {
+              "editId": "f80149f6-1a46-4d09-a073-fead8c291dd0",
+              "receivedEpoch": 1796645168049.2998
+            },
+            {
+              "editId": "3c568437-f55d-4f0a-8766-12814e960550",
+              "receivedEpoch": 1796645168100.7
+            },
+            {
+              "editId": "ef6b1f4c-2341-4a84-be5a-25e01ac5fd0d",
+              "receivedEpoch": 1796645168167.9
+            },
+            {
+              "editId": "79a0d802-8ca6-4c92-b7ee-1be4dd2bb3b0",
+              "receivedEpoch": 1796645168233.2
+            },
+            {
+              "editId": "d937c33c-c98b-4494-b0e0-6ffd228cb65e",
+              "receivedEpoch": 1796645168301.2
+            },
+            {
+              "editId": "5261440f-024b-401b-9d5b-2429fbe1aca7",
+              "receivedEpoch": 1796645168368.2
+            },
+            {
+              "editId": "2e02a307-e6d8-44b1-b837-3a5840abfb0d",
+              "receivedEpoch": 1796645168434.5
+            },
+            {
+              "editId": "0c8ad968-4997-4f17-9d74-bf2b3c202b0b",
+              "receivedEpoch": 1796645168500.9
+            },
+            {
+              "editId": "10ac95d0-ed0d-4d54-a68f-d817d6b27ded",
+              "receivedEpoch": 1796645168566.7998
+            },
+            {
+              "editId": "b68ec513-babe-49b0-8c56-674e162a6585",
+              "receivedEpoch": 1796645168635.4
+            },
+            {
+              "editId": "0d322326-81e0-460e-943e-921a0410f508",
+              "receivedEpoch": 1796645168701.0999
+            },
+            {
+              "editId": "e46c0e12-67b3-473f-822e-f56e0fbc7033",
+              "receivedEpoch": 1796645168766.2
+            },
+            {
+              "editId": "efd43930-4920-49bf-b791-97c74e949e80",
+              "receivedEpoch": 1796645168834.9
+            },
+            {
+              "editId": "21b92565-4a24-4e93-8a6a-2ce5ad0f069e",
+              "receivedEpoch": 1796645168899.5
+            },
+            {
+              "editId": "1d2e679e-e15b-4a9e-a8e0-1e208e378d6b",
+              "receivedEpoch": 1796645168969.7
+            },
+            {
+              "editId": "d25c008d-83eb-4857-89ee-64011a4c84a0",
+              "receivedEpoch": 1796645169036.0999
+            },
+            {
+              "editId": "84db3988-cfa5-4ccd-8ad3-2f669280af4a",
+              "receivedEpoch": 1796645169101.0999
+            },
+            {
+              "editId": "1b964231-d688-4394-b442-b06193ff2ca4",
+              "receivedEpoch": 1796645169161.4
+            },
+            {
+              "editId": "4c7f06ad-f03d-441b-91c4-1657b5d5eac8",
+              "receivedEpoch": 1796645169236.0999
+            },
+            {
+              "editId": "bfed7765-aa73-4306-b25c-3d881ca5b703",
+              "receivedEpoch": 1796645169300.2
+            },
+            {
+              "editId": "ba019ad8-f532-4122-b1e7-5acd2e6163c9",
+              "receivedEpoch": 1796645169350.4
+            },
+            {
+              "editId": "3af7e400-d8b4-4b70-aa6d-910abbdb7ba3",
+              "receivedEpoch": 1796645169419.0999
+            },
+            {
+              "editId": "52e5bee8-2678-40ea-83d7-4060961dabd6",
+              "receivedEpoch": 1796645169485.5999
+            },
+            {
+              "editId": "2d7fad04-8ae6-44df-b562-c43839157c44",
+              "receivedEpoch": 1796645169551.7
+            },
+            {
+              "editId": "f3ce9247-f645-4e18-b841-34c6ee6e1000",
+              "receivedEpoch": 1796645169617.7
+            },
+            {
+              "editId": "9a9a2301-f4fc-426b-9be9-1c3f335e0dae",
+              "receivedEpoch": 1796645169672.4
+            },
+            {
+              "editId": "d4739fd1-cab1-4aa2-923b-3cd6741b434b",
+              "receivedEpoch": 1796645169749.9
+            }
+          ],
+          "mutationToAck": [
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 13,
+              "editId": "6526515b-1447-4d6b-9e99-e4074a9aea64",
+              "startEpoch": 1796645161341.8293,
+              "elapsedMs": 1.3882190000001629,
+              "failed": false,
+              "receivedEpoch": 1796645161367,
+              "ms": 25.170654296875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 14,
+              "editId": "1e3e5564-65b5-4087-b30e-843d033fab39",
+              "startEpoch": 1796645161390.6104,
+              "elapsedMs": 1.0613519999999426,
+              "failed": false,
+              "receivedEpoch": 1796645161415.9,
+              "ms": 25.28955078125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 15,
+              "editId": "2dd2442d-82e8-4f2a-8f3a-71767f6b1c03",
+              "startEpoch": 1796645161442.632,
+              "elapsedMs": 1.1004350000000613,
+              "failed": false,
+              "receivedEpoch": 1796645161471.5,
+              "ms": 28.867919921875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 16,
+              "editId": "c530321a-b63c-4797-8059-63df0c81c25a",
+              "startEpoch": 1796645161508.1511,
+              "elapsedMs": 1.0807380000001103,
+              "failed": false,
+              "receivedEpoch": 1796645161533.2,
+              "ms": 25.048828125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 17,
+              "editId": "e3c3ea3c-8a7c-4b64-94a2-7064de17415f",
+              "startEpoch": 1796645161556.9277,
+              "elapsedMs": 1.6539239999999609,
+              "failed": false,
+              "receivedEpoch": 1796645161582.7998,
+              "ms": 25.8720703125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 18,
+              "editId": "1999e72f-3181-42f7-9d90-1ac594c6f1b8",
+              "startEpoch": 1796645161608.768,
+              "elapsedMs": 1.0926200000001245,
+              "failed": false,
+              "receivedEpoch": 1796645161634.5999,
+              "ms": 25.831787109375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 19,
+              "editId": "8f7f3acb-4dbe-44bf-bfc8-37fb01672090",
+              "startEpoch": 1796645161656.7886,
+              "elapsedMs": 1.0651800000000549,
+              "failed": false,
+              "receivedEpoch": 1796645161681.7,
+              "ms": 24.911376953125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 20,
+              "editId": "ff05a76b-e1ec-4f01-a84a-28fd0dd2c589",
+              "startEpoch": 1796645161708.3489,
+              "elapsedMs": 1.0590270000000146,
+              "failed": false,
+              "receivedEpoch": 1796645161734.7,
+              "ms": 26.35107421875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 21,
+              "editId": "54d64d30-82a5-483b-a9c0-6d98d9c98bd7",
+              "startEpoch": 1796645161757.6719,
+              "elapsedMs": 1.0269979999998213,
+              "failed": false,
+              "receivedEpoch": 1796645161780.5,
+              "ms": 22.828125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 22,
+              "editId": "7a9dcd12-a304-429b-a8ba-06583f01f40c",
+              "startEpoch": 1796645161823.8582,
+              "elapsedMs": 1.0545400000000882,
+              "failed": false,
+              "receivedEpoch": 1796645161849.2998,
+              "ms": 25.441650390625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 23,
+              "editId": "380c95a7-54fc-4067-b116-8abcad141615",
+              "startEpoch": 1796645161875.3835,
+              "elapsedMs": 1.0692470000001322,
+              "failed": false,
+              "receivedEpoch": 1796645161901.2998,
+              "ms": 25.916259765625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 24,
+              "editId": "172fc429-5669-457a-a0a7-cdb3f6b45dcf",
+              "startEpoch": 1796645161923.1375,
+              "elapsedMs": 1.031956999999693,
+              "failed": false,
+              "receivedEpoch": 1796645161948.4,
+              "ms": 25.262451171875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 25,
+              "editId": "d03e2ea2-231f-46a6-85ee-1ba81ba2a8e3",
+              "startEpoch": 1796645161981.0874,
+              "elapsedMs": 1.0611509999998816,
+              "failed": false,
+              "receivedEpoch": 1796645162009.9,
+              "ms": 28.8125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 26,
+              "editId": "bc6f7d3c-9a5d-4349-941a-11034cd024a9",
+              "startEpoch": 1796645162042.038,
+              "elapsedMs": 1.1133689999996932,
+              "failed": false,
+              "receivedEpoch": 1796645162067.4,
+              "ms": 25.36181640625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 27,
+              "editId": "a8452f16-5ce4-4f75-bb94-9f70829994a2",
+              "startEpoch": 1796645162090.2217,
+              "elapsedMs": 1.044771999999739,
+              "failed": false,
+              "receivedEpoch": 1796645162115.7998,
+              "ms": 25.578125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 28,
+              "editId": "2391b5f0-3fa9-4e1f-ad4e-a397d0fb74d4",
+              "startEpoch": 1796645162142.2031,
+              "elapsedMs": 1.0241630000000441,
+              "failed": false,
+              "receivedEpoch": 1796645162167.9,
+              "ms": 25.69677734375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 29,
+              "editId": "d5e1148c-da67-4255-a41a-c0dadacc3201",
+              "startEpoch": 1796645162189.9329,
+              "elapsedMs": 1.0386600000001636,
+              "failed": false,
+              "receivedEpoch": 1796645162214.5999,
+              "ms": 24.6669921875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 30,
+              "editId": "5d6e34bf-54f3-4aca-b214-477b162e51d4",
+              "startEpoch": 1796645162239.8354,
+              "elapsedMs": 1.0492599999997765,
+              "failed": false,
+              "receivedEpoch": 1796645162268.0999,
+              "ms": 28.264404296875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 31,
+              "editId": "b0859aad-619a-49fb-b8b9-cdb15502ed4f",
+              "startEpoch": 1796645162291.178,
+              "elapsedMs": 1.0466740000001664,
+              "failed": false,
+              "receivedEpoch": 1796645162317,
+              "ms": 25.822021484375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 32,
+              "editId": "b1b47367-8b7f-4f49-9eb2-a00f0dc6fcfc",
+              "startEpoch": 1796645162357.9014,
+              "elapsedMs": 1.0930809999999838,
+              "failed": false,
+              "receivedEpoch": 1796645162382.7998,
+              "ms": 24.8984375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 33,
+              "editId": "500f816c-902b-49e2-8508-837e38accd3b",
+              "startEpoch": 1796645162407.0151,
+              "elapsedMs": 1.0691560000000209,
+              "failed": false,
+              "receivedEpoch": 1796645162434.5999,
+              "ms": 27.584716796875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 34,
+              "editId": "cab48cdb-af82-4a61-96e5-2ed291cbf5cd",
+              "startEpoch": 1796645162458.4785,
+              "elapsedMs": 1.0708389999999781,
+              "failed": false,
+              "receivedEpoch": 1796645162487.2,
+              "ms": 28.721435546875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 35,
+              "editId": "a74fd51b-b2a9-4ea8-81de-e13c46a3ed81",
+              "startEpoch": 1796645162524.671,
+              "elapsedMs": 1.0648780000001352,
+              "failed": false,
+              "receivedEpoch": 1796645162549.5999,
+              "ms": 24.928955078125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 36,
+              "editId": "9295acfc-74a3-4a7d-904f-668f3cf35883",
+              "startEpoch": 1796645162589.5784,
+              "elapsedMs": 1.0568829999997433,
+              "failed": false,
+              "receivedEpoch": 1796645162616.0999,
+              "ms": 26.521484375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 37,
+              "editId": "0eedbcc5-a6c3-44ee-b961-4ebb24b4e05f",
+              "startEpoch": 1796645162640.1694,
+              "elapsedMs": 0.9935759999998481,
+              "failed": false,
+              "receivedEpoch": 1796645162664.2,
+              "ms": 24.030517578125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 38,
+              "editId": "135ccad9-97a5-4fab-a0ca-d2265feaf407",
+              "startEpoch": 1796645162689.7932,
+              "elapsedMs": 1.0473560000000361,
+              "failed": false,
+              "receivedEpoch": 1796645162714.5,
+              "ms": 24.706787109375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 39,
+              "editId": "da517904-8cb8-4020-a064-b0d8f51cbf99",
+              "startEpoch": 1796645162741.3022,
+              "elapsedMs": 1.0415049999996882,
+              "failed": false,
+              "receivedEpoch": 1796645162767.5,
+              "ms": 26.19775390625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 40,
+              "editId": "ef1f2fca-42ce-4d91-8808-18e833d1fcb1",
+              "startEpoch": 1796645162790.0356,
+              "elapsedMs": 1.053316999999879,
+              "failed": false,
+              "receivedEpoch": 1796645162814.7998,
+              "ms": 24.76416015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 41,
+              "editId": "6d2a6aa4-69d1-4ef3-adc4-18b2481caaf9",
+              "startEpoch": 1796645162840.283,
+              "elapsedMs": 1.0216379999997116,
+              "failed": false,
+              "receivedEpoch": 1796645162866.5,
+              "ms": 26.217041015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 42,
+              "editId": "26bf91e0-4027-4fa7-9ec7-367563634fac",
+              "startEpoch": 1796645162890.2817,
+              "elapsedMs": 1.0430280000000494,
+              "failed": false,
+              "receivedEpoch": 1796645162914.7,
+              "ms": 24.418212890625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 43,
+              "editId": "97476678-6164-482a-b704-911a1ccecce7",
+              "startEpoch": 1796645162939.6553,
+              "elapsedMs": 1.081278999999995,
+              "failed": false,
+              "receivedEpoch": 1796645162964.2998,
+              "ms": 24.64453125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 44,
+              "editId": "17c7ecf5-fdfa-4775-a337-882d0b9d6200",
+              "startEpoch": 1796645162990.7344,
+              "elapsedMs": 1.007151000000249,
+              "failed": false,
+              "receivedEpoch": 1796645163017,
+              "ms": 26.265625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 45,
+              "editId": "b30b866a-7905-4ced-970c-d752084e0dd3",
+              "startEpoch": 1796645163040.3228,
+              "elapsedMs": 1.034943000000112,
+              "failed": false,
+              "receivedEpoch": 1796645163064.7998,
+              "ms": 24.47705078125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 46,
+              "editId": "5673f8bf-bf53-46c3-aa4c-739753743e87",
+              "startEpoch": 1796645163089.5198,
+              "elapsedMs": 1.0375880000001416,
+              "failed": false,
+              "receivedEpoch": 1796645163114.7998,
+              "ms": 25.280029296875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 47,
+              "editId": "4a728c31-564b-49fd-b5cf-7b8e4df7c5d1",
+              "startEpoch": 1796645163142.4268,
+              "elapsedMs": 1.0454829999998765,
+              "failed": false,
+              "receivedEpoch": 1796645163168.9,
+              "ms": 26.47314453125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 48,
+              "editId": "88d71db2-120f-4cc3-bc00-9b6c78a6d5ae",
+              "startEpoch": 1796645163190.2039,
+              "elapsedMs": 1.0390010000000984,
+              "failed": false,
+              "receivedEpoch": 1796645163214.7,
+              "ms": 24.49609375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 49,
+              "editId": "d6d9ea23-9b19-4fb7-9aea-ef6f8ec66727",
+              "startEpoch": 1796645163256.5393,
+              "elapsedMs": 1.0321779999999308,
+              "failed": false,
+              "receivedEpoch": 1796645163284.0999,
+              "ms": 27.560546875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 50,
+              "editId": "eea39c85-5695-4fca-9533-b7bc2d355501",
+              "startEpoch": 1796645163308.2498,
+              "elapsedMs": 1.121614000000136,
+              "failed": false,
+              "receivedEpoch": 1796645163335.2,
+              "ms": 26.9501953125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 51,
+              "editId": "deb5aab4-ad29-40fe-8541-d43b44cf94b1",
+              "startEpoch": 1796645163357.584,
+              "elapsedMs": 1.0208360000001448,
+              "failed": false,
+              "receivedEpoch": 1796645163383.0999,
+              "ms": 25.515869140625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 52,
+              "editId": "df890c20-54c7-458b-be04-2ea002c246f8",
+              "startEpoch": 1796645163425.1047,
+              "elapsedMs": 1.030475000000024,
+              "failed": false,
+              "receivedEpoch": 1796645163452.2,
+              "ms": 27.09521484375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 53,
+              "editId": "64999945-cfe7-424a-a7bd-2f9afdc2611f",
+              "startEpoch": 1796645163474.7544,
+              "elapsedMs": 1.027509000000009,
+              "failed": false,
+              "receivedEpoch": 1796645163500.0999,
+              "ms": 25.345458984375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 54,
+              "editId": "c47313cc-554e-4540-a419-ab8539145445",
+              "startEpoch": 1796645163540.5164,
+              "elapsedMs": 1.0453019999999924,
+              "failed": false,
+              "receivedEpoch": 1796645163568.4,
+              "ms": 27.883544921875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 55,
+              "editId": "cb086416-5666-40bf-a55e-ee482a7445c3",
+              "startEpoch": 1796645163593.038,
+              "elapsedMs": 1.0717110000000503,
+              "failed": false,
+              "receivedEpoch": 1796645163620.5,
+              "ms": 27.4619140625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 56,
+              "editId": "0efdf4b0-fc33-4865-809a-bf6b8e84dddc",
+              "startEpoch": 1796645163658.584,
+              "elapsedMs": 1.0558520000004137,
+              "failed": false,
+              "receivedEpoch": 1796645163685.5,
+              "ms": 26.916015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 57,
+              "editId": "5d3bbdd2-b7cd-458b-b530-46cc538a4a14",
+              "startEpoch": 1796645163723.1519,
+              "elapsedMs": 1.021447999999964,
+              "failed": false,
+              "receivedEpoch": 1796645163749.7,
+              "ms": 26.548095703125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 58,
+              "editId": "04f32c13-b538-4c20-a6c7-262de5a0202c",
+              "startEpoch": 1796645163795.2322,
+              "elapsedMs": 1.045673000000079,
+              "failed": false,
+              "receivedEpoch": 1796645163822.2,
+              "ms": 26.9677734375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 59,
+              "editId": "75f58d73-d43c-4d1e-9db0-2a2aaa963979",
+              "startEpoch": 1796645163857.267,
+              "elapsedMs": 1.0454429999999775,
+              "failed": false,
+              "receivedEpoch": 1796645163883.2998,
+              "ms": 26.03271484375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 60,
+              "editId": "5ecc5191-de50-4193-9e14-a1260206f973",
+              "startEpoch": 1796645163910.3923,
+              "elapsedMs": 1.0583459999998013,
+              "failed": false,
+              "receivedEpoch": 1796645163938.7,
+              "ms": 28.3076171875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 61,
+              "editId": "a8c729e8-91ca-4668-b0a4-243f1cccc771",
+              "startEpoch": 1796645163978.6318,
+              "elapsedMs": 1.0451320000001942,
+              "failed": false,
+              "receivedEpoch": 1796645164005.2998,
+              "ms": 26.66796875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 62,
+              "editId": "78c0ac5b-c458-460a-93a7-6afef427abf1",
+              "startEpoch": 1796645164040.6711,
+              "elapsedMs": 1.0743959999999788,
+              "failed": false,
+              "receivedEpoch": 1796645164068.7,
+              "ms": 28.02880859375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 63,
+              "editId": "b2fed597-8264-4b9a-9d6e-e9e1c2544ac4",
+              "startEpoch": 1796645164091.9126,
+              "elapsedMs": 1.0678239999997459,
+              "failed": false,
+              "receivedEpoch": 1796645164117.7998,
+              "ms": 25.88720703125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 64,
+              "editId": "3323d70f-7577-4bc5-b859-b26da09a0544",
+              "startEpoch": 1796645164157.3977,
+              "elapsedMs": 1.6435639999999694,
+              "failed": false,
+              "receivedEpoch": 1796645164185.9,
+              "ms": 28.502197265625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 65,
+              "editId": "3a215884-3fb1-430e-8400-57b6f95b5f30",
+              "startEpoch": 1796645164210.712,
+              "elapsedMs": 1.0795660000003409,
+              "failed": false,
+              "receivedEpoch": 1796645164239.2,
+              "ms": 28.488037109375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 66,
+              "editId": "85e74a40-18a2-47d9-9c9d-e2cbd6ae9cb0",
+              "startEpoch": 1796645164291.1938,
+              "elapsedMs": 1.0327589999997144,
+              "failed": false,
+              "receivedEpoch": 1796645164316.4,
+              "ms": 25.2060546875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 67,
+              "editId": "5c3e3bf9-1c73-4cf7-8866-2db115fa2a87",
+              "startEpoch": 1796645164341.7925,
+              "elapsedMs": 1.0582869999998366,
+              "failed": false,
+              "receivedEpoch": 1796645164368.7998,
+              "ms": 27.00732421875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 68,
+              "editId": "d1be7cf5-5777-48e7-ac23-2c29b3584a05",
+              "startEpoch": 1796645164393.4463,
+              "elapsedMs": 1.0567730000002484,
+              "failed": false,
+              "receivedEpoch": 1796645164422.7,
+              "ms": 29.253662109375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 69,
+              "editId": "bf2312c7-89da-4a2b-a2b2-e88ea4b6667a",
+              "startEpoch": 1796645164475.97,
+              "elapsedMs": 1.0919389999999112,
+              "failed": false,
+              "receivedEpoch": 1796645164501.7,
+              "ms": 25.72998046875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 70,
+              "editId": "a2f42de2-9f50-4ee9-92d1-d67c80ac1bda",
+              "startEpoch": 1796645164525.428,
+              "elapsedMs": 1.5078519999997297,
+              "failed": false,
+              "receivedEpoch": 1796645164553.5999,
+              "ms": 28.171875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 71,
+              "editId": "d701d2db-7c34-41b1-9d27-5b53cb20471a",
+              "startEpoch": 1796645164591.9272,
+              "elapsedMs": 1.0374879999999393,
+              "failed": false,
+              "receivedEpoch": 1796645164616.2998,
+              "ms": 24.37255859375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 72,
+              "editId": "7a5e57dd-fb79-4628-98fc-184a69c5b328",
+              "startEpoch": 1796645164657.9224,
+              "elapsedMs": 1.0452219999997396,
+              "failed": false,
+              "receivedEpoch": 1796645164692.2998,
+              "ms": 34.37744140625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 73,
+              "editId": "cada3160-0eea-4be8-8688-a18649a2fa49",
+              "startEpoch": 1796645164727.629,
+              "elapsedMs": 1.1960420000004888,
+              "failed": false,
+              "receivedEpoch": 1796645164757.0999,
+              "ms": 29.470947265625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 74,
+              "editId": "eaad4347-4d98-499d-9a25-76e2146ca536",
+              "startEpoch": 1796645164791.145,
+              "elapsedMs": 1.078893999999309,
+              "failed": false,
+              "receivedEpoch": 1796645164817.4,
+              "ms": 26.2548828125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 75,
+              "editId": "d9394f5a-d220-422d-aeec-af521a748a6a",
+              "startEpoch": 1796645164841.1199,
+              "elapsedMs": 1.0893040000000838,
+              "failed": false,
+              "receivedEpoch": 1796645164869.5999,
+              "ms": 28.47998046875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 76,
+              "editId": "8f2f45f6-eaf2-4e0d-ae09-fa5e99b23cb4",
+              "startEpoch": 1796645164896.6956,
+              "elapsedMs": 1.0281000000004497,
+              "failed": false,
+              "receivedEpoch": 1796645164921.4,
+              "ms": 24.704345703125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 77,
+              "editId": "35168531-92de-412d-b173-94f689cf4496",
+              "startEpoch": 1796645164974.0088,
+              "elapsedMs": 1.024384000000282,
+              "failed": false,
+              "receivedEpoch": 1796645164999.5999,
+              "ms": 25.591064453125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 78,
+              "editId": "fb06244c-635f-42b5-9bfe-0c83d0f3fd4c",
+              "startEpoch": 1796645165032.2659,
+              "elapsedMs": 1.0438700000004246,
+              "failed": false,
+              "receivedEpoch": 1796645165062.0999,
+              "ms": 29.833984375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 79,
+              "editId": "c166edde-afc1-46f8-adb1-fc200d35ab47",
+              "startEpoch": 1796645165091.8174,
+              "elapsedMs": 1.0607410000002346,
+              "failed": false,
+              "receivedEpoch": 1796645165116.9,
+              "ms": 25.08251953125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 80,
+              "editId": "82f97257-27f3-4139-80c2-71cd29944ceb",
+              "startEpoch": 1796645165140.6782,
+              "elapsedMs": 1.8405600000005506,
+              "failed": false,
+              "receivedEpoch": 1796645165167.4,
+              "ms": 26.7216796875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 81,
+              "editId": "0244b468-d3c0-43b8-b0b0-668e31574838",
+              "startEpoch": 1796645165193.1646,
+              "elapsedMs": 1.0418659999995725,
+              "failed": false,
+              "receivedEpoch": 1796645165220.2,
+              "ms": 27.035400390625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 82,
+              "editId": "c85294e0-2f2a-40ad-a390-d87f3dbf361c",
+              "startEpoch": 1796645165242.9644,
+              "elapsedMs": 1.042807000000721,
+              "failed": false,
+              "receivedEpoch": 1796645165268,
+              "ms": 25.03564453125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 83,
+              "editId": "8104e6de-bd4d-4e1d-b084-134858209c49",
+              "startEpoch": 1796645165306.7068,
+              "elapsedMs": 1.0122899999996662,
+              "failed": false,
+              "receivedEpoch": 1796645165332.2,
+              "ms": 25.4931640625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 84,
+              "editId": "20beb322-4770-4df0-a8cc-d00d8df9ff75",
+              "startEpoch": 1796645165376.5154,
+              "elapsedMs": 1.0340020000003278,
+              "failed": false,
+              "receivedEpoch": 1796645165401.5,
+              "ms": 24.984619140625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 85,
+              "editId": "00681880-0631-47b2-b4fa-37b093b93b70",
+              "startEpoch": 1796645165423.5007,
+              "elapsedMs": 1.0587470000000394,
+              "failed": false,
+              "receivedEpoch": 1796645165450,
+              "ms": 26.499267578125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 86,
+              "editId": "8f93ea56-8316-4464-8055-52602f7bad78",
+              "startEpoch": 1796645165491.1323,
+              "elapsedMs": 1.0275689999998576,
+              "failed": false,
+              "receivedEpoch": 1796645165527.7998,
+              "ms": 36.66748046875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 87,
+              "editId": "55ba93a3-d43a-40ff-af9c-425be4e6cae1",
+              "startEpoch": 1796645165568.243,
+              "elapsedMs": 1.0816899999999805,
+              "failed": false,
+              "receivedEpoch": 1796645165605.4,
+              "ms": 37.156982421875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 88,
+              "editId": "79e673dc-663a-47d3-bead-99a8b602830d",
+              "startEpoch": 1796645165643.4338,
+              "elapsedMs": 1.0451819999998406,
+              "failed": false,
+              "receivedEpoch": 1796645165678,
+              "ms": 34.566162109375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 89,
+              "editId": "9ab017df-7b56-4157-b1b0-884a00772683",
+              "startEpoch": 1796645165709.0635,
+              "elapsedMs": 1.0643180000006396,
+              "failed": false,
+              "receivedEpoch": 1796645165743.7,
+              "ms": 34.636474609375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 90,
+              "editId": "5bfead5e-0b3a-46f4-a32f-624bfb654464",
+              "startEpoch": 1796645165780.0845,
+              "elapsedMs": 1.3673210000006293,
+              "failed": false,
+              "receivedEpoch": 1796645165806.4,
+              "ms": 26.3154296875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 91,
+              "editId": "5557fad1-dc20-4188-867b-8b764366c4b6",
+              "startEpoch": 1796645165842.138,
+              "elapsedMs": 1.031525999999758,
+              "failed": false,
+              "receivedEpoch": 1796645165869.9,
+              "ms": 27.761962890625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 92,
+              "editId": "45008ee7-e1a3-4a9c-9bd2-8c8f793a5bdd",
+              "startEpoch": 1796645165893.6584,
+              "elapsedMs": 1.0771010000007664,
+              "failed": false,
+              "receivedEpoch": 1796645165920.5,
+              "ms": 26.841552734375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 93,
+              "editId": "eee9ea70-b83d-4a2c-9499-c81a9bdbf9d4",
+              "startEpoch": 1796645165962.0354,
+              "elapsedMs": 1.0553110000000743,
+              "failed": false,
+              "receivedEpoch": 1796645165996,
+              "ms": 33.964599609375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 94,
+              "editId": "1e23b181-dd75-421a-8495-df1acc77770d",
+              "startEpoch": 1796645166040.533,
+              "elapsedMs": 1.0887730000004012,
+              "failed": false,
+              "receivedEpoch": 1796645166065.0999,
+              "ms": 24.56689453125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 95,
+              "editId": "38bc4865-d822-4953-9c79-00a25c83bc78",
+              "startEpoch": 1796645166098.8567,
+              "elapsedMs": 1.100003999999899,
+              "failed": false,
+              "receivedEpoch": 1796645166133,
+              "ms": 34.143310546875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 96,
+              "editId": "2adff741-45a8-4d9a-8e7c-a7432847fe34",
+              "startEpoch": 1796645166157.693,
+              "elapsedMs": 1.0593479999997726,
+              "failed": false,
+              "receivedEpoch": 1796645166184.4,
+              "ms": 26.706787109375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 97,
+              "editId": "9769573f-4f36-4fbd-b596-1083c10eca2a",
+              "startEpoch": 1796645166206.3682,
+              "elapsedMs": 1.0511329999999361,
+              "failed": false,
+              "receivedEpoch": 1796645166230.2998,
+              "ms": 23.931640625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 98,
+              "editId": "88b68e37-e1dc-4829-819b-15a725e16c4a",
+              "startEpoch": 1796645166255.7915,
+              "elapsedMs": 1.0079729999997653,
+              "failed": false,
+              "receivedEpoch": 1796645166281.4,
+              "ms": 25.6083984375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 99,
+              "editId": "4a028688-2275-4bd6-9cd7-c5f40bc36031",
+              "startEpoch": 1796645166311.6409,
+              "elapsedMs": 1.1088599999993676,
+              "failed": false,
+              "receivedEpoch": 1796645166336.7,
+              "ms": 25.05908203125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 100,
+              "editId": "dc143069-a0dd-43e7-af7b-c898df88942d",
+              "startEpoch": 1796645166358.6226,
+              "elapsedMs": 1.0502010000000155,
+              "failed": false,
+              "receivedEpoch": 1796645166384.2,
+              "ms": 25.577392578125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 101,
+              "editId": "bda9a1e8-fb6c-498a-80de-756e1ea17e65",
+              "startEpoch": 1796645166425.208,
+              "elapsedMs": 1.0647879999996803,
+              "failed": false,
+              "receivedEpoch": 1796645166451.5,
+              "ms": 26.2919921875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 102,
+              "editId": "008d5cf6-fe3e-4f3d-928c-47e6ede3ed46",
+              "startEpoch": 1796645166490.1162,
+              "elapsedMs": 1.0643780000000334,
+              "failed": false,
+              "receivedEpoch": 1796645166515.2998,
+              "ms": 25.18359375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 103,
+              "editId": "b09f789d-59ae-4e21-ad2a-da1adc7442bc",
+              "startEpoch": 1796645166558.2068,
+              "elapsedMs": 1.159284000000298,
+              "failed": false,
+              "receivedEpoch": 1796645166585.9,
+              "ms": 27.693115234375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 104,
+              "editId": "6ef58b60-d0a8-48cb-bf1e-bd098fc7b4c8",
+              "startEpoch": 1796645166610.0437,
+              "elapsedMs": 1.0531670000000304,
+              "failed": false,
+              "receivedEpoch": 1796645166647.4,
+              "ms": 37.356201171875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 105,
+              "editId": "b2fca13d-258c-4e22-a028-8029aa4dcb61",
+              "startEpoch": 1796645166700.632,
+              "elapsedMs": 1.773946000000251,
+              "failed": false,
+              "receivedEpoch": 1796645166727.5,
+              "ms": 26.867919921875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 106,
+              "editId": "d3046c18-e29f-456d-864a-934eac65db02",
+              "startEpoch": 1796645166762.2112,
+              "elapsedMs": 1.046795000000202,
+              "failed": false,
+              "receivedEpoch": 1796645166790.2,
+              "ms": 27.98876953125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 107,
+              "editId": "4ec25431-f856-46f3-b510-5819b2fb9c4a",
+              "startEpoch": 1796645166825.6357,
+              "elapsedMs": 1.0364360000003217,
+              "failed": false,
+              "receivedEpoch": 1796645166861.4,
+              "ms": 35.76416015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 108,
+              "editId": "b8262679-b9e9-4aef-8c61-f3790791d0a4",
+              "startEpoch": 1796645166901.2805,
+              "elapsedMs": 1.7759590000005119,
+              "failed": false,
+              "receivedEpoch": 1796645166928.2998,
+              "ms": 27.019287109375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 109,
+              "editId": "74f17c81-5649-48d8-878d-e825a2598148",
+              "startEpoch": 1796645166958.8018,
+              "elapsedMs": 1.0529160000005504,
+              "failed": false,
+              "receivedEpoch": 1796645166984,
+              "ms": 25.1982421875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 110,
+              "editId": "13ebdbf8-06c4-4601-a742-cc9b3bd3b83c",
+              "startEpoch": 1796645167007.3074,
+              "elapsedMs": 1.0737449999996898,
+              "failed": false,
+              "receivedEpoch": 1796645167032.4,
+              "ms": 25.092529296875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 111,
+              "editId": "28e2d7de-99b3-407c-861a-38a7117eb90a",
+              "startEpoch": 1796645167056.8286,
+              "elapsedMs": 1.2303860000001805,
+              "failed": false,
+              "receivedEpoch": 1796645167085.0999,
+              "ms": 28.271240234375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 112,
+              "editId": "b3066bea-a6ea-4d74-a8ba-e296b1d6a572",
+              "startEpoch": 1796645167116.8845,
+              "elapsedMs": 1.235074999999597,
+              "failed": false,
+              "receivedEpoch": 1796645167145.7998,
+              "ms": 28.915283203125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 113,
+              "editId": "423b8b69-32ae-47a3-964d-b90367b110fd",
+              "startEpoch": 1796645167192.022,
+              "elapsedMs": 0.9978240000000369,
+              "failed": false,
+              "receivedEpoch": 1796645167218.2,
+              "ms": 26.177978515625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 114,
+              "editId": "77dd0d6b-8f71-45ba-be2b-1dcd925f0ba2",
+              "startEpoch": 1796645167259.0242,
+              "elapsedMs": 1.03870999999981,
+              "failed": false,
+              "receivedEpoch": 1796645167285.0999,
+              "ms": 26.07568359375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 115,
+              "editId": "919f4e76-d670-4d2f-bbfc-aff6a40cddde",
+              "startEpoch": 1796645167329.6345,
+              "elapsedMs": 0.9922139999998763,
+              "failed": false,
+              "receivedEpoch": 1796645167355.9,
+              "ms": 26.265380859375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 116,
+              "editId": "d772788a-49a8-4be9-b3e7-6ecbb7fcd697",
+              "startEpoch": 1796645167389.642,
+              "elapsedMs": 1.5849950000001627,
+              "failed": false,
+              "receivedEpoch": 1796645167415.4,
+              "ms": 25.7578125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 117,
+              "editId": "a0469584-6fdc-4ba7-9064-9bf7f0caab4d",
+              "startEpoch": 1796645167441.9373,
+              "elapsedMs": 1.025405000000319,
+              "failed": false,
+              "receivedEpoch": 1796645167467.4,
+              "ms": 25.462646484375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 118,
+              "editId": "aa3409b7-8741-4dfd-b71c-568fbb3f33df",
+              "startEpoch": 1796645167490.8699,
+              "elapsedMs": 1.0229810000000725,
+              "failed": false,
+              "receivedEpoch": 1796645167515.5,
+              "ms": 24.630126953125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 119,
+              "editId": "02cafab5-6f91-4455-aa6d-2c233d75c777",
+              "startEpoch": 1796645167556.306,
+              "elapsedMs": 1.0471760000000359,
+              "failed": false,
+              "receivedEpoch": 1796645167583.2,
+              "ms": 26.89404296875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 120,
+              "editId": "3f459150-a9cc-47e8-aa96-09f5e2b5e0f5",
+              "startEpoch": 1796645167609.147,
+              "elapsedMs": 1.0430479999995441,
+              "failed": false,
+              "receivedEpoch": 1796645167635.0999,
+              "ms": 25.952880859375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 121,
+              "editId": "43562e0c-0914-4316-bdfc-e3253c4728de",
+              "startEpoch": 1796645167675.66,
+              "elapsedMs": 1.0478069999999207,
+              "failed": false,
+              "receivedEpoch": 1796645167702.4,
+              "ms": 26.739990234375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 122,
+              "editId": "7a6f7e83-1735-402b-b68f-83373cb0799a",
+              "startEpoch": 1796645167741.6458,
+              "elapsedMs": 1.0127409999995507,
+              "failed": false,
+              "receivedEpoch": 1796645167769.0999,
+              "ms": 27.4541015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 123,
+              "editId": "fdb6cc4b-d133-4618-94c2-73c6a65d1cbc",
+              "startEpoch": 1796645167808.646,
+              "elapsedMs": 1.0009790000003704,
+              "failed": false,
+              "receivedEpoch": 1796645167834.0999,
+              "ms": 25.453857421875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 124,
+              "editId": "a1f74bbd-1bd5-4e49-ae46-3b802528d341",
+              "startEpoch": 1796645167874.695,
+              "elapsedMs": 1.0656300000000556,
+              "failed": false,
+              "receivedEpoch": 1796645167901.0999,
+              "ms": 26.40478515625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 125,
+              "editId": "2a621bd0-57ce-41bf-a2b9-2371e8294b31",
+              "startEpoch": 1796645167943.5496,
+              "elapsedMs": 1.4791889999996783,
+              "failed": false,
+              "receivedEpoch": 1796645167969.9,
+              "ms": 26.350341796875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 126,
+              "editId": "f80149f6-1a46-4d09-a073-fead8c291dd0",
+              "startEpoch": 1796645168024.4998,
+              "elapsedMs": 1.024793999999929,
+              "failed": false,
+              "receivedEpoch": 1796645168049.2998,
+              "ms": 24.800048828125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 127,
+              "editId": "3c568437-f55d-4f0a-8766-12814e960550",
+              "startEpoch": 1796645168073.6267,
+              "elapsedMs": 1.0120299999998679,
+              "failed": false,
+              "receivedEpoch": 1796645168100.7,
+              "ms": 27.0732421875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 128,
+              "editId": "ef6b1f4c-2341-4a84-be5a-25e01ac5fd0d",
+              "startEpoch": 1796645168141.6294,
+              "elapsedMs": 1.4811620000000403,
+              "failed": false,
+              "receivedEpoch": 1796645168167.9,
+              "ms": 26.2705078125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 129,
+              "editId": "79a0d802-8ca6-4c92-b7ee-1be4dd2bb3b0",
+              "startEpoch": 1796645168207.92,
+              "elapsedMs": 1.007882999998401,
+              "failed": false,
+              "receivedEpoch": 1796645168233.2,
+              "ms": 25.280029296875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 130,
+              "editId": "d937c33c-c98b-4494-b0e0-6ffd228cb65e",
+              "startEpoch": 1796645168274.7803,
+              "elapsedMs": 0.9920439999987138,
+              "failed": false,
+              "receivedEpoch": 1796645168301.2,
+              "ms": 26.419677734375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 131,
+              "editId": "5261440f-024b-401b-9d5b-2429fbe1aca7",
+              "startEpoch": 1796645168343.233,
+              "elapsedMs": 0.9904999999998836,
+              "failed": false,
+              "receivedEpoch": 1796645168368.2,
+              "ms": 24.967041015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 132,
+              "editId": "2e02a307-e6d8-44b1-b837-3a5840abfb0d",
+              "startEpoch": 1796645168407.8462,
+              "elapsedMs": 1.0149259999998321,
+              "failed": false,
+              "receivedEpoch": 1796645168434.5,
+              "ms": 26.65380859375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 133,
+              "editId": "0c8ad968-4997-4f17-9d74-bf2b3c202b0b",
+              "startEpoch": 1796645168475.6106,
+              "elapsedMs": 1.0249149999999645,
+              "failed": false,
+              "receivedEpoch": 1796645168500.9,
+              "ms": 25.289306640625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 134,
+              "editId": "10ac95d0-ed0d-4d54-a68f-d817d6b27ded",
+              "startEpoch": 1796645168541.009,
+              "elapsedMs": 1.0083940000004077,
+              "failed": false,
+              "receivedEpoch": 1796645168566.7998,
+              "ms": 25.790771484375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 135,
+              "editId": "b68ec513-babe-49b0-8c56-674e162a6585",
+              "startEpoch": 1796645168608.4583,
+              "elapsedMs": 1.0053379999990284,
+              "failed": false,
+              "receivedEpoch": 1796645168635.4,
+              "ms": 26.941650390625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 136,
+              "editId": "0d322326-81e0-460e-943e-921a0410f508",
+              "startEpoch": 1796645168675.338,
+              "elapsedMs": 1.0269379999990633,
+              "failed": false,
+              "receivedEpoch": 1796645168701.0999,
+              "ms": 25.761962890625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 137,
+              "editId": "e46c0e12-67b3-473f-822e-f56e0fbc7033",
+              "startEpoch": 1796645168739.6575,
+              "elapsedMs": 0.9992759999986447,
+              "failed": false,
+              "receivedEpoch": 1796645168766.2,
+              "ms": 26.54248046875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 138,
+              "editId": "efd43930-4920-49bf-b791-97c74e949e80",
+              "startEpoch": 1796645168809.3965,
+              "elapsedMs": 1.022129999999379,
+              "failed": false,
+              "receivedEpoch": 1796645168834.9,
+              "ms": 25.50341796875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 139,
+              "editId": "21b92565-4a24-4e93-8a6a-2ce5ad0f069e",
+              "startEpoch": 1796645168873.8806,
+              "elapsedMs": 0.9997480000001815,
+              "failed": false,
+              "receivedEpoch": 1796645168899.5,
+              "ms": 25.619384765625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 140,
+              "editId": "1d2e679e-e15b-4a9e-a8e0-1e208e378d6b",
+              "startEpoch": 1796645168940.266,
+              "elapsedMs": 0.9965809999994235,
+              "failed": false,
+              "receivedEpoch": 1796645168969.7,
+              "ms": 29.433837890625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 141,
+              "editId": "d25c008d-83eb-4857-89ee-64011a4c84a0",
+              "startEpoch": 1796645169007.4487,
+              "elapsedMs": 1.0083439999998518,
+              "failed": false,
+              "receivedEpoch": 1796645169036.0999,
+              "ms": 28.651123046875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 142,
+              "editId": "84db3988-cfa5-4ccd-8ad3-2f669280af4a",
+              "startEpoch": 1796645169073.367,
+              "elapsedMs": 1.0294120000016846,
+              "failed": false,
+              "receivedEpoch": 1796645169101.0999,
+              "ms": 27.73291015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 143,
+              "editId": "1b964231-d688-4394-b442-b06193ff2ca4",
+              "startEpoch": 1796645169131.4246,
+              "elapsedMs": 1.0045669999999518,
+              "failed": false,
+              "receivedEpoch": 1796645169161.4,
+              "ms": 29.975341796875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 144,
+              "editId": "4c7f06ad-f03d-441b-91c4-1657b5d5eac8",
+              "startEpoch": 1796645169211.0906,
+              "elapsedMs": 1.0614519999999175,
+              "failed": false,
+              "receivedEpoch": 1796645169236.0999,
+              "ms": 25.00927734375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 145,
+              "editId": "bfed7765-aa73-4306-b25c-3d881ca5b703",
+              "startEpoch": 1796645169273.179,
+              "elapsedMs": 0.9937669999999343,
+              "failed": false,
+              "receivedEpoch": 1796645169300.2,
+              "ms": 27.02099609375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 146,
+              "editId": "ba019ad8-f532-4122-b1e7-5acd2e6163c9",
+              "startEpoch": 1796645169324.6045,
+              "elapsedMs": 1.01137000000017,
+              "failed": false,
+              "receivedEpoch": 1796645169350.4,
+              "ms": 25.79541015625
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 147,
+              "editId": "3af7e400-d8b4-4b70-aa6d-910abbdb7ba3",
+              "startEpoch": 1796645169392.6084,
+              "elapsedMs": 1.0136039999997593,
+              "failed": false,
+              "receivedEpoch": 1796645169419.0999,
+              "ms": 26.491455078125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 148,
+              "editId": "52e5bee8-2678-40ea-83d7-4060961dabd6",
+              "startEpoch": 1796645169458.884,
+              "elapsedMs": 1.0258259999991424,
+              "failed": false,
+              "receivedEpoch": 1796645169485.5999,
+              "ms": 26.7158203125
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 149,
+              "editId": "2d7fad04-8ae6-44df-b562-c43839157c44",
+              "startEpoch": 1796645169525.5955,
+              "elapsedMs": 1.010457000000315,
+              "failed": false,
+              "receivedEpoch": 1796645169551.7,
+              "ms": 26.1044921875
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 150,
+              "editId": "f3ce9247-f645-4e18-b841-34c6ee6e1000",
+              "startEpoch": 1796645169590.8416,
+              "elapsedMs": 1.7691170000016427,
+              "failed": false,
+              "receivedEpoch": 1796645169617.7,
+              "ms": 26.8583984375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 151,
+              "editId": "9a9a2301-f4fc-426b-9be9-1c3f335e0dae",
+              "startEpoch": 1796645169643.9478,
+              "elapsedMs": 1.023070999999618,
+              "failed": false,
+              "receivedEpoch": 1796645169672.4,
+              "ms": 28.4521484375
+            },
+            {
+              "kind": "patch-draft",
+              "expectedRevision": 152,
+              "editId": "d4739fd1-cab1-4aa2-923b-3cd6741b434b",
+              "startEpoch": 1796645169724.0054,
+              "elapsedMs": 1.009566000000632,
+              "failed": false,
+              "receivedEpoch": 1796645169749.9,
+              "ms": 25.89453125
+            }
+          ]
+        },
+        "limits": [
+          "Memory binding only; no filesystem durability/storage latency or native-provider delivery qualification.",
+          "Recorded reference machine and browser; no claim of universal hardware performance."
+        ]
+      }
+    },
+    "performance-delayed.json": {
+      "sha256": "8613ee1c8bcdebee7d8932b71552d887fc9b05d3f789bc7bc11bf4aac1c5a113",
+      "data": {
+        "at": "2026-12-07T12:06:12.056Z",
+        "node": "v22.22.1",
+        "reference": {
+          "os": "linux",
+          "release": "7.0.0-44-generic",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "ramBytes": 65501941760,
+          "vscode": "1.148.0\n661626d0e72f97806550790a98fb87116c9db825\nx64"
+        },
+        "sources": {
+          "src/shared/chat-qa.ts": "59c10503b2dc7cc5917fd924ab057ab727241b222e5c7d9bbcd0aef1d232fc32",
+          "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+          "src/shared/chat-qa-state.ts": "23e364a35191952e54aadeff60bee0fcc5f1717af2df7707e6c3c846737ea74b",
+          "src/shared/chat-qa-validation.ts": "a0a6cf16a98e9f0c6e4b3c3ab5a7a0b489782a27df400e86b9429d51b39295b2",
+          "vscode-plugin/src/chat/qa-widget-protocol.ts": "75345f3ec38e2420c12aa12b47b2047ab55f303634febc3dfcb189be5ac2a6d0",
+          "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+          "vscode-plugin/src/chat/qa-widget-renderer.ts": "35d63d76c72ac6bc6eae930fea8417ac09399d3b2c29c1a6e9319596c2ff8668",
+          "vscode-plugin/src/chat/qa-widget-client.ts": "59f38cb5f678af48a1f8301f7212fae26de08f9a5611096727feffbf8e18b037",
+          "vscode-plugin/src/chat/chat-panel.ts": "da602d9137edaf887f63eb1c54dbf014ab433ef7cfefc7e1db25dc3038bbd5ac",
+          "vscode-plugin/src/chat/render-registry.ts": "ff8b09dfe11e4825d48e2a79a2720a321bfdd6c5359cffb2570e89a80b311cc1",
+          "vscode-plugin/src/chat/protocol.ts": "aa4b5b0288212e448c132c2c474184bf0661428359f108ccc9f0175675979c7f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+          "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+          "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+          "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
+          "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+          "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "cd82872b33cd7bc99985733063b29d029304a46119709db4639ab4f5eac1a23f",
+          "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c3e6f5c305e9221eeafa02a21a91931ee92b227d4036154f521acc0e9e112391"
+        },
+        "result": "pass",
+        "browser": "Google Chrome 158.0.8127.88",
+        "requestBytes": 262144,
+        "definition": "Trusted native input capture to second real rAF; actual injected store held until after typing, then a separately throwing store. No synthetic acknowledgements.",
+        "p95Ms": {
+          "heldInputPaint": 27.099999994039536,
+          "failedInputPaint": 28.600000023841858
+        },
+        "raw": {
+          "delayedInputs": [
+            {
+              "ms": 21.30000001192093,
+              "frame1": 131.7,
+              "frame2": 148.3,
+              "trusted": true
+            },
+            {
+              "ms": 27,
+              "frame1": 165.1,
+              "frame2": 181.7,
+              "trusted": true
+            },
+            {
+              "ms": 17,
+              "frame1": 198.4,
+              "frame2": 215.1,
+              "trusted": true
+            },
+            {
+              "ms": 27.099999994039536,
+              "frame1": 231.766,
+              "frame2": 248.3,
+              "trusted": true
+            },
+            {
+              "ms": 16.700000017881393,
+              "frame1": 265.1,
+              "frame2": 281.7,
+              "trusted": true
+            },
+            {
+              "ms": 26.299999982118607,
+              "frame1": 298.366,
+              "frame2": 315,
+              "trusted": true
+            },
+            {
+              "ms": 16.5,
+              "frame1": 331.7,
+              "frame2": 348.4,
+              "trusted": true
+            },
+            {
+              "ms": 27.099999994039536,
+              "frame1": 365.066,
+              "frame2": 381.7,
+              "trusted": true
+            },
+            {
+              "ms": 17.299999982118607,
+              "frame1": 398.4,
+              "frame2": 415.1,
+              "trusted": true
+            },
+            {
+              "ms": 26.900000005960464,
+              "frame1": 431.766,
+              "frame2": 448.3,
+              "trusted": true
+            },
+            {
+              "ms": 16.600000023841858,
+              "frame1": 465,
+              "frame2": 481.7,
+              "trusted": true
+            },
+            {
+              "ms": 26.799999982118607,
+              "frame1": 498.366,
+              "frame2": 515.1,
+              "trusted": true
+            },
+            {
+              "ms": 16.900000005960464,
+              "frame1": 531.766,
+              "frame2": 548.4,
+              "trusted": true
+            },
+            {
+              "ms": 27.30000001192093,
+              "frame1": 565.1,
+              "frame2": 581.7,
+              "trusted": true
+            },
+            {
+              "ms": 17.400000005960464,
+              "frame1": 598.366,
+              "frame2": 615.1,
+              "trusted": true
+            },
+            {
+              "ms": 27,
+              "frame1": 631.766,
+              "frame2": 648.3,
+              "trusted": true
+            },
+            {
+              "ms": 17,
+              "frame1": 665,
+              "frame2": 681.7,
+              "trusted": true
+            },
+            {
+              "ms": 27.099999994039536,
+              "frame1": 698.366,
+              "frame2": 715.1,
+              "trusted": true
+            },
+            {
+              "ms": 17,
+              "frame1": 731.766,
+              "frame2": 748.4,
+              "trusted": true
+            },
+            {
+              "ms": 26.80000001192093,
+              "frame1": 765.066,
+              "frame2": 781.6,
+              "trusted": true
+            }
+          ],
+          "failedInputs": [
+            {
+              "ms": 20.600000023841858,
+              "frame1": 131.8,
+              "frame2": 148.5,
+              "trusted": true
+            },
+            {
+              "ms": 15,
+              "frame1": 181.9,
+              "frame2": 198.5,
+              "trusted": true
+            },
+            {
+              "ms": 24.599999994039536,
+              "frame1": 215.166,
+              "frame2": 231.9,
+              "trusted": true
+            },
+            {
+              "ms": 31.900000005960464,
+              "frame1": 265.232,
+              "frame2": 281.8,
+              "trusted": true
+            },
+            {
+              "ms": 22.19999998807907,
+              "frame1": 298.5,
+              "frame2": 315.2,
+              "trusted": true
+            },
+            {
+              "ms": 28.30000001192093,
+              "frame1": 348.532,
+              "frame2": 365.2,
+              "trusted": true
+            },
+            {
+              "ms": 17.80000001192093,
+              "frame1": 381.9,
+              "frame2": 398.5,
+              "trusted": true
+            },
+            {
+              "ms": 27.19999998807907,
+              "frame1": 415.166,
+              "frame2": 431.8,
+              "trusted": true
+            },
+            {
+              "ms": 17.599999994039536,
+              "frame1": 448.5,
+              "frame2": 465.1,
+              "trusted": true
+            },
+            {
+              "ms": 27.5,
+              "frame1": 481.9,
+              "frame2": 498.5,
+              "trusted": true
+            },
+            {
+              "ms": 17.69999998807907,
+              "frame1": 515.166,
+              "frame2": 531.8,
+              "trusted": true
+            },
+            {
+              "ms": 27.5,
+              "frame1": 548.5,
+              "frame2": 565.2,
+              "trusted": true
+            },
+            {
+              "ms": 17.600000023841858,
+              "frame1": 581.866,
+              "frame2": 598.5,
+              "trusted": true
+            },
+            {
+              "ms": 27.900000005960464,
+              "frame1": 615.166,
+              "frame2": 631.8,
+              "trusted": true
+            },
+            {
+              "ms": 18.400000005960464,
+              "frame1": 648.5,
+              "frame2": 665.1,
+              "trusted": true
+            },
+            {
+              "ms": 28.600000023841858,
+              "frame1": 681.9,
+              "frame2": 698.5,
+              "trusted": true
+            },
+            {
+              "ms": 18,
+              "frame1": 715.166,
+              "frame2": 731.8,
+              "trusted": true
+            },
+            {
+              "ms": 26.80000001192093,
+              "frame1": 748.5,
+              "frame2": 765.2,
+              "trusted": true
+            },
+            {
+              "ms": 16,
+              "frame1": 781.9,
+              "frame2": 798.5,
+              "trusted": true
+            },
+            {
+              "ms": 26.299999982118607,
+              "frame1": 815.166,
+              "frame2": 831.8,
+              "trusted": true
+            }
+          ]
+        },
+        "checks": {
+          "noPrematureSaved": true,
+          "retainedText": true,
+          "recoveredAfterRelease": true,
+          "noFailedWriteAcknowledgement": true,
+          "noPrivateExceptionBody": true
+        },
+        "limits": [
+          "Intentional delayed/failed writes are not included in the healthy <=500ms memory acknowledgement budget.",
+          "No filesystem or provider qualification."
+        ]
+      }
+    }
+  },
+  "companions": [
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/ux-mock.html",
+      "sha256": "6f7af92ff5af9db3a4c2b48ea11f5736cab063c6d353a6e3c375e5be25be0a7e"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/sequence-diagram.html",
+      "sha256": "44b265568a59aa01b8bced249d5c40b8dbde90511ccc07d337115368596c4e34"
+    }
+  ],
+  "totals": {
+    "tests": 967,
+    "pass": 967,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "report": {
+    "runId": "a572d9f8-f5f0-410f-91b6-7019dcebd5c1",
+    "runtime": {
+      "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+      "version": "v22.22.1"
+    },
+    "budgets": {
+      "buildMs": 600000,
+      "fileMs": 600000,
+      "runMs": 5400000,
+      "cleanupMs": 5000
+    },
+    "selectedFiles": [
+      "src/shared/__tests__/chat-qa-schema.test.ts",
+      "src/shared/__tests__/chat-qa-state.test.ts",
+      "src/shared/__tests__/chat-qa-validation.test.ts",
+      "vscode-plugin/src/chat/__tests__/approval-queue.test.ts",
+      "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+      "vscode-plugin/src/chat/__tests__/chat-queue-runner.test.ts",
+      "vscode-plugin/src/chat/__tests__/chat-queue-store.test.ts",
+      "vscode-plugin/src/chat/__tests__/chat-queue-worker.test.ts",
+      "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+      "vscode-plugin/src/chat/__tests__/cli-adapter-correlation.test.ts",
+      "vscode-plugin/src/chat/__tests__/cli-adapter-utf8.test.ts",
+      "vscode-plugin/src/chat/__tests__/cli-adapter.test.ts",
+      "vscode-plugin/src/chat/__tests__/markers.test.ts",
+      "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+      "vscode-plugin/src/chat/__tests__/protocol.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+      "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+      "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+      "vscode-plugin/src/chat/__tests__/session-file-store.test.ts",
+      "vscode-plugin/src/chat/__tests__/session-output.test.ts",
+      "vscode-plugin/src/chat/__tests__/session-store.test.ts",
+      "vscode-plugin/src/chat/__tests__/stream-events.test.ts",
+      "vscode-plugin/src/chat/__tests__/turn-lifecycle.test.ts"
+    ],
+    "requestedConcurrency": 1,
+    "effectiveConcurrency": 1,
+    "diagnosticFlags": [],
+    "liveTests": "unset",
+    "results": [
+      {
+        "file": "src/shared/__tests__/chat-qa-schema.test.ts",
+        "childId": "19b72807-8abf-433b-ad23-23d566ab3312",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/0-src_shared___tests___chat-qa-schema.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "src/shared/__tests__/chat-qa-state.test.ts",
+        "childId": "7ad9ed0e-143c-42e3-aef0-9c71eace579d",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/1-src_shared___tests___chat-qa-state.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "src/shared/__tests__/chat-qa-validation.test.ts",
+        "childId": "524d3468-6d90-49c1-918a-7821eb97d666",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/2-src_shared___tests___chat-qa-validation.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/approval-queue.test.ts",
+        "childId": "00c50aea-f684-4dc1-8a8b-5c3eae7015e5",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/3-vscode-plugin_src_chat___tests___approval-queue.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+        "childId": "d28107eb-c216-48a0-ae82-c8d5fc117d11",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/4-vscode-plugin_src_chat___tests___chat-panel.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 315,
+            "pass": 315,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/chat-queue-runner.test.ts",
+        "childId": "84ec8501-c8d5-4d51-8515-cc9d263e226f",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/5-vscode-plugin_src_chat___tests___chat-queue-runner.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 13,
+            "pass": 13,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/chat-queue-store.test.ts",
+        "childId": "62902ed2-0d8c-429c-ad9f-34dd1e8c4816",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/6-vscode-plugin_src_chat___tests___chat-queue-store.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 20,
+            "pass": 20,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/chat-queue-worker.test.ts",
+        "childId": "6f2affab-aba6-4723-8e1b-f1e7b3276001",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/7-vscode-plugin_src_chat___tests___chat-queue-worker.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 21,
+            "pass": 21,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+        "childId": "7fb69d82-293e-4223-94ed-214689f991dd",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/8-vscode-plugin_src_chat___tests___chat-shell.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 61,
+            "pass": 61,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/cli-adapter-correlation.test.ts",
+        "childId": "8e5ac68d-e593-4a6c-bbb9-0d650e21ebe9",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/9-vscode-plugin_src_chat___tests___cli-adapter-correlation.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 19,
+            "pass": 19,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/cli-adapter-utf8.test.ts",
+        "childId": "d86dc822-edcf-45bb-9519-4cade2384492",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/10-vscode-plugin_src_chat___tests___cli-adapter-utf8.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/cli-adapter.test.ts",
+        "childId": "a2e1a116-0c4c-4abd-b11e-95c79b9343a4",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/11-vscode-plugin_src_chat___tests___cli-adapter.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 121,
+            "pass": 121,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/markers.test.ts",
+        "childId": "c605b4d1-4164-4d2c-affe-53525cb3bd8a",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/12-vscode-plugin_src_chat___tests___markers.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 13,
+            "pass": 13,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+        "childId": "bd3ad191-0b3b-4aa6-81ea-888e44e8cbd5",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/13-vscode-plugin_src_chat___tests___merged-session-store.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 90,
+            "pass": 90,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/protocol.test.ts",
+        "childId": "3e650eb7-9f90-4840-b9e8-f9468417cbdd",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/14-vscode-plugin_src_chat___tests___protocol.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 17,
+            "pass": 17,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+        "childId": "849a4101-fcfd-456d-8e30-dc90e10a638b",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/15-vscode-plugin_src_chat___tests___qa-adapter.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 5,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
+        "childId": "b84b9b3e-9910-4712-b172-9e36a4a8a7ad",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/16-vscode-plugin_src_chat___tests___qa-envelope-decoder.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
+        "childId": "6c5d1429-17ba-4805-9824-f3915b2b445d",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/17-vscode-plugin_src_chat___tests___qa-widget-browser.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+        "childId": "77213f91-b309-4d57-a0c8-ea35f1181f2f",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/18-vscode-plugin_src_chat___tests___qa-widget-controller.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 5,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
+        "childId": "32351f99-0e2b-4e93-9663-51ea03ddb88f",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/19-vscode-plugin_src_chat___tests___qa-widget-integration.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
+        "childId": "7c41517a-06f7-49ff-b8c3-2cbb69e24e57",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/20-vscode-plugin_src_chat___tests___qa-widget-performance.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+        "childId": "c92ee5ca-cf75-448e-a125-6a98e653b792",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/21-vscode-plugin_src_chat___tests___qa-widget-protocol.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+        "childId": "f31d5a09-d340-4b91-9a63-fe283535f33b",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/22-vscode-plugin_src_chat___tests___qa-widget-renderer.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 6,
+            "pass": 6,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+        "childId": "4343e780-45e7-4f70-b65a-ec7fc1d82b9d",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/23-vscode-plugin_src_chat___tests___render-registry.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 89,
+            "pass": 89,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts",
+        "childId": "ad571f68-ae08-4851-b685-467c671fa5a2",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/24-vscode-plugin_src_chat___tests___session-file-store.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 50,
+            "pass": 50,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/session-output.test.ts",
+        "childId": "d50bbb5c-9801-4417-9084-06cc3e91e38d",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/25-vscode-plugin_src_chat___tests___session-output.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 18,
+            "pass": 18,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/session-store.test.ts",
+        "childId": "9ed9dcb2-1a92-468b-b8c9-3e67aed55c48",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/26-vscode-plugin_src_chat___tests___session-store.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 31,
+            "pass": 31,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/stream-events.test.ts",
+        "childId": "0e279b8e-58f8-4d4b-a3db-7f2fa6f3373d",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/27-vscode-plugin_src_chat___tests___stream-events.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/turn-lifecycle.test.ts",
+        "childId": "a0f7b7f8-49bd-47ea-a266-094e40df2a30",
+        "log": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/28-vscode-plugin_src_chat___tests___turn-lifecycle.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 37,
+            "pass": 37,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "cleanupPath": ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/cleanup.json",
+    "incomplete": false
+  },
+  "prepared": {
+    "runId": "a572d9f8-f5f0-410f-91b6-7019dcebd5c1",
+    "canonicalRoot": "/home/subho/work/dev/insors/insrc",
+    "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "buildExitCode": 0,
+    "completedAt": "2026-12-07T12:05:15.001Z",
+    "inputFingerprint": "89099653dceb1d500fe40cf761a9b0671fafbd5f07ccb62aea7895f7029b1679",
+    "outputFingerprint": "fb8313d3d77627d7d5c2aaee679c48ca1c79acf2aed68a0c9934e6812decb455",
+    "requiredArtifacts": [
+      "out/daemon/index.js",
+      "out/bin/insrc-process-broker",
+      "out/bin/insrc-shutdown-watchdog.js",
+      "out/daemon/shutdown.js",
+      "out/daemon/shutdown-watchdog.js",
+      "out/shared/daemon-run-files.js",
+      "out/cli/services/daemon.js",
+      "out/cli/services/maintenance.js",
+      "out/daemon/server.js",
+      "out/shared/daemon-process.js",
+      "out/daemon/run-file-ownership.js",
+      "vscode-plugin/out/extension.js",
+      "vscode-plugin/out/uninstall.js",
+      "vscode-plugin/out/scratch-editor/editor.js"
+    ]
+  },
+  "bundleProbe": {
+    "result": "pass",
+    "platform": "browser",
+    "sourceInputs": [
+      "vscode-plugin/src/chat/qa-widget-client.ts",
+      "vscode-plugin/src/chat/qa-widget-renderer.ts"
+    ],
+    "dependencyInputCount": 2,
+    "javascriptBytes": 22039,
+    "javascriptSha256": "d1a0b4874b7b868a213efb460bac501e53ab027c810c9e2e58891479b30aa832",
+    "extensionOutputFingerprint": "b79f5eb50c40059bacf42b2e2b9fc2f0e30582d0b0f5bf6d42b78dc92ae70ea9"
+  },
+  "sourceManifest": {
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/SELF-REVIEW.md": "34953d3b3bd26e1387e661a77654481a36c6964f55af25150a613f7d0f3fa1ba",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/qualify-s002.mjs": "cd5147f94cfa51c271caf378994d0fbe2508338afece9f94900a0fdf69ac0873",
+    "src/shared/__tests__/chat-qa-schema.test.ts": "b726a73993bdfeb2be45427204975e6e8337ee9c7235700502a3aa1094dbe5e1",
+    "src/shared/__tests__/chat-qa-state.test.ts": "a24035f63903bee89b0154386f1b8c686e96bafb83c83ddcc92a7f3f8ee24d9b",
+    "src/shared/__tests__/chat-qa-validation.test.ts": "477d3732034c7b37d85897124da05e82e449eca410249dbfa4af40bca14f9e37",
+    "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+    "src/shared/chat-qa-state.ts": "23e364a35191952e54aadeff60bee0fcc5f1717af2df7707e6c3c846737ea74b",
+    "src/shared/chat-qa-validation.ts": "a0a6cf16a98e9f0c6e4b3c3ab5a7a0b489782a27df400e86b9429d51b39295b2",
+    "src/shared/chat-qa.ts": "59c10503b2dc7cc5917fd924ab057ab727241b222e5c7d9bbcd0aef1d232fc32",
+    "vscode-plugin/src/chat/__tests__/approval-queue.test.ts": "02b26ed81f994d23082c6e9320e925f11459c30939060659dbd9c556c42942cd",
+    "vscode-plugin/src/chat/__tests__/chat-panel.test.ts": "e899a94766b165eb7559a0699b5bf5b0bf69ddc2c55bfd9a395d15c2dfbe1da6",
+    "vscode-plugin/src/chat/__tests__/chat-queue-runner.test.ts": "09d1beabb369a95e6700cf155664c2c37511f6480644bca135beb8d33392f770",
+    "vscode-plugin/src/chat/__tests__/chat-queue-store.test.ts": "39132d37a0b48bf577a40d4bb9104c207a3d06f1f5db34993c863b42095f8ec9",
+    "vscode-plugin/src/chat/__tests__/chat-queue-worker.test.ts": "b9e95ddec21c50ad8dae0c8870e8b2a17abb07f747925dbafccb1111f67aad7c",
+    "vscode-plugin/src/chat/__tests__/chat-shell.test.ts": "006d8a095655c4a4e7188aba6680484fae5d435ecd09038338198acece6e2c03",
+    "vscode-plugin/src/chat/__tests__/cli-adapter-correlation.test.ts": "b94bf7db99f217ab3fabdc7a86648bc3d63e5271fb8fb9f617c16486b26f4f6e",
+    "vscode-plugin/src/chat/__tests__/cli-adapter-utf8.test.ts": "a59d1bdcb950ff098ab9fbc132e59573b50c5edb273a192f6026e8ac10a3ef58",
+    "vscode-plugin/src/chat/__tests__/cli-adapter.test.ts": "2cb02595aec81cc1d6fb717ed4e1003eecc8a731cdf4c3d2255a2954b74e51ff",
+    "vscode-plugin/src/chat/__tests__/markers.test.ts": "eb4c4c6269258db11304adb203f3447b42ed0652eb48af91926110f1580a518e",
+    "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts": "3352f11a3feaa5160ea88badf97a047c308c828ed38560e462696f64e3fb9249",
+    "vscode-plugin/src/chat/__tests__/protocol.test.ts": "868a8131c69913939fc07045efa6cde76fab14d1fae763e2ad9e4f4adcfc9158",
+    "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts": "c1a2150c5fe0b28d81a354053fa79fcfef1d3606b32ecc469e2bb4e4584fabc5",
+    "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts": "478009f9d298f41037aee5dbe460df616dff5ebfd897e2d2d260fd5be7dac9f4",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "cd82872b33cd7bc99985733063b29d029304a46119709db4639ab4f5eac1a23f",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+    "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+    "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+    "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c3e6f5c305e9221eeafa02a21a91931ee92b227d4036154f521acc0e9e112391",
+    "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+    "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
+    "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+    "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+    "vscode-plugin/src/chat/__tests__/render-registry.test.ts": "3f919277dd3c6bdbcd2d70edf7ae4ba8349d53d77682f44ba16a79cd8e03917f",
+    "vscode-plugin/src/chat/__tests__/session-file-store.test.ts": "ed1803b954d8b71765ca6bf8b632febe94828be556e77531cd3e08a1e554cf0d",
+    "vscode-plugin/src/chat/__tests__/session-output.test.ts": "1af6445e20b4b57e7fdce49889d63dc1b53a779c488a1a5e209c0ce9689cf1a4",
+    "vscode-plugin/src/chat/__tests__/session-store.test.ts": "690fcb070ead8f0bbdd46abf447cf5270359ab68a20d9a4aa1ab8e92d739794d",
+    "vscode-plugin/src/chat/__tests__/stream-events.test.ts": "f9565d77055cf796c422425f573d1329808a82264fa228cccdf686c8f8752229",
+    "vscode-plugin/src/chat/__tests__/turn-lifecycle.test.ts": "8db6376cac2f1c67686b316962160dfada322a338efba99f5f32d82747f1ccf3",
+    "vscode-plugin/src/chat/chat-panel.ts": "da602d9137edaf887f63eb1c54dbf014ab433ef7cfefc7e1db25dc3038bbd5ac",
+    "vscode-plugin/src/chat/cli-adapter.ts": "e75eca162dc95ec0b6402d43109214b9d8eb062c27d64d114765b00073baebd1",
+    "vscode-plugin/src/chat/markers.ts": "c468e6074d8b4714573080ed00f51d1099422d0d5cbe14b0e36c8ad51d945ade",
+    "vscode-plugin/src/chat/protocol-contract.ts": "eab91ab5c6d8ba4976333de6850fa93c4dd45f4a8c3548e45a09667b2621c781",
+    "vscode-plugin/src/chat/protocol.ts": "aa4b5b0288212e448c132c2c474184bf0661428359f108ccc9f0175675979c7f",
+    "vscode-plugin/src/chat/qa-envelope-decoder.ts": "1f19aea11f06889a72a438c56aae4a71d34989625660a067bc0ad1efe7e26827",
+    "vscode-plugin/src/chat/qa-widget-client.ts": "59f38cb5f678af48a1f8301f7212fae26de08f9a5611096727feffbf8e18b037",
+    "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+    "vscode-plugin/src/chat/qa-widget-protocol.ts": "75345f3ec38e2420c12aa12b47b2047ab55f303634febc3dfcb189be5ac2a6d0",
+    "vscode-plugin/src/chat/qa-widget-renderer.ts": "35d63d76c72ac6bc6eae930fea8417ac09399d3b2c29c1a6e9319596c2ff8668",
+    "vscode-plugin/src/chat/render-registry.ts": "ff8b09dfe11e4825d48e2a79a2720a321bfdd6c5359cffb2570e89a80b311cc1",
+    "vscode-plugin/src/chat/session-store.ts": "47e0d00c13ba53476b4d51d52bd9310c663a82124d0508e35a90acdb89792ccf",
+    "vscode-plugin/src/chat/stream-events.ts": "33f599852dc495a562577251cc46229e8e917aabdd763a9cf2c9cf4ddc57a50a",
+    "vscode-plugin/src/chat/turn-lifecycle.ts": "de9495ff60f93d0e6026c4c7b5b6716ecbf59ba033cfd1f48aafae2920f16ab7"
+  },
+  "testLogSha256": {
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/0-src_shared___tests___chat-qa-schema.test.ts.log": "4fc4ec8fdb2ed6442cf5d1d1e50fc23e06f1082732a5b351fd1dea4343745982",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/1-src_shared___tests___chat-qa-state.test.ts.log": "381caeca75300718fba3279415c88ee9a1c48e92ca9a24fea4cc4fc7c391a200",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/2-src_shared___tests___chat-qa-validation.test.ts.log": "8be3e97d85991b6d37ec6e819108a7f332116ec6ed5496c95859460079bc955c",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/3-vscode-plugin_src_chat___tests___approval-queue.test.ts.log": "c506d1ffc11611452b6ccb08d59627f8526b298f661d03ca6934b00bd81f01b4",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/4-vscode-plugin_src_chat___tests___chat-panel.test.ts.log": "448d084bbbd676a0089d0a65aeffbdb0242eba8b592dbc680beb4383830169ca",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/5-vscode-plugin_src_chat___tests___chat-queue-runner.test.ts.log": "73012d09474d6079018a186a119ae32a144741eb1984058776d7c9594920b2c1",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/6-vscode-plugin_src_chat___tests___chat-queue-store.test.ts.log": "cd9f48d046e499637476ef9ad9ab0c47fc26674075dbfd0496b571eb106c8d4e",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/7-vscode-plugin_src_chat___tests___chat-queue-worker.test.ts.log": "1fc2505ee1a7ff53b712f0eb643368dfde991f04e819e7e946bcc0af391450fc",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/8-vscode-plugin_src_chat___tests___chat-shell.test.ts.log": "9d08e9a362260a64a228e8b6a62f9149677185983f699f025c48c5cce97b397a",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/9-vscode-plugin_src_chat___tests___cli-adapter-correlation.test.ts.log": "d5609fe7867c5e4a826698a1ab9732c5d83470a2073be1a4b23980190ca2aa41",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/10-vscode-plugin_src_chat___tests___cli-adapter-utf8.test.ts.log": "5dba992071c0d306b6fdada27f41c93c50745d7c8b715ca7917f53c11f154310",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/11-vscode-plugin_src_chat___tests___cli-adapter.test.ts.log": "086f5d5473c46af9166896df70546464bff8ce899115ed7df0ad270a06816dcf",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/12-vscode-plugin_src_chat___tests___markers.test.ts.log": "60e5ceed0a38e22af4ba856c0962541a166776bedd539c9384bd5275b45bcb5d",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/13-vscode-plugin_src_chat___tests___merged-session-store.test.ts.log": "9ab50c4e51ea71072e4ad1ef5754a1f961b91660481798848d16b7e473836505",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/14-vscode-plugin_src_chat___tests___protocol.test.ts.log": "a07ceb3a309ac9abda66bd68e26e3d72e5141d919714a55ee3cb1a31f062f04d",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/15-vscode-plugin_src_chat___tests___qa-adapter.test.ts.log": "b0e2af00d60677dc1c46a2cf223baeca290fc4bec0debac372f9348be45bcfdf",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/16-vscode-plugin_src_chat___tests___qa-envelope-decoder.test.ts.log": "3d00fd1610fd5db23aa63e1b3c3829564e836602e22fc4b0bd7e72dd16c4e831",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/17-vscode-plugin_src_chat___tests___qa-widget-browser.test.ts.log": "aa67675fdb79658fc06bae1f9c032d603cff88c67fc502e8f711de524496ac46",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/18-vscode-plugin_src_chat___tests___qa-widget-controller.test.ts.log": "6e1379715c0b6594b61b24863278edcdf1da55ed7f02994f17556a94e0f8a3f7",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/19-vscode-plugin_src_chat___tests___qa-widget-integration.test.ts.log": "7bf02ce3a50ba5bdfcc6d444b29638aaab07f3b36f8c0776da312fb749d9847e",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/20-vscode-plugin_src_chat___tests___qa-widget-performance.test.ts.log": "193e98dc16cb064c942725c361e0e64f6d6670b922e43253e6f22e38faa07c9b",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/21-vscode-plugin_src_chat___tests___qa-widget-protocol.test.ts.log": "e5556e687ddcfec93701d4f6dc6197f987024cad881c27a8ffaa08f05d65754a",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/22-vscode-plugin_src_chat___tests___qa-widget-renderer.test.ts.log": "b682d2dcc25f296c9f414dc2fd32304ce5497c977a56457927ee7788f399b539",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/23-vscode-plugin_src_chat___tests___render-registry.test.ts.log": "e0fe25a835895be5e3713d8ffc027361b296908d0db8d2fcfbe398f7a6b2966d",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/24-vscode-plugin_src_chat___tests___session-file-store.test.ts.log": "fdab6eb858e02bbb67c45b251b565a40c9947dd757c13ce0b9c06856b02a9d63",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/25-vscode-plugin_src_chat___tests___session-output.test.ts.log": "4d066b297343ae936731833d3718a04f0f7d66384329fd3b9dbf49eadbcecdb8",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/26-vscode-plugin_src_chat___tests___session-store.test.ts.log": "427d9678945a1e6cbce3e842b7f3b056cc1734a94f5a5bc28d5d4ed884ad0af3",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/27-vscode-plugin_src_chat___tests___stream-events.test.ts.log": "4058fc2f04ddc5a6ced069de0e46e6c8a7cf5f488cdccdc9a75d40d43ec123e2",
+    ".insrc/tmp/test-harness/runs/a572d9f8-f5f0-410f-91b6-7019dcebd5c1/28-vscode-plugin_src_chat___tests___turn-lifecycle.test.ts.log": "a683e9c43ebd8ee639ca40e0f509d8758e52a77f45e83de09ce07570b04a622b"
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "limitations": [
+    "Provider streams are fixtures; no Claude/Codex/Vibe native-session qualification is claimed (S004).",
+    "Widget is qualified only with an explicit injected memory binding; production admission, durable QA head, queue cutover and provider continuation remain disabled (S003/S004).",
+    "Forced test completion does not prove natural handle disposal inside legacy test fixtures; registered coordinator child closure is recorded separately.",
+    "Local Chrome executes the actual nonce shell/controller; VS Code token palettes and screenshots do not qualify the installed VS Code GUI. Timing is reference-machine input-to-second-rAF and memory-port acknowledgement, not filesystem or provider latency."
+  ]
+}

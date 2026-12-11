@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9565e404-05eb-43aa-9eb2-0ffd98609224",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:31:43.276Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build the bounded incremental assistant Q&A decoder",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#549",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "53c10817d71d1011f5131dd81ded01fb710e95913644ceafae91bf41322b7ac5",
+        "at": "2026-12-06T18:31:43.276Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:43.277Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build the bounded incremental assistant Q&A decoder",
+    "summary": "Implement proposed vscode-plugin/src/chat/qa-envelope-decoder.ts with exact top-level grammar, ordinary-fence tracking, bounded UTF-8 buffering/diagnostics, EOF handling, checkpoint validation and replay identity. Use shared validation but emit nonactionable candidates only.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "All possible chunk boundaries produce equivalent candidates/plain text/checkpoints, including CRLF and Unicode boundaries.",
+      "Nested/quoted/list/incorrect delimiter examples remain text; malformed, truncated and oversized envelopes never become candidates or legacy actions.",
+      "Retained decoder state is bounded after every chunk, including arbitrarily long lines and rejected body discard.",
+      "Wrong turn/generation/offset checkpoints refuse QA replay safely; same-source replay is idempotent without text-only duplicate suppression.",
+      "Replay/source fingerprint bookkeeping is bounded for the one-question-group-per-producing-turn contract; a second different group is diagnosed rather than retained as unbounded pending candidates."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: every chunk split and checkpoint restore produces equivalent request candidates"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: quoted nested malformed and truncated envelopes remain nonactionable"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: oversized bodies lines and replay bookkeeping stay bounded"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

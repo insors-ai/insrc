@@ -17,7 +17,8 @@ import { createFileChatSessionStore, ROWS_SUFFIX } from '../session-file-store.j
 import { fakeSessionFs } from './fake-session-fs.js';
 import { createAttachmentStore, MAX_ATTACHMENT_BYTES, type AttachmentStore } from '../attachment-store.js';
 import { fakeAttachmentFs, type FakeAttachmentFs } from './fake-attachment-fs.js';
-import { createProviderRegistry, type ProviderId, type StreamAdapter, type ProviderRegistry, type TurnRequest, type RunOptions } from '../cli-adapter.js';
+import { createProviderRegistry, type ProviderId, type StreamAdapter, type ProviderRegistry, type TurnRequest, type RunOptions, type QaAdapterCheckpoint } from '../cli-adapter.js';
+import { QaEnvelopeDecoder } from '../qa-envelope-decoder.js';
 import { createSessionOutput } from '../session-output.js';
 import type { TurnEvent } from '../stream-events.js';
 import { markerFor, WAITING_LABEL } from '../markers.js';
@@ -4605,7 +4606,7 @@ test('the shell embeds the pager: line() appends through it, session-restored re
   assert.match(html, /pager\.reset\(cur,_first,_total\);_rows\.forEach\(function\(x,i\)\{pager\.track\(_first\+i,function\(\)\{reg\.appendKeyed\(reg\.toViewModel\(x\),'r'\+\(_first\+i\)\);\}\);\}\);/);
   assert.match(html, /_first=typeof m\.firstIndex==='number'\?m\.firstIndex:0/, 'a restore with no firstIndex starts at 0');
   // An older page goes to prepend; live rows are tracked (stamped, then trimmed) with their row index.
-  assert.match(html, /else if\(m\.type==='transcript-page'\)\{pager\.prepend\(m\);\}/);
+  assert.match(html, /else if\(m\.type==='transcript-page'\)\{if\(m\.viewGeneration!==undefined&&m\.viewGeneration!==viewGen\)return;pager\.prepend\(m\);\}/);
   assert.match(html, /if\(m\.type==='turn-event'\)\{const ev=m\.event;pinEvent\(m,ev\);pager\.track\(m\.rowIndex,function\(\)\{/);
   assert.match(html, /else if\(m\.type==='user-row'\)\{pager\.track\(m\.rowIndex,function\(\)\{reg\.appendKeyed\(reg\.toViewModel\(\{role:'user',text:m\.text,attachments:m\.attachments,at:m\.at\}\),m\.key\);\}\);\}/);
   assert.match(html, /else if\(m\.type==='transcript-row'\)\{pager\.track\(m\.rowIndex,function\(\)\{var r=m\.row;if\(r&&r\.role==='diff'&&r\.replaces!=null\)\{reg\.redrawDiff\(r\);\}else if\(r\)\{reg\.renderRow\(reg\.toViewModel\(r\)\);\}\}\);\}/, 'a row the host pushed is tracked with its index too');
@@ -9282,4 +9283,161 @@ test('chat host + shell: background pipe output on a deselected chat still persi
   assert.ok(pinTextOf(v).includes('bg answer more'), 'a delta after the mid-turn reopen still joins the pin');
   v.msg(all.filter((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'done').at(-1)!);
   assert.ok(pinTextOf(v).includes('bg answer more'), 'the answer stays pinned after done');
+});
+
+test('optional QA checkpoint round trips preserve legacy session behavior', async () => {
+  const fs = fakeSessionFs();
+  const store = createFileChatSessionStore({ root: '/qa-sessions', fs: fs.fs });
+  const request = { version: 1, id: 'group', title: 'Decision', questions: [{ id: 'q', type: 'text', title: 'Details', prompt: '', required: false }] };
+  const text = '```insrc:qa\n' + JSON.stringify(request) + '\n```\n';
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  const proc = fakeLiveProc(55555);
+  const channel = fakeChannel();
+  const liveAdapter: StreamAdapter = {
+    ...scriptedAdapter([]),
+    async *run(_req, opts) {
+      const initial = { sessionId: opts!.sessionId!, turnId: 'qa-live', generation: 1, offset: 0 };
+      opts!.onSpawn!({ ...proc, cursor: initial });
+      const parser = new QaEnvelopeDecoder({ turnId: 'qa-live', generation: 1, offset: 0 });
+      parser.push('```insrc:qa\n');
+      const cursor = { ...initial, offset: 100 };
+      parser.push('', { turnId: cursor.turnId, generation: 1, offset: 100 });
+      const qa: QaAdapterCheckpoint = { version: 1, parser: parser.checkpoint(), items: [], blocked: false };
+      opts!.onDecoderState!({ selectionSeq: 3, selectionBuffer: '', qa, qaMode: 1 });
+      opts!.onProgress!(cursor);
+      // The sink must own a copy, rather than retaining a caller's mutable object.
+      (qa.parser as { body: string }).body = 'tampered after callback';
+      yield { kind: 'assistant-delta', turnId: 'qa-live', text: 'Working' };
+      await wait; proc.exitNow();
+      yield { kind: 'done', turnId: 'qa-live', ok: true };
+    },
+  };
+  const liveHost = createChatPanelHost({ createPanel: () => channel.channel, providers: registry({ codex: liveAdapter }, ['codex']), store, cwd: () => '/repo' });
+  try {
+    liveHost.open(); channel.send(env('submit-turn', { text: 'test' }));
+    await waitFor(() => store.list().some(s => store.get(s.id)?.liveTurn?.decoder?.qa !== undefined));
+    const session = store.list().map(s => store.get(s.id)!).find(s => s.liveTurn?.decoder?.qa)!;
+    assert.equal(session.liveTurn!.decoder!.qa!.parser.body, '');
+    assert.equal(session.liveTurn!.decoder!.qaMode, 1);
+    assert.deepEqual(session.liveTurn!.decoder!.qa!.parser.position, session.liveTurn!.cursor);
+    store.save(session); // Existing live cursor writes are throttled; exercise the actual file round trip.
+    const reopened = createFileChatSessionStore({ root: '/qa-sessions', fs: fs.fs }).get(session.id)!;
+    assert.deepEqual(reopened.liveTurn?.decoder?.qa, session.liveTurn!.decoder!.qa);
+    release(); await waitFor(() => turnEvents(channel).some(e => e.kind === 'done'));
+  } finally { release(); proc.exitNow(); liveHost.dispose(); }
+
+  const root = mkdtempSync(pathJoin(tmpdir(), 'qa-observer-'));
+  try {
+    const out = createSessionOutput({ root, pollMs: 2 });
+    const realAdapter = createProviderRegistry({ spawn: (() => { throw new Error('no provider spawn'); }) as never, isInstalled: () => true, sessionOutput: out, isAlive: () => false, livenessPollMs: 2 }).get('codex');
+    const candidates: TurnEvent[] = [];
+    const adapter: StreamAdapter = { ...realAdapter, async *resume(req, opts) {
+      for await (const event of realAdapter.resume!(req, opts)) {
+        const delay = event.kind === 'qa-request-candidate' && event.turnId === 'qa-budget-rewind' && !candidates.some(e => e.turnId === event.turnId);
+        if (event.kind === 'qa-request-candidate') candidates.push(event);
+        yield event;
+        if (delay) await new Promise(resolve => setTimeout(resolve, 300));
+      }
+    } };
+    const observed = fakeChannel();
+    const host = createChatPanelHost({ createPanel: () => observed.channel, providers: registry({ codex: adapter }, ['codex']), store,
+      cwd: () => '/repo', sessionOutput: out, observerTimerMs: 10, observerTickBudgetMs: 200, hostPid: 1, isAlive: () => false });
+    try {
+      host.open();
+      for (const mode of ['paired', 'live-fallback', 'corrupt-cursor', 'foreign-parser', 'budget-rewind'] as const) {
+        const s = store.create('codex'), turnId = 'qa-' + mode;
+        const seg = await out.beginTurn(s.id, turnId), split = 25;
+        const fixtureText = mode === 'budget-rewind' ? text.trimEnd() : text;
+        const first = JSON.stringify({ type: 'agent_message_delta', item_id: 'one', delta: fixtureText.slice(0, split) }) + '\n';
+        const rest = JSON.stringify({ type: 'agent_message_delta', item_id: 'one', delta: fixtureText.slice(split) }) + '\n';
+        const full = JSON.stringify({ type: 'item.completed', item: { id: 'one', type: 'agent_message', text: fixtureText } }) + '\n';
+        appendFileSync(seg.outPath, first + rest + full + JSON.stringify({ type: 'turn.completed' }) + '\n');
+        await out.endTurn(s.id, turnId, { code: 0, signal: null });
+        const afterFirst = { turnId, generation: seg.cursor.generation, offset: seg.cursor.offset + Buffer.byteLength(first) };
+        const parser = new QaEnvelopeDecoder({ turnId, generation: seg.cursor.generation, offset: seg.cursor.offset });
+        parser.push(fixtureText.slice(0, split), afterFirst);
+        const qa: QaAdapterCheckpoint = { version: 1, parser: parser.checkpoint(), items: [{ id: 'codex:one:0', seen: split, completed: false }], blocked: false };
+        const current = store.get(s.id)!;
+        current.status = 'working';
+        current.liveTurn = { cursor: afterFirst, ownerHostPid: 999, pid: 1234, startedAt: 1, decoder: { selectionSeq: 0, qa, qaMode: 1 } };
+        if (mode !== 'live-fallback') current.observerCheckpoint = { ...afterFirst, selectionSeq: 0, qa, qaMode: 1 };
+        if (mode === 'corrupt-cursor') current.observerCheckpoint = { ...afterFirst, offset: -1, selectionSeq: 0, qa, qaMode: 1 };
+        if (mode === 'foreign-parser') current.observerCheckpoint = { ...afterFirst, selectionSeq: 0, qa: { ...qa, parser: { ...qa.parser, position: { ...qa.parser.position, turnId: 'foreign' } } }, qaMode: 1 };
+        store.save(current);
+        await waitFor(() => store.get(s.id)?.liveTurn === undefined, 5000, 'observer completed ' + mode);
+        const saved = store.get(s.id)!, checkpoint = saved.observerCheckpoint!;
+        const refused = mode === 'corrupt-cursor' || mode === 'foreign-parser';
+        if (refused) {
+          assert.equal(candidates.filter(e => e.turnId === turnId).length, 0, 'recovery never re-enables refused Q&A');
+          assert.equal(checkpoint.qaMode, 'blocked'); assert.equal(checkpoint.qa?.blocked, true);
+          assert.equal(checkpoint.qa?.parser.emitted, null);
+        } else assert.ok(checkpoint.qa?.parser.emitted, 'observer decoded the group in ' + mode);
+        assert.deepEqual(checkpoint.qa!.parser.position, { turnId, generation: checkpoint.generation, offset: checkpoint.offset });
+        if (!refused) {
+          assert.equal(checkpoint.qa!.items.find(i => i.id === 'codex:one:0')?.completed, true);
+          assert.equal(candidates.filter(e => e.turnId === turnId).length, 1, 'one candidate across all observer passes');
+        }
+        assert.equal((saved.pendingRequests ?? []).length, 0, 'parser state creates no active question head');
+        assert.deepEqual(createFileChatSessionStore({ root: '/qa-sessions', fs: fs.fs }).get(s.id)?.observerCheckpoint?.qa, checkpoint.qa);
+      }
+      const legacy = store.create('codex');
+      legacy.liveTurn = { cursor: { turnId: 'old', generation: 1, offset: 0 }, ownerHostPid: 1, decoder: { selectionSeq: 2, selectionBuffer: 'old partial marker' } };
+      store.save(legacy);
+      const old = createFileChatSessionStore({ root: '/qa-sessions', fs: fs.fs }).get(legacy.id)!;
+      assert.equal(old.liveTurn?.decoder?.qa, undefined); assert.equal(old.liveTurn?.decoder?.qaMode, undefined);
+      assert.equal(old.liveTurn?.decoder?.selectionBuffer, 'old partial marker');
+    } finally { host.dispose(); }
+    for (const mode of ['observed-live', 'blocked-live', 'terminal-live'] as const) {
+      const handoffStore = createInMemoryChatSessionStore(), view = fakeChannel();
+      let alive = true;
+      const pid = 55556, isAlive = (candidate: number) => candidate === pid && alive;
+      const native = createProviderRegistry({ spawn: (() => { throw new Error('no provider spawn'); }) as never, isInstalled: () => true,
+        sessionOutput: out, isAlive, processStartTime: () => 1, killGroup: () => { alive = false; }, livenessPollMs: 2 }).get('codex');
+      const emitted: TurnEvent[] = [];
+      const following: StreamAdapter = { ...native, async *resume(req, opts) {
+        for await (const event of native.resume!(req, opts)) { if (event.kind === 'qa-request-candidate') emitted.push(event); yield event; }
+      } };
+      const handoff = createChatPanelHost({ createPanel: () => view.channel, providers: registry({ codex: following }, ['codex']), store: handoffStore,
+        cwd: () => '/repo', sessionOutput: out, observerTimerMs: 10, observerTickBudgetMs: 100, hostPid: 2, isAlive, processStartTime: () => 1 });
+      const s = handoffStore.create('codex'), turnId = 'handoff-' + mode;
+      const seg = await out.beginTurn(s.id, turnId), cursor = { turnId, generation: seg.cursor.generation, offset: seg.cursor.offset };
+      const parser = new QaEnvelopeDecoder(cursor);
+      const qa: QaAdapterCheckpoint = { version: 1, parser: parser.checkpoint(), items: [], blocked: false };
+      const content = text + 'Observed\n';
+      const row = JSON.stringify({ type: 'item.completed', item: { id: 'one', type: 'agent_message', text: content } }) + '\n';
+      const done = JSON.stringify({ type: 'turn.completed' }) + '\n';
+      appendFileSync(seg.outPath, row + (mode === 'terminal-live' ? done : ''));
+      s.status = 'working'; s.liveTurn = { cursor, ownerHostPid: 999, pid, startedAt: 1, transcriptLen: 0, turnStartLen: 0, decoder: { selectionSeq: 0, qa, qaMode: 1 } };
+      if (mode === 'blocked-live') s.observerCheckpoint = { ...cursor, offset: -1, selectionSeq: 0, qa, qaMode: 1 };
+      handoffStore.save(s);
+      try {
+        handoff.open();
+        await waitFor(() => {
+          const cp = handoffStore.get(s.id)?.observerCheckpoint;
+          return mode === 'blocked-live' ? cp?.qaMode === 'blocked'
+            : mode === 'terminal-live' ? cp?.qa?.parser.ended === true && cp.rewound !== true : !!cp?.qa?.parser.emitted;
+        }, 5000, 'observer checkpoint while provider remains alive');
+        assert.ok(handoffStore.get(s.id)?.liveTurn, 'provider is still alive during handoff');
+        const observedAt = handoffStore.get(s.id)!.observerCheckpoint!.offset;
+        view.send(env('open-chat', { chatId: s.id }));
+        await waitFor(() => handoffStore.get(s.id)?.liveTurn?.ownerHostPid === 2, 5000, 'foreground took ownership');
+        assert.equal(handoffStore.get(s.id)!.liveTurn!.cursor.offset, observedAt, 'foreground uses the paired observer cursor');
+        if (mode === 'blocked-live') assert.equal(handoffStore.get(s.id)!.liveTurn!.decoder!.qaMode, 'blocked');
+        await new Promise(resolve => setTimeout(resolve, 10));
+        assert.ok(handoffStore.get(s.id)?.liveTurn, 'terminal handoff still waits for verified departure');
+        if (mode !== 'terminal-live') {
+          if (mode === 'observed-live') appendFileSync(seg.outPath, row); // Full-message replay must retain source correlation.
+          appendFileSync(seg.outPath, JSON.stringify({ type: 'item.completed', item: { id: 'two', type: 'agent_message', text: 'Foreground\n' } }) + '\n' + done);
+        }
+        alive = false; await out.endTurn(s.id, turnId, { code: 0, signal: null });
+        await waitFor(() => handoffStore.get(s.id)?.liveTurn === undefined, 5000, 'foreground finished after departure');
+        assert.equal(emitted.filter(e => e.turnId === turnId).length, mode === 'blocked-live' ? 0 : 1, 'no candidate replay or refusal bypass on foreground reattach');
+        const saved = handoffStore.get(s.id)!;
+        const prose = saved.transcript.filter(r => r.role === 'assistant').map(r => r.text).join('');
+        assert.equal((prose.match(/Observed/g) ?? []).length, 1, 'observer prose is not replayed');
+        assert.equal(saved.transcript.filter(r => r.role === 'marker' && r.text === 'done').length, 1, 'one persisted terminal');
+      } finally { alive = false; handoff.dispose(); await out.endTurn(s.id, turnId, { code: 0, signal: null }); }
+    }
+  } finally { await rmrf(root); }
 });

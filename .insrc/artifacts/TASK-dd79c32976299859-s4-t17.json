@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c59e0a2e-6121-4a2c-ad84-43d8c6a4317a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.559Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify native recovery execution crashes and owner races",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t15",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#598",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "6b6c5936aba0970c57fb39fb841a9291df62304cf98c52b595a77f0ace66f8a6",
+        "at": "2026-12-11T11:15:56.559Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.561Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify native recovery execution crashes and owner races",
+    "summary": "Extend actual filesystem/SQLite/owned-child crash/fault and cross-window execution/control evidence.",
+    "size": "M",
+    "order": 17,
+    "acceptanceChecks": [
+      "Every declared normal/recovery head/queue/control/spawn/receipt/ack boundary is actually reached and preserves complete canonical decisions with no duplicate external execution.",
+      "Independent writers, old/new epochs, owner death/live child, late callbacks and unknown publication retain execution occupancy, current gate and actionable recovery.",
+      "Retain reached-case/cold-reader/raw-digest/platform evidence and confirmed child/group closure; no physical-power-loss claim."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native recovery execution crash boundaries preserve decisions without duplicate dispatch"
+      },
+      {
+        "level": "integration",
+        "name": "independent recovery owner races retain occupancy and reject late callbacks"
+      }
+    ],
+    "planTaskId": "t17"
+  },
+  "citations": []
+}

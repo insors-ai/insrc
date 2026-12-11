@@ -109,11 +109,11 @@ function createWorker(services: ThreadServices, name: string, script: string, ex
 		workerData: { ...conn.workerData, ...extra?.workerData, ...(source ? { __insrcSourceWorker: target.href } : {}),
 			...(wsl ? { __insrcWslWorker: script } : {}) },
 		transferList: [...conn.transferList, ...(extra?.transferList ?? [])],
-	}); } catch (error) { services.reclaimArtifactWrites(conn.port);conn.disconnect(); throw error; }
+	}); } catch (error) { services.reclaimChannel(conn.port);conn.disconnect(); throw error; }
 	const threadId = worker.threadId;
 	const reclaimed = watchWorker(worker).then(async locks => {
   const stores=await getStoreGuard().reclaim(threadId);
-  services.reclaimArtifactWrites(conn.port);
+  services.reclaimChannel(conn.port);
   return {locks,stores};
  });
 	onCreated?.(worker, reclaimed);

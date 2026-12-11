@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-07718c51-af96-4ddd-b43f-bf1ab8f9848f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:31:43.281Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Preserve Q&A parser checkpoints through detach and replay",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#551",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "77992bdc13372ce045b40276ccd3551e53b1ed0ce902834cdae1a881ba2844d1",
+        "at": "2026-12-06T18:31:43.281Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:43.282Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Preserve Q&A parser checkpoints through detach and replay",
+    "summary": "Thread optional bounded parser checkpoint state through live/read/resume/progress APIs in vscode-plugin/src/chat/cli-adapter.ts, existing optional observer state in vscode-plugin/src/chat/session-store.ts, and checkpoint copies in vscode-plugin/src/chat/chat-panel.ts. This is transport state only, not production Q&A draft storage.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Every checkpoint is saved/restored with its matching turn/generation/source offset; splits of opening delimiter/body/closing line resume equivalently.",
+      "Unknown/foreign/corrupt checkpoint fails Q&A decoding safely without silent rewind or duplicate candidate.",
+      "Missing QA checkpoint preserves all old session/selection decoder behavior; source item correlation survives observer detach/reattach.",
+      "No editable Q&A head state, disk mutation contract, queue admission rule or provider continuation is added."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: QA parser checkpoints stay paired with live resumed and observer cursors"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts: optional QA checkpoint round trips preserve legacy session behavior"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

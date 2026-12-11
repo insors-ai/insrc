@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-cb333b53-77dd-4c84-898a-b80be4bb6eaa",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T13:43:06.748Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Forward capabilities and pin physical session ownership",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s3-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#572",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5be0613f8275dab2275d6ed1764ededea4f690d2a82072c3722182f6b9b64b26",
+        "at": "2026-12-07T13:43:06.748Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:06.749Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Forward capabilities and pin physical session ownership",
+    "summary": "Wire optional Q&A capability through concrete file/Memento-refusal, verified and merged stores and extension noteIds; preserve root ownership and fail safely on unsafe local root or conflicting copies.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Every wrapper explicitly forwards/refuses the port, with no fallback to generic save or Memento acknowledgement.",
+      "A Q&A-bearing physical owner remains pinned across local/private/global routing; Git-contract loss pauses writes and duplicate divergent heads become read-only, never timestamp/max-revision merged.",
+      "Preflight fences precede seeding/reconciliation/eviction; stale caches or replay cannot silently promote/drop state. Existing legacy-only fallback/promotion tests continue to pass."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "all session wrappers forward or refuse Q&A capability without generic-save fallback"
+      },
+      {
+        "level": "integration",
+        "name": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

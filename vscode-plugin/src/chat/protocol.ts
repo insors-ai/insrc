@@ -11,6 +11,7 @@
  * Type-only; vscode-free.
  */
 import type { OutboxAction, OutboxView } from './chat-outbox.js';
+import type { QaClientAction, QaHostMessage } from './qa-widget-protocol.js';
 import type { TurnEvent } from './stream-events.js';
 import type { TerminalTheme } from './design-tokens.js';
 import type { ProviderId } from './cli-adapter.js';
@@ -105,6 +106,8 @@ export interface PendingDecisionTarget extends SessionActionTarget {
 }
 
 export type HostToWebview =
+  | { readonly type: 'qa-history-notice'; readonly sessionId: string; readonly viewGeneration: number; readonly text: string }
+  | QaHostMessage
   // Run-config echo: the active session's provider/model/effort ('' = CLI default), posted
   // on open/switch/restore and after a set-run-config, so the bottom-right buttons follow.
   | { readonly type: 'run-config'; readonly provider: string; readonly model: string; readonly effort: string }
@@ -143,6 +146,7 @@ export type HostToWebview =
   // session's transcript. `rows` is empty and firstIndex === before when nothing is older.
   | {
       readonly type: 'transcript-page';
+      readonly viewGeneration?: number | undefined;
       readonly sessionId: string;
       readonly before: number;
       readonly firstIndex: number;
@@ -311,6 +315,7 @@ export type HostToWebview =
 
 /** Webview -> host: user intents. */
 export type WebviewToHost =
+  | QaClientAction
   | { readonly type: 'submit-turn'; readonly text: string }
   | { readonly type: 'new-chat'; readonly provider: ProviderId; readonly model?: string | undefined; readonly effort?: string | undefined }
   /** Bottom-right run-config controls: change the model and/or effort for the current
@@ -398,9 +403,12 @@ export interface PendingAttachmentView {
 
 /** The discriminant values of each direction (exported so consumers/tests can assert exhaustiveness). */
 export const HOST_TO_WEBVIEW_TYPES = [
+  'qa-state',
+  'qa-ack',
   'turn-event',
   'turn-progress',
   'session-restored',
+  'qa-history-notice',
   'history-list',
   'active-list',
   'transcript-row',
@@ -423,6 +431,8 @@ export const HOST_TO_WEBVIEW_TYPES = [
 ] as const;
 
 export const WEBVIEW_TO_HOST_TYPES = [
+  'qa-draft',
+  'qa-resolve',
   'submit-turn',
   'new-chat',
   'open-chat',

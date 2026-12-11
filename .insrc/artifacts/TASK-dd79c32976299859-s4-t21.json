@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1e09cc87-801a-44d9-a6aa-95f5936150ed",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.580Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify actual Claude delivery and recovery",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t20",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#602",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "07c1c0595ccf33e632e7339487ae94b7182590643bcd9ead6905eb04c8035ba2",
+        "at": "2026-12-11T11:15:56.580Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.583Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify actual Claude delivery and recovery",
+    "summary": "Run the full native acceptance matrix through the installed Claude CLI using the owned harness.",
+    "size": "M",
+    "order": 21,
+    "acceptanceChecks": [
+      "Actual mixed Q&A generation, Submit/Reject/Cancel and correction resume the exact origin or explicitly restarted context before queued markers.",
+      "Explicit retry/skip/restart/request-cancel plus owned stop/disconnect/reattach have exact immutable-response/process/order evidence and separate tool permission behavior.",
+      "Retain binary/version/configuration and source-bound results with all children closed; unavailable/ambiguous cases are not qualified."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Claude native Q&A outcomes and recovery resume the exact originating session"
+      },
+      {
+        "level": "live",
+        "name": "Claude native interrupted recovery preserves ordering process proof and independent permissions"
+      }
+    ],
+    "planTaskId": "t21"
+  },
+  "citations": []
+}

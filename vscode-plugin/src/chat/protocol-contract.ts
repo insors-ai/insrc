@@ -31,8 +31,20 @@ export const contractDocsDecision: WebviewToHost = { type: 'docs-decision', arti
 export const contractOpenCompanion: WebviewToHost = { type: 'open-companion', artifactId: 'a', relPath: 'docs/x.html' };
 export const contractSelectionDecision: WebviewToHost = { type: 'selection-decision', requestId: 'sel-1', selected: ['a', 'b'] };
 
+// sc3 contracts are checked by the extension compiler, not only tsx's test loader.
+const qaTarget = { repoKey: 'repo', sessionId: 's', originTurnId: 't', requestId: 'r', requestHash: 'a'.repeat(64), viewGeneration: 1 };
+export const contractQaDraft = { type: 'qa-draft', target: qaTarget, expectedRevision: 1, editId: 'e', questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean', value: false } }, activeQuestionId: 'q' } satisfies WebviewToHost;
+export const contractQaResolve = { type: 'qa-resolve', target: qaTarget, expectedRevision: 1, resolutionId: 'resolve', outcome: { kind: 'cancelled' } } satisfies WebviewToHost;
+export const contractQaAck = { type: 'qa-ack', target: qaTarget, editId: 'e', savedRevision: 2 } satisfies HostToWebview;
+// @ts-expect-error — Q&A never carries a permission grant.
+export const contractQaGrant = { ...contractQaResolve, grant: true } satisfies WebviewToHost;
+// @ts-expect-error — the targeted action requires the view generation.
+export const contractQaWithoutView = { ...contractQaDraft, target: { repoKey: 'repo', sessionId: 's', originTurnId: 't', requestId: 'r', requestHash: 'a'.repeat(64) } } satisfies WebviewToHost;
+
 /** One representative TurnEvent per kind of the union — each assignment is compile-time proof of that kind's shape. */
 export const contractTurnEvents: readonly TurnEvent[] = [
+  { kind: 'qa-request-candidate', turnId: 't', requestId: 'r', canonical: '{}', request: { version: 1, id: 'r', title: 'Question', questions: [{ id: 'q', type: 'text', title: 'Details', prompt: '', required: false }] } },
+  { kind: 'qa-diagnostic', turnId: 't', code: 'invalid-request', message: 'Invalid Q&A request.' },
   { kind: 'assistant-delta', turnId: 't', text: 'x' },
   { kind: 'tool-call', turnId: 't', callId: 'c', tool: 'Bash', command: 'ls' },
   { kind: 'file-edit', turnId: 't', path: 'p', diff: { path: 'p', hunks: [] } },

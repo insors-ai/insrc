@@ -1,0 +1,379 @@
+{
+  "at": "2026-12-07T14:48:42.054Z",
+  "node": "v22.22.1",
+  "reference": {
+    "os": "linux",
+    "release": "7.0.0-44-generic",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+    "logicalCpus": 32,
+    "ramBytes": 65501941760,
+    "vscode": "1.148.0\n661626d0e72f97806550790a98fb87116c9db825\nx64"
+  },
+  "sources": {
+    "src/shared/chat-qa.ts": "59c10503b2dc7cc5917fd924ab057ab727241b222e5c7d9bbcd0aef1d232fc32",
+    "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+    "src/shared/chat-qa-state.ts": "23e364a35191952e54aadeff60bee0fcc5f1717af2df7707e6c3c846737ea74b",
+    "src/shared/chat-qa-validation.ts": "a0a6cf16a98e9f0c6e4b3c3ab5a7a0b489782a27df400e86b9429d51b39295b2",
+    "vscode-plugin/src/chat/qa-widget-protocol.ts": "75345f3ec38e2420c12aa12b47b2047ab55f303634febc3dfcb189be5ac2a6d0",
+    "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+    "vscode-plugin/src/chat/qa-widget-renderer.ts": "35d63d76c72ac6bc6eae930fea8417ac09399d3b2c29c1a6e9319596c2ff8668",
+    "vscode-plugin/src/chat/qa-widget-client.ts": "59f38cb5f678af48a1f8301f7212fae26de08f9a5611096727feffbf8e18b037",
+    "vscode-plugin/src/chat/chat-panel.ts": "da602d9137edaf887f63eb1c54dbf014ab433ef7cfefc7e1db25dc3038bbd5ac",
+    "vscode-plugin/src/chat/render-registry.ts": "ff8b09dfe11e4825d48e2a79a2720a321bfdd6c5359cffb2570e89a80b311cc1",
+    "vscode-plugin/src/chat/protocol.ts": "aa4b5b0288212e448c132c2c474184bf0661428359f108ccc9f0175675979c7f",
+    "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+    "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+    "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+    "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+    "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "52919e2c8e562cb3b4ec63bb85d8324a1a3b6e407c7f898637da4c2cd6e10e8c",
+    "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "cd82872b33cd7bc99985733063b29d029304a46119709db4639ab4f5eac1a23f",
+    "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c3e6f5c305e9221eeafa02a21a91931ee92b227d4036154f521acc0e9e112391"
+  },
+  "result": "pass",
+  "browser": "Google Chrome 158.0.8127.88",
+  "requestBytes": 262144,
+  "questions": 32,
+  "choiceOptions": 32,
+  "layouts": [
+    {
+      "theme": "light",
+      "width": 360,
+      "root": {
+        "left": 14,
+        "right": 331
+      },
+      "overflow": false,
+      "icons": [
+        {
+          "name": "Optional feedback",
+          "title": "Optional feedback",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Submit group",
+          "title": "Submit group",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Reject group",
+          "title": "Reject group",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Cancel group",
+          "title": "Cancel group",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Retry saving",
+          "title": "Retry saving",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Reload authoritative answers",
+          "title": "Reload authoritative answers",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        }
+      ],
+      "uniqueIds": true,
+      "foreignAssets": 0
+    },
+    {
+      "theme": "light",
+      "width": 1100,
+      "root": {
+        "left": 14,
+        "right": 1071
+      },
+      "overflow": false,
+      "icons": [
+        {
+          "name": "Optional feedback",
+          "title": "Optional feedback",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Submit group",
+          "title": "Submit group",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Reject group",
+          "title": "Reject group",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Cancel group",
+          "title": "Cancel group",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Retry saving",
+          "title": "Retry saving",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        },
+        {
+          "name": "Reload authoritative answers",
+          "title": "Reload authoritative answers",
+          "text": "",
+          "stroke": "rgb(59, 59, 59)",
+          "color": "rgb(59, 59, 59)"
+        }
+      ],
+      "uniqueIds": true,
+      "foreignAssets": 0
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "root": {
+        "left": 14,
+        "right": 331
+      },
+      "overflow": false,
+      "icons": [
+        {
+          "name": "Optional feedback",
+          "title": "Optional feedback",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Submit group",
+          "title": "Submit group",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Reject group",
+          "title": "Reject group",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Cancel group",
+          "title": "Cancel group",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Retry saving",
+          "title": "Retry saving",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Reload authoritative answers",
+          "title": "Reload authoritative answers",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        }
+      ],
+      "uniqueIds": true,
+      "foreignAssets": 0
+    },
+    {
+      "theme": "dark",
+      "width": 1100,
+      "root": {
+        "left": 14,
+        "right": 1071
+      },
+      "overflow": false,
+      "icons": [
+        {
+          "name": "Optional feedback",
+          "title": "Optional feedback",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Submit group",
+          "title": "Submit group",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Reject group",
+          "title": "Reject group",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Cancel group",
+          "title": "Cancel group",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Retry saving",
+          "title": "Retry saving",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        },
+        {
+          "name": "Reload authoritative answers",
+          "title": "Reload authoritative answers",
+          "text": "",
+          "stroke": "rgb(204, 204, 204)",
+          "color": "rgb(204, 204, 204)"
+        }
+      ],
+      "uniqueIds": true,
+      "foreignAssets": 0
+    },
+    {
+      "theme": "high-contrast",
+      "width": 360,
+      "root": {
+        "left": 14,
+        "right": 331
+      },
+      "overflow": false,
+      "icons": [
+        {
+          "name": "Optional feedback",
+          "title": "Optional feedback",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Submit group",
+          "title": "Submit group",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Reject group",
+          "title": "Reject group",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Cancel group",
+          "title": "Cancel group",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Retry saving",
+          "title": "Retry saving",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Reload authoritative answers",
+          "title": "Reload authoritative answers",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "uniqueIds": true,
+      "foreignAssets": 0
+    },
+    {
+      "theme": "high-contrast",
+      "width": 1100,
+      "root": {
+        "left": 14,
+        "right": 1071
+      },
+      "overflow": false,
+      "icons": [
+        {
+          "name": "Optional feedback",
+          "title": "Optional feedback",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Submit group",
+          "title": "Submit group",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Reject group",
+          "title": "Reject group",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Cancel group",
+          "title": "Cancel group",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Retry saving",
+          "title": "Retry saving",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "name": "Reload authoritative answers",
+          "title": "Reload authoritative answers",
+          "text": "",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)"
+        }
+      ],
+      "uniqueIds": true,
+      "foreignAssets": 0
+    }
+  ],
+  "csp": {
+    "runtimeCompilation": "blocked",
+    "violations": []
+  },
+  "limits": [
+    "VS Code token palettes rendered by local Chrome; installed VS Code webview chrome is not qualified."
+  ]
+}

@@ -1,0 +1,23 @@
+passed src/analyze/context/__tests__/invariants.test.ts tests=21 pass=21 fail=0 top-level-ok=21
+timeout src/daemon/__tests__/git-hooks-methods.test.ts tests=? pass=? fail=? top-level-ok=2
+timeout src/daemon/__tests__/search-guard.test.ts tests=? pass=? fail=? top-level-ok=0
+      not ok: search requests: search.callers / search.callees / search.by_file / search.closure / entity.summary / repo.depends_on / locate.inferParents about a repository being indexed answer 'repo-indexing: ...'
+failed src/daemon/db/__tests__/oracle-live-probe.test.ts tests=1 pass=0 fail=1 top-level-ok=0
+      not ok: CM-S2-A4: Oracle actual service authenticates SELECT1 and closes without exposing database rows
+failed src/daemon/db/__tests__/other-kv-probes.test.ts tests=? pass=? fail=? top-level-ok=3
+passed src/daemon/db/__tests__/redis-mongo-probes.test.ts tests=2 pass=2 fail=0 top-level-ok=2
+passed src/daemon/tools/__tests__/shell-helper-tree-kill.test.ts tests=4 pass=4 fail=0 top-level-ok=4
+passed src/daemon/tools/__tests__/typecheck-config.test.ts tests=3 pass=3 fail=0 top-level-ok=3
+passed src/daemon/tools/builtins/git/__tests__/git-registration.test.ts tests=2 pass=2 fail=0 top-level-ok=2
+passed src/daemon/tools/builtins/git/__tests__/git-tools-integration.test.ts tests=13 pass=13 fail=0 top-level-ok=13
+timeout src/daemon/tools/builtins/git/__tests__/git-update-ref.test.ts tests=? pass=? fail=? top-level-ok=4
+passed src/db/lance/__tests__/response-segment-vec.test.ts tests=9 pass=9 fail=0 top-level-ok=9
+passed src/db/lance/__tests__/working-memory-bullets.test.ts tests=11 pass=11 fail=0 top-level-ok=11
+passed src/understanding/__tests__/identity-registry.test.ts tests=2 pass=2 fail=0 top-level-ok=2
+passed src/workflow/__tests__/epic-impact-build-check.test.ts tests=3 pass=3 fail=0 top-level-ok=3
+timeout src/workflow/__tests__/feedback-carry-finalize.test.ts tests=? pass=? fail=? top-level-ok=2
+timeout src/workflow/__tests__/tracker-issue-persistence.test.ts tests=? pass=? fail=? top-level-ok=11
+failed src/workflow/runners/build/__tests__/build-record.test.ts tests=? pass=? fail=? top-level-ok=44
+passed src/workflow/tasks/__tests__/task-set-create.test.ts tests=3 pass=3 fail=0 top-level-ok=1
+passed src/workflow/team/__tests__/sighting-store.test.ts tests=9 pass=9 fail=0 top-level-ok=9
+passed src/workflow/tracker/__tests__/attach.test.ts tests=1 pass=1 fail=0 top-level-ok=1

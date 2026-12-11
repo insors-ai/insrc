@@ -1,0 +1,24 @@
+{
+  "runId": "1cab8d3e-9dda-48fe-a38d-3320aaa97add",
+  "canonicalRoot": "/Volumes/insrc-s1-t15/candidate",
+  "runtimeExecutable": "/Users/subho/.local/insrc-node/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-11T16:55:01.254Z",
+  "inputFingerprint": "989740e04038f4fba530025028611cdb388e588cbe5cc0b690c4fffbce8e653e",
+  "outputFingerprint": "fbf7da9a4504542aa30fa10bc4b35c3d64454b5372de72940c20b5a244964746",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js",
+    "out/bin/insrc-darwin-lifecycle",
+    "out/bin/insrc-managed-temp-removal"
+  ]
+}

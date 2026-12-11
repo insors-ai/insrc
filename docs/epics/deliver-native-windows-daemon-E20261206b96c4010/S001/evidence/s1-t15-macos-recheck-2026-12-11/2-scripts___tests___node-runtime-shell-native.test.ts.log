@@ -1,0 +1,42 @@
+TAP version 13
+# Subtest: shell fresh install update and restart preflight use official owned Node despite ambient Node and npm
+ok 1 - shell fresh install update and restart preflight use official owned Node despite ambient Node and npm
+  ---
+  duration_ms: 45094.051276
+  type: 'test'
+  ...
+# Subtest: shell legacy upgrade bridge uses the same official Node and npm before managed delegation
+ok 2 - shell legacy upgrade bridge uses the same official Node and npm before managed delegation
+  ---
+  duration_ms: 26670.834042
+  type: 'test'
+  ...
+# Subtest: fresh installer uses official Node with absent Node and ambient Node20 or Node26
+ok 3 - fresh installer uses official Node with absent Node and ambient Node20 or Node26
+  ---
+  duration_ms: 40317.679693
+  type: 'test'
+  ...
+# Subtest: successful restart retains actual official helper and daemon child identity across the runtime matrix
+not ok 4 - successful restart retains actual official helper and daemon child identity across the runtime matrix
+  ---
+  duration_ms: 91670.321183
+  type: 'test'
+  location: '/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-shell-native.test.ts:5:3588'
+  failureType: 'testCodeFailure'
+  error: 'daemon descriptor handshake timed out: '
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Timeout._onTimeout (/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-shell-native.test.ts:118:42)
+    listOnTimeout (node:internal/timers:585:17)
+    process.processTimers (node:internal/timers:521:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203897.517367

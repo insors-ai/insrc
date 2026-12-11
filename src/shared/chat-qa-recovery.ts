@@ -1,17 +1,18 @@
 /** Pure recovery preparation. Host authorization supplies proof; this module never launches work. */
-import { Type, type TProperties } from '@sinclair/typebox';
+import { Type, type Static, type TSchema, type TProperties } from '@sinclair/typebox';
 import { Ajv } from 'ajv';
 import { qaCanonicalJson } from './chat-qa-validation.js';
 import type { QaRecord, QaRecoveryAuthorization, QaRecoveryCommit, QaRecoveryEvent } from './chat-qa.js';
 
 const object = <T extends TProperties>(properties: T) => Type.Object(properties, { additionalProperties: false });
+const optional = <T extends TSchema>(schema: T) => Type.Optional(Type.Unsafe<Static<T> | undefined>(schema));
 const text = (maxLength = 1024) => Type.String({ minLength: 1, maxLength, pattern: '\\S' });
 const hash = Type.String({ pattern: '^[a-f0-9]{64}$' });
 const identity = object({ repoKey: text(), sessionId: text(), originTurnId: text(), requestId: text(), requestHash: hash });
 export const QA_RECOVERY_REQUEST_SCHEMA = object({
   identity, expectedRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 }),
-  recoveryId: text(256), action: Type.Union(['retry-delivery', 'skip-delivery', 'restart-session', 'cancel-request'].map(v => Type.Literal(v))),
-  resolutionId: Type.Optional(text(256)), expectedAttemptId: Type.Optional(text()),
+  recoveryId: text(256), action: Type.Union((['retry-delivery', 'skip-delivery', 'restart-session', 'cancel-request'] as const).map(v => Type.Literal(v))),
+  resolutionId: optional(text(256)), expectedAttemptId: optional(text()),
 });
 export const QA_RECOVERY_PROOF_SCHEMA = object({ authorizationId: text(256), ownershipToken: text(), processProofRef: text() });
 export const QA_RECOVERY_COMMIT_SCHEMA = object({ kind: Type.Literal('recover'), request: QA_RECOVERY_REQUEST_SCHEMA, proof: QA_RECOVERY_PROOF_SCHEMA });
@@ -25,15 +26,9 @@ const ajv = new Ajv({ strict: true, allErrors: true, coerceTypes: false, removeA
 const commandShape = ajv.compile<QaRecoveryCommit>(QA_RECOVERY_COMMIT_SCHEMA);
 const authorizationShape = ajv.compile<QaRecoveryAuthorization>(authorizationSchema);
 const encoder = new TextEncoder();
-/** Canonical answer JSON permits optional undefined values; recovery envelopes are closed JSON. */
-const hasUndefined = (input: unknown): boolean => {
-  if (!input || typeof input !== 'object') return input === undefined;
-  return Object.values(Object.getOwnPropertyDescriptors(input)).some(p =>
-    'value' in p && (p.value === undefined || hasUndefined(p.value)));
-};
 const copy = (input: unknown, limit: number): unknown => {
-  const json = qaCanonicalJson(input);
-  return json.ok && encoder.encode(json.value).byteLength <= limit && !hasUndefined(input) ? JSON.parse(json.value) : undefined;
+  const json = qaCanonicalJson(input, true);
+  return json.ok && encoder.encode(json.value).byteLength <= limit ? JSON.parse(json.value) : undefined;
 };
 const same = (a: unknown, b: unknown): boolean => {
   const x = qaCanonicalJson(a), y = qaCanonicalJson(b);
@@ -43,6 +38,20 @@ const timestamp = (value: string): boolean => {
   const normalized = /\.\d{3}Z$/.test(value) ? value : value.replace(/Z$/, '.000Z');
   return /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === normalized;
 };
+export const QA_RECOVERY_EVENT_SCHEMA = object({
+  recoveryId: text(256), identity, action: QA_RECOVERY_REQUEST_SCHEMA.properties.action, at: text(128),
+  resolutionId: optional(text(256)), priorAttemptId: optional(text()), nextAttemptId: optional(text()), bindingHash: optional(hash),
+});
+const eventShape = ajv.compile<QaRecoveryEvent>(QA_RECOVERY_EVENT_SCHEMA);
+export function readQaRecoveryEvent(input: unknown): QaRecoveryEvent | undefined {
+  const event = copy(input, 32768);
+  if (!eventShape(event) || !timestamp(event.at) || !event.resolutionId) return undefined;
+  switch (event.action) {
+    case 'cancel-request': return event.priorAttemptId === undefined && event.nextAttemptId === undefined && event.bindingHash === undefined ? event : undefined;
+    case 'skip-delivery': return event.nextAttemptId === undefined && event.bindingHash === undefined ? event : undefined;
+    default: return event.nextAttemptId !== undefined && event.bindingHash !== undefined && event.nextAttemptId !== event.priorAttemptId ? event : undefined;
+  }
+}
 
 /** Private proof fields have their own envelope; they do not consume the client request budget. */
 export function readQaRecoveryCommit(input: unknown): QaRecoveryCommit | undefined {

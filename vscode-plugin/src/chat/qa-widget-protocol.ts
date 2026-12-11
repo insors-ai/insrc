@@ -19,6 +19,7 @@ const boundedId = (maxLength = 1024) => Type.String({ minLength: 1, maxLength, p
 const revision = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 });
 const identity = { repoKey: boundedId(), sessionId: boundedId(), originTurnId: boundedId(), requestId: QA_ANSWER_SCHEMA.properties.questionId, requestHash: Type.String({ pattern: '^[a-f0-9]{64}$' }) };
 const targetSchema = object({ ...identity, viewGeneration: revision });
+export const QA_VIEW_TARGET_SCHEMA = targetSchema;
 const actionSchema = Type.Union([
   object({ type: Type.Literal('qa-draft'), target: targetSchema, expectedRevision: revision, editId: boundedId(256), questionId: QA_ANSWER_SCHEMA.properties.questionId, answer: Type.Union([QA_ANSWER_SCHEMA, Type.Null()]), activeQuestionId: QA_ANSWER_SCHEMA.properties.questionId }),
   object({ type: Type.Literal('qa-resolve'), target: targetSchema, expectedRevision: revision, resolutionId: boundedId(256), outcome: QA_OUTCOME_SCHEMA }),
@@ -36,7 +37,7 @@ export const QA_ISSUE_BYTES = 32768;
 
 /** Descriptor-only bounded copy before any validator can read untrusted fields.
  * Component limits remain sc1's limits; this budget includes transport overhead. */
-function copyWire(input: unknown, budget: number): unknown {
+export function copyQaWire(input: unknown, budget: number): unknown {
   let nodes = 16384;
   const charge = (n: number) => { budget -= n; if (budget < 0) throw new Error(); };
   const visit = (v: unknown, depth: number): unknown => {
@@ -74,6 +75,7 @@ function copyWire(input: unknown, budget: number): unknown {
   };
   try { return visit(input, 0); } catch { return undefined; }
 }
+const copyWire = copyQaWire;
 const closed = (v: unknown, required: readonly string[], optional: readonly string[] = []): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v) && required.every(k => Object.hasOwn(v, k)) && Object.keys(v).every(k => required.includes(k) || optional.includes(k));
 const validRevision = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
@@ -125,16 +127,22 @@ function recordShape(v: unknown): v is QaRecord {
     const response = terminal['response'] as QaResponseV1;
     if (terminal['resolutionId'] !== response.resolutionId || response.requestId !== v['identity'].requestId || response.requestHash !== v['identity'].requestHash || !QaOutcome.validate(request.value, response.outcome).ok) return false;
   }
-  if ((v['phase'] === 'resolved') !== (terminal !== undefined)) return false;
+  if (v['phase'] === 'resolved' && terminal === undefined || (v['phase'] === 'pending' || v['phase'] === 'preparing') && terminal !== undefined) return false;
   const delivery = v['delivery'];
   if (delivery === undefined) return terminal === undefined;
-  if (!terminal || !closed(delivery, ['state', 'resolutionId'], ['attemptId', 'continuationTurnId', 'pid', 'startedAt', 'reason', 'message']) || delivery['resolutionId'] !== terminal['resolutionId']) return false;
+  if (!terminal || !closed(delivery, ['state', 'resolutionId'], ['attemptId', 'continuationTurnId', 'pid', 'startedAt', 'reason', 'message', 'recoveryId', 'at']) || delivery['resolutionId'] !== terminal['resolutionId'] || v['phase'] === 'blocked' && delivery['state'] !== 'blocked') return false;
   const idOk = (key: string) => typeof delivery[key] === 'string' && (delivery[key] as string).length > 0 && codePointsWithin(delivery[key] as string, 1024) && /\S/.test(delivery[key] as string);
   switch (delivery['state']) {
     case 'ready': return closed(delivery, ['state', 'resolutionId']);
     case 'launch-intent': return closed(delivery, ['state', 'resolutionId', 'attemptId']) && idOk('attemptId');
     case 'running': return closed(delivery, ['state', 'resolutionId', 'attemptId', 'continuationTurnId', 'pid', 'startedAt']) && idOk('attemptId') && idOk('continuationTurnId') && typeof delivery['pid'] === 'number' && Number.isSafeInteger(delivery['pid']) && delivery['pid'] > 0 && typeof delivery['startedAt'] === 'number' && Number.isSafeInteger(delivery['startedAt']) && delivery['startedAt'] >= 0;
     case 'completed': return closed(delivery, ['state', 'resolutionId', 'continuationTurnId']) && idOk('continuationTurnId');
+    case 'skipped': {
+      const at = delivery['at'];
+      return closed(delivery, ['state', 'resolutionId', 'recoveryId', 'at']) && idOk('recoveryId') && codePointsWithin(delivery['recoveryId'] as string, 256) &&
+        typeof at === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(at) && Number.isFinite(Date.parse(at)) &&
+        new Date(at).toISOString() === (/\.\d{3}Z$/.test(at) ? at : at.replace(/Z$/, '.000Z'));
+    }
     case 'blocked': return closed(delivery, ['state', 'resolutionId', 'reason', 'message']) && typeof delivery['reason'] === 'string' && ['delivery-unknown', 'failed', 'unsupported'].includes(delivery['reason']) && typeof delivery['message'] === 'string' && codePointsWithin(delivery['message'], 8192) && /\S/.test(delivery['message']);
     default: return false;
   }

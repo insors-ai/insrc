@@ -5,6 +5,7 @@ import { Ajv } from 'ajv';
 import { QA_REQUEST_SCHEMA, QA_RESPONSE_SCHEMA, QA_ANSWER_SCHEMA } from '../../../src/shared/chat-qa-schema.js';
 import { QaRequestV1, QaOutcome } from '../../../src/shared/chat-qa.js';
 import { qaCanonicalJson, validateQaDraftAnswer } from '../../../src/shared/chat-qa-validation.js';
+import { readQaRecoveryEvent } from '../../../src/shared/chat-qa-recovery.js';
 import type { QaIdentity, QaRecord, QaRequestV1 as Request, QaTerminal } from '../../../src/shared/chat-qa.js';
 
 export interface QaSessionStateV1 { readonly version: 1; readonly minimumQaReader: 1; readonly records: readonly QaRecord[] }
@@ -14,12 +15,12 @@ export interface QaSessionStateV2 {
   readonly recoveryEvents: readonly import('../../../src/shared/chat-qa.js').QaRecoveryEvent[];
 }
 export interface QaSessionExtension { readonly qaState?: QaSessionStateV1 | undefined }
-export interface QaReadCapability { readonly supportedVersion: 1; readonly safeToMutate: boolean; readonly reason?: string | undefined }
+export interface QaReadCapability { readonly supportedVersion: 1 | 2; readonly safeToMutate: boolean; readonly reason?: string | undefined }
 export interface QaTranscriptRef { readonly role: 'qa'; readonly at: string; readonly identity: QaIdentity; readonly requestSnapshot: Request; readonly terminalSnapshot?: QaTerminal | undefined }
 export interface QaSessionScope { readonly repoKey: string; readonly sessionId: string }
-export type QaSessionInspection =
+export type QaSessionInspection<State = QaSessionStateV1> =
   | { readonly kind: 'legacy'; readonly capability: QaReadCapability; readonly records: readonly [] }
-  | { readonly kind: 'supported'; readonly capability: QaReadCapability; readonly state: QaSessionStateV1; readonly records: readonly QaRecord[] }
+  | { readonly kind: 'supported'; readonly capability: QaReadCapability; readonly state: State; readonly records: readonly QaRecord[] }
   | { readonly kind: 'unsupported'; readonly capability: QaReadCapability; readonly records: readonly []; readonly reason: string };
 
 const object = <T extends TProperties>(p: T) => Type.Object(p, { additionalProperties: false });
@@ -41,6 +42,8 @@ const recordSchema = object({ identity: identitySchema, request: QA_REQUEST_SCHE
   terminal: Type.Optional(terminalSchema), delivery: Type.Optional(deliverySchema) });
 const ajv = new Ajv({ strict: true, allErrors: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
 const recordShape = ajv.compile<QaRecord>(recordSchema);
+const recordV2Shape = ajv.compile<QaRecord>(object({ ...recordSchema.properties,
+  delivery: Type.Optional(Type.Union([deliverySchema, object({ state: Type.Literal('skipped'), resolutionId, recoveryId: text(256), at: text(128) })])) }));
 
 /** Inspect descriptors before reading values: never invoke getters/toJSON at this boundary. */
 function fields(input: unknown, required: readonly string[], optional: readonly string[] = []): Record<string, unknown> | undefined {
@@ -58,13 +61,13 @@ function fields(input: unknown, required: readonly string[], optional: readonly 
 }
 
 function component(input: unknown): unknown {
-  const json = qaCanonicalJson(input);
+  const json = qaCanonicalJson(input, true);
   if (!json.ok) throw new Error('invalid component');
   return JSON.parse(json.value);
 }
 
 /** Request, draft answers and response have independent sc1 budgets. The wrapper has none of them. */
-export function readQaRecord(input: unknown, scope: QaSessionScope): QaRecord | undefined {
+export function readQaRecord(input: unknown, scope: QaSessionScope, version: 1 | 2 = 1): QaRecord | undefined {
   try {
     const f = fields(input, ['identity', 'request', 'revision', 'phase', 'draft'], ['terminal', 'delivery']);
     const draft = fields(f?.['draft'], ['answers', 'activeQuestionId']);
@@ -78,8 +81,9 @@ export function readQaRecord(input: unknown, scope: QaSessionScope): QaRecord | 
       out['terminal'] = { resolutionId: component(terminal['resolutionId']), at: component(terminal['at']), response: component(terminal['response']) };
     }
     if (Object.hasOwn(f, 'delivery')) out['delivery'] = component(f['delivery']);
-    if (!recordShape(out)) return undefined;
-    const r = out;
+    const shape = version === 2 ? recordV2Shape : recordShape;
+    if (!shape(out)) return undefined;
+    const r = out as QaRecord;
     if (r.identity.repoKey !== scope.repoKey || r.identity.sessionId !== scope.sessionId || r.identity.requestId !== r.request.id) return undefined;
     const request = QaRequestV1.validate(r.request);
     if (!request.ok || createHash('sha256').update(QaRequestV1.canonical(request.value)).digest('hex') !== r.identity.requestHash) return undefined;
@@ -101,6 +105,10 @@ export function readQaRecord(input: unknown, scope: QaSessionScope): QaRecord | 
     } else if (r.delivery) return undefined;
     if (r.phase === 'resolved' && !r.terminal || (r.phase === 'preparing' || r.phase === 'pending') && r.terminal) return undefined;
     if (r.phase === 'blocked' && r.terminal && r.delivery?.state !== 'blocked') return undefined;
+    if (r.delivery?.state === 'skipped') {
+      const at = r.delivery.at;
+      if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(at) || !Number.isFinite(Date.parse(at)) || new Date(at).toISOString() !== (/\.\d{3}Z$/.test(at) ? at : at.replace(/Z$/, '.000Z'))) return undefined;
+    }
     return r;
   } catch { return undefined; }
 }
@@ -112,25 +120,71 @@ export function sameQaValue(a: unknown, b: unknown): boolean {
 }
 export const qaIdentityKey = (i: QaIdentity): string => JSON.stringify([i.repoKey, i.sessionId, i.originTurnId, i.requestId]);
 
+/** Audit summaries correlate to current records; they never become request/answer authority. */
+function readRecoveryLedger(input: unknown, records: readonly QaRecord[]): QaSessionStateV2['recoveryEvents'] | undefined {
+  if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype || Reflect.ownKeys(input).length !== input.length + 1) return undefined;
+  const byId = new Map(records.map(r => [qaIdentityKey(r.identity), r]));
+  const events: import('../../../src/shared/chat-qa.js').QaRecoveryEvent[] = [];
+  const ids = new Set<string>(), attempts = new Map<string, Set<string>>();
+  const latest = new Map<string, import('../../../src/shared/chat-qa.js').QaRecoveryEvent>();
+  const counts = new Map<string, number>();
+  for (let i = 0; i < input.length; i++) {
+    const d = Object.getOwnPropertyDescriptor(input, String(i));
+    const event = d?.enumerable && 'value' in d ? readQaRecoveryEvent(d.value) : undefined;
+    if (!event || ids.has(event.recoveryId)) return undefined;
+    const key = qaIdentityKey(event.identity), record = byId.get(key), previous = latest.get(key);
+    if (!record?.terminal || !sameQaValue(record.identity, event.identity) || event.resolutionId !== record.terminal.resolutionId ||
+        previous?.action === 'skip-delivery') return undefined;
+    if (event.action === 'cancel-request') {
+      if (previous || record.terminal.response.outcome.kind !== 'cancelled' || event.at !== record.terminal.at) return undefined;
+    } else if (previous?.nextAttemptId !== undefined && event.priorAttemptId !== previous.nextAttemptId) return undefined;
+    const used = attempts.get(key) ?? new Set<string>();
+    if (event.nextAttemptId && used.has(event.nextAttemptId)) return undefined;
+    if (event.priorAttemptId) used.add(event.priorAttemptId);
+    if (event.nextAttemptId) used.add(event.nextAttemptId);
+    attempts.set(key, used);
+    const count = (counts.get(key) ?? 0) + 1;
+    if (record.revision < count) return undefined;
+    counts.set(key, count); ids.add(event.recoveryId); latest.set(key, event); events.push(event);
+  }
+  for (const record of records) {
+    const last = latest.get(qaIdentityKey(record.identity)), delivery = record.delivery;
+    if (delivery?.state === 'skipped') {
+      if (last?.action !== 'skip-delivery' || last.recoveryId !== delivery.recoveryId || last.at !== delivery.at) return undefined;
+    } else if (last?.action === 'skip-delivery') return undefined;
+    if (last?.nextAttemptId && (!delivery || delivery.state === 'ready' ||
+        (delivery.state === 'launch-intent' || delivery.state === 'running') && delivery.attemptId !== last.nextAttemptId)) return undefined;
+  }
+  return events;
+}
+
 /** Raw unknown data stays with the caller. Inspection never edits, drops or normalizes it. */
-export function inspectQaSession(head: unknown, scope: QaSessionScope, reader = 1): QaSessionInspection {
-  const refuse = (reason: string): QaSessionInspection => ({ kind: 'unsupported', capability: { supportedVersion: 1, safeToMutate: false, reason }, records: [], reason });
+export function inspectQaSession(head: unknown, scope: QaSessionScope, reader: 2): QaSessionInspection<QaSessionStateV1 | QaSessionStateV2>;
+export function inspectQaSession(head: unknown, scope: QaSessionScope, reader?: 1): QaSessionInspection;
+export function inspectQaSession(head: unknown, scope: QaSessionScope, reader: number): QaSessionInspection<QaSessionStateV1 | QaSessionStateV2>;
+export function inspectQaSession(head: unknown, scope: QaSessionScope, reader = 1): QaSessionInspection<QaSessionStateV1 | QaSessionStateV2> {
+  const supportedVersion = reader >= 2 ? 2 : 1;
+  const refuse = (reason: string): QaSessionInspection<QaSessionStateV1 | QaSessionStateV2> => ({ kind: 'unsupported', capability: { supportedVersion, safeToMutate: false, reason }, records: [], reason });
   try {
     if (!head || typeof head !== 'object' || Array.isArray(head)) return refuse('invalid-head');
     const id = Object.getOwnPropertyDescriptor(head, 'id');
     if (!id || !('value' in id) || id.value !== scope.sessionId) return refuse('session-mismatch');
     const entry = Object.getOwnPropertyDescriptor(head, 'qaState');
-    if (!entry) return { kind: 'legacy', capability: { supportedVersion: 1, safeToMutate: true }, records: [] };
+    if (!Number.isSafeInteger(reader) || reader < 1) return refuse('unsupported-reader');
+    if (!entry) return { kind: 'legacy', capability: { supportedVersion, safeToMutate: true }, records: [] };
     if (!('value' in entry)) return refuse('invalid-state');
-    const state = fields(entry.value, ['version', 'minimumQaReader', 'records']);
-    if (!state || state['version'] !== 1 || state['minimumQaReader'] !== 1 || !Number.isSafeInteger(reader) || reader < 1) return refuse('unsupported-reader');
+    const state = fields(entry.value, ['version', 'minimumQaReader', 'records'], ['recoveryEvents']);
+    if (!state) return refuse('invalid-state');
+    const version = state['version'];
+    if ((version !== 1 && version !== 2) || state['minimumQaReader'] !== version || reader < version ||
+        (version === 1 ? Object.hasOwn(state, 'recoveryEvents') : !Object.hasOwn(state, 'recoveryEvents'))) return refuse('unsupported-reader');
     const raw = state['records'];
     if (!Array.isArray(raw) || Object.getPrototypeOf(raw) !== Array.prototype || Reflect.ownKeys(raw).length !== raw.length + 1) return refuse('invalid-records');
     const records: QaRecord[] = [], identities = new Set<string>(), resolutions = new Set<string>();
     let unresolved = 0;
     for (let i = 0; i < raw.length; i++) {
       const d = Object.getOwnPropertyDescriptor(raw, String(i));
-      const record = d?.enumerable && 'value' in d ? readQaRecord(d.value, scope) : undefined;
+      const record = d?.enumerable && 'value' in d ? readQaRecord(d.value, scope, version) : undefined;
       if (!record || identities.has(qaIdentityKey(record.identity))) return refuse('invalid-records');
       identities.add(qaIdentityKey(record.identity));
       if (record.phase !== 'resolved' && ++unresolved > 1) return refuse('overlapping-records');
@@ -140,8 +194,10 @@ export function inspectQaSession(head: unknown, scope: QaSessionScope, reader = 
       }
       records.push(record);
     }
-    const validated: QaSessionStateV1 = { version: 1, minimumQaReader: 1, records };
-    return { kind: 'supported', capability: { supportedVersion: 1, safeToMutate: true }, state: validated, records };
+    if (version === 1) return { kind: 'supported', capability: { supportedVersion, safeToMutate: true }, state: { version: 1, minimumQaReader: 1, records }, records };
+    const recoveryEvents = readRecoveryLedger(state['recoveryEvents'], records);
+    if (!recoveryEvents) return refuse('invalid-recovery-events');
+    return { kind: 'supported', capability: { supportedVersion, safeToMutate: true }, state: { version: 2, minimumQaReader: 2, records, recoveryEvents }, records };
   } catch { return refuse('invalid-state'); }
 }
 

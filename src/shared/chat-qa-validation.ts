@@ -23,7 +23,7 @@ const wellFormed = (s: string): boolean => {
 };
 
 /** Bound work before schema traversal; never invoke getters/toJSON or serialize a cycle. */
-export function qaCanonicalJson(input: unknown): QaValidation<string> {
+export function qaCanonicalJson(input: unknown, rejectUndefined = false): QaValidation<string> {
   const chunks: string[] = [], ancestors = new Set<object>();
   let length = 0;
   const append = (s: string): void => {
@@ -59,7 +59,7 @@ export function qaCanonicalJson(input: unknown): QaValidation<string> {
       for (const k of (keys as string[]).sort()) {
         const p = props[k]!;
         if (!p.enumerable) throw 'invalid-shape';
-        if (p.value === undefined) continue;
+        if (p.value === undefined) { if (rejectUndefined) throw 'invalid-shape'; continue; }
         if (count++) append(','); string(k); append(':'); visit(p.value, depth + 1);
       }
       append('}');

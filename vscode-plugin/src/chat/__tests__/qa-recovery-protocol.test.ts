@@ -30,11 +30,20 @@ test('targeted recovery controls reject forged oversized and stale metadata', ()
     { ...action, resolutionId: undefined }, { ...action, resolutionId: 'foreign' },
     { ...action, expectedRevision: record.revision + 1 }, { ...action, target: { ...target, viewGeneration: 8 } },
     { ...action, target: { ...target, sessionId: 'elsewhere' } },
+    { ...action, expectedAttemptId: 'foreign' },
   ];
   let accessed = false;
   malformed.push(Object.defineProperty({ ...action }, 'target', { enumerable: true, get() { accessed = true; return target; } }));
   for (const input of malformed) assert.equal(parseQaRecoverAction(input, current), undefined);
   assert.equal(accessed, false);
+  const launching = { ...current, record: { ...record, delivery: { state: 'launch-intent' as const, resolutionId: 'resolution', attemptId: 'actual' } } };
+  assert.equal(parseQaRecoverAction(action, launching), undefined, 'delivery-changing commands must name the current attempt');
+  assert.equal(parseQaRecoverAction({ ...action, expectedAttemptId: 'foreign' }, launching), undefined);
+  assert.ok(parseQaRecoverAction({ ...action, expectedAttemptId: 'actual' }, launching));
+  const blocked = { ...current, record: { ...record, delivery: { state: 'blocked' as const, resolutionId: 'resolution', reason: 'failed' as const, message: 'Retry available' } } };
+  assert.equal(parseQaRecoverAction({ ...action, expectedAttemptId: 'actual' }, blocked), undefined, 'public blocked state cannot establish an attempt');
+  assert.ok(parseQaRecoverAction({ ...action, expectedAttemptId: 'actual' }, { ...blocked, blockedAttemptId: 'actual' }));
+  assert.equal(parseQaRecoverAction(action, { ...blocked, blockedAttemptId: 'actual' }), undefined);
   const oversized = { ...action, target: { ...target, repoKey: '\u0001'.repeat(1024), sessionId: '\u0001'.repeat(1024), originTurnId: '\u0001'.repeat(1024) },
     expectedAttemptId: '\u0001'.repeat(1024), resolutionId: '\u0001'.repeat(256), recoveryId: '\u0001'.repeat(256) };
   assert.ok(parseQaRecoverAction(oversized), 'maximum valid action metadata fits the envelope');

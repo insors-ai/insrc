@@ -42,7 +42,11 @@ function wire(input: unknown): unknown {
   const json = qaCanonicalJson(value, true);
   return json.ok && new TextEncoder().encode(json.value).byteLength <= QA_RECOVERY_CONTROL_BYTES ? value : undefined;
 }
-export interface QaRecoveryCurrent { readonly target: QaViewTarget; readonly record: QaRecord }
+export interface QaRecoveryCurrent {
+  readonly target: QaViewTarget; readonly record: QaRecord;
+  /** Host receipt for a blocked delivery whose public projection omits its prior attempt. */
+  readonly blockedAttemptId?: string | undefined;
+}
 /** Optional current binding rejects stale view/revision/record before any host authorization. */
 export function parseQaRecoverAction(input: unknown, current?: QaRecoveryCurrent): QaRecoverAction | undefined {
   const action = wire(input);
@@ -54,7 +58,9 @@ export function parseQaRecoverAction(input: unknown, current?: QaRecoveryCurrent
     if (action.resolutionId !== undefined && action.resolutionId !== current.record.terminal?.resolutionId) return undefined;
     if (action.action === 'cancel-request' && current.record.terminal) return undefined;
     const delivery = current.record.delivery;
-    if (action.expectedAttemptId !== undefined && (delivery?.state === 'launch-intent' || delivery?.state === 'running') && action.expectedAttemptId !== delivery.attemptId) return undefined;
+    const attemptId = delivery?.state === 'launch-intent' || delivery?.state === 'running' ? delivery.attemptId
+      : delivery?.state === 'blocked' ? current.blockedAttemptId : undefined;
+    if ((action.expectedAttemptId !== undefined || ['retry-delivery', 'skip-delivery', 'restart-session'].includes(action.action)) && action.expectedAttemptId !== attemptId) return undefined;
   }
   return action;
 }

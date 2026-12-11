@@ -18,20 +18,27 @@
  * that constructs a logger, so no library log ever touches stdout.
  */
 
-process.env['INSRC_MODE'] ??= 'daemon';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runInstalledWslApplication } from '../shared/wsl-entry-admission.js';
 
-// ink needs a TTY: stdout for the render, stdin for raw-mode key input.
-if (process.stdout.isTTY !== true || process.stdin.isTTY !== true) {
-	process.stderr.write('insrc requires an interactive terminal (TTY).\n');
-	process.exit(1);
-}
+const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+await runInstalledWslApplication(root, 'cli', async () => {
+	process.env['INSRC_MODE'] ??= 'daemon';
 
-const { render } = await import('ink');
-const { createElement } = await import('react');
-const { App } = await import('./app.js');
-const { makeServices } = await import('./services/index.js');
-const { clearTerminal } = await import('./ui/terminal.js');
+	// ink needs a TTY: stdout for the render, stdin for raw-mode key input.
+	if (process.stdout.isTTY !== true || process.stdin.isTTY !== true) {
+		process.stderr.write('insrc requires an interactive terminal (TTY).\n');
+		process.exit(1);
+	}
 
-clearTerminal(process.stdout);
-const { waitUntilExit } = render(createElement(App, { services: makeServices() }));
-await waitUntilExit();
+	const { render } = await import('ink');
+	const { createElement } = await import('react');
+	const { App } = await import('./app.js');
+	const { makeServices } = await import('./services/index.js');
+	const { clearTerminal } = await import('./ui/terminal.js');
+
+	clearTerminal(process.stdout);
+	const { waitUntilExit } = render(createElement(App, { services: makeServices() }));
+	await waitUntilExit();
+});

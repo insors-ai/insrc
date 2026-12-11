@@ -33,21 +33,28 @@
  * same: same recipes, same prompts, same schema validation.
  */
 
-import { setLogMode, getLogger } from '../shared/logger.js';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runInstalledWslApplication } from '../shared/wsl-entry-admission.js';
 
-// Route logs to stderr so stdout stays clean for the MCP protocol.
-setLogMode('mcp');
+const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+await runInstalledWslApplication(root, 'mcp', async () => {
+	const { setLogMode, getLogger } = await import('../shared/logger.js');
 
-const log = getLogger('bin:insrc-mcp');
+	// Route logs to stderr so stdout stays clean for the MCP protocol.
+	setLogMode('mcp');
 
-async function main(): Promise<void> {
-	const bootstrap = await import('../mcp/session-bootstrap.js');
-	if (process.argv.includes(bootstrap.SESSION_BOOTSTRAP_FLAG)) bootstrap.initializePrivateSessionPipe();
-	const { runInsrcMcpStdio } = await import('../mcp/server.js');
-	await runInsrcMcpStdio();
-}
+	const log = getLogger('bin:insrc-mcp');
 
-main().catch((err: Error) => {
-	log.error({ err: err.message, stack: err.stack }, 'insrc-mcp: fatal');
-	process.exit(1);
+	async function main(): Promise<void> {
+		const bootstrap = await import('../mcp/session-bootstrap.js');
+		if (process.argv.includes(bootstrap.SESSION_BOOTSTRAP_FLAG)) bootstrap.initializePrivateSessionPipe();
+		const { runInsrcMcpStdio } = await import('../mcp/server.js');
+		await runInsrcMcpStdio();
+	}
+
+	main().catch((err: Error) => {
+		log.error({ err: err.message, stack: err.stack }, 'insrc-mcp: fatal');
+		process.exit(1);
+	});
 });

@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { createHash,createPrivateKey,createPublicKey,sign,constants } from 'node:crypto';
 import { mkdirSync,writeFileSync,readFileSync,realpathSync,mkdtempSync,rmSync,existsSync } from 'node:fs';
 import { join,dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { build,stop } from 'esbuild';
 import { canonicalJson } from '../out/design/corpus/canonical.js';
 import { runtimeInventory,verifyRuntimeObject } from './node-runtime-store.mjs';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-export async function packageWslEntryOwner({sourceRoot,installationRoot,runtimeRoot,factorySource,signingKey}){
+export async function packageWslEntryOwner({sourceRoot,installationRoot,runtimeRoot,factorySource,signingKey,recovery}){
  assert.equal(process.platform,'linux');assert.equal(process.arch,'x64');assert.equal(process.versions.node,'22.22.1');
  const source=realpathSync(sourceRoot),root=realpathSync(installationRoot),runtime=realpathSync(runtimeRoot);
  assert.notEqual(source,root,'prepare a separate owned installation, never rewrite the development checkout');
@@ -30,6 +31,22 @@ export async function packageWslEntryOwner({sourceRoot,installationRoot,runtimeR
  const publicKey=pub.export({format:'der',type:'spki'}).toString('base64');
  try{
   put('out/shared/wsl-entry-context.js',readFileSync(join(source,'out/shared/wsl-entry-context.js')));
+  if(recovery){
+   assert.equal(recovery.target,'linux-x64');
+   assert.match(recovery.publicKey,/^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}$/);
+   // Fixed installer-owned programs, measured with the factory/runtime. No
+   // caller-supplied command or user-selected code is admitted by this option.
+   for(const name of ['insrc-release-bootstrap','insrc-source-recovery']){
+    const program=await build({absWorkingDir:source,entryPoints:['src/bin/'+name+'.ts'],bundle:true,platform:'node',format:'esm',target:'node22',write:false,logLevel:'silent',
+     banner:{js:'import { createRequire as __createRequire } from "node:module";const require=__createRequire(import.meta.url);'},
+     define:{__INSRC_WSL_RECOVERY_ROOT__:JSON.stringify(root),__INSRC_RELEASE_KEY__:JSON.stringify(recovery.publicKey),__INSRC_SOURCE_TARGET__:JSON.stringify(recovery.target)},
+     plugins:[{name:'independent-recovery-core',setup(b){
+      b.onResolve({filter:/wsl-entry-admission\.js$/},()=>({path:pathToFileURL(join(root,'out/shared/wsl-entry-admission.js')).href,external:true}));
+      b.onResolve({filter:/wsl-entry-context\.js$/},()=>({path:pathToFileURL(join(root,'out/shared/wsl-entry-context.js')).href,external:true}));
+     }}]});
+    put('out/bin/'+name+'.js',program.outputFiles[0].contents);
+   }
+  }
   const factory=await build({absWorkingDir:source,stdin:{contents:factorySource,resolveDir:source,sourcefile:'fixed-wsl-entry-factory.mjs',loader:'js'},
    bundle:true,platform:'node',format:'esm',target:'node22',write:false,logLevel:'silent',
    banner:{js:'import { createRequire as __createRequire } from "node:module";const require=__createRequire(import.meta.url);'},

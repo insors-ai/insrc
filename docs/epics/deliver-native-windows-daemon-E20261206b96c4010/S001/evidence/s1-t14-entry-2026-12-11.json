@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "task": "b96c401021db48d8/s1/t14",
+  "date": "2026-12-11",
+  "qualification": false,
+  "checkout": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+  "runtime": {
+    "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+    "version": "v22.22.1"
+  },
+  "umask": "0022",
+  "runId": "80f6c3fc-5267-4aa6-8db2-a916ab134b0f",
+  "results": [
+    {
+      "file": "scripts/__tests__/source-predecessor-native.test.ts",
+      "childId": "ff10374f-38d0-4424-b612-b1825f6d1e50",
+      "log": ".insrc/tmp/test-harness/runs/80f6c3fc-5267-4aa6-8db2-a916ab134b0f/0-scripts___tests___source-predecessor-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/80f6c3fc-5267-4aa6-8db2-a916ab134b0f/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+      "childId": "0bd28851-82f8-4716-89e5-7fb793ea274a",
+      "log": ".insrc/tmp/test-harness/runs/80f6c3fc-5267-4aa6-8db2-a916ab134b0f/0-scripts___tests___source-upgrade-qualification-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/80f6c3fc-5267-4aa6-8db2-a916ab134b0f/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+      "childId": "9479c25b-9388-41af-928c-ab7692de9209",
+      "log": ".insrc/tmp/test-harness/runs/80f6c3fc-5267-4aa6-8db2-a916ab134b0f/1-scripts___tests___wsl-direct-entry.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/80f6c3fc-5267-4aa6-8db2-a916ab134b0f/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "sourceSha256": {
+    "src/bin/insrc-mcp.ts": "73843b96b3ab1c1d6ccf307800bac5187d9022a30a9cd0a95d42fbd80b23ac23",
+    "src/cli/index.tsx": "6d8914742fb41b30d7b74e3315ebd467edb615f816cb200fbc7b89a7a893b3ad",
+    "src/bin/insrc-release-bootstrap.ts": "507bb388c0a9fc7f62dcebd6138561d3630ef64e8a7be07ac2bc6bc55b0cbe5c",
+    "src/bin/insrc-release-bootstrap-body.ts": "026c3eb026630e19fedfd12ffade4ce3557485f7bab998c66de166fd685222d7",
+    "src/bin/insrc-source-recovery.ts": "ceb6f0a60810ad211ed6958bab7cf5a1c880705298861d7a597c779bb2f895d5",
+    "src/bin/insrc-source-recovery-body.ts": "82560547fa5894742732864499b3369ff903fc57c940cd07c8285b7ea5a732ad",
+    "src/bin/insrc-runtime-smoke.ts": "6b53fe89902a2a7542ffd3a8c38dee314a351f9d5778ecdbf53334063a1e0f92",
+    "src/shared/wsl-entry-admission.ts": "d6d32b0494d016095dbee7e2cda4f543905c5cdbd5ba04d8078f82834f75da8a",
+    "src/shared/owned-node-runtime.ts": "bd622b036f39e91b76d5bced96502aa156bcdab182a37b08ecf3799bb6a70ba1",
+    "src/daemon/source-predecessor.ts": "ebf4ab8a25db9b5082b95f17bf65b9812533e0f067d4cc475e3267c10e9b765a",
+    "scripts/package-wsl-entry-owner.mjs": "42e2ddf13ae6fa8b8639d4cddef860112f64f0b34f0231f0c5b8f4d82a4c6216",
+    "scripts/__tests__/wsl-direct-entry.test.ts": "881f4cd982efb1909993fd4d666aa4c36efc27d2b507a00ce2cf894f6d3299e2"
+  },
+  "limits": [
+    "Linux-host modeled Windows/artifact observation ports; no live Windows qualification",
+    "Actual kernel PTY; CLI UI services modeled, actual CLI entry executed",
+    "Actual MCP logger/session/SDK with shared packaged core and context; no daemon required",
+    "Signed recovery private build API; no public installer promotion, production signing or source selection",
+    "T16/T17 and affected native macOS compatibility evidence remain required"
+  ],
+  "earlierRuns": [
+    {
+      "runId": "6421b278-1f06-4618-8dbf-620ce63d69de",
+      "checkout": "original shared checkout",
+      "outcome": "build input drift; no tests executed; cleanup confirmed"
+    },
+    {
+      "runId": "7961c8b8-dae0-494c-a762-e72b6d9a3d03",
+      "checkout": "original shared checkout",
+      "outcome": "6 new cases passed but source drift made validation incomplete; cleanup confirmed"
+    },
+    {
+      "runId": "d7c88e2c-0670-4bbf-9681-d5b8f13cdf53",
+      "outcome": "T12/T13 entries 12 cases and Native SDK case passed; source fixtures failed under umask0002; cleanup confirmed"
+    },
+    {
+      "runId": "f4268fa0-db13-4237-a4e3-693c03aa1482",
+      "outcome": "signed source3, recovery1, T12/T13 entries12 and SDK1 passed; missing-root diagnostic and duplicate test declaration failed; cleanup confirmed"
+    }
+  ]
+}

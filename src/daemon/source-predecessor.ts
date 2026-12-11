@@ -14,7 +14,8 @@ import type { StagedReleasePin } from './managed-release-staging.js';
 import { qualifySourceRelease } from './source-release-qualification.js';
 import type { SourceQualificationInput } from './source-release-qualification.js';
 
-const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
+declare const __INSRC_WSL_RECOVERY_ROOT__: string;
+const packageRoot = typeof __INSRC_WSL_RECOVERY_ROOT__ === 'string' ? __INSRC_WSL_RECOVERY_ROOT__ : fileURLToPath(new URL('../../', import.meta.url));
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 /** Read metadata without following a leaf link or running incumbent scripts. */

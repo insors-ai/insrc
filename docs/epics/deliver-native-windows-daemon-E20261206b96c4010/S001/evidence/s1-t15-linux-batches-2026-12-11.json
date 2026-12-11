@@ -719,5 +719,43 @@
     "Historical T9 proof source hash for shared/paths differs after T12; fresh actual Windows bootstrap proof needed. Existing proof retained, not relabeled.",
     "Three existing Linux source-migration/shell diagnostic expectations fail against authenticated-installer refusal messages. Earlier T12 baseline reproduced the shell case; not counted as passes.",
     "Actual Mac compatibility run not yet executed. Platform/public-policy skips in Linux run do not qualify those cases."
-  ]
+  ],
+  "nativeDirectEntries": {
+    "runId": "1451670b-f8da-4beb-a96f-63f7926ca8fb",
+    "runtime": {
+      "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+      "version": "v22.22.1"
+    },
+    "results": [
+      {
+        "file": "scripts/__tests__/native-direct-entry.test.ts",
+        "childId": "01dd51e8-a6cc-43ba-bd5c-4a34a7e6ce79",
+        "log": ".insrc/tmp/test-harness/runs/1451670b-f8da-4beb-a96f-63f7926ca8fb/0-scripts___tests___native-direct-entry.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/1451670b-f8da-4beb-a96f-63f7926ca8fb/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "scope": "Actual native Linux CLI pipes and MCP SDK stdio/private-HOME/no-store-imports; Mac run is still outstanding."
+  }
 }

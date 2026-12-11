@@ -38,6 +38,7 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
         payload.set('package.json', '{"type":"module"}');
         payload.set('package-lock.json', '{"packages":{"":{}}}');
         payload.set(devActorControlEntry, '{"schemaVersion":1,"versionActorLease":1}');
+        mkdirSync(join(directory, '.git'), { mode: 0o700 });
         const evidence = join(directory, '.insrc/tmp/dev-preparation');
         mkdirSync(evidence, { recursive: true, mode: 0o700 });
         for (const name of ['result', 'closure']) writeFileSync(join(evidence, `${name}.json`), canonicalJson({ fixture: name }), { mode: 0o600 });
@@ -181,6 +182,7 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     const quarantine = join(f.home, `.retiring-${basename(f.old.directory)}`), edit = join(f.old.directory, 'bootstrap.mjs');
     const keptScratch = 'dev-preparation/local-notes.txt';
     writeFileSync(join(f.old.directory, '.insrc/tmp', keptScratch), 'Saved test notes');
+    writeFileSync(join(f.old.directory, '.git/local-notes'), 'Saved Git notes');
     const keep = ['application-data', 'runtimes/fixture/marker', 'daemon-202001010000/marker'].map(name => join(f.home, name));
     for (const path of keep) { mkdirSync(dirname(path), { recursive: true, mode: 0o700 }); writeFileSync(path, path); }
     writeFileSync(edit, 'external edit');
@@ -213,11 +215,19 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     assert.equal(await retire(), 'pending');
     partial.mock.restore();
     assert.equal(existsSync(join(quarantine, 'out/daemon/index.js')), false);
+    const archiveOriginal = ControllerStore.prototype.archiveDevRetirementMetadata;
+    const archiveCrash = context.mock.method(ControllerStore.prototype, 'archiveDevRetirementMetadata', function (this: ControllerStore, ...args: Parameters<typeof archiveOriginal>) {
+      archiveOriginal.apply(this, args);
+      throw new Error('interrupted after moving one metadata directory');
+    });
+    assert.equal(await retire(), 'pending');
+    archiveCrash.mock.restore();
     assert.equal(await retire(), 'removed');
     assert.equal(await retire(), 'removed');
     assert.equal(existsSync(quarantine), false);
     for (const path of keep) assert.equal(existsSync(path), true);
     assert.equal(readFileSync(join(f.home, 'install/dev-retirements', `${f.next().releaseId}.scratch`, keptScratch), 'utf8'), 'Saved test notes');
+    assert.equal(readFileSync(join(f.home, 'install/dev-retirements', `${f.next().releaseId}.git`, 'local-notes'), 'utf8'), 'Saved Git notes');
   } finally { await f.close(); }
 
   const edited = await fixture('link');

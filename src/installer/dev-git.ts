@@ -136,8 +136,6 @@ export async function inspectManagedDevCheckout(location: InstallationLocation, 
       const refs = (await git(['for-each-ref', '--format=%(refname) %(objectname)'], checkout)).text.trim().split('\n');
       const expected = [`refs/insrc/accepted ${receipt.sourceOffer.sourceCommit}`, `refs/remotes/origin/${receipt.sourceOffer.delivery.branch} ${receipt.sourceOffer.sourceCommit}`];
       if (refs.length !== expected.length || expected.some(ref => !refs.includes(ref))) throw new Error('checkout contains retained Git refs');
-      const scratch = readdirSync(join(checkout, '.insrc/tmp'));
-      if (scratch.some(name => !['dev-preparation', 'test-harness'].includes(name))) throw new Error('checkout contains unrelated temporary data');
       for (const path of ['node_modules/', 'out/', '.insrc/tmp/', 'packages/project-memory/dist/']) generated.add(`!! ${path}`);
     }
     if (status.split('\0').some(entry => entry && (receipt.schemaVersion === 2 || !generated.has(entry)))) throw new Error('dirty or conflicting checkout');

@@ -88,7 +88,7 @@ function assertRetirementSelection(store: ControllerStore, record: DevRetirement
 
 type TreeEntry = [path: string, identity: string];
 const maximumEntries = 200_000;
-const scratchPath = '.insrc/tmp';
+const retainedMetadata = { '.insrc/tmp': 'scratch', '.git': 'git' } as const;
 
 function entryIdentity(stat: BigIntStats): string {
   const modeAndIdentity = `${stat.dev}:${stat.ino}:${stat.uid}:${stat.mode}`;
@@ -110,8 +110,8 @@ async function captureRemovalTree(directory: string, identity: DevVersionBinding
     if (stat.uid !== root.uid || stat.dev !== root.dev || (!stat.isDirectory() && !stat.isSymbolicLink() && (!stat.isFile() || stat.nlink !== 1n))) {
       throw uncertain('Retained predecessor contains a foreign or special entry');
     }
-    if (relative === scratchPath) {
-      if (!stat.isDirectory()) throw uncertain('Predecessor scratch is outside its owned directory');
+    if (Object.hasOwn(retainedMetadata, relative)) {
+      if (!stat.isDirectory()) throw uncertain('Predecessor metadata is outside its owned directory');
     } else if (stat.isDirectory()) {
       for (const name of (await readdir(path)).sort()) await visit(join(relative, name), depth + 1);
     }
@@ -218,19 +218,21 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
           save(store, 'deleting');
         });
       }
-      const scratch = remaining.find(([path]) => path === scratchPath);
-      const archive = join(location.home, 'install', 'dev-retirements', `${successorId}.scratch`);
-      if (scratch) {
-        const [device, inode] = scratch[1].split(':');
-        if (!device || !inode) throw uncertain('Retirement scratch has no verified identity');
-        withController(location, store => {
-          assertRetirementSelection(store, record);
-          store.archiveDevRetirementScratch(previous, successorId, { device, inode });
-        });
+      for (const [path, kind] of Object.entries(retainedMetadata)) {
+        const expected = tree.get(path), stillPresent = remaining.some(([entry]) => entry === path);
+        const [device, inode] = expected?.split(':') ?? [];
+        if (!device || !inode) throw uncertain('Retirement metadata has no verified identity');
+        if (stillPresent) {
+          withController(location, store => {
+            assertRetirementSelection(store, record);
+            store.archiveDevRetirementMetadata(previous, successorId, kind, { device, inode });
+          });
+        }
+        const archive = join(location.home, 'install', 'dev-retirements', `${successorId}.${kind}`);
+        const archived = await lstat(archive, { bigint: true });
+        if (!archived.isDirectory() || entryIdentity(archived) !== expected) throw uncertain('Preserved predecessor metadata changed');
       }
-      const archived = await lstat(archive, { bigint: true });
-      if (!archived.isDirectory() || entryIdentity(archived) !== tree.get(scratchPath)) throw uncertain('Preserved predecessor scratch changed');
-      await removeVerifiedEntries(quarantine, remaining.filter(([path]) => path !== scratchPath), signal);
+      await removeVerifiedEntries(quarantine, remaining.filter(([path]) => !Object.hasOwn(retainedMetadata, path)), signal);
       flushDirectory(location.home);
       withController(location, store => {
         if (canonicalJson(read(store, successorId)) !== canonicalJson(record)) throw uncertain('Retirement checkpoint changed after removal');

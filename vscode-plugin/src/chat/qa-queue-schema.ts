@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path';
 import type { SqliteDatabase } from './chat-queue-store.js';
 import { acquireSessionFileLock } from './session-file-lock.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
+import { isNativeQaCutoverAuthority, verifyQaCensusDomain } from './qa-cutover-census.js';
 
 export const QA_QUEUE_SCHEMA_VERSION = 4;
 export interface QaLegacyWriter {
@@ -19,8 +20,6 @@ export interface QaCutoverInventory {
   readonly sessionLockProof: string;
   readonly headWriterProof: string;
   readonly writers: readonly QaLegacyWriter[];
-  /** Positive no-child evidence for old leases whose CLI launch was never recorded. */
-  readonly noChildProofs: readonly { readonly epoch: string; readonly reference: string }[];
 }
 /** Host-owned inventory/maintenance lease. Never sourced from browser, model or settings JSON. */
 export interface QaCutoverAuthority {
@@ -72,10 +71,11 @@ function syncAncestry(path: string): void {
 }
 function verifyInventory(db: SqliteDatabase, queuePath: string, inventory: QaCutoverInventory,
   authority: QaCutoverAuthority, observe: (pid: number) => ProcessObservation): void {
+  verifyQaCensusDomain(db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value']);
   if (!inventory || resolve(inventory.queuePath) !== resolve(queuePath) || !id(inventory.generation) ||
       !['registered-inventory', 'controlled-cold-start'].includes(inventory.mode) || !id(inventory.hostRegistryProof) ||
       !id(inventory.sessionLockProof) || !id(inventory.headWriterProof) || !Array.isArray(inventory.writers) ||
-      !Array.isArray(inventory.noChildProofs) || !authority.holds(inventory)) fail('Q&A cutover requires a complete current host/session-lock/head-writer inventory or controlled cold-start proof');
+      !authority.holds(inventory)) fail('Q&A cutover requires a complete current host/session-lock/head-writer inventory or controlled cold-start proof');
   const departed = (pid: unknown, start: unknown): void => {
     if (typeof pid !== 'number' || !Number.isSafeInteger(pid) || pid <= 0 ||
         start != null && (typeof start !== 'number' || !Number.isSafeInteger(start) || start < 0) ||
@@ -89,7 +89,7 @@ function verifyInventory(db: SqliteDatabase, queuePath: string, inventory: QaCut
   for (const row of db.prepare('SELECT * FROM session_leases').all()) {
     departed(row['pid'], row['pid_started_at']);
     if (row['cli_pid'] != null) departed(row['cli_pid'], row['cli_started_at']);
-    else if (!inventory.noChildProofs.some(proof => proof.epoch === row['epoch'] && id(proof.reference))) fail('legacy lease has no complete CLI/no-child proof');
+    else fail('legacy lease has no complete CLI lifetime proof; references cannot prove no child');
   }
   if (!authority.holds(inventory)) fail('Q&A cutover inventory ownership changed');
 }
@@ -104,6 +104,8 @@ export interface QaPreparedCutover {
 export function prepareQaQueueCutover(db: SqliteDatabase, path: string, options: QaQueueCutover,
   observe: (pid: number) => ProcessObservation = observeProcess): QaPreparedCutover {
   if (!options.authority) return fail('Q&A cutover inventory unavailable; ordinary schema3 chat remains available');
+  if (!isNativeQaCutoverAuthority(options.authority)) return fail('Q&A cutover requires verified native census authority, not caller proof labels');
+  verifyQaCensusDomain(db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value']);
   if (realpathSync(path) !== resolve(path)) return fail('Q&A cutover requires an unambiguous canonical queue path');
   const release = acquireSessionFileLock(joinCutoverRoot(path), resolve(path), 'schema4', 0);
   if (!release) return fail('another Q&A queue cutover owns this repository');

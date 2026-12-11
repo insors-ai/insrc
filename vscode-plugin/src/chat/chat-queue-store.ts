@@ -20,6 +20,7 @@ import { isRetryableCause, MAX_INFRA_RETRIES, RETRY_DELAYS_MS } from './chat-fai
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
 import { prepareQaQueueCutover, verifyQaQueueV4, QA_QUEUE_SCHEMA_VERSION } from './qa-queue-schema.js';
 import type { QaPreparedCutover, QaQueueCutover } from './qa-queue-schema.js';
+import { nativeQaDomain } from './qa-cutover-census.js';
 
 /** At most this many rows live in a repository's queue; done rows are deleted at once. */
 export const QUEUE_RECORD_BOUND = 500;
@@ -557,6 +558,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       for (const sql of SCHEMA.slice(1)) db.exec(sql);
       if (version === undefined) {
         db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('created_by', ?)`).run(deps.pluginVersion);
+        db.prepare(`INSERT INTO meta (key,value) VALUES ('qa_native_domain',?)`).run(nativeQaDomain());
       } else if (version < SCHEMA_VERSION) {
         // Epic E20261014613abdb3 Story S002: version 1 -> 2 adds waiting_on; its rows are kept.
         if (version < 2) db.exec(`ALTER TABLE messages ADD COLUMN waiting_on TEXT`);

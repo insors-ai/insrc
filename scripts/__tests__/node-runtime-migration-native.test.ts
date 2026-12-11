@@ -68,12 +68,12 @@ test('selected source shell and TUI updates refuse in-place mutation and retain 
   const lock=readFileSync(join(f.seed,'package-lock.json'));
   mkdirSync(join(f.seed,'out/bin'),{recursive:true});writeFileSync(join(f.seed,'out/bin/insrc-daemon-control.js'),'process.exit(10);');
   const shell=spawnSync('/bin/bash',[join(f.scripts,'daemon-ctl.sh'),'update','--skip-sync'],{env:{...f.env,INSRC_DAEMON_ROOT:f.seed},encoding:'utf8',timeout:30000});
-  assert.equal(shell.status,4,shell.stdout+shell.stderr);assert.match(shell.stdout,/requires staged migration/);
+  assert.equal(shell.status,4,shell.stdout+shell.stderr);assert.match(shell.stdout,process.platform==='darwin'?/requires staged migration/:/requires the current authenticated release installer/);
   // Select the TUI's source adapter rather than macOS's installer bridge.
   rmSync(join(f.scripts,'insrc-daemon-install.sh'));
   const worker=join(f.root,'source-update.mjs');writeFileSync(worker,`const {update}=await import(${JSON.stringify(pathToFileURL(resolve('out/cli/services/maintenance.js')).href)});process.stdout.write(JSON.stringify(await update({skipSync:true},()=>{})));`);
   const cli=spawnSync(process.execPath,[worker],{env:{...f.env,INSRC_DAEMON_ROOT:f.seed,NODE_OPTIONS:'',NODE_PATH:''},encoding:'utf8',timeout:30000});assert.equal(cli.status,0,cli.stderr);
-  const result=JSON.parse(cli.stdout);assert.equal(result.ok,false);assert.match(result.error,/requires staged migration/);
+  const result=JSON.parse(cli.stdout);assert.equal(result.ok,false);assert.match(result.error,/Installed source updates cannot skip authentication, installation or build validation/);
   assert.deepEqual(readFileSync(join(f.seed,'package-lock.json')),lock);assert.equal(readdirSync(join(state,'source-runtimes')).length,1);assert.ok(!existsSync(f.trace));assert.ok(!existsSync(f.fakeTrace));
  }finally{f.clean();}
 });
@@ -88,7 +88,7 @@ test('installer refuses an existing non-Darwin source tree before lockfile depen
   const state=join(f.home,'.insrc');mkdirSync(join(state,'lance'));writeFileSync(join(state,'lance/retained-data'),'vector data');writeFileSync(join(state,'graph.lmdb'),'graph bytes');
   const lock=join(selected,'package-lock.json');writeFileSync(lock,'retained local lockfile');
   const run=spawnSync('/bin/bash',[join(f.scripts,'insrc-daemon-install.sh'),'--target',selected,'--no-start','-y'],{env:{...f.env,PATH:platform+':/usr/bin:/bin'},encoding:'utf8',timeout:30000});
-  assert.equal(run.status,4,run.stdout+run.stderr);assert.match(run.stderr,/requires a staged update/);
+  assert.equal(run.status,4,run.stdout+run.stderr);assert.match(run.stderr,/existing-target upgrades require the current authenticated release installer/);
   assert.equal(readFileSync(lock,'utf8'),'retained local lockfile');assert.equal(readFileSync(join(selected,'node_modules/retained-native'),'utf8'),'native bytes');assert.equal(readFileSync(join(state,'graph.lmdb'),'utf8'),'graph bytes');assert.equal(readFileSync(join(state,'lance/retained-data'),'utf8'),'vector data');assert.ok(!existsSync(f.trace));
  }finally{f.clean();}
 });

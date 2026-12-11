@@ -44,8 +44,8 @@ test('packaged installer embeds exactly the canonical shared runtime assets and 
  assert.throws(()=>packageNodeRuntimeInstaller('without markers'),/markers missing/);
 });
 
-test('standalone packaged installer bootstraps official Node without global Node or adjacent files', {
- ...nativeOptions, skip: nativeOptions.skip || !publicTarget?.enabled,
+test('standalone packaged installer enforces public target policy without global Node or adjacent files', {
+ ...nativeOptions,
 },()=>{
  const root=mkdtempSync(join(tmpdir(),'insrc-public-bootstrap-'));
  try{
@@ -55,6 +55,10 @@ test('standalone packaged installer bootstraps official Node without global Node
   const env={...process.env,HOME:home,TMPDIR:root,PATH:'/usr/bin:/bin',NODE_OPTIONS:'--invalid-injection',NODE_PATH:'/external'};
   const absent=spawnSync('/bin/sh',['-c','command -v node || command -v npm'],{env,encoding:'utf8'});assert.notEqual(absent.status,0);
   const first=spawnSync(alone,['--print-runtime','--runtime-archive',archive],{cwd:root,env,encoding:'utf8',timeout:60000});
+  if(!publicTarget?.enabled){
+   assert.notEqual(first.status,0);assert.match(first.stderr,/Node runtime target is not qualified:/);
+   assert.ok(!existsSync(join(home,'.insrc/runtimes')));return;
+  }
   assert.equal(first.status,0,first.stderr);const node=first.stdout.trim();
   const identity=spawnSync(node,['-p','JSON.stringify({version:process.versions.node,exe:process.execPath})'],{env:{...env,NODE_OPTIONS:'',NODE_PATH:''},encoding:'utf8'});
   assert.deepEqual(JSON.parse(identity.stdout),{version:'22.22.1',exe:node});
@@ -74,6 +78,23 @@ test('IDE-composed MCP registration executes the official owned runtime wrapper 
   assert.equal(entry.command,'/bin/bash');
   const result=spawnSync(entry.command,entry.args,{cwd:caller,env:f.env,encoding:'utf8',timeout:30000});
   assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout),{version:'22.22.1',exe:join(f.distribution,'bin/node'),cwd:caller});
+  assert.ok(!existsSync(f.fakeTrace));
+ }finally{f.clean();}
+});
+
+// A private candidate policy exercises native packaging even while the public
+// Darwin-x64 release target remains disabled. It never edits the repository policy.
+test('private candidate packaged installer uses the exact official archive independently of public target enablement',nativeOptions,()=>{
+ const f=ownedSourceFixture();
+ try{
+  const packaged=packageNodeRuntimeInstaller(source,f.seed);assertPackagedRuntimeAssets(packaged,f.seed);
+  const alone=join(f.root,'private candidate installer.sh');writeFileSync(alone,packaged,{mode:0o700});
+  const home=join(f.root,'packaged-home');mkdirSync(home);
+  const env={...f.env,HOME:home,PATH:'/usr/bin:/bin'};
+  const first=spawnSync(alone,['--print-runtime','--runtime-archive',archive],{cwd:f.root,env,encoding:'utf8',timeout:60000});
+  assert.equal(first.status,0,first.stderr);const node=first.stdout.trim();
+  const identity=spawnSync(node,['-p','JSON.stringify({version:process.versions.node,exe:process.execPath})'],{env:{...env,NODE_OPTIONS:'',NODE_PATH:''},encoding:'utf8'});
+  assert.equal(identity.status,0,identity.stderr);assert.deepEqual(JSON.parse(identity.stdout),{version:'22.22.1',exe:node});
   assert.ok(!existsSync(f.fakeTrace));
  }finally{f.clean();}
 });

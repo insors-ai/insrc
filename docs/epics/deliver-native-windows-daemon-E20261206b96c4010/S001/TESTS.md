@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 215 pass, 0 fail, 0 skipped, 2 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 217 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -346,9 +346,7 @@ Run at 2026-12-11T16:14:48.348Z on commit `252ddad23`. Tests check: **passed**. 
 
 ## t15
 
-Run at 2026-12-11T18:01:09.292Z on commit `c00b1c214`. Tests check: **failed**. 109 pass, 0 fail, 0 skipped, 2 not found; 0 reported by the builder and not run by the gate.
-
-named test cases that did not pass: not found: 'standalone packaged installer bootstraps official Node without global Node or adjacent files' in scripts/__tests__/node-runtime-packaging.test.ts; not found: 'IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd' in scripts/__tests__/node-runtime-packaging.test.ts
+Run at 2026-12-11T18:09:48.763Z on commit `60e84e9bc`. Tests check: **passed**. 111 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: integration: WSL guards preserve qualified Linux and macOS runtime selection**
 
@@ -393,8 +391,8 @@ named test cases that did not pass: not found: 'standalone packaged installer bo
 | pass | source binding consumption rejects changed metadata and escaping directories | `scripts/__tests__/node-runtime-store.test.ts` |
 | pass | qualified IDE payload refuses development installers without release authority | `scripts/__tests__/node-runtime-packaging.test.ts` |
 | pass | packaged installer embeds exactly the canonical shared runtime assets and detects drift | `scripts/__tests__/node-runtime-packaging.test.ts` |
-| not found | standalone packaged installer bootstraps official Node without global Node or adjacent files | `scripts/__tests__/node-runtime-packaging.test.ts` |
-| not found | IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd | `scripts/__tests__/node-runtime-packaging.test.ts` |
+| pass | standalone packaged installer bootstraps official Node without global Node or adjacent files | `scripts/__tests__/node-runtime-packaging.test.ts` |
+| pass | IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd | `scripts/__tests__/node-runtime-packaging.test.ts` |
 | pass | bootstraps the official archive in an empty HOME without PATH Node or npm | `scripts/__tests__/node-runtime-bootstrap-native.test.ts` |
 | pass | native Python imports leave the owned npm distribution byte-for-byte reusable through shell and TUI environments | `scripts/__tests__/node-runtime-python-native.test.ts` |
 | pass | shell and TUI npm lifecycle children default ONNX CUDA to skip while retaining explicit environment values | `scripts/__tests__/node-runtime-python-native.test.ts` |
@@ -477,16 +475,16 @@ named test cases that did not pass: not found: 'standalone packaged installer bo
 | :--- | :--- | :--- | :--- | :--- |
 | `scripts/__tests__/native-direct-entry.test.ts` | 0 | 2 | 5.4 s |  |
 | `scripts/__tests__/node-runtime-bootstrap-native.test.ts` | 0 | 1 | 4.6 s |  |
-| `scripts/__tests__/node-runtime-packaging.test.ts` | 0 | 2 | 9.2 s |  |
-| `scripts/__tests__/node-runtime-policy.test.ts` | 0 | 4 | 0.5 s |  |
-| `scripts/__tests__/node-runtime-python-native.test.ts` | 0 | 2 | 20.8 s |  |
+| `scripts/__tests__/node-runtime-packaging.test.ts` | 0 | 4 | 9.1 s |  |
+| `scripts/__tests__/node-runtime-policy.test.ts` | 0 | 4 | 0.6 s |  |
+| `scripts/__tests__/node-runtime-python-native.test.ts` | 0 | 2 | 21.1 s |  |
 | `scripts/__tests__/node-runtime-store.test.ts` | 0 | 9 | 5 s |  |
 | `scripts/__tests__/wsl-bootstrap-packaging.test.ts` | 0 | 2 | 11.2 s |  |
-| `scripts/__tests__/wsl-daemon-entry.test.ts` | 0 | 6 | 32.1 s |  |
-| `scripts/__tests__/wsl-direct-entry.test.ts` | 0 | 8 | 46.9 s |  |
-| `scripts/__tests__/wsl-installed-entry.test.ts` | 0 | 6 | 47.3 s |  |
-| `scripts/__tests__/wsl-native-cases.test.ts` | 0 | 8 | 1.1 s |  |
-| `scripts/__tests__/wsl-native-inventory.test.ts` | 0 | 11 | 6.6 s |  |
+| `scripts/__tests__/wsl-daemon-entry.test.ts` | 0 | 6 | 31.7 s |  |
+| `scripts/__tests__/wsl-direct-entry.test.ts` | 0 | 8 | 47.2 s |  |
+| `scripts/__tests__/wsl-installed-entry.test.ts` | 0 | 6 | 47.5 s |  |
+| `scripts/__tests__/wsl-native-cases.test.ts` | 0 | 8 | 1 s |  |
+| `scripts/__tests__/wsl-native-inventory.test.ts` | 0 | 11 | 6.2 s |  |
 | `src/shared/__tests__/source-installation.test.ts` | 0 | 3 | 0.8 s |  |
 | `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` | 0 | 14 | 45.6 s |  |
 | `src/shared/__tests__/wsl-enrollment.test.ts` | 0 | 11 | 2.2 s |  |

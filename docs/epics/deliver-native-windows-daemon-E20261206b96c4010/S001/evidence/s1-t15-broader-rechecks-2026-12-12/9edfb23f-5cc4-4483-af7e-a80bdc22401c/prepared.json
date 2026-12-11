@@ -1,0 +1,22 @@
+{
+  "runId": "9edfb23f-5cc4-4483-af7e-a80bdc22401c",
+  "canonicalRoot": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+  "runtimeExecutable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-11T18:16:47.234Z",
+  "inputFingerprint": "2cf757fa4061f6a54de63b69e22db9a99eda24c1f523f7d4da5394c9759081dd",
+  "outputFingerprint": "0527074f8c5c04100a8ed7f795c1a1b972766e6e7d47dbdad05c051ca33183da",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js"
+  ]
+}

@@ -9,7 +9,7 @@ import test from 'node:test';
 
 import { nativeOptions, ownedSourceFixture } from './helpers/owned-source-fixture.js';
 
-test('shell fresh install update and restart preflight use official owned Node despite ambient Node and npm', nativeOptions, () => {
+test('shell fresh install and restart preflight retain official Node while unauthenticated updates preserve installed bytes', nativeOptions, () => {
 	const f = ownedSourceFixture();
 	try {
 		const installed = join(f.root, 'installed with spaces');
@@ -18,7 +18,7 @@ test('shell fresh install update and restart preflight use official owned Node d
 		assert.equal(install.status, 0, install.stdout + install.stderr);
         const oldMarker=join(installed,'node_modules/.insrc-install-ok');const markerBefore=readFileSync(oldMarker,'utf8');
         const refused=spawnSync('/bin/bash',[join(installed,'scripts/daemon-ctl.sh'),'update','--skip-sync'],{env:{...f.env,INSRC_DAEMON_ROOT:installed},encoding:'utf8',timeout:30000});
-        assert.equal(refused.status,4,refused.stdout+refused.stderr);assert.match(refused.stdout,/staged migration/);assert.equal(readFileSync(oldMarker,'utf8'),markerBefore);
+        assert.equal(refused.status,4,refused.stdout+refused.stderr);assert.match(refused.stdout,process.platform==='darwin'?/staged migration/:/requires the current authenticated release installer/);assert.equal(readFileSync(oldMarker,'utf8'),markerBefore);
         const clone=spawnSync('/usr/bin/git',['clone','-q','--',f.seed,installation],{encoding:'utf8'});assert.equal(clone.status,0,clone.stderr);
         const build=spawnSync(join(f.distribution,'bin/node'),[join(f.distribution,'lib/node_modules/npm/bin/npm-cli.js'),'run','build'],{cwd:installation,env:Object.fromEntries(Object.entries({...f.env,PATH:join(f.distribution,'bin')+':/usr/bin:/bin'}).filter(([key])=>key!=='NODE_OPTIONS'&&key!=='NODE_PATH')),encoding:'utf8'});assert.equal(build.status,0,build.stderr);
 
@@ -27,6 +27,7 @@ test('shell fresh install update and restart preflight use official owned Node d
 		});
 		mkdirSync(join(installation,'node_modules'),{recursive:true});
 		const marker = join(installation, 'node_modules/.insrc-install-ok');
+        if(process.platform==='darwin'){
 		writeFileSync(marker, 'old-lock-only-marker\n');
 		const update = run('update'); assert.equal(update.status, 0, update.stdout + update.stderr);
 		assert.match(readFileSync(marker, 'utf8'), /^v2:[a-f0-9]+:22\.22\.1:/);
@@ -36,14 +37,25 @@ test('shell fresh install update and restart preflight use official owned Node d
 		rmSync(join(f.root, 'ambient/node')); rmSync(join(f.root, 'ambient/npm'));
 		writeFileSync(marker, 'force-owned-install-without-node\n');
 		const absent = run('update', {}, '--skip-build'); assert.equal(absent.status, 0, absent.stdout + absent.stderr);
+        }else{
+        // Raw source updates now require the independently authenticated release
+        // installer. They must not run npm against an unselected checkout.
+        writeFileSync(marker, 'retained-lock-marker\n');
+        const update = run('update');
+        assert.equal(update.status, 4, update.stdout + update.stderr);
+        assert.match(update.stdout,process.platform==='darwin'?/staged migration/:/requires the current authenticated release installer/);
+        assert.equal(readFileSync(marker,'utf8'),'retained-lock-marker\n');
+        }
 		const pid = join(f.home, '.insrc/daemon.pid'); writeFileSync(pid, 'retain-incumbent');
 		const restart = run('restart', { INSRC_TEST_BUILD_FAIL: '1' }, '--skip-install');
 		assert.equal(restart.status, 4, restart.stdout + restart.stderr);
 		assert.equal(readFileSync(pid, 'utf8'), 'retain-incumbent', 'failed preparation never reaches stop');
+        if(process.platform==='darwin'){
 		const external = run('update', { INSRC_NODE_BIN: process.execPath }, '--skip-install', '--skip-build');
 		assert.equal(external.status, 2); assert.match(external.stderr, /External INSRC_NODE_BIN/);
 		const matching = run('update', { INSRC_NODE_BIN: join(f.distribution, 'bin/node') }, '--skip-install', '--skip-build');
 		assert.equal(matching.status, 0, matching.stdout + matching.stderr);
+        }
 		assert.ok(!existsSync(f.fakeTrace));
 		assert.ok(f.records().some(record => record.phase === 'preinstall'));
 		assert.ok(f.records().some(record => record.phase === 'build'));

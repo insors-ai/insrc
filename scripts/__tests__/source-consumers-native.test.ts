@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { createConnection } from 'node:net';
@@ -120,19 +121,22 @@ if (worker) {
  } else throw new Error('Unknown consumer phase');
  process.stdout.write(JSON.stringify({ phase: c.phase, ok: true }) + '\n');
 } else {
-async function matrix(mode: 'update' | 'launch') {
+async function matrix(mode: 'update' | 'launch', local = false) {
  const root = mkdtempSync(join(project, '.insrc/tmp/source-consumers-')), bundle = join(root, 'worker.mjs'), migrate = join(root, 'migrate.mjs');
  const { buildSync } = await import('esbuild');
  for (const [input, outfile] of [[fileURLToPath(import.meta.url), bundle], [join(project, 'scripts/__tests__/source-entrypoints-native.test.ts'), migrate]]) buildSync({ entryPoints: [input!], outfile: outfile!, bundle: true, platform: 'node', format: 'esm', packages: 'external', logLevel: 'silent' });
- const inventory = JSON.parse((await exec('orb', ['list', '--format=json'])).stdout) as Array<{ name: string; state: string }>;
- for (const [machine, target] of [['insrc-node-arm64', 'linux-arm64'], ['insrc-node-x64', 'linux-x64']] as const) {
-  assert.equal(inventory.find(m => m.name === machine)?.state, 'stopped'); await exec('orb', ['start', machine]);
+ const inventory = local ? [] : JSON.parse((await exec('orb', ['list', '--format=json'])).stdout) as Array<{ name: string; state: string }>;
+ const machines: Array<readonly [string,'linux-arm64'|'linux-x64']> = local ? [['local',`linux-${process.arch}` as 'linux-arm64'|'linux-x64']] : [['insrc-node-arm64','linux-arm64'],['insrc-node-x64','linux-x64']];
+ for (const [machine, target] of machines) {
+  if(!local){assert.equal(inventory.find(m => m.name === machine)?.state, 'stopped'); await exec('orb', ['start', machine]);}
+  const prefix=local?'':'/mnt/mac';
+  const execute=(args:string[])=>local?exec('/usr/bin/env',args,{timeout:600000,maxBuffer:1024*1024}):exec('orb',['-m',machine,'/usr/bin/env',...args],{timeout:600000,maxBuffer:1024*1024});
   let guestRoot: string | undefined, a: Awaited<ReturnType<typeof sourceEntrypointAuthority>> | undefined;
   const stage = join(root, target); mkdirSync(stage);
   try {
-   const home = (await exec('orb', ['-m', machine, '/bin/sh', '-c', 'printf "%s" "$HOME"'])).stdout;
-   const node = join(home, 'insrc-node-qualification/home/.insrc/runtimes', `node-v${policy.nodeVersion}-${target}`, policy.targets[target].sha256, 'distribution/bin/node');
-   guestRoot = (await exec('orb', ['-m', machine, '/usr/bin/mktemp', '-d', '/tmp/insrc-consumers-XXXXXX'])).stdout.trim();
+   const home = local ? process.env['HOME']! : (await exec('orb', ['-m', machine, '/bin/sh', '-c', 'printf "%s" "$HOME"'])).stdout;
+   const node = local ? process.execPath : join(home, 'insrc-node-qualification/home/.insrc/runtimes', `node-v${policy.nodeVersion}-${target}`, policy.targets[target].sha256, 'distribution/bin/node');
+   guestRoot = local ? mkdtempSync(join(tmpdir(),'insrc-consumers-')) : (await exec('orb', ['-m', machine, '/usr/bin/mktemp', '-d', '/tmp/insrc-consumers-XXXXXX'])).stdout.trim();
    const app = `import fs from'node:fs';import net from'node:net';import{spawn,execFileSync}from'node:child_process';import{setTimeout as delay}from'node:timers/promises';
 import{daemonRunFiles as f}from${JSON.stringify(join(project, 'src/daemon/run-file-ownership.ts'))};
 import{PATHS}from${JSON.stringify(join(project, 'src/shared/paths.ts'))};
@@ -147,14 +151,14 @@ if(r.method==='daemon.updateOutcome')s.end(JSON.stringify({id:r.id,result:readSo
 if(r.method==='daemon.update'){let delivered;const written=new Promise(resolve=>{delivered=resolve;});const result=await launchSourceUpdate(()=>written);s.end(JSON.stringify({id:r.id,result})+'\\n',async()=>{const mode=fs.existsSync(PATHS.insrc+'/ack-mode')?fs.readFileSync(PATHS.insrc+'/ack-mode','utf8'):'';if(mode==='wait'){while(!fs.existsSync(PATHS.insrc+'/ack-release'))await delay(25);}delivered(mode!=='cancel');});}
 if(r.method==='daemon.shutdown'){s.end(JSON.stringify({id:r.id,result:{ok:true}})+'\\n');child.once('close',()=>{const g=f.lease();f.assertSocketOwned();server.close(()=>{f.markListenerClosed();f.clearRunFiles();g.release();process.exit(0);});});child.kill('SIGTERM');}
 }catch(error){s.end(JSON.stringify({id:r.id,error:{message:error.message}})+'\\n');}}));server.listen(PATHS.sockFile,()=>{f.claimSocket();f.writePid();startup.release();});`;
-   a = await sourceEntrypointAuthority(stage, target, app);
+   a = await sourceEntrypointAuthority(stage, target, app, prefix);
    writeFileSync(join(a.origin, 'build.mjs'), readFileSync(join(a.origin, 'build.mjs'), 'utf8') + `\nif(fs.existsSync(process.env.HOME+'/.insrc/fail-build')){console.error('diagnostic-noise'.repeat(2000));throw Error('fixture-final-compiler-diagnostic');}\n`); a.publish();
-   const config = { root: guestRoot, project: `/mnt/mac${project}`, origin: `/mnt/mac${a.origin}`, prior: a.prior, installer: `/mnt/mac${a.installer}`, variant: 'legacy' };
-   const result = await exec('orb', ['-m', machine, '/usr/bin/env', `INSRC_ENTRYPOINT_WORKER=${JSON.stringify({ ...config, phase: 'migrate' })}`, node, `/mnt/mac${migrate}`], { timeout: 600000, maxBuffer: 1024 * 1024 });
+   const config = { root: guestRoot, project: `${prefix}${project}`, origin: `${prefix}${a.origin}`, prior: a.prior, installer: `${prefix}${a.installer}`, variant: 'legacy' };
+   const result = await execute([`INSRC_ENTRYPOINT_WORKER=${JSON.stringify({ ...config, phase: 'migrate' })}`, node, `${prefix}${migrate}`]);
    writeFileSync(join(stage, 'migrate.json'), result.stdout);
    const invoke = async (phase: string) => {
     try {
-     const output = await exec('orb', ['-m', machine, '/usr/bin/env', `HOME=${guestRoot}/home`, `PATH=${guestRoot}/hostile:/usr/bin:/bin`, `INSRC_DAEMON_ROOT=${guestRoot}/home/.insrc/daemon`, `BUILD_TRACE=${guestRoot}/builds.jsonl`, `INCUMBENT_ROOT=${guestRoot}/home/.insrc/daemon`, `INCUMBENT_TRACE=${guestRoot}/incumbent-executed`, `INSRC_CONSUMER_WORKER=${JSON.stringify({ root: guestRoot, phase, project: `/mnt/mac${project}` })}`, node, `/mnt/mac${bundle}`], { timeout: 600000, maxBuffer: 1024 * 1024 });
+     const output = await execute([`HOME=${guestRoot}/home`, `PATH=${guestRoot}/hostile:/usr/bin:/bin`, `INSRC_DAEMON_ROOT=${guestRoot}/home/.insrc/daemon`, `BUILD_TRACE=${guestRoot}/builds.jsonl`, `INCUMBENT_ROOT=${guestRoot}/home/.insrc/daemon`, `INCUMBENT_TRACE=${guestRoot}/incumbent-executed`, `INSRC_CONSUMER_WORKER=${JSON.stringify({ root: guestRoot, phase, project: `${prefix}${project}` })}`, node, `${prefix}${bundle}`]);
      writeFileSync(join(stage, `${phase}.json`), output.stdout);
     } catch (error) { const e = error as { stdout?: string; stderr?: string }; writeFileSync(join(stage, `${phase}-failed.log`), `${e.stdout ?? ''}\n${e.stderr ?? ''}`); throw error; }
    };
@@ -165,11 +169,13 @@ if(r.method==='daemon.shutdown'){s.end(JSON.stringify({id:r.id,result:{ok:true}}
    } finally { await invoke('cleanup'); guestRoot = undefined; }
   } finally {
    // Never remove a fixture while a native actor may still own it.
-   await exec('orb', ['stop', machine], { timeout: 30000 });
+   if(!local)await exec('orb', ['stop', machine], { timeout: 30000 });
   }
  }
  return root;
 }
+test('Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup', {timeout:1800000,skip:process.platform!=='linux'},async t=>{t.diagnostic(`Native consumer receipts: ${await matrix('update',true)}`);});
+test('Native Linux MCP and daemon start resolve signed source selection and refuse malformed state', {timeout:1200000,skip:process.platform!=='linux'},async t=>{t.diagnostic(`Native launch receipts: ${await matrix('launch',true)}`);});
 test('TUI and detached daemon update survive handoff and expose final outcome', { timeout: 1800000, skip: process.platform !== 'darwin' }, async t => { t.diagnostic(`Consumer receipts: ${await matrix('update')}`); });
 test('MCP/start resolve source selection and reject malformed state', { timeout: 1200000, skip: process.platform !== 'darwin' }, async t => { t.diagnostic(`Launch receipts: ${await matrix('launch')}`); });
 }

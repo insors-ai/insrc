@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 23,
-        "contentHash": "07512d12803377c4a83a8e596843313899033d631c6050849ee5e8ccec02822c",
-        "at": "2026-12-11T18:01:09.540Z",
+        "number": 24,
+        "contentHash": "5bc7b18ca048c8ec7ba9683a21e79f9ced598020873be0e40745fdc5d6f3dc3a",
+        "at": "2026-12-11T18:09:49.010Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-11T18:01:09.292Z",
+    "updatedAt": "2026-12-11T18:09:48.763Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 23
+    "revision": 24
   },
   "body": {
     "tasks": [
@@ -1458,9 +1458,9 @@
       },
       {
         "taskId": "t15",
-        "commit": "c00b1c214",
-        "ranAt": "2026-12-11T18:01:09.292Z",
-        "testsPassed": false,
+        "commit": "60e84e9bc",
+        "ranAt": "2026-12-11T18:09:48.763Z",
+        "testsPassed": true,
         "tests": [
           {
             "name": "integration: WSL guards preserve qualified Linux and macOS runtime selection",
@@ -1665,12 +1665,12 @@
               {
                 "file": "scripts/__tests__/node-runtime-packaging.test.ts",
                 "title": "standalone packaged installer bootstraps official Node without global Node or adjacent files",
-                "result": "not found"
+                "result": "pass"
               },
               {
                 "file": "scripts/__tests__/node-runtime-packaging.test.ts",
                 "title": "IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd",
-                "result": "not found"
+                "result": "pass"
               },
               {
                 "file": "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
@@ -2039,7 +2039,7 @@
             "file": "scripts/__tests__/native-direct-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 5363,
+            "durationMs": 5430,
             "titles": [
               {
                 "title": "Native Linux and macOS direct CLI retain actual pipe TTY refusal without application imports",
@@ -2056,7 +2056,7 @@
             "file": "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4561,
+            "durationMs": 4606,
             "titles": [
               {
                 "title": "bootstraps the official archive in an empty HOME without PATH Node or npm",
@@ -2069,7 +2069,7 @@
             "file": "scripts/__tests__/node-runtime-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 9184,
+            "durationMs": 9124,
             "titles": [
               {
                 "title": "qualified IDE payload refuses development installers without release authority",
@@ -2077,6 +2077,14 @@
               },
               {
                 "title": "packaged installer embeds exactly the canonical shared runtime assets and detects drift",
+                "result": "pass"
+              },
+              {
+                "title": "standalone packaged installer bootstraps official Node without global Node or adjacent files",
+                "result": "pass"
+              },
+              {
+                "title": "IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd",
                 "result": "pass"
               }
             ],
@@ -2086,7 +2094,7 @@
             "file": "scripts/__tests__/node-runtime-policy.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 525,
+            "durationMs": 585,
             "titles": [
               {
                 "title": "pins candidate Node distributions to the authenticated checksum inventory",
@@ -2111,7 +2119,7 @@
             "file": "scripts/__tests__/node-runtime-python-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 20766,
+            "durationMs": 21058,
             "titles": [
               {
                 "title": "native Python imports leave the owned npm distribution byte-for-byte reusable through shell and TUI environments",
@@ -2128,7 +2136,7 @@
             "file": "scripts/__tests__/node-runtime-store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4998,
+            "durationMs": 5033,
             "titles": [
               {
                 "title": "bootstraps without PATH Node and reuses a verified cache offline",
@@ -2173,7 +2181,7 @@
             "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 11181,
+            "durationMs": 11194,
             "titles": [
               {
                 "title": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
@@ -2190,7 +2198,7 @@
             "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 32064,
+            "durationMs": 31661,
             "titles": [
               {
                 "title": "Direct unprepared daemon refuses before the actual production body module is loaded",
@@ -2223,7 +2231,7 @@
             "file": "scripts/__tests__/wsl-direct-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 46916,
+            "durationMs": 47156,
             "titles": [
               {
                 "title": "Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports",
@@ -2264,7 +2272,7 @@
             "file": "scripts/__tests__/wsl-installed-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 47280,
+            "durationMs": 47465,
             "titles": [
               {
                 "title": "Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects",
@@ -2297,7 +2305,7 @@
             "file": "scripts/__tests__/wsl-native-cases.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1067,
+            "durationMs": 1038,
             "titles": [
               {
                 "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
@@ -2338,7 +2346,7 @@
             "file": "scripts/__tests__/wsl-native-inventory.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6581,
+            "durationMs": 6188,
             "titles": [
               {
                 "title": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary",
@@ -2391,7 +2399,7 @@
             "file": "src/shared/__tests__/source-installation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 846,
+            "durationMs": 827,
             "titles": [
               {
                 "title": "Linux selector/journal reject malformed, linked and nonprivate files",
@@ -2412,7 +2420,7 @@
             "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 45589,
+            "durationMs": 45606,
             "titles": [
               {
                 "title": "WSL enrollment fences concurrent and interrupted generations",
@@ -2477,7 +2485,7 @@
             "file": "src/shared/__tests__/wsl-enrollment.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2177,
+            "durationMs": 2165,
             "titles": [
               {
                 "title": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
@@ -2530,7 +2538,7 @@
             "file": "src/shared/__tests__/wsl-environment.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 637,
+            "durationMs": 638,
             "titles": [
               {
                 "title": "WSL detection cannot be bypassed by removing or forging environment hints",
@@ -2551,7 +2559,7 @@
             "file": "src/shared/__tests__/wsl-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 592,
+            "durationMs": 611,
             "titles": [
               {
                 "title": "WSL fingerprint canonical UTF-8 and domain separation match independent Python golden hashes",
@@ -2580,7 +2588,7 @@
             "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 807,
+            "durationMs": 813,
             "titles": [
               {
                 "title": "WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects",
@@ -2633,8 +2641,7 @@
             ],
             "otherFailures": []
           }
-        ],
-        "note": "named test cases that did not pass: not found: 'standalone packaged installer bootstraps official Node without global Node or adjacent files' in scripts/__tests__/node-runtime-packaging.test.ts; not found: 'IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd' in scripts/__tests__/node-runtime-packaging.test.ts"
+        ]
       }
     ]
   },

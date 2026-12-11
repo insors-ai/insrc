@@ -106,7 +106,7 @@ print('monitor cleanup checked',file=sys.stderr)
 // it does not simulate or claim to rerun Windows on the Linux test host.
 test('Recorded Windows bootstrap evidence matches the current signed subject and closed operations', () => {
  const directory='docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence';
- const evidence=JSON.parse(readFileSync(join(directory,'s1-t9-packaged-native-development-2026-12-08.json'),'utf8'));
+ const evidence=JSON.parse(readFileSync(join(directory,'s1-t15-packaged-native-development-2026-12-11.json'),'utf8'));
  assert.equal(evidence.qualification,false);
  for(const [file,digest] of Object.entries(evidence.sourceHashes))assert.equal(wslBootstrapDigest(readFileSync(file)),digest,file);
  const policy=decodeWslBootstrapPolicy(evidence.policy);

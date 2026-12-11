@@ -1,12 +1,12 @@
 <!-- insrc:artifact LLD-a21e8a34a23a2fbc-s1 -->
 
-# LLD: STORY-a21e8a34a23a2fbc-s1 — Rewrite the LLD for ISSUE a21e8a34a23a2fbc to the user's redesign of the dev chat memory framework, replacing the earlier pending draft (details file beside the rows), which the user did not accept. User's spec: per session a ring of 5 buffers; each buffer at most 100 rows or 50 MB; the current buffer is never overwritten, and when it hits the limit it is sealed as a segment and a new current buffer starts; all diffs and commands load lazily from the history file (no separate details file, no extra disk copy); a diff shows a summary plus the first 8 changed lines; a command shows the command line cut to 128 chars plus 2 lines of output; only one expansion at a time per session (expanding another frees the previous one and collapses its widget); the one expansion buffer per session is not counted in the 50 MB and is capped at 128 MB; a diff over 16 MB opens in the VS Code diff view instead of the chat view. Saving must be checkpoint based, not row-count based: rows before the saved checkpoint need not be in memory. Assumed and told to the user: the 100 limit counts history rows; the 5 include the current buffer; a file's whole change over 16 MB opens from git where the old version is still available; the 400-line per-section save limit is left for a separate fix.
+# LLD: STORY-a21e8a34a23a2fbc-s1 — Bounded dev chat history memory
 
 ## Summary
 
 **Epic:** `dev-chat-runs-vs-code-extension`
-**HLD base run:** `wf-1796998667108-c5d7b7`
-**HLD effective hash:** `f21fb3087788...`
+**HLD base run:** `wf-1797001102401-evg5rf`
+**HLD effective hash:** `57a6cd5b83e0...`
 
 The chat stops holding a session's whole history in memory. It keeps a current buffer for new rows and up to four older segments read from the history file, and it saves only what comes after a checkpoint. Diffs and commands show a short preview; one at a time can be expanded, read from the same file. The file format and disk use stay as they are.
 
@@ -39,7 +39,7 @@ The chat stops holding a session's whole history in memory. It keeps a current b
 ```
 
 **Parameters:**
-- `deps: FileStoreDeps` — As today, with chunked and positioned reads and a ranged file copy added to the file system seam.
+- `deps: FileStoreDeps` — As today, with chunked reads, positioned reads and a ranged file copy added to the file system seam.
 
 **Returns:** `ChatSessionStore` — A store whose sessions expose their rows through a TranscriptLog (new) instead of a full array.
 
@@ -50,64 +50,26 @@ The chat stops holding a session's whole history in memory. It keeps a current b
 - The history file format is one JSON row per line, unchanged.
 
 **Postconditions:**
-- Opening a session streams the file once to build a segment index and loads only the newest buffer and the segment before it.
-
-### 2.2 `ChatSessionStore.save`
-
-```typescript
-(session: ChatSession, opts?: SaveOptions) => void
-```
-
-**Parameters:**
-- `session: ChatSession` — Holds its pending rows and checkpoint through the log.
-- `opts: SaveOptions` _(optional)_ — replaceFrom is the absolute row number of a replay cut, as today.
-
-**Returns:** `void` — The checkpoint has advanced past every pending row.
-
-**Errors:**
-- `WriteRefusedError` when As today.
-
-**Preconditions:**
-- Rows after the checkpoint are held in full.
-
-**Postconditions:**
-- An ordinary save appends the pending rows only; no earlier row is needed in memory.
-- If the file grew beyond the checkpoint, only that tail is read, and pending rows already in it are not appended again.
-- If the row at the checkpoint no longer matches its recorded hash, the file was rewritten: the index is rebuilt before appending.
+- Opening a session streams the file once to build the segment, diff-version and pinned-reply indexes, and loads only the newest buffer and the segment before it.
+- An ordinary save appends the rows after the checkpoint only; no earlier row is needed in memory.
+- A row is atomic: it is wholly appended or not counted. The checkpoint only moves past complete lines, and a half-written tail is cut before the next append where repair is allowed.
 - A replay cut writes a new file from the old file's bytes up to the cut row, then the pending rows; the old file is kept as the backup until the head is published.
-- A failed save leaves the checkpoint where it was and the pending rows in memory.
+- A save never writes the whole file from rows held in memory.
+- For a session with Q&A state, the existing protections are kept and the history file is read in chunks, keeping only the Q&A rows.
 
-### 2.3 `ChatSessionStore.append`
-
-```typescript
-(id: string, entry: TranscriptEntry) => void
-```
-
-**Parameters:**
-- `id: string` — Session id.
-- `entry: TranscriptEntry` — The new row.
-
-**Returns:** `void` — The row is in the current buffer and saved.
-
-**Errors:**
-- `WriteRefusedError` when As today; the row is removed from the buffer.
-
-**Postconditions:**
-- The current buffer is sealed and a new one started when it reaches 100 rows or 50 MB.
-
-### 2.4 `readRows`
+### 2.2 `parseRows`
 
 ```typescript
-(fs: SessionFilesFs, path: string, range: { fromByte: number; toByte?: number }, onRow: (row: TranscriptEntry, at: { byte: number; length: number }) => void) => { rows: number; bytes: number }
+(fs: SessionFilesFs, path: string, range: { fromByte: number; toByte?: number }, onRow: (row: TranscriptEntry, at: { byte: number; length: number }) => void) => { rows: number; bytes: number; torn: boolean }
 ```
 
 **Parameters:**
 - `fs: SessionFilesFs` — File access.
 - `path: string` — History file.
 - `range: { fromByte: number; toByte?: number }` — The part to read.
-- `onRow: (row: TranscriptEntry, at: { byte: number; length: number }) => void` — Receives each row and where it is.
+- `onRow: (row, at) => void` — Receives each row and where it is.
 
-**Returns:** `{ rows: number; bytes: number }` — What was read.
+**Returns:** `{ rows: number; bytes: number; torn: boolean }` — What was read; the exported readRows keeps its repair behaviour on top of this.
 
 **Preconditions:**
 - The file is read in chunks, never as one string.
@@ -115,7 +77,7 @@ The chat stops holding a session's whole history in memory. It keeps a current b
 **Postconditions:**
 - Torn and damaged lines are handled as today.
 
-### 2.5 `pageBefore`
+### 2.3 `transcriptPage`
 
 ```typescript
 (log: TranscriptLog, before: number) => TranscriptPage
@@ -125,49 +87,33 @@ The chat stops holding a session's whole history in memory. It keeps a current b
 - `log: TranscriptLog` — The session's rows.
 - `before: number` — Absolute row number.
 
-**Returns:** `TranscriptPage` — The segment before that row, loaded into the ring.
+**Returns:** `TranscriptPage` — The rows just before that row, loading their segment if it is not held.
 
 **Postconditions:**
-- At most four older segments are loaded; the one farthest from the requested one is dropped.
+- At most four older segments are held; the one farthest from the requested one is dropped.
 - The current buffer is never dropped.
 
-### 2.6 `parsePatch`
+### 2.4 `latestDiffVersions`
 
 ```typescript
-(patch: string) => DiffSection[]
+(log: TranscriptLog, firstIndex: number, end: number) => readonly TranscriptEntry[]
 ```
 
 **Parameters:**
-- `patch: string` — A git patch.
+- `log: TranscriptLog` — The session's rows and its diff-version index.
+- `firstIndex: number` — First row of the page.
+- `end: number` — Row after the page.
 
-**Returns:** `DiffSection[]` — Sections whose strings are their own copies, with the file's old and new object ids and the byte size of that file's patch.
-
-**Postconditions:**
-- No kept string refers to the patch.
-
-### 2.7 `toViewModel`
-
-```typescript
-(entry: TranscriptEntry | TurnEvent) => RowViewModel
-```
-
-**Parameters:**
-- `entry: TranscriptEntry | TurnEvent` — A row preview or a live event.
-
-**Returns:** `RowViewModel` — A diff: file, added and removed counts, and the first 8 changed lines. A command: up to 128 characters of the command and the first 2 output lines. Both with an expand control.
-
-**Preconditions:**
-- The TypeScript mapping and its webview source stay in step.
+**Returns:** `readonly TranscriptEntry[]` — The page rows with each diff section shown at its latest version, or not shown when it was withdrawn.
 
 **Postconditions:**
-- The view holds one expansion per session; opening another removes the previous content and collapses its widget.
-- A diff of a file whose patch is over 16 MB gets a control that opens the VS Code diff view instead.
+- The latest version is found through the index even when it lies in a segment that is not loaded.
 
 ## 3. Data model changes
 
 ### 3.1 `TranscriptLog` — new
 
-Replaces ChatSession.transcript as the way to reach rows: total row count, a current buffer, up to four loaded older segments, a segment index (first row and byte range) for the whole file, a checkpoint, a flag for any Q&A row, a user-row count and an attachment-id index. A session that is not on screen keeps only its current buffer.
+Replaces ChatSession.transcript as the way to reach rows: total row count, a current buffer, up to four loaded older segments, each at most 100 rows or 50 MB, and the indexes below. A row is never split between buffers: if it would take the current buffer past 50 MB, that buffer is sealed and the row starts the next one. A single row over 50 MB sits alone. A session that is not on screen keeps only its current buffer.
 
 **Call sites:**
 - `vscode-plugin/src/chat/session-store.ts`
@@ -176,39 +122,49 @@ Replaces ChatSession.transcript as the way to reach rows: total row count, a cur
 - `vscode-plugin/src/chat/turn-lifecycle.ts`
 - `vscode-plugin/src/chat/qa-session-routing.ts`
 
-### 3.2 `Checkpoint` — new
+### 3.2 `SessionIndex` — new
+
+Built while streaming the file and kept up to date on append: first row and byte position of each segment; for each diff section, the position of its latest version and whether it was withdrawn; the turn and row positions of the pinned reply; whether any Q&A row exists; the user-row count; attachment ids. It holds positions and flags, not row text.
+
+**Call sites:**
+- `vscode-plugin/src/chat/transcript-window.ts`
+- `vscode-plugin/src/chat/chat-panel.ts:401`
+- `vscode-plugin/src/chat/chat-panel.ts:657`
+- `vscode-plugin/src/chat/chat-panel.ts:3336`
+
+### 3.3 `Checkpoint` — new
 
 { rows, bytes, lastRowHash }: how far the history file holds this session's rows. Recorded in the head file as an additive field.
 
 **Call sites:**
 - `vscode-plugin/src/chat/session-file-store.ts`
 
-### 3.3 `RowPreview` — new
+### 3.4 `RowPreview` — new
 
-The in-memory form of a saved diff or tool-result row: identifying fields, the preview lines (each cut to 128 characters), payload size, and the row's byte position. Never written to disk.
+The in-memory form of a saved diff or tool-result row, with its byte position. Diff: file, added and removed counts, and the first 8 changed lines or 128 KB, whichever comes first. Command: the command line cut to 128 characters, and up to 3 output lines with at most 384 characters in total. Never written to disk.
 
 **Call sites:**
 - `vscode-plugin/src/chat/session-file-store.ts`
 - `vscode-plugin/src/chat/render-registry.ts`
 
-### 3.4 `TranscriptEntry` — field-add
+### 3.5 `TranscriptEntry` — field-add
 
-New diff rows gain optional oldBlob, newBlob and fileDiffBytes, used to open a diff over 16 MB from git.
+New diff rows gain optional oldBlob, newBlob and fileDiffBytes, used to open a file diff over 16 MB from git. The existing 400-line limit per saved section stays.
 
 **Call sites:**
 - `vscode-plugin/src/chat/chat-panel.ts`
 - `vscode-plugin/src/chat/diff-sections.ts`
 
-### 3.5 `createVerifiedStore` — invariant-change
+### 3.6 `createVerifiedStore` — invariant-change
 
 Today it merges whole arrays from the project and fallback stores by row content. It will copy a history file byte for byte when one side is missing, and otherwise compare row hashes read in a stream, appending only the rows the destination lacks. Order and multiplicity rules are unchanged. The legacy memento store keeps arrays and is migrated as today.
 
 **Call sites:**
 - `vscode-plugin/src/chat/session-store.ts`
 
-### 3.6 `HostToWebview` — field-add
+### 3.7 `HostToWebview` — field-add
 
-New messages expand-row { sessionId, rowIndex }, open-row-diff { sessionId, rowIndex } from the view, and row-expanded from the host. The host reads one row, sends at most 128 MB of it and keeps nothing.
+New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, rowIndex } from the view, and row-expanded from the host. The host reads one row and keeps nothing. One expansion per session, outside the 50 MB: command output is cut to 16 MB for display with a note, and no expansion exceeds 128 MB.
 
 **Call sites:**
 - `vscode-plugin/src/chat/protocol.ts`
@@ -228,37 +184,44 @@ New messages expand-row { sessionId, rowIndex }, open-row-diff { sessionId, rowI
   - Detection: The write or lock throws, or the write guard returns false.
   - Response: The checkpoint does not move. Pending rows stay in full in memory, even past the buffer limit, and the next save tries again.
   - User impact: Memory can exceed the budget until a save succeeds; a warning is logged.
+- **The process stops while a row is being appended.** (recoverable)
+  - Detection: The file ends in a line without a newline.
+  - Response: The half line is not counted in the checkpoint and is cut before the next append where repair is allowed.
+  - User impact: That one unfinished row is lost, as today.
 - **Another window or an older extension version rewrote the history file.** (recoverable)
   - Detection: The row ending at the checkpoint, or at a preview's byte position, does not match the recorded hash.
-  - Response: Rebuild the segment index by streaming the file, find the row by hash, then continue.
+  - Response: Rebuild the indexes by streaming the file, find the row by hash, then continue.
   - User impact: A short delay.
 - **An expanded row is no longer in the file or its backup.** (terminal)
-  - Detection: No row with its hash is found after rebuilding the index.
+  - Detection: No row with its hash is found after rebuilding the indexes.
   - Response: Answer that the details are not available.
   - User impact: The widget says so.
-- **The old version of a file for a large diff has been removed by git.** (terminal)
-  - Detection: Reading the recorded object id fails.
+- **git no longer has the old or new version of a file whose diff is over 16 MB.** (terminal)
+  - Detection: Reading a recorded object id fails.
   - Response: Show a message and keep the preview.
-  - User impact: The full diff of that old turn cannot be opened.
+  - User impact: The full diff of that turn cannot be opened.
 - **The process stops while a replay cut is replacing the file.** (recoverable)
   - Detection: A backup file exists whose recorded head matches the current head, as checked today.
-  - Response: Restore the backup, then rebuild the index.
+  - Response: Restore the backup, then rebuild the indexes.
   - User impact: None.
-- **The history file ends in a half-written line.** (recoverable)
-  - Detection: The last line has no newline while streaming.
-  - Response: It is not counted in the checkpoint and is handled as today.
-  - User impact: None.
+- **A session with Q&A state fails its protection checks.** (terminal)
+  - Detection: The existing checks refuse: missing committed anchor, changed snapshot or damaged committed prefix.
+  - Response: Refuse the write as today; the checks read the file in chunks.
+  - User impact: As today.
 
 **Edge cases**
 
 | Input | Expected |
 | :--- | :--- |
-| A single row larger than 50 MB. | A diff or command row is reduced to its preview once saved; any other row sits alone in its segment. |
-| More than 100 rows arrive within one save interval. | Buffers are sealed, but a sealed buffer is not dropped or reduced until its rows are saved. |
-| A new buffer is sealed while the user reads old segments. | The segment farthest from what is shown is dropped, never the current buffer. |
-| A replay cut that lands inside an older segment. | The new file is the old bytes up to that row, then the pending rows; segments after the cut are discarded. |
-| A command output line of hundreds of kilobytes. | The preview line is cut to 128 characters. |
-| An expansion larger than 128 MB. | The first 128 MB are shown with a note. |
+| A single row larger than 50 MB. | It sits alone in its segment; a diff or command row is reduced to its preview once saved. |
+| A row that would take the current buffer past 50 MB. | The buffer is sealed and the row starts the next one; the row is not split. |
+| More than 100 rows arrive before a save completes. | Buffers are sealed, but a sealed buffer is not dropped or reduced until its rows are saved. |
+| A diff section's latest version is in a segment that is not loaded. | The index gives its position and it is read from there, so an outdated version is never shown as current. |
+| The pinned reply is older than the loaded segments. | The index gives its rows and they are read for the pinned band only. |
+| A replay cut that lands inside an older segment. | The new file is the old bytes up to that row, then the pending rows; indexes after the cut are discarded. |
+| Command output of one very long line. | The preview shows at most 384 characters. |
+| Command output over 16 MB is expanded. | The first 16 MB are shown with a note; the history file keeps all of it. |
+| One changed diff line longer than 128 KB. | The preview is cut at 128 KB. |
 | A diff of a file whose patch is over 16 MB. | The control opens the VS Code diff view; nothing is expanded in the chat. |
 | A diff row saved before this change. | It has no object ids, so it only expands the saved lines. |
 | The user switches to another session. | The old session keeps only its current buffer and its expansion is closed. |
@@ -266,10 +229,11 @@ New messages expand-row { sessionId, rowIndex }, open-row-diff { sessionId, rowI
 **Invariants to preserve**
 
 - A row's absolute number does not change except by a replay cut; paging, cuts, turn positions and Q&A anchors rely on it. [[c1]]
-- Rows written by another window are not lost or duplicated. [[c2]]
-- An ordinary save appends only new rows. [[c3]]
-- The previous file is recoverable until a rewrite is published. [[c3]]
-- Merging the project and fallback stores keeps order and multiplicity. [[c4]]
+- Rows written by another window are not lost or duplicated. [[c1]]
+- Two identical rows are two rows; rows are never removed by content within one history. [[c1]]
+- The previous file is recoverable until a rewrite is published. [[c1]]
+- A committed Q&A reference row is never removed, added or altered by an ordinary save. [[c1]]
+- The page shows each diff section once, at its latest version. [[c1]]
 
 ## 6. Test strategy
 
@@ -277,13 +241,13 @@ New messages expand-row { sessionId, rowIndex }, open-row-diff { sessionId, rowI
 
 **Test levels**
 
-- **unit** — Buffers, previews and patch copies.
-  - Subjects: `a buffer is sealed at 100 rows and at 50 MB, and the current buffer is never dropped`, `at most four older segments are held`, `diff and command previews follow the 8 line, 2 line and 128 character limits`, `parsePatch keeps no reference into the patch and records object ids and file patch size`
+- **unit** — Buffers, previews and indexes.
+  - Subjects: `a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped`, `at most four older segments are held`, `diff previews follow the 8 changed lines or 128 KB limit`, `command previews follow the 128 character command and 3 line 384 character output limits`, `the diff-version index shows the latest version even when it is in an unloaded segment`
 - **integration** — Checkpoint saving and loading against real files.
-  - Subjects: `an ordinary save appends only rows after the checkpoint without any earlier row in memory`, `a failed save keeps the checkpoint and the pending rows`, `rows appended by another store instance are neither lost nor duplicated`, `a replay cut in an older segment yields the same file a full rewrite would`, `a file rewritten by another writer is detected and re-indexed`, `merging the project and fallback stores gives the same rows as today's array merge`, `an interrupted replay cut restores from the backup`, `an existing history file opens unchanged and every row can be read back equal`, `heap stays bounded while loading and scrolling a generated 300 MB history`
-  - Fixtures: `a temporary session root`, `generated history files`, `the existing file store and merge test cases as the reference behaviour`
+  - Subjects: `an ordinary save appends only rows after the checkpoint without any earlier row in memory`, `a failed save keeps the checkpoint and the pending rows`, `a half-written last row is not counted and is cut before the next append`, `rows appended by another store instance are neither lost nor duplicated`, `a replay cut in an older segment yields the same file a full rewrite would`, `a file rewritten by another writer is detected and re-indexed`, `a session with Q&A state keeps its protections when rows are read in chunks`, `merging the project and fallback stores gives the same rows as today's array merge`, `an interrupted replay cut restores from the backup`, `an existing history file opens unchanged and every row can be read back equal`, `heap stays bounded while loading and scrolling a generated 300 MB history`
+  - Fixtures: `a temporary session root`, `generated history files`, `the existing file store, merge and Q&A test cases as the reference behaviour`
 - **integration** — The panel host and view.
-  - Subjects: `opening a second expansion removes the first`, `a diff of a file with a patch over 16 MB opens the diff view`, `restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array`
+  - Subjects: `opening a second expansion removes the first`, `expanded command output over 16 MB is cut with a note`, `a diff of a file with a patch over 16 MB opens the diff view`, `restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array`
 - **smoke** — The built extension in VS Code.
   - Subjects: `open a large existing session, scroll to the start, expand a diff and a command, run a turn`
 
@@ -293,50 +257,49 @@ New messages expand-row { sessionId, rowIndex }, open-row-diff { sessionId, rowI
 | :--- | :--- |
 | `ac1` | `heap stays bounded while loading and scrolling a generated 300 MB history` |
 | `ac2` | `an ordinary save appends only rows after the checkpoint without any earlier row in memory`, `a replay cut in an older segment yields the same file a full rewrite would` |
-| `ac3` | `diff and command previews follow the 8 line, 2 line and 128 character limits`, `opening a second expansion removes the first` |
+| `ac3` | `diff previews follow the 8 changed lines or 128 KB limit`, `command previews follow the 128 character command and 3 line 384 character output limits`, `opening a second expansion removes the first` |
 | `ac4` | `an existing history file opens unchanged and every row can be read back equal`, `merging the project and fallback stores gives the same rows as today's array merge` |
 
 ## 7. Migration
 
-**State before:** A session is a head file and a history file of one row per line. Opening reads the whole file and keeps every row; saving decides by row count and can rewrite the file from the in-memory array (read:save-path, read:replay-and-merge).
+**State before:** A session is a head file and a history file of one row per line. parseRows reads the whole file and every row is kept; the store maps every incoming row on save and can rewrite the file from the in-memory array; chat-panel scans the whole array (analyze bundle how-does-it-work).
 
-**State after:** The same two files. The head also records a checkpoint. Memory holds a current buffer, up to four older segments and previews of saved diffs and commands; saving appends after the checkpoint.
+**State after:** The same two files. The head also records a checkpoint. Memory holds a current buffer, up to four older segments, indexes, and previews of saved diffs and commands; saving appends after the checkpoint.
 
 **Zero downtime:** yes — **Data rewrite:** no
 
 **Steps**
 
-1. Make kept diff strings their own copies in the patch parser. — ↩ rollbackable
-2. Introduce the transcript log over today's full array and move every reader to it, with no change in behaviour. — ↩ rollbackable
-3. Switch saving and the two-store merge to the checkpoint, with every row still in memory. — ↩ rollbackable
-4. Load by segment, bound the ring and reduce saved diffs and commands to previews. — ↩ rollbackable
-5. Add single expansion, record object ids on new diff rows and open large diffs in the diff view. — ↩ rollbackable
+1. Introduce the transcript log and the indexes over today's full array and move every reader to it, with no change in behaviour. — ↩ rollbackable
+2. Switch saving, the Q&A checks and the two-store merge to chunked reads and the checkpoint, with every row still in memory. — ↩ rollbackable
+3. Load by segment, bound the buffers and reduce saved diffs and commands to previews. — ↩ rollbackable
+4. Add single expansion, record object ids on new diff rows and open large diffs in the diff view. — ↩ rollbackable
 
 **Backward compat:** The file format is unchanged apart from additive fields: the checkpoint in the head and object ids on new diff rows. Older builds read the files. Existing sessions are indexed on first open and not rewritten. An older build writing from a second window is detected by the checkpoint hash. Whether an older build keeps the added head field when it saves is not verified; if it drops it, the newer build rebuilds it from the file.
 
 ## 8. Alternatives considered
 
-### 8.1 a1: Checkpointed log with a segment ring — **CHOSEN**
+### 8.1 a1: Segment ring over the history file — **CHOSEN**
 
-The full row array is replaced by a log object holding a current buffer, up to four older segments and a saved checkpoint; the history file is read by byte range.
+Hold a current buffer plus 4 older segments; each row keeps its file position so heavy parts are read back only when expanded.
 
-A session keeps a segment index (first row and byte range per segment), a current buffer and up to four loaded segments of reduced rows. A checkpoint (rows and bytes on disk, hash of the last row) says what is saved; saving appends only rows after it. A replay cut copies the file up to the cut row's byte position and appends. Every reader of the full array uses the log's read calls. The file format is unchanged.
+The store reads the history file as a stream and builds a small index (segment start offsets, row counts, latest version of each diff section, pinned reply, user-row and Q&A facts). Memory holds the current buffer and up to 4 older segments, each at most 100 rows or 50 MB, with diff and command rows reduced to previews plus their file position. Saving appends the rows after a checkpoint. One expansion per session reads one row (or a diff from git) on demand. The history file format does not change.
 
-### 8.2 a2: Full-length array of placeholders
+### 8.2 a2: All rows in memory, heavy fields trimmed
 
-Keep the array at full length with a small stub for each old row that reads itself from the file when asked.
+Keep every row but hold only previews of diffs and commands, reading the full text from the file when expanded.
 
-Save, merge and readers stay as they are. Rows outside the buffers become stubs with getters over a byte range of the history file. The count-based save keeps working because the length never changes.
+parseRows keeps all rows and replaces large diff and command text with the preview plus the row's file position. Page window, pinned reply and whole-transcript readers stay as they are. Expansion reads one row back from the file.
 
-**Rejected because:** Smaller, but memory still grows with row count and it keeps count-based saving, which the user rejected.
+**Rejected because:** Memory still grows with the number of rows, so the 5-buffer limit is not met.
 
-### 8.3 a3: Daemon owns the chat history
+### 8.3 a3: Separate details file
 
-The daemon stores and pages chat history; the extension holds only what it shows.
+Write heavy text to a second file and keep short rows in the history.
 
-Move the session files behind daemon IPC with paging, append and expand methods; the extension keeps the buffers only.
+A details file per session holds the full diff and output text; history rows hold previews and a reference into it. Existing histories are converted on first open.
 
-**Rejected because:** Moves ownership to the daemon, which neither the user nor the defect asks for.
+**Rejected because:** Changes how history is saved and stores heavy text twice; the user rejected it.
 
 ## 9. UX
 
@@ -344,8 +307,7 @@ Move the session files behind daemon IPC with paging, append and expand methods;
 
 ## 10. References
 
-- **[[c1]]** `analyze-bundle` `s1 grep:full-array-readers`
-- **[[c2]]** `analyze-bundle` `s1 read:replay-and-merge`
-- **[[c3]]** `analyze-bundle` `s1 read:save-path`
-- **[[c4]]** `analyze-bundle` `s1 read:replay-and-merge`
-- **[[c5]]** `code` `vscode-plugin/src/chat/turn-lifecycle.ts:288-332`
+- **[[c1]]** `analyze-bundle` `s1 how-does-it-work`
+- **[[c2]]** `analyze-bundle` `s1 test.locate`
+- **[[c3]]** `code` `vscode-plugin/src/chat/session-file-store.ts:304`
+- **[[c4]]** `code` `vscode-plugin/src/chat/transcript-window.ts:57`

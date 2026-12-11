@@ -1,0 +1,713 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796965948121-s1bkhg",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-11T05:18:47.165Z",
+    "epicCreatedAt": "2026-12-10T13:25:35.284Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 378764,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "cde1f331284b83a1",
+    "epicSlug": "build-dev-daemon-upgrades-once-switch",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796965948121-s1bkhg",
+    "hldEffectiveHash": "153ca25733ea83b1bfaf9e575e0cbe9bd1e0340a4c88b531f355fb755ed610e1",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Build dev daemon upgrades once and switch the active symlink",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "eaf70aed016de4a664d492ff35deea5c06aad63d42cda514f25b40fa0d05d7a7",
+        "at": "2026-12-11T05:18:47.260Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T05:23:13.193Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "9d867236283bc7b30475facf3d225aed6b3c0b51"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Build dev daemon upgrades once and switch the active symlink"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "Build dev releases in private timestamped directories and run the verified build in place. Switch the stable daemon symlink only after confirmed graceful shutdown. Verify the new instance before retiring the previous owned version, and reconcile interrupted switches through the installer journal."
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "devPreparationPaths",
+          "signature": "devPreparationPaths(operationId: string, attemptId: string, versionName?: string): DevPreparationPaths",
+          "parameters": [
+            {
+              "name": "operationId",
+              "type": "string",
+              "purpose": "Owning installer operation.",
+              "optional": false
+            },
+            {
+              "name": "attemptId",
+              "type": "string",
+              "purpose": "Exact preparation attempt.",
+              "optional": false
+            },
+            {
+              "name": "versionName",
+              "type": "string",
+              "purpose": "Recorded timestamp name for the new dev layout.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "DevPreparationPaths",
+            "meaning": "Validated private build and evidence locations."
+          },
+          "errors": [
+            {
+              "type": "path-invalid",
+              "condition": "Version name is invalid, aliases another path, or escapes the selected home."
+            }
+          ],
+          "preconditions": [
+            "Allocate and persist one private sibling under the installer operation lock before launching a worker."
+          ],
+          "postconditions": [
+            "New attempts compile in the directory they will run from. Legacy in-flight attempts keep their original paths through reconciliation."
+          ]
+        },
+        {
+          "name": "createDevPreparationWork",
+          "signature": "createDevPreparationWork(location: InstallationLocation, input: DevPreparationRecord, options: DevPreparationOptions): DevWorkerWork",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Owns source, data root, endpoint, and version directories.",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "DevPreparationRecord",
+              "purpose": "Accepted offer and durable worker admission.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "DevPreparationOptions",
+              "purpose": "Existing predecessor and verified toolchain options.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "DevWorkerWork",
+            "meaning": "Owned preparation work returning exact inventory and closure evidence."
+          },
+          "errors": [
+            {
+              "type": "source-build-failed",
+              "condition": "Git, npm, build, closure, durability, or target-native probe fails."
+            },
+            {
+              "type": "candidate-conflict",
+              "condition": "Runtime membership or directory identity differs."
+            }
+          ],
+          "preconditions": [
+            "Accepted source and verified runtime are bound to the attempt."
+          ],
+          "postconditions": [
+            "Run Git, npm and the build once in the version directory. Generate small controls and metadata in place, verify the actual files, and record closure before making the version resolvable."
+          ]
+        },
+        {
+          "name": "resolveInstalledControl",
+          "signature": "resolveInstalledControl(location: InstallationLocation, releaseId: string, target: Target, options?: InstalledControlOptions): Promise<InstalledControl>",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Canonical installation being read.",
+              "optional": false
+            },
+            {
+              "name": "releaseId",
+              "type": "string",
+              "purpose": "Exact source-derived dev or existing bundle release ID.",
+              "optional": false
+            },
+            {
+              "name": "target",
+              "type": "Target",
+              "purpose": "Expected native platform identity.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "InstalledControlOptions",
+              "purpose": "Existing cancellation and integrity scope.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<InstalledControl>",
+            "meaning": "Canonical physical candidate, verified control, and private runtime."
+          },
+          "errors": [
+            {
+              "type": "candidate-conflict",
+              "condition": "Missing, ambiguous, foreign, linked, or inconsistent release binding or receipt."
+            }
+          ],
+          "preconditions": [
+            "Validated private home and release ID."
+          ],
+          "postconditions": [
+            "Use one private release binding for new dev versions. Preserve the existing reader for earlier dev and bundle receipts. Ordinary lifecycle admission cross-checks the stable link against selection and pending operation."
+          ]
+        },
+        {
+          "name": "readInstalledLaunch",
+          "signature": "readInstalledLaunch(entry: string, entryRole: 'daemon' | 'wrapper'): Promise<InstalledLaunch>",
+          "parameters": [
+            {
+              "name": "entry",
+              "type": "string",
+              "purpose": "Canonical path of the actual executable script.",
+              "optional": false
+            },
+            {
+              "name": "entryRole",
+              "type": "'daemon' | 'wrapper'",
+              "purpose": "Select the admitted entrypoint.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<InstalledLaunch>",
+            "meaning": "Verified launch bound to the physical candidate and verified private runtime."
+          },
+          "errors": [
+            {
+              "type": "candidate-conflict",
+              "condition": "Entry resolves outside the exact admitted candidate, or an alias conflicts with the intended activation."
+            }
+          ],
+          "preconditions": [
+            "Existing private admission and runtime/data ownership contracts apply."
+          ],
+          "postconditions": [
+            "The wrapper, daemon, and migration process execute through the canonical version path. The stable symlink is not accepted as launch authority."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "DevPreparationRecord",
+        "change": "field-add",
+        "details": "Preserve v1 read/recovery. The new schema records a validated timestamp leaf and its created directory identity in the same operation and attempt binding. `daemon-YYYYMMddHHmm` is a UTC minute. Allocate exclusively under the operator lock. On a same-minute collision wait only within the admitted preparation budget, or return a retryable collision before shutdown. Never recycle an existing name based on its timestamp.",
+        "callSites": [
+          "src/installer/dev.ts:158",
+          "src/installer/dev-worker.ts:103",
+          "src/installer/dev-delivery.ts:96"
+        ]
+      },
+      {
+        "entity": "DevReleaseReceipt and runtime inventory",
+        "change": "invariant-change",
+        "details": "A new dev receipt binds one accepted source and version leaf to one canonical directory and one inventory. Build output, complete reachable dependency resolver roots, native bindings, generated controls and any in-root workspace targets are inventoried at their original paths. Dependency directories include the files Node can actually resolve. Retain source and private build evidence in the same version or its existing journal, with explicit non-runtime boundaries and unchanged source fingerprint evidence. A version may include npm workspace links only when explicitly inventoried with their exact relative in-version target and checked against an approved workspace from the lockfile. Detect link cycles, escapes, alternate module-resolution roots, unexpected runnable paths, tampering and hard-link aliases. Bundle and old dev receipts keep their format and strict no-link rules. Apply durability before the prepared binding, without rewriting payload data. On Darwin sync candidate files and directories with the native filesystem call, then issue a full flush on an owned file on the same filesystem. On Linux use an admitted filesystem-scoped barrier after writes close. Reject failed, unsupported, or uncertain barriers before stopping the incumbent. Exercise the intended native barriers on both target guests before enabling them.",
+        "callSites": [
+          "src/installer/dev-payload.ts:183",
+          "src/installer/dev-git.ts:106",
+          "src/installer/candidate-integrity.ts:64",
+          "src/installer/installed-receipt.ts:56"
+        ]
+      },
+      {
+        "entity": "Private dev release binding",
+        "change": "new",
+        "details": "Under the private controller root, one release ID maps to at most one owned timestamp version and its directory identity plus receipt and inventory digests. The v3 receipt binds the same release ID and leaf in the opposite direction. A prepared candidate can be opened by this mapping before activation. An absent binding permits the old-format lookup. A present conflicting binding, conflicting legacy publication, or dangling target fails closed. No public controller fields change.",
+        "callSites": [
+          "src/installer/controller-store.ts:188",
+          "src/installer/installed-receipt.ts:56",
+          "src/installer/managed-launch.ts:59",
+          "src/installer/manager.ts:243",
+          "src/installer/migration-journal.ts:72",
+          "src/installer/migration-port.ts:53",
+          "src/installer/installed-launcher.ts:60"
+        ]
+      },
+      {
+        "entity": "Dev cutover checkpoint and daemon symlink",
+        "change": "new",
+        "details": "Exactly one stable `daemon` link may reference the selected dev version under one installation. The manager owns an operation-scoped durable checkpoint binding the expected previous link or admitted real directory, its ownership proof, the successor version/release identity, and progress through stop, link switch, activation, and retirement. Persist intent before changes. After verified graceful shutdown and any admitted migration, replace the link with a same-directory rename and flush its parent before admitted activation. Complete controller selection only after successor IPC readiness proves the expected instance and data ownership. During transition, status projects the current operation and declines normal start, update, and cleanup on a placement mismatch. Restore the previous placement and restart only when the successor's closure is established and the predecessor can safely use the current data. A successful switch can authorize eventual retirement, subject to predecessor process and control actor closure.",
+        "callSites": [
+          "src/installer/controller-store.ts:188",
+          "src/installer/manager.ts:243",
+          "src/installer/daemon-data-lease.ts:34",
+          "src/installer/managed-launch.ts:59",
+          "src/installer/__tests__/migration-cutover.test.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Source, build, durability or candidate verification fails",
+          "detection": "Owned stage exit, invalid closure or inventory, native barrier error, or failed runtime probe.",
+          "response": "Record the failed preparation. Keep the incumbent, link and daemon running. Only the existing explicitly admitted cleanup/retry path may reclaim an owned failed first install.",
+          "userImpact": "The current install remains available.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Cutover sees a changed, foreign, or dangling path",
+          "detection": "Recheck canonical root, link target, directory identity, receipt binding and controller revision beneath the operation lock.",
+          "response": "Block start, switch, and deletion. Preserve entries and report the specific identity mismatch.",
+          "userImpact": "The user gets a precise recovery reason and no foreign files are removed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Graceful exit or actor closure cannot be proved",
+          "detection": "The exact predecessor exit receipt, socket and data-lease release fail to reconcile, or recorded owner is unavailable.",
+          "response": "Keep the link and all directories. Recover only through the existing qualified owner and shutdown evidence.",
+          "userImpact": "The updater never starts a competing daemon.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Interrupted switch or successor startup failure",
+          "detection": "The persisted transition, actual link, exact ready or exit receipt, and durable migration evidence establish the last completed action.",
+          "response": "When the successor has positively closed and old data compatibility is established, restore the previous link or original directory and restart the prior release through a fresh authenticated admission. If the new exact instance is already ready, finish forward. Preserve both versions and block when ownership or database compatibility is uncertain.",
+          "userImpact": "The previous daemon returns when safe. A blocked operation retains actionable recovery evidence.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Retirement interrupted or previous files changed",
+          "detection": "Verify the successor selection and exact ready proof, both owner closures, previous directory identity and cleanliness, and writable scope of the finite retirement record.",
+          "response": "Retry only the recorded directory under the owner lock. A conflicting entry or foreign edits are retained. Stop on an uncertain path and report pending cleanup independently of activation.",
+          "userImpact": "A ready successor stays usable even when cleanup needs attention.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "An admitted legacy daemon uses a real directory at the stable path.",
+          "expected": "Keep the original during preparation. After proven graceful closure, record its identity and move it by same-device rename to a reserved rollback path, then install the symlink. Reconcile the two rename boundaries. On failure restore the original name when safe. Admit only a qualified legacy handoff or proven stopped owner, and preserve unknown or edited directories."
+        },
+        {
+          "input": "Old managed dev release still uses releases/<id> and a separate checkout.",
+          "expected": "Open and retain the old layout during preparation and any rollback. The first successful new-layout upgrade creates the alias. Remove only recorded clean installer-owned prior code trees after exact readiness and actor closure. Keep user data, shared runtime, receipts and edited sources."
+        },
+        {
+          "input": "Same UTC minute, backward clock, or an upgrade resolves to the selected source commit.",
+          "expected": "Exclusive allocation never reuses an occupied name. A collision waits within the current budget or reports a retryable conflict before shutdown. An already verified selected release needs no rebuild, switch, or cleanup."
+        },
+        {
+          "input": "First installation has no prior code or running daemon.",
+          "expected": "Create the alias after preparation and persist the absent-predecessor case. Failure never reports readiness and keeps the existing explicit install cleanup and retry rules."
+        },
+        {
+          "input": "Upgrade has a data-writing migration or a successor which may have mutated persistent data.",
+          "expected": "Use the established migration journal, check/run/test and retry behavior. A compatibility proof is required to launch the old binary. Unknown compatibility leaves explicit recovery with both versions retained."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The current selection and ownership are validated before changing any live path. Quiescence uses the authenticated existing graceful IPC and positive completion.",
+          "source": "c2"
+        },
+        {
+          "text": "One daemon data lease owner at a time. Lifecycle readiness identifies the exact candidate, expected endpoint and instance. Ordinary startup opens verified control from existing receipt and never syncs or compiles source.",
+          "source": "c2"
+        },
+        {
+          "text": "Dev source offer, accepted Git commit, private Node/npm, native control, manifest and runtime inventory remain correlated. Existing bundle receipts and publication controls keep their present behavior.",
+          "source": "c1"
+        },
+        {
+          "text": "Existing migration validation and recovery remain authoritative for application data. Successful predecessor retirement is separate from interrupt cleanup and never deletes unrelated mutable state.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing TypeScript Node test fixtures with the owned test coordinator, exact native guest supervisor, and packaged IDE drivers.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Verify private new-format bindings, exact runtime membership, and dual-format compatibility.",
+          "subjects": [
+            "dev resolver rejects foreign aliases and accepts old receipts and contained workspace links",
+            "real directory conversion and minute collisions preserve existing code and state"
+          ],
+          "fixturesNeeded": [
+            "Owned directories, regular and linked paths, locked timestamp reuse cases, and verified legacy dev receipts."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Verify preparation and cutover ordering plus safe restart and retirement.",
+          "subjects": [
+            "dev build runs once in timestamped target and creates no second runtime tree",
+            "dev upgrade switches after exact graceful shutdown and retires only after exact readiness and actor closure",
+            "interrupted dev cutover reconciles link and controller without duplicate owners",
+            "failed successor restores eligible predecessor and blocks rollback when data is incompatible",
+            "dev durability failure leaves incumbent running and keeps bundle guarantees"
+          ],
+          "fixturesNeeded": [
+            "Pinned source fixture and private Node/npm, existing lifecycle peer fixtures, injected persistence faults before/after link switch, controller commit, readiness and retirement, process cleanup and migration evidence."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Verify both target storage/lifecycle paths and the real packaged adapters.",
+          "subjects": [
+            "macOS UTM and Linux OrbStack dev install and upgrade run the built directory and compare phase timings",
+            "packaged IDE gateway and bundle lifecycle regressions pass with the unchanged endpoint"
+          ],
+          "fixturesNeeded": [
+            "USB-backed UTM and OrbStack with the authenticated slow profile, exact source commits and artifacts, native expected ready identity, positive actor closure and before/after sentinel. Record clone, npm, compile, sync, shutdown, switch, readiness and cleanup timing."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "dev build runs once in timestamped target and creates no second runtime tree",
+            "macOS UTM and Linux OrbStack dev install and upgrade run the built directory and compare phase timings"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "dev upgrade switches after exact graceful shutdown and retires only after exact readiness and actor closure",
+            "packaged IDE gateway and bundle lifecycle regressions pass with the unchanged endpoint"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "interrupted dev cutover reconciles link and controller without duplicate owners",
+            "failed successor restores eligible predecessor and blocks rollback when data is incompatible",
+            "dev durability failure leaves incumbent running and keeps bundle guarantees"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "dev resolver rejects foreign aliases and accepts old receipts and contained workspace links",
+            "real directory conversion and minute collisions preserve existing code and state",
+            "packaged IDE gateway and bundle lifecycle regressions pass with the unchanged endpoint"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The s1 dev preparation and installed-control bundles show a retained checkout plus a second installed release under `releases/<id>`. Some older source deployments also have a real directory at `~/.insrc/daemon`. The current managed reader expects release receipts in its original layout.",
+      "stateAfter": "One current dev version directory holds the built tree and its proof. `~/.insrc/daemon` is a relative alias to that directory. The incumbent code path is retained only until readiness, data safety and retirement authorization are proven. Durable installation data and shared private Node stay in their existing locations.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Enter the first layout-changing dev upgrade through the verified new terminal bootstrap or the updated IDE package that embeds it. Resolve the incumbent through the old managed receipt or a qualified legacy handoff. A legacy real directory is eligible only with exact local owner, executable/source and lifecycle proof. Present an existing stopped or unknown installation accurately and preserve it if handoff evidence is insufficient.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Build, inventory, and seal one version while the incumbent continues serving. Keep earlier receipt and source-reader behavior available to recover in-flight operations.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Confirm graceful shutdown and released ownership. If the old stable name is a real directory, record both names and move it by an exclusive same-volume rename to the reserved previous location. Existing managed releases under releases/<id> stay where they are. Complete the existing migration check/run/test handoff as required.",
+          "rollbackable": false,
+          "prerequisiteFlags": [
+            "Code placement remains recoverable. A data-mutating migration may limit restart of the predecessor."
+          ]
+        },
+        {
+          "order": 4,
+          "action": "Install the stable alias, verify new authenticated readiness and commit selection. Use the recorded link and selected release to finish forward after a crash, or restore the placement and restart the incumbent when safe.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "Rollback requires confirmed new process exit and demonstrated old-data compatibility."
+          ]
+        },
+        {
+          "order": 5,
+          "action": "After the registered successor is ready, the predecessor is closed, and any earlier launcher/TUI/control actor has released its files, retire only the recorded owned prior code. Resume bounded retirement from the persisted cleanup record after interruption.",
+          "rollbackable": false
+        }
+      ],
+      "backwardCompat": "Use one resolver that reads unchanged bundle and old managed dev receipts as well as new dev bindings. Continue unfinished old-format attempts through their old-format reconciliation. First new-format use requires the updated verified launcher and IDE artifacts. Existing wire APIs, socket and public status fields are preserved. Earlier assets may require refreshing before they can manage a new-layout dev install.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Timestamped version with private release lookup",
+        "oneLineSummary": "Build in the final directory and add a private mapping from release identity to its verified version directory.",
+        "approach": "Keep one per-attempt build tree at the requested timestamped path. A private release binding identifies the verified physical directory for existing receipt and launch consumers. The stable symlink is switched during the existing managed operation, with a durable cutover record covering shutdown, launch and cleanup.",
+        "pros": [
+          "Preserves source-derived release IDs and public IDE interfaces.",
+          "Supports direct restart, recovery and pre-activation verification by release identity.",
+          "Eliminates the second file tree."
+        ],
+        "cons": [
+          "Adds a small private binding and a cutover checkpoint.",
+          "Requires admission for the new dev layout and compatibility with old installed receipts."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Timestamped version fields on controller selection",
+        "oneLineSummary": "Carry the version directory directly in selected and pending controller records.",
+        "approach": "Use the same timestamped directory and stable link, but persist addresses directly in the selected installation and candidate operation records. Have controlled launch and recovery resolve paths through the current controller revision.",
+        "pros": [
+          "Concentrates directory bindings in the controller snapshot.",
+          "Eliminates the second file tree."
+        ],
+        "cons": [
+          "Changes controller schema and readers.",
+          "Complicates resolving an already prepared candidate before selection and reopening predecessor evidence after interruption."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Viable, with wider persistent schema coupling."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "dev-daemon-cutover",
+      "narrative": "The incumbent stays live during source preparation. The diagram shows the durability and ownership checks around switching the alias and the point at which predecessor retirement becomes safe.",
+      "participants": [
+        {
+          "id": "manager",
+          "label": "Installer manager",
+          "description": "Holds the installation operation lock and controls the cutover."
+        },
+        {
+          "id": "candidate",
+          "label": "Timestamped build directory",
+          "description": "Holds the accepted source and verified runtime files used by the successor."
+        },
+        {
+          "id": "prior",
+          "label": "Incumbent daemon",
+          "description": "Serves requests until its authenticated graceful shutdown completes."
+        },
+        {
+          "id": "disk",
+          "label": "Link and operation records",
+          "description": "Persist path identities and the steps required to reconcile an interrupted switch."
+        },
+        {
+          "id": "next",
+          "label": "Successor daemon",
+          "description": "Takes the released data lease and proves exact readiness on the existing endpoint."
+        }
+      ],
+      "messages": [
+        {
+          "from": "manager",
+          "to": "candidate",
+          "label": "Sync, build and verify in place",
+          "description": "Run the pinned build in the timestamped location before any downtime.",
+          "kind": "call"
+        },
+        {
+          "from": "candidate",
+          "to": "manager",
+          "label": "Return closed, durable preparation proof",
+          "description": "Bind the source, controls, inventory and canonical directory.",
+          "kind": "call"
+        },
+        {
+          "from": "manager",
+          "to": "disk",
+          "label": "Record expected predecessor and candidate",
+          "description": "Persist the cutover intent and confirm both owned paths.",
+          "kind": "call"
+        },
+        {
+          "from": "manager",
+          "to": "prior",
+          "label": "Request graceful shutdown",
+          "description": "Send authenticated IPC to the exact current instance.",
+          "kind": "call"
+        },
+        {
+          "from": "prior",
+          "to": "manager",
+          "label": "Confirm exit and data release",
+          "description": "Retain matching shutdown evidence before any link change.",
+          "kind": "return"
+        },
+        {
+          "from": "manager",
+          "to": "candidate",
+          "label": "Complete admitted migration if required",
+          "description": "Use existing hooks and record their results before serving.",
+          "kind": "call"
+        },
+        {
+          "from": "manager",
+          "to": "disk",
+          "label": "Switch and flush daemon symlink",
+          "description": "Update the link to the recorded verified target before activation.",
+          "kind": "call"
+        },
+        {
+          "from": "manager",
+          "to": "next",
+          "label": "Launch canonical successor",
+          "description": "Use its verified runtime and the existing data ownership admission.",
+          "kind": "call"
+        },
+        {
+          "from": "next",
+          "to": "manager",
+          "label": "Report exact ready instance",
+          "description": "Verify identity and endpoint before committing selected state.",
+          "kind": "return"
+        },
+        {
+          "from": "manager",
+          "to": "disk",
+          "label": "Commit selection and authorize retirement",
+          "description": "Clean only the identified previous code after successor readiness and earlier actor closure.",
+          "kind": "call"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone approved bugfix.",
+      "storiesCovered": [],
+      "findings": "Prior installer behavior informs the scope. There is no built sibling under this standalone issue.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on dev build and immutable candidate identity"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on installed control and lifecycle boundaries"
+    },
+    {
+      "id": "c3",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on recovery and native acceptance fixtures"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/ISSUE.md"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/installer/dev-payload.ts:150-177"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/installer/installed-receipt.ts:56-71"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/installer/manager.ts:543-578"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/installer/manager.ts:824-850"
+    },
+    {
+      "id": "c9",
+      "kind": "doc",
+      "ref": "https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/fcntl.2.html"
+    },
+    {
+      "id": "c10",
+      "kind": "doc",
+      "ref": "https://www.man7.org/linux/man-pages/man2/syncfs.2.html"
+    },
+    {
+      "id": "c11",
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/LLD.md:357-361"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "scripts/__tests__/installer-exact-manual-qualification.test.ts"
+    },
+    {
+      "id": "c13",
+      "kind": "code",
+      "ref": "scripts/__tests__/installer-exact-desktop.test.ts"
+    }
+  ]
+}

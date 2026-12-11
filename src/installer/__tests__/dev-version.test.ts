@@ -3,10 +3,11 @@ import { chmodSync, linkSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, r
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { assertOwnedDevVersionDirectory, ControllerStore } from '../controller-store.js';
-import { assertDevVersionBinding, createDevSourceOffer, devPreparationPaths, installedReceiptMode, parseDevPreparation, parseDevReleaseReceipt } from '../dev.js';
+import { assertDevVersionBinding, createDevSourceOffer, devPreparationPaths, parseDevPreparation, parseDevReleaseReceipt } from '../dev.js';
 import type { DevReleaseReceipt, DevVersionBinding, DevVersionDirectory } from '../dev.js';
 import { parseDevVersionInventory, verifyDevVersionInventory } from '../dev-version-inventory.js';
 import type { DevVersionInventory } from '../dev-version-inventory.js';
+import { readInstalledReceipt } from '../installed-receipt.js';
 import { resolveInstallationLocation } from '../location.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
 import { runtimeArchive } from '../runtime-policy.js';
@@ -43,6 +44,11 @@ test('timestamp allocation and receipt binding reject occupied names, foreign ro
       assert.throws(() => store.reserveDevVersion('op', now), { code: 'version-minute-busy' });
       assert.throws(() => assertOwnedDevVersionDirectory(location, { ...version, versionName: 'daemon-202602300000' }), { code: 'path-invalid' });
       assert.throws(() => assertOwnedDevVersionDirectory(location, { ...version, directoryIdentity: { ...version.directoryIdentity, inode: '1' } }), { code: 'candidate-conflict' });
+      const foreignHome = join(home, 'another-installation');
+      mkdirSync(join(foreignHome, versionName), { recursive: true, mode: 0o700 });
+      assert.throws(() => assertOwnedDevVersionDirectory(resolveInstallationLocation('another', { home: foreignHome }), version), { code: 'candidate-conflict' });
+      chmodSync(foreignHome, 0o777);
+      assert.throws(() => assertOwnedDevVersionDirectory(resolveInstallationLocation('another', { home: foreignHome }), version), { code: 'permissions-invalid' });
       const linked = { ...version, versionName: 'daemon-202612110103' };
       symlinkSync(directory, join(home, linked.versionName));
       assert.throws(() => store.reserveDevVersion('op', new Date('2026-12-11T01:03:00Z')), { code: 'version-minute-busy' });
@@ -102,17 +108,32 @@ test('new dev inventory validates contained npm workspace links and rejects out-
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
-test('legacy dev preparation records and bundle receipts retain their established paths', () => {
+test('legacy dev preparation records and bundle receipts retain their established paths', { skip: process.platform === 'win32' }, async () => {
   const record = { schemaVersion: 1, installationId: 'home', operationId: 'op', attemptId: 'attempt', sourceOffer,
-    workerNonce: 'a'.repeat(32), stage: 'accepted', ...devPreparationPaths('op', 'attempt') };
+    workerNonce: 'a'.repeat(32), stage: 'building', coordinatorRunId: 'run', ...devPreparationPaths('op', 'attempt') };
   const legacy = parseDevPreparation(record);
+  assert.deepEqual(legacy, record);
   assert.equal(legacy.checkoutRelativePath, 'dev/checkouts/attempt');
   assert.equal(legacy.stageRelativePath, 'install/staging/op-attempt');
   const version = parseDevPreparation({ ...record, schemaVersion: 2, ...devPreparationPaths('op', 'attempt', versionName),
     versionName, directoryIdentity: { device: '1', inode: '2' } });
   assert.equal(version.checkoutRelativePath, versionName);
   assert.equal(version.stageRelativePath, versionName);
-  assert.equal(installedReceiptMode(true, false), 'bundle');
-  assert.equal(installedReceiptMode(false, true), 'dev');
-  assert.throws(() => installedReceiptMode(true, true), { code: 'candidate-conflict' });
+  const home = root();
+  try {
+    const devDirectory = join(home, 'releases', sourceOffer.releaseId), bundleDirectory = join(home, 'releases', 'bundle-release');
+    mkdirSync(devDirectory, { recursive: true, mode: 0o700 }); mkdirSync(bundleDirectory, { mode: 0o700 });
+    const inventorySha256 = digest('fixture inventory');
+    const { manifest } = receiptFor(version, inventorySha256);
+    const devReceipt: DevReleaseReceipt = { schemaVersion: 2, mode: 'dev', sourceOffer, manifest, inventorySha256,
+      checkoutRelativePath: legacy.checkoutRelativePath };
+    const asset = (name: string) => ({ url: `https://fixture.invalid/${name}`, bytes: 1, sha256: digest(name) });
+    const payload = asset('payload.zip'), bundleManifest = { ...manifest, releaseId: 'bundle-release', payloadSha256: payload.sha256 };
+    const bundleReceipt = { schemaVersion: 2, publication: 'qualified', manifest: bundleManifest, inventorySha256, payload,
+      bootstrap: asset('bootstrap.mjs'), native: asset('control.node') };
+    writeFileSync(join(devDirectory, '.dev-release.json'), canonicalJson(devReceipt), { mode: 0o600 });
+    writeFileSync(join(bundleDirectory, '.release.json'), canonicalJson(bundleReceipt), { mode: 0o600 });
+    assert.deepEqual(await readInstalledReceipt(devDirectory, linux), { mode: 'dev', manifest, receipt: devReceipt });
+    assert.deepEqual(await readInstalledReceipt(bundleDirectory, linux), { mode: 'bundle', manifest: bundleManifest, descriptor: bundleReceipt });
+  } finally { rmSync(home, { recursive: true, force: true }); }
 });

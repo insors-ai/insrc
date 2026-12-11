@@ -1,0 +1,74 @@
+{
+  "kind": "insrc-s1-t10-bootstrap-monitor-refusal-v1",
+  "qualification": false,
+  "sourceCommit": "590684b98ed283a33fe967c4ec65c8bc06441f40",
+  "run": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t10-fresh-candidate-build",
+    "build": {
+      "exitCode": 2,
+      "elapsedMs": 306339,
+      "stdout": "{\"phase\": \"unavailable\", \"error\": \"child-descendant-unavailable\", \"scope\": \"development-build-only\"}\n",
+      "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000Note: switching to '57240647dec281df92550b332df92d097940baf9'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\n"
+    },
+    "jobId": "31be1f5f-c364-4dad-82a0-881dc3c365d1",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ],
+    "hostReceivedAt": 1796732732354
+  },
+  "inspection": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t10-private-install-progress",
+    "inspection": {
+      "exitCode": 0,
+      "elapsedMs": 3650,
+      "stdout": "{\"work\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19\",\"actors\":[],\"npmTail\":\"0 verbose cli /home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node /home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/runtime/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/lib/node_modules/npm/bin/npm-cli.js\\n1 info using npm@10.9.4\\n2 info using node@v22.22.1\\n3 silly config load:file:/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/runtime/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/lib/node_modules/npm/npmrc\\n4 silly config load:file:/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/candidate/.npmrc\\n5 silly config load:file:/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/user.npmrc\\n6 silly config load:file:/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/global.npmrc\\n7 verbose title npm run typecheck:tools\\n8 verbose argv \\\"run\\\" \\\"typecheck:tools\\\"\\n9 verbose logfile logs-max:10 dir:/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/npm-cache/_logs/2026-12-08T12_25_02_005Z-\\n10 verbose logfile /home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/npm-cache/_logs/2026-12-08T12_25_02_005Z-debug-0.log\\n11 silly logfile done cleaning log files\\n12 verbose cwd /home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-8b8d65fe-d51e-4aec-a369-aea5cd57fa19/candidate\\n13 verbose os Linux 6.18.58.1-microsoft-standard-WSL2\\n14 verbose node v22.22.1\\n15 verbose npm  v10.9.4\\n16 verbose exit 0\\n17 info ok\\n\"}\n",
+      "stderr": ""
+    },
+    "jobId": "fbffb1b1-9179-43cf-93d9-039844afeaa4",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ],
+    "hostReceivedAt": 1796732766163
+  },
+  "disposition": "The bootstrap-only monitor refused an adopted descendant after Node returned. This is not passing closure evidence. A separate build-role owner now records naturally exited adopted children, requires zero exit status and actual ECHILD, and refuses surviving or failed descendants. The authenticated T9 monitor remains unchanged."
+}

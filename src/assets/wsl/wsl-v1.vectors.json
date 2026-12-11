@@ -1,0 +1,3118 @@
+{
+  "version": 1,
+  "description": "Synthetic reviewed wire values, not observed inventory or signature/qualification proof. These literal fixtures are independent of the schema generator and codec.",
+  "selection": {
+    "version": 1,
+    "profileId": "work-profile",
+    "generation": 7,
+    "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+    "distributionName": "Ubuntu Work",
+    "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+    "linuxUser": "developer",
+    "linuxUid": 1000,
+    "linuxHome": "/home/developer",
+    "filesystemPolicy": "wsl-linux"
+  },
+  "binding": {
+    "version": 1,
+    "profileId": "work-profile",
+    "generation": 7,
+    "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+    "distributionName": "Ubuntu Work",
+    "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+    "linuxUser": "developer",
+    "linuxUid": 1000,
+    "linuxHome": "/home/developer",
+    "filesystemPolicy": "wsl-linux",
+    "installationId": "12345678-1234-4123-8123-123456789abc",
+    "stateRoot": "/home/developer/.insrc/qualification-fixture"
+  },
+  "observation": {
+    "hostBuild": "synthetic-windows-build",
+    "hostArch": "x64",
+    "wslVersion": "synthetic-wsl-version",
+    "distributionMode": 2,
+    "kernelRelease": "synthetic-microsoft-standard-WSL2",
+    "distributionRelease": "Synthetic Linux",
+    "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+    "linuxArch": "x64",
+    "filesystemType": "ext4",
+    "capabilityProfile": "synthetic-unqualified-profile"
+  },
+  "release": {
+    "version": 1,
+    "installationId": "12345678-1234-4123-8123-123456789abc",
+    "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+    "linuxTarget": "linux-x64",
+    "nodeVersion": "22.22.1",
+    "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+    "qualificationProfile": "synthetic-unqualified-profile"
+  },
+  "evidence": {
+    "version": 1,
+    "profileId": "work-profile",
+    "bindingGeneration": 7,
+    "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+    "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+    "suite": "S1/native/synthetic-unavailable",
+    "result": "unavailable",
+    "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+    "actorsClosed": false
+  },
+  "qualificationGrant": {
+    "version": 1,
+    "domain": "wsl-qualification-v1",
+    "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+    "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+    "harnessFingerprint": "7777777777777777777777777777777777777777777777777777777777777777",
+    "installationId": "12345678-1234-4123-8123-123456789abc",
+    "fixtureNamespaceDigest": "8888888888888888888888888888888888888888888888888888888888888888",
+    "admissionPolicyDigest": "9999999999999999999999999999999999999999999999999999999999999999",
+    "sequence": 11
+  },
+  "activationGrant": {
+    "version": 1,
+    "domain": "wsl-activation-v1",
+    "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+    "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+    "admissionPolicyDigest": "9999999999999999999999999999999999999999999999999999999999999999",
+    "deliveryReceiptDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sequence": 12
+  },
+  "lexicalRejections": [
+    {
+      "name": "duplicate plain key",
+      "json": "{\"version\":1,\"version\":1}",
+      "reason": "duplicate-key"
+    },
+    {
+      "name": "duplicate escaped spelling",
+      "json": "{\"version\":1,\"\\u0076ersion\":1}",
+      "reason": "duplicate-key"
+    },
+    {
+      "name": "nested duplicate",
+      "json": "{\"selection\":{\"profileId\":\"a\",\"profileId\":\"b\"}}",
+      "reason": "duplicate-key"
+    },
+    {
+      "name": "lone high surrogate",
+      "json": "{\"profileId\":\"\\ud800\"}",
+      "reason": "unicode"
+    },
+    {
+      "name": "lone low surrogate key",
+      "json": "{\"\\udfff\":1}",
+      "reason": "unicode"
+    },
+    {
+      "name": "unsafe positive integer",
+      "json": "{\"generation\":9007199254740993}",
+      "reason": "unsafe-integer"
+    },
+    {
+      "name": "unsafe negative integer",
+      "json": "{\"generation\":-9007199254740993}",
+      "reason": "unsafe-integer"
+    },
+    {
+      "name": "fraction hidden by rounding",
+      "json": "{\"generation\":1.0000000000000001}",
+      "reason": "unsafe-integer"
+    },
+    {
+      "name": "overflow exponent",
+      "json": "{\"generation\":1e400}",
+      "reason": "unsafe-integer"
+    },
+    {
+      "name": "fraction",
+      "json": "{\"generation\":1.5}",
+      "reason": "unsafe-integer"
+    },
+    {
+      "name": "trailing content",
+      "json": "{}true",
+      "reason": "json"
+    }
+  ],
+  "contexts": [
+    {
+      "kind": "selection",
+      "selection": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      }
+    },
+    {
+      "kind": "enrolled",
+      "binding": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      }
+    }
+  ],
+  "enrollmentIntent": {
+    "version": 1,
+    "enrollmentId": "abcdef12-3456-4567-8567-123456789abc",
+    "selection": {
+      "version": 1,
+      "profileId": "work-profile",
+      "generation": 7,
+      "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+      "distributionName": "Ubuntu Work",
+      "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+      "linuxUser": "developer",
+      "linuxUid": 1000,
+      "linuxHome": "/home/developer",
+      "filesystemPolicy": "wsl-linux"
+    },
+    "bootstrapArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "installationPurpose": "qualification"
+  },
+  "admissionRefs": [
+    {
+      "role": "installer",
+      "authenticatedArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "role": "qualification",
+      "signedGrantDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "role": "production",
+      "signedGrantDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "schemaCases": [
+    {
+      "name": "WslSelectionV1: zero authority and RID",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0-0",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: zero authority and RID",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0-0",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: maximum decimal authority",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-4294967295-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: maximum decimal authority",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-4294967295-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: maximum RID",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-4294967295",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: maximum RID",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-4294967295",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: hex authority lower boundary",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x000100000000-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: hex authority lower boundary",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x000100000000-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: hex authority upper boundary",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0xffffffffffff-4294967295",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: hex authority upper boundary",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0xffffffffffff-4294967295",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: uppercase hex digits",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x0001ABCDEF00-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: uppercase hex digits",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x0001ABCDEF00-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: fifteen subauthorities",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: fifteen subauthorities",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: RID overflow",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-4294967296",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: RID overflow",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-4294967296",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: ten digit RID overflow",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-9999999999",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: ten digit RID overflow",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-9999999999",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: decimal authority must use hex",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-4294967296-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: decimal authority must use hex",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-4294967296-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: authority beyond 48 bits",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-281474976710656-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: authority beyond 48 bits",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-281474976710656-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: authority leading zero",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-05-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: authority leading zero",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-05-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: RID leading zero",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-01",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: RID leading zero",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-01",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: zero RID leading zero",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-00",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: zero RID leading zero",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-00",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: hex below threshold",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x0000ffffffff-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: hex below threshold",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x0000ffffffff-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: hex too short",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x00100000000-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: hex too short",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x00100000000-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: hex too long",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x1000000000000-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: hex too long",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x1000000000000-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: hex invalid digit",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x00010000000g-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: hex invalid digit",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-0x00010000000g-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: missing RID",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: missing RID",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: sixteen subauthorities",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: sixteen subauthorities",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1: wrong revision",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-2-5-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslBindingV1: wrong revision",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-2-5-1",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "sid"
+    },
+    {
+      "name": "WslSelectionV1.profileId: suffix LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile\n",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: embedded LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "w\nork-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: suffix CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile\r",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: embedded CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "w\rork-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: suffix CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile\r\n",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: embedded CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "w\r\nork-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: suffix U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile ",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: embedded U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "w ork-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: suffix U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile ",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.profileId: embedded U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "w ork-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: suffix LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001\n",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: embedded LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S\n-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: suffix CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001\r",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: embedded CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S\r-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: suffix CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001\r\n",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: embedded CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S\r\n-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: suffix U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001 ",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: embedded U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S -1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: suffix U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001 ",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.windowsOwnerSid: embedded U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S -1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: suffix LF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc\n",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: embedded LF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "1\n2345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: suffix CR",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc\r",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: embedded CR",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "1\r2345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: suffix CRLF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc\r\n",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: embedded CRLF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "1\r\n2345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: suffix U+2028",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc ",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: embedded U+2028",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "1 2345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: suffix U+2029",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc ",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.installationId: embedded U+2029",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "1 2345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: suffix LF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef\n",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: embedded LF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "8\n7654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: suffix CR",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef\r",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: embedded CR",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "8\r7654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: suffix CRLF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef\r\n",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: embedded CRLF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "8\r\n7654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: suffix U+2028",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef ",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: embedded U+2028",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "8 7654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: suffix U+2029",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef ",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.bootId: embedded U+2029",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "8 7654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: suffix LF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000\n",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: embedded LF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0\n000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: suffix CR",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000\r",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: embedded CR",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0\r000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: suffix CRLF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000\r\n",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: embedded CRLF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0\r\n000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: suffix U+2028",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000 ",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: embedded U+2028",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0 000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: suffix U+2029",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000 ",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.manifestDigest: embedded U+2029",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0 000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: suffix LF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567\n",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: embedded LF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0\n123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: suffix CR",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567\r",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: embedded CR",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0\r123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: suffix CRLF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567\r\n",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: embedded CRLF",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0\r\n123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: suffix U+2028",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567 ",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: embedded U+2028",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0 123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: suffix U+2029",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0123456789abcdef0123456789abcdef01234567 ",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslReleaseIdentityV1.sourceCommit: embedded U+2029",
+      "schema": "WslReleaseIdentityV1",
+      "value": {
+        "version": 1,
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "sourceCommit": "0 123456789abcdef0123456789abcdef01234567",
+        "linuxTarget": "linux-x64",
+        "nodeVersion": "22.22.1",
+        "manifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "archiveDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "runtimeDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "nativeFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "qualificationProfile": "synthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: suffix LF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile\n"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: embedded LF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "s\nynthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: suffix CR",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile\r"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: embedded CR",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "s\rynthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: suffix CRLF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile\r\n"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: embedded CRLF",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "s\r\nynthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: suffix U+2028",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile "
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: embedded U+2028",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "s ynthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: suffix U+2029",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile "
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEnvironmentObservation.capabilityProfile: embedded U+2029",
+      "schema": "WslEnvironmentObservation",
+      "value": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "s ynthetic-unqualified-profile"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: suffix LF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture\n"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: embedded LF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/\nhome/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: suffix CR",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture\r"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: embedded CR",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/\rhome/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: suffix CRLF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture\r\n"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: embedded CRLF",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/\r\nhome/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: suffix U+2028",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture "
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: embedded U+2028",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/ home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: suffix U+2029",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture "
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslBindingV1.stateRoot: embedded U+2029",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/ home/developer/.insrc/qualification-fixture"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: suffix LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer\n",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: embedded LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/\nhome/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: suffix CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer\r",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: embedded CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/\rhome/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: suffix CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer\r\n",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: embedded CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/\r\nhome/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: suffix U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer ",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: embedded U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/ home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: suffix U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer ",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.linuxHome: embedded U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/ home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: suffix LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work\n",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: embedded LF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "U\nbuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: suffix CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work\r",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: embedded CR",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "U\rbuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: suffix CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work\r\n",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: embedded CRLF",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "U\r\nbuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: suffix U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work ",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: embedded U+2028",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "U buntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: suffix U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work ",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1.distributionName: embedded U+2029",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "U buntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: suffix LF",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S1/native/synthetic-unavailable\n",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: embedded LF",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S\n1/native/synthetic-unavailable",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: suffix CR",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S1/native/synthetic-unavailable\r",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: embedded CR",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S\r1/native/synthetic-unavailable",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: suffix CRLF",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S1/native/synthetic-unavailable\r\n",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: embedded CRLF",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S\r\n1/native/synthetic-unavailable",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": false,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: suffix U+2028",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S1/native/synthetic-unavailable ",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: embedded U+2028",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S 1/native/synthetic-unavailable",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: suffix U+2029",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S1/native/synthetic-unavailable ",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslEvidenceV1.suite: embedded U+2029",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S 1/native/synthetic-unavailable",
+        "result": "unavailable",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": true,
+      "group": "string-boundary"
+    },
+    {
+      "name": "WslSelectionV1: reject installationId",
+      "schema": "WslSelectionV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc"
+      },
+      "valid": false,
+      "group": "shape"
+    },
+    {
+      "name": "WslBindingV1: reject version",
+      "schema": "WslBindingV1",
+      "value": {
+        "version": 2,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      },
+      "valid": false,
+      "group": "shape"
+    },
+    {
+      "name": "WslEvidenceV1: reject result",
+      "schema": "WslEvidenceV1",
+      "value": {
+        "version": 1,
+        "profileId": "work-profile",
+        "bindingGeneration": 7,
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "suite": "S1/native/synthetic-unavailable",
+        "result": "skipped",
+        "logDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "actorsClosed": false
+      },
+      "valid": false,
+      "group": "shape"
+    },
+    {
+      "name": "WslQualificationGrantV1: reject domain",
+      "schema": "WslQualificationGrantV1",
+      "value": {
+        "version": 1,
+        "domain": "wsl-activation-v1",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "harnessFingerprint": "7777777777777777777777777777777777777777777777777777777777777777",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "fixtureNamespaceDigest": "8888888888888888888888888888888888888888888888888888888888888888",
+        "admissionPolicyDigest": "9999999999999999999999999999999999999999999999999999999999999999",
+        "sequence": 11
+      },
+      "valid": false,
+      "group": "shape"
+    },
+    {
+      "name": "WslActivationGrantV1: reject domain",
+      "schema": "WslActivationGrantV1",
+      "value": {
+        "version": 1,
+        "domain": "wsl-qualification-v1",
+        "artifactFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "environmentFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "admissionPolicyDigest": "9999999999999999999999999999999999999999999999999999999999999999",
+        "deliveryReceiptDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 12
+      },
+      "valid": false,
+      "group": "shape"
+    },
+    {
+      "name": "WslAdmissionRefV1: reject signedGrantDigest",
+      "schema": "WslAdmissionRefV1",
+      "value": {
+        "role": "installer",
+        "authenticatedArtifactDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "signedGrantDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": false,
+      "group": "shape"
+    }
+  ],
+  "schemaCasesDescription": "Self-contained expected accept/refuse cases: select schema by name using its definition ref and validate the complete value. Valid means data shape only, never identity/signature/admission authority. Unicode line separators remain valid data in explicitly permissive text/POSIX path fields."
+}

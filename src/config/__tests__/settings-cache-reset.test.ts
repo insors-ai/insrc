@@ -86,7 +86,7 @@ test('settings-cache-reset.test.ts: a local and an analyze config cached before 
 	}
 
 	// main() resets both caches right after the boot reconcile, before any worker starts.
-	const index = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'daemon', 'index.ts'), 'utf8');
+	const index = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'daemon', 'main.ts'), 'utf8');
 	const reconcileAt = index.indexOf('reconcileConfigFile({ catalog: buildConfigCatalog(');
 	const localAt = index.indexOf('resetLocalProviderConfigCache();');
 	const analyzeAt = index.indexOf('resetAnalyzeConfigCache();');

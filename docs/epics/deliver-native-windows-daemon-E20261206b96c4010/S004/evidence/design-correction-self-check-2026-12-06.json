@@ -1,0 +1,130 @@
+{
+  "checkedAt": "2026-12-06T12:57:56.844962+00:00",
+  "artifact": {
+    "storyId": "s4",
+    "id": "LLD-b96c401021db48d8-s4",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/LLD.md",
+    "revision": 2,
+    "contentHash": "1b36c2c5a8909ed4a96db3f32f0bb1b9c77f5e7fe4dd9bddcddf6f2f918b2730",
+    "sha256": "591b1fe6426630265bae617e838a01e6c68f32802192576548950c3141e58a2d",
+    "status": "draft",
+    "hldRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "acceptanceCriteria": 5,
+    "proposedTests": 6,
+    "companions": [
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/sequence-diagram.html",
+        "kind": "diagram-mermaid",
+        "sha256": "020698981d2be37bced2dccf90f22d71ce7f977d731a0da10260924e5d5dc780"
+      }
+    ]
+  },
+  "approvedHldRevision": 4,
+  "hldContentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+  "currentShapeOwnershipScopeAcceptanceChecks": {
+    "storyId": "s4",
+    "acceptanceCriteria": 5,
+    "proposedTests": 6,
+    "checks": "passed"
+  },
+  "canonicalIntegrityAndAuthoredInputAndMarkdownParity": "passed",
+  "sharedApiDeclarationsMatchExactOwnerContract": true,
+  "provingTitles": [
+    {
+      "level": "contract",
+      "purpose": "Verify canonical locator/field catalog and untouched opaque JSON/SQL/prompt/credential strings.",
+      "subjects": [
+        "contract: WSL path mapping changes only declared fields"
+      ],
+      "fixturesNeeded": [
+        "Independent Unicode/case/URI/UNC/escape/mixed-distro vectors and unchanged current daemon payload fixtures."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Register only via repo.add, verify dependency closure/index updates and same Linux canonical identity/persistence.",
+      "subjects": [
+        "integration: WSL repository identity survives aliases watcher changes and reopen"
+      ],
+      "fixturesNeeded": [
+        "Disposable supported-language repos, symlink/mount substitution, watcher burst/rename/delete and daemon restart fixtures."
+      ]
+    },
+    {
+      "level": "live",
+      "purpose": "Actual indexing/graph/vector/DuckDB/tools/credentials/Ollama/CLI analysis/workflow/cancel cases pass with exact evidence.",
+      "subjects": [
+        "live: WSL full backend and serial provider workload matrix"
+      ],
+      "fixturesNeeded": [
+        "S1 native filesystem/runtime; isolated stores/keyring and actual authenticated local CLI/Ollama prerequisites; explicit live opt-in, serial provider calls and S2 closure."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Exercise actual remover/native admission and maintenance paths with copied/stale/wrong-deployment proof; no deletion/claim loss.",
+      "subjects": [
+        "integration: WSL cleanup rejects generic Linux and NTFS authority"
+      ],
+      "fixturesNeeded": [
+        "Disposable protected payloads/claims/leases/recovery records with independent before/after bytes, healthy/pressure/retention cases."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Run affected storage/watcher/provider/workflow/registry/cleanup regressions on exact outputs.",
+      "subjects": [
+        "integration: WSL workload integration preserves qualified native backend behavior"
+      ],
+      "fixturesNeeded": [
+        "Current Linux/macOS suites, no false pass from required skips or host-mounted backend fixtures."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prove actual workload entry routing and no user-store effects before production.",
+      "subjects": [
+        "integration: WSL full workload uses guarded isolated candidate authority"
+      ],
+      "fixturesNeeded": [
+        "Frozen candidate and distinct qualification/production anchors; independent user-store/open sentinels; changed final output/environment evidence negatives."
+      ]
+    }
+  ],
+  "crossReviewFindings": [
+    "XR-02"
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s4",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/sequence-diagram.html",
+      "kind": "diagram-mermaid",
+      "sha256": "020698981d2be37bced2dccf90f22d71ce7f977d731a0da10260924e5d5dc780",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s4-sequence-diagram.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "a04949bfa5dab1c077d39d55689991093a2bce69ad02c0eee9ab585558d7932f"
+    }
+  ],
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "findings": "Complete current ledger/source inventory: no earlier Story has PLAN/BUILD or implementation commits; all earlier LLDs are design candidates only. HLD r4 changes selection/grants/scopes/transport/status/receipt producer-consumer contracts, so this Story consumes the new owner contracts and must not copy old r2 schema or infer an earlier implementation. Existing source/Darwin/Linux and T6 work remain pre-Epic reuse with their own scopes; source baseline is unchanged. Later plan/build repeats this analysis against actual delivered earlier work, including callers, data relationships and compatibility.",
+    "sources": [
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+      "docs/handover/managed-temp-cleanup-t6-t7.md"
+    ]
+  },
+  "nativeQualification": "Not run; exact native context and product proving behavior remain unverified. Proposed tests are not passed results.",
+  "implementation": "No PLAN/BUILD or source changes; no LLD approval taken.",
+  "automatedReview": "Unavailable; author self-check only."
+}

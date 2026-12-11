@@ -1,0 +1,256 @@
+{
+  "recordedAt": "2026-12-07T07:03:42.786Z",
+  "sourceHashes": {
+    "scripts/wsl-environment-probe.sh": "d005f7fa221dd4886aa3592fe0a33e1ad7a767583ec3e2f4e30a2cb3562f3889",
+    "scripts/wsl-environment.ps1": "5fe852a3777680b59bff5d6cc223cd757b01641e30a90712b05712271369430e",
+    "src/native/wsl-environment/context-probe.cs": "2ffb150d0c53e94b79527101b6ffcd303d7a0b5d759af4e84777df057caef9f4",
+    "src/native/wsl-environment/observer.cs": "dd197418eb725e95e8aef9b91a33b29781c7ca636bc27b253b20fa8aaf7354a9",
+    "src/shared/wsl-environment.ts": "331829533c0b0e9e902ecda03dedf4ae9fa3f5e636bea1ea6edc2e05717c51db",
+    "src/shared/wsl-host-observation.ts": "9af2ec0b183045883f67298a9733a671ae989bc517d1741253ee558232abd2b1",
+    "src/shared/__tests__/wsl-environment.test.ts": "86a51e8936faa396e55ce6b873621d9670dc5c61165e87e44a23f98d4af01377",
+    "src/shared/__tests__/wsl-host-observation.test.ts": "297abfb074847eeba016207ba3a72128366ab39b77054bf252d7310b4740a0c1",
+    "scripts/__tests__/fixtures/wsl-linux-native-driver.py": "bccc8a609e05ddc4a42899428bbb73483f5d607b8b7c7c6cb7c101ff6d5769ac"
+  },
+  "runs": [
+    {
+      "results": {
+        "runId": "1d0f683b-75a4-4032-af52-a647c4866034",
+        "runtime": {
+          "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/shared/__tests__/wsl-codec.test.ts",
+          "src/shared/__tests__/wsl-environment.test.ts",
+          "src/shared/__tests__/wsl-evidence.test.ts",
+          "src/shared/__tests__/wsl-host-observation.test.ts",
+          "src/shared/__tests__/wsl-runtime-admission.test.ts"
+        ],
+        "requestedConcurrency": 2,
+        "effectiveConcurrency": 2,
+        "diagnosticFlags": [],
+        "liveTests": "unset",
+        "results": [
+          {
+            "file": "src/shared/__tests__/wsl-codec.test.ts",
+            "childId": "17289805-16c7-4a3c-b703-cb657732eace",
+            "log": ".insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/0-src_shared___tests___wsl-codec.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 8,
+                "pass": 8,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "src/shared/__tests__/wsl-environment.test.ts",
+            "childId": "f4faa67f-05cc-46c7-b9a5-b88515fa9029",
+            "log": ".insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/0-src_shared___tests___wsl-environment.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 3,
+                "pass": 3,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "src/shared/__tests__/wsl-evidence.test.ts",
+            "childId": "f55d33be-282a-4290-8ddd-ec834406cf5b",
+            "log": ".insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/1-src_shared___tests___wsl-evidence.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 5,
+                "pass": 5,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+            "childId": "6eb3b958-bcf6-479e-813b-5a8ed65dfe75",
+            "log": ".insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/2-src_shared___tests___wsl-host-observation.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 4,
+                "pass": 4,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+            "childId": "f08bf107-7382-4b11-8b31-002bfc62b55e",
+            "log": ".insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/3-src_shared___tests___wsl-runtime-admission.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 12,
+                "pass": 12,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/1d0f683b-75a4-4032-af52-a647c4866034/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    },
+    {
+      "results": {
+        "runId": "26c96a6d-925a-4105-bd4d-172e95db9172",
+        "runtime": {
+          "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/shared/__tests__/wsl-environment.test.ts",
+          "src/shared/__tests__/wsl-host-observation.test.ts"
+        ],
+        "requestedConcurrency": 2,
+        "effectiveConcurrency": 2,
+        "diagnosticFlags": [],
+        "liveTests": "unset",
+        "results": [
+          {
+            "file": "src/shared/__tests__/wsl-environment.test.ts",
+            "childId": "d9e28325-958e-4251-807a-9d065859d95e",
+            "log": ".insrc/tmp/test-harness/runs/26c96a6d-925a-4105-bd4d-172e95db9172/0-src_shared___tests___wsl-environment.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/26c96a6d-925a-4105-bd4d-172e95db9172/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 3,
+                "pass": 3,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          },
+          {
+            "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+            "childId": "2def9f11-b1d8-4a44-878e-327d1295a189",
+            "log": ".insrc/tmp/test-harness/runs/26c96a6d-925a-4105-bd4d-172e95db9172/0-src_shared___tests___wsl-host-observation.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/26c96a6d-925a-4105-bd4d-172e95db9172/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 4,
+                "pass": 4,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/26c96a6d-925a-4105-bd4d-172e95db9172/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    }
+  ],
+  "coverage": "32 focused cases passed; the 7 affected environment/host cases were rerun after final data-proposal cleanup. No required case was skipped or cancelled.",
+  "nativeEvidence": "s1-t5-native-development-2026-12-07.json",
+  "signedRegression": "s1-t5-t4-signed-regression-2026-12-07.json",
+  "checks": {
+    "strictActualNativeReportDecode": "pass",
+    "preparedNativeSourceHashes": "pass",
+    "genuineIndependentWindowsChallenge": "pass",
+    "SO_PEERPIDFDObserved": "pass",
+    "retainedRegistrationAcrossChallenge": "pass",
+    "privateFixtureReplacementRetained": "pass",
+    "pythonStartupAndBytecodeOverridesExcluded": "pass",
+    "unpreparedTemplateRefusesBeforeEffects": "pass",
+    "proposalCannotSupplyExecutable": "pass",
+    "gitDiffCheck": "pass"
+  },
+  "limits": [
+    "Development proof is not release-owned packaging or qualification",
+    "Native nested/foreign mount fault injection matrix remains t16; synthetic topology checks and real host-mount/symlink refusals ran",
+    "Complete owned Node/all-native candidate qualification remains t17",
+    "Earlier historical dev residue is not claimed retired",
+    "Whole-Story BUILD approval remains deferred"
+  ]
+}

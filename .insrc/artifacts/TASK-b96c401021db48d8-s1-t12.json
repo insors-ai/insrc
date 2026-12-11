@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b8979511-9870-43b9-ba4b-ee26b075ddaf",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.496Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Gate installed shell/runtime wrappers before fallback or dispatch",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "5404507b5f5f0cced90d7c4f2ccb4f7b6dd8cd0ea06893c8461f55935cec2b59",
+        "at": "2026-12-06T15:05:08.496Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.498Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Gate installed shell/runtime wrappers before fallback or dispatch",
+    "summary": "Integrate S1 role-aware admission into scripts/node-runtime-env.sh, scripts/insrc, scripts/insrc-mcp and scripts/daemon-ctl.sh plus authenticated runtime resolution. Keep Linux artifact target versus WSL deployment policy separate; source routing cannot replace installer authority.",
+    "size": "M",
+    "order": 12,
+    "acceptanceChecks": [
+      "Fixed installer/bootstrap routes work without selected payload/daemon; source/bundle application routes require exact enrolled binding/runtime/policy and qualification or production grant before effects/fallback.",
+      "Reject changed/corrupt/absent trust/context and environment-selected bypasses before package install/build, runtime fallback, protected dispatch or store startup; possibly-written errors are not retried.",
+      "Preserve native Linux/macOS verified runtime behavior, original shell public filenames and existing source journal/recovery/rollback floors. No S5 lane controller or Windows IDE provisioning changes."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "integration: installed WSL entries refuse before fallback or startup effects"
+      }
+    ],
+    "planTaskId": "t12"
+  },
+  "citations": []
+}

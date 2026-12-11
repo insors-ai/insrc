@@ -1,0 +1,470 @@
+{
+  "checkedAt": "2026-12-06T10:32:17.034Z",
+  "hld": {
+    "id": "HLD-b96c401021db48d8",
+    "status": "approved",
+    "revision": 2,
+    "contentHash": "8413db91f636d52779e3024d101920d70b76c425b1a8673f4921915110b80022"
+  },
+  "lld": {
+    "id": "LLD-b96c401021db48d8-s1",
+    "status": "draft",
+    "revision": 1,
+    "contentHash": "bd98e400e80ecce956c4aa00ad51ebe19c69ccf8bbe179ac5afed9621f438aad"
+  },
+  "checks": {
+    "sharedReferences": [],
+    "ownership": [],
+    "acceptanceMapping": [],
+    "typeOnlySignatures": [],
+    "erSource": [],
+    "sequenceSource": []
+  },
+  "verbatimHldSlice": true,
+  "hldEffectiveHashMatches": true,
+  "acceptanceCriteriaMapped": 3,
+  "proposedProvingTitles": 11,
+  "ownedContracts": [
+    "sc1",
+    "sc2"
+  ],
+  "firstEpicStoryInventory": "No prior implementation/BUILD for this Epic. Current baseline b255b46b3; T6 and Linux runtime work are prior reuse, not WSL delivery.",
+  "alternatives": {
+    "judgments": [
+      {
+        "alternativeId": "a1",
+        "winnerRank": 1,
+        "constraintScore": [
+          {
+            "constraintId": "ac1",
+            "verdict": "partial",
+            "notes": "Contract covers exact WSL preflight and complete native inventory; actual VM baseline/build/load evidence remains unavailable and must gate admission."
+          },
+          {
+            "constraintId": "ac2",
+            "verdict": "satisfies",
+            "notes": "Separate immutable binding and live verifier refuse wrong context/runtime with no fallback."
+          },
+          {
+            "constraintId": "ac3",
+            "verdict": "satisfies",
+            "notes": "Adds WSL deployment guard without changing Linux target/selector or Darwin installer authorities; focused compatibility regressions required."
+          },
+          {
+            "constraintId": "sc1",
+            "verdict": "satisfies",
+            "notes": "Preserves every V1 binding/observation field and explicit registered distribution/non-root user ownership."
+          },
+          {
+            "constraintId": "sc2",
+            "verdict": "satisfies",
+            "notes": "Reuses signed Linux release/runtime qualification and separates exact WSL evidence from production enablement."
+          },
+          {
+            "constraintId": "k1",
+            "verdict": "partial",
+            "notes": "Exact native baseline required; actual Windows/WSL preflight still unavailable."
+          },
+          {
+            "constraintId": "k2",
+            "verdict": "satisfies",
+            "notes": "Reuse authenticated Linux Node22.22.1/npm and existing release/runtime inventory with no ambient fallback."
+          },
+          {
+            "constraintId": "k3",
+            "verdict": "partial",
+            "notes": "S1 preserves boot/context identities and fences uncertainty; exact retained daemon/descendant lifetime implementation is S2."
+          },
+          {
+            "constraintId": "k4",
+            "verdict": "partial",
+            "notes": "Binding/private context admission supplied here; live daemon-peer/session authentication is S3."
+          },
+          {
+            "constraintId": "k5",
+            "verdict": "satisfies",
+            "notes": "No host/CLI store access, method/payload change or second selector; only disposable S1 native fixtures."
+          },
+          {
+            "constraintId": "k6",
+            "verdict": "partial",
+            "notes": "S1 pins Linux filesystem build/runtime/state fixtures; full repositories/providers/workloads are S4."
+          },
+          {
+            "constraintId": "k7",
+            "verdict": "partial",
+            "notes": "No install/update/rollback/uninstall transaction implementation; S5 consumes the binding/provenance."
+          },
+          {
+            "constraintId": "k8",
+            "verdict": "partial",
+            "notes": "Shared schema/vectors prepared for clients; terminal/MCP/IDE user-flow delivery belongs to S6/S7."
+          },
+          {
+            "constraintId": "k9",
+            "verdict": "partial",
+            "notes": "Exact sc2 inputs/cases/closure defined, but actual WSL runtime evidence and later complete suite remain required."
+          },
+          {
+            "constraintId": "k10",
+            "verdict": "satisfies",
+            "notes": "Preserve qualified Linux/macOS contracts and separate WSL deployment support."
+          },
+          {
+            "constraintId": "k11",
+            "verdict": "satisfies",
+            "notes": "No new cloud REST or credential transfer; provider inventory only, live behavior remains S4."
+          },
+          {
+            "constraintId": "k12",
+            "verdict": "satisfies",
+            "notes": "No T7 admission, NTFS claim or destructive cleanup enablement; governed reconciliation remains S8."
+          }
+        ],
+        "rationale": "Best fit: sc1/sc2 are fully represented with minimal independent state, ac2 refusal and ac3 compatibility are explicit. ac1 remains evidence-gated, not asserted as delivered."
+      },
+      {
+        "alternativeId": "a2",
+        "winnerRank": 2,
+        "constraintScore": [
+          {
+            "constraintId": "ac1",
+            "verdict": "partial",
+            "notes": "Same live baseline/build evidence missing; a larger snapshot cannot establish it."
+          },
+          {
+            "constraintId": "ac2",
+            "verdict": "satisfies",
+            "notes": "Can enforce live checks if snapshot is never treated as authority."
+          },
+          {
+            "constraintId": "ac3",
+            "verdict": "partial",
+            "notes": "More mirrored release/runtime fields require compatibility coordination and stale projection handling."
+          },
+          {
+            "constraintId": "sc1",
+            "verdict": "satisfies",
+            "notes": "Immutable generation and required binding remain explicit."
+          },
+          {
+            "constraintId": "sc2",
+            "verdict": "satisfies",
+            "notes": "Existing selector remains authoritative, but its duplicated observation requires continuous revalidation."
+          },
+          {
+            "constraintId": "k1",
+            "verdict": "partial",
+            "notes": "Exact native baseline required; actual Windows/WSL preflight still unavailable."
+          },
+          {
+            "constraintId": "k2",
+            "verdict": "satisfies",
+            "notes": "Reuse authenticated Linux Node22.22.1/npm and existing release/runtime inventory with no ambient fallback."
+          },
+          {
+            "constraintId": "k3",
+            "verdict": "partial",
+            "notes": "S1 preserves boot/context identities and fences uncertainty; exact retained daemon/descendant lifetime implementation is S2."
+          },
+          {
+            "constraintId": "k4",
+            "verdict": "partial",
+            "notes": "Binding/private context admission supplied here; live daemon-peer/session authentication is S3."
+          },
+          {
+            "constraintId": "k5",
+            "verdict": "satisfies",
+            "notes": "No host/CLI store access, method/payload change or second selector; only disposable S1 native fixtures."
+          },
+          {
+            "constraintId": "k6",
+            "verdict": "partial",
+            "notes": "S1 pins Linux filesystem build/runtime/state fixtures; full repositories/providers/workloads are S4."
+          },
+          {
+            "constraintId": "k7",
+            "verdict": "partial",
+            "notes": "No install/update/rollback/uninstall transaction implementation; S5 consumes the binding/provenance."
+          },
+          {
+            "constraintId": "k8",
+            "verdict": "partial",
+            "notes": "Shared schema/vectors prepared for clients; terminal/MCP/IDE user-flow delivery belongs to S6/S7."
+          },
+          {
+            "constraintId": "k9",
+            "verdict": "partial",
+            "notes": "Exact sc2 inputs/cases/closure defined, but actual WSL runtime evidence and later complete suite remain required."
+          },
+          {
+            "constraintId": "k10",
+            "verdict": "partial",
+            "notes": "Mirrored release snapshots add compatibility/invalidation risk even with the existing selector retained."
+          },
+          {
+            "constraintId": "k11",
+            "verdict": "satisfies",
+            "notes": "No new cloud REST or credential transfer; provider inventory only, live behavior remains S4."
+          },
+          {
+            "constraintId": "k12",
+            "verdict": "satisfies",
+            "notes": "No T7 admission, NTFS claim or destructive cleanup enablement; governed reconciliation remains S8."
+          }
+        ],
+        "rationale": "Correct in principle but increases state and invalidation work without improving the native evidence limit."
+      },
+      {
+        "alternativeId": "a3",
+        "winnerRank": 3,
+        "constraintScore": [
+          {
+            "constraintId": "ac1",
+            "verdict": "partial",
+            "notes": "Same evidence limit, plus a new receipt authority must be qualified."
+          },
+          {
+            "constraintId": "ac2",
+            "verdict": "partial",
+            "notes": "Receipt validation alone cannot establish current host registration/boot; still requires bilateral verification."
+          },
+          {
+            "constraintId": "ac3",
+            "verdict": "partial",
+            "notes": "Additional enrollment key/version lifecycle expands integration surface."
+          },
+          {
+            "constraintId": "sc1",
+            "verdict": "satisfies",
+            "notes": "Host metadata still carries the complete required binding; Linux reports supplement it."
+          },
+          {
+            "constraintId": "sc2",
+            "verdict": "partial",
+            "notes": "A second signing/receipt mechanism is unnecessary beside current Linux trust/qualification and risks overlapping later gateway authentication."
+          },
+          {
+            "constraintId": "k1",
+            "verdict": "partial",
+            "notes": "Exact native baseline required; actual Windows/WSL preflight still unavailable."
+          },
+          {
+            "constraintId": "k2",
+            "verdict": "partial",
+            "notes": "A new enrollment receipt/key path must not substitute for current runtime/release authority; adds trust-isolation qualification."
+          },
+          {
+            "constraintId": "k3",
+            "verdict": "partial",
+            "notes": "S1 preserves boot/context identities and fences uncertainty; exact retained daemon/descendant lifetime implementation is S2."
+          },
+          {
+            "constraintId": "k4",
+            "verdict": "partial",
+            "notes": "Binding/private context admission supplied here; live daemon-peer/session authentication is S3."
+          },
+          {
+            "constraintId": "k5",
+            "verdict": "satisfies",
+            "notes": "No host/CLI store access, method/payload change or second selector; only disposable S1 native fixtures."
+          },
+          {
+            "constraintId": "k6",
+            "verdict": "partial",
+            "notes": "S1 pins Linux filesystem build/runtime/state fixtures; full repositories/providers/workloads are S4."
+          },
+          {
+            "constraintId": "k7",
+            "verdict": "partial",
+            "notes": "No install/update/rollback/uninstall transaction implementation; S5 consumes the binding/provenance."
+          },
+          {
+            "constraintId": "k8",
+            "verdict": "partial",
+            "notes": "Shared schema/vectors prepared for clients; terminal/MCP/IDE user-flow delivery belongs to S6/S7."
+          },
+          {
+            "constraintId": "k9",
+            "verdict": "partial",
+            "notes": "Exact sc2 inputs/cases/closure defined, but actual WSL runtime evidence and later complete suite remain required."
+          },
+          {
+            "constraintId": "k10",
+            "verdict": "satisfies",
+            "notes": "Preserve qualified Linux/macOS contracts and separate WSL deployment support."
+          },
+          {
+            "constraintId": "k11",
+            "verdict": "satisfies",
+            "notes": "No new cloud REST or credential transfer; provider inventory only, live behavior remains S4."
+          },
+          {
+            "constraintId": "k12",
+            "verdict": "satisfies",
+            "notes": "No T7 admission, NTFS claim or destructive cleanup enablement; governed reconciliation remains S8."
+          }
+        ],
+        "rationale": "Reject added receipt machinery: it duplicates trust mechanisms while leaving the actual live checks necessary."
+      }
+    ],
+    "winnerId": "a1",
+    "winnerRationale": "Choose a1 for satisfies on sc1/sc2/ac2/ac3, with ac1 explicitly partial until real WSL preflight/build/native checks pass. a2 adds snapshot compatibility risk (ac3 partial), and a3 adds a second receipt authority (sc2/ac2 partial). The smallest complete shape reuses existing release/runtime authority and adds only context binding/admission/evidence."
+  },
+  "authorChecklist": {
+    "results": [
+      {
+        "itemId": "sm1",
+        "verdict": "passed",
+        "evidence": "Contract summary describes only S1 environment binding/runtime and the unverified preflight limit."
+      },
+      {
+        "itemId": "sm2",
+        "verdict": "passed",
+        "evidence": "Leave contextRefs to the engine-derived HLD reference; do not copy the HLD framework summary."
+      },
+      {
+        "itemId": "cd1",
+        "verdict": "passed",
+        "evidence": "Four V1 interface names/signatures copied exactly from owned sc1/sc2; resolveOwnedToolchain and resolveSourceLaunch are existing analyzer/source-verified APIs."
+      },
+      {
+        "itemId": "cd2",
+        "verdict": "passed",
+        "evidence": "Type-level signatures with strict concrete fields and current optional existing parameters; no bodies or any."
+      },
+      {
+        "itemId": "cd3",
+        "verdict": "passed",
+        "evidence": "Concrete version-unsupported, wrong-context, unqualified, runtime-mismatch and recovery-required errors with observable conditions."
+      },
+      {
+        "itemId": "dm1",
+        "verdict": "passed",
+        "evidence": "Every dataModel callSites path appears in S1 context bundles; proposed new files are clearly marked future implementation locations."
+      },
+      {
+        "itemId": "dm2",
+        "verdict": "passed",
+        "evidence": "New-capability flavor; current runtime/selector/startup invariants still cited and preserved."
+      },
+      {
+        "itemId": "int1",
+        "verdict": "passed",
+        "evidence": "Only real sc1/sc2 referenced."
+      },
+      {
+        "itemId": "int2",
+        "verdict": "passed",
+        "evidence": "Approved HLD assigns both sc1/sc2 to s1; no sibling contract ownership changes."
+      },
+      {
+        "itemId": "ep1",
+        "verdict": "passed",
+        "evidence": "Failures have explicit detection/refusal; valid shared installations, Unicode, cold-start, reboot and direct WSL cases are separate."
+      },
+      {
+        "itemId": "ep2",
+        "verdict": "passed",
+        "evidence": "Detection describes API/handle/context/digest/read-back, codec, timeout and native case observations, not caller blame."
+      },
+      {
+        "itemId": "ep3",
+        "verdict": "passed",
+        "evidence": "New-capability flavor; compatibility invariants grounded in source runtime/routing/trust and HLD citations."
+      },
+      {
+        "itemId": "ts1",
+        "verdict": "passed",
+        "evidence": "All ac1/ac2/ac3 map to exact proving titles; native access/case absence is unavailable coverage."
+      },
+      {
+        "itemId": "ts2",
+        "verdict": "passed",
+        "evidence": "Existing node:test *.test.ts convention and owned coordinator used; no new test framework."
+      },
+      {
+        "itemId": "mg1",
+        "verdict": "passed",
+        "evidence": "New-capability: migration step automatically skipped; enrollment recovery is part of the new state contract."
+      },
+      {
+        "itemId": "mg2",
+        "verdict": "passed",
+        "evidence": "Existing function signatures, selectors, Linux/macOS behavior and payloads unchanged; only WSL admission added."
+      },
+      {
+        "itemId": "alt1",
+        "verdict": "passed",
+        "evidence": "Three alternatives, a1 is smallest complete binding/evidence addition."
+      },
+      {
+        "itemId": "alt2",
+        "verdict": "passed",
+        "evidence": "Expanded final judgment matrix includes ac1/ac2/ac3, sc1/sc2 and all k1–k12 for every alternative; partial marks explicitly preserve unbuilt sibling/evidence boundaries."
+      },
+      {
+        "itemId": "sbdry1",
+        "verdict": "passed",
+        "evidence": "No function bodies; API signatures/types and declarative enrollment ordering only."
+      },
+      {
+        "itemId": "sbdry2",
+        "verdict": "passed",
+        "evidence": "No implementation task list; file locations and exact test strategy define contract/evidence, not build sequencing."
+      },
+      {
+        "itemId": "sbdry3",
+        "verdict": "passed",
+        "evidence": "No HLD amendment: preserve WSL2/Linux filesystem, current runtime authority, candidate-only proof and disabled public support."
+      },
+      {
+        "itemId": "sbdry4",
+        "verdict": "passed",
+        "evidence": "Existing refs source/analyzer checked, new paths explicitly proposed, external Microsoft API limits verified. No invented successful baseline."
+      },
+      {
+        "itemId": "sbdry5",
+        "verdict": "passed",
+        "evidence": "S1 owns environment/enrollment/runtime/provenance only. S2 lifetimes, S3 production gateway/peer/framing, S4 workload/path/provider, S5 transactions, S6/S7 clients, S8 final support/cleanup handoff remain with owners."
+      }
+    ]
+  },
+  "companions": [
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/er-model.html",
+      "sha256": "3bd75babd6a1e4be6126b388b10b25a72908d9b16d5514e0a7470f74b78c9856"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/sequence-diagram.html",
+      "sha256": "c23418bdc306a10201c701260e114dd01c90e60e9f8a9691ca9b3f0a8b7c7a60"
+    }
+  ],
+  "visualChecks": [
+    {
+      "name": "er-model",
+      "rendered": true,
+      "fitActivated": true,
+      "svgCount": 1,
+      "errorElements": 0,
+      "fullSvgCaptured": true
+    },
+    {
+      "name": "sequence-diagram",
+      "rendered": true,
+      "fitActivated": true,
+      "svgCount": 1,
+      "errorElements": 0,
+      "fullSvgCaptured": true
+    }
+  ],
+  "visualInspection": "ER cardinalities and full enrollment sequence visually inspected from actual generated SVG renders in headless Chrome; original companion HTML unchanged. Local inspection images under /tmp/insrc-wsl-s1-visual-qa.",
+  "markdownParity": "Exact after normalizing only the two generated companion links from repo-root to local relative hrefs; daemon/check-out renderer link styles differ.",
+  "nativePreflight": {
+    "result": "unavailable",
+    "latestEvidence": "Prior Windows VM boot reached PIN sign-in; QGA/SSH did not respond. VM stopped after ACPI request. This turn did not boot or alter VM/WSL. Access question is pending; actual WSL/version/distro/kernel/user/mount/toolchain tuple is unverified.",
+    "consequence": "No native pass, public enablement or build admission. Initial Win11/WSL2/Ubuntu24.04 x64 tuple is a proposal, not an observed baseline."
+  },
+  "scope": "Design artifacts only; no production source implementation or native qualification performed.",
+  "automatedReview": "Unavailable while being rewritten; self-check evidence does not replace human approval."
+}

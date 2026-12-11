@@ -8,11 +8,26 @@ insrc_print_source_route() {
  insrc_resolve_source_launch "$state" "$expected" || rc=$?
  if [ "$rc" -eq 10 ]; then printf '%s\n' null; return 0; fi
  [ "$rc" -eq 0 ] || return "$rc"
+ if [ -n "${INSRC_WSL_OWNER_PID:-}" ]; then
+  "$bootstrap_node" --input-type=commonjs -e 'process.stdout.write(JSON.stringify({launchRoot:process.argv[1],controlRoot:process.argv[2]})+"\n")' "$ROOT" "$INSRC_SOURCE_CONTROL_ROOT"
+  return $?
+ fi
  printf '%s' "$INSRC_SOURCE_RESOLUTION" | "$bootstrap_node" --input-type=commonjs -e 'let t="";process.stdin.on("data",b=>t+=b);process.stdin.on("end",()=>{const m=JSON.parse(t);if(typeof m.manager?.root!=="string")throw Error("missing verified manager");process.stdout.write(JSON.stringify({launchRoot:process.argv[1],controlRoot:m.manager.root})+"\n")})' "$ROOT"
 }
 
 insrc_resolve_source_launch() {
  local state="$1" journal="$1/source-lifecycle/journal.json" verifier="$1/source-lifecycle/verifier.mjs"
+ if [ -n "${INSRC_WSL_OWNER_PID:-}" ]; then
+  local reply=''
+  [ "$state" = "$INSRC_ENTRY_STATE_ROOT" ] && insrc_wsl_entry_check || return 4
+  printf 'source-route-v1\n' >&"$INSRC_WSL_OWNER_WRITE" || return 4
+  insrc_wsl_field reply || return 4
+  [ "$reply" != ABSENT ] || return 10
+  [ "$reply" = ROUTE ] || return 4
+  insrc_wsl_field ROOT && insrc_wsl_field NODE_BIN && insrc_wsl_field INSRC_SOURCE_CONTROL_ROOT || return 4
+  return 0
+ fi
+ insrc_wsl_entry_check || return 4
  [ "$("$NODE_BIN" -p 'process.platform')" = linux ] || return 10
  [ -e "$journal" ] || [ -L "$journal" ] || return 10
  local logical resolved present selected_root selected_runtime

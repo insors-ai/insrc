@@ -1,0 +1,61 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "s1",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Actual implementation",
+        "satisfied": true,
+        "evidence": "Commit 5e9d60982 replaces PowerShell runspace hosting in bootstrap.cs with compiled Observe orchestration; PowerShell assembly imports are removed."
+      },
+      {
+        "check": "Authentication and explicit context",
+        "satisfied": true,
+        "evidence": "Signed inventory verification, retained asset handles and repeated digest checks remain. Dispatch uses fixed authenticated helpers, explicit distro/non-root user and unchanged independent context checks."
+      },
+      {
+        "check": "Bounds and owned closure",
+        "satisfied": true,
+        "evidence": "Bounded strict UTF-8 transport, warm/cold deadlines, scrubbed environments, worker job ownership and closure before positive output remain enforced."
+      },
+      {
+        "check": "Validation evidence",
+        "satisfied": true,
+        "evidence": "Updated signed fixtures exercise full observation and authentication/context refusals. native-default-policy-proof.json matches current bootstrap and fixture hashes and records successful default/Restricted/warm observations, bounded authentication timeout and fixture cleanup. Daemon typecheck passed; no tests were named or run by its trivial-build test gate."
+      },
+      {
+        "check": "Scope",
+        "satisfied": true,
+        "evidence": "Changes cover bootstrap orchestration, its fixtures and supporting records/documentation. Application admission, enrollment and daemon lifecycle machinery are unchanged."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "The compiled correction satisfies the approved scope, preserves the existing safeguards and has matching native development evidence.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10363,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "",
+        "exitCode": null,
+        "timedOut": false,
+        "durationMs": 0,
+        "outputTail": "",
+        "note": "no tests named for a trivial build",
+        "files": [],
+        "namedTests": []
+      },
+      "testRecord": "docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

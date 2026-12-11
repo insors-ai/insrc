@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ddb0cd5b-6210-46ed-a695-bebbe88ecf15",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.499Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Put direct daemon admission before effectful dependency loading",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t12",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "3a0cdf13a9882e45c44186746c88f25fe6fa579f42c31601d28a6c4d72b804c6",
+        "at": "2026-12-06T15:05:08.500Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.501Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Put direct daemon admission before effectful dependency loading",
+    "summary": "Restructure src/daemon/index.ts entry initialization so S1 verification runs before effectful/native imports, handler/store startup or fallback, while preserving out/daemon/index.js and current daemon behavior on qualified existing platforms.",
+    "size": "L",
+    "order": 13,
+    "acceptanceChecks": [
+      "Direct compiled daemon entry enforces the same exact role/context/grant as shell entry before first native load/store open or process side effect; independent sentinels prove actual module ordering rather than source-text order.",
+      "Preserve daemon IPC methods/payloads, registry-only repo membership, native lifecycle startup/recovery and database ownership; no S2 persistent owner, S3 transport or S5 operation-ledger work is introduced.",
+      "Development/test admission stays explicit and cannot impersonate installed qualification/production via env flags. Real WSL native evidence remains required in t16."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Direct daemon refusal precedes actual effectful/native import and first store-open sentinel"
+      }
+    ],
+    "planTaskId": "t13"
+  },
+  "citations": []
+}

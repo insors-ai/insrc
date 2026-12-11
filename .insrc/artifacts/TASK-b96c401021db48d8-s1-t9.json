@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a035589f-abaa-45e4-aa06-6346c8f94621",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.486Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Package the authenticated S1 bootstrap and fixed environment operations",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "5790aa146b61c208c8de5e43a52598c63319451425016873a06ddd7906dcb8a3",
+        "at": "2026-12-06T15:05:08.486Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.487Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Package the authenticated S1 bootstrap and fixed environment operations",
+    "summary": "Add proposed src/bin/insrc-wsl-environment.ts observe/enroll/verify/qualify developer/bootstrap operations and package the fixed host/Linux probes with release-owned Linux Node/npm. Integrate existing bootstrap/runtime asset packaging without introducing a general shell/control gateway.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "No host Node prerequisite or ambient Node/bash fallback; fixed bootstrap authentication and owned runtime precede dispatch and do not need installed application or daemon peer.",
+      "Verify canonical asset inventory/digests, preserved public filenames and immutable policy before measurement; reject changed/missing packaged bootstrap/runtime/probe assets.",
+      "Only approved fixed operations/argv are accepted; no arbitrary executable/path/purge or app forwarding. S3/S5 later consume this authority without a reverse dependency.",
+      "No package change enables WSL production support or introduces Windows-native daemon artifacts."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

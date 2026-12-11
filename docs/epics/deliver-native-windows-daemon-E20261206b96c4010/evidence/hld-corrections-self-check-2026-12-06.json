@@ -1,0 +1,281 @@
+{
+  "checkedAt": "2026-12-06T12:06:07.296347+00:00",
+  "epicHash": "b96c401021db48d8",
+  "sourceBaseline": "b255b46b3c18b8c091c609661a90114b84b10172",
+  "scope": "Shared-architecture correction only; downstream Story design correction is gated on HLD approval.",
+  "artifact": {
+    "id": "HLD-b96c401021db48d8",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+    "jsonPath": ".insrc/artifacts/HLD-b96c401021db48d8.json",
+    "revision": 4,
+    "contentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+    "sha256": "27999fdc5bd8a74e280ba8599f24b71f2307d0cd135515593c23fe06ab65ea0f",
+    "status": "draft",
+    "approved": false,
+    "runId": "wf-1796558545119-j0ohty"
+  },
+  "workflow": "insrc_workflow_step design.epic, six sequential steps, opaque state preserved; regenerated r4 after r3 visual-cardinality finding; no direct lifecycle patch",
+  "findings": [
+    {
+      "id": "XR-01",
+      "architectureStatus": "proposed correction in HLD r4",
+      "sections": [
+        "3. Admission states and authority",
+        "sc1",
+        "sc3",
+        "sc4"
+      ],
+      "downstreamStatus": "pending HLD approval, LLD regeneration and full-set cross-review",
+      "closed": false
+    },
+    {
+      "id": "XR-02",
+      "architectureStatus": "proposed correction in HLD r4",
+      "sections": [
+        "3. Qualification subject and no-byte-change activation",
+        "sc2",
+        "sc7"
+      ],
+      "downstreamStatus": "pending HLD approval, LLD regeneration and full-set cross-review",
+      "closed": false
+    },
+    {
+      "id": "XR-03",
+      "architectureStatus": "proposed correction in HLD r4",
+      "sections": [
+        "3. Exact shared transport, status and errors",
+        "sc6"
+      ],
+      "downstreamStatus": "pending HLD approval, LLD regeneration and full-set cross-review",
+      "closed": false
+    },
+    {
+      "id": "XR-04",
+      "architectureStatus": "proposed correction in HLD r4",
+      "sections": [
+        "3. Workflow completion versus delivery completion",
+        "sc7",
+        "rollout E"
+      ],
+      "downstreamStatus": "pending HLD approval, LLD regeneration and full-set cross-review",
+      "closed": false
+    },
+    {
+      "id": "XR-05",
+      "architectureStatus": "proposed correction in HLD r4",
+      "sections": [
+        "3. Actor ownership and persistent lifetime",
+        "sc3",
+        "rollout B/C"
+      ],
+      "downstreamStatus": "pending HLD approval, LLD regeneration and full-set cross-review",
+      "closed": false
+    },
+    {
+      "id": "XR-06",
+      "architectureStatus": "proposed correction in HLD r4",
+      "sections": [
+        "3. Exact shared transport, status and errors",
+        "sc4",
+        "sc6"
+      ],
+      "downstreamStatus": "pending HLD approval, LLD regeneration and full-set cross-review",
+      "closed": false
+    },
+    {
+      "id": "XR-07",
+      "architectureStatus": "proposed correction in HLD r4",
+      "sections": [
+        "3. Exact shared transport, status and errors",
+        "sc4",
+        "sc6",
+        "component/sequence definitions"
+      ],
+      "downstreamStatus": "pending HLD approval, LLD regeneration and full-set cross-review",
+      "closed": false
+    }
+  ],
+  "checks": {
+    "strictTypeScript": "passed on final shared declarations with exactOptionalPropertyTypes/noUncheckedIndexedAccess",
+    "hldBody": "passed",
+    "contractOwnershipAndConsumerDag": "passed",
+    "eightStoryRolloutCoverageAndOrder": "passed",
+    "canonicalIntegrity": "passed",
+    "authoredWorkflowInputMatch": "passed",
+    "markdownParity": "passed after normalizing only generated companion href form",
+    "diagramSourceValidationAndDescriptions": "passed",
+    "renderedAndVisuallyInspectedCompanions": 3,
+    "defAndAllEightLldArtifactHashesUnchanged": true,
+    "allOriginalStoryDocumentsEvidenceCompanionsUnchanged": true,
+    "trackedSourceDiffEmpty": true,
+    "headUnchanged": true
+  },
+  "visualChecks": [
+    {
+      "storyId": "hld-r4",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/er-model.html",
+      "kind": "diagram-mermaid",
+      "sha256": "4e6ef8b87a73aae6417b7b646bd1b0687eae85d3f2378b8836b7131b8f990672",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-hld-gapfix-visual-qa/hld-r4-er-model.full.png",
+      "artifactId": "HLD-b96c401021db48d8",
+      "revision": 4,
+      "visuallyInspected": true,
+      "screenshotSha256": "bd6e0bf2109442d2114790267e566b7cb3cecf89bba8516f406c0c23cfa77f77"
+    },
+    {
+      "storyId": "hld-r4",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/sequence-diagram.html",
+      "kind": "diagram-mermaid",
+      "sha256": "16ee2a28c159b6273ba674629632eff03812a7d028a4b5be06d40fb8d445cc91",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-hld-gapfix-visual-qa/hld-r4-sequence-diagram.full.png",
+      "artifactId": "HLD-b96c401021db48d8",
+      "revision": 4,
+      "visuallyInspected": true,
+      "screenshotSha256": "8199192d60f843964544f29908378668a2843ca720f7e94bda614cd9e7a303e7"
+    },
+    {
+      "storyId": "hld-r4",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/component-dependency.html",
+      "kind": "diagram-mermaid",
+      "sha256": "f6985f60cb16fc959b82cc7687ddc4fefe9e676f6ffe71e1f957c030870f4b9b",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-hld-gapfix-visual-qa/hld-r4-component-dependency.full.png",
+      "artifactId": "HLD-b96c401021db48d8",
+      "revision": 4,
+      "visuallyInspected": true,
+      "screenshotSha256": "b9281334532970f3198bdfea3acad0c3df4644f525970038b4e2202b336ea5e7"
+    }
+  ],
+  "visualCorrection": "r3 ER reference incorrectly rendered one-to-one qualification/subject; structured source corrected to subject-owned zero-or-more run collection and regenerated through workflow as r4; final diagram inspected.",
+  "semanticDesignTraces": [
+    "Fresh selection read-only status, then explicit enrollment/install without live daemon",
+    "Stopped/interrupted trusted controller access versus protected application peer check",
+    "Full packaged candidate execution isolated from production and unchanged-byte external activation",
+    "Lost reply queried after later mutation/restart with no replay on missing evidence",
+    "Persistent daemon remains owned after control EOF; source settle/COMMIT precedes sc6 success",
+    "Actual BUILD roll-up distinct from receipt-last published delivery; failed finalization blocks release/T7",
+    "Shared Node/JVM error, terminal/control framing, port and codec-composition boundaries"
+  ],
+  "semanticTraceLimit": "Author reasoning and static contracts only; no product execution or independent reviewer signoff.",
+  "protectedPriorArtifacts": [
+    {
+      "id": "DEF-b96c401021db48d8",
+      "path": ".insrc/artifacts/DEF-b96c401021db48d8.json",
+      "revision": 2,
+      "contentHash": "e869b68692719e4f39217a17b0aaf5fbc973b7acb579a19510b6448ad671027b",
+      "status": "approved",
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T08:16:00.535Z"
+      },
+      "sha256": "6cd1cf29772e6f88262eaf0bcb00daddec9a78f370e18d990787aa352f19d327"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s1",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s1.json",
+      "revision": 1,
+      "contentHash": "bd98e400e80ecce956c4aa00ad51ebe19c69ccf8bbe179ac5afed9621f438aad",
+      "status": "draft",
+      "approval": null,
+      "sha256": "cd0886c011c9a95bd95df792de7a7b85352707f5e4eaf6df02008165212eb1af"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s2",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s2.json",
+      "revision": 1,
+      "contentHash": "d8565b480a1c63251a1c5b0287e1e347d8210479bfbc5bf80d41756c61af39a0",
+      "status": "draft",
+      "approval": null,
+      "sha256": "76e816056bb36ebe51d9fd2d08ef1b423e75affc0115b166a02aded85637009a"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s3",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s3.json",
+      "revision": 1,
+      "contentHash": "cc103016067082988584ed3fcd9c439b356665ae93149ac021a1850bf53a285b",
+      "status": "draft",
+      "approval": null,
+      "sha256": "6752de6e1189626c4584fc1025a4c04f80a821b827a1d50c09cf837a87752422"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s4",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s4.json",
+      "revision": 1,
+      "contentHash": "e481a21908396eb4f43fd0fb7fc3ed069448f045861e9a32394a4bff3ffeb928",
+      "status": "draft",
+      "approval": null,
+      "sha256": "d9da970b274ac829f988dfac7aa26af0f0adeb69120583847cf024cfaa6efd3e"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s5",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s5.json",
+      "revision": 2,
+      "contentHash": "8f1827d75b426d265f2adcddbca97755a5e7a4b6c0bbb6532436da5baca0bfdc",
+      "status": "draft",
+      "approval": null,
+      "sha256": "3123fe228e91352e6a031b4152fdd229f8e3d2914f52092d78c1c9151ac4172d"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s6",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s6.json",
+      "revision": 2,
+      "contentHash": "8b3f857393acf02032be6cc4fc4cf3223025e8988913a749e500b6a5a577bc22",
+      "status": "draft",
+      "approval": null,
+      "sha256": "05b1357cc95c60057263f9bd4e9ba72f780035c127d5282a6901934157360677"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s7",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s7.json",
+      "revision": 2,
+      "contentHash": "656bf6ed2027439bb3f72488c4920f81ab630d473fad39a35e86abcddcac5f5b",
+      "status": "draft",
+      "approval": null,
+      "sha256": "27783ceb488c9a6935b2d0e8b992a9674cffaadca71d983b758a8b2c9762581f"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s8",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s8.json",
+      "revision": 1,
+      "contentHash": "74bc9010f9afff7135d04079bde47b4104a400a39c0d213dae24aa68d25572f6",
+      "status": "draft",
+      "approval": null,
+      "sha256": "c3e9e9000e387c3f02e3a9012ae3936a2c9239ef2f3435c5de634e787c97cdc7"
+    }
+  ],
+  "upstreamApprovalGate": {
+    "required": true,
+    "guide": "insrc_guide design.story: Requires an approved HLD for an epic Story.",
+    "enforcedAt": "src/workflow/runners/design-story/index.ts:100",
+    "next": "Present HLD-b96c401021db48d8 r4, obtain explicit human approval, then regenerate all eight LLDs."
+  },
+  "nativeQualification": {
+    "status": "unavailable/unverified",
+    "run": false,
+    "proposedProfile": "Windows11 x64 / WSL2 / Ubuntu24.04 amd64 / Node22.22.1",
+    "requiredNativeCasesMayBeSkippedAsPass": false
+  },
+  "automatedReviews": "Unavailable; no review endpoint invoked.",
+  "noPlanBuildImplementation": true,
+  "noApprovalTaken": true,
+  "noCommitOrPush": true,
+  "cleanup": {
+    "T7": "blocked pending governed native-Windows/NTFS reconciliation and independent cleanup qualification",
+    "destructiveCleanupQualified": false,
+    "rangeBase": "690ecf038b9ac81a8826e2327d29e5bfc6b4ba49"
+  },
+  "supportingDocuments": [
+    "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-CORRECTIONS.md",
+    "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-STATUS.md"
+  ]
+}

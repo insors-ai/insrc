@@ -1,0 +1,144 @@
+{
+  "checkedAt": "2026-12-06T12:57:56.844962+00:00",
+  "artifact": {
+    "storyId": "s3",
+    "id": "LLD-b96c401021db48d8-s3",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+    "revision": 2,
+    "contentHash": "0a2e222fd97691e203d8c47fda3b0850377d6411c97ce63f05859f339f16c298",
+    "sha256": "c2816ddcf5cf17ad879a4e14237ae4ffdc977ccdef0900dc0df700fea04c6c1e",
+    "status": "draft",
+    "hldRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "acceptanceCriteria": 4,
+    "proposedTests": 7,
+    "companions": [
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/sequence-diagram.html",
+        "kind": "diagram-mermaid",
+        "sha256": "a9b625f38591b8ab6f438b81e15c6df2272b06a824bed945a7f32229ed0276cf"
+      }
+    ]
+  },
+  "approvedHldRevision": 4,
+  "hldContentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+  "currentShapeOwnershipScopeAcceptanceChecks": {
+    "storyId": "s3",
+    "acceptanceCriteria": 4,
+    "proposedTests": 7,
+    "checks": "passed"
+  },
+  "canonicalIntegrityAndAuthoredInputAndMarkdownParity": "passed",
+  "sharedApiDeclarationsMatchExactOwnerContract": true,
+  "provingTitles": [
+    {
+      "level": "contract",
+      "purpose": "Independent strict framing/nonce/context/mode/version/limit vectors validate Node/JVM/launcher behavior.",
+      "subjects": [
+        "contract: WSL gateway schemas and mode vectors agree across adapters"
+      ],
+      "fixturesNeeded": [
+        "Boundary vectors for fragmentation/duplicate keys/UTF-8/depth/count/oversize/replay and all4modes."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Actual socket credentials/retained target, substituted socket/distro/user and forged wire owner data cannot grant access.",
+      "subjects": [
+        "integration: WSL gateway refuses wrong live peer before protected writes"
+      ],
+      "fixturesNeeded": [
+        "Existing Unix IPC/peer fixtures plus wrong-peer/user/target witnesses; assert zero protected bytes before admission."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Exercise partial writes/terminal frames/EOF/queued reads/cancel/reconnect and S2 unresolved closure without replay.",
+      "subjects": [
+        "integration: WSL gateway cancellation and uncertain writes preserve ownership"
+      ],
+      "fixturesNeeded": [
+        "Bounded in-flight/backpressure fixtures, operation counters and retained owner tickets; current method deadlines preserved."
+      ]
+    },
+    {
+      "level": "live",
+      "purpose": "Use actual Windows host+WSL packaged gateway, hostile peer/context, Unicode arguments, ConPTY/Linux-PTY and clean MCP stdout.",
+      "subjects": [
+        "live: Windows WSL gateway qualifies RPC MCP terminal and control modes"
+      ],
+      "fixturesNeeded": [
+        "Exact S1 profile/sc2 runtime, native host console/interop, fake/real protected daemon peers, resize/Ctrl-C/EOF and slow reader tests; actual S2 closure."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Compare current methods/results/errors/subscriptions/cancel/deadlines and connection-epoch ownership.",
+      "subjects": [
+        "integration: WSL gateway preserves existing Linux and macOS IPC semantics"
+      ],
+      "fixturesNeeded": [
+        "Current ipc-client/ipc-lane/server/source-actor peer regressions and shared golden protocol vectors."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prove the exact role/mode table and deny protected application bytes on bootstrap authority.",
+      "subjects": [
+        "integration: WSL control admits fresh stopped recovery without daemon peer"
+      ],
+      "fixturesNeeded": [
+        "Authenticated empty selection, empty binding, stopped/corrupt/active controller and no socket; wrong executor/peer fixtures; independent dispatch sentinels."
+      ]
+    },
+    {
+      "level": "contract",
+      "purpose": "Prove factory readiness and byte-exact shared registry/direction/encoding/limit semantics for Node/JVM.",
+      "subjects": [
+        "contract: WSL open channel terminal and control vectors cross-decode"
+      ],
+      "fixturesNeeded": [
+        "Independent request/hello/failure/terminal/control byte vectors, fragmented lengths/UTF-8/base64, extra fields, terminal-required, nonallowlisted injection, resize bounds and malformed exit.",
+        "Backpressure/stderr stalls, abort before hello, immediate child exit, missing terminal exit and request EOF versus persistent ownership."
+      ]
+    }
+  ],
+  "crossReviewFindings": [
+    "XR-01",
+    "XR-02",
+    "XR-03",
+    "XR-05",
+    "XR-06",
+    "XR-07"
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s3",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/sequence-diagram.html",
+      "kind": "diagram-mermaid",
+      "sha256": "a9b625f38591b8ab6f438b81e15c6df2272b06a824bed945a7f32229ed0276cf",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s3-sequence-diagram.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "4e75d1df887be402db371b62f7a7a32e52e77ba65743adea466bcb5dc3999dec"
+    }
+  ],
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "Complete current ledger/source inventory: no earlier Story has PLAN/BUILD or implementation commits; all earlier LLDs are design candidates only. HLD r4 changes selection/grants/scopes/transport/status/receipt producer-consumer contracts, so this Story consumes the new owner contracts and must not copy old r2 schema or infer an earlier implementation. Existing source/Darwin/Linux and T6 work remain pre-Epic reuse with their own scopes; source baseline is unchanged. Later plan/build repeats this analysis against actual delivered earlier work, including callers, data relationships and compatibility.",
+    "sources": [
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+      "docs/handover/managed-temp-cleanup-t6-t7.md"
+    ]
+  },
+  "nativeQualification": "Not run; exact native context and product proving behavior remain unverified. Proposed tests are not passed results.",
+  "implementation": "No PLAN/BUILD or source changes; no LLD approval taken.",
+  "automatedReview": "Unavailable; author self-check only."
+}

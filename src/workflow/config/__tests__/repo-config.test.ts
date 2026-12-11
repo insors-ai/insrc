@@ -263,7 +263,7 @@ test('repo-config.test.ts: a second move after a successful one returns nothing-
 });
 
 test('repo-config.test.ts: a source check that src/daemon/index.ts calls moveLegacyRepoConfig after the directories are ensured and before the database is opened, inside a try/catch and only when INSRC_REPO_CONFIG is unset', () => {
-	const src = readFileSync(fileURLToPath(new URL('../../../daemon/index.ts', import.meta.url)), 'utf8');
+	const src = readFileSync(fileURLToPath(new URL('../../../daemon/main.ts', import.meta.url)), 'utf8');
 	const ensured = src.indexOf("mkdirSync(PATHS.insrc, { recursive: true });");
 	const call = src.indexOf('moveLegacyRepoConfig();');
 	// the statements that open the database, not the comment that labels the step

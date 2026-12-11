@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-06",
+  "taskId": "TASK-b96c401021db48d8-s1-t1",
+  "status": "fixed-validated-pending-human-build-approval",
+  "commit": "9089d3f749718ed89f22136f9e9523e4bf2b7f56",
+  "commitSubject": "feat(build): s1/t1 add strict WSL V1 contract codecs",
+  "files": [
+    {
+      "path": "src/assets/wsl/README.md",
+      "sha256": "dd94a191714c71353a919b459031a0f12ecf3ca6201568ed0180fd48b758f377"
+    },
+    {
+      "path": "src/assets/wsl/wsl-v1.schema.json",
+      "sha256": "e04b39bca124851281562d42c6fdc5e2395a8f1c6d5b11dc3a41f8cf3df56fc4"
+    },
+    {
+      "path": "src/assets/wsl/wsl-v1.vectors.json",
+      "sha256": "becf7c5b67ce53333a3934b1aa67997f37fafea07b074dfef1f20f0191067acb"
+    },
+    {
+      "path": "src/shared/__tests__/wsl-codec.test.ts",
+      "sha256": "2334ce41d977a689ab33038930236d21833c125cec9b909871cddf056a99c8ee"
+    },
+    {
+      "path": "src/shared/wsl-codec.ts",
+      "sha256": "107c6fcce2e7759a791a6950d83b5899331c3551f034cece4e689d5098fbaf1e"
+    },
+    {
+      "path": "src/shared/wsl-enrollment.ts",
+      "sha256": "b6c86b0fe1397c3b037eac6be75ff6fa781ec59a54c01a7ad4d3a25619f82145"
+    },
+    {
+      "path": "src/shared/wsl-environment.ts",
+      "sha256": "1399b982bbdc90f9c721bc8edc59902cc0a1c6496d66ccca1ebce5db2f47ffda"
+    },
+    {
+      "path": "src/shared/wsl-evidence.ts",
+      "sha256": "da69d28f47b6c05a54562e8117555739d07432c359fa66d0ef06bff3e87c98ae"
+    },
+    {
+      "path": "src/shared/wsl-runtime-admission.ts",
+      "sha256": "f00caf0702b640dcd4f4f416f7044b7b4da44fdd8bf4b78a26acb78ca56dd100"
+    }
+  ],
+  "changedSinceCriticalReview": [
+    "src/shared/__tests__/wsl-codec.test.ts",
+    "src/assets/wsl/wsl-v1.vectors.json",
+    "src/assets/wsl/README.md",
+    "src/assets/wsl/wsl-v1.schema.json"
+  ],
+  "findings": [
+    {
+      "id": "T1-CR-01",
+      "status": "fixed",
+      "correction": "Shared schema bounds canonical uint32 decimal authorities/subauthorities, excludes decimal leading zeros, admits twelve-digit hex authorities from 2^32 to 2^48-1, and limits RID count to 1..15. Nested selection/binding/intent checks use the same schema refs."
+    },
+    {
+      "id": "T1-CR-02",
+      "status": "fixed",
+      "correction": "Explicit end-of-input assertions replace dollar anchors; complete named schemaCases provide both accepted/rejected SID and string-boundary values. README requires exact named definition, raw lexical checks and actual consumer conformance."
+    }
+  ],
+  "checks": {
+    "focusedHarnessRunId": "c21e70db-a5d1-41dd-810b-cc674401a218",
+    "focusedCounts": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focusedCleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "crossEngineCorpus": {
+      "cases": 158,
+      "sidCases": 42,
+      "stringBoundaryCases": 110,
+      "node": "Ajv/decoder agreement in gate-mapped test",
+      "independentValidator": "python-jsonschema 4.19.2",
+      "mismatches": 0
+    },
+    "typecheck": "passed separately and by registered gate",
+    "registeredGate": "passed; see s1-t1-fixed-gate-2026-12-06.json",
+    "exactDataTypes": "unchanged from reviewed HLD-matching declarations",
+    "sourceDiff": "no tracked source changes after commit"
+  },
+  "artifacts": [
+    {
+      "id": "DEF-b96c401021db48d8",
+      "revision": 2,
+      "status": "approved",
+      "contentHash": "e869b68692719e4f39217a17b0aaf5fbc973b7acb579a19510b6448ad671027b",
+      "sha256": "6cd1cf29772e6f88262eaf0bcb00daddec9a78f370e18d990787aa352f19d327"
+    },
+    {
+      "id": "HLD-b96c401021db48d8",
+      "revision": 4,
+      "status": "approved",
+      "contentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+      "sha256": "f8e69a9d69f20d3fcb2010546477ece34ec43860a6a8406bd6870ee1bd9c7f04"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s1",
+      "revision": 2,
+      "status": "approved",
+      "contentHash": "c1935dbdcf0a1336478968ede4d37a536100202fc3add23d33733fc42282f219",
+      "sha256": "e0367b6cd4e7d9743121680ce8d46c94a9a09af96ae1aa3a28c1820a9a21d3d5"
+    },
+    {
+      "id": "PLAN-b96c401021db48d8-s1",
+      "revision": 1,
+      "status": "approved",
+      "contentHash": "bd90972452c637d31062e57c90fd3270b6bad42e5e324e66256c79e492cca262",
+      "sha256": "c502ef8adf7b467b1876621205a209b5c2f7aa58f0a3af1f334f34eba31f0262"
+    },
+    {
+      "id": "BUILD-b96c401021db48d8-s1",
+      "revision": 1,
+      "status": "draft",
+      "contentHash": "c0226976159db7d98614f30d4959ef2be8d2b7ddceee44da85b3f59edd650102",
+      "sha256": "256b800bc32661052f949c2c0f58f21cf47b59e3a37fde14fcc684afc9e483fa"
+    },
+    {
+      "id": "TESTS-b96c401021db48d8-s1",
+      "revision": 1,
+      "status": "draft",
+      "contentHash": "714d0bce5f078a4a5e83c9d44e1b37824e7edcc6c265b64fc8e78387d0f2e1c3",
+      "sha256": "1c3479483691b37a8e93cb3e82b1f5b7ef810b131eae5439605b4d8d046df80e"
+    }
+  ],
+  "limits": {
+    "alreadyLoggedBroadFailures": "excluded by explicit user instruction; not fixed/rerun or called passing",
+    "jvm": "not exercised; no JVM runtime available",
+    "nativeWindowsWsl": "unverified; no qualification/activation/cleanup enabled",
+    "laterS1Tasks": "not implemented; t1 only",
+    "humanBuildApproval": "pending; not called",
+    "push": "none",
+    "designCompanions": "unchanged; data relationships and shared API shapes unchanged"
+  }
+}

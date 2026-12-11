@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e52acb2d-da7f-4126-a6a6-3997ac78295d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.477Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Implement private Windows profile generations and pending records",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "67cc324791c8ac9f7fa0f0b11f2602a1897a1805088b57a9403b1f27510ccedf",
+        "at": "2026-12-06T15:05:08.477Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.479Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement private Windows profile generations and pending records",
+    "summary": "Add S1 host persistence behind the fixed Windows utility: current-user-only local profile directory, opened-handle identity and ACL/reparse validation, OS locking, bounded pending records and compare-generation atomic publication. It stores selection/binding state, not releases.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Reject inherited broad write ACLs, reparse traversal, substituted paths and incompatible/partial records. Locked read/compare/publish/fsync/read-back never guesses success on uncertainty.",
+      "A committed generation maps one profile to one installation; generation fencing is per profile and multiple profiles may share an installation without comparing unrelated generation counters.",
+      "No implicit default selection, silent adoption, stale lock theft or user-state deletion; interrupted records remain inspectable by exact enrollment id."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Private host profiles refuse broad ACL/reparse substitution and uncertain generation publication"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

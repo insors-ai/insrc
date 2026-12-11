@@ -1,0 +1,232 @@
+{
+  "date": "2026-12-06",
+  "sourceBaseline": "b255b46b3c18b8c091c609661a90114b84b10172",
+  "taskId": "TASK-b96c401021db48d8-s1-t1",
+  "status": "implemented-halted-before-commit",
+  "plan": {
+    "id": "PLAN-b96c401021db48d8-s1",
+    "revision": 1,
+    "status": "approved",
+    "approval": {
+      "revision": 1,
+      "by": {
+        "id": "insrc:approval",
+        "kind": "system",
+        "properties": {}
+      },
+      "at": "2026-12-06T15:05:07.830Z"
+    },
+    "contentHash": "bd90972452c637d31062e57c90fd3270b6bad42e5e324e66256c79e492cca262"
+  },
+  "files": [
+    {
+      "path": "src/assets/wsl/README.md",
+      "sha256": "1247e3e273f10aa8c8cd0d73211dcfedb9442e213d35ddb984c6eb386a15c628"
+    },
+    {
+      "path": "src/assets/wsl/wsl-v1.schema.json",
+      "sha256": "f586cea491af44e82c28fa2ece836944cbfa5d6a674bc10696988bc9f6da8276"
+    },
+    {
+      "path": "src/assets/wsl/wsl-v1.vectors.json",
+      "sha256": "ab1eaa0c61d97b56ccd797b25d41cab183ec5620717508075c63feb4633593a6"
+    },
+    {
+      "path": "src/shared/__tests__/wsl-codec.test.ts",
+      "sha256": "48e82c1876d92e63b74bf0bfe6f3995a0c01213f655f19de7c9ca1383f4b3a92"
+    },
+    {
+      "path": "src/shared/wsl-codec.ts",
+      "sha256": "107c6fcce2e7759a791a6950d83b5899331c3551f034cece4e689d5098fbaf1e"
+    },
+    {
+      "path": "src/shared/wsl-enrollment.ts",
+      "sha256": "b6c86b0fe1397c3b037eac6be75ff6fa781ec59a54c01a7ad4d3a25619f82145"
+    },
+    {
+      "path": "src/shared/wsl-environment.ts",
+      "sha256": "1399b982bbdc90f9c721bc8edc59902cc0a1c6496d66ccca1ebce5db2f47ffda"
+    },
+    {
+      "path": "src/shared/wsl-evidence.ts",
+      "sha256": "da69d28f47b6c05a54562e8117555739d07432c359fa66d0ef06bff3e87c98ae"
+    },
+    {
+      "path": "src/shared/wsl-runtime-admission.ts",
+      "sha256": "f00caf0702b640dcd4f4f416f7044b7b4da44fdd8bf4b78a26acb78ca56dd100"
+    }
+  ],
+  "checks": {
+    "exactApprovedHldSc1Sc2DataDeclarations": 10,
+    "focusedRun": {
+      "runId": "c83fe99d-fc88-4912-a810-92082a030ba7",
+      "runtime": {
+        "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+        "version": "v22.22.1"
+      },
+      "budgets": {
+        "buildMs": 600000,
+        "fileMs": 600000,
+        "runMs": 5400000,
+        "cleanupMs": 5000
+      },
+      "selectedFiles": [
+        "src/shared/__tests__/wsl-codec.test.ts"
+      ],
+      "requestedConcurrency": 2,
+      "effectiveConcurrency": 2,
+      "diagnosticFlags": [],
+      "liveTests": "unset",
+      "results": [
+        {
+          "file": "src/shared/__tests__/wsl-codec.test.ts",
+          "childId": "6855043e-93bf-4c98-8719-8f3cf64d2591",
+          "log": ".insrc/tmp/test-harness/runs/c83fe99d-fc88-4912-a810-92082a030ba7/0-src_shared___tests___wsl-codec.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/c83fe99d-fc88-4912-a810-92082a030ba7/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 6,
+              "pass": 6,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "cleanupPath": ".insrc/tmp/test-harness/runs/c83fe99d-fc88-4912-a810-92082a030ba7/cleanup.json",
+      "incomplete": false
+    },
+    "focusedCleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "node": "22.22.1",
+      "exitCode": 0
+    },
+    "existingProductionFilesChanged": [],
+    "newModuleExistingConsumers": "none; only new codec/test imports",
+    "broadRun": {
+      "runId": "a6ace2be-833c-4ed0-9243-de310e87b1c3",
+      "selectedFiles": 1521,
+      "completedFileRecords": 167,
+      "incomplete": true,
+      "failedFiles": [
+        {
+          "file": "src/analyze/context/__tests__/provider-failure-kinds.test.ts",
+          "childId": "52245031-cd7e-4db0-b93b-b1f5ca3569bc",
+          "log": ".insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/99-src_analyze_context___tests___provider-failure-kinds.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 0,
+              "fail": 3,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/analyze/context/__tests__/role-router-global-tiers.test.ts",
+          "childId": "f85ac953-0bc1-4611-be98-2d5f60b42c5b",
+          "log": ".insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/104-src_analyze_context___tests___role-router-global-tiers.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 2,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/analyze/context/__tests__/role-router.test.ts",
+          "childId": "baac393f-80b9-495d-8f3c-36d6a308fed3",
+          "log": ".insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/105-src_analyze_context___tests___role-router.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 17,
+              "pass": 16,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/analyze/explore/__tests__/failed-lookups.test.ts",
+          "childId": "3c592f85-cb55-484d-8a6b-fcf7e0e94157",
+          "log": ".insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/143-src_analyze_explore___tests___failed-lookups.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 7,
+              "pass": 6,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": true,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "resultPath": ".insrc/tmp/test-harness/runs/a6ace2be-833c-4ed0-9243-de310e87b1c3/results.json",
+      "disposition": "Four unrelated files failed before explicit cancellation; pipeline-outcome and orchestrator files were interrupted while pending. Full sweep is not a passing result."
+    }
+  },
+  "haltReason": "Returned build implement prompt requires a green backend sweep before committing and says to halt when required checks cannot pass within the task. Failure fixes are outside approved t1 scope; no off-ledger changes.",
+  "limits": {
+    "registeredTaskValidate": "not submitted; halted before required green sweep/commit",
+    "buildApproval": "not requested",
+    "commit": "none",
+    "push": "none",
+    "nativeQualification": "not run or enabled",
+    "enrollmentObservationCryptoEntryGuards": "later approved S1 tasks; no effects implemented",
+    "designCompanions": "unchanged; ten observational data declarations preserve approved relationships and schemas"
+  }
+}

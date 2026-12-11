@@ -1,0 +1,89 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "finalNativeFixture": {
+    "kind": "insrc-wsl-host-development-fixture-v1",
+    "authentication": "synthetic owner ports only; not signed/native qualification",
+    "sourceSha256": "cc9162dab3294303610aa960a00f79c9bb02622de02f3617557da3ed831fcb8f",
+    "librarySha256": "d7ef91438b09cc5a5c92edca19c2058778c1f5c080c3eddc2156289d2e400bf2",
+    "imageSha256": "de0a073ca4be1c978e59303f9eadb3759eea6090bc663ac41f08ef3915872d3f",
+    "library": {
+      "observed": "{\"version\":1,\"hostBeforeBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJiZWZvcmUiLCJ2ZXJzaW9uIjoxfQ==\",\"hostAfterBase64\":\"eyJvYnNlcnZhdGlvbiI6eyJiYWNraW5nRGlyZWN0b3J5SWRlbnRpdHkiOiIzNzdlNDg4ZWI3NDg4ZWFhM2I5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJiYWNraW5nRmlsZUlkZW50aXR5IjoiMzc3ZTQ4OGViNzQ4OGVhYTNjOTIwMjAwMDAwMDAxMDAwMDAwMDAwMDAwMDAwMDAwIiwiYmFja2luZ1BhdGgiOiJDOlxcVXNlcnNcXFN1YmhvR2hvc2hcXEFwcERhdGFcXExvY2FsXFx3c2xcXHs5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzZ9IiwiZGVmYXVsdFVpZCI6MTAwMCwiZGlzdHJpYnV0aW9uTW9kZSI6MiwiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dS0yNC4wNCIsImZsYWdzIjoxNSwibGF5b3V0Ijoid3NsLXJlZ2lzdHJhdGlvbi12aGQtdjEiLCJwYXJlbnRJZGVudGl0aWVzIjpbIjM3N2U0ODhlYjc0ODhlYWEwNTAwMDAwMDAwMDAwNTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFjNzBmMDAwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFlZWI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWFmYmI4MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWExMGI5MDAwMDAwMDAwNjAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYTkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCIsIjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMCJdLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6IndzbC1yZWctdjE6OWY4YzE4MmQtZWQxZS00MDRkLThmNzEtYjEyOTRlYmJkMTc2OjM3N2U0ODhlYjc0ODhlYWEzYjkyMDIwMDAwMDAwMTAwMDAwMDAwMDAwMDAwMDAwMDozNzdlNDg4ZWI3NDg4ZWFhM2M5MjAyMDAwMDAwMDEwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpc3RyYXRpb25LZXkiOiI5ZjhjMTgyZC1lZDFlLTQwNGQtOGY3MS1iMTI5NGViYmQxNzYiLCJ2ZXJzaW9uIjoxLCJ3aW5kb3dzT3duZXJTaWQiOiJTLTEtMTItMS0zMzAyNTMzMzgzLTExNzE3ODk4MjEtODc5MTE2MTc4LTE4MDM2OTYyMjQifSwicGhhc2UiOiJhZnRlciIsInZlcnNpb24iOjF9\",\"linuxBase64\":\"eyJ1aWQiOjEwMDAsInVzZXIiOiJzdWJob2dob3NoIn0K\"}",
+      "unauthenticatedOwnerRefused": true,
+      "cleanupFaultRefusedBeforePositive": true
+    },
+    "nativeQuoteRoundtrips": 14,
+    "nativeQuoteVectors": [
+      "",
+      "alpha",
+      "two words",
+      "quoted\"value",
+      "a\\\"b",
+      "trailing\\",
+      "two trailing\\\\",
+      "\u65e5\u672c\u8a9e name",
+      "\ud83d\ude42 space",
+      "x&y",
+      "x;y",
+      "x|y",
+      "x>y",
+      "a\tb"
+    ],
+    "nativeCases": [
+      {
+        "name": "Ubuntu-24.04",
+        "exitCode": 0,
+        "stdout": "{\"observation\":{\"backingDirectoryIdentity\":\"377e488eb7488eaa3b920200000001000000000000000000\",\"backingFileIdentity\":\"377e488eb7488eaa3c920200000001000000000000000000\",\"backingPath\":\"C:\\\\Users\\\\SubhoGhosh\\\\AppData\\\\Local\\\\wsl\\\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}\",\"defaultUid\":1000,\"distributionMode\":2,\"distributionName\":\"Ubuntu-24.04\",\"flags\":15,\"layout\":\"wsl-registration-vhd-v1\",\"parentIdentities\":[\"377e488eb7488eaa05000000000005000000000000000000\",\"377e488eb7488eaac70f0000000001000000000000000000\",\"377e488eb7488eaaeeb80000000006000000000000000000\",\"377e488eb7488eaafbb80000000006000000000000000000\",\"377e488eb7488eaa10b90000000006000000000000000000\",\"377e488eb7488eaa3a920200000001000000000000000000\",\"377e488eb7488eaa3b920200000001000000000000000000\"],\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"registrationKey\":\"9f8c182d-ed1e-404d-8f71-b1294ebbd176\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"phase\":\"before\",\"version\":1}\r\n{\"observation\":{\"backingDirectoryIdentity\":\"377e488eb7488eaa3b920200000001000000000000000000\",\"backingFileIdentity\":\"377e488eb7488eaa3c920200000001000000000000000000\",\"backingPath\":\"C:\\\\Users\\\\SubhoGhosh\\\\AppData\\\\Local\\\\wsl\\\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}\",\"defaultUid\":1000,\"distributionMode\":2,\"distributionName\":\"Ubuntu-24.04\",\"flags\":15,\"layout\":\"wsl-registration-vhd-v1\",\"parentIdentities\":[\"377e488eb7488eaa05000000000005000000000000000000\",\"377e488eb7488eaac70f0000000001000000000000000000\",\"377e488eb7488eaaeeb80000000006000000000000000000\",\"377e488eb7488eaafbb80000000006000000000000000000\",\"377e488eb7488eaa10b90000000006000000000000000000\",\"377e488eb7488eaa3a920200000001000000000000000000\",\"377e488eb7488eaa3b920200000001000000000000000000\"],\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"registrationKey\":\"9f8c182d-ed1e-404d-8f71-b1294ebbd176\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"phase\":\"after\",\"version\":1}\r\n",
+        "stderr": ""
+      },
+      {
+        "name": "Ubuntu-24.04\" --user root",
+        "exitCode": 2,
+        "stdout": "{\"phase\":\"refused\",\"reason\":\"registration-unavailable\",\"version\":1}\r\n",
+        "stderr": "insrc WSL observation: registration-unavailable (0x80131501)\r\n"
+      },
+      {
+        "name": "Ubuntu-24.04; injected",
+        "exitCode": 2,
+        "stdout": "{\"phase\":\"refused\",\"reason\":\"registration-unavailable\",\"version\":1}\r\n",
+        "stderr": "insrc WSL observation: registration-unavailable (0x80131501)\r\n"
+      },
+      {
+        "name": "Ubuntu-24.04\n",
+        "exitCode": 2,
+        "stdout": "{\"phase\":\"refused\",\"reason\":\"registration-layout\",\"version\":1}\r\n",
+        "stderr": "insrc WSL observation: registration-layout (0x80131501)\r\n"
+      },
+      {
+        "name": "ubuntu-24.04",
+        "exitCode": 2,
+        "stdout": "{\"phase\":\"refused\",\"reason\":\"registration-ambiguous\",\"version\":1}\r\n",
+        "stderr": "insrc WSL observation: registration-ambiguous (0x80131501)\r\n"
+      }
+    ],
+    "currentFixtureCleanupConfirmed": true
+  },
+  "jobId": "2bfe9227-e7c5-4ccc-b721-15a2a7054c4b",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "RemoteSigned"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ],
+  "stageCleanupConfirmed": true
+}

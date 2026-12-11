@@ -1,0 +1,66 @@
+{
+  "checkedAt": "2026-12-06T08:41:26.588Z",
+  "definition": {
+    "id": "DEF-b96c401021db48d8",
+    "revision": 2,
+    "status": "approved",
+    "contentHash": "e869b68692719e4f39217a17b0aaf5fbc973b7acb579a19510b6448ad671027b"
+  },
+  "hld": {
+    "id": "HLD-b96c401021db48d8",
+    "revision": 2,
+    "status": "draft",
+    "contentHash": "8413db91f636d52779e3024d101920d70b76c425b1a8673f4921915110b80022"
+  },
+  "structuralChecks": {
+    "storyCoverage": [],
+    "rolloutCoverage": [],
+    "ownership": [],
+    "contractDependencyGraph": [],
+    "typeOnlyInterfaces": [],
+    "erSource": [],
+    "sequenceSource": [],
+    "componentSource": []
+  },
+  "storyCount": 8,
+  "sharedContractCount": 7,
+  "companions": [
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/er-model.html",
+      "sha256": "92ec9c9758e92e1aea407bc76b5b22743f816492bb41e78e39313ffe2a2c3c4e",
+      "renderedSvgCount": 1,
+      "renderedErrorElements": 0,
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/sequence-diagram.html",
+      "sha256": "b46e4a81fcf9204b423c2ec509f4fe6e0549fdb6bc206b929ca66754e4088055",
+      "renderedSvgCount": 1,
+      "renderedErrorElements": 0,
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/component-dependency.html",
+      "sha256": "ef0523e70fe19a79078e9811ed9dea0579a34b9fc917b1782fd6e5cf366e0ff6",
+      "renderedSvgCount": 1,
+      "renderedErrorElements": 0,
+      "visuallyInspected": true
+    }
+  ],
+  "visualMethod": "Headless Chrome rendered each generated self-contained HTML. Inspected ER cardinalities, sequence order and component dependencies; Fit plus zoom-out controls expose all content. Fit has an intentional 80% readable floor; larger diagrams require zoom/pan. Screenshots retained locally in /tmp/insrc-wsl-hld-visual-qa.",
+  "markdownParity": "Exact content parity after normalizing only three generated companion hrefs from repo-root paths to local relative paths; installed daemon and checkout renderers differ in that link style.",
+  "nativePreflight": {
+    "result": "unavailable",
+    "observed": "Windows VM booted to the user PIN sign-in screen. Existing QGA and SSH did not respond. No sign-in credentials were attempted. VM was stopped after an ACPI system_powerdown request; QEMU and TPM processes ended.",
+    "notVerified": [
+      "WSL availability/version",
+      "distribution/kernel",
+      "Linux user and identity",
+      "filesystem/mount topology",
+      "native toolchain and components"
+    ],
+    "consequence": "Proposed baseline is not qualification evidence. Story 1 must pin actual environment before build admission."
+  },
+  "automatedReview": "Unavailable while being rewritten; no automated design/code review was invoked.",
+  "implementationTests": "Not run: this change authors definition/HLD artifacts only."
+}

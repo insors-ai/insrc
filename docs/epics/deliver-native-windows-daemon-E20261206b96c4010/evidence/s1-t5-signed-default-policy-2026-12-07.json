@@ -1,0 +1,68 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "authority": "ephemeral test issuer; genuine complete signed bootstrap, not release qualification",
+  "processPolicy": "",
+  "normal": {
+    "exitCode": 2,
+    "elapsedMs": 3285,
+    "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-operation\",\"version\":1}\r\n",
+    "stderr": "insrc bootstrap diagnostic-base64 ZXJyb3JzPVRydWUgb3V0cHV0PTA7IEZpbGUgQzpcVXNlcnNcU3ViaG9HaG9zaFxBcHBEYXRhXExvY2FsXFRlbXBcaW5zcmMtd3NsLXNpZ25lZC10NS05ZmE0YjRiOWIyZjY0Zjk5YmQyOTZkYjFhYmNlZGRiNlx3c2wtZW52aXJvbm1lbnQucHMxIGNhbm5vdCBiZSBsb2FkZWQgYmVjYXVzZSBydW5uaW5nIHNjcmlwdHMgaXMgZGlzYWJsZWQgb24gdGhpcyBzeXN0ZW0uIEZvciBtb3JlIGluZm9ybWF0aW9uLCBzZWUgYWJvdXRfRXhlY3V0aW9uX1BvbGljaWVzIGF0IGh0dHBzOi9nby5taWNyb3NvZnQuY29tL2Z3bGluay8/TGlua0lEPTEzNTE3MC47IEZpbGUgQzpcVXNlcnNcU3ViaG9HaG9zaFxBcHBEYXRhXExvY2FsXFRlbXBcaW5zcmMtd3NsLXNpZ25lZC10NS05ZmE0YjRiOWIyZjY0Zjk5YmQyOTZkYjFhYmNlZGRiNlx3c2wtZW52aXJvbm1lbnQtZW50cnkucHMxIGNhbm5vdCBiZSBsb2FkZWQgYmVjYXVzZSBydW5uaW5nIHNjcmlwdHMgaXMgZGlzYWJsZWQgb24gdGhpcyBzeXN0ZW0uIEZvciBtb3JlIGluZm9ybWF0aW9uLCBzZWUgYWJvdXRfRXhlY3V0aW9uX1BvbGljaWVzIGF0IGh0dHBzOi9nby5taWNyb3NvZnQuY29tL2Z3bGluay8/TGlua0lEPTEzNTE3MC4=\r\ninsrc WSL bootstrap: InvalidDataException\r\n"
+  },
+  "fixtureEmpty": true,
+  "profile": {
+    "profile": "s1-t5-signed-development-only",
+    "kernelRelease": "6.18.58.1-microsoft-standard-WSL2",
+    "kernelVersion": "#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026",
+    "distributionRelease": "ubuntu:24.04:Ubuntu 24.04.5 LTS",
+    "glibcVersion": "2.39",
+    "hostBuild": "26300.9974",
+    "wslVersion": "3.0.5.0",
+    "wslExecutableVersion": "10.0.26100.8737 (WinBuild.160101.0800)",
+    "contextProbeSha256": "588e294f2e84c73575c2104d219546ac74b20ce3d643d090d2136b7764238a19",
+    "sourceActorPath": "/home/subhoghosh/.insrc-wsl-signed-t5-gg3ktttv/source-actor",
+    "sourceActorSha256": "22f229ac84c829921946211e53c7e23fbff8c2b9c11298e77d6bc074cdd4929d"
+  },
+  "request": {
+    "version": 1,
+    "user": "subhoghosh",
+    "home": "/home/subhoghosh",
+    "roots": {
+      "state": "/home/subhoghosh/.insrc-wsl-signed-t5-gg3ktttv/state",
+      "runtime": "/home/subhoghosh/.insrc-wsl-signed-t5-gg3ktttv/runtime",
+      "source": "/home/subhoghosh/.insrc-wsl-signed-t5-gg3ktttv/source",
+      "build": "/home/subhoghosh/.insrc-wsl-signed-t5-gg3ktttv/build",
+      "fixture": "/home/subhoghosh/.insrc-wsl-signed-t5-gg3ktttv/fixture"
+    }
+  },
+  "inventoryBase64": "aW5zcmMtd3NsLWJvb3RzdHJhcC1pbnZlbnRvcnktdjEKbGFuZT1zb3VyY2UKcm9sZT1pbnN0YWxsZXIKb3BlcmF0aW9uPW9ic2VydmUtdjEKc2VxdWVuY2U9MQpvYnNlcnZlci5leGUgMTk0NTYgOGNmZjg1MzZjYTM1ZGQ1MmY1MDBiMWQwY2QzYmJkNDM0ZjViMDk1NWJjMjFhYzdiOTUxMzM1NzIxZWI1YmZkNQpjb250ZXh0LXByb2JlLmV4ZSAzMzI4MCA1ODhlMjk0ZjJlODRjNzM1NzVjMjEwNGQyMTk1NDZhYzc0YjIwY2UzZDY0M2QwOTBkMjEzNmI3NzY0MjM4YTE5CndzbC1lbnZpcm9ubWVudC5wczEgMTIyOTggYWRmNDMwNGI5ZmM3NzliZmE0YTQ5Y2UwYTVlYTJlNzJiZjkxZDBlOWIyOGI3NDMwMDU3ZjIyZWIxOWRmMjQzNQp3c2wtZW52aXJvbm1lbnQtZW50cnkucHMxIDEzNTUgYTcxZjIzOWVhN2VhZGMwNDExNmUyZTczNjBiYTc2YTg1NmI4ZGVhOWViYmQ2MWUwYTA0NmNlYjBlYmYwYTA4Nwp3c2wtZW52aXJvbm1lbnQtcHJvYmUuc2ggMjI4MTAgMjc2ZmRiNTBhNmJmMjZhMTBiNjg5MTM5ODZlMDdmMjg4NDBjN2JjNWE3YjY2MTc1YTk3YjMyZjYxYWU3MzFiMwpzeXN0ZW0td3NsLmV4ZSAyNzQ0MzIgNTFkOTJlNmU1NjUxNjJmNGE4NGYyYzliMzRjYzMyMGFlMjRmM2Q1YTJjNjE0MWZhYzRiOGQxMjJiMDUxNDZmYwo=",
+  "signatureBase64": "YiiKD0drOOKRgx+piaSsyTQUjoLO+kC04xuCpDL+B65vBhn+GESfRIqfQUQHrf/ytArwWvwjoFWv0cL8IbQgmWAtDbS+V4zfMv/w76cz0qZCwnyVZIhN93TeunjexeTyClJvigxAJ6AivH09KEqeTbNNM8fWS1QAID82NpVhtF9d5NXAuvfUzjJsvLDvqke10sRdHE8L9e0dpfVPHgc+V6pX3C7WK1A2D7RED7T3Uchfq+MbhQs6yf0bjpp8+ghcMtV5WHUE0cM0qXUvyTNf2iMVpcgXrv9BT2V0Id68pOpCN/rkEOcST9nmzexJb8il2CRf1hTWj+WcSNwXbq8KlXzK1ucR8uOrK1jQb+j+iNVUYHrivZLvDBhZ8Yedn/eCpbr+X+S36LhQ92v10YZlSoYvCvE7ccV/pOtbVo9LF3TLLauxCidC0O1/l68Y5Ziy9B6UXnVn4L10hil07rx7VqjiF1pAP83XhOFw/RVdaTV7OnTxaxxffrDhhBs9Oo1m",
+  "publicModulusBase64": "tuYGQ+Atamm9iMw9s08VNCSUHsevf31HUfy3KEqWcN1PDF1zR+6RKrT/m2PzqmyX1AiZWcGX9ozH+Y1Nvud7vuI3fFodsksZL/puctE0A0AxM5dmRNktx1KyxPDcqSvEea1R4V65nwxLx80/R5+DUDaBayYew3VhMUxC5TDCbfOV/7xwS/x7WaTc0Bc7DPhFVMsV9b3n7CpaDvpUViF8l8BNVFKOZWS04hG6MtDI6mi1LlOA8kvbIyjF9/wn2LCm8x9w/Tl2K99LqREB7/ob5HEqIwFFFc6T+ZNPyyhck+5NyUFU1NMfVxOZ2RCaN6xTKLsABh/nUAofQtU2hKdob2BKfX8HFZx8ZPRHJ8M1/iM2oXTvzKF72/88VxhkCg6l5NLhpfxQOjTKxyuQUcerIeXzLqFPJRKRQRRon3RkbZ/mSAVvSQCwoOmFgDgPZSKMRLHcq7WLOHopyl0OBbu1Fb84ff+0OxQrN28wJhqpsFKN5sB7HPwWcRh7SAFl1erF",
+  "bootstrapSha256": "0d8f743d6afd6257696b6eb71ffa7e80e5312fb9acd3d62bd699e0b6768921a1",
+  "contextSha256": "588e294f2e84c73575c2104d219546ac74b20ce3d643d090d2136b7764238a19",
+  "compilation": "AppData\\Local\\Temp\\insrc-wsl-signed-t5-9fa4b4b9b2f64f99bd296db1abceddb6\\context-probe.cs(87,85): warning CS0162: Unreachable code detected\r\n",
+  "currentWindowsFixtureCleanupConfirmed": true,
+  "currentLinuxFixtureCleanupConfirmed": true,
+  "jobId": "b48118dd-ae85-45c1-8268-16f6c3c8574e",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

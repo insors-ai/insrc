@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-571ff46b-537b-4021-803e-57fbca24b6db",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.463Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Implement exact sc1/sc2 codecs and independent golden vectors",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "a04924ce8cd3415733556660bf4d4f8c4590fb904ad68b0743fd0cc92104ec9f",
+        "at": "2026-12-06T15:05:08.464Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.465Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement exact sc1/sc2 codecs and independent golden vectors",
+    "summary": "Add the approved WSL environment, enrollment, release/evidence and admission type/codec assets in the proposed S1 shared modules. Export closed versioned schemas for later Node/JVM/Shell consumers without importing their implementations. Existing APIs remain unchanged.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Every owned HLD r4 sc1/sc2 declaration matches approved S1 LLD r2 exactly; selection has no invented installation identity, and enrollment is separate from application installation.",
+      "Bound UTF-8 input to 64 KiB, reject duplicate/unknown keys, unsafe integers, invalid Unicode, versions and malformed identifiers; preserve structured refusal and unavailable rather than unknown-as-absent.",
+      "Independent positive/negative golden fixtures document schema versions and require no VM; generated declarations are not qualification evidence."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "contract: WSL V1 schemas preserve HLD fields and reject malformed or unknown authority"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

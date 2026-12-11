@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-23cd0431-4c22-4371-8124-77cd1c57a95d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.489Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Produce exhaustive candidate native dependency and tool inventory",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "d996f3e0d43e5d2c4b21bc0fed666a56e24f8c07cb3872dc6881c7a493fa46df",
+        "at": "2026-12-06T15:05:08.489Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.491Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Produce exhaustive candidate native dependency and tool inventory",
+    "summary": "Add an S1 qualification inventory producer that resolves the full actual lock/package tree and release helper bytes through the candidate resolver in a fresh Linux-filesystem checkout with authenticated Node22.22.1/npm and pinned native headers. Retain machine-readable hashed inventory rather than a fixed five-module allowlist.",
+    "size": "M",
+    "order": 10,
+    "acceptanceChecks": [
+      "Inventory all resolved native packages including tree-sitter and every shipped grammar, LMDB, LanceDB, DuckDB, fs-ext, keytar/libsecret and additional actual native/transitive dependencies from the lock tree; record ELF architecture/linked libraries and compiler/build inputs.",
+      "Record exact source/lock/build/native/helper/tool and Node/npm/archive digests plus Bash/Git/compiler/Python/package binaries. Use npm ci/build in the fresh candidate checkout, never user stores or launch-time npm/build.",
+      "CLI/Ollama presence is inventory only, without credential output, cloud REST or live LLM calls. Missing prerequisites are explicit unavailable; no host package installation/elevation is performed implicitly."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary"
+      }
+    ],
+    "planTaskId": "t10"
+  },
+  "citations": []
+}

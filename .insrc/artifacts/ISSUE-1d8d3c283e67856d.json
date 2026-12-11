@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796643634824-1p9561",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T11:42:43.596Z",
+    "epicCreatedAt": "2026-12-07T11:42:43.596Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 128772,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "1d8d3c283e67856d",
+    "epicSlug": "run-authenticated-wsl-bootstrap-under-default",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "71913a408a51317f3e73a939f3d4052a82bcba4c17634c515f93d83df43dc6bc",
+        "at": "2026-12-07T11:42:43.604Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T11:49:33.391Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "1d8d3c283e67856d",
+      "slug": "EPIC-1d8d3c283e67856d"
+    }
+  },
+  "body": {
+    "title": "Run the authenticated WSL bootstrap under default Windows policy",
+    "reproduction": "On the logged-in Windows11 VM, leave MachinePolicy, UserPolicy, Process, CurrentUser and LocalMachine execution-policy scopes Undefined. Use the prepared complete signed fixture in scripts/__tests__/fixtures/wsl-preflight-signed.py without its process-policy option. It compiles the actual root/observer/context images, prepares isolated Linux roots and a source-actor prerequisite, signs the complete measured inventory with an ephemeral test issuer, and invokes observe-v1 for explicit Ubuntu-24.04 / subhoghosh / UID1000. The recorded native run authenticates the assets but exits 2 in 3285ms with phase unavailable/reason bootstrap-operation. Diagnostics identify both bootstrap .ps1 files as blocked because scripting is disabled. Both current fixture roots were cleaned up. Expected: the authenticated native observe route completes preflight with the original OS policy, or reports an actual context/capability failure; ordinary script-file policy must not prevent this compiled utility from functioning. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-signed-default-policy-2026-12-07.json.",
+    "rootCause": "The current native root in src/native/wsl-environment/bootstrap.cs verifies its signed inventory and retained assets, then BootstrapHost.Worker creates a PowerShell runspace and dot-sources the library and entry .ps1 files. The normal authorization manager correctly enforces the machine's effective Restricted policy, so the implementation's dependency on script-file execution prevents its read-only observe operation. The native module already has BootstrapJob, BootstrapWire, SignedBootstrapAssetsV1, observer.cs and context-probe.cs; the failure is in their script-hosted orchestration rather than missing WSL/native capabilities. Source inspection supplements the analyzer's incomplete import graph; no zero-caller claim is made.",
+    "fixIntent": "Make the existing authenticated native bootstrap complete the fixed observe-v1 operation under unchanged supported Windows default/Restricted policy, using compiled orchestration and the existing verified native helpers. Preserve the current argument/result shapes, genuine inventory authentication, explicit distro/non-root account, independent current-context checks, scrubbed environments, bounded UTF-8 I/O/deadlines and owned-probe/resource closure. Do not change execution policy, evaluate PowerShell text as a workaround, accept generic executable/command inputs, grant application authority, enroll profiles or implement daemon lifetimes. Update the complete signed fixture to require actual full-path success under unchanged policy plus tampered-asset/context refusal. This correction belongs to the active S1/T5 work in epic b96c401021db48d8; its standalone defect record must not be mistaken for approval/completion of the cumulative S1 BUILD."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/native/wsl-environment/bootstrap.cs",
+      "quotedText": "BootstrapHost.Worker verifies SignedBootstrapAssetsV1 before creating the runspace and dot-sourcing LibraryPath/EntryPath."
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t5-signed-default-policy-2026-12-07.json",
+      "quotedText": "All five policy scopes are Undefined; the complete signed fixture returns bootstrap-operation with both .ps1 files blocked and current fixture cleanup confirmed."
+    },
+    {
+      "id": "c3",
+      "kind": "analyze-bundle",
+      "ref": "src/native/wsl-environment",
+      "quotedText": "The scoped module profiles establish existing BootstrapJob, BootstrapWire, SignedBootstrapAssetsV1, observer.cs and context-probe.cs; stored import-edge coverage is incomplete."
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md#31-verified-selection-binding-and-fixed-bootstrap--new",
+      "quotedText": "The fixed S1 bootstrap is independent of a selected daemon/payload and owns authenticated explicit-context observation."
+    },
+    {
+      "id": "c5",
+      "kind": "stakeholder",
+      "ref": "Current conversation: user instruction to fix the current implementation's policy incompatibility",
+      "quotedText": "so this needs to be fixed in the current imlementation"
+    }
+  ]
+}

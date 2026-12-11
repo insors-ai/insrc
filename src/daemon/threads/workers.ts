@@ -25,6 +25,10 @@ import type { LockInfo } from '../../shared/locks/lock-manager.js';
 import type { MethodClass } from './channel.js';
 import type { ThreadServices } from './main-services.js';
 import type { Router } from './router.js';
+import { observeWslPresence } from '../../shared/wsl-environment.js';
+import { requireWslEntry } from '../../shared/wsl-entry-admission.js';
+import { PATHS } from '../../shared/paths.js';
+import { resolve } from 'node:path';
 
 /** The worker script `name` beside this module: the compiled .js, or the .ts when run from source. */
 export function workerScript(name: string): URL {
@@ -70,8 +74,29 @@ export interface WorkerExtra {
 }
 
 /** Start a worker from `script` and resolve once it is ready; `name` is for errors. Not registered as a request target. */
+let wslWorkerStart: Promise<unknown> = Promise.resolve();
+let wslWorkerStartsStopped = false;
+/** Shutdown fences queued WSL starts before waiting for existing workers. */
+export function stopWslWorkerStarts(): void { wslWorkerStartsStopped = true; }
 export function startWorker(services: ThreadServices, name: string, script: string, extra?: WorkerExtra, onCreated?: OnWorkerCreated): Promise<StartedWorker> {
-	const target = workerScript(script);
+	const presence = observeWslPresence();
+	if (presence === 'native-linux' || presence === 'other-platform') return createWorker(services, name, script, extra, onCreated);
+	// Existing floor guards fail closed on contention. Serialize this daemon's
+	// worker admission through readiness instead of racing its own floor owner.
+	const started = wslWorkerStart.then(async () => {
+		if (wslWorkerStartsStopped) throw new Error('WSL daemon is stopping');
+		await requireWslEntry(resolve(fileURLToPath(new URL('../../..', import.meta.url))), PATHS.insrc);
+		if (wslWorkerStartsStopped) throw new Error('WSL daemon is stopping');
+		return createWorker(services, name, script, extra, onCreated, true);
+	});
+	wslWorkerStart = started.then(() => undefined, () => undefined);
+	return started;
+}
+
+function createWorker(services: ThreadServices, name: string, script: string, extra?: WorkerExtra, onCreated?: OnWorkerCreated, wsl = false): Promise<StartedWorker> {
+	const requested = workerScript(script);
+	const target = wsl ? workerScript('wsl-entry-worker') : requested;
+	if (wsl && (requested.pathname.endsWith('.ts') || target.pathname.endsWith('.ts'))) throw new Error('WSL workers require measured compiled entries before source-loader fallback');
 	const source = target.pathname.endsWith('.ts');
 	// Node's native TS stripping cannot resolve NodeNext .js imports to .ts.
 	// Source-only bootstrap uses the installed development loader without a
@@ -81,7 +106,8 @@ export function startWorker(services: ThreadServices, name: string, script: stri
 	let worker: Worker;
 	try { worker = new Worker(bootstrap ?? target, {
 		...(source ? { eval: true } : {}),
-		workerData: { ...conn.workerData, ...extra?.workerData, ...(source ? { __insrcSourceWorker: target.href } : {}) },
+		workerData: { ...conn.workerData, ...extra?.workerData, ...(source ? { __insrcSourceWorker: target.href } : {}),
+			...(wsl ? { __insrcWslWorker: script } : {}) },
 		transferList: [...conn.transferList, ...(extra?.transferList ?? [])],
 	}); } catch (error) { services.reclaimChannel(conn.port);conn.disconnect(); throw error; }
 	const threadId = worker.threadId;

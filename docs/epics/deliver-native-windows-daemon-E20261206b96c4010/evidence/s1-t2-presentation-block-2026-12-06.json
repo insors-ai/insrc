@@ -1,0 +1,32 @@
+{
+  "artifactId": "BUILD-b96c401021db48d8-s1",
+  "revision": 2,
+  "contentHash": "f52fcbbfaab32c6bf86f61ffffb76edca785f39c476b9e33265864eb7c283491",
+  "actualStatus": "draft",
+  "attempts": [
+    {
+      "documents": [
+        "BUILD-b96c401021db48d8-s1"
+      ],
+      "result": {
+        "presented": [],
+        "notPending": [
+          "BUILD-b96c401021db48d8-s1"
+        ]
+      }
+    },
+    {
+      "documents": [
+        "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/BUILD.md"
+      ],
+      "result": {
+        "presented": [],
+        "notPending": [
+          "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/BUILD.md"
+        ]
+      }
+    }
+  ],
+  "action": "Stopped at presentation gate; no approval or override attempted. T3-t17 unimplemented.",
+  "normalApprovalSimulation": "s1-t2-normal-approval-simulation-2026-12-06.json"
+}

@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "story": "b96c401021db48d8/s1",
+  "task": "t4",
+  "status": "development-preflight-only",
+  "qualification": false,
+  "windows": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "user": "AzureAD\\SubhoGhosh",
+    "sid": "S-1-12-1-3302533383-1171789821-879116178-1803696224",
+    "powershell": "5.1.26100.9818",
+    "clr": "4.0.30319.42000",
+    "osBuild": "26300",
+    "ubr": 9974,
+    "edition": "EnterpriseEval",
+    "wslPath": "C:\\WINDOWS\\system32\\wsl.exe",
+    "wslPresent": true,
+    "wslFileVersion": "10.0.26100.8737 (WinBuild.160101.0800)",
+    "wslSignature": "Valid",
+    "distributions": [
+      {
+        "key": "{9f8c182d-ed1e-404d-8f71-b1294ebbd176}",
+        "name": "Ubuntu-24.04",
+        "version": 2,
+        "uid": 1000,
+        "basePath": "C:\\Users\\SubhoGhosh\\AppData\\Local\\wsl\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}",
+        "vhdFileName": "ext4.vhdx"
+      }
+    ]
+  },
+  "configurationApi": {
+    "directPowerShellHost": {
+      "result": "unavailable",
+      "hresult": "0x80070542"
+    },
+    "isolatedComInitializedProcess": {
+      "comInit": 1,
+      "comSecurity": 0,
+      "apiHresult": 0,
+      "version": 2,
+      "uid": 1000,
+      "flags": 15,
+      "environmentCount": 4
+    }
+  },
+  "backingIdentity": {
+    "directory": "377e488eb7488eaa3b920200000001000000000000000000",
+    "vhd": "377e488eb7488eaa3c920200000001000000000000000000",
+    "source": "opened handles, GetFileInformationByHandleEx FileIdInfo"
+  },
+  "linuxIdentity": {
+    "distribution": "Ubuntu-24.04",
+    "explicitUser": "subhoghosh",
+    "exitCode": 0,
+    "stdout": "uid=1000(subhoghosh) gid=1000(subhoghosh) groups=1000(subhoghosh),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users)\n",
+    "stderr": ""
+  },
+  "findings": [
+    "Windows PowerShell 5.1/.NET Framework 4 does not expose ProcessStartInfo.StandardInputEncoding; private ASCII control writes must use the stream directly.",
+    "Direct WSL configuration API P/Invoke inside a general PowerShell host failed; a separate process initialized COM security with impersonation and static cloaking and the same API succeeded.",
+    "wsl.exe --user requires the Linux account name; passing the decimal UID produced WSL_E_USER_NOT_FOUND.",
+    "Native registration and backing identities are observations, not product execution authority.",
+    "Quoting every wsl.exe option caused it to be handled as a Linux command; fixed safe option tokens remain bare and values are quoted when required.",
+    "Windows PowerShell stdin inherited a UTF-8 BOM through .NET Framework Process stream creation. Require Console.InputEncoding UTF-8 without a preamble in the isolated launcher before any native child is created."
+  ],
+  "notEstablished": [
+    "Authenticated packaged bootstrap/inventory and exact owned runtime",
+    "Before/after replacement and full argv/encoding/fault matrix",
+    "Enrollment/private ACL/reparse matrix",
+    "Exhaustive native component qualification",
+    "t4 registered validation"
+  ],
+  "controls": {
+    "noDefaultContext": true,
+    "selectedDistributionOnly": true,
+    "noDistributionConfigurationWrites": true,
+    "noInstallConvertUpdateTerminateShutdown": true,
+    "noApplicationStoreAccess": true,
+    "noProductionOrDestructiveAuthority": true
+  },
+  "references": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/wslapi/nf-wslapi-wslgetdistributionconfiguration",
+    "https://github.com/microsoft/WSL/blob/master/src/windows/common/wslutil.cpp"
+  ],
+  "initialObserverDevelopmentFixture": {
+    "cases": [
+      {
+        "name": "Ubuntu-24.04",
+        "exitCode": 0,
+        "frames": [
+          {
+            "observation": {
+              "backingDirectoryIdentity": "377e488eb7488eaa3b920200000001000000000000000000",
+              "backingFileIdentity": "377e488eb7488eaa3c920200000001000000000000000000",
+              "backingPath": "C:\\Users\\SubhoGhosh\\AppData\\Local\\wsl\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}",
+              "defaultUid": 1000,
+              "distributionMode": 2,
+              "distributionName": "Ubuntu-24.04",
+              "flags": 15,
+              "layout": "wsl-registration-vhd-v1",
+              "parentIdentities": [
+                "377e488eb7488eaa05000000000005000000000000000000",
+                "377e488eb7488eaac70f0000000001000000000000000000",
+                "377e488eb7488eaaeeb80000000006000000000000000000",
+                "377e488eb7488eaafbb80000000006000000000000000000",
+                "377e488eb7488eaa10b90000000006000000000000000000",
+                "377e488eb7488eaa3a920200000001000000000000000000",
+                "377e488eb7488eaa3b920200000001000000000000000000"
+              ],
+              "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+              "registrationKey": "9f8c182d-ed1e-404d-8f71-b1294ebbd176",
+              "version": 1,
+              "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+            },
+            "phase": "before",
+            "version": 1
+          },
+          {
+            "observation": {
+              "backingDirectoryIdentity": "377e488eb7488eaa3b920200000001000000000000000000",
+              "backingFileIdentity": "377e488eb7488eaa3c920200000001000000000000000000",
+              "backingPath": "C:\\Users\\SubhoGhosh\\AppData\\Local\\wsl\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}",
+              "defaultUid": 1000,
+              "distributionMode": 2,
+              "distributionName": "Ubuntu-24.04",
+              "flags": 15,
+              "layout": "wsl-registration-vhd-v1",
+              "parentIdentities": [
+                "377e488eb7488eaa05000000000005000000000000000000",
+                "377e488eb7488eaac70f0000000001000000000000000000",
+                "377e488eb7488eaaeeb80000000006000000000000000000",
+                "377e488eb7488eaafbb80000000006000000000000000000",
+                "377e488eb7488eaa10b90000000006000000000000000000",
+                "377e488eb7488eaa3a920200000001000000000000000000",
+                "377e488eb7488eaa3b920200000001000000000000000000"
+              ],
+              "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+              "registrationKey": "9f8c182d-ed1e-404d-8f71-b1294ebbd176",
+              "version": 1,
+              "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+            },
+            "phase": "after",
+            "version": 1
+          }
+        ],
+        "stderr": ""
+      },
+      {
+        "name": "Ubuntu-24.04\" --user root",
+        "exitCode": 2,
+        "frames": [
+          {
+            "phase": "unavailable",
+            "reason": "registration-unavailable",
+            "version": 1
+          }
+        ],
+        "stderr": "insrc WSL observation: registration-unavailable (0x80131501)\r\n"
+      },
+      {
+        "name": "Ubuntu-24.04;echo injected",
+        "exitCode": 2,
+        "frames": [
+          {
+            "phase": "unavailable",
+            "reason": "registration-unavailable",
+            "version": 1
+          }
+        ],
+        "stderr": "insrc WSL observation: registration-unavailable (0x80131501)\r\n"
+      },
+      {
+        "name": "Ubuntu-24.04\n",
+        "exitCode": 2,
+        "frames": [
+          {
+            "phase": "unavailable",
+            "reason": "registration-layout",
+            "version": 1
+          }
+        ],
+        "stderr": "insrc WSL observation: registration-layout (0x80131501)\r\n"
+      },
+      {
+        "name": "ubuntu-24.04",
+        "exitCode": 2,
+        "frames": [
+          {
+            "phase": "unavailable",
+            "reason": "registration-ambiguous",
+            "version": 1
+          }
+        ],
+        "stderr": "insrc WSL observation: registration-ambiguous (0x80131501)\r\n"
+      }
+    ],
+    "currentFixtureCleanupConfirmed": true,
+    "scope": "earlier development source before the later framing/library additions; must rerun against final source",
+    "historicalFailedDriverResidue": "An earlier driver failed after compilation because .NET Framework lacks StandardInputEncoding. That diagnostic temp directory remains to be reconciled; this is not native fixture qualification."
+  },
+  "initialLibraryDevelopmentFixture": {
+    "result": "passed",
+    "unauthenticatedDefaultOwnerRefused": true,
+    "windowsBefore": {
+      "observation": {
+        "backingDirectoryIdentity": "377e488eb7488eaa3b920200000001000000000000000000",
+        "backingFileIdentity": "377e488eb7488eaa3c920200000001000000000000000000",
+        "backingPath": "C:\\Users\\SubhoGhosh\\AppData\\Local\\wsl\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}",
+        "defaultUid": 1000,
+        "distributionMode": 2,
+        "distributionName": "Ubuntu-24.04",
+        "flags": 15,
+        "layout": "wsl-registration-vhd-v1",
+        "parentIdentities": [
+          "377e488eb7488eaa05000000000005000000000000000000",
+          "377e488eb7488eaac70f0000000001000000000000000000",
+          "377e488eb7488eaaeeb80000000006000000000000000000",
+          "377e488eb7488eaafbb80000000006000000000000000000",
+          "377e488eb7488eaa10b90000000006000000000000000000",
+          "377e488eb7488eaa3a920200000001000000000000000000",
+          "377e488eb7488eaa3b920200000001000000000000000000"
+        ],
+        "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+        "registrationKey": "9f8c182d-ed1e-404d-8f71-b1294ebbd176",
+        "version": 1,
+        "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+      },
+      "phase": "before",
+      "version": 1
+    },
+    "windowsAfter": {
+      "observation": {
+        "backingDirectoryIdentity": "377e488eb7488eaa3b920200000001000000000000000000",
+        "backingFileIdentity": "377e488eb7488eaa3c920200000001000000000000000000",
+        "backingPath": "C:\\Users\\SubhoGhosh\\AppData\\Local\\wsl\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}",
+        "defaultUid": 1000,
+        "distributionMode": 2,
+        "distributionName": "Ubuntu-24.04",
+        "flags": 15,
+        "layout": "wsl-registration-vhd-v1",
+        "parentIdentities": [
+          "377e488eb7488eaa05000000000005000000000000000000",
+          "377e488eb7488eaac70f0000000001000000000000000000",
+          "377e488eb7488eaaeeb80000000006000000000000000000",
+          "377e488eb7488eaafbb80000000006000000000000000000",
+          "377e488eb7488eaa10b90000000006000000000000000000",
+          "377e488eb7488eaa3a920200000001000000000000000000",
+          "377e488eb7488eaa3b920200000001000000000000000000"
+        ],
+        "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+        "registrationKey": "9f8c182d-ed1e-404d-8f71-b1294ebbd176",
+        "version": 1,
+        "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+      },
+      "phase": "after",
+      "version": 1
+    },
+    "linux": {
+      "uid": 1000,
+      "user": "subhoghosh"
+    },
+    "currentFixtureCleanupConfirmed": true,
+    "authentication": "synthetic trusted-port fixture only; not signed bootstrap qualification",
+    "scope": "Development port composition; later boundary checks require rerun against final source and signed packaging is not established."
+  }
+}

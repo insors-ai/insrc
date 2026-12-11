@@ -14,22 +14,25 @@ ROOT="$(cd "$(/usr/bin/dirname "$SELF")/.." && pwd -P)"
 USER_CWD="$PWD"
 [ -f "$ROOT/scripts/node-runtime-env.sh" ] || { echo 'Runtime bootstrap assets missing; reinstall using the matching packaged installer.' >&2; exit 2; }
 . "$ROOT/scripts/node-runtime-env.sh"
+insrc_wsl_entry_open "$ROOT" mcp || exit 2
 MODE=
 [ -e "$ROOT/.git" ] || MODE=bootstrap
-[ ! -e "$HOME/.insrc/source-lifecycle/journal.json" ] && [ ! -L "$HOME/.insrc/source-lifecycle/journal.json" ] || MODE=bootstrap
-insrc_source_toolchain "$ROOT/scripts" "$HOME/.insrc" "" "$MODE" || exit 2
+[ ! -e "$INSRC_ENTRY_STATE_ROOT/source-lifecycle/journal.json" ] && [ ! -L "$INSRC_ENTRY_STATE_ROOT/source-lifecycle/journal.json" ] || MODE=bootstrap
+insrc_source_toolchain "$ROOT/scripts" "$INSRC_ENTRY_STATE_ROOT" "" "$MODE" || exit 2
 if [ ! -e "$ROOT/.git" ]; then
   [ -f "$ROOT/scripts/verify-installed-runtime.mjs" ] || { echo 'Packaged runtime verifier missing; repair using the authenticated installer.' >&2; exit 2; }
   # The bootstrap runtime verifies the retained signed fingerprint BEFORE the
   # packaged runtime is executed. It never substitutes for the managed runtime.
-  NODE_BIN=$("$NODE_BIN" "$ROOT/scripts/verify-installed-runtime.mjs" "$ROOT" "$HOME/.insrc") || exit 2
+  insrc_wsl_entry_check || exit 2
+  NODE_BIN=$("$NODE_BIN" "$ROOT/scripts/verify-installed-runtime.mjs" "$ROOT" "$INSRC_ENTRY_STATE_ROOT") || exit 2
 fi
-if { [ -e "$HOME/.insrc/source-lifecycle/journal.json" ] || [ -L "$HOME/.insrc/source-lifecycle/journal.json" ]; } && [ "$("$NODE_BIN" -p 'process.platform')" = linux ]; then
+if { [ -e "$INSRC_ENTRY_STATE_ROOT/source-lifecycle/journal.json" ] || [ -L "$INSRC_ENTRY_STATE_ROOT/source-lifecycle/journal.json" ]; } && [ "$("$NODE_BIN" -p 'process.platform')" = linux ]; then
   [ -f "$ROOT/scripts/source-selection-env.sh" ] || { echo 'Source selection resolver missing; obtain the current authenticated client or installer.' >&2; exit 2; }
   . "$ROOT/scripts/source-selection-env.sh"
-  if insrc_resolve_source_launch "$HOME/.insrc"; then :; else
+  if insrc_resolve_source_launch "$INSRC_ENTRY_STATE_ROOT"; then :; else
     rc=$?; [ "$rc" -eq 10 ] || exit "$rc"
   fi
 fi
+insrc_wsl_entry_check && insrc_wsl_entry_close || exit 2
 [ -f "$ROOT/out/bin/insrc-mcp.js" ] || { echo 'Built MCP entry missing; rebuild before launching.' >&2; exit 2; }
 exec "$NODE_BIN" "$ROOT/out/bin/insrc-mcp.js" "$@"

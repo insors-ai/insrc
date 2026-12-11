@@ -1,10 +1,9 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { observeWslPresence } from './wsl-environment.js';
+import { currentWslEntryPathOwner } from './wsl-entry-context.js';
 
-const INSRC_DIR = join(homedir(), '.insrc');
-const LOG_DIR   = join('/tmp', '.insrc');
-
-export const PATHS = {
+function layout(INSRC_DIR: string, LOG_DIR: string) { return {
   insrc:       INSRC_DIR,
   config:      join(INSRC_DIR, 'config.json'),
   // Held by the offline maintenance tool while it owns the keychain vault.
@@ -132,4 +131,21 @@ export const PATHS = {
   logDir:      LOG_DIR,
   daemonLog:   join(LOG_DIR, 'daemon.log'),
   agentLog:    join(LOG_DIR, 'agent.log'),
-} as const;
+} as const; }
+
+const native = layout(join(homedir(), '.insrc'), join('/tmp', '.insrc'));
+const scoped = new Map<string, typeof native>();
+/** Importing pre-application lock metadata is harmless. Accessing application
+ * paths in WSL requires the live entry context, even when no store exists yet. */
+export const PATHS: typeof native = new Proxy(native, {
+  get(target, property, receiver) {
+    const presence = observeWslPresence();
+    if (presence === 'native-linux' || presence === 'other-platform') return Reflect.get(target, property, receiver);
+    const owner = currentWslEntryPathOwner();
+    if (!owner) throw new Error('WSL application paths require authenticated entry admission');
+    const context = owner(), key = context.stateRoot + ':' + context.qualification;
+    let paths = scoped.get(key);
+    if (!paths) { paths = layout(context.stateRoot, context.qualification ? join(context.stateRoot, 'logs') : join('/tmp', '.insrc')); scoped.set(key, paths); }
+    return Reflect.get(paths, property);
+  },
+});

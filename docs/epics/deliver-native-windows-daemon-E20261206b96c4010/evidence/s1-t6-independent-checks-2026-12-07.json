@@ -1,0 +1,21 @@
+{
+  "kind": "insrc-s1-t6-independent-checks-v1",
+  "qualification": false,
+  "node": "v22.22.1",
+  "signedEvidenceSha256": "28f82394306a482f32745f9f2456fa59305e5102fe25626e6cf33322ac24a93f",
+  "rsaPkcs1Sha256": true,
+  "inventoryOperation": "s1-fixed-v1",
+  "strictWindowsAndLinuxReports": 3,
+  "strictProfileResponses": 2,
+  "linuxExpectedProfileKeys": [
+    "profile",
+    "hostBuild",
+    "wslVersion",
+    "wslExecutableVersion",
+    "kernelRelease",
+    "kernelVersion",
+    "distributionRelease",
+    "glibcVersion"
+  ],
+  "profileFixturePrivateCompileRoot": true
+}

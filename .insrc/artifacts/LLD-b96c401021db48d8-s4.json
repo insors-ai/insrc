@@ -1,0 +1,870 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796561190748-gvrm39",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T12:46:54.588Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 18654,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "epicHash": "b96c401021db48d8",
+    "epicSlug": "deliver-native-windows-daemon",
+    "storyId": "s4",
+    "hldBaseRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Use the full backend workload on the WSL filesystem",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "1b36c2c5a8909ed4a96db3f32f0bb1b9c77f5e7fe4dd9bddcddf6f2f918b2730",
+        "at": "2026-12-06T12:46:57.045Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T14:50:41.778Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "S4 qualifies the full backend inside WSL and gives Windows clients one canonical Linux repository identity. It maps only declared path fields, verifies real filesystems and exercises indexing, persistence, providers and workflows. Unqualified managed-temp deletion remains unavailable even when generic Linux cleanup exists."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Choose a1: per-client private WSL gateway with mode/state-specific bootstrap, controller and application admission; one Linux installation/store owner; explicit persistent-owner commit; shared transport/status/operation schemas; and a separate delivery ledger gating immutable production activation. Keep public daemon IPC and qualified Linux/macOS behavior. All native support remains unverified until the required actual Windows/WSL suite passes.",
+      "ownedContracts": [
+        {
+          "id": "sc5",
+          "name": "Repository identity and client path translation",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Bind repository operations to a canonical Linux path and selected environment. Windows UNC and remote-IDE locators are display/transport locators, not independent registry identities. The Linux daemon validates realpath/filesystem/registry membership; no generic recursive replacement of arbitrary RPC strings is allowed. Only explicitly declared path fields cross adapters; file links map back for presentation.",
+          "interfaceSketch": "interface WslRepoLocationV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly installationId: string;\n readonly linuxCanonicalPath: string;\n readonly windowsLocator?: string | undefined;\n readonly ideLocator?: string | undefined;\n}\ninterface WslWorkloadCapabilityV1 {\n readonly name: string;\n readonly state: 'qualified' | 'unavailable' | 'failed';\n readonly evidenceReference: string;\n}",
+          "assumptions": [
+            "c15"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "WSL environment and installation binding",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "The common immutable environment selection consumed by every later Story. A per-Windows-user profile binds one registered distribution and explicit non-root Linux user to one private Linux installation identity. Profile generations never redirect admitted operations. Registry/OS observations are version-gated and verified during preflight; a name alone is not authority. Separate verified selection from enrolled installation. S1 explicit enrollment reserves a private installation anchor without requiring installed payload or a daemon. Host generation publication is atomic after the Linux anchor is durable; interrupted enrollment is inspectable/recoverable by its id, never inferred absent. The fixed authenticated installer bootstrap and its release-owned Linux runtime are verified before this operation; callers cannot supply executable paths. Enrollment is not daemon installation or production execution.",
+          "interfaceSketch": "interface WslSelectionV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly generation: number;\n readonly windowsOwnerSid: string;\n readonly distributionName: string;\n readonly registrationIdentity: string;\n readonly linuxUser: string;\n readonly linuxUid: number;\n readonly linuxHome: string;\n readonly filesystemPolicy: 'wsl-linux';\n}\ninterface WslBindingV1 extends WslSelectionV1 {\n readonly installationId: string;\n readonly stateRoot: string;\n}\ntype WslContextRefV1 =\n | { readonly kind: 'selection'; readonly selection: WslSelectionV1 }\n | { readonly kind: 'enrolled'; readonly binding: WslBindingV1 };\ninterface WslEnvironmentObservation {\n readonly hostBuild: string;\n readonly hostArch: 'x64';\n readonly wslVersion: string;\n readonly distributionMode: 2;\n readonly kernelRelease: string;\n readonly distributionRelease: string;\n readonly bootId: string;\n readonly linuxArch: 'x64';\n readonly filesystemType: string;\n readonly capabilityProfile: string;\n}\ninterface WslEnrollmentIntentV1 {\n readonly version: 1;\n readonly enrollmentId: string;\n readonly selection: WslSelectionV1;\n readonly bootstrapArtifactDigest: string;\n readonly installationPurpose: 'qualification' | 'production';\n}\ndeclare function enrollWslSelection(intent: WslEnrollmentIntentV1, signal: AbortSignal): Promise<WslBindingV1>;",
+          "assumptions": [
+            "c1",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Runtime, release provenance and qualification identity",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One Linux runtime/release/target vocabulary and one evidence envelope, owned at the common ancestor so earlier Stories can emit evidence before S8 aggregates it. Linux target compatibility and Windows/WSL deployment qualification are distinct. New fields/version changes require coordinated Node/JVM/launcher compatibility checks. Immutable payload subject covers source/tree/lock, archive, manifest, owned runtime/npm, native/helper/build bytes, protocol schemas and admission-policy bytes. External signatures, grants, run evidence, approval snapshots and delivery ledger records are separately hashed authorization/evidence envelopes, not inputs to their own subject. No public-enabled flag is edited after measurement. S1 verifies signatures and distinct domain/key roles plus independent sequence/revocation floors; a digest/reference or actorsClosed assertion alone is never authority. Installer authority permits only fixed preflight/enrollment/status/install/recovery control, not application traffic. Qualification grants admit the actual packaged guarded product paths only inside matching private qualification installations/fixtures; activation grants admit production only after the release owner verifies a published delivery receipt for the exact measured subject and compatible live environment. WSL evidence/grant verification is explicit new work, not a relaxation of the native/full-system Linux verifier or Darwin promotion script.",
+          "interfaceSketch": "interface WslReleaseIdentityV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly sourceCommit: string;\n readonly linuxTarget: 'linux-x64';\n readonly nodeVersion: '22.22.1';\n readonly manifestDigest: string;\n readonly archiveDigest: string;\n readonly runtimeDigest: string;\n readonly nativeFingerprint: string;\n readonly qualificationProfile: string;\n}\ninterface WslEvidenceV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly environmentFingerprint: string;\n readonly artifactFingerprint: string;\n readonly suite: string;\n readonly result: 'pass' | 'fail' | 'unavailable';\n readonly logDigest: string;\n readonly actorsClosed: boolean;\n}\ninterface WslQualificationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-qualification-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly harnessFingerprint: string;\n readonly installationId: string;\n readonly fixtureNamespaceDigest: string;\n readonly admissionPolicyDigest: string;\n readonly sequence: number;\n}\ninterface WslActivationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-activation-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly admissionPolicyDigest: string;\n readonly deliveryReceiptDigest: string;\n readonly sequence: number;\n}\ntype WslAdmissionRefV1 =\n | { readonly role: 'installer'; readonly authenticatedArtifactDigest: string }\n | { readonly role: 'qualification'; readonly signedGrantDigest: string }\n | { readonly role: 'production'; readonly signedGrantDigest: string };",
+          "assumptions": [
+            "c5",
+            "c9",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Linux actor and operation lifetime",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Retain Linux kernel capabilities for daemon/supervisor work, with context and boot binding, and distinguish them from the Windows gateway handle. Existing captureStopTarget and managed launch/subreaper guarantees are reused and qualified. An unresolved close cannot be turned into a successful stop or a fresh store owner. Bootstrap scopes retain exact selection/UID/boot/incarnation without inventing an installation id and never grant store access; enrolled actor scopes require the full binding. Request/gateway scope, transaction/updater scope and persistent installation-supervisor scope are distinct. Startup is captured durably before grant. After readiness, S5 durably records the selected actor/intent and pending ownership commit; S2 native COMMIT acknowledgement and durable committed receipt establish persistent ownership before publishing successful sc6 outcome. The retained supervisor remains accountable for the daemon and descendants. Host EOF drains only request-owned work after commit; before/around commit, the transaction continues under its retained supervisor or remains fenced, never guessed detached/dead. Source maps to existing SourceNativeActor.commit/host.settled without changing source journal V1: its current internal outcome can precede settle, but sc6 success waits for COMMIT and the additional operation ledger. The new Linux managed lane must deliver the same observable guarantees. Reconnect cannot transfer peer-bound leases.",
+          "interfaceSketch": "interface WslActorRefV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'daemon' | 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslBootstrapActorRefV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly selectionDigest: string;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslOperationLifetime {\n readonly operationId: string;\n readonly owner: WslActorRefV1 | WslBootstrapActorRefV1;\n readonly scope: 'bootstrap' | 'request' | 'transaction' | 'installation';\n readonly closeState: 'open' | 'closing' | 'closed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslOwnershipCommitV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly daemon: WslActorRefV1;\n readonly supervisor: WslActorRefV1;\n readonly durableIntentDigest: string;\n readonly state: 'pending' | 'committed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslRetainedLifetime {\n readonly snapshot: WslOperationLifetime;\n cancel(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function commitWslInstallationOwner(operationId: string, intentDigest: string): Promise<WslOwnershipCommitV1>;",
+          "assumptions": [
+            "c15"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Host gateway and local IPC session",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Common host adapter/bootstrap/session contract for Node, JVM and launchers. Explicit argv selects system wsl.exe, distribution, user and fixed verified bootstrap. A bounded control preface attests expected binding/release/boot and version before daemon traffic; retained private pipes carry existing RPC/stream bytes. MCP and interactive CLI get separately framed launch modes with clean public stdout. Owner-sensitive commands run under a retained Linux supervisor; host-supplied PID/SID fields never become daemon peer identity. S3 owns this operational port, fixed host launch/bootstrap, exact wire codecs, Node/JVM schema assets and golden vectors. The open request and hello/failure each use a 4-byte big-endian byte length and strict canonical UTF-8 JSON, maximum 65536 bytes; nonce is 32 cryptographically random bytes as lowercase hex. Validate mode/context/UID/boot/executor/capabilities before admitting channel writes. Selection control admits read-only pre-install status only; enrolled control admits fixed S5 commands through authenticated installer/controller without requiring daemon/socket/selected application release. RPC requires enrolled application admission plus live retained daemon peer before hello/data. MCP/terminal require enrolled application admission for their exact packaged entry; later daemon connections independently verify the live peer before protected IPC. Private framing never enters public MCP stdout. Logical factory is implemented through qualified native host launchers/IDE runtime adapters, never ambient Windows Node. The Socket-based existing client seam is adapted internally only after admission; public daemon methods stay unchanged.",
+          "interfaceSketch": "type WslGatewayMode = 'rpc' | 'mcp' | 'terminal' | 'control';\ntype WslGatewayFailureCode =\n | 'wsl-unavailable' | 'wrong-context' | 'unqualified' | 'upgrade-required'\n | 'disconnected' | 'ownership-unresolved' | 'terminal-required'\n | 'protocol-invalid' | 'recovery-required' | 'busy' | 'installation-absent';\ntype WslGatewayCause =\n | 'version-unsupported' | 'unsafe-storage' | 'runtime-mismatch'\n | 'peer-mismatch' | 'grant-invalid' | 'frame-invalid' | 'capability-missing'\n | 'context-changed' | 'transaction-pending' | 'lane-switch-unsupported'\n | 'terminal-unavailable' | 'deadline' | 'end-of-stream';\ninterface WslOpenRequestV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly mode: WslGatewayMode;\n readonly admission: WslAdmissionRefV1;\n readonly requiredCapabilities: readonly string[];\n}\ninterface WslGatewayHelloV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly executorFingerprint: string;\n readonly mode: WslGatewayMode;\n readonly authority: 'installer' | 'controller' | 'application';\n readonly capabilities: readonly string[];\n}\ninterface WslGatewayFailureV1 {\n readonly version: 1;\n readonly code: WslGatewayFailureCode;\n readonly cause?: WslGatewayCause | undefined;\n readonly requestWritten: boolean;\n readonly operationId?: string | undefined;\n}\ninterface WslGatewayError extends Error {\n readonly failure: WslGatewayFailureV1;\n}\ntype WslAdmissionFrameV1 =\n | { readonly kind: 'hello'; readonly hello: WslGatewayHelloV1 }\n | { readonly kind: 'failure'; readonly failure: WslGatewayFailureV1 };\ntype WslTerminalFrameV1 =\n | { readonly version: 1; readonly kind: 'data'; readonly bytesBase64: string }\n | { readonly version: 1; readonly kind: 'resize'; readonly columns: number; readonly rows: number }\n | { readonly version: 1; readonly kind: 'signal'; readonly signal: 'SIGINT' | 'SIGTERM' }\n | { readonly version: 1; readonly kind: 'eof' }\n | { readonly version: 1; readonly kind: 'exit'; readonly exitCode: number | null; readonly signalNumber: number | null };\ninterface WslByteChannel {\n readonly incoming: AsyncIterable<Uint8Array>;\n write(bytes: Uint8Array): Promise<void>;\n endInput(): Promise<void>;\n}\ninterface WslTransportSession {\n readonly hello: WslGatewayHelloV1;\n readonly lifetime: WslRetainedLifetime;\n readonly channel: WslByteChannel;\n close(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function openWslSession(request: WslOpenRequestV1, signal: AbortSignal): Promise<WslTransportSession>;",
+          "assumptions": [
+            "c15",
+            "c16"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s4",
+        "owns": [
+          "sc5"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4"
+        ],
+        "internal": "Canonical repository/locator verification and the full backend/provider/credential/watcher/tool workload suite on the WSL filesystem. Mapping implementations and per-tool compatibility adapters are private; consumers use the canonical location and capability reports. Qualify guarded actual backend/provider paths under isolated candidate authority, retain canonical paths and cleanup refusal; fixtures do not redefine admission or release authorization."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "WSL availability and exact native-profile inventory, Windows per-user enrollment/probe details, Linux runtime/native-load/build qualification and private binding storage. It defines cross-cutting environment/evidence identities used by every later Story; it does not create daemon RPC or installation transaction ownership. Own separate selection/enrollment snapshots and idempotent private anchor reservation before payload install; exact immutable subject/policy and distinct installer/qualification/activation signature codecs/verifiers. Enrollment/runtime/probe internals remain private; no S3 dependency or full controller implementation."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Kernel capability and boot/incarnation verification, Linux supervisor/subreaper behavior, gateway-versus-daemon handle distinctions and drain evidence. Its process implementation stays private; downstream code sees retained lifetime references and explicit unresolved outcomes. Own request/transaction/installation scope capabilities, persistent ownership COMMIT/receipt and interrupted handoff reconciliation. Signal/supervisor implementation remains private; S5 chooses intent/selection and transaction ordering."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "Windows argv launch and WSL bootstrap/Unix gateway internals, control framing, peer verification and RPC/MCP/terminal transport modes. Public session semantics are shared; no client implementation or storage access belongs here. Own exact open/admit/channel/close port, mode-state admission table, shared failure/cause registry, terminal/control byte framing and generated Node/JVM vectors. S5 composes its logical command codec/handler onto S3 framing after that Story lands; S3 never imports the later S5 schema/implementation; no live daemon prerequisite on fixed control admission."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Authenticated source/managed installer routing, transactional activation/update/rollback/recovery, Windows-facing setup wrappers and exact durable outcome decoding. The Linux journal implementation remains private and host clients cannot become a second release authority. Own authoritative status/inspect-operation producer, operation-id ledger/tombstones, exact input digest and source/managed transaction integration including commit-before-success. New Linux managed activation and WSL promotion adapter are explicit delivery work; operation ledger internals and signing/release invocation remain private."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Terminal/MCP packaging and registration plus VS Code Windows/remote-host integration, context selection, file-link mapping and native user-flow evidence. It implements shared contracts and cannot own a shared transport contract needed by the independent JetBrains branch. Implement shared factory/codecs/status/query/error semantics in terminal/MCP/VS Code host adapters; explicit enrollment/setup consent, truthful delivery state and no mutation replay. No independent transport/status schema or daemon runtime on ambient Windows Node."
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "JVM process/stream adapter and packaged JetBrains discovery/control/settings/reconnect implementation. It consumes the same profile, location and transport contracts without introducing a client-owned store or release selector. Implement the same wire/status/query/error and lifetime contract in JVM/packaged assets, with off-EDT disposal and context-scoped single flight. No independent schema, release selector or unknown-absence fallback."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Exact artifact/environment qualification aggregation, negative/native failure matrix, compatibility signoff and the external cleanup-contract reconciliation handoff. S6/S7 private UI details are evidenced rather than adopted as shared architecture. Own separate delivery-id journal/finalizer/status/receipt, native full candidate proof, real approval snapshot and receipt-last publication. Workflow completion and delivery readiness are distinct; downstream release/cleanup owners consume published proof. No generic approval hook, BUILD payload rewrite, approval automation or production key."
+        }
+      ],
+      "rolloutPhase": "C — backend and transactional control",
+      "nonFunctional": {
+        "performance": "Proposed budgets, to be measured on the declared baseline: gateway preflight/control hello completes within 15 s for a running distribution and 120 s for a stopped distribution. Application request deadlines retain the existing per-method contract; no new global timeout truncates long workflows. The control preface is at most 64 KiB; data frames preserve the existing negotiated IPC lane limits (currently 16 MiB per frame/in-flight, 64 pending) with explicit backpressure and no unbounded relay queues. Benchmark warm persistent-lane throughput/latency against direct Unix IPC and record actual spawn/first-request time; budgets do not imply observed performance.",
+        "security": "Least-privilege explicit WSL user and private Windows/Linux profile anchors; fixed verified bootstrap and owned runtime; exact registration/installation/boot binding; peer credentials from live Linux handles; no TCP listener or credential-copy shortcut. Cross-user, wrong-distribution, replaced-environment, path alias/symlink, framing spoof and downgrade tests are mandatory. Windows launcher exit never authorizes Linux work completion; ambiguous ownership remains fenced. A controlling Windows user/administrator is outside the privilege-isolation threat model, while wrong-context and accidental replacement remain detectable. Fixed bootstrap authority can inspect/enroll/control but never act as application authority. Qualification and production grants are distinct verified roles; a decoded ref is not a signature capability. Error/wire schemas are shared and strict. S8 finalizer has no approval/production key; workflow completion alone never admits a deployment.",
+        "observability": "Bounded versioned diagnostics correlate profile/generation, installation, boot/incarnation, admission role, requestId versus mutation operationId/inputDigest and deliveryId/status. Use one shared failure registry; intent, observed status, workflow approval and published delivery are separate facts. Expose pending/recovery and exact unavailable native cases without secrets, credential data or false empty/absent success.",
+        "durability": "S1 enrollment commits Linux anchor before host generation, with explicit interrupted-enrollment recovery. S5 reserves operation identity before effects, retains immutable outcomes/tombstones and joins persistent-owner commit before success; source journal V1 semantics are preserved. S8 immutable delivery index/handoff is fsynced/read back and receipt published last under exclusive journal. No promotion edit changes measured bytes. Drift invalidates exact evidence; receipts/grants use separate signature domains/floors. Ambiguous ownership/publication never becomes completed delivery or replay permission."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "WslRepoLocationV1",
+          "signature": "interface WslRepoLocationV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly installationId: string;\n readonly linuxCanonicalPath: string;\n readonly windowsLocator?: string | undefined;\n readonly ideLocator?: string | undefined;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslRepoLocationV1",
+            "meaning": "Exact HLD r4 sc5 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslWorkloadCapabilityV1",
+          "signature": "interface WslWorkloadCapabilityV1 {\n readonly name: string;\n readonly state: 'qualified' | 'unavailable' | 'failed';\n readonly evidenceReference: string;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslWorkloadCapabilityV1",
+            "meaning": "Exact HLD r4 sc5 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Guarded candidate workload and final evidence subject",
+        "change": "new",
+        "details": "Consume S1 r4 application admission, not installer/control authority: actual packaged daemon/provider/workflow/tool paths may execute under a valid signed qualification grant only inside its exact private qualification installation/harness/fixture namespace. Production/user stores remain denied without distinct activation authority. This is real guarded execution, not a probe-only bypass or an environment flag. Observe current S2/S3 owner/peer authority for daemon IPC and retain installed direct-WSL entry guards. S4 emits per-case sc2 evidence over exact source/runtime/native/schema/output/environment subjects; stable fingerprint exclusions never waive live path/mount/boot/owner verification. Early S1/S4 partial reports do not establish complete delivery; changed final S5–S7 outputs require affected case reruns by S8 against the frozen final subject. Keep fixtures on verified Linux ext4 and provider work serial, with synthetic isolated credential state and no automatic real artifact approval. sc5 path/capability types remain unchanged; no grant/status/gateway reimplementation belongs here.",
+        "callSites": [
+          "src/db/repos.ts",
+          "src/indexer/watcher.ts",
+          "AGENTS.md"
+        ]
+      },
+      {
+        "entity": "Canonical repository location and path-field catalog",
+        "change": "new",
+        "details": "Proposed src/shared/wsl-repo-location.ts implements sc5; one admitted location references exactly one sc1 generation/installation and one canonical Linux repository root. Optional Windows UNC and IDE URIs are reversible presentation/transport locators, never extra registry rows. Initial accepted Windows forms are qualified \\\\wsl.localhost or \\\\wsl$ locators for the bound distro; remote IDE locators must carry the bound authority. Reject another distro/share, device paths, drive-letter/DrvFS input, invalid URI escapes, NUL/control/ambiguous dot segments and double decoding. Linux daemon resolves actual realpath with opened-directory/mount checks and verifies membership/closure. Unicode/case follow Linux identity; aliases resolve before registry comparison. A versioned method+field-path catalog translates only real path fields (including repo.add params.path and verified repo-scoped tool fields), never recursive arbitrary strings, prompts, SQL, JSON documents or credentials. Unsupported methods with undeclared path semantics refuse mapping explicitly. Return paths map back only for presentation; opaque payloads and daemon entity IDs stay unchanged. Registry membership still originates exclusively from repo.add IPC; no client/storage auto-allocation.",
+        "callSites": [
+          "src/db/repos.ts",
+          "src/indexer/watcher.ts",
+          "AGENTS.md"
+        ]
+      },
+      {
+        "entity": "Required backend capability evidence",
+        "change": "new",
+        "details": "Proposed src/shared/wsl-workload-capabilities.ts emits sc5 qualified/unavailable/failed entries, each with exact sc2 run/case evidence and no secrets. Build an explicit required/optional product-path inventory from existing registries/tool declarations before qualification; a required missing prerequisite or skipped test blocks complete support. Use disposable WSL Linux-filesystem repositories, graph/vector/config/session roots and fixtures. Exercise every shipped language parser, dependency closure, incremental changes/rename/delete/restart, watcher bursts/rescan fallback and LMDB/Lance persistence through daemon IPC; DuckDB remains in-memory query only. Store reopen and restart must retain results and sole-owner admission, not read live DBs from clients. Include spaced/Unicode/symlink/mount-substitution paths, output fingerprint checks and indexing queue/provider serialization. Existing watched volumes/inotify limits are observed, not silently changed globally; data-driver/tool behavior is separately inventoried and required cases cannot disappear as optional.",
+        "callSites": [
+          "src/db/repos.ts",
+          "src/indexer/watcher.ts",
+          "src/daemon/queue.ts",
+          "src/daemon/managed-temp-policy.ts"
+        ]
+      },
+      {
+        "entity": "Provider, credentials and workflow execution context",
+        "change": "invariant-change",
+        "details": "All provider/tool executable resolution and authentication occur in the bound Linux user context. Use local-only embeddings and configured Ollama endpoint reachable from WSL, and authenticated claude/codex/vibe CLI sessions through CliProvider; never copy Windows tokens/keyrings or add cloud REST. Capture executable/version/capability and authorization-availability status without secret contents. Local Ollama on Windows or another configured address requires an explicit endpoint and actual WSL connectivity/identity qualification; localhost equivalence is never assumed. Exercise synthetic-key credential persistence in isolated qualified keyring/D-Bus contexts, real serial LLM analysis/tracked-workflow cases under explicit live opt-in, and S2 cancel/drain on process/provider stall/WSL loss. Run live provider tests serially; summary lane yields to index lane as today. Test workflow state continuity with fixture-ledger/approval instrumentation; no agent self-approves real artifacts. Private source/client adapters still communicate only through daemon IPC.",
+        "callSites": [
+          "src/agent/providers/cli-provider.ts",
+          "src/agent/providers/ollama.ts",
+          "src/daemon/queue.ts",
+          "AGENTS.md"
+        ]
+      },
+      {
+        "entity": "WSL destructive-cleanup refusal",
+        "change": "invariant-change",
+        "details": "Add deployment-profile refusal at the actual managed-temp authority/remover/native admission boundary before destructive work, not just UI or scheduler suppression. A WSL kernel/context or uncertain WSL profile cannot reuse ordinary Linux ext4 approval, copied authority records or old NTFS claims. Observation/pressure reporting may return truthful availability; pins, leases, unresolved claims and recovery records stay protected and unmodified on refusal. Do not redesign containment/retention/progress or qualify deletion in S4. Keep hourly/configurable retention, strictly greater-than85percent policy, writer/owner protections and supported non-WSL Linux/macOS behavior unchanged. Only the cleanup owner's separately revised and approved contract plus its exact deployment qualification may later enable cleanup; S8's handoff itself always has destructiveCleanupQualified:false.",
+        "callSites": [
+          "src/daemon/managed-temp-policy.ts",
+          "src/shared/managed-temp-authority.ts",
+          "src/shared/managed-temp-ext4.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc5",
+        "role": "implements",
+        "howDetails": "Implement the exact approved HLD r4 sc5 within this Story; details below specify its producer behavior. No sibling contract or implementation is adopted."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc1 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc2 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc3 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc4 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Native environment or required capability is unavailable",
+          "detection": "S1 live observation/policy, required native probe or exact case inventory reports unavailable/failed/mismatched context.",
+          "response": "Refuse the affected operation, preserve state/evidence and report unavailable. Do not switch distro/user/runtime or count skipped native cases as passed.",
+          "userImpact": "The selected environment needs explicit repair/qualification; unrelated work and data stay intact.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Locator belongs to another environment or escapes to host/foreign storage",
+          "detection": "S4 declared-field parser, bound authority, canonical realpath/actual mount and registry checks reject the locator or observe substitution.",
+          "response": "Return wrong-context/unsupported-location before registry/IO effects; do not normalize two installations into one repo.",
+          "userImpact": "No accidental Windows/other-distro indexing or registry allocation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Unknown path-bearing RPC or opaque content reaches translation",
+          "detection": "Versioned method/field catalog has no permitted mapping or expected type; opaque strings include path-like text.",
+          "response": "Refuse unsupported mapping or leave explicitly opaque payload untouched; never recursively replace arbitrary strings.",
+          "userImpact": "Prompts/SQL/credentials/documents keep their content.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Required indexing/persistence/watcher/provider/tool path fails",
+          "detection": "Exact required capability suite reports missing executable/auth/keyring/model connectivity, stale index, failed persistence or skipped cases.",
+          "response": "Mark failed/unavailable with evidence; preserve stores/registry and stop complete-support claims. No direct cloud REST or copied credentials.",
+          "userImpact": "Partial product coverage is reported honestly.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Managed-temp removal attempts to reuse generic Linux evidence in WSL",
+          "detection": "Actual authority/remover/native admission detects WSL deployment or missing exact destructive profile, including copied receipts or changed context.",
+          "response": "Refuse destructive action at the boundary, preserving payload/claims/leases/recovery records; observation may report truthful availability.",
+          "userImpact": "WSL backend startup cannot silently enable unqualified deletion.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Cancellation occurs during provider/workflow/index work",
+          "detection": "S2/S3 cancellation signal and queue/provider lifetime observe ongoing owned work or uncertain durable workflow outcome.",
+          "response": "Drain serial owned work or retain unresolved evidence; no overlapping provider retries or blind workflow replay.",
+          "userImpact": "Cancellation does not discard durable results or strand untracked work.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Unicode, case-sensitive names and several aliases for one canonical repo",
+          "expected": "Resolve on Linux and register only the canonical Linux path through repo.add; presentation locators remain reversible metadata."
+        },
+        {
+          "input": "Optional prerequisite missing",
+          "expected": "Name its unavailable capability separately; required paths cannot be relabeled optional."
+        },
+        {
+          "input": "Configured Ollama server runs outside the selected distribution",
+          "expected": "Verify the explicit endpoint from WSL; do not assume Windows localhost equals Linux localhost."
+        },
+        {
+          "input": "Pressure on a disposable Linux test filesystem",
+          "expected": "Record real mount/capacity identity and separate control store; unqualified product deletion remains refused."
+        },
+        {
+          "input": "Full workload before production activation",
+          "expected": "Use matching signed isolated application grant in its private fixture installation. All real guarded workload paths must work while production remains denied; installer role cannot reach the backend."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The daemon owns stores; existing IPC methods/payloads and human workflow approval semantics remain authoritative.",
+          "source": "c1"
+        },
+        {
+          "text": "Only the Story's approved HLD contracts are implemented; sibling designs and native support remain separate gates.",
+          "source": "c2"
+        },
+        {
+          "text": "Repo membership remains repo.add-only; dependency closure, local embeddings, serial providers and current retention/pressure/protection rules are retained.",
+          "source": "c3"
+        },
+        {
+          "text": "Apply approved HLD r4 role/mode/scoped ownership and shared schema boundaries. Installer control is not application authority; lifecycle completion is not published delivery. Native evidence remains unverified and no WSL destructive cleanup is enabled.",
+          "source": "c90"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing node:test + node:assert/strict *.test.ts and the owned npm test coordinator under Node22.22.1+ within22.x. Native cases run in the actual Windows VM/WSL context, with backend/pressure/interruption fixtures on the WSL Linux filesystem; missing access/cases are unavailable, never pass.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Verify canonical locator/field catalog and untouched opaque JSON/SQL/prompt/credential strings.",
+          "subjects": [
+            "contract: WSL path mapping changes only declared fields"
+          ],
+          "fixturesNeeded": [
+            "Independent Unicode/case/URI/UNC/escape/mixed-distro vectors and unchanged current daemon payload fixtures."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Register only via repo.add, verify dependency closure/index updates and same Linux canonical identity/persistence.",
+          "subjects": [
+            "integration: WSL repository identity survives aliases watcher changes and reopen"
+          ],
+          "fixturesNeeded": [
+            "Disposable supported-language repos, symlink/mount substitution, watcher burst/rename/delete and daemon restart fixtures."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Actual indexing/graph/vector/DuckDB/tools/credentials/Ollama/CLI analysis/workflow/cancel cases pass with exact evidence.",
+          "subjects": [
+            "live: WSL full backend and serial provider workload matrix"
+          ],
+          "fixturesNeeded": [
+            "S1 native filesystem/runtime; isolated stores/keyring and actual authenticated local CLI/Ollama prerequisites; explicit live opt-in, serial provider calls and S2 closure."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise actual remover/native admission and maintenance paths with copied/stale/wrong-deployment proof; no deletion/claim loss.",
+          "subjects": [
+            "integration: WSL cleanup rejects generic Linux and NTFS authority"
+          ],
+          "fixturesNeeded": [
+            "Disposable protected payloads/claims/leases/recovery records with independent before/after bytes, healthy/pressure/retention cases."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Run affected storage/watcher/provider/workflow/registry/cleanup regressions on exact outputs.",
+          "subjects": [
+            "integration: WSL workload integration preserves qualified native backend behavior"
+          ],
+          "fixturesNeeded": [
+            "Current Linux/macOS suites, no false pass from required skips or host-mounted backend fixtures."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove actual workload entry routing and no user-store effects before production.",
+          "subjects": [
+            "integration: WSL full workload uses guarded isolated candidate authority"
+          ],
+          "fixturesNeeded": [
+            "Frozen candidate and distinct qualification/production anchors; independent user-store/open sentinels; changed final output/environment evidence negatives."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "contract: WSL path mapping changes only declared fields",
+            "integration: WSL repository identity survives aliases watcher changes and reopen",
+            "live: WSL full backend and serial provider workload matrix",
+            "integration: WSL full workload uses guarded isolated candidate authority"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "live: WSL full backend and serial provider workload matrix",
+            "integration: WSL full workload uses guarded isolated candidate authority"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "live: WSL full backend and serial provider workload matrix",
+            "integration: WSL full workload uses guarded isolated candidate authority"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "integration: WSL cleanup rejects generic Linux and NTFS authority",
+            "integration: WSL full workload uses guarded isolated candidate authority"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "integration: WSL workload integration preserves qualified native backend behavior"
+          ]
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Declared path fields and canonical Linux registry",
+        "oneLineSummary": "Translate only a versioned catalog of declared path fields into existing Linux canonical repository identities.",
+        "approach": "Keep current daemon methods/payloads and registry. Validate sc5 locators against bound environment and actual Linux realpath/mounts, translate only declared schema fields, and run the existing workload under explicit capability/evidence reporting. Deploy a lower-level WSL destructive-cleanup refusal until independently qualified. Apply all exact approved HLD r4 contracts: independent non-daemon control, isolated actual candidate execution, typed historical status/inspection, persistent-owner commit, shared wire/errors and receipt-gated delivery as relevant to this Story. No implementation or native pass is implied.",
+        "pros": [
+          "Smallest contract-preserving adapter.",
+          "Opaque strings, prompts, SQL and credentials cannot be rewritten accidentally."
+        ],
+        "cons": [
+          "Requires complete path-surface inventory and native workload coverage."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Private locator-reference table at adapters",
+        "oneLineSummary": "Use an adapter-local table from scoped locators to canonical Linux paths before calling unchanged daemon APIs.",
+        "approach": "Keep sc5 canonical Linux identity and public daemon payloads, but persist a private alias table for Windows/remote IDE locators under each profile generation. Revalidate aliases against the actual daemon path on every use; registry remains unchanged.",
+        "pros": [
+          "Convenient reuse of known locators across several sessions."
+        ],
+        "cons": [
+          "Extra alias state can become stale after moves/rebinding.",
+          "Does not remove per-use canonical validation and is unnecessary for the initial scope."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Both options can preserve canonical sc5 identities. A persistent alias table adds stale cross-generation/durable alias state without replacing live canonical/mount validation; choose declared field mapping and authoritative registry identity."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "wsl-s4-r4-contract-flow",
+      "narrative": "Full workload uses actual guarded application entry points under S1 isolated grants or production activation. S4 maps only declared locators and verifies daemon-owned backend results on WSL Linux storage; destructive cleanup remains independently refused.",
+      "participants": [
+        {
+          "id": "client",
+          "label": "Admitted client",
+          "description": "Consumes S1/S3 authority; does not open stores."
+        },
+        {
+          "id": "location",
+          "label": "S4 location mapper",
+          "description": "Validates declared locator fields and actual Linux root/mount identity."
+        },
+        {
+          "id": "daemon",
+          "label": "Linux backend",
+          "description": "Sole graph/vector/index/watch/tool/provider/workflow owner."
+        },
+        {
+          "id": "fixture",
+          "label": "Qualified Linux fixture",
+          "description": "Owned disposable repository/state and separate pressure/control storage."
+        },
+        {
+          "id": "cleanup",
+          "label": "Cleanup authority boundary",
+          "description": "Actual lower-level remover refuses unqualified WSL deployment."
+        }
+      ],
+      "messages": [
+        {
+          "from": "client",
+          "to": "daemon",
+          "label": "Admit actual application in exact grant scope",
+          "description": "Installer role cannot run backend; qualification stays isolated from user/production roots.",
+          "kind": "call"
+        },
+        {
+          "from": "client",
+          "to": "location",
+          "label": "Resolve declared repo locator",
+          "description": "Bound distribution/user/installation; reject host mount, alias escape and undeclared rewriting.",
+          "kind": "call"
+        },
+        {
+          "from": "location",
+          "to": "daemon",
+          "label": "repo.add with canonical Linux path",
+          "description": "Registry membership remains exclusive to IPC and typed dependency-closure scoping.",
+          "kind": "call"
+        },
+        {
+          "from": "daemon",
+          "to": "fixture",
+          "label": "Index, watch, reopen and query all required paths",
+          "description": "Actual language/native/storage/provider inventory; no skipped required case counted pass.",
+          "kind": "call"
+        },
+        {
+          "from": "fixture",
+          "to": "daemon",
+          "label": "Durable expected results and serial provider proof",
+          "description": "Synthetic credentials and local CLIs/Ollama only; no real auto-approval or direct cloud REST.",
+          "kind": "return"
+        },
+        {
+          "from": "daemon",
+          "to": "cleanup",
+          "label": "Observe maintenance under unqualified WSL",
+          "description": "A generic Linux ext4/NTFS receipt cannot authorize deployment deletion.",
+          "kind": "call"
+        },
+        {
+          "from": "cleanup",
+          "to": "daemon",
+          "label": "Refuse destructive action, preserve claims/data",
+          "description": "Pressure fixtures verify refusal and protect independent control/evidence volume.",
+          "kind": "return"
+        },
+        {
+          "from": "daemon",
+          "to": "client",
+          "label": "Structured IPC result plus exact case evidence",
+          "description": "Changed later frozen outputs require affected case reruns; partial evidence is not published delivery.",
+          "kind": "return"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/db/repos.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/indexer/watcher.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/agent/providers/cli-provider.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/agent/providers/ollama.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-policy.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/shared/managed-temp-authority.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "src/shared/managed-temp-ext4.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/daemon/queue.ts"
+    },
+    {
+      "id": "c11",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c12",
+      "kind": "analyze-bundle",
+      "ref": "Design-all-first s4 analyzer discovery",
+      "quotedText": "Ten-probe S4/S5 analysis profiles repos validation/registration, Watcher, CliProvider and temp-policy explicit scope/eligibility APIs. Current source and AGENTS enforce repo.add-only membership, daemon-only stores, local embeddings and CLI cloud auth; WSL path translation is absent. Scope preparation/actual mount identity cannot be replaced by a path string or reused Linux qualification. Earlier S1 primitives/native-smoke design is future input, not delivered full workload evidence. Current source confirms old Linux ext4 capability exists, so unqualified WSL destructive use needs an explicit deployment refusal on the actual remover/authority path, not a UI flag. No source/DB schema assumption is widened."
+    },
+    {
+      "id": "c13",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/evidence/design-self-check-2026-12-06.json"
+    },
+    {
+      "id": "c14",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DEF.md"
+    },
+    {
+      "id": "c15",
+      "kind": "doc",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "c90",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c91",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-CORRECTIONS.md"
+    },
+    {
+      "id": "c92",
+      "kind": "analyze-bundle",
+      "ref": "s1"
+    },
+    {
+      "id": "c118",
+      "kind": "code",
+      "ref": "src/shared/source-routing.ts"
+    },
+    {
+      "id": "c119",
+      "kind": "code",
+      "ref": "src/shared/source-actor-client.ts"
+    },
+    {
+      "id": "c120",
+      "kind": "code",
+      "ref": "src/shared/ipc-client.ts"
+    },
+    {
+      "id": "c121",
+      "kind": "code",
+      "ref": "vscode-plugin/src/daemon/controller.ts"
+    },
+    {
+      "id": "c122",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt"
+    },
+    {
+      "id": "c123",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt"
+    },
+    {
+      "id": "c124",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts"
+    }
+  ]
+}

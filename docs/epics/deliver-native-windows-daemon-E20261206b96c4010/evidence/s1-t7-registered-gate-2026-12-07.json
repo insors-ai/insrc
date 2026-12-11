@@ -1,0 +1,180 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t7",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Reserve a private installation UUID/purpose with zero release pins/no payload/no stores before host active publication. Reject unknown legacy/nonempty content, inaccessible state and partial anchors as recovery, never absence/adoption.",
+        "satisfied": true,
+        "evidence": "Reservation persists a prepared UUID before creating its 0700 anchor; its marker contains releasePins: [] and selectedPayload: null. Descriptor-relative O_NOFOLLOW checks enforce private ownership and canonical namespace identity. Unknown namespaces, denied metadata and partial anchors refuse recovery. No product-store or host-publication code is imported. The required integration test and companion rejection/store-sentinel cases exercise these behaviors; all passed without skips."
+      },
+      {
+        "check": "Bind intent UUID, expected selection/generation and authenticated bootstrap digest. Same intent joins; different input/context refuses. Capacity and bounded records are checked before effects.",
+        "satisfied": true,
+        "evidence": "The canonical intent digest binds the full decoded selection/generation, bootstrap digest, purpose and explicit target. Trusted-owner authorization validates scope and is repeated across asynchronous boundaries. Matching retries retain the installation UUID; mismatches refuse. Operations/anchors are bounded to 256, filenames to 512 and records to 64KiB, with capacity checked before new intent/anchor publication. Passing tests cover retries, changed inputs/context, explicit targets, capacity and caller mutation."
+      },
+      {
+        "check": "Native reservation/flush/rename/read-back failures preserve exact pending evidence; no recursive stateRoot deletion, distribution/VHDX operation or unrelated fixture cleanup.",
+        "satisfied": true,
+        "evidence": "Persistence uses exclusive creation, file/directory fsync, staged reserved records, comparison before rename and read-back afterward. Exceptions retain pending records, stages and anchors; cleanup closes descriptors only. Tests verify UUID retention across publication interruptions, partial/staged evidence fencing and native lock contention. Recursive cleanup exists only for identity-checked test fixture roots. No distribution/VHDX operations occur."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "The implementation and meaningful daemon-passed tests satisfy all acceptance checks; changes are confined to enrollment primitives, tests and task evidence, leaving source journal V1 and release machinery unchanged.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10068,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-Sb93n8/report.tap src/shared/__tests__/wsl-enrollment.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 2041,
+        "outputTail": "TAP version 13\n# Subtest: Empty Linux anchor reservation never adopts legacy content or opens product stores\nok 1 - Empty Linux anchor reservation never adopts legacy content or opens product stores\n  ---\n  duration_ms: 92.324254\n  type: 'test'\n  ...\n# Subtest: Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption\nok 2 - Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption\n  ---\n  duration_ms: 7.676492\n  type: 'test'\n  ...\n# Subtest: Linux intent retries bind bootstrap context generation purpose and explicit installation target\nok 3 - Linux intent retries bind bootstrap context generation purpose and explicit installation target\n  ---\n  duration_ms: 106.866336\n  type: 'test'\n  ...\n# Subtest: Linux reservation preserves exact pending UUID across every persistence interruption\nok 4 - Linux reservation preserves exact pending UUID across every persistence interruption\n  ---\n  duration_ms: 367.657153\n  type: 'test'\n  ...\n# Subtest: Linux namespace initialization uncertainty and anchor substitution retain recovery evidence\nok 5 - Linux namespace initialization uncertainty and anchor substitution retain recovery evidence\n  ---\n  duration_ms: 52.826211\n  type: 'test'\n  ...\n# Subtest: Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor\nok 6 - Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor\n  ---\n  duration_ms: 57.183474\n  type: 'test'\n  ...\n# Subtest: Linux partial journals and foreign staged records fence new effects instead of replay or overwrite\nok 7 - Linux partial journals and foreign staged records fence new effects instead of replay or overwrite\n  ---\n  duration_ms: 85.058924\n  type: 'test'\n  ...\n# Subtest: Linux enrollment capacity is checked before adding an intent or an anchor\nok 8 - Linux enrollment capacity is checked before adding an intent or an anchor\n  ---\n  duration_ms: 646.246031\n  type: 'test'\n  ...\n# Subtest: Linux enrollment refuses stale live context before creation and never turns denied metadata into absence\nok 9 - Linux enrollment refuses stale live context before creation and never turns denied metadata into absence\n  ---\n  duration_ms: 58.353787\n  type: 'test'\n  ...\n# Subtest: Linux inspection retains its original intent when caller objects change across authorization\nok 10 - Linux inspection retains its original intent when caller objects change across authorization\n  ---\n  duration_ms: 50.596535\n  type: 'test'\n  ...\n# Subtest: Known reserved anchors remain metadata references after an application owner populates them\nok 11 - Known reserved anchors remain metadata references after an application owner populates them\n  ---\n  duration_ms: 79.751049\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1607.556764\n",
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-Sb93n8/report.tap src/shared/__tests__/wsl-enrollment.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2041,
+            "titles": [
+              {
+                "title": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux intent retries bind bootstrap context generation purpose and explicit installation target",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux reservation preserves exact pending UUID across every persistence interruption",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux namespace initialization uncertainty and anchor substitution retain recovery evidence",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux partial journals and foreign staged records fence new effects instead of replay or overwrite",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux enrollment capacity is checked before adding an intent or an anchor",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux enrollment refuses stale live context before creation and never turns denied metadata into absence",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux inspection retains its original intent when caller objects change across authorization",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Known reserved anchors remain metadata references after an application owner populates them",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_shared___tests___wsl-enrollment.test.ts.1796650450718.2214741.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux intent retries bind bootstrap context generation purpose and explicit installation target",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux reservation preserves exact pending UUID across every persistence interruption",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux namespace initialization uncertainty and anchor substitution retain recovery evidence",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux partial journals and foreign staged records fence new effects instead of replay or overwrite",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux enrollment capacity is checked before adding an intent or an anchor",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux enrollment refuses stale live context before creation and never turns denied metadata into absence",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Linux inspection retains its original intent when caller objects change across authorization",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+                "title": "Known reserved anchors remain metadata references after an application owner populates them",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,592 @@
+{
+  "date": "2026-12-06",
+  "authorization": "User explicitly instructed bypassing the known presentation issue and approving with override.",
+  "requestedScope": "BUILD revision 1; validated t1 at commit 9089d3f74 only",
+  "approvalSucceeded": true,
+  "actualStates": [
+    {
+      "id": "BUILD-b96c401021db48d8-s1",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "c0226976159db7d98614f30d4959ef2be8d2b7ddceee44da85b3f59edd650102",
+          "at": "2026-12-06T15:41:24.544Z",
+          "by": {
+            "id": "insrc:build",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T16:28:06.047Z",
+          "override": {
+            "reason": "Subho Ghosh explicitly instructed in chat to bypass the known insrc_present notPending issue and approve with override. Approval is for BUILD-b96c401021db48d8-s1 revision 1, content hash c0226976159db7d98614f30d4959ef2be8d2b7ddceee44da85b3f59edd650102, validated task t1 at commit 9089d3f74 only. Both critical self-review findings were corrected; registered typecheck and all eight mapped tests passed. This does not approve remaining S1 tasks, native qualification, production activation or destructive cleanup."
+          }
+        }
+      }
+    },
+    {
+      "id": "STORY-b96c401021db48d8-s1",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",
+          "at": "2026-12-06T16:28:06.050Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": []
+      }
+    },
+    {
+      "id": "PLAN-b96c401021db48d8-s1",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "bd90972452c637d31062e57c90fd3270b6bad42e5e324e66256c79e492cca262",
+          "at": "2026-12-06T14:59:11.954Z",
+          "by": {
+            "id": "insrc:system",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:07.830Z"
+        }
+      }
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s1",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 2,
+          "contentHash": "c1935dbdcf0a1336478968ede4d37a536100202fc3add23d33733fc42282f219",
+          "at": "2026-12-06T12:44:25.499Z",
+          "by": {
+            "id": "insrc:system",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 2,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T14:50:30.015Z"
+        }
+      }
+    },
+    {
+      "id": "TASKS-b96c401021db48d8-s1",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "95c9b15f468b7e0692c1398c55173c1310b567764a527f49b08b395c9c66cc4c",
+          "at": "2026-12-06T15:05:08.520Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": []
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t1",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "a04924ce8cd3415733556660bf4d4f8c4590fb904ad68b0743fd0cc92104ec9f",
+          "at": "2026-12-06T15:05:08.464Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.465Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t2",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "bfb7a9af5557be87fa897a84bee5ea0986f38297c24258d70468b0d1224eb810",
+          "at": "2026-12-06T15:05:08.467Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.468Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t3",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "2ba171b954dd3e287fba735b494456e803abe317628ff3fbaeec3df5dbe6781c",
+          "at": "2026-12-06T15:05:08.470Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.471Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t4",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "d69d3f69087dba8d9641043bf3a416786024a8b1a2860b00bd08c7ec678a69e9",
+          "at": "2026-12-06T15:05:08.472Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.473Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t5",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "0e7f765cef2ed226a833aec9eaed9d56034f453e2efd83d2bb9b6283757ca65d",
+          "at": "2026-12-06T15:05:08.475Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.476Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t6",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "67cc324791c8ac9f7fa0f0b11f2602a1897a1805088b57a9403b1f27510ccedf",
+          "at": "2026-12-06T15:05:08.477Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.479Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t7",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "e60c5a8dec639d4cf2930e2f5ab9b075d9c30487a1fb02eb4e8ef8047e290212",
+          "at": "2026-12-06T15:05:08.480Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.481Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t8",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "427a7905fba0e60bedd946fc0f6124f7ccf0badd5f43bccefb63187cd4c861be",
+          "at": "2026-12-06T15:05:08.483Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.484Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t9",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "5790aa146b61c208c8de5e43a52598c63319451425016873a06ddd7906dcb8a3",
+          "at": "2026-12-06T15:05:08.486Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.487Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t10",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "d996f3e0d43e5d2c4b21bc0fed666a56e24f8c07cb3872dc6881c7a493fa46df",
+          "at": "2026-12-06T15:05:08.489Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.491Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t11",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "7e40d1e4260cfa5d9ad920e3bbfcb22ece883e770bdd10c4b90873f45bf3f774",
+          "at": "2026-12-06T15:05:08.492Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.494Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t12",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "5404507b5f5f0cced90d7c4f2ccb4f7b6dd8cd0ea06893c8461f55935cec2b59",
+          "at": "2026-12-06T15:05:08.496Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.498Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t13",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "3a0cdf13a9882e45c44186746c88f25fe6fa579f42c31601d28a6c4d72b804c6",
+          "at": "2026-12-06T15:05:08.500Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.501Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t14",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "f4822a442628727953d246f584776f19161574e917efe8de49ce1ca0ed4ea339",
+          "at": "2026-12-06T15:05:08.503Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.505Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t15",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "8bb1577a6f5c21ce41594217c3d856bf2cb724cc4b75b4b3dd737ead014c389c",
+          "at": "2026-12-06T15:05:08.507Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.509Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t16",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "39285e4af9d0f13da3dd8868931737f7d2335e5444bd078eff450ac1e2281bd5",
+          "at": "2026-12-06T15:05:08.512Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.514Z"
+        }
+      }
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t17",
+      "lifecycle": {
+        "status": "completed",
+        "revision": {
+          "number": 1,
+          "contentHash": "2285798f027b8cddc81e5772cdaa9fda58e1454e3b430efc3d2453dc3472932b",
+          "at": "2026-12-06T15:05:08.516Z",
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          }
+        },
+        "signoffs": [],
+        "approval": {
+          "revision": 1,
+          "by": {
+            "id": "insrc:approval",
+            "kind": "system",
+            "properties": {}
+          },
+          "at": "2026-12-06T15:05:08.518Z"
+        }
+      }
+    }
+  ],
+  "validatedTasks": [
+    {
+      "id": "t1",
+      "passed": true
+    }
+  ],
+  "unimplementedTasks": [
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9",
+    "t10",
+    "t11",
+    "t12",
+    "t13",
+    "t14",
+    "t15",
+    "t16",
+    "t17"
+  ],
+  "discrepancy": "Approval follow-on created/completed STORY s1 and cascaded completion to PLAN/LLD/TASKS and all seventeen tasks, although BUILD records only t1 passed. Native enrollment/runtime/qualification and t2\u2013t17 remain unimplemented.",
+  "repair": "No lifecycle files edited. Tool discovery found no registered reopen/lifecycle-repair tool; insrc_workflow_correct is not callable in this session and would not be a reopen operation anyway. No raw IPC or lifecycle-status patch attempted.",
+  "externalEffects": "Tracker attachment skipped: tracker disabled. No push or native/production/cleanup action."
+}

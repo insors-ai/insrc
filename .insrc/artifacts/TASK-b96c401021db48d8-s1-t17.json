@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-eaf54068-12d7-4959-92ac-5cd1bb6435da",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.516Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify exact owned runtime and every native component in WSL",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t15",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t16",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "2285798f027b8cddc81e5772cdaa9fda58e1454e3b430efc3d2453dc3472932b",
+        "at": "2026-12-06T15:05:08.516Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.518Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify exact owned runtime and every native component in WSL",
+    "summary": "Build the exact S1 candidate with authenticated owned Node22.22.1/npm and pinned headers in a fresh WSL Linux-filesystem checkout, then execute the complete inventoried native fixture matrix against the same verified context. Retain partial S1 evidence and compatibility proof without claiming later full delivery.",
+    "size": "M",
+    "order": 17,
+    "acceptanceChecks": [
+      "Match the t16 native profile and exact candidate source/tree/lock/archive/runtime/npm/native/helper/policy inventories; no existing installed x86 LanceDB build is accepted without verifying exact candidate resolution, bytes, linkage and proving operation.",
+      "Run every required native parser/storage/flock/helper/credential smoke with synthetic fixtures and isolated disposable Secret Service. Capture actual build inputs/logs, expected/observed outcomes and complete child/fixture/credential deletion evidence outside fixture storage.",
+      "No required skip or unknown closure qualifies S1. Missing prerequisites/management access remains unavailable and blocks S1 completion; actual affected Linux/macOS evidence remains required under t15.",
+      "Publish only exact partial S1 evidence and measured assets/definitions; preserve product source/managed authority, historical T6 and T7 refusal. No S8 receipt, production activation or destructive cleanup; later final-candidate changes require affected reruns.",
+      "Maintain relevant structured S1 artifacts if implementation changes relationships, perform build validation and obtain separate human BUILD approval before completion."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "live: WSL owned runtime builds and exercises all required native components"
+      },
+      {
+        "level": "live",
+        "name": "Changed candidate native bytes or missing required case cannot reuse prior S1 qualification"
+      }
+    ],
+    "planTaskId": "t17"
+  },
+  "citations": []
+}

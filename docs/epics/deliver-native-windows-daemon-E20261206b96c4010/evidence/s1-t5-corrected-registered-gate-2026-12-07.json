@@ -1,0 +1,123 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t5",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Record exact live host/WSL/kernel/distro/architecture/user and capability inputs; require non-root explicit user and admitted stock-kernel/version profile. Hints trigger conservative WSL detection, never permission; unsetting/forging env cannot hide known WSL kernel markers.",
+        "satisfied": true,
+        "evidence": "The probe reads live credentials, passwd home, boot ID, uname/proc kernel data, os-release and glibc; requires matching non-root UID/GID/user/home and exact authenticated profile values. Kernel markers override environment hints. The Windows helper pins stock kernel/service images and rejects custom-kernel configuration."
+      },
+      {
+        "check": "Independently verify Windows context through required interop; missing interop, unknown kernel or context mismatch returns explicit unavailable/refusal.",
+        "satisfied": true,
+        "evidence": "interop() requires enabled WSLInterop and an actual interop socket. The digest-pinned context helper independently observes Windows registration/backing and performs a nonce-bound explicit distro/user bounce. Linux compares credentials, root identity, mount namespace and boot ID. Failures return phase 'unavailable'; unknown kernels and profile mismatches explicitly refuse."
+      },
+      {
+        "check": "Require actual WSL Linux ext4 identities and no-follow paths, reject DrvFS/9P/CIFS/NTFS, symlink escapes/nested foreign mounts; host profile metadata is not backend/pressure storage.",
+        "satisfied": true,
+        "evidence": "Roots.directory() walks ancestors with O_NOFOLLOW. inspect() checks mountinfo, device, descriptor mount ID, ext4 filesystem magic and UUID for all five roots. root_mount() rejects non-ext4, bind/additional layouts and nested mounts. Windows backing metadata remains an observation; storage probes use verified Linux roots."
+      },
+      {
+        "check": "Probe socket/peer credential, locks, rename/fsync/no-follow and reused native capability availability only; no signal/lifetime/controller/cleanup implementation and no user volume pressure.",
+        "satisfied": true,
+        "evidence": "capabilities() exercises Unix sockets, SO_PEERCRED/SO_PEERPIDFD, flock exclusion, rename, file/directory fsync and symlink refusal in a fresh private fixture. Only the existing source actor's 'preflight' operation is invoked for native prerequisites. Cleanup removes identity-checked fixture entries; no S2 controller, workload lifetime or volume-pressure implementation was added."
+      },
+      {
+        "check": "unit: unit: WSL detection cannot be bypassed by removing or forging environment hints",
+        "satisfied": true,
+        "evidence": "The test varies each kernel/proc marker independently with absent and forged distro/interop hints, asserting WSL detection wins. It also checks hint-only suspicion and unavailable proc observations. The daemon reports this test passed."
+      },
+      {
+        "check": "integration: Linux preflight rejects foreign nested mounts, missing interop and unsafe user context before effects",
+        "satisfied": true,
+        "evidence": "The test executes extracted probe functions with synthetic foreign/nested mountinfo, disabled interop and unsafe user inputs, asserting specific refusals. It also exercises real no-follow traversal and socket/lock/rename/fsync primitives in isolated directories. These are synthetic context tests, not live Windows qualification. The daemon reports the test passed and typecheck passed."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "The implementation satisfies all acceptance checks; supporting bootstrap/helper wiring and tests serve the preflight, and no S2 implementation was introduced.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10039,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-zmf0xy/report.tap src/shared/__tests__/wsl-environment.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 505,
+        "outputTail": "TAP version 13\n# Subtest: WSL detection cannot be bypassed by removing or forging environment hints\nok 1 - WSL detection cannot be bypassed by removing or forging environment hints\n  ---\n  duration_ms: 0.630802\n  type: 'test'\n  ...\n# Subtest: Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots\nok 2 - Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots\n  ---\n  duration_ms: 8.198496\n  type: 'test'\n  ...\n# Subtest: Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects\nok 3 - Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects\n  ---\n  duration_ms: 59.354457\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 70.418922\n",
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-environment.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-zmf0xy/report.tap src/shared/__tests__/wsl-environment.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 505,
+            "titles": [
+              {
+                "title": "WSL detection cannot be bypassed by removing or forging environment hints",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_shared___tests___wsl-environment.test.ts.1796645249386.2214741.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "unit: WSL detection cannot be bypassed by removing or forging environment hints",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-environment.test.ts",
+                "title": "WSL detection cannot be bypassed by removing or forging environment hints",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-environment.test.ts",
+                "title": "Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Linux preflight rejects foreign nested mounts, missing interop and unsafe user context before effects",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-environment.test.ts",
+                "title": "Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

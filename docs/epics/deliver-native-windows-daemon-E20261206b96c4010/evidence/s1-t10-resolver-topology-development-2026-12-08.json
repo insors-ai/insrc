@@ -1,0 +1,202 @@
+{
+  "kind": "insrc-s1-t10-resolver-topology-development-v1",
+  "qualification": false,
+  "builtSourceCommit": "f6cd46db5605f8c4ae018af5849710989906605c",
+  "scope": "Development diagnostics against a completed fresh build; collector probes are outside the candidate and are not final-source qualification",
+  "build": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t10-fresh-candidate-build",
+    "build": {
+      "exitCode": 2,
+      "elapsedMs": 209681,
+      "stdout": "{\"phase\": \"unavailable\", \"error\": \"child-unavailable\", \"scope\": \"development-build-only\"}\n",
+      "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000Note: switching to '57240647dec281df92550b332df92d097940baf9'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\nWSL candidate inventory unavailable: missing required dependency readable-stream -> string_decoder\n"
+    },
+    "jobId": "b6164978-bf78-4cfc-8a8b-c3e49b1db4df",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ],
+    "hostReceivedAt": 1796731651183
+  },
+  "inspection": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t10-owned-build-inspection",
+    "inspection": {
+      "exitCode": 0,
+      "elapsedMs": 4730,
+      "stdout": "{\"rows\":[{\"work\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-d1bab5c4-e81e-4142-9075-14317f90b044\",\"run\":\"a14166d8-4fac-4fa9-b60f-bd5347bf6459\",\"cleanup\":{\"confirmedClosed\":true,\"interrupted\":false,\"cancellationErrors\":[],\"evidenceErrors\":[],\"childCloseJournal\":\"child-results.jsonl\"},\"logs\":[{\"name\":\"child-00846eba-b381-4c18-9995-961324c93ed6.log\",\"tail\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-d1bab5c4-e81e-4142-9075-14317f90b044/runtime/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution\\n\"},{\"name\":\"child-819b6107-3be6-4ecf-b074-a6dc4ebeb46a.log\",\"tail\":\"Cloning into '/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-d1bab5c4-e81e-4142-9075-14317f90b044/candidate'...\\ndone.\\n\"},{\"name\":\"child-6340eb93-0483-4812-9559-79fbbf523075.log\",\"tail\":\"HEAD is now at f6cd46db5 Fix isolated npm configs and distinguish native build objects in T10\\n\"},{\"name\":\"child-be2bfdef-d63b-472e-bf1c-4d44b1dafcd0.log\",\"tail\":\"npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported\\nnpm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.\\nnpm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.\\nnpm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.\\nnpm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me\\nnpm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead\\nnpm warn deprecated fstream@1.0.12: This package is no longer supported.\\nnpm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.\\n\\nadded 680 packages in 1h\\nnpm notice\\nnpm notice New major version of npm available! 10.9.4 -> 12.2.3\\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\\nnpm notice To update run: npm install -g npm@12.2.3\\nnpm notice\\n\"}]},{\"work\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/native-2f9aeb64-be31-4acb-b61f-c2050b4455b8\",\"run\":\"a955c19f-7b06-4a0f-9bb8-c8e953cc97f0\",\"cleanup\":{\"confirmedClosed\":true,\"interrupted\":false,\"cancellationErrors\":[],\"evidenceErrors\":[],\"childCloseJournal\":\"child-results.jsonl\"},\"logs\":[{\"name\":\"child-1c695238-6b59-4e52-8f03-01e3f645f55b.log\",\"tail\":\"Exit prior to config file resolving\\ncause\\ndouble-loading config \\\"/dev/null\\\" as \\\"global\\\", previously loaded as \\\"user\\\"\\n\"}]}]}\n",
+      "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000"
+    },
+    "jobId": "72d08044-14a6-4822-9794-7246a60d84dd",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ],
+    "hostReceivedAt": 1796731962188
+  },
+  "probes": [
+    {
+      "collectorSha256": "c66c46c7e0bf13241fc20d5a227ca057661d10e500c9f82e2904aa60ced4063f",
+      "dispatch": {
+        "jobId": "53536028-29fb-43f0-93f9-983ef6de5946",
+        "label": "t10-readonly-inventory-probe",
+        "scriptSha256": "b0cd903dfebf2bed848ea9290780e88e8e445876037cd8becb6afcfcbad987f3"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t10-readonly-inventory-probe",
+        "probe": {
+          "exitCode": 1,
+          "elapsedMs": 15741,
+          "stdout": "",
+          "stderr": "file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:14\nconst need = (condition, reason) => { if (!condition) throw new Error('WSL candidate inventory unavailable: ' + reason); };\n                                                            ^\n\nError: WSL candidate inventory unavailable: non-private or unsupported candidate file node_modules/@derekstride/tree-sitter-sql/build/Release/obj.target/tree_sitter_sql_binding.node\n    at need (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:14:61)\n    at visit (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:88:5)\n    at visit (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:86:116)\n    at visit (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:86:116)\n    at visit (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:86:116)\n    at visit (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:86:116)\n    at visit (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:86:116)\n    at visit (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:86:116)\n    at tree (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:97:2)\n    at inventoryWslCandidate (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture/t10-source-6a8e15f2-ec33-492b-9052-0203bfbeb062/source/scripts/wsl-native-inventory-development-probe-c66c46c7e0bf.mjs:142:17)\n\nNode.js v22.22.1\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<string>\", line 13, in <module>\n  File \"/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t9-assets-9a94bbf566384eadbf0dd54d8b31f869/wsl-linux-bootstrap.py\", line 341, in supervised\n    require(p.wait()==0,'child-unavailable');thread.join(timeout=1);require(not thread.is_alive() and not overflow.is_set(),'child-output-limit')\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t9-assets-9a94bbf566384eadbf0dd54d8b31f869/wsl-linux-bootstrap.py\", line 20, in require\n    if not ok: raise Refusal(reason)\n               ^^^^^^^^^^^^^^^^^^^^^\nfixture.Refusal: child-unavailable\n"
+        },
+        "jobId": "53536028-29fb-43f0-93f9-983ef6de5946",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ],
+        "hostReceivedAt": 1796732016007
+      }
+    },
+    {
+      "collectorSha256": "9d3db26263b63f306e012df67922e70dd4d00dfe2fe17ef2369305ea5bb01871",
+      "dispatch": {
+        "jobId": "c3b037b9-a69b-4cc2-aef0-3301a07f6dfb",
+        "label": "t10-hardlink-inventory-probe",
+        "scriptSha256": "72fe1885afaa079866c7de0fe0d3400aa1fa09ee5785d0f605164138c3779b3c"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t10-readonly-inventory-probe",
+        "probe": {
+          "exitCode": 0,
+          "elapsedMs": 47952,
+          "stdout": "{\"status\":\"unavailable\",\"packages\":682,\"natives\":185,\"unavailable\":[\"native:node_modules/oracledb/build/Release/oracledb-6.10.0-darwin-arm64.node\",\"native:node_modules/oracledb/build/Release/oracledb-6.10.0-darwin-x64.node\",\"native:node_modules/oracledb/build/Release/oracledb-6.10.0-win32-x64.node\"],\"unavailableCount\":3}\n",
+          "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000readelf: Warning: Gap in build notes detected from 0xc7930a to 0x2b8b80f\nreadelf: Warning: Gap in build notes detected from 0xc735a0 to 0xc7924a\nreadelf: Warning: Gap in build notes detected from 0xc735a0 to 0x2b8b82f\nreadelf: Warning: Gap in build notes detected from 0xc735a0 to 0xc7924a\nreadelf: Warning: Gap in build notes detected from 0x97b55 to 0xa3e89f\nreadelf: Warning: Gap in build notes detected from 0x97a75 to 0xa3e90f\nreadelf: Warning: Gap in build notes detected from 0x97b55 to 0xa3e89f\nreadelf: Warning: Gap in build notes detected from 0x97a75 to 0xa3e90f\nreadelf: Warning: Gap in build notes detected from 0xb1e65 to 0xd2ff4f\nreadelf: Warning: Gap in build notes detected from 0xb1d85 to 0xd3021f\nreadelf: Warning: Gap in build notes detected from 0xb1e65 to 0xd2ff4f\nreadelf: Warning: Gap in build notes detected from 0xb1d85 to 0xd3021f\nreadelf: Warning: Gap in build notes detected from 0x11b25 to 0x389bf\nreadelf: Warning: Gap in build notes detected from 0x169b5 to 0x62edf\nreadelf: Warning: Gap in build notes detected from 0x16891 to 0x168eb\nreadelf: Warning: Gap in build notes detected from 0x168da to 0x67d2f\nreadelf: Warning: Gap in build notes detected from 0x167cb to 0x16818\n"
+        },
+        "jobId": "c3b037b9-a69b-4cc2-aef0-3301a07f6dfb",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ],
+        "hostReceivedAt": 1796732187003
+      }
+    },
+    {
+      "collectorSha256": "1f1133d7c4c594e5dd71e2edb359a683d318972efeaa78ddf1f45aada54a8af6",
+      "dispatch": {
+        "jobId": "c0a2023b-76d6-44a5-aea1-db62e8334019",
+        "label": "t10-final-inventory-probe",
+        "scriptSha256": "1a12836d9ac7204ef17dc4ac747b8e50f968f1cc637f187fad556d9804d081f4"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t10-readonly-inventory-probe",
+        "probe": {
+          "exitCode": 0,
+          "elapsedMs": 44822,
+          "stdout": "{\"status\":\"measured\",\"packages\":682,\"natives\":185,\"unavailable\":[],\"unavailableCount\":0}\n",
+          "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000"
+        },
+        "jobId": "c0a2023b-76d6-44a5-aea1-db62e8334019",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ],
+        "hostReceivedAt": 1796732320194
+      }
+    }
+  ]
+}

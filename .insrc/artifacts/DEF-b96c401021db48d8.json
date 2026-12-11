@@ -1,0 +1,936 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "wf-1796540250555-m1m3ul",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T06:57:56.833Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 26277,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "epicSlug": "deliver-native-windows-daemon",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "e869b68692719e4f39217a17b0aaf5fbc973b7acb579a19510b6448ad671027b",
+        "at": "2026-12-06T07:36:01.101Z",
+        "by": {
+          "id": "agent:codex",
+          "kind": "agent",
+          "properties": {
+            "role": "definition-author"
+          }
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T08:16:00.535Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Deliver the Windows daemon through WSL",
+    "flavor": "new-capability",
+    "summary": {
+      "audience": "product",
+      "prose": "Deliver a complete Windows insrc experience with WSL installed and available and the daemon running inside the selected WSL environment. Build, run and qualify the backend and its simulation on the WSL Linux filesystem, while terminal, coding-assistant and IDE clients reach that same verified installation. Preserve current Linux/macOS behavior and reconcile the dependent cleanup task with the actual WSL deployment before admission."
+    },
+    "problem": "Windows users do not yet have a qualified way to install, reach and maintain the insrc daemon in their WSL environment. The current delivery and client paths do not establish a consistent selected distribution/user, verified runtime and process authority across the Windows/WSL boundary, or evidence that indexing, persistence, workflows and recovery work on the filesystem where the daemon executes. Treating a direct Windows backend or Windows filesystem simulation as the target would leave the requested WSL deployment unverified and carry incompatible assumptions into the dependent cleanup work. [[c1]] [[c4]] [[c15]]",
+    "nonGoals": [
+      {
+        "text": "Deliver a daemon executing directly as a native Windows process.",
+        "rationale": "The reviewed deployment requires WSL installed and available and runs the daemon inside WSL. Windows-facing client and launcher integration remains in scope."
+      },
+      {
+        "text": "Use direct Windows filesystem or NTFS fixtures as qualification of the WSL daemon and cleanup behavior.",
+        "rationale": "The simulation, daemon stores and managed-temp qualification fixtures execute on the WSL Linux filesystem. NTFS, Windows-mounted filesystem and other storage forms need their own explicit scope and qualification."
+      },
+      {
+        "text": "Implement or silently reclassify the existing managed-temp T7 cleanup task within this Epic.",
+        "rationale": "Its approved native-Windows/NTFS prerequisite must be reconciled through governed design/plan/task revision and human approval before admission; this delivery does not establish NTFS containment."
+      },
+      {
+        "text": "Expand the initial deployment to other host architectures, Windows Server or historical Windows versions.",
+        "rationale": "The available Windows 11 x64 VM is the initial host for qualification, and each additional host/WSL profile requires its own recorded evidence."
+      },
+      {
+        "text": "Add a remote shared daemon service, change cloud credential ownership or support the deprecated insrc-ide fork.",
+        "rationale": "This remains local Windows/WSL delivery using the existing provider and current VS Code/JetBrains contracts."
+      }
+    ],
+    "assumptions": [
+      {
+        "text": "The existing Windows 11 x64 VM and installed components are available for WSL preflight. Actual WSL installation/availability, distribution, user, kernel/mode, architecture, free space and Linux filesystem layout will be verified before build qualification.",
+        "confidence": "high",
+        "source": "c1"
+      },
+      {
+        "text": "The selected WSL mode/distribution must expose the kernel and filesystem capabilities required by the reused Linux daemon. The exact supported WSL profile is established by preflight and design; missing capabilities cause explicit refusal.",
+        "confidence": "med",
+        "source": "c15"
+      },
+      {
+        "text": "Existing Linux runtime, retained-process and IPC integration surfaces are candidates for reuse inside WSL; they do not themselves prove host-to-WSL integration or WSL deployment qualification.",
+        "confidence": "high",
+        "source": "c16"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "k1",
+        "type": "stakeholder",
+        "text": "Windows delivery requires WSL installed and available. The daemon executes inside an explicitly selected supported WSL distribution/user context. Record the Windows host, WSL mode/version, Linux kernel/distribution, architecture and filesystem baseline before support claims.",
+        "source": "c15"
+      },
+      {
+        "id": "k2",
+        "type": "invariant",
+        "text": "Installed daemon launches use the authenticated release-owned Linux Node 22.22.1 distribution and matching npm inside the selected WSL context. Native dependencies target that Linux runtime. Missing or changed authority refuses launch rather than falling back to ambient Windows or Linux runtimes, another distribution or runtime compilation.",
+        "source": "c5"
+      },
+      {
+        "id": "k3",
+        "type": "invariant",
+        "text": "Retain the exact daemon incarnation and owned descendant lifetime within its verified WSL environment. A Windows launcher process identifier is not Linux daemon identity. Stale metadata, denied capabilities, environment restart and interrupted handoff cannot authorize unrelated termination or another store owner; unrelated WSL work remains untouched.",
+        "source": "c2"
+      },
+      {
+        "id": "k4",
+        "type": "contract",
+        "text": "Local access binds Windows-facing clients to the intended WSL installation, distribution/user and live daemon/peer authority. Endpoint discovery, caller-supplied identity and remembered process numbers are insufficient. Cancellation, environment loss and reconnect preserve ownership, privacy and refusal on ambiguity.",
+        "source": "c15"
+      },
+      {
+        "id": "k5",
+        "type": "invariant",
+        "text": "The daemon inside WSL remains the sole owner of LMDB/Lance and storage mutation. CLI, MCP, VS Code and JetBrains retain the current method names, payloads, streaming, error and cancellation semantics through IPC; neither Windows clients nor host-side integration open daemon stores.",
+        "source": "c6"
+      },
+      {
+        "id": "k6",
+        "type": "contract",
+        "text": "Build, daemon storage, managed-temp roots and qualification/simulation fixtures use the selected WSL Linux filesystem. Qualify indexing, graph/vector persistence, watching, analysis/workflows, credentials, local providers and required tools in that environment. Direct Windows filesystem fixtures do not establish this support, and host-mounted filesystem support is never inferred from WSL Linux filesystem results.",
+        "source": "c15"
+      },
+      {
+        "id": "k7",
+        "type": "contract",
+        "text": "Installation, start/status/stop/restart, update/rollback and uninstall select one verified WSL daemon installation and preserve stores/configuration and running/stopped intent. Activate only exact authenticated artifacts qualified for that deployment. Missing WSL, stopped/replaced distributions and interrupted operations retain guarded recovery state; uninstall and cleanup do not remove user data, other distributions or unrelated work by default.",
+        "source": "c7"
+      },
+      {
+        "id": "k8",
+        "type": "contract",
+        "text": "Both current IDE clients and terminal/MCP entry points discover/install/control the same daemon inside the configured WSL environment, preserve its repository/path identity and report unavailable WSL accurately. Packaged dispatch and runtime assets select that environment without requiring a native Windows daemon runtime.",
+        "source": "c15"
+      },
+      {
+        "id": "k9",
+        "type": "contract",
+        "text": "Qualification runs the actual daemon and simulation inside WSL on the Windows host/VM, with workload, pressure and interruption fixtures on the WSL Linux filesystem. Record exact host/WSL/kernel/distribution/user/filesystem and source/runtime/artifact inputs, explicit case outcomes and confirmed cleanup. Another Linux VM, a host Windows filesystem test, a skipped required check or unresolved actors cannot substitute.",
+        "source": "c15"
+      },
+      {
+        "id": "k10",
+        "type": "invariant",
+        "text": "Reuse existing Linux daemon/runtime/process/IPC behavior where qualified and preserve supported Linux/macOS lifecycle, delivery, storage and clients. Every later Story assesses the impact of earlier Epic work. Shared tests or prior Linux qualification alone do not enable a WSL deployment.",
+        "source": "c9"
+      },
+      {
+        "id": "k11",
+        "type": "invariant",
+        "text": "Cloud model access remains through supported locally installed and authenticated claude/codex/vibe CLI sessions, resolved and qualified for the selected WSL execution context. Embeddings remain local, provider use remains serial, credentials are not copied implicitly across the Windows/WSL boundary and direct cloud LLM REST is not introduced.",
+        "source": "c6"
+      },
+      {
+        "id": "k12",
+        "type": "contract",
+        "text": "The current approved managed-temp T7 contract requires native Windows lifecycle and NTFS qualification and is incompatible with this WSL-hosted execution/qualification model. Before T7 admission, reconcile the affected cleanup design/plan/task through governed revision and human approval and record the actual WSL lifecycle/IPC/packaging evidence. WSL filesystem qualification does not prove NTFS containment or activate unqualified destructive cleanup.",
+        "source": "c4"
+      }
+    ],
+    "stories": [
+      {
+        "id": "s1",
+        "title": "Prepare WSL and the verified Linux daemon runtime",
+        "sizeEstimate": "L",
+        "dependsOn": [],
+        "existingCapabilityRefs": [
+          "c5",
+          "c15"
+        ],
+        "userValue": "A Windows user can identify the supported WSL environment and use the daemon with its verified Linux runtime and required components inside that environment.",
+        "functionalRequirements": [
+          {
+            "statement": "Windows setup verifies WSL availability and selects the supported distribution, Linux user and daemon runtime explicitly."
+          },
+          {
+            "statement": "The daemon build and installed entry points use authenticated Linux runtime and native components inside the selected WSL environment."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A Windows host with an available supported WSL distribution and recorded host, WSL, kernel, user and filesystem baseline",
+            "when": "the supported build and runtime preparation run inside the selected WSL environment",
+            "then": "all required daemon, parser, storage, credential and executable components build and load there with exact source/runtime/toolchain fingerprints",
+            "operationalizes": [
+              "k1",
+              "k2",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "Missing or unavailable WSL, an unsupported or wrong distribution/user, or a missing, changed or wrong-target runtime",
+            "when": "the user attempts setup or launch",
+            "then": "the operation reports the actual missing capability or mismatch and cannot silently switch distribution, user, runtime or execution environment",
+            "operationalizes": [
+              "k1",
+              "k2"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "Existing qualified Linux and macOS builds and runtime selection",
+            "when": "WSL delivery support is introduced",
+            "then": "their runtime validation and target behavior retain their established regression evidence",
+            "operationalizes": [
+              "k10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Control the exact WSL daemon and its owned work",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1"
+        ],
+        "existingCapabilityRefs": [
+          "c2"
+        ],
+        "userValue": "A Windows operator can observe and stop the actual daemon work inside the selected WSL environment without affecting another process, user or distribution.",
+        "functionalRequirements": [
+          {
+            "statement": "Lifecycle operations retain the exact daemon incarnation and descendant ownership within its selected WSL context."
+          },
+          {
+            "statement": "Cancellation, process failure and WSL interruption produce confirmed cleanup or a guarded unresolved state."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A daemon and unrelated processes in the selected WSL distribution, plus another distribution or user context",
+            "when": "an operator captures, observes and stops the daemon after normal operation, stale metadata or target exit",
+            "then": "control stays bound to the verified daemon incarnation and its environment; unrelated work remains untouched and missing authority refuses safely",
+            "operationalizes": [
+              "k3",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "Owned daemon work with active descendants and retained state",
+            "when": "cancellation, host launcher loss, daemon failure or WSL interruption occurs",
+            "then": "the recorded ownership is drained and closure is verified, or unresolved ownership remains guarded and cannot be reported as complete cleanup",
+            "operationalizes": [
+              "k3",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "Concurrent starts or interrupted recovery with a prior store owner in WSL",
+            "when": "a replacement daemon attempts admission",
+            "then": "only one authorized process becomes the store owner and a Windows launcher process identifier cannot substitute for verified Linux daemon ownership",
+            "operationalizes": [
+              "k3",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "Current Linux and macOS lifecycle behavior",
+            "when": "shared lifecycle paths are reused for WSL",
+            "then": "their retained identity, safe termination and shutdown guarantees continue to pass the relevant regressions",
+            "operationalizes": [
+              "k10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "title": "Reach the WSL daemon through authenticated local access",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1",
+          "s2"
+        ],
+        "existingCapabilityRefs": [
+          "c2",
+          "c16"
+        ],
+        "userValue": "Windows and WSL clients can use the intended daemon with verified authority, while wrong environments, impostors and exited peers cannot acquire that authority.",
+        "functionalRequirements": [
+          {
+            "statement": "Client access is bound to the selected Windows-to-WSL installation, distribution and user context and the verified live daemon and peer."
+          },
+          {
+            "statement": "Unary requests, streaming, cancellation and reconnect preserve the existing daemon contract across the host/WSL boundary."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A supported local client and daemon in the configured Windows/WSL context",
+            "when": "they exchange ordinary and owner-sensitive requests",
+            "then": "the live peer and intended installation/distribution/user authority are verified, and a wrong context, replaced endpoint or forged identity is refused without exposing protected data",
+            "operationalizes": [
+              "k4",
+              "k5",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "Active unary, streaming and cancellable requests across the client/WSL boundary",
+            "when": "messages fragment, a client exits, WSL becomes unavailable or the daemon restarts",
+            "then": "the existing result/error semantics remain accurate, cancellation retains actual work ownership and reconnect cannot inherit authority from an exited or different peer",
+            "operationalizes": [
+              "k3",
+              "k4",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "A process-bound owner in WSL that exits or changes incarnation",
+            "when": "the daemon checks ownership after reconnect or recovery",
+            "then": "it recognizes only the verified owner and preserves unresolved claims without granting unqualified filesystem deletion",
+            "operationalizes": [
+              "k3",
+              "k4",
+              "k12"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "Existing Linux and macOS clients and transports",
+            "when": "Windows-to-WSL access is added",
+            "then": "their current methods, payloads, subscriptions and cancellation continue to pass compatibility checks",
+            "operationalizes": [
+              "k5",
+              "k10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "title": "Use the full backend workload on the WSL filesystem",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "existingCapabilityRefs": [
+          "c2",
+          "c6",
+          "c15"
+        ],
+        "userValue": "A Windows developer can index and query a repository in WSL and run analysis and tracked workflows with durable results in the environment where the daemon actually executes.",
+        "functionalRequirements": [
+          {
+            "statement": "Repository indexing, watching, structural and semantic querying and persisted recovery are qualified with repositories and daemon data on the WSL Linux filesystem."
+          },
+          {
+            "statement": "Analysis, workflows, credentials, local providers and required tools work in the selected WSL environment with explicit capability outcomes."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "An isolated repository, daemon stores, managed-temp roots and workload fixtures on the selected WSL Linux filesystem",
+            "when": "the user registers and indexes representative supported languages and Unicode/spaced paths, changes files, queries knowledge and restarts the daemon",
+            "then": "the index reflects the changes, graph/vector data survives reopen and repository identity remains scoped to that environment; direct Windows filesystem fixtures do not stand in for these checks",
+            "operationalizes": [
+              "k1",
+              "k5",
+              "k6",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "An installation in WSL with its isolated credential store, configured local model endpoint and authenticated supported coding CLIs",
+            "when": "the user runs representative analysis and tracked workflows and cancels active provider work",
+            "then": "real results are produced through the existing provider contracts, credentials retain their local authority and cancelled work is drained without direct cloud model REST access",
+            "operationalizes": [
+              "k3",
+              "k6",
+              "k11"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "The inventory of required product paths and platform-sensitive tools in the selected WSL environment",
+            "when": "the compatibility suite exercises storage, filesystem, watcher, command, credential and provider behavior",
+            "then": "required cases pass and unsupported optional prerequisites are named; a skipped or failed required path cannot be represented as complete support",
+            "operationalizes": [
+              "k6",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "Managed-temp data and unresolved claims before this WSL deployment has its own cleanup qualification",
+            "when": "the daemon starts and performs ordinary maintenance",
+            "then": "unqualified deletion remains unavailable and data and authority records stay protected; a prior Linux or NTFS result cannot enable this deployment by itself",
+            "operationalizes": [
+              "k6",
+              "k12"
+            ]
+          },
+          {
+            "id": "ac5",
+            "given": "Existing qualified Linux and macOS backend behavior",
+            "when": "WSL environment and path integration are introduced",
+            "then": "storage, indexing, providers, analysis and workflows retain their relevant compatibility checks and sole-daemon store ownership",
+            "operationalizes": [
+              "k5",
+              "k10",
+              "k11"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "title": "Install, update and recover the daemon inside WSL",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1",
+          "s2",
+          "s3",
+          "s4"
+        ],
+        "existingCapabilityRefs": [
+          "c7",
+          "c9",
+          "c15"
+        ],
+        "userValue": "A Windows user can install and maintain the daemon in the intended WSL environment and retain repositories and configuration after interruption or failed update.",
+        "functionalRequirements": [
+          {
+            "statement": "Windows-facing installation and lifecycle operations select one verified daemon installation in the configured WSL distribution and user context."
+          },
+          {
+            "statement": "Update and rollback preserve data and running/stopped intent while activating only an authenticated Linux artifact qualified for that WSL deployment."
+          },
+          {
+            "statement": "Uninstall removes only owned application work and installation state, preserving user data and unrelated WSL work by default."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A supported Windows host with WSL installed and available and an isolated supported distribution/user profile",
+            "when": "the user installs, starts, checks, stops and restarts the daemon through supported entry points",
+            "then": "the exact authenticated Linux runtime/artifact serves the backend inside WSL and concurrent controls address the same installation without requiring an ambient Windows daemon runtime",
+            "operationalizes": [
+              "k1",
+              "k2",
+              "k3",
+              "k7"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "A WSL daemon installation with repositories, stores and configuration in separate running and stopped cases",
+            "when": "the user updates or returns to an authenticated retained release",
+            "then": "the selected verified release runs inside the intended WSL context, data remains intact and the prior running/stopped intent is preserved",
+            "operationalizes": [
+              "k5",
+              "k7"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "Installation or update interrupted at durable transitions, concurrent commands, or a distribution that stops and restarts",
+            "when": "the user retries or recovers the operation",
+            "then": "recovery reaches verified consistent state or keeps its guard and evidence, and cannot select another distribution/user or discard unresolved ownership and data",
+            "operationalizes": [
+              "k3",
+              "k7",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "A corrupt, changed, wrong-target or incorrectly authorized artifact and a healthy prior installation",
+            "when": "installation or update is attempted",
+            "then": "the artifact cannot activate and the prior verified release and data stay available; isolated qualification authority cannot authorize public production activation",
+            "operationalizes": [
+              "k2",
+              "k7",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac5",
+            "given": "An installation sharing its Windows host and WSL environment with unrelated work",
+            "when": "the user uninstalls insrc",
+            "then": "only owned application work and installation content are retired, user data is retained by default, and other distributions, users and unrelated processes are not shut down or removed",
+            "operationalizes": [
+              "k3",
+              "k7"
+            ]
+          },
+          {
+            "id": "ac6",
+            "given": "Existing Linux and macOS installers and release lanes",
+            "when": "shared delivery paths are reused for WSL",
+            "then": "their activation, rollback, state and trust contracts retain their relevant regressions, and target-specific qualification remains distinct",
+            "operationalizes": [
+              "k7",
+              "k10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "title": "Use the WSL daemon from the terminal, MCP and VS Code",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s3",
+          "s4",
+          "s5"
+        ],
+        "existingCapabilityRefs": [
+          "c10",
+          "c15"
+        ],
+        "userValue": "A Windows developer can use the same WSL daemon from the terminal, coding assistants and VS Code, including after reconnect or update.",
+        "functionalRequirements": [
+          {
+            "statement": "Terminal, MCP and VS Code discovery and lifecycle select the same configured WSL installation and repository identity."
+          },
+          {
+            "statement": "VS Code and MCP requests, workflow interactions and reconnect remain truthful across Windows/WSL lifecycle changes."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "Supported terminal/MCP entry points and the current VS Code extension with the selected WSL environment",
+            "when": "the user installs or discovers the daemon, registers a WSL repository and uses indexing, queries, status and workflow/approval interaction",
+            "then": "all clients reach the same verified WSL installation, resolve its repository paths consistently and access stores only through daemon IPC",
+            "operationalizes": [
+              "k2",
+              "k5",
+              "k6",
+              "k8"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "Active terminal, MCP and VS Code sessions during cancellation, daemon update or loss of WSL availability",
+            "when": "the connection closes and later reconnects",
+            "then": "the actual outcome is visible, launchers follow the selected verified release/context and clients cannot spawn a conflicting store owner or reuse stale peer authority",
+            "operationalizes": [
+              "k3",
+              "k4",
+              "k7",
+              "k8",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "Existing Linux and macOS client packages",
+            "when": "Windows-to-WSL dispatch and assets are introduced",
+            "then": "their runtime, installation/control and communication paths retain their required compatibility checks",
+            "operationalizes": [
+              "k8",
+              "k10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "title": "Use the WSL daemon from JetBrains",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s3",
+          "s4",
+          "s5"
+        ],
+        "existingCapabilityRefs": [
+          "c8",
+          "c15"
+        ],
+        "userValue": "A Windows JetBrains developer can reach and control the same WSL daemon and use its daemon-backed features for repositories in that environment.",
+        "functionalRequirements": [
+          {
+            "statement": "The packaged JetBrains plugin installs or discovers and controls the daemon in the selected WSL distribution/user context."
+          },
+          {
+            "statement": "JetBrains paths, daemon requests and reconnect remain aligned with the WSL daemon and other current clients."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "The current JetBrains plugin in an isolated Windows IDE profile and a supported WSL daemon installation",
+            "when": "the user selects the environment, installs or discovers the daemon and uses lifecycle, indexing, query and workflow/approval features for a WSL repository",
+            "then": "the plugin selects the same verified installation, maps repository identity consistently and accesses stores exclusively through supported daemon communication",
+            "operationalizes": [
+              "k2",
+              "k5",
+              "k6",
+              "k8"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "Active JetBrains requests or subscriptions during cancellation, daemon update, or WSL interruption",
+            "when": "the IDE observes failure and reconnects",
+            "then": "the current result/error/stream semantics and actual outcome are preserved without choosing a different WSL context, inheriting an exited peer authority or launching a second store owner",
+            "operationalizes": [
+              "k3",
+              "k4",
+              "k5",
+              "k8",
+              "k9"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "Existing Linux and macOS JetBrains installation and communication",
+            "when": "Windows/WSL support and packaged assets are added",
+            "then": "their required compatibility suites pass and the daemon contract remains aligned across clients",
+            "operationalizes": [
+              "k5",
+              "k8",
+              "k10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s8",
+        "title": "Qualify Windows delivery in WSL and reconcile the cleanup handoff",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7"
+        ],
+        "userValue": "Users receive a verifiable Windows/WSL deployment with evidence for its actual execution and storage environment, and the cleanup owner receives an explicit, compatible prerequisite handoff.",
+        "functionalRequirements": [
+          {
+            "statement": "The exact candidate passes installation, backend workload, both IDE clients and recovery qualification inside WSL on the Windows host with fixtures on the WSL Linux filesystem."
+          },
+          {
+            "statement": "The cleanup handoff records the delivered WSL environment and requires governed reconciliation of the older native-Windows/NTFS contract before dependent task admission."
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "The exact candidate and declared Windows host, WSL mode/version, Linux kernel/distribution/user and filesystem baseline",
+            "when": "qualification runs installation, runtime/native loads, lifecycle, hostile-peer, repository/persistence, provider, analysis/workflow, update/recovery and both IDE client scenarios on the Windows VM through WSL",
+            "then": "required cases pass with matching source/artifact/runtime/environment fingerprints, logs and confirmed cleanup; daemon stores and simulation/pressure/interruption fixtures use the WSL Linux filesystem, and bare Linux or direct Windows filesystem runs cannot substitute",
+            "operationalizes": [
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k11"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "The Windows/WSL candidate and existing qualified Linux/macOS targets",
+            "when": "final compatibility and trust-isolation checks run",
+            "then": "existing supported behavior remains validated and each support claim is limited to the actually qualified deployment and artifact",
+            "operationalizes": [
+              "k9",
+              "k10"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "A completed WSL delivery and the existing approved cleanup task whose text requires native Windows lifecycle and NTFS qualification",
+            "when": "the dependent task owner prepares admission",
+            "then": "the handoff records exact commits and lifecycle/IPC/packaging evidence and routes the incompatible cleanup requirements through governed revision and human approval; WSL filesystem evidence is not accepted as NTFS qualification and unqualified deletion remains disabled",
+            "operationalizes": [
+              "k12"
+            ]
+          }
+        ]
+      }
+    ],
+    "openQuestions": [],
+    "functionalDefinition": {
+      "requirements": [
+        {
+          "id": "E20261206b96c4010:FR001",
+          "statement": "A Windows user can prepare and select an available supported WSL environment and install the verified Linux daemon/runtime inside it.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206b96c4010:FR002",
+          "statement": "The daemon executes inside WSL with exact process ownership and authenticated local client access across lifecycle failures and recovery.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206b96c4010:FR003",
+          "statement": "Windows users can index and query WSL repositories and drive analysis/workflows through terminal, MCP, VS Code and JetBrains clients.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206b96c4010:FR004",
+          "statement": "Verified install/update/rollback and recovery preserve the selected WSL context, daemon data, configuration and running/stopped intent.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206b96c4010:FR005",
+          "statement": "The exact Windows/WSL deployment is qualified on its Linux filesystem and its evidence supports a governed reconciliation of the dependent cleanup contract.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206b96c4010:S001:FR001",
+          "statement": "Windows setup verifies WSL availability and selects the supported distribution, Linux user and daemon runtime explicitly.",
+          "scope": "item",
+          "itemRef": "s1"
+        },
+        {
+          "id": "E20261206b96c4010:S001:FR002",
+          "statement": "The daemon build and installed entry points use authenticated Linux runtime and native components inside the selected WSL environment.",
+          "scope": "item",
+          "itemRef": "s1"
+        },
+        {
+          "id": "E20261206b96c4010:S002:FR001",
+          "statement": "Lifecycle operations retain the exact daemon incarnation and descendant ownership within its selected WSL context.",
+          "scope": "item",
+          "itemRef": "s2"
+        },
+        {
+          "id": "E20261206b96c4010:S002:FR002",
+          "statement": "Cancellation, process failure and WSL interruption produce confirmed cleanup or a guarded unresolved state.",
+          "scope": "item",
+          "itemRef": "s2"
+        },
+        {
+          "id": "E20261206b96c4010:S003:FR001",
+          "statement": "Client access is bound to the selected Windows-to-WSL installation, distribution and user context and the verified live daemon and peer.",
+          "scope": "item",
+          "itemRef": "s3"
+        },
+        {
+          "id": "E20261206b96c4010:S003:FR002",
+          "statement": "Unary requests, streaming, cancellation and reconnect preserve the existing daemon contract across the host/WSL boundary.",
+          "scope": "item",
+          "itemRef": "s3"
+        },
+        {
+          "id": "E20261206b96c4010:S004:FR001",
+          "statement": "Repository indexing, watching, structural and semantic querying and persisted recovery are qualified with repositories and daemon data on the WSL Linux filesystem.",
+          "scope": "item",
+          "itemRef": "s4"
+        },
+        {
+          "id": "E20261206b96c4010:S004:FR002",
+          "statement": "Analysis, workflows, credentials, local providers and required tools work in the selected WSL environment with explicit capability outcomes.",
+          "scope": "item",
+          "itemRef": "s4"
+        },
+        {
+          "id": "E20261206b96c4010:S005:FR001",
+          "statement": "Windows-facing installation and lifecycle operations select one verified daemon installation in the configured WSL distribution and user context.",
+          "scope": "item",
+          "itemRef": "s5"
+        },
+        {
+          "id": "E20261206b96c4010:S005:FR002",
+          "statement": "Update and rollback preserve data and running/stopped intent while activating only an authenticated Linux artifact qualified for that WSL deployment.",
+          "scope": "item",
+          "itemRef": "s5"
+        },
+        {
+          "id": "E20261206b96c4010:S005:FR003",
+          "statement": "Uninstall removes only owned application work and installation state, preserving user data and unrelated WSL work by default.",
+          "scope": "item",
+          "itemRef": "s5"
+        },
+        {
+          "id": "E20261206b96c4010:S006:FR001",
+          "statement": "Terminal, MCP and VS Code discovery and lifecycle select the same configured WSL installation and repository identity.",
+          "scope": "item",
+          "itemRef": "s6"
+        },
+        {
+          "id": "E20261206b96c4010:S006:FR002",
+          "statement": "VS Code and MCP requests, workflow interactions and reconnect remain truthful across Windows/WSL lifecycle changes.",
+          "scope": "item",
+          "itemRef": "s6"
+        },
+        {
+          "id": "E20261206b96c4010:S007:FR001",
+          "statement": "The packaged JetBrains plugin installs or discovers and controls the daemon in the selected WSL distribution/user context.",
+          "scope": "item",
+          "itemRef": "s7"
+        },
+        {
+          "id": "E20261206b96c4010:S007:FR002",
+          "statement": "JetBrains paths, daemon requests and reconnect remain aligned with the WSL daemon and other current clients.",
+          "scope": "item",
+          "itemRef": "s7"
+        },
+        {
+          "id": "E20261206b96c4010:S008:FR001",
+          "statement": "The exact candidate passes installation, backend workload, both IDE clients and recovery qualification inside WSL on the Windows host with fixtures on the WSL Linux filesystem.",
+          "scope": "item",
+          "itemRef": "s8"
+        },
+        {
+          "id": "E20261206b96c4010:S008:FR002",
+          "statement": "The cleanup handoff records the delivered WSL environment and requires governed reconciliation of the older native-Windows/NTFS contract before dependent task admission.",
+          "scope": "item",
+          "itemRef": "s8"
+        }
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "stakeholder",
+      "ref": "User instruction: yes, start the full windows build; earlier Windows VM/components availability.",
+      "quotedText": "yes, start the full windows build"
+    },
+    {
+      "id": "c2",
+      "kind": "step-output",
+      "ref": "s1"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "build-process-broker.mjs:18"
+    },
+    {
+      "id": "c4",
+      "kind": "doc",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/PLAN.md:94",
+      "quotedText": "Begin only when native Windows daemon lifecycle, IPC and packaging support is delivered."
+    },
+    {
+      "id": "c5",
+      "kind": "doc",
+      "ref": "docs/standalone/use-daemon-owned-node-runtime-predictable-E20261120175ab0d1/S001/LLD.md:72",
+      "quotedText": "unknown targets including Windows fail explicitly rather than select system Node"
+    },
+    {
+      "id": "c6",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/standalone/enable-managed-daemon-lifecycle-macos-install-E202611115d5478c6/S001/LLD.md"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DefaultPrivateNodeProvisioner.kt:21",
+      "quotedText": "Windows source runtime is not qualified; no system Node fallback"
+    },
+    {
+      "id": "c9",
+      "kind": "doc",
+      "ref": "docs/epics/ship-signed-linux-x86-64-daemon-E2026111656343cf2/DEF.md:64",
+      "quotedText": "Linux x86-64 only for new signed artifacts. Preserve Linux ARM source checkout and code sync."
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "vscode-plugin/src/daemon/paths.ts"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-peer.ts:22"
+    },
+    {
+      "id": "c12",
+      "kind": "step-output",
+      "ref": "s1"
+    },
+    {
+      "id": "c13",
+      "kind": "step-output",
+      "ref": "s2"
+    },
+    {
+      "id": "c14",
+      "kind": "step-output",
+      "ref": "s3"
+    },
+    {
+      "id": "c15",
+      "kind": "stakeholder",
+      "ref": ".insrc/artifacts/DEF-b96c401021db48d8.feedback.jsonl",
+      "quotedText": "Windows implementation relies on WSL being installed and available. The daemon runs within the WSL environment, hence the simulation should use WSL not direct windows filesystem."
+    },
+    {
+      "id": "c16",
+      "kind": "code",
+      "ref": "src/shared/ipc-client.ts"
+    }
+  ]
+}

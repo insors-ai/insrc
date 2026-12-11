@@ -1,0 +1,950 @@
+{
+  "kind": "insrc-s1-t9-packaged-native-development-v1",
+  "qualification": false,
+  "scope": "bootstrap-only; no application daemon, native qualification or production activation",
+  "sourceHashes": {
+    "src/bin/insrc-wsl-environment.ts": "0e42d11dd406962d9acd3d3d318489272feaaa9c9cab87ad0a48a561be7d649b",
+    "src/shared/wsl-bootstrap-policy.ts": "0c7a2b04623cca9bfda6eff81f0255ab91caa067a9f97bdc27d8362eeb886a70",
+    "src/shared/wsl-bootstrap-assets.ts": "37730d982c3253260ab4570af62d8502c95102527c36a345080749e95bc0b474",
+    "src/shared/wsl-bootstrap-floors.ts": "de62a150121b3e65a01bb1b2bc9c71357f65f253a061e670ee2fed9446743c27",
+    "src/shared/wsl-floor-store.ts": "e912cf7ab06e99245783cec9c66a016b665c2d8b9a197659049d6fd4079893a8",
+    "src/shared/daemon-run-files.ts": "2f9ee21d877697ac1159c8efe5de66b729cc1d6b56523ac7179589a169455085",
+    "src/shared/wsl-bootstrap-protocol.ts": "c692ea5cc8ec42eb43613f279587cb64859ef648406c2cb47d70e1cf6f7fa702",
+    "src/native/wsl-environment/bootstrap.cs": "7e11b426f89af1a2d8c7291f0c6070b299f8831f61338ccb918e53ee488899ac",
+    "src/native/wsl-environment/profile-store.cs": "d932b0e1a7a62b1f8247b5917b7c2ef5e1528e932646d69d2fdf5bf37cfa2dd2",
+    "scripts/wsl-linux-bootstrap.py": "8e760d30005d684d2e855d82b8a3508e576d16b1750f98695e76045d7f685797",
+    "scripts/wsl-environment-probe.sh": "3e3654bbf7182386a6e9371d412a4690db4a195c5945026493252e1ed8e756d2",
+    "scripts/package-wsl-environment.mjs": "7fa9541b544a564bcfa569502fef60258c11c100e2f8862d23a38dea9bd4593d",
+    "src/assets/node-runtime-policy.json": "c0295edcef14b47fc6d4606b1694df932a197b291e746328ec8adc8864ca79e5",
+    "src/assets/wsl/wsl-fingerprint-v1.schema.json": "2aee031c1309ca4756018743cf26967e82a267a68cd370624283e4c8178db4d5",
+    "src/assets/wsl/wsl-v1.schema.json": "e04b39bca124851281562d42c6fdc5e2395a8f1c6d5b11dc3a41f8cf3df56fc4",
+    "src/design/corpus/canonical.ts": "8c9994d831aa943f1fd69a9d432fe8eab870527fe07f2b5bf73f426da0df7e25",
+    "src/shared/daemon-process.ts": "ed2092d64169f413edd1c93fbf2e852ab1c6813e5deb5ac9285ed2aac7be78a2",
+    "src/shared/managed-release-trust.ts": "97233be6a6b6e093651491009a10a0089a50ed08f42e70be118364d104fb13bc",
+    "src/shared/paths.ts": "73bf4cd169fce8b2fe7ce69bd4b29deb37e7e534b57763036cbfed2e08899b2a",
+    "src/shared/wsl-codec.ts": "192947c532ad6f6e68e3c54df821e31ac26d28f498bef98587ca076731ed2bef",
+    "src/shared/wsl-enrollment-coordinator.ts": "c67a021b9375eec1ba7ffaf372fbda4441c21f579c1523c0784ce78600ee0c7f",
+    "src/shared/wsl-enrollment-files.ts": "98cbfc921bc561d91ed9dd35cf062759c1bcf923c5ffab3427e3552fad107391",
+    "src/shared/wsl-enrollment.ts": "755903d39eb160ab5f2da1ee3b53987366049c27737df6a4b9680a80adb0a957",
+    "src/shared/wsl-environment.ts": "331829533c0b0e9e902ecda03dedf4ae9fa3f5e636bea1ea6edc2e05717c51db",
+    "src/shared/wsl-evidence.ts": "8a64f74ca769337a660e88cfae668f0c1578c5c6cf5d029e09d59e23c57e11f6",
+    "src/shared/wsl-host-observation.ts": "55787b97eb5369270b37755a32eba49f3ad913153b970bc41088aa0ad6241e32",
+    "src/shared/wsl-host-profiles.ts": "0aa5ee1c796975bb580763b3632e02c103e5c5d13597971a3e952217f7824a99",
+    "src/shared/wsl-runtime-admission.ts": "d1df14546a2778d2846b29beedfa1f18682958641bff76332eaf877a50a95930",
+    "scripts/__tests__/fixtures/wsl-bootstrap-codec-native.cs": "686a77cf4a4395876e7ea589def1d967d9cf23b6c2a58d5116286f78c3247a8c",
+    "scripts/__tests__/fixtures/wsl-bootstrap-packaged-native.py": "b4a901e2c8881c124188044c7281e7fc297801dc70607a7507ce4bd1b664c695",
+    "scripts/__tests__/fixtures/wsl-bootstrap-runtime-negative.py": "113a362d59bda97ab206c5517a37c5b8e1c43b7645b6ffad213d91c64c3f9276",
+    "scripts/provision-node-runtime.sh": "45f58c7ff4017128767e39255be393e51d654cdda0dc0e60c63c8172d7c3d56f",
+    "scripts/node-runtime-store.mjs": "5c354bff62c6d6794759ef28445cd1819c7687701b5855e0b89a51d25c09153c",
+    "scripts/node-runtime-assets.mjs": "1af831b159083e9816727d5f3a1a63565e5f81b1f6dfc44ceebfae55e5debcfa",
+    "scripts/node-runtime-archive.sh": "90725a35e2dcc88f48e098d351ad884854980eb522be72cc2798d53cb3bfb94f",
+    "scripts/node-runtime-policy.sh": "d93607ca8249fbe0120750e86870374054aef4b56077119bb6a3be5fa4eed979",
+    "scripts/node-runtime-env.sh": "71348a74826cb6a91ca9c3f4d2d6c4f090f6598d3701fc11f47959dbed32d3c6"
+  },
+  "policy": {
+    "contextProbeSha256": "dae3dc677c076ee05ba4cf4355d18a0cf531effc7047a4fc89aefd0c43e113e9",
+    "domain": "wsl-s1-bootstrap-policy-v1",
+    "inputsDigest": "524f735e932a6db140a394d00f59afe21d6659cc99baaa49b1ff54cef7f8c4da",
+    "installerPublicKey": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1jkmWhVsIFgL8CQqAG5E2YLM46LkO8kL0Zd1GuxIsMHFxMEW18yM2Kx2pdadrnK9k2XRoLlFkOS/XWmbuGiMONDWdwFTBLl3UfZlcnOAHyGsNeccDkNmbNKRSBLfflxaZXWg4qdqkY2VlF3kT07HtEBeYQshKShjkPiy4ilIS3U94VBaNJ052fF1clWeuoWGxablElF/MeoP2bnd10kKtgeloJ4iOn7VHATq3HcaO04ax787Wmm9fnvFphtJo+r6bOBQJc20QLd/ylXtqRkLwLpoP248H/f57eBRqSagtabM/64QnT0Hlr8xF1m2pQrcwHYLtfIyLYODFM0nEXKu1p6tm7x3NIEZf00wq+GkONMc1LxSGMmjiAjV0aJxe6BIUXdnGOdsKnxus+SMCR560EVcEhhqTYPREFzFFZtWD+siFKxPF6Mwd3yLy4dUiErGXhQwC7jCPi93nWOnreJK/3qhB22+9Tj5A5DdY5JCjEfpYT7hYfgdS3r8V6lkxT6jAgMBAAE=",
+    "lane": "source",
+    "linuxProfile": {
+      "distributionRelease": "ubuntu:24.04:Ubuntu 24.04.5 LTS",
+      "glibcVersion": "2.39",
+      "hostBuild": "26300.9974",
+      "kernelRelease": "6.18.58.1-microsoft-standard-WSL2",
+      "kernelVersion": "#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026",
+      "profile": "s1-t9-packaged-development-only",
+      "wslExecutableVersion": "10.0.26100.8737 (WinBuild.160101.0800)",
+      "wslVersion": "3.0.5.0"
+    },
+    "nodeArchiveSha256": "07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e",
+    "rootPublicKey": "MCowBQYDK2VwAyEA/3u0tBLdWgqYY42io7u1muEfY/mq4QEoC08YgOe18eo=",
+    "sourceActorSha256": "22f229ac84c829921946211e53c7e23fbff8c2b9c11298e77d6bc074cdd4929d",
+    "version": 1
+  },
+  "bootstrapArtifactDigest": "9efeabef9527ebeeca5ee5624def2279c25e004c52a0fe9bb8a8b0e11f86886f",
+  "artifact": {
+    "version": 1,
+    "domain": "wsl-s1-artifact-v1",
+    "bootstrapArtifactDigest": "9efeabef9527ebeeca5ee5624def2279c25e004c52a0fe9bb8a8b0e11f86886f",
+    "files": {
+      "entries": [
+        {
+          "digest": "2dc5963f8dc61e4b553b326974fb36a17121832be85c30cc4b2a07b7b9150e2e",
+          "kind": "file",
+          "mode": 384,
+          "path": "LICENSE",
+          "size": 1066
+        },
+        {
+          "digest": "5f550c322ff1ca0a5d2b6bfb4713a615e19646cb7991f33714c2bfe8095ea20a",
+          "kind": "file",
+          "mode": 384,
+          "path": "bootstrap-policy.v1.json",
+          "size": 1451
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "node_modules"
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "node_modules/fs-ext"
+        },
+        {
+          "digest": "cb5aedb296c5246d1f22e9099f925a65146f9f0d6b4eebba97fd27a6cdbbab2d",
+          "kind": "file",
+          "mode": 384,
+          "path": "node_modules/fs-ext/LICENSE.txt",
+          "size": 1023
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "node_modules/fs-ext/build"
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "node_modules/fs-ext/build/Release"
+        },
+        {
+          "digest": "d4b8de6563863374de9947097b9ddd01e674233b3edc1a36145175e44b7124f0",
+          "kind": "file",
+          "mode": 384,
+          "path": "node_modules/fs-ext/build/Release/fs_ext.node",
+          "size": 42512
+        },
+        {
+          "digest": "04372a7399c9abb187abc43ccb29ccae1a0692b7177cfff226f45acbda59dda3",
+          "kind": "file",
+          "mode": 384,
+          "path": "node_modules/fs-ext/fs-ext.js",
+          "size": 3437
+        },
+        {
+          "digest": "adf78ce46360a6b78f89c7dfbd898cfcbb2524cbd36076df091a2f85249adc6a",
+          "kind": "file",
+          "mode": 384,
+          "path": "node_modules/fs-ext/package.json",
+          "size": 986
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "out"
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "out/bin"
+        },
+        {
+          "digest": "22f229ac84c829921946211e53c7e23fbff8c2b9c11298e77d6bc074cdd4929d",
+          "kind": "file",
+          "mode": 448,
+          "path": "out/bin/insrc-source-actor",
+          "size": 35480
+        },
+        {
+          "digest": "e1bfd711e1d7f98f041ebac68d7ee60ef2500687417a73582fb0876c4ac7720e",
+          "kind": "file",
+          "mode": 384,
+          "path": "out/bin/insrc-wsl-environment.js",
+          "size": 432812
+        },
+        {
+          "digest": "a3e820bf1715afda0b535dd848a22362dbdc28296fbbbe6ffd6b7712d06194b6",
+          "kind": "file",
+          "mode": 384,
+          "path": "package.json",
+          "size": 32
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "scripts"
+        },
+        {
+          "digest": "90725a35e2dcc88f48e098d351ad884854980eb522be72cc2798d53cb3bfb94f",
+          "kind": "file",
+          "mode": 448,
+          "path": "scripts/node-runtime-archive.sh",
+          "size": 3122
+        },
+        {
+          "digest": "71348a74826cb6a91ca9c3f4d2d6c4f090f6598d3701fc11f47959dbed32d3c6",
+          "kind": "file",
+          "mode": 448,
+          "path": "scripts/node-runtime-env.sh",
+          "size": 3076
+        },
+        {
+          "digest": "514fc14def56061da66980d691b09eedcb1a75fe4b929a902388fa6d8aa4243d",
+          "kind": "file",
+          "mode": 384,
+          "path": "scripts/node-runtime-policy.mjs",
+          "size": 3942
+        },
+        {
+          "digest": "d93607ca8249fbe0120750e86870374054aef4b56077119bb6a3be5fa4eed979",
+          "kind": "file",
+          "mode": 448,
+          "path": "scripts/node-runtime-policy.sh",
+          "size": 1152
+        },
+        {
+          "digest": "5c354bff62c6d6794759ef28445cd1819c7687701b5855e0b89a51d25c09153c",
+          "kind": "file",
+          "mode": 384,
+          "path": "scripts/node-runtime-store.mjs",
+          "size": 8666
+        },
+        {
+          "digest": "45f58c7ff4017128767e39255be393e51d654cdda0dc0e60c63c8172d7c3d56f",
+          "kind": "file",
+          "mode": 448,
+          "path": "scripts/provision-node-runtime.sh",
+          "size": 2799
+        },
+        {
+          "digest": "0c6b01d5bdc690718f9f7ac01ff49748743d10bf3492815190877144d0ccd76f",
+          "kind": "file",
+          "mode": 448,
+          "path": "scripts/source-selection-env.sh",
+          "size": 3546
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "src"
+        },
+        {
+          "kind": "directory",
+          "mode": 448,
+          "path": "src/assets"
+        },
+        {
+          "digest": "c0295edcef14b47fc6d4606b1694df932a197b291e746328ec8adc8864ca79e5",
+          "kind": "file",
+          "mode": 384,
+          "path": "src/assets/node-runtime-policy.json",
+          "size": 1645
+        }
+      ],
+      "rootMode": 448,
+      "version": 1
+    },
+    "environmentInventoryBase64": "aW5zcmMtd3NsLWVudmlyb25tZW50LWludmVudG9yeS12MQpsYW5lPXNvdXJjZQpyb2xlPWluc3RhbGxlcgpvcGVyYXRpb249ZW52aXJvbm1lbnQtdjEKc2VxdWVuY2U9MQpiYXNlSW52ZW50b3J5U2hhMjU2PWJhZjE0OWMyMTZkN2YxZmYyNzVlZmVmZTU3NWQxYjM2OWIyMGRjMGI1OTcxMjJmYmM5NzEwNTA4MzM5MWZmNmYKbm9kZVZlcnNpb249MjIuMjIuMQpsaW51eFRhcmdldD1saW51eC14NjQKbm9kZUFyY2hpdmVTaGEyNTY9MDdjOGFhZmE2MDY0NGZiODFhZGVmYTFlZTdkYTg2MGViMTkyMDg1MWZmZGM5YTM3MDIwYWIwYmU0N2ZiYzEwZQp3c2wtbGludXgtYm9vdHN0cmFwLnB5IDMzMDY0IGRjYWYyOGVmYmVmM2RkODkwM2NkYWE1Y2RlNzU5NjgwNTgzN2MxNmE0YjYzNmI2NGE0NzdkZGE2MTY0NGQ5NTIKd3NsLWxpbnV4LWJvb3RzdHJhcC50YXIuZ3ogMTI5MjU4IDBmZmQyZDNkMDU2NTgwMDVjNGY3ZWFkMzdkYTYyODE3Njg3ZGI1OTM4M2RiY2UxZGUyYmIyZjYwYTA5ZjE1MmUKbm9kZS12MjIuMjIuMS1saW51eC14NjQudGFyLmd6IDU2OTE4NjYwIDA3YzhhYWZhNjA2NDRmYjgxYWRlZmExZWU3ZGE4NjBlYjE5MjA4NTFmZmRjOWEzNzAyMGFiMGJlNDdmYmMxMGUKd3NsLWxpbnV4LWZpbGVzLnYxLmpzb24gMzE0OSAwZTZmOTMyMDRmYWI5NjYzNWU3MGFiYWNjODM1NDI1YmU0MmE5Mjc4OTIxZTUyNGIwYWMxZTljMDRiYzc2MTE4Cg==",
+    "environmentSignatureBase64": "B5XQr/PWgrJqBnYID8BK9DIuKpnSWMG4NXyZ+bTg+4VLiMrzldKYyOSUbkOic7VGYjkqQFkaBxzaYJZm41UnbxdepIt/seCbtEPTDHSvEqHwkPbQSAaZ1iRUCUvyjEeX7VSo51deWjEqJtKFE18uzPoKQm7EmyGPArs7y2Z8875EmxUD/ueklNJrdUz9rX22vkxcfm4td6CypoPZeS3ggh6zQ0IcyF1RB09NGp5c/NKl9p7oAsI1RZsXQMDO9MUvH085sHd3k9ZvVoZ7LGMiHkCb6lbaTNSTcKF8SOEP+by48VLvJlZaL3fNSsWjkUDhyB1OFFCEaK0C8bjAkb/D69wuoWpSLtyUcbAw3Jg81DHawAKKokjqQOwJMOALYd5BsrycoMh71VxloZUwn5TukcNyQgqjGlWaT/+dFivBkYqsz4pKGFNXjpkz4XxuGyGkUJkLZyNQhvCX4IurqKrOngMG4noAOKXJVjvv8NJalcbK/Y0Db2j5ZcS1Rkut5xYe"
+  },
+  "packageReceipt": {
+    "version": 1,
+    "domain": "wsl-s1-packaged-bootstrap-v1",
+    "inventoryDigest": "9537312cccac11c72d915884ea021b11236b366f785ce6c8665befda0a6e185c",
+    "payloadManifestDigest": "0e6f93204fab96635e70abacc835425be42a9278921e524b0ac1e9c04bc76118"
+  },
+  "transfer": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t9-packaged-compile",
+    "windowsRoot": "C:\\Users\\SubhoGhosh\\AppData\\Local\\Temp\\insrc-wsl-t9-assets-9a94bbf566384eadbf0dd54d8b31f869",
+    "bootstrapSha256": "9efeabef9527ebeeca5ee5624def2279c25e004c52a0fe9bb8a8b0e11f86886f",
+    "compilerOutput": "",
+    "received": [
+      {
+        "name": "observer.exe",
+        "sha256": "86283803346e889a952e7d5a35dbf8fde1e97f07d7107a12956c7875583617e6"
+      },
+      {
+        "name": "context-probe.exe",
+        "sha256": "dae3dc677c076ee05ba4cf4355d18a0cf531effc7047a4fc89aefd0c43e113e9"
+      },
+      {
+        "name": "wsl-environment.ps1",
+        "sha256": "adf4304b9fc779bfa4a49ce0a5ea2e72bf91d0e9b28b7430057f22eb19df2435"
+      },
+      {
+        "name": "wsl-environment-entry.ps1",
+        "sha256": "a71f239ea7eadc04116e2e7360ba76a856b8dea9ebbd61e0a046ceb0ebf0a087"
+      },
+      {
+        "name": "wsl-environment-probe.sh",
+        "sha256": "95bbd32201594439966138f637ef93f23b0185b4b1ee839d96d8a3e60c4d8484"
+      },
+      {
+        "name": "bootstrap.inventory.v1",
+        "sha256": "baf149c216d7f1ff275efefe575d1b369b20dc0b597122fbc97105083391ff6f"
+      },
+      {
+        "name": "bootstrap.inventory.v1.sig",
+        "sha256": "ec3f8f4a858734c546cb50121ee51269695686dddbc210f0d9439682b8862faf"
+      },
+      {
+        "name": "wsl-linux-bootstrap.py",
+        "sha256": "dcaf28efbef3dd8903cdaa5cde7596805837c16a4b636b64a477dda61644d952"
+      },
+      {
+        "name": "wsl-linux-bootstrap.tar.gz",
+        "sha256": "0ffd2d3d05658005c4f7ead37da62817687db59383dbce1de2bb2f60a09f152e"
+      },
+      {
+        "name": "node-v22.22.1-linux-x64.tar.gz",
+        "sha256": "07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e"
+      },
+      {
+        "name": "wsl-linux-files.v1.json",
+        "sha256": "0e6f93204fab96635e70abacc835425be42a9278921e524b0ac1e9c04bc76118"
+      },
+      {
+        "name": "bootstrap.environment.inventory.v1",
+        "sha256": "9537312cccac11c72d915884ea021b11236b366f785ce6c8665befda0a6e185c"
+      },
+      {
+        "name": "bootstrap.environment.inventory.v1.sig",
+        "sha256": "5d4ec565d7df9358c267733972026888afb750f9c9407bbf00ebd20c3e713530"
+      },
+      {
+        "name": "bootstrap.prepared.cs",
+        "sha256": "0ddec49d6bb2da7a9ed33914af7591534da0fb62ab94f478da74b47b776f3819"
+      },
+      {
+        "name": "profile-store.cs",
+        "sha256": "d932b0e1a7a62b1f8247b5917b7c2ef5e1528e932646d69d2fdf5bf37cfa2dd2"
+      }
+    ],
+    "windowsUtcMs": 1796723696393,
+    "hostNodePresent": false,
+    "privateProfileRoot": "C:\\Users\\SubhoGhosh\\AppData\\Local\\Temp\\insrc-wsl-t9-assets-9a94bbf566384eadbf0dd54d8b31f869\\packaged-profiles",
+    "jobId": "4b5f44df-3576-4c42-aca8-f11a59bd1ff2",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ],
+    "hostReceivedAt": 1796723696448
+  },
+  "enrollment": {
+    "dispatch": {
+      "jobId": "2adcc61d-19e9-431f-a6f7-11a84f8092ea",
+      "label": "enroll-kernel-owner",
+      "scriptSha256": "401c556e55f7c2ab5035f89e84a985127203f69dfe0241a0026dc8df3aefae34"
+    },
+    "run": {
+      "kind": "insrc-windows-readonly-inventory-v1",
+      "stage": "t9-cold-enroll",
+      "operation": {
+        "exitCode": 0,
+        "elapsedMs": 109044,
+        "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"54e4cb60-0a88-4136-b7ca-7af5ab95e1ef\",\"operation\":\"enroll\",\"phase\":\"completed\",\"profileId\":\"t9-9537312cccac\",\"value\":{\"distributionName\":\"Ubuntu-24.04\",\"filesystemPolicy\":\"wsl-linux\",\"generation\":1,\"installationId\":\"f7498b3e-d67f-46b3-b1ef-0ec1b4e76fc8\",\"linuxHome\":\"/home/subhoghosh\",\"linuxUid\":1000,\"linuxUser\":\"subhoghosh\",\"profileId\":\"t9-9537312cccac\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"stateRoot\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/state/anchors/f7498b3e-d67f-46b3-b1ef-0ec1b4e76fc8\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"version\":1}\r\n",
+        "stderr": "insrc S1 stage: linux-started 250ms\r\ninsrc Linux diagnostic-base64 dwBzAGwAOgAgAE4AZQBzAHQAZQBkACAAdgBpAHIAdAB1AGEAbABpAHoAYQB0AGkAbwBuACAAaQBzACAAbgBvAHQAIABzAHUAcABwAG8AcgB0AGUAZAAgAG8AbgAgAHQAaABpAHMAIABtAGEAYwBoAGkAbgBlAC4ADQAKAA==\r\ninsrc S1 stage: script-delivered 4240ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDExMDZtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCAxMTEwbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMzAybXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA4NjUzbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDg3MDNtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMjRtcwo=\r\ninsrc S1 owner: artifact 13906ms\r\ninsrc S1 replied: artifact 14019ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA1MTRtcwo=\r\ninsrc S1 owner: observe 14295ms\r\ninsrc S1 replied: observe 15138ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDEzNzFtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTM4MW1zCg==\r\ninsrc S1 owner: trust 15165ms\r\ninsrc S1 replied: trust 15278ms\r\ninsrc S1 owner: observe 15306ms\r\ninsrc S1 replied: observe 15985ms\r\ninsrc S1 owner: artifact 15998ms\r\ninsrc S1 replied: artifact 16112ms\r\ninsrc S1 owner: observe 16535ms\r\ninsrc S1 replied: observe 17158ms\r\ninsrc S1 owner: trust 17163ms\r\ninsrc S1 replied: trust 17273ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDM1MjBtcwo=\r\ninsrc S1 owner: trust 17305ms\r\ninsrc S1 replied: trust 17416ms\r\n"
+      },
+      "windowsUtcMs": 1796723871342,
+      "jobId": "2adcc61d-19e9-431f-a6f7-11a84f8092ea",
+      "executionPolicies": [
+        {
+          "scope": "MachinePolicy",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "UserPolicy",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "Process",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "CurrentUser",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "LocalMachine",
+          "policy": "Undefined"
+        }
+      ],
+      "hostReceivedAt": 1796723871711
+    }
+  },
+  "matrix": {
+    "dispatch": {
+      "jobId": "35f49863-95df-4b3c-a224-6b5f4484ecec",
+      "label": "final-kernel-owner-matrix",
+      "scriptSha256": "a1198b52c13152165b57189f9e9be9a7b224d79a78aaa444aa2bf90aa455291f"
+    },
+    "run": {
+      "kind": "insrc-windows-readonly-inventory-v1",
+      "stage": "t9-final-fixed-boundaries",
+      "fixed": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t9-fixed-operations",
+        "operations": [
+          {
+            "name": "observe",
+            "result": {
+              "exitCode": 0,
+              "elapsedMs": 24024,
+              "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"54e4cb60-0a88-4136-b7ca-7af5ab95e1ef\",\"operation\":\"observe\",\"phase\":\"completed\",\"profileId\":\"t9-9537312cccac\",\"value\":{\"linux\":{\"bootId\":\"9740c25b-5256-4f75-99c8-c658bae83944\",\"capabilities\":{\"directoryFsync\":true,\"fileFsync\":true,\"flock\":true,\"noFollow\":true,\"peerCredentials\":true,\"peerPidfd\":true,\"pidfd\":true,\"rename\":true,\"signalZero\":true,\"socket\":true,\"subreaper\":true},\"distributionName\":\"Ubuntu-24.04\",\"distributionRelease\":\"ubuntu:24.04:Ubuntu 24.04.5 LTS\",\"fixtureClosed\":true,\"gid\":1000,\"glibcVersion\":\"2.39\",\"home\":\"/home/subhoghosh\",\"hostArch\":\"x64\",\"hostBuild\":\"26300.9974\",\"kernelRelease\":\"6.18.58.1-microsoft-standard-WSL2\",\"kernelVersion\":\"#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026\",\"linuxArch\":\"x64\",\"phase\":\"observed\",\"presence\":\"wsl\",\"profile\":\"s1-t9-packaged-development-only\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"roots\":[{\"device\":\"2096\",\"existingPath\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/state\",\"exists\":true,\"filesystemType\":\"ext4\",\"filesystemUuid\":\"25ef17cb-dec0-4300-8963-3125d0105379\",\"inode\":\"15914\",\"mountId\":\"85\",\"mountRoot\":\"/\",\"mountTarget\":\"/\",\"options\":[\"relatime\",\"rw\"],\"path\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/state\",\"role\":\"state\"},{\"device\":\"2096\",\"existingPath\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution\",\"exists\":true,\"filesystemType\":\"ext4\",\"filesystemUuid\":\"25ef17cb-dec0-4300-8963-3125d0105379\",\"inode\":\"16331\",\"mountId\":\"85\",\"mountRoot\":\"/\",\"mountTarget\":\"/\",\"options\":[\"relatime\",\"rw\"],\"path\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution\",\"role\":\"runtime\"},{\"device\":\"2096\",\"existingPath\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/source\",\"exists\":true,\"filesystemType\":\"ext4\",\"filesystemUuid\":\"25ef17cb-dec0-4300-8963-3125d0105379\",\"inode\":\"186664\",\"mountId\":\"85\",\"mountRoot\":\"/\",\"mountTarget\":\"/\",\"options\":[\"relatime\",\"rw\"],\"path\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/source\",\"role\":\"source\"},{\"device\":\"2096\",\"existingPath\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/build\",\"exists\":true,\"filesystemType\":\"ext4\",\"filesystemUuid\":\"25ef17cb-dec0-4300-8963-3125d0105379\",\"inode\":\"186665\",\"mountId\":\"85\",\"mountRoot\":\"/\",\"mountTarget\":\"/\",\"options\":[\"relatime\",\"rw\"],\"path\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/build\",\"role\":\"build\"},{\"device\":\"2096\",\"existingPath\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture\",\"exists\":true,\"filesystemType\":\"ext4\",\"filesystemUuid\":\"25ef17cb-dec0-4300-8963-3125d0105379\",\"inode\":\"186666\",\"mountId\":\"85\",\"mountRoot\":\"/\",\"mountTarget\":\"/\",\"options\":[\"relatime\",\"rw\"],\"path\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/54e4cb60-0a88-4136-b7ca-7af5ab95e1ef/fixture\",\"role\":\"fixture\"}],\"uid\":1000,\"user\":\"subhoghosh\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\",\"wslExecutableVersion\":\"10.0.26100.8737 (WinBuild.160101.0800)\",\"wslVersion\":\"3.0.5.0\"},\"windows\":{\"backingDirectoryIdentity\":\"377e488eb7488eaa3b920200000001000000000000000000\",\"backingFileIdentity\":\"377e488eb7488eaa3c920200000001000000000000000000\",\"backingPath\":\"C:\\\\Users\\\\SubhoGhosh\\\\AppData\\\\Local\\\\wsl\\\\{9f8c182d-ed1e-404d-8f71-b1294ebbd176}\",\"defaultUid\":1000,\"distributionMode\":2,\"distributionName\":\"Ubuntu-24.04\",\"flags\":15,\"layout\":\"wsl-registration-vhd-v1\",\"parentIdentities\":[\"377e488eb7488eaa05000000000005000000000000000000\",\"377e488eb7488eaac70f0000000001000000000000000000\",\"377e488eb7488eaaeeb80000000006000000000000000000\",\"377e488eb7488eaafbb80000000006000000000000000000\",\"377e488eb7488eaa10b90000000006000000000000000000\",\"377e488eb7488eaa3a920200000001000000000000000000\",\"377e488eb7488eaa3b920200000001000000000000000000\"],\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"registrationKey\":\"9f8c182d-ed1e-404d-8f71-b1294ebbd176\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"}},\"version\":1}\r\n",
+              "stderr": "insrc S1 stage: linux-started 157ms\r\ninsrc Linux diagnostic-base64 dwBzAGwAOgAgAE4AZQBzAHQAZQBkACAAdgBpAHIAdAB1AGEAbABpAHoAYQB0AGkAbwBuACAAaQBzACAAbgBvAHQAIABzAHUAcABwAG8AcgB0AGUAZAAgAG8AbgAgAHQAaABpAHMAIABtAGEAYwBoAGkAbgBlAC4ADQAKAA==\r\ninsrc S1 stage: script-delivered 4285ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDExNjJtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCAxMTY2bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMTk1bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA4NTE1bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDg1MjVtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMDNtcwo=\r\ninsrc S1 owner: artifact 13867ms\r\ninsrc S1 replied: artifact 13978ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA1NTZtcwo=\r\ninsrc S1 owner: observe 14319ms\r\ninsrc S1 replied: observe 15025ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDEyNzVtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTI4Nm1zCg==\r\ninsrc S1 owner: trust 15052ms\r\ninsrc S1 replied: trust 15164ms\r\ninsrc S1 owner: observe 15184ms\r\ninsrc S1 replied: observe 15827ms\r\ninsrc S1 owner: artifact 15837ms\r\ninsrc S1 replied: artifact 15949ms\r\ninsrc S1 owner: observe 16232ms\r\ninsrc S1 replied: observe 16886ms\r\ninsrc S1 owner: trust 16890ms\r\ninsrc S1 replied: trust 17001ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDMyNjdtcwo=\r\ninsrc S1 owner: trust 17035ms\r\ninsrc S1 replied: trust 17146ms\r\n"
+            }
+          },
+          {
+            "name": "qualify",
+            "result": {
+              "exitCode": 0,
+              "elapsedMs": 11998,
+              "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"54e4cb60-0a88-4136-b7ca-7af5ab95e1ef\",\"operation\":\"qualify\",\"phase\":\"completed\",\"profileId\":\"t9-9537312cccac\",\"value\":{\"applicationQualification\":\"unavailable\",\"bootstrapArtifactDigest\":\"9efeabef9527ebeeca5ee5624def2279c25e004c52a0fe9bb8a8b0e11f86886f\",\"domain\":\"wsl-s1-bootstrap-checks-v1\",\"environmentFingerprint\":\"2632629e65e14fe29968e9035c05bc49e7bcbb395eef01f82a389dd9d98d377e\",\"inventoryDigest\":\"9537312cccac11c72d915884ea021b11236b366f785ce6c8665befda0a6e185c\",\"nativeQualification\":\"unavailable\",\"scope\":\"bootstrap-only\",\"version\":1},\"version\":1}\r\n",
+              "stderr": "insrc S1 stage: linux-started 151ms\r\ninsrc S1 stage: script-delivered 206ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDcyNm1zCg==\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCA3Mjltcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCA3NTFtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA2MzM2bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDYzNDZtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMDZtcwo=\r\ninsrc S1 owner: artifact 6670ms\r\ninsrc S1 replied: artifact 6785ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA1MDhtcwo=\r\ninsrc S1 owner: observe 7070ms\r\ninsrc S1 replied: observe 7729ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDExODFtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTE4OW1zCg==\r\ninsrc S1 owner: trust 7754ms\r\ninsrc S1 replied: trust 7866ms\r\ninsrc S1 owner: observe 7888ms\r\ninsrc S1 replied: observe 8572ms\r\ninsrc S1 owner: artifact 8585ms\r\ninsrc S1 replied: artifact 8697ms\r\ninsrc S1 owner: observe 8979ms\r\ninsrc S1 replied: observe 9610ms\r\ninsrc S1 owner: trust 9615ms\r\ninsrc S1 replied: trust 9726ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDMxOTRtcwo=\r\ninsrc S1 owner: trust 9758ms\r\ninsrc S1 replied: trust 9868ms\r\n"
+            }
+          },
+          {
+            "name": "verify",
+            "result": {
+              "exitCode": 0,
+              "elapsedMs": 12036,
+              "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"54e4cb60-0a88-4136-b7ca-7af5ab95e1ef\",\"operation\":\"verify\",\"phase\":\"completed\",\"profileId\":\"t9-9537312cccac\",\"value\":{\"bootstrapArtifactDigest\":\"9efeabef9527ebeeca5ee5624def2279c25e004c52a0fe9bb8a8b0e11f86886f\",\"domain\":\"wsl-s1-bootstrap-verification-v1\",\"inventoryDigest\":\"9537312cccac11c72d915884ea021b11236b366f785ce6c8665befda0a6e185c\",\"payloadFingerprint\":\"e1cd18b4342c0f33d99ca1bcd7eecffd78672ceb6cde8cfc748d452eec8d3644\",\"runtimeInventoryDigest\":\"405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5\",\"version\":1},\"version\":1}\r\n",
+              "stderr": "insrc S1 stage: linux-started 151ms\r\ninsrc S1 stage: script-delivered 212ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDczMW1zCg==\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCA3MzRtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCA3NTZtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA2MDAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDYwMTBtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAyNDJtcwo=\r\ninsrc S1 owner: artifact 6503ms\r\ninsrc S1 replied: artifact 6617ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA2MzJtcwo=\r\ninsrc S1 owner: observe 6886ms\r\ninsrc S1 replied: observe 7557ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDEzMThtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTMzMG1zCg==\r\ninsrc S1 owner: trust 7584ms\r\ninsrc S1 replied: trust 7698ms\r\ninsrc S1 owner: observe 7721ms\r\ninsrc S1 replied: observe 8349ms\r\ninsrc S1 owner: artifact 8360ms\r\ninsrc S1 replied: artifact 8472ms\r\ninsrc S1 owner: observe 8729ms\r\ninsrc S1 replied: observe 9356ms\r\ninsrc S1 owner: trust 9360ms\r\ninsrc S1 replied: trust 9473ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDMyNTRtcwo=\r\ninsrc S1 owner: artifact 9505ms\r\ninsrc S1 replied: artifact 9617ms\r\n"
+            }
+          }
+        ],
+        "windowsUtcMs": 1796724247963
+      },
+      "refusals": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t9-packaged-refusals",
+        "authority": "ephemeral test issuer; no application or production qualification",
+        "cases": [
+          {
+            "name": "operation-shell",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 175,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-operation\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "operation-daemon",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 176,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-operation\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "operation-terminal",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 175,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-operation\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "operation-purge",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 175,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-operation\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "caller-root",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 175,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"profile-record\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "caller-executable",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 178,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"profile-record\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "caller-command",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 175,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"profile-record\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "caller-admitted",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 180,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"profile-record\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "caller-publicKey",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 178,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"profile-record\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "qualify-production-purpose",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 180,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-purpose\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "duplicate-keys",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 91,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-unavailable\",\"version\":1}\r\n",
+              "stderr": ""
+            }
+          },
+          {
+            "name": "invalid-utf8",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 86,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-unavailable\",\"version\":1}\r\n",
+              "stderr": ""
+            }
+          },
+          {
+            "name": "oversize-request",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 90,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-unavailable\",\"version\":1}\r\n",
+              "stderr": ""
+            }
+          },
+          {
+            "name": "changed-wsl-linux-bootstrap.py",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 185,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-asset-digest\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "changed-node-v22.22.1-linux-x64.tar.gz",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 241,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-asset-digest\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "changed-bootstrap.environment.inventory.v1.sig",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 182,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"environment-signature\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "missing-linux-payload",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 183,
+              "stdout": "{\"phase\":\"unavailable\",\"reason\":\"asset-open\",\"version\":1}\r\n",
+              "stderr": "insrc WSL bootstrap: InvalidDataException\r\n"
+            }
+          },
+          {
+            "name": "invalid-installer-signature",
+            "result": {
+              "exitCode": 2,
+              "elapsedMs": 7961,
+              "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"54e4cb60-0a88-4136-b7ca-7af5ab95e1ef\",\"operation\":\"verify\",\"phase\":\"unavailable\",\"profileId\":\"t9-9537312cccac\",\"value\":{\"reason\":\"admission-signature\",\"recovery\":\"retain-and-inspect\"},\"version\":1}\r\n",
+              "stderr": "insrc S1 stage: linux-started 155ms\r\ninsrc S1 stage: script-delivered 241ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDc0Nm1zCg==\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCA3NDhtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCA3NzBtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA2MTQ2bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDYxNTZtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMDNtcwo=\r\ninsrc S1 owner: artifact 6537ms\r\ninsrc S1 replied: artifact 6649ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA0NzFtcwo=\r\ninsrc S1 owner: observe 6904ms\r\ninsrc S1 replied: observe 7563ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDExNDRtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTE1Mm1zCg==\r\ninsrc S1 owner: trust 7586ms\r\ninsrc S1 replied: trust 7698ms\r\ninsrc S1 owner: done 7719ms\r\n"
+            }
+          }
+        ],
+        "windowsUtcMs": 1796724259064
+      },
+      "cachedRuntime": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t9-cached-runtime-refusal",
+        "tamper": {
+          "exitCode": 0,
+          "elapsedMs": 182,
+          "stdout": "{\"phase\":\"tamper-confirmed\",\"scope\":\"owned-cached-npm-only\"}\n",
+          "stderr": ""
+        },
+        "refused": {
+          "exitCode": 2,
+          "elapsedMs": 7059,
+          "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-unavailable\",\"version\":1}\r\n",
+          "stderr": "insrc S1 stage: linux-started 161ms\r\ninsrc S1 stage: script-delivered 217ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDc0MG1zCg==\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCA3NDJtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCA3NjVtcwo=\r\ninsrc Linux diagnostic-base64 ZmlsZTovLy9ob21lL3N1YmhvZ2hvc2gvLmluc3JjLXdzbC1ib290c3RyYXAtdjEvb2JqZWN0cy8wZmZkMmQzZDA1NjU4MDA1YzRmN2VhZDM3ZGE2MjgxNzY4N2RiNTkzODNkYmNlMWRlMmJiMmY2MGEwOWYxNTJlL3NjcmlwdHMvbm9kZS1ydW50aW1lLXN0b3JlLm1qczo0NwoJCXJ1bnRpbWVJbnZlbnRvcnkoam9pbihvYmplY3RSb290LCAnZGlzdHJpYnV0aW9uJykpICE9PSBleHBlY3RlZCkgdGhyb3cgbmV3IEVycm9yKCdjYWNoZWQgcnVudGltZSBpbnZlbnRvcnkgbWlzbWF0Y2g7IHJlcGFpciBiZWZvcmUgcmV1c2UnKTsKCQkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIF4KCkVycm9yOiBjYWNoZWQgcnVudGltZSBpbnZlbnRvcnkgbWlzbWF0Y2g7IHJlcGFpciBiZWZvcmUgcmV1c2UKICAgIGF0IHZlcmlmeVJ1bnRpbWVPYmplY3QgKGZpbGU6Ly8vaG9tZS9zdWJob2dob3NoLy5pbnNyYy13c2wtYm9vdHN0cmFwLXYxL28=\r\ninsrc Linux diagnostic-base64 YmplY3RzLzBmZmQyZDNkMDU2NTgwMDVjNGY3ZWFkMzdkYTYyODE3Njg3ZGI1OTM4M2RiY2UxZGUyYmIyZjYwYTA5ZjE1MmUvc2NyaXB0cy9ub2RlLXJ1bnRpbWUtc3RvcmUubWpzOjQ3Ojc0KQogICAgYXQgZmlsZTovLy9ob21lL3N1YmhvZ2hvc2gvLmluc3JjLXdzbC1ib290c3RyYXAtdjEvb2JqZWN0cy8wZmZkMmQzZDA1NjU4MDA1YzRmN2VhZDM3ZGE2MjgxNzY4N2RiNTkzODNkYmNlMWRlMmJiMmY2MGEwOWYxNTJlL3NjcmlwdHMvbm9kZS1ydW50aW1lLXN0b3JlLm1qczoxMjE6MjgKICAgIGF0IE1vZHVsZUpvYi5ydW4gKG5vZGU6aW50ZXJuYWwvbW9kdWxlcy9lc20vbW9kdWxlX2pvYjozNDM6MjUpCiAgICBhdCBhc3luYyBvbkltcG9ydC50cmFjZVByb21pc2UuX19wcm90b19fIChub2RlOmludGVybmFsL21vZHVsZXMvZXNtL2xvYWRlcjo2NjU6MjYpCiAgICBhdCBhc3luYyBhc3luY1J1bkVudHJ5UG9pbnRXaXRoRVNNTG9hZGVyIChub2RlOmludGVybmFsL21vZHVsZXMvcnVuX21haW46MTE3OjU=\r\ninsrc Linux diagnostic-base64 KQoKTm9kZS5qcyB2MjIuMjIuMQo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgZml4ZWQgTGludXggYm9vdHN0cmFwIHVuYXZhaWxhYmxlOiBjaGlsZC11bmF2YWlsYWJsZQo=\r\ninsrc WSL bootstrap: AggregateException\r\n"
+        },
+        "restore": {
+          "exitCode": 0,
+          "elapsedMs": 203,
+          "stdout": "{\"phase\":\"restore-confirmed\",\"scope\":\"owned-cached-npm-only\"}\n",
+          "stderr": ""
+        },
+        "verified": {
+          "exitCode": 0,
+          "elapsedMs": 12657,
+          "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"54e4cb60-0a88-4136-b7ca-7af5ab95e1ef\",\"operation\":\"verify\",\"phase\":\"completed\",\"profileId\":\"t9-9537312cccac\",\"value\":{\"bootstrapArtifactDigest\":\"9efeabef9527ebeeca5ee5624def2279c25e004c52a0fe9bb8a8b0e11f86886f\",\"domain\":\"wsl-s1-bootstrap-verification-v1\",\"inventoryDigest\":\"9537312cccac11c72d915884ea021b11236b366f785ce6c8665befda0a6e185c\",\"payloadFingerprint\":\"e1cd18b4342c0f33d99ca1bcd7eecffd78672ceb6cde8cfc748d452eec8d3644\",\"runtimeInventoryDigest\":\"405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5\",\"version\":1},\"version\":1}\r\n",
+          "stderr": "insrc S1 stage: linux-started 154ms\r\ninsrc S1 stage: script-delivered 216ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDcyNm1zCg==\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCA3Mjhtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCA3NTFtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA2NDc4bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDY0ODdtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMDRtcwo=\r\ninsrc S1 owner: artifact 6860ms\r\ninsrc S1 replied: artifact 6973ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA1MTBtcwo=\r\ninsrc S1 owner: observe 7265ms\r\ninsrc S1 replied: observe 7933ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDExOTJtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTIwMG1zCg==\r\ninsrc S1 owner: trust 7958ms\r\ninsrc S1 replied: trust 8069ms\r\ninsrc S1 owner: observe 8098ms\r\ninsrc S1 replied: observe 8778ms\r\ninsrc S1 owner: artifact 8790ms\r\ninsrc S1 replied: artifact 8899ms\r\ninsrc S1 owner: observe 9209ms\r\ninsrc S1 replied: observe 9818ms\r\ninsrc S1 owner: trust 9822ms\r\ninsrc S1 replied: trust 9932ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDMyMDJtcwo=\r\ninsrc S1 owner: artifact 9961ms\r\ninsrc S1 replied: artifact 10071ms\r\n"
+        }
+      },
+      "jobId": "35f49863-95df-4b3c-a224-6b5f4484ecec",
+      "executionPolicies": [
+        {
+          "scope": "MachinePolicy",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "UserPolicy",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "Process",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "CurrentUser",
+          "policy": "Undefined"
+        },
+        {
+          "scope": "LocalMachine",
+          "policy": "Undefined"
+        }
+      ],
+      "hostReceivedAt": 1796724279594
+    }
+  },
+  "codec": {
+    "scope": "26 native codec/small-frame cases; same C# source, earlier package, not final-byte qualification",
+    "dispatch": {
+      "jobId": "910188c2-a678-4437-9313-6527ea1783fe",
+      "label": "cold-verify-flush-fix",
+      "scriptSha256": "8a7ce5aed9d63ab7678b469b73cb4ba13a698ee119389738758645b2e7840f67"
+    },
+    "run": {
+      "exitCode": 0,
+      "elapsedMs": 855,
+      "stdout": "{\"cases\":26,\"phase\":\"passed\",\"scope\":\"native-codec-and-small-frame-only\",\"version\":1}\r\n",
+      "stderr": ""
+    }
+  },
+  "profileEvidence": "s1-t9-native-profile-development-2026-12-08.json",
+  "limitations": [
+    "Ephemeral test authorities only; private keys are not retained in tracked evidence.",
+    "Actual application/native qualification, reboot/termination/pressure and final entry remain T10\u2013T17.",
+    "Earlier timeout and malformed-codec failures were corrected under T9; no timeout was counted as success.",
+    "Recorded native evidence is rechecked by host tests; those tests do not rerun Windows."
+  ],
+  "focusedValidation": {
+    "runId": "993bfde3-9a90-4211-a977-cde955716914",
+    "results": {
+      "runId": "993bfde3-9a90-4211-a977-cde955716914",
+      "runtime": {
+        "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+        "version": "v22.22.1"
+      },
+      "budgets": {
+        "buildMs": 600000,
+        "fileMs": 600000,
+        "runMs": 5400000,
+        "cleanupMs": 5000
+      },
+      "selectedFiles": [
+        "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+        "src/shared/__tests__/daemon-run-files.test.ts",
+        "src/shared/__tests__/wsl-bootstrap.test.ts",
+        "src/shared/__tests__/wsl-codec.test.ts",
+        "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+        "src/shared/__tests__/wsl-enrollment.test.ts",
+        "src/shared/__tests__/wsl-environment.test.ts",
+        "src/shared/__tests__/wsl-evidence.test.ts",
+        "src/shared/__tests__/wsl-host-observation.test.ts",
+        "src/shared/__tests__/wsl-host-profiles.test.ts",
+        "src/shared/__tests__/wsl-runtime-admission.test.ts"
+      ],
+      "requestedConcurrency": 2,
+      "effectiveConcurrency": 2,
+      "diagnosticFlags": [],
+      "liveTests": "unset",
+      "results": [
+        {
+          "file": "src/shared/__tests__/daemon-run-files.test.ts",
+          "childId": "f322a3c0-2559-43ba-926b-0edef7201a76",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/0-src_shared___tests___daemon-run-files.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 17,
+              "pass": 17,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+          "childId": "11ef2d12-f0b6-42ba-b585-4b56d0f694fc",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/1-src_shared___tests___wsl-bootstrap.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-codec.test.ts",
+          "childId": "31586418-76d0-417e-9221-ef1a66af15ff",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/2-src_shared___tests___wsl-codec.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+          "childId": "acc42f05-19fe-463c-96de-d1416d0641b6",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/0-scripts___tests___wsl-bootstrap-packaging.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+          "childId": "0752a64c-92b8-4a41-ae5d-7ffd31729bf1",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/4-src_shared___tests___wsl-enrollment.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-environment.test.ts",
+          "childId": "1c381fd6-7ee2-4972-bf2b-221e59a1f4ab",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/5-src_shared___tests___wsl-environment.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 3,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-evidence.test.ts",
+          "childId": "7353b64a-c13e-4317-a592-bd5d884da98c",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/6-src_shared___tests___wsl-evidence.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 5,
+              "pass": 5,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+          "childId": "9869d365-90c5-4955-b6ea-42db5d531d3c",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/7-src_shared___tests___wsl-host-observation.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 4,
+              "pass": 4,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+          "childId": "e4241b91-34ae-4005-9f7e-2b5dbf986ebd",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/8-src_shared___tests___wsl-host-profiles.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 6,
+              "pass": 6,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+          "childId": "df30b742-729f-468e-968c-439edc4eec6f",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/9-src_shared___tests___wsl-runtime-admission.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 12,
+              "pass": 12,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+          "childId": "3a73b875-a5f7-4ec1-b455-179dba8d5d67",
+          "log": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/3-src_shared___tests___wsl-enrollment-coordinator.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 14,
+              "pass": 14,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "cleanupPath": ".insrc/tmp/test-harness/runs/993bfde3-9a90-4211-a977-cde955716914/cleanup.json",
+      "incomplete": false
+    },
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  }
+}

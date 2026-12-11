@@ -1,0 +1,1166 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796567866476-5d1gem",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T14:39:07.639Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 75735,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "epicHash": "b96c401021db48d8",
+    "epicSlug": "deliver-native-windows-daemon",
+    "storyId": "s8",
+    "hldBaseRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Qualify Windows delivery in WSL and reconcile the cleanup handoff",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 3,
+        "contentHash": "1fb79bb73925199777d17ba6601c98cfec777c45584b993e16b7df75b85b8df0",
+        "at": "2026-12-06T14:39:10.067Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T14:50:57.810Z"
+      }
+    },
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "S8 qualifies the actual packaged Windows/WSL candidate and publishes a separate exact delivery receipt after native proof and current human BUILD approvals. Workflow completion alone is not delivered support. External production activation preserves measured bytes, and cleanup remains independently blocked pending governed reconciliation and qualification."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Choose a1: per-client private WSL gateway with mode/state-specific bootstrap, controller and application admission; one Linux installation/store owner; explicit persistent-owner commit; shared transport/status/operation schemas; and a separate delivery ledger gating immutable production activation. Keep public daemon IPC and qualified Linux/macOS behavior. All native support remains unverified until the required actual Windows/WSL suite passes.",
+      "ownedContracts": [
+        {
+          "id": "sc7",
+          "name": "Qualified delivery and cleanup-contract handoff",
+          "ownedByStory": "s8",
+          "consumedByStories": [],
+          "purpose": "External handoff to the existing cleanup work, after all eight delivery Stories validate and their human approvals are recorded. It names exact lifecycle/IPC/packaging and client evidence and an explicit unresolved/resolved reconciliation of the native-Windows/NTFS text. It is never a destructive-filesystem authorization. S8 owns a separate append-only Linux release-control delivery ledger, not a new generic workflow artifact or approval callback. BUILD approval may complete Story/Epic under current workflow rules; neither completion nor any bool in a preview authorizes delivery, production activation or T7 admission. A release operator explicitly runs the tracked S8 finalizer after all current BUILD approvals; it verifies exact approvals/ranges/unchanged measured bytes/native case/closure evidence and publishes immutable handoff+index+receipt under one idempotent delivery-id transaction. Fsync files and publish the receipt last; any failure retains pending/recovery state and downstream gates refuse until a readable hash-consistent published receipt exists. Delivery status is separately visible/queryable. The finalizer has no approval or production signing key and cannot invoke unavailable review endpoints. Existing release owner independently validates receipt/evidence and signs external sc2 activation authority; S5/S1 verify that authority without depending on S8 code, preserving the Story DAG. No approved BUILD payload/attachment is edited to publish the receipt. T7 still requires its own governed contract revision and mutation qualification.",
+          "interfaceSketch": "interface WslDeliveryHandoffV1 {\n readonly version: 1;\n readonly epicHash: string;\n readonly sourceCommits: readonly string[];\n readonly deploymentProfile: string;\n readonly evidenceReferences: readonly string[];\n readonly lifecycleQualified: boolean;\n readonly ipcQualified: boolean;\n readonly packagingQualified: boolean;\n readonly cleanupContractState: 'requires-governed-revision' | 'revised-and-approved';\n readonly cleanupArtifactReferences: readonly string[];\n readonly destructiveCleanupQualified: false;\n}\ninterface WslDeliveryReceiptV1 {\n readonly version: 1;\n readonly domain: 'wsl-delivery-v1';\n readonly deliveryId: string;\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly requiredCaseSetDigest: string;\n readonly evidenceIndexDigest: string;\n readonly buildApprovalSnapshotDigest: string;\n readonly handoffDigest: string;\n readonly state: 'published';\n}\ntype WslDeliveryStatusV1 =\n | { readonly state: 'preview' | 'pending-approvals' | 'finalizing' | 'recovery-required'; readonly deliveryId: string; readonly subjectDigest: string }\n | { readonly state: 'published'; readonly receipt: WslDeliveryReceiptV1 };\ndeclare function inspectWslDelivery(deliveryId: string): Promise<WslDeliveryStatusV1>;\ndeclare function finalizeWslDelivery(deliveryId: string): Promise<WslDeliveryStatusV1>;",
+          "assumptions": [
+            "c4",
+            "c15"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "WSL environment and installation binding",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "The common immutable environment selection consumed by every later Story. A per-Windows-user profile binds one registered distribution and explicit non-root Linux user to one private Linux installation identity. Profile generations never redirect admitted operations. Registry/OS observations are version-gated and verified during preflight; a name alone is not authority. Separate verified selection from enrolled installation. S1 explicit enrollment reserves a private installation anchor without requiring installed payload or a daemon. Host generation publication is atomic after the Linux anchor is durable; interrupted enrollment is inspectable/recoverable by its id, never inferred absent. The fixed authenticated installer bootstrap and its release-owned Linux runtime are verified before this operation; callers cannot supply executable paths. Enrollment is not daemon installation or production execution.",
+          "interfaceSketch": "interface WslSelectionV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly generation: number;\n readonly windowsOwnerSid: string;\n readonly distributionName: string;\n readonly registrationIdentity: string;\n readonly linuxUser: string;\n readonly linuxUid: number;\n readonly linuxHome: string;\n readonly filesystemPolicy: 'wsl-linux';\n}\ninterface WslBindingV1 extends WslSelectionV1 {\n readonly installationId: string;\n readonly stateRoot: string;\n}\ntype WslContextRefV1 =\n | { readonly kind: 'selection'; readonly selection: WslSelectionV1 }\n | { readonly kind: 'enrolled'; readonly binding: WslBindingV1 };\ninterface WslEnvironmentObservation {\n readonly hostBuild: string;\n readonly hostArch: 'x64';\n readonly wslVersion: string;\n readonly distributionMode: 2;\n readonly kernelRelease: string;\n readonly distributionRelease: string;\n readonly bootId: string;\n readonly linuxArch: 'x64';\n readonly filesystemType: string;\n readonly capabilityProfile: string;\n}\ninterface WslEnrollmentIntentV1 {\n readonly version: 1;\n readonly enrollmentId: string;\n readonly selection: WslSelectionV1;\n readonly bootstrapArtifactDigest: string;\n readonly installationPurpose: 'qualification' | 'production';\n}\ndeclare function enrollWslSelection(intent: WslEnrollmentIntentV1, signal: AbortSignal): Promise<WslBindingV1>;",
+          "assumptions": [
+            "c1",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Runtime, release provenance and qualification identity",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One Linux runtime/release/target vocabulary and one evidence envelope, owned at the common ancestor so earlier Stories can emit evidence before S8 aggregates it. Linux target compatibility and Windows/WSL deployment qualification are distinct. New fields/version changes require coordinated Node/JVM/launcher compatibility checks. Immutable payload subject covers source/tree/lock, archive, manifest, owned runtime/npm, native/helper/build bytes, protocol schemas and admission-policy bytes. External signatures, grants, run evidence, approval snapshots and delivery ledger records are separately hashed authorization/evidence envelopes, not inputs to their own subject. No public-enabled flag is edited after measurement. S1 verifies signatures and distinct domain/key roles plus independent sequence/revocation floors; a digest/reference or actorsClosed assertion alone is never authority. Installer authority permits only fixed preflight/enrollment/status/install/recovery control, not application traffic. Qualification grants admit the actual packaged guarded product paths only inside matching private qualification installations/fixtures; activation grants admit production only after the release owner verifies a published delivery receipt for the exact measured subject and compatible live environment. WSL evidence/grant verification is explicit new work, not a relaxation of the native/full-system Linux verifier or Darwin promotion script.",
+          "interfaceSketch": "interface WslReleaseIdentityV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly sourceCommit: string;\n readonly linuxTarget: 'linux-x64';\n readonly nodeVersion: '22.22.1';\n readonly manifestDigest: string;\n readonly archiveDigest: string;\n readonly runtimeDigest: string;\n readonly nativeFingerprint: string;\n readonly qualificationProfile: string;\n}\ninterface WslEvidenceV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly environmentFingerprint: string;\n readonly artifactFingerprint: string;\n readonly suite: string;\n readonly result: 'pass' | 'fail' | 'unavailable';\n readonly logDigest: string;\n readonly actorsClosed: boolean;\n}\ninterface WslQualificationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-qualification-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly harnessFingerprint: string;\n readonly installationId: string;\n readonly fixtureNamespaceDigest: string;\n readonly admissionPolicyDigest: string;\n readonly sequence: number;\n}\ninterface WslActivationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-activation-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly admissionPolicyDigest: string;\n readonly deliveryReceiptDigest: string;\n readonly sequence: number;\n}\ntype WslAdmissionRefV1 =\n | { readonly role: 'installer'; readonly authenticatedArtifactDigest: string }\n | { readonly role: 'qualification'; readonly signedGrantDigest: string }\n | { readonly role: 'production'; readonly signedGrantDigest: string };",
+          "assumptions": [
+            "c5",
+            "c9",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Linux actor and operation lifetime",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Retain Linux kernel capabilities for daemon/supervisor work, with context and boot binding, and distinguish them from the Windows gateway handle. Existing captureStopTarget and managed launch/subreaper guarantees are reused and qualified. An unresolved close cannot be turned into a successful stop or a fresh store owner. Bootstrap scopes retain exact selection/UID/boot/incarnation without inventing an installation id and never grant store access; enrolled actor scopes require the full binding. Request/gateway scope, transaction/updater scope and persistent installation-supervisor scope are distinct. Startup is captured durably before grant. After readiness, S5 durably records the selected actor/intent and pending ownership commit; S2 native COMMIT acknowledgement and durable committed receipt establish persistent ownership before publishing successful sc6 outcome. The retained supervisor remains accountable for the daemon and descendants. Host EOF drains only request-owned work after commit; before/around commit, the transaction continues under its retained supervisor or remains fenced, never guessed detached/dead. Source maps to existing SourceNativeActor.commit/host.settled without changing source journal V1: its current internal outcome can precede settle, but sc6 success waits for COMMIT and the additional operation ledger. The new Linux managed lane must deliver the same observable guarantees. Reconnect cannot transfer peer-bound leases.",
+          "interfaceSketch": "interface WslActorRefV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'daemon' | 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslBootstrapActorRefV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly selectionDigest: string;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslOperationLifetime {\n readonly operationId: string;\n readonly owner: WslActorRefV1 | WslBootstrapActorRefV1;\n readonly scope: 'bootstrap' | 'request' | 'transaction' | 'installation';\n readonly closeState: 'open' | 'closing' | 'closed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslOwnershipCommitV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly daemon: WslActorRefV1;\n readonly supervisor: WslActorRefV1;\n readonly durableIntentDigest: string;\n readonly state: 'pending' | 'committed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslRetainedLifetime {\n readonly snapshot: WslOperationLifetime;\n cancel(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function commitWslInstallationOwner(operationId: string, intentDigest: string): Promise<WslOwnershipCommitV1>;",
+          "assumptions": [
+            "c15"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Host gateway and local IPC session",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Common host adapter/bootstrap/session contract for Node, JVM and launchers. Explicit argv selects system wsl.exe, distribution, user and fixed verified bootstrap. A bounded control preface attests expected binding/release/boot and version before daemon traffic; retained private pipes carry existing RPC/stream bytes. MCP and interactive CLI get separately framed launch modes with clean public stdout. Owner-sensitive commands run under a retained Linux supervisor; host-supplied PID/SID fields never become daemon peer identity. S3 owns this operational port, fixed host launch/bootstrap, exact wire codecs, Node/JVM schema assets and golden vectors. The open request and hello/failure each use a 4-byte big-endian byte length and strict canonical UTF-8 JSON, maximum 65536 bytes; nonce is 32 cryptographically random bytes as lowercase hex. Validate mode/context/UID/boot/executor/capabilities before admitting channel writes. Selection control admits read-only pre-install status only; enrolled control admits fixed S5 commands through authenticated installer/controller without requiring daemon/socket/selected application release. RPC requires enrolled application admission plus live retained daemon peer before hello/data. MCP/terminal require enrolled application admission for their exact packaged entry; later daemon connections independently verify the live peer before protected IPC. Private framing never enters public MCP stdout. Logical factory is implemented through qualified native host launchers/IDE runtime adapters, never ambient Windows Node. The Socket-based existing client seam is adapted internally only after admission; public daemon methods stay unchanged.",
+          "interfaceSketch": "type WslGatewayMode = 'rpc' | 'mcp' | 'terminal' | 'control';\ntype WslGatewayFailureCode =\n | 'wsl-unavailable' | 'wrong-context' | 'unqualified' | 'upgrade-required'\n | 'disconnected' | 'ownership-unresolved' | 'terminal-required'\n | 'protocol-invalid' | 'recovery-required' | 'busy' | 'installation-absent';\ntype WslGatewayCause =\n | 'version-unsupported' | 'unsafe-storage' | 'runtime-mismatch'\n | 'peer-mismatch' | 'grant-invalid' | 'frame-invalid' | 'capability-missing'\n | 'context-changed' | 'transaction-pending' | 'lane-switch-unsupported'\n | 'terminal-unavailable' | 'deadline' | 'end-of-stream';\ninterface WslOpenRequestV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly mode: WslGatewayMode;\n readonly admission: WslAdmissionRefV1;\n readonly requiredCapabilities: readonly string[];\n}\ninterface WslGatewayHelloV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly executorFingerprint: string;\n readonly mode: WslGatewayMode;\n readonly authority: 'installer' | 'controller' | 'application';\n readonly capabilities: readonly string[];\n}\ninterface WslGatewayFailureV1 {\n readonly version: 1;\n readonly code: WslGatewayFailureCode;\n readonly cause?: WslGatewayCause | undefined;\n readonly requestWritten: boolean;\n readonly operationId?: string | undefined;\n}\ninterface WslGatewayError extends Error {\n readonly failure: WslGatewayFailureV1;\n}\ntype WslAdmissionFrameV1 =\n | { readonly kind: 'hello'; readonly hello: WslGatewayHelloV1 }\n | { readonly kind: 'failure'; readonly failure: WslGatewayFailureV1 };\ntype WslTerminalFrameV1 =\n | { readonly version: 1; readonly kind: 'data'; readonly bytesBase64: string }\n | { readonly version: 1; readonly kind: 'resize'; readonly columns: number; readonly rows: number }\n | { readonly version: 1; readonly kind: 'signal'; readonly signal: 'SIGINT' | 'SIGTERM' }\n | { readonly version: 1; readonly kind: 'eof' }\n | { readonly version: 1; readonly kind: 'exit'; readonly exitCode: number | null; readonly signalNumber: number | null };\ninterface WslByteChannel {\n readonly incoming: AsyncIterable<Uint8Array>;\n write(bytes: Uint8Array): Promise<void>;\n endInput(): Promise<void>;\n}\ninterface WslTransportSession {\n readonly hello: WslGatewayHelloV1;\n readonly lifetime: WslRetainedLifetime;\n readonly channel: WslByteChannel;\n close(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function openWslSession(request: WslOpenRequestV1, signal: AbortSignal): Promise<WslTransportSession>;",
+          "assumptions": [
+            "c15",
+            "c16"
+          ]
+        },
+        {
+          "id": "sc5",
+          "name": "Repository identity and client path translation",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Bind repository operations to a canonical Linux path and selected environment. Windows UNC and remote-IDE locators are display/transport locators, not independent registry identities. The Linux daemon validates realpath/filesystem/registry membership; no generic recursive replacement of arbitrary RPC strings is allowed. Only explicitly declared path fields cross adapters; file links map back for presentation.",
+          "interfaceSketch": "interface WslRepoLocationV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly installationId: string;\n readonly linuxCanonicalPath: string;\n readonly windowsLocator?: string | undefined;\n readonly ideLocator?: string | undefined;\n}\ninterface WslWorkloadCapabilityV1 {\n readonly name: string;\n readonly state: 'qualified' | 'unavailable' | 'failed';\n readonly evidenceReference: string;\n}",
+          "assumptions": [
+            "c15"
+          ]
+        },
+        {
+          "id": "sc6",
+          "name": "Installation control and durable outcome",
+          "ownedByStory": "s5",
+          "consumedByStories": [
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One existing authenticated Linux source/managed controller owns activation, update, rollback and recovery; Windows profile is routing only and cannot select an unqualified Linux release. Native clients and WSL entry points consume identical durable outcomes and preserve running/stopped intent. The source and managed delivery lanes remain explicit; candidate compatibility is requalified for WSL. S5 is sole producer of authoritative read-only status, correlated fixed mutation requests, exact durable outcomes and historical operation inspection. Absence is a positive current owned observation from trusted bootstrap/controller; timeout, inaccessible/corrupt/partial enrollment, unresolved transaction or unsupported runtime never yields absent. Running intent is not observed state; unknown intent is omitted in refusal/recovery outcomes rather than fabricated. Mutations require S1 enrollment, even before payload install. Before effects, an installation-owned private operation ledger durably reserves operation UUID plus origin generation/command/canonical input digest; terminal result is recorded there before reply. Keep immutable results or non-replay tombstones for installation lifetime, including across later operations, update/restart and default uninstall; no automatic age eviction. Same id/input joins/inspects, different input refuses. Queries use current verified binding plus target generation/digest, checked against retained installation history; they do not inherit old session capabilities. Missing receipt is not proof that effects did not occur. Source journal V1 remains unchanged; this additional S5 ledger/index is explicit new Linux-owned state, not current last-outcome reuse.",
+          "interfaceSketch": "type WslControlCommand = 'install' | 'start' | 'status' | 'stop' | 'restart' | 'update' | 'rollback' | 'recover' | 'uninstall' | 'inspect-operation';\ntype WslMutationCommand = Exclude<WslControlCommand, 'status' | 'inspect-operation'>;\ninterface WslReleaseCoordinateV1 {\n readonly lane: 'source' | 'managed';\n readonly authenticatedArtifactDigest: string;\n readonly admission: WslAdmissionRefV1;\n}\ntype WslMutationInputV1 =\n | { readonly command: 'install' | 'update'; readonly release: WslReleaseCoordinateV1 }\n | { readonly command: 'rollback'; readonly retainedReleaseFingerprint: string }\n | { readonly command: 'start' | 'stop' | 'restart' | 'recover' | 'uninstall' };\ninterface WslMutationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly binding: WslBindingV1;\n readonly operationId: string;\n readonly input: WslMutationInputV1;\n}\ninterface WslStatusRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'status';\n readonly context: WslContextRefV1;\n}\ntype WslStatusResultV1 =\n | { readonly state: 'observed'; readonly installation: 'absent'; readonly context: WslContextRefV1; readonly observationDigest: string }\n | { readonly state: 'observed'; readonly installation: 'present'; readonly binding: WslBindingV1; readonly observedDaemon: 'running' | 'stopped'; readonly runningIntent: 'running' | 'stopped'; readonly activeReleaseFingerprint: string; readonly observationDigest: string }\n | { readonly state: 'unavailable' | 'recovery-required'; readonly context: WslContextRefV1; readonly diagnosticCode: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined; readonly operationId?: string | undefined };\ninterface WslControlOutcomeV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly bindingGeneration: number;\n readonly inputDigest: string;\n readonly command: WslMutationCommand;\n readonly state: 'succeeded' | 'refused' | 'recovery-required';\n readonly runningIntent?: 'running' | 'stopped' | undefined;\n readonly activeReleaseFingerprint?: string | undefined;\n readonly actorClosure: 'confirmed' | 'unresolved';\n readonly persistentOwnerCommitDigest?: string | undefined;\n readonly diagnostic?: { readonly code: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined } | undefined;\n readonly durableOutcomeReference: string;\n}\ninterface WslInspectOperationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'inspect-operation';\n readonly binding: WslBindingV1;\n readonly targetOperationId: string;\n readonly targetInputDigest: string;\n readonly targetBindingGeneration: number;\n}\ntype WslOperationInspectionV1 =\n | { readonly state: 'completed'; readonly outcome: WslControlOutcomeV1 }\n | { readonly state: 'pending'; readonly operationId: string; readonly inputDigest: string; readonly recoveryReference: string }\n | { readonly state: 'not-recorded'; readonly operationId: string; readonly retryPermitted: false }\n | { readonly state: 'unavailable' | 'context-mismatch' | 'input-mismatch'; readonly operationId: string; readonly retryPermitted: false };\ntype WslControlRequestV1 = WslMutationRequestV1 | WslStatusRequestV1 | WslInspectOperationRequestV1;\ntype WslControlResponseV1 =\n | { readonly version: 1; readonly requestId: string; readonly command: 'status'; readonly result: WslStatusResultV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: 'inspect-operation'; readonly result: WslOperationInspectionV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: WslMutationCommand; readonly result: WslControlOutcomeV1 };",
+          "assumptions": [
+            "c7",
+            "c9",
+            "c15"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s8",
+        "owns": [
+          "sc7"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4",
+          "sc5",
+          "sc6"
+        ],
+        "internal": "Exact artifact/environment qualification aggregation, negative/native failure matrix, compatibility signoff and the external cleanup-contract reconciliation handoff. S6/S7 private UI details are evidenced rather than adopted as shared architecture. Own separate delivery-id journal/finalizer/status/receipt, native full candidate proof, real approval snapshot and receipt-last publication. Workflow completion and delivery readiness are distinct; downstream release/cleanup owners consume published proof. No generic approval hook, BUILD payload rewrite, approval automation or production key."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "WSL availability and exact native-profile inventory, Windows per-user enrollment/probe details, Linux runtime/native-load/build qualification and private binding storage. It defines cross-cutting environment/evidence identities used by every later Story; it does not create daemon RPC or installation transaction ownership. Own separate selection/enrollment snapshots and idempotent private anchor reservation before payload install; exact immutable subject/policy and distinct installer/qualification/activation signature codecs/verifiers. Enrollment/runtime/probe internals remain private; no S3 dependency or full controller implementation."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Kernel capability and boot/incarnation verification, Linux supervisor/subreaper behavior, gateway-versus-daemon handle distinctions and drain evidence. Its process implementation stays private; downstream code sees retained lifetime references and explicit unresolved outcomes. Own request/transaction/installation scope capabilities, persistent ownership COMMIT/receipt and interrupted handoff reconciliation. Signal/supervisor implementation remains private; S5 chooses intent/selection and transaction ordering."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "Windows argv launch and WSL bootstrap/Unix gateway internals, control framing, peer verification and RPC/MCP/terminal transport modes. Public session semantics are shared; no client implementation or storage access belongs here. Own exact open/admit/channel/close port, mode-state admission table, shared failure/cause registry, terminal/control byte framing and generated Node/JVM vectors. S5 composes its logical command codec/handler onto S3 framing after that Story lands; S3 never imports the later S5 schema/implementation; no live daemon prerequisite on fixed control admission."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "Canonical repository/locator verification and the full backend/provider/credential/watcher/tool workload suite on the WSL filesystem. Mapping implementations and per-tool compatibility adapters are private; consumers use the canonical location and capability reports. Qualify guarded actual backend/provider paths under isolated candidate authority, retain canonical paths and cleanup refusal; fixtures do not redefine admission or release authorization."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Authenticated source/managed installer routing, transactional activation/update/rollback/recovery, Windows-facing setup wrappers and exact durable outcome decoding. The Linux journal implementation remains private and host clients cannot become a second release authority. Own authoritative status/inspect-operation producer, operation-id ledger/tombstones, exact input digest and source/managed transaction integration including commit-before-success. New Linux managed activation and WSL promotion adapter are explicit delivery work; operation ledger internals and signing/release invocation remain private."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Terminal/MCP packaging and registration plus VS Code Windows/remote-host integration, context selection, file-link mapping and native user-flow evidence. It implements shared contracts and cannot own a shared transport contract needed by the independent JetBrains branch. Implement shared factory/codecs/status/query/error semantics in terminal/MCP/VS Code host adapters; explicit enrollment/setup consent, truthful delivery state and no mutation replay. No independent transport/status schema or daemon runtime on ambient Windows Node."
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "JVM process/stream adapter and packaged JetBrains discovery/control/settings/reconnect implementation. It consumes the same profile, location and transport contracts without introducing a client-owned store or release selector. Implement the same wire/status/query/error and lifetime contract in JVM/packaged assets, with off-EDT disposal and context-scoped single flight. No independent schema, release selector or unknown-absence fallback."
+        }
+      ],
+      "rolloutPhase": "E — publish delivery then activate",
+      "nonFunctional": {
+        "performance": "Proposed budgets, to be measured on the declared baseline: gateway preflight/control hello completes within 15 s for a running distribution and 120 s for a stopped distribution. Application request deadlines retain the existing per-method contract; no new global timeout truncates long workflows. The control preface is at most 64 KiB; data frames preserve the existing negotiated IPC lane limits (currently 16 MiB per frame/in-flight, 64 pending) with explicit backpressure and no unbounded relay queues. Benchmark warm persistent-lane throughput/latency against direct Unix IPC and record actual spawn/first-request time; budgets do not imply observed performance.",
+        "security": "Least-privilege explicit WSL user and private Windows/Linux profile anchors; fixed verified bootstrap and owned runtime; exact registration/installation/boot binding; peer credentials from live Linux handles; no TCP listener or credential-copy shortcut. Cross-user, wrong-distribution, replaced-environment, path alias/symlink, framing spoof and downgrade tests are mandatory. Windows launcher exit never authorizes Linux work completion; ambiguous ownership remains fenced. A controlling Windows user/administrator is outside the privilege-isolation threat model, while wrong-context and accidental replacement remain detectable. Fixed bootstrap authority can inspect/enroll/control but never act as application authority. Qualification and production grants are distinct verified roles; a decoded ref is not a signature capability. Error/wire schemas are shared and strict. S8 finalizer has no approval/production key; workflow completion alone never admits a deployment.",
+        "observability": "Bounded versioned diagnostics correlate profile/generation, installation, boot/incarnation, admission role, requestId versus mutation operationId/inputDigest and deliveryId/status. Use one shared failure registry; intent, observed status, workflow approval and published delivery are separate facts. Expose pending/recovery and exact unavailable native cases without secrets, credential data or false empty/absent success.",
+        "durability": "S1 enrollment commits Linux anchor before host generation, with explicit interrupted-enrollment recovery. S5 reserves operation identity before effects, retains immutable outcomes/tombstones and joins persistent-owner commit before success; source journal V1 semantics are preserved. S8 immutable delivery index/handoff is fsynced/read back and receipt published last under exclusive journal. No promotion edit changes measured bytes. Drift invalidates exact evidence; receipts/grants use separate signature domains/floors. Ambiguous ownership/publication never becomes completed delivery or replay permission."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "WslDeliveryHandoffV1",
+          "signature": "interface WslDeliveryHandoffV1 {\n readonly version: 1;\n readonly epicHash: string;\n readonly sourceCommits: readonly string[];\n readonly deploymentProfile: string;\n readonly evidenceReferences: readonly string[];\n readonly lifecycleQualified: boolean;\n readonly ipcQualified: boolean;\n readonly packagingQualified: boolean;\n readonly cleanupContractState: 'requires-governed-revision' | 'revised-and-approved';\n readonly cleanupArtifactReferences: readonly string[];\n readonly destructiveCleanupQualified: false;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslDeliveryHandoffV1",
+            "meaning": "Exact HLD r4 sc7 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslDeliveryReceiptV1",
+          "signature": "interface WslDeliveryReceiptV1 {\n readonly version: 1;\n readonly domain: 'wsl-delivery-v1';\n readonly deliveryId: string;\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly requiredCaseSetDigest: string;\n readonly evidenceIndexDigest: string;\n readonly buildApprovalSnapshotDigest: string;\n readonly handoffDigest: string;\n readonly state: 'published';\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslDeliveryReceiptV1",
+            "meaning": "Exact HLD r4 sc7 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslDeliveryStatusV1",
+          "signature": "type WslDeliveryStatusV1 =\n | { readonly state: 'preview' | 'pending-approvals' | 'finalizing' | 'recovery-required'; readonly deliveryId: string; readonly subjectDigest: string }\n | { readonly state: 'published'; readonly receipt: WslDeliveryReceiptV1 };",
+          "parameters": [],
+          "returns": {
+            "type": "WslDeliveryStatusV1",
+            "meaning": "Exact HLD r4 sc7 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "inspectWslDelivery",
+          "signature": "declare function inspectWslDelivery(deliveryId: string): Promise<WslDeliveryStatusV1>;",
+          "parameters": [
+            {
+              "name": "deliveryId",
+              "type": "string",
+              "purpose": "Exact approved sc7 input; validated by its owning Story before effects.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<WslDeliveryStatusV1>",
+            "meaning": "Exact HLD r4 sc7 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "finalizeWslDelivery",
+          "signature": "declare function finalizeWslDelivery(deliveryId: string): Promise<WslDeliveryStatusV1>;",
+          "parameters": [
+            {
+              "name": "deliveryId",
+              "type": "string",
+              "purpose": "Exact approved sc7 input; validated by its owning Story before effects.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<WslDeliveryStatusV1>",
+            "meaning": "Exact HLD r4 sc7 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Exact delivery subject and evidence index",
+        "change": "new",
+        "details": "Proposed scripts/qualify-wsl-delivery.mjs orchestrates bounded owned qualification stages and proposed src/shared/wsl-delivery-handoff.ts validates a private immutable index over sc2 evidence. One delivery subject contains exact Windows build/WSL version/kernel/distro/architecture/user/registration/backing/filesystem/capability profile, source commits/trees/lock/build outputs, Node/npm/native/helper inventories, Linux source/bundle artifact and IDE VSIX/ZIP/launcher/schema fingerprints. One subject references many required suite/case records; each case belongs to exactly one subject and producing Story/run. Require exact required-case set with no duplicates or optional relabeling, pass status, readable bounded logs, canonical hashes, expected/observed outcome and confirmed retained-actor/fixture closure. Validate producer trust/qualification/evidence signature roles and existing signing anti-replay floors separately from result data; a signed wrong-subject or unsigned pass/actorsClosed assertion is insufficient. Changed input/output after a run invalidates that record rather than relabeling it. The execution fingerprint includes final IDE/launcher/protocol/build inventory frozen before the full suite. Grants/signatures, per-run evidence, human approval snapshots and delivery ledger/index/handoff/receipt are separately hashed external envelopes, not inputs to their own execution subject. Earlier partial Story evidence is reusable only when its complete subject inputs actually match; otherwise rerun required producer cases against the frozen final candidate. The finalizer writes to private release-control storage outside measured source/build inputs and never edits an approved BUILD payload or attachment.",
+        "callSites": [
+          "scripts/linux-daemon-qualification.mjs",
+          "scripts/linux-daemon-signing-ledger.mjs"
+        ]
+      },
+      {
+        "entity": "Native qualification and compatibility matrix",
+        "change": "new",
+        "details": "Run the actual packaged candidate inside Windows VM WSL on Linux-filesystem stores/repositories/build/fixture roots. Include S1 preflight/native modules/credentials, S2 hostile/stale/reused/missing process authority and descendants, S3 forged/wrong peer/framing/fragmentation/backpressure/cancel/reconnect/all4modes, S4 indexing/watch/persistence/provider/workflow/tool paths, S5 source and delivered managed-lane fresh/running/stopped/update/rollback/recovery/uninstall cases, and both packaged IDE clients/terminal/MCP with real execution-host selection. Pressure/interruption simulation uses owned disposable dedicated Linux filesystem images/mounts and independent durable control/evidence storage; never fill the VM/root/user store volume. Native product deletion stays refused; pressure/observation/interruption tests verify protection, not a new cleanup backend. WSL distribution loss tests use an explicitly disposable fixture distribution/context; never terminate a user distribution or shut down all WSL to simulate failure. Preserve unrelated fixture work as a negative witness. Compare required existing Linux/macOS suites on the exact changed outputs; retain historical evidence only for unchanged fingerprints. Providers run serially with explicit live opt-in and authenticated local CLIs; a skipped prerequisite is unavailable, not full support. The real packaged entry guards accept matching S1 isolated qualification grants, enabling actual install/daemon/IDE/all-mode tests while production anchors remain denied. Include no-daemon bootstrap/status/enrollment, status absence negatives, historical lookup after later operation/restart/uninstall, persistent COMMIT versus request EOF and exact Node/JVM error/terminal/control vectors. Required native failures/actor closure remain unavailable unless observed; no runner key can sign application qualification/production authority.",
+        "callSites": [
+          "scripts/linux-daemon-qualification.mjs",
+          "docs/handover/managed-temp-cleanup-t6-t7.md"
+        ]
+      },
+      {
+        "entity": "Separate delivery ledger, operator finalization and receipt-last publication",
+        "change": "new",
+        "details": "Proposed src/shared/wsl-delivery-handoff.ts and scripts/qualify-wsl-delivery.mjs retain exact sc7 preview/status/finalizer and separate private append-only release-control ledger, outside measured bytes and approved artifacts. The script delegates finalization to a NEW fixed-purpose S8 local handler/coordinator in the registered artifact-owning daemon (proposed src/workflow/wsl-delivery-coordinator.ts), never its own process-local ArtifactStore. No generic lifecycle hook, auto-approval, Story/Epic completion hold or production key. S8 validation produces preview and isolated lifecycle fixture tests. After real suite and all eight current human BUILD approvals, operator finalizeWslDelivery(deliveryId) enters the cohort guard below, then delivery-id journal exclusion: preview→pending-approvals→finalizing→published or recovery-required. Same id/same frozen subject returns identical historical receipt; different subject refuses. Under the guard re-read exact heads, approvals, ranges and immutable native evidence, fsync/read-back index/handoff, then receipt and authoritative published journal record. Successful publication has fixed point Tpub while every approval input is still guarded. A partial receipt file alone is not delivery: readers require matching durable published journal and hashes. Unknown flush/read-back remains recovery, even if file rename happened. Restart reacquires the same guard and revalidates before declaring an uncertain attempt published; changed heads cannot be relabeled as the old snapshot. Finalizer never mutates lifecycle records, signs production or invokes unavailable reviews. Workflow completed remains necessary historical evidence, not a receipt or T7 admission. Receipt/status and activation semantics are specified separately below; source/output/environment/policy changes still require affected reruns, never edits to measured flags or approved BUILD attachments.",
+        "callSites": [
+          "scripts/linux-daemon-qualification.mjs",
+          "scripts/linux-daemon-signing-ledger.mjs",
+          "docs/handover/managed-temp-cleanup-t6-t7.md",
+          "src/workflow/gates.ts",
+          "src/workflow/artifact-core/lifecycle-service.ts",
+          "src/workflow/team/signoff.ts"
+        ]
+      },
+      {
+        "entity": "Governed cleanup-contract reconciliation",
+        "change": "new",
+        "details": "Default sc7 cleanupContractState is requires-governed-revision and destructiveCleanupQualified is the literal false. Link the current cleanup ISSUE/LLD/PLAN/task/BUILD prerequisite records and exact delivered lifecycle/IPC/packaging evidence, but do not modify their requirements or task state here. S8 routes the incompatible nativeWindows/NTFS wording to the cleanup owner via the normal triage/tracked revision→present→human approval chain. revised-and-approved is allowed only after the specific affected current artifact revisions, functional/acceptance/test mappings and human approvals cover the actual intended WSL filesystem deployment; record their ids/paths/content hashes in the referenced reconciliation record. A delivery handoff can remain valid while cleanup revision is still required; T7 remains blocked. Even revised-and-approved is prerequisite documentation, never mutation qualification. Preserve historic T6 evidence and managed-temp build rangeBase690ecf038b9ac81a8826e2327d29e5bfc6b4ba49. No out-of-ledger patch, raw approval IPC, external message or automatic tracker completion.",
+        "callSites": [
+          "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/PLAN.md",
+          "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/LLD.md",
+          "docs/handover/managed-temp-cleanup-t6-t7.md"
+        ]
+      },
+      {
+        "entity": "Cohort guard and receipt publication fixed point",
+        "change": "new",
+        "details": "Private relationships: one deliveryId binds exactly one immutable execution subject and one approval snapshot; that snapshot references the eight BUILD heads and the finite closure of non-aggregate lifecycle records whose current revision/approval values determine eligibility (including referenced DEF/HLD/LLD/PLAN/TESTS and cleanup reconciliation records only for a revised-and-approved claim). The snapshot contains canonical sorted artifact id, revision/content hash, exact approval/signoff identity, log head and commit-range/reference coordinates and is hashed as buildApprovalSnapshotDigest. Discover the cohort outside locks; acquire ArtifactStore.exclusive for its non-aggregate ids in canonical ascending order using the registered daemon's canonical main-thread store/write queue (workers already borrow that authority). Do not lock STORY/EPIC aggregate records: their existing complete/reopen paths hold aggregate then write members and would deadlock against a reverse acquisition. Eligibility is defined from guarded records, not an unguarded aggregate status. TASK is not needed as an aggregate input; any required cleanup task prerequisite is checked by the separate cleanup owner, not silently included as delivery approval. Enter the coordinator top-level outside all lifecycle/store callbacks. Once all cohort locks are held, re-read heads/log integrity, exact approval validity, evidence links and dependency closure. A changed closure releases all locks and rediscovers with bounded retries; never extend the lockset while holding it. Pending writes/integrity conflicts abort; do not call finishPending, write, update, approval or roll-up under the guard. Only then acquire delivery-id journal exclusion and perform bounded local hash/flush/read-back publication. No provider/network/native suite under locks. Release delivery exclusion before cohort locks; status/inspection may hold delivery exclusion only and never acquire cohort behind it. Concurrent finalizers use this same order, including different delivery ids sharing records. Governed artifact writers/worker authority must use this same daemon owner; refuse if canonical ownership/queue coverage cannot be established (a separate CLI store or per-delivery file lock is insufficient). Raw off-ledger file edits are integrity violations, not participating writers. A revision/reject either commits before guard validation and is rejected, or waits until after durable Tpub. The NEW S8-specific handler/coordinator is tracked implementation work within S8; no existing endpoint or automatic cross-artifact transaction is claimed.",
+        "callSites": [
+          "src/workflow/artifact-core/store.ts",
+          "src/workflow/artifact-core/lifecycle-service.ts",
+          "src/workflow/artifact-core/write-authority.ts",
+          "src/daemon/threads/artifact-write-authority.ts",
+          "src/daemon/lifecycle-registry.ts",
+          "src/workflow/gates.ts"
+        ]
+      },
+      {
+        "entity": "Historical receipt and independent activation authorization",
+        "change": "new",
+        "details": "Published receipt is immutable point-in-time evidence that the exact snapshot was current and eligible at durable Tpub. It does not promise that approval heads remain current forever. inspectWslDelivery and successful same-id/same-subject retry return that historical receipt without claiming new authorization, even after later revisions; a changed subject cannot reuse the id. Later ordinary development does not erase genuine historical qualification or retroactively revoke an already authorized release. A new production authorization has its own explicit Tauth: the independent authenticated release owner must validate exact receipt, evidence, trust/revocation/sequence floors and current matching approval cohort under the same artifact-owner guard, and commit a protected authorization bound to that snapshot before releasing the guard. A mere unlocked read or validation response is not an authorization; if the external signer is asynchronous, its prepared nonce/digest is fixed and its protected authorization commit must finish while the guard is held, otherwise abort/retry with fresh validation and no activation. Production keys stay only with the existing release owner, never finalizer/coordinator; this fixed-purpose S8 coordination does not add generic signing or approval authority. Artifact change before Tauth, even with unchanged executables, refuses new activation using the old receipt; qualify/revalidate and use a new delivery id/snapshot as appropriate. Normal change after committed Tauth is not retroactive revocation; explicit authenticated release revocation and key/sequence floors remain authoritative. Actual production grant issuance verifies the committed authorization and exact measured subject under existing release policy. T7 treats historical receipt only as prerequisite proof of the delivered subject; its owner separately verifies the actual deployment, current cleanup-specific approved revisions and destructive qualification. published or a successful historical retry never implies cleanup/activation permission.",
+        "callSites": [
+          "src/workflow/artifact-core/store.ts",
+          "src/workflow/gates.ts",
+          "scripts/linux-daemon-signing-ledger.mjs"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc7",
+        "role": "implements",
+        "howDetails": "Implement the exact approved HLD r4 sc7 within this Story; details below specify its producer behavior. No sibling contract or implementation is adopted."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc1 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc2 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc3 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc4 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc5 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc6",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc6 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Native environment or required capability is unavailable",
+          "detection": "S1 live observation/policy, required native probe or exact case inventory reports unavailable/failed/mismatched context.",
+          "response": "Refuse the affected operation, preserve state/evidence and report unavailable. Do not switch distro/user/runtime or count skipped native cases as passed.",
+          "userImpact": "The selected environment needs explicit repair/qualification; unrelated work and data stay intact.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Evidence set has missing, skipped, duplicated or wrong-subject cases",
+          "detection": "Canonical index verifies exact required IDs, source/artifact/environment/log hashes, result state and retained actor closure against trusted policy.",
+          "response": "Return evidence-incomplete; preserve preview and never mark required omissions optional.",
+          "userImpact": "No partial run becomes complete Windows/WSL support.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Evidence signature, channel, anti-replay floor or source/output changes",
+          "detection": "Independent producer/qualification/production key roles, sequence floor and before/after fingerprints fail or no longer match.",
+          "response": "Invalidate the affected subject, require rerun/requalification and withhold public promotion; do not re-sign stale evidence as new.",
+          "userImpact": "Support claims stay scoped to actual authenticated bytes/context.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Current Story human approval is absent/stale or S8 still pending",
+          "detection": "Inside canonical daemon cohort guard, re-read all eight BUILD heads and referenced non-aggregate eligibility closure, log integrity, exact approval/signoff revisions/content hashes/ranges and evidence subject.",
+          "response": "Retain separately visible preview/pending-approvals/recovery delivery state; no published receipt means no release/T7 admission even after workflow completion. Never approve artifacts, rewrite an approved BUILD payload, invoke an unused callback or edit measured policy. Reconcile same delivery id/subject under exclusion before retry.",
+          "userImpact": "Human gates remain real and the finalization order avoids circular self-approval.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Old cleanup requirements or their approvals still describe NTFS/native Windows",
+          "detection": "Exact legacy cleanup revisions and approvals do not yet cover the intended WSL deployment; finalizer makes no revised-and-approved claim.",
+          "response": "This is the expected requires-governed-revision state, not a delivery failure. If delivery evidence/current approvals otherwise satisfy the guarded publication protocol, publish receipt/handoff with cleanupContractState requires-governed-revision and destructiveCleanupQualified false. Keep T7 blocked and route revision to its owner; never auto-edit or approve cleanup artifacts.",
+          "userImpact": "No WSL evidence masquerades as NTFS or destructive authorization.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Qualification fixture/actor cannot close or final publication is uncertain",
+          "detection": "Owned runner child/mount/image/distribution teardown and atomic index/handoff flush/read-back evidence are incomplete.",
+          "response": "Retain separately visible preview/pending-approvals/recovery delivery state; no published receipt means no release/T7 admission even after workflow completion. Never approve artifacts, rewrite an approved BUILD payload, invoke an unused callback or edit measured policy. Reconcile same delivery id/subject under exclusion before retry.",
+          "userImpact": "No orphan fixture or ambiguous report is hidden as a pass.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A revised-and-approved cleanup claim has absent or mismatched references",
+          "detection": "Guarded exact reconciliation references/functional/acceptance/test mappings and human approvals fail the claimed current WSL contract.",
+          "response": "Refuse publication with that claim. Correct the governed references or explicitly submit the honest requires-governed-revision handoff under matching delivery input; never silently turn a failed claim into approval. Valid delivery with honest pending reconciliation is allowed.",
+          "userImpact": "T7 stays blocked; neither reconciliation value grants destructive cleanup.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Approval changes or cohort membership shifts during finalization",
+          "detection": "Canonical guarded head/log/reference comparison differs from frozen eligibility snapshot, or writer queue coverage cannot be proved.",
+          "response": "Release locks and boundedly rediscover on membership drift; refuse/pending on stale approval. Do not publish stale receipt or repair lifecycle under held locks. After Tpub historical receipt remains immutable, but new activation needs guarded Tauth revalidation.",
+          "userImpact": "A valid past delivery is distinguishable from new production permission.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Delivery qualifies before cleanup contract revision",
+          "expected": "Final handoff may state delivery-qualified with cleanupContractState requires-governed-revision; T7 remains blocked and destructiveCleanupQualified stays false."
+        },
+        {
+          "input": "All fixture lifecycle records are approved in tests",
+          "expected": "They prove validator logic only; real finalization still checks actual current human BUILD approvals after S8 approval."
+        },
+        {
+          "input": "Historical Linux/macOS/T6 evidence exists",
+          "expected": "Reuse only unchanged fingerprint-scoped compatibility evidence; never count it as a native WSL/NTFS pass."
+        },
+        {
+          "input": "Pressure/interruption fixture needs privileged mount setup",
+          "expected": "Use a separately operator-provisioned disposable Linux filesystem and independent control storage; no runtime privilege escalation or user/root volume filling."
+        },
+        {
+          "input": "Complete evidence is archived for portability",
+          "expected": "Archive inventory/hash/path/size safety must be verified; a signature/archive cannot substitute for case outcomes or human gates."
+        },
+        {
+          "input": "Workflow Story/Epic completes immediately after S8 BUILD approval",
+          "expected": "Delivery remains pending until the explicit operator-invoked receipt-last finalizer succeeds. Release and T7 must not treat generic roll-up or preview booleans as delivered support."
+        },
+        {
+          "input": "Production activation follows a successful full isolated candidate run",
+          "expected": "Existing release owner signs external activation/grant after published receipt and exact real approvals; measured source/archive/manifest/runtime/policy/schema/client bytes stay unchanged. Changed bytes/environment require affected reruns, not post-test flag edits."
+        },
+        {
+          "input": "Same delivery retry after relevant BUILD revision/rejection with unchanged executables",
+          "expected": "Return identical immutable historical receipt only; it attests Tpub. New production authorization before Tauth refuses on current-snapshot mismatch. Existing committed authorization is governed by explicit release revocation, not automatic historical erasure."
+        },
+        {
+          "input": "Artifact writer requests revision after last validation read but before receipt durability",
+          "expected": "Writer shares canonical queue and waits until cohort released after Tpub. If it committed earlier, guarded comparison sees changed revision and refuses. Partial rename/fsync uncertainty never exposes published through status."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The daemon owns stores; existing IPC methods/payloads and human workflow approval semantics remain authoritative.",
+          "source": "c1"
+        },
+        {
+          "text": "Only the Story's approved HLD contracts are implemented; sibling designs and native support remain separate gates.",
+          "source": "c2"
+        },
+        {
+          "text": "Separate trust/qualification/production signing, actual required native case proof and anti-replay remain; handoff is never destructive-filesystem authority.",
+          "source": "c3"
+        },
+        {
+          "text": "Apply approved HLD r4 role/mode/scoped ownership and shared schema boundaries. Installer control is not application authority; lifecycle completion is not published delivery. Native evidence remains unverified and no WSL destructive cleanup is enabled.",
+          "source": "c90"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing node:test + node:assert/strict *.test.ts and the owned npm test coordinator under Node22.22.1+ within22.x. Native cases run in the actual Windows VM/WSL context, with backend/pressure/interruption fixtures on the WSL Linux filesystem; missing access/cases are unavailable, never pass.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Exact cases, hashes, environment/build/client subject, trust/approval revisions and closure cannot be forged/mixed.",
+          "subjects": [
+            "contract: WSL delivery index rejects incomplete or mixed-subject evidence"
+          ],
+          "fixturesNeeded": [
+            "Independent complete/incomplete/wrong-source/wrong-boot-policy/duplicate/skipped/revoked-key/stale-output evidence vectors."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Preview remains non-authorizing while S8/anyStory approval missing; immutable same-subject finalizer positive path uses isolated lifecycle fixtures.",
+          "subjects": [
+            "integration: WSL delivery finalization waits for every current human build approval"
+          ],
+          "fixturesNeeded": [
+            "Fixture-only approved records plus actual pending-record refusal, source-range/hash drift and uncertain publication tests; no real auto-approval."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Actual matched runtime/lifecycle/IPC/backend/provider/install/recovery/terminal/MCP/bothIDE/pressure/interruption suites.",
+          "subjects": [
+            "live: exact Windows WSL complete delivery and failure matrix"
+          ],
+          "fixturesNeeded": [
+            "Disposable native VM/WSL Linux filesystem fixtures, independent control/evidence, serial live providers and complete retained child/mount/image closure."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prior Linux/macOS release behaviors and production/evidence/qualification keys/floors remain independent.",
+          "subjects": [
+            "integration: WSL delivery preserves native compatibility and signing isolation"
+          ],
+          "fixturesNeeded": [
+            "Actual changed-platform suites and fingerprint-scoped unchanged historical records; never relabel WSL as full-system-vm/native."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "requires-governed-revision persists for old/mismatched approvals; approved revision references are checked and destructive flag remains literalfalse.",
+          "subjects": [
+            "integration: WSL cleanup handoff cannot satisfy unrevised NTFS task"
+          ],
+          "fixturesNeeded": [
+            "Exact current cleanup artifact/task/test/hash fixtures plus governed-revised approved fixtures; historical T6/rangeBase preserved."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise actual approval/completion ordering and fail closed on publication uncertainty.",
+          "subjects": [
+            "integration: WSL delivery remains pending after workflow rollup until receipt publication"
+          ],
+          "fixturesNeeded": [
+            "Real lifecycle service/approval-path fixtures with current BUILD records and separate S8 ledger; inject finalizer/fsync/rename/read-back failure after roll-up.",
+            "Same-id/same-subject retry, same-id/different subject, changed/revoked/stale approval snapshot, no approval/signing keys in finalizer and no approved payload edits."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove full isolated packaged proof can support separately authorized activation without self-reference or mutation.",
+          "subjects": [
+            "integration: WSL production activation preserves measured candidate bytes"
+          ],
+          "fixturesNeeded": [
+            "Frozen complete source/bundle/VSIX/ZIP/launcher/schema/policy inventories and independent signature roles/floors; actual guard path fixture.",
+            "No-daemon setup, full candidate journeys, published versus preview receipt, same payload with external signature/grant, changed policy/env/output and qualification-key-on-production negatives."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Resolve R2-01 with distinct honest pending and false-approved cases.",
+          "subjects": [
+            "integration: WSL truthful pending cleanup revision permits delivery but never T7"
+          ],
+          "fixturesNeeded": [
+            "Complete delivery/current BUILD approvals plus unrevised NTFS cleanup => published exact receipt, requires-governed-revision and destructive false; T7 refused.",
+            "False revised-and-approved missing/mismatched current references => refuse that claim; explicit honest fallback may publish; no independent destructive qualification inferred."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove daemon queue coverage, sorted cohort guard, fixed Tpub and no lock inversion.",
+          "subjects": [
+            "integration: WSL receipt publication serializes current approval cohort"
+          ],
+          "fixturesNeeded": [
+            "Pause before individual reads/after final read/before receipt rename/fsync. Revise/reject any referenced approval input with executable bytes unchanged: before guard invalidates; inside guard waits until after Tpub.",
+            "Real ArtifactStore/LifecycleService and worker authority fixtures; concurrent finalizers same/different ids, closure membership drift with release-and-retry, aggregate cascade interleaving without acquiring aggregate locks.",
+            "Injected pending journal/integrity/owner-coverage failures; no write/update/finishPending under guard; receipt rename without durable published journal stays recovery. Crash recovery reacquires full guard and refuses stale snapshot."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Separate Tpub snapshot history, exact same-id retry and protected Tauth authorization.",
+          "subjects": [
+            "integration: WSL historical receipt never grants fresh activation"
+          ],
+          "fixturesNeeded": [
+            "Publish at Tpub then revise/reject referenced BUILD with identical executables: inspect/retry returns unchanged historical receipt, new Tauth refuses.",
+            "Change requested during Tauth waits until protected owner authorization commit; change committed before it refuses. Async signer timeout/nonce mismatch/uncommitted validation result cannot grant activation.",
+            "Later ordinary change does not erase historical Tpub/Tauth; explicit release revocation/key/sequence floor still blocks per release policy; no production key or lifecycle mutation in coordinator."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "contract: WSL delivery index rejects incomplete or mixed-subject evidence",
+            "live: exact Windows WSL complete delivery and failure matrix",
+            "integration: WSL delivery remains pending after workflow rollup until receipt publication",
+            "integration: WSL production activation preserves measured candidate bytes",
+            "integration: WSL truthful pending cleanup revision permits delivery but never T7",
+            "integration: WSL receipt publication serializes current approval cohort",
+            "integration: WSL historical receipt never grants fresh activation"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "integration: WSL delivery preserves native compatibility and signing isolation",
+            "integration: WSL delivery remains pending after workflow rollup until receipt publication",
+            "integration: WSL production activation preserves measured candidate bytes",
+            "integration: WSL receipt publication serializes current approval cohort",
+            "integration: WSL historical receipt never grants fresh activation"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "integration: WSL delivery finalization waits for every current human build approval",
+            "integration: WSL cleanup handoff cannot satisfy unrevised NTFS task",
+            "integration: WSL delivery remains pending after workflow rollup until receipt publication",
+            "integration: WSL truthful pending cleanup revision permits delivery but never T7",
+            "integration: WSL receipt publication serializes current approval cohort",
+            "integration: WSL historical receipt never grants fresh activation"
+          ]
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Immutable evidence index and constrained handoff",
+        "oneLineSummary": "Aggregate exact same-subject reports into a bounded hash-checked evidence index and sc7 handoff.",
+        "approach": "Use sc2 evidence fields and canonical inputs to require every mandatory suite, actual native environment, stable source/artifact hashes and actor closure, plus all Story BUILD approvals. Verify producer trust separately from test outcomes. Emit a non-destructive handoff and keep cleanup contract requires-governed-revision until actual revised approved cleanup artifacts match. Apply all exact approved HLD r4 contracts: independent non-daemon control, isolated actual candidate execution, typed historical status/inspection, persistent-owner commit, shared wire/errors and receipt-gated delivery as relevant to this Story. No implementation or native pass is implied.",
+        "pros": [
+          "Smallest auditable record with explicit missing/fail/unavailable outcomes.",
+          "No new database, approval shortcut or deletion authority."
+        ],
+        "cons": [
+          "All producers must preserve their exact logs/fingerprints and readable evidence paths."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Self-contained signed qualification archive",
+        "oneLineSummary": "Bundle all immutable reports/logs and a signed manifest into one verified archive before handoff.",
+        "approach": "Retain same sc7 fields and required evidence/approval gates. Produce a bounded archive with explicit file inventory, safe paths and canonical subject manifest, preserving separate evidence/qualification/production trust and referencing the original lifecycle records.",
+        "pros": [
+          "Portable evidence with fewer missing external log paths."
+        ],
+        "cons": [
+          "Archive extraction/path/size and independent signing custody adds machinery.",
+          "Does not replace native case proof or governed human artifact approvals."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "A portable archive can retain sc7 but adds archive path/inventory/size and producer authenticity attack surface. Choose immutable private index/receipt-ledger publication first; packaging an archive never replaces native cases or actual approvals."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "wsl-s8-r2fix-publication-flow",
+      "narrative": "Artifact-owner cohort guard linearizes exact current approvals with durable receipt publication Tpub. Historical receipts survive later development but new production authority requires independent guarded Tauth. Honest unrevised cleanup permits delivery while T7 remains blocked.",
+      "participants": [
+        {
+          "id": "operator",
+          "label": "Release operator",
+          "description": "Explicitly invokes qualification/finalization; no automatic artifact approval."
+        },
+        {
+          "id": "runner",
+          "label": "S8 runner / finalizer",
+          "description": "Owns native required-case index and receipt transaction; no approval/production key."
+        },
+        {
+          "id": "coordinator",
+          "label": "S8 daemon coordinator",
+          "description": "New fixed-purpose handler in canonical artifact writer owner; sorted non-aggregate cohort before delivery-id exclusion, no lifecycle writes or production key."
+        },
+        {
+          "id": "lifecycle",
+          "label": "Current human BUILD records",
+          "description": "Existing approved/completed lifecycle records; never substituted by isolated test approvals."
+        },
+        {
+          "id": "ledger",
+          "label": "Separate S8 delivery ledger",
+          "description": "Preview/pending/finalizing/recovery/published, outside measured source/BUILD payload."
+        },
+        {
+          "id": "release",
+          "label": "Authenticated release owner",
+          "description": "Independently validates published proof and issues external production grant."
+        },
+        {
+          "id": "cleanup",
+          "label": "Cleanup task owner",
+          "description": "Needs governed native-Windows/NTFS reconciliation and separate destructive qualification."
+        }
+      ],
+      "messages": [
+        {
+          "from": "operator",
+          "to": "runner",
+          "label": "Freeze candidate; run native suite; retain preview",
+          "description": "Required case/closure index is non-authorizing; native tuple must be observed.",
+          "kind": "call"
+        },
+        {
+          "from": "operator",
+          "to": "coordinator",
+          "label": "Explicitly finalize after real human BUILD approvals",
+          "description": "No generic approval hook or approved artifact edits.",
+          "kind": "call"
+        },
+        {
+          "from": "coordinator",
+          "to": "lifecycle",
+          "label": "Discover then guard sorted non-aggregate cohort",
+          "description": "Canonical main-thread/worker writer authority; exclude cascade aggregates. No writes/lock upgrades inside guard.",
+          "kind": "call"
+        },
+        {
+          "from": "lifecycle",
+          "to": "coordinator",
+          "label": "Re-read exact heads/logs/approvals and closure",
+          "description": "Drift releases all and retries/refuses; writers wait once cohort held.",
+          "kind": "return"
+        },
+        {
+          "from": "coordinator",
+          "to": "ledger",
+          "label": "Acquire delivery id; fsync index/handoff, receipt last",
+          "description": "Honest requires-governed-revision is allowed. False revised-and-approved claim refuses.",
+          "kind": "call"
+        },
+        {
+          "from": "ledger",
+          "to": "coordinator",
+          "label": "Durable published journal + receipt readback = Tpub",
+          "description": "Approval cohort remains guarded; partial/uncertain publication stays recovery.",
+          "kind": "return"
+        },
+        {
+          "from": "coordinator",
+          "to": "operator",
+          "label": "Release id then cohort; return historical receipt",
+          "description": "Same-id retry is identical Tpub history, never fresh authorization.",
+          "kind": "return"
+        },
+        {
+          "from": "release",
+          "to": "coordinator",
+          "label": "Revalidate exact current cohort for new Tauth",
+          "description": "Changed approval before Tauth refuses even with unchanged executable bytes.",
+          "kind": "call"
+        },
+        {
+          "from": "coordinator",
+          "to": "release",
+          "label": "Hold guard through protected authorization commit",
+          "description": "Fixed prepared signer nonce/digest; uncommitted validation or timeout cannot grant activation. Key remains with release owner.",
+          "kind": "call"
+        },
+        {
+          "from": "release",
+          "to": "release",
+          "label": "Issue external activation for committed authorization",
+          "description": "Existing trust/revocation/floors and exact immutable subject; later normal development does not erase past authority.",
+          "kind": "call"
+        },
+        {
+          "from": "operator",
+          "to": "cleanup",
+          "label": "Provide historical delivery prerequisite",
+          "description": "Requires-governed-revision keeps T7 blocked; destructiveCleanupQualified remains literal false.",
+          "kind": "call"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "scripts/linux-daemon-qualification.mjs"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/linux-daemon-signing-ledger.mjs"
+    },
+    {
+      "id": "c5",
+      "kind": "doc",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/PLAN.md"
+    },
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/LLD.md"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/handover/managed-temp-cleanup-t6-t7.md"
+    },
+    {
+      "id": "c8",
+      "kind": "analyze-bundle",
+      "ref": "Design-all-first s8 analyzer discovery",
+      "quotedText": "Four-probe S8 analyzer maps Linux qualification/signing ledger primitives; existing anti-replay sequence and separate qualification/evidence keys are reuse, not WSL support. Seven current PLAN text hits still require native Windows delivery and NTFS; WslDeliveryHandoffV1 is not implemented. S1-S7 design-only status cannot satisfy validation or human BUILD approval. Handoff must retain requires-governed-revision until affected cleanup artifact revisions/human approvals match; it can never grant destructive cleanup, relabel WSL as NTFS or alter historic T6 evidence/range base."
+    },
+    {
+      "id": "c9",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/evidence/design-self-check-2026-12-06.json"
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DEF.md"
+    },
+    {
+      "id": "c11",
+      "kind": "doc",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "c90",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c91",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-CORRECTIONS.md"
+    },
+    {
+      "id": "c92",
+      "kind": "analyze-bundle",
+      "ref": "s1"
+    },
+    {
+      "id": "c114",
+      "kind": "code",
+      "ref": "src/shared/source-routing.ts"
+    },
+    {
+      "id": "c115",
+      "kind": "code",
+      "ref": "src/shared/source-actor-client.ts"
+    },
+    {
+      "id": "c116",
+      "kind": "code",
+      "ref": "src/shared/ipc-client.ts"
+    },
+    {
+      "id": "c117",
+      "kind": "code",
+      "ref": "vscode-plugin/src/daemon/controller.ts"
+    },
+    {
+      "id": "c118",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt"
+    },
+    {
+      "id": "c119",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt"
+    },
+    {
+      "id": "c120",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts"
+    },
+    {
+      "id": "c121",
+      "kind": "code",
+      "ref": "src/daemon/source-update-transaction.ts"
+    },
+    {
+      "id": "c122",
+      "kind": "code",
+      "ref": "src/daemon/source-transaction-host.ts"
+    },
+    {
+      "id": "c123",
+      "kind": "code",
+      "ref": "src/native/source-actor/main.c"
+    },
+    {
+      "id": "c124",
+      "kind": "code",
+      "ref": "src/shared/source-installation.ts"
+    },
+    {
+      "id": "c125",
+      "kind": "code",
+      "ref": "src/bin/insrc-source-control.ts"
+    },
+    {
+      "id": "c126",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/store.ts"
+    },
+    {
+      "id": "c127",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts"
+    },
+    {
+      "id": "c128",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/write-authority.ts"
+    },
+    {
+      "id": "c129",
+      "kind": "code",
+      "ref": "src/daemon/threads/artifact-write-authority.ts"
+    },
+    {
+      "id": "c130",
+      "kind": "code",
+      "ref": "src/daemon/lifecycle-registry.ts"
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t8",
+    "passed": false,
+    "checks": [
+      {
+        "check": "Prepare exact host/Linux intent/digests, durably reserve Linux anchor, publish host pending, verify both read-backs, commit Linux generation then host active pointer; never expose binding from one-sided progress.",
+        "satisfied": true,
+        "evidence": "wsl-enrollment-coordinator.ts reserves the host intent and Linux anchor, compares exact pending digests and both read-backs, commits Linux before host, and returns binding only after final verification. Ordering and lost-acknowledgement tests passed."
+      },
+      {
+        "check": "Inject faults/cancellation before and after each write/flush/rename/read-back and concurrent enrollment; retries reconcile same UUID/intent and do not allocate a second installation or steal a live/unknown owner.",
+        "satisfied": true,
+        "evidence": "Coordinator tests interrupt every occurrence in a 246-event filesystem trace with faults and cancellation (492 runs), check retained anchors and safe retries, and fence concurrent enrollment IDs and competing namespaces. Daemon reports these cases passed. Host evidence test verifies source hashes and recorded 87-event native interruption coverage."
+      },
+      {
+        "check": "Empty verified anchor succeeds without payload/socket. Denied/legacy/partial state remains recovery. New boot reobserves capabilities without changing profile generation or reusing boot-specific handles.",
+        "satisfied": false,
+        "evidence": "Empty-anchor and uncertain-state tests exercise the stated behavior and passed. However, the required fresh-owner boot test failed: its child process found retained descriptor ['40'] where [] was required. Generation and observation assertions precede that failure, but handle cleanup is not objectively established."
+      },
+      {
+        "check": "Keep source/managed lane selection, application startup and persistent COMMIT outside S1.",
+        "satisfied": true,
+        "evidence": "The coordinator composes host/Linux enrollment stores and authorization callbacks only. Linux additions persist enrollment reservations and profile-generation metadata; inspected changes do not add lane selection, application startup, or persistent process COMMIT."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "Publication and interruption coverage are implemented, but the daemon-confirmed fresh-owner descriptor assertion fails, leaving the boot-specific handle requirement unmet.",
+    "testsPassed": false,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10319,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": false,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-kcH9ou/report.tap src/shared/__tests__/wsl-enrollment-coordinator.test.ts\nnpx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-2cnlMJ/report.tap src/shared/__tests__/wsl-host-profiles.test.ts",
+        "exitCode": 1,
+        "timedOut": false,
+        "durationMs": 45087,
+        "outputTail": "TAP version 13\n# Subtest: Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch\nok 1 - Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch\n  ---\n  duration_ms: 10.160168\n  type: 'test'\n  ...\n# Subtest: Host profile metadata preserves pending state and refuses uncertain or forged active publication\nok 2 - Host profile metadata preserves pending state and refuses uncertain or forged active publication\n  ---\n  duration_ms: 4.782458\n  type: 'test'\n  ...\n# Subtest: Commit replies bind the exact enrollment digest and independently fenced profile generation\nok 3 - Commit replies bind the exact enrollment digest and independently fenced profile generation\n  ---\n  duration_ms: 1.482806\n  type: 'test'\n  ...\n# Subtest: Reserved host intent is inspectable without a binding and rejects changed context or forged progress\nok 4 - Reserved host intent is inspectable without a binding and rejects changed context or forged progress\n  ---\n  duration_ms: 2.337429\n  type: 'test'\n  ...\n# Subtest: Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success\nok 5 - Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success\n  ---\n  duration_ms: 1.557086\n  type: 'test'\n  ...\n# Subtest: Recorded native NTFS profile evidence matches source and strict host codecs\nok 6 - Recorded native NTFS profile evidence matches source and strict host codecs\n  ---\n  duration_ms: 1.519685\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 24.20871\n",
+        "note": "named test cases that did not pass: fail: 'Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors' in src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-kcH9ou/report.tap src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 44620,
+            "titles": [
+              {
+                "title": "WSL enrollment fences concurrent and interrupted generations",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Cancellation after every enrollment boundary withholds a binding and joins only the same intent",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Lost native-host acknowledgements cannot publish or reallocate from one-sided progress",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Concurrent enrollment IDs are fenced before a second installation or generation commit",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Host intent fencing refuses competing Linux namespaces before allocating either replacement anchor",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux profile commit stages are retained and reconciled without advancing the host early",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Independent profile histories may share an installation and stale committed generations cannot rebind",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
+                "depth": 0,
+                "result": "fail"
+              },
+              {
+                "title": "Prepared Linux intent binds the exact future host pending digest before anchor creation",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Linux profile generations are scoped by Windows owner SID as well as profile ID",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "A known full host pending record joins the intent fence and cancellation leaves it inspectable",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_shared___tests___wsl-enrollment-coordinator.test.ts.1796656803495.2214741.tap"
+          },
+          {
+            "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-2cnlMJ/report.tap src/shared/__tests__/wsl-host-profiles.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 467,
+            "titles": [
+              {
+                "title": "Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Host profile metadata preserves pending state and refuses uncertain or forged active publication",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Commit replies bind the exact enrollment digest and independently fenced profile generation",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Reserved host intent is inspectable without a binding and rejects changed context or forged progress",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_shared___tests___wsl-host-profiles.test.ts.1796656803962.2214741.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "integration: WSL enrollment fences concurrent and interrupted generations",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "WSL enrollment fences concurrent and interrupted generations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Cancellation after every enrollment boundary withholds a binding and joins only the same intent",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Lost native-host acknowledgements cannot publish or reallocate from one-sided progress",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Concurrent enrollment IDs are fenced before a second installation or generation commit",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Host intent fencing refuses competing Linux namespaces before allocating either replacement anchor",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Independent profile histories may share an installation and stale committed generations cannot rebind",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Linux profile generations are scoped by Windows owner SID as well as profile ID",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Linux profile commit stages are retained and reconciled without advancing the host early",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors",
+                "result": "fail"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "Prepared Linux intent binds the exact future host pending digest before anchor creation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+                "title": "A known full host pending record joins the intent fence and cancellation leaves it inspectable",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+                "title": "Recorded native NTFS profile evidence matches source and strict host codecs",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    }
+  },
+  "passed": false
+}

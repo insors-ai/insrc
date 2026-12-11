@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-06T17:06:16.825Z",
+  "mode": "Pure nextLifecycle and read-only rollUp simulation; no live approval or store update",
+  "normalApprovalOverride": null,
+  "storyRollUp": null,
+  "holds": {
+    "notCreated": false,
+    "tasks": [
+      "TASK-b96c401021db48d8-s1-t3",
+      "TASK-b96c401021db48d8-s1-t4",
+      "TASK-b96c401021db48d8-s1-t5",
+      "TASK-b96c401021db48d8-s1-t6",
+      "TASK-b96c401021db48d8-s1-t7",
+      "TASK-b96c401021db48d8-s1-t8",
+      "TASK-b96c401021db48d8-s1-t9",
+      "TASK-b96c401021db48d8-s1-t10",
+      "TASK-b96c401021db48d8-s1-t11",
+      "TASK-b96c401021db48d8-s1-t12",
+      "TASK-b96c401021db48d8-s1-t13",
+      "TASK-b96c401021db48d8-s1-t14",
+      "TASK-b96c401021db48d8-s1-t15",
+      "TASK-b96c401021db48d8-s1-t16",
+      "TASK-b96c401021db48d8-s1-t17"
+    ]
+  },
+  "approvalReplacesPriorOverride": true,
+  "interpretation": "Normal BUILD approval holds the Story open for incomplete Tasks. Never set overrideReview for a partial-task approval."
+}

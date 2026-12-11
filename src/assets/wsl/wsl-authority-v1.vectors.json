@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "provenance": "Synthetic public test fixtures. Python canonical UTF-16 ordering/hashlib and OpenSSL Ed25519 independently generated frames/signatures; no application verifier generated expected values. Test-only seeds derive from SHA256(insrc WSL test-only + name).",
+  "publicKeys": {
+    "root": "MCowBQYDK2VwAyEAtY2KOQadZeNqpnIi2Gaqf6sN8BbV8bpsDj8A4eLeCyA=",
+    "installer": "MCowBQYDK2VwAyEARCb8KGUKjW5qIEbk8YwHJkMBtvdB0ZrNx/7MPvIf44Y=",
+    "qualification": "MCowBQYDK2VwAyEAx+s5DYCrmec6pQeNNHIgH6JGo9yn4PCEV6kbCuEUsiE=",
+    "production": "MCowBQYDK2VwAyEAj/x3/iRbfrYZTab2HFvps4FvBq0xFJCpt3b/yjS91yw="
+  },
+  "authorityId": "13dcc286162dd8390aef1f03d9ad113e05c2d90a7ca701110433a6a17f713bd4",
+  "now": 2000,
+  "policy": "{\"authorityId\":\"13dcc286162dd8390aef1f03d9ad113e05c2d90a7ca701110433a6a17f713bd4\",\"domain\":\"wsl-admission-policy-v1\",\"lane\":\"source\",\"roles\":[\"installer\",\"qualification\",\"production\"],\"version\":1}",
+  "policyDigest": "abb517e4e6732febb5e1105cd15ed510f0c1aca8235885268734b7a84115b07b",
+  "subject": {
+    "version": 1,
+    "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+    "linuxTarget": "linux-x64",
+    "nodeVersion": "22.22.1",
+    "lockDigest": "7e69c8c300a77387f3326374291b55b0d0bb5bdc3d51051ceaf4527a5997478f",
+    "archiveDigest": "ffafba2e642d1140e4f89b3fce5c001817234ea494378196f5e4afa6f7c44524",
+    "manifestDigest": "88c7275ef3ef13f6eb8bf6a201c972557ab952d4d6ebe115ca80d40a1c9b64c3",
+    "trees": {
+      "source": "76b9b7bcbaaabb0a8b742791c8164ff78473d0f431676d6b6ae97a85b504544c",
+      "node": "dcc1847a77ab6fc8c0fabc68e25ca23995743f39b3390b2bf45692305907e1d3",
+      "npm": "770bc3ae68d8dd0a2820dc549d0c6cc10d228d7d70bca4a44a687039534462ee",
+      "native": "d0f25cc40fe46416cf32b2e565dd9a5fbd979845a57297a3c78e0fc833048ba5",
+      "helpers": "ed5a86e0583ec56262ebe57040028201c3c6b2fe4fbbcb5bf18511676158c16d",
+      "build": "87297ffe1d2b133e7031d28ef4eb705478e09fbe323dbe8847d1eee6d10e5db6",
+      "protocol": "08c94b3020ca42c7e8dc7f1a7b2d537e11ef0eea511323da658519afadbff85b",
+      "schemas": "51383b60f6a6de9c5da993679729a0a7383475ee909d7d2d451e5e61391b8c81",
+      "clients": "1fafc2d6fbcedbe72a56c9b4e59f369fa05db254750ca3497366eb51593bcd73",
+      "compiler": "0c362f9119ced5de415a892a8eeeae5259f9375ff95e7e99281410eda1ed68ca",
+      "tools": "33911decb9d58584715ab3cb92c2b8a6a3711f255c6cb8a9460a913308c7bfa0"
+    },
+    "admissionPolicyDigest": "abb517e4e6732febb5e1105cd15ed510f0c1aca8235885268734b7a84115b07b"
+  },
+  "artifactFingerprint": "d45644968552d0e81dc2ec060d99244a589f5282d11799b21ce99a793c9df1d0",
+  "environment": {
+    "version": 1,
+    "selection": {
+      "version": 1,
+      "profileId": "work-profile",
+      "generation": 7,
+      "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+      "distributionName": "Ubuntu Work",
+      "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+      "linuxUser": "developer",
+      "linuxUid": 1000,
+      "linuxHome": "/home/developer",
+      "filesystemPolicy": "wsl-linux"
+    },
+    "observation": {
+      "hostBuild": "synthetic-windows-build",
+      "hostArch": "x64",
+      "wslVersion": "synthetic-wsl-version",
+      "distributionMode": 2,
+      "kernelRelease": "synthetic-microsoft-standard-WSL2",
+      "distributionRelease": "Synthetic Linux",
+      "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+      "linuxArch": "x64",
+      "filesystemType": "ext4",
+      "capabilityProfile": "synthetic-unqualified-profile"
+    },
+    "glibcVersion": "2.39",
+    "backingIdentity": "registration:disk:ext4.vhdx:stable-volume-1",
+    "filesystemUuid": "12345678-1234-4234-8234-123456789abc",
+    "mounts": [
+      {
+        "target": "/home",
+        "filesystemType": "ext4",
+        "filesystemUuid": "home-fs-1",
+        "sourceIdentity": "home-backing-1",
+        "options": [
+          "rw",
+          "nodev"
+        ]
+      },
+      {
+        "target": "/",
+        "filesystemType": "ext4",
+        "filesystemUuid": "root-fs-1",
+        "sourceIdentity": "root-backing-1",
+        "options": [
+          "rw",
+          "relatime"
+        ]
+      }
+    ],
+    "storagePolicyDigest": "1fdca1f6e4605b18e75a460f11047fd173a9adf172858695125bbd8b942866da",
+    "toolPolicyDigest": "acfafbbf80a9330e6d94f8588f4992dccf49020cc6f587fadc89cda8fa93448e"
+  },
+  "context": {
+    "installer": {
+      "kind": "selection",
+      "selection": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      }
+    },
+    "qualification": {
+      "kind": "enrolled",
+      "binding": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      }
+    },
+    "production": {
+      "kind": "enrolled",
+      "binding": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux",
+        "installationId": "12345678-1234-4123-8123-123456789abc",
+        "stateRoot": "/home/developer/.insrc/qualification-fixture"
+      }
+    }
+  },
+  "bootstrapArtifactDigest": "70602f1924b916310826430c869eb5fd4f0835c7f8018b6135be8727fdb817fb",
+  "harnessFingerprint": "5d6389389e3c80233c87e22fc2d1a2ad46508b7b39ea6c0c552bf8062895039a",
+  "fixtureNamespaceDigest": "1d7fc3b3dac6c04a5cfef65d33fce4e8f27539b86ea8e52702390c8fad6dcfef",
+  "trust": {
+    "body": {
+      "version": 1,
+      "domain": "wsl-authority-trust-v1",
+      "lane": "source",
+      "authorityId": "13dcc286162dd8390aef1f03d9ad113e05c2d90a7ca701110433a6a17f713bd4",
+      "epoch": 1,
+      "notBefore": 1000,
+      "expiresAt": 301000,
+      "roles": {
+        "installer": {
+          "keyId": "installer-key",
+          "publicKey": "MCowBQYDK2VwAyEARCb8KGUKjW5qIEbk8YwHJkMBtvdB0ZrNx/7MPvIf44Y=",
+          "minimumSequence": 1
+        },
+        "qualification": {
+          "keyId": "qualification-key",
+          "publicKey": "MCowBQYDK2VwAyEAx+s5DYCrmec6pQeNNHIgH6JGo9yn4PCEV6kbCuEUsiE=",
+          "minimumSequence": 1
+        },
+        "production": {
+          "keyId": "production-key",
+          "publicKey": "MCowBQYDK2VwAyEAj/x3/iRbfrYZTab2HFvps4FvBq0xFJCpt3b/yjS91yw=",
+          "minimumSequence": 1
+        }
+      },
+      "revokedKeyIds": []
+    },
+    "wire": "{\"payload\":\"eyJhdXRob3JpdHlJZCI6IjEzZGNjMjg2MTYyZGQ4MzkwYWVmMWYwM2Q5YWQxMTNlMDVjMmQ5MGE3Y2E3MDExMTA0MzNhNmExN2Y3MTNiZDQiLCJkb21haW4iOiJ3c2wtYXV0aG9yaXR5LXRydXN0LXYxIiwiZXBvY2giOjEsImV4cGlyZXNBdCI6MzAxMDAwLCJsYW5lIjoic291cmNlIiwibm90QmVmb3JlIjoxMDAwLCJyZXZva2VkS2V5SWRzIjpbXSwicm9sZXMiOnsiaW5zdGFsbGVyIjp7ImtleUlkIjoiaW5zdGFsbGVyLWtleSIsIm1pbmltdW1TZXF1ZW5jZSI6MSwicHVibGljS2V5IjoiTUNvd0JRWURLMlZ3QXlFQVJDYjhLR1VLalc1cUlFYms4WXdISmtNQnR2ZEIwWnJOeC83TVB2SWY0NFk9In0sInByb2R1Y3Rpb24iOnsia2V5SWQiOiJwcm9kdWN0aW9uLWtleSIsIm1pbmltdW1TZXF1ZW5jZSI6MSwicHVibGljS2V5IjoiTUNvd0JRWURLMlZ3QXlFQWoveDMvaVJiZnJZWlRhYjJIRnZwczRGdkJxMHhGSkNwdDNiL3lqUzkxeXc9In0sInF1YWxpZmljYXRpb24iOnsia2V5SWQiOiJxdWFsaWZpY2F0aW9uLWtleSIsIm1pbmltdW1TZXF1ZW5jZSI6MSwicHVibGljS2V5IjoiTUNvd0JRWURLMlZ3QXlFQXgrczVEWUNybWVjNnBRZU5OSElnSDZKR285eW40UENFVjZrYkN1RVVzaUU9In19LCJ2ZXJzaW9uIjoxfQ==\",\"signature\":\"WO39UdFysJS6lyUTYGPLZ9cURdhipuzDAoUFc8s/yMGefQY2qcR1IUHH9usoT0/1B0dMansIRcWvPCoVSi9YCw==\"}",
+    "frameSha256": "a364e6f28cd80a6ae02274c45c23778f0e786af8a5d9c810e390e10fb62826a1",
+    "wireDigest": "fc9b5011ed5655a6b8c414bfc3d82665f0d5f75a425866a5cb29d58c96b8bdb3"
+  },
+  "grants": {
+    "installer": {
+      "body": {
+        "version": 1,
+        "lane": "source",
+        "authorityId": "13dcc286162dd8390aef1f03d9ad113e05c2d90a7ca701110433a6a17f713bd4",
+        "keyId": "installer-key",
+        "context": {
+          "kind": "selection",
+          "selection": {
+            "version": 1,
+            "profileId": "work-profile",
+            "generation": 7,
+            "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+            "distributionName": "Ubuntu Work",
+            "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+            "linuxUser": "developer",
+            "linuxUid": 1000,
+            "linuxHome": "/home/developer",
+            "filesystemPolicy": "wsl-linux"
+          }
+        },
+        "payload": {
+          "version": 1,
+          "environmentFingerprint": "9fafe3156a6379ed43ce8e1a94812c5ccb28bf33b2805fff431cb0f500da5b49",
+          "admissionPolicyDigest": "abb517e4e6732febb5e1105cd15ed510f0c1aca8235885268734b7a84115b07b",
+          "sequence": 10,
+          "domain": "wsl-installer-v1",
+          "authenticatedArtifactDigest": "70602f1924b916310826430c869eb5fd4f0835c7f8018b6135be8727fdb817fb"
+        }
+      },
+      "wire": "{\"payload\":\"eyJhdXRob3JpdHlJZCI6IjEzZGNjMjg2MTYyZGQ4MzkwYWVmMWYwM2Q5YWQxMTNlMDVjMmQ5MGE3Y2E3MDExMTA0MzNhNmExN2Y3MTNiZDQiLCJjb250ZXh0Ijp7ImtpbmQiOiJzZWxlY3Rpb24iLCJzZWxlY3Rpb24iOnsiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dSBXb3JrIiwiZmlsZXN5c3RlbVBvbGljeSI6IndzbC1saW51eCIsImdlbmVyYXRpb24iOjcsImxpbnV4SG9tZSI6Ii9ob21lL2RldmVsb3BlciIsImxpbnV4VWlkIjoxMDAwLCJsaW51eFVzZXIiOiJkZXZlbG9wZXIiLCJwcm9maWxlSWQiOiJ3b3JrLXByb2ZpbGUiLCJyZWdpc3RyYXRpb25JZGVudGl0eSI6InJlZ2lzdHJhdGlvbi12MTpzeW50aGV0aWMta2V5LWFuZC1iYWNraW5nLWlkZW50aXR5IiwidmVyc2lvbiI6MSwid2luZG93c093bmVyU2lkIjoiUy0xLTUtMjEtMTAxLTIwMi0zMDMtMTAwMSJ9fSwia2V5SWQiOiJpbnN0YWxsZXIta2V5IiwibGFuZSI6InNvdXJjZSIsInBheWxvYWQiOnsiYWRtaXNzaW9uUG9saWN5RGlnZXN0IjoiYWJiNTE3ZTRlNjczMmZlYmI1ZTExMDVjZDE1ZWQ1MTBmMGMxYWNhODIzNTg4NTI2ODczNGI3YTg0MTE1YjA3YiIsImF1dGhlbnRpY2F0ZWRBcnRpZmFjdERpZ2VzdCI6IjcwNjAyZjE5MjRiOTE2MzEwODI2NDMwYzg2OWViNWZkNGYwODM1YzdmODAxOGI2MTM1YmU4NzI3ZmRiODE3ZmIiLCJkb21haW4iOiJ3c2wtaW5zdGFsbGVyLXYxIiwiZW52aXJvbm1lbnRGaW5nZXJwcmludCI6IjlmYWZlMzE1NmE2Mzc5ZWQ0M2NlOGUxYTk0ODEyYzVjY2IyOGJmMzNiMjgwNWZmZjQzMWNiMGY1MDBkYTViNDkiLCJzZXF1ZW5jZSI6MTAsInZlcnNpb24iOjF9LCJ2ZXJzaW9uIjoxfQ==\",\"signature\":\"I8FmWY+Q+ZhTWJ7ORtvnl7bR/tZzs5N7Qov2a30APjJEzczJVcduH1bODNnXgW28CfEAQOzlX2TdDXTL1DSkAQ==\"}",
+      "frameSha256": "b9ad9337b85bf73e336b3d2dbad5e7c90bf2cc014ccb8b3af565436e449c6b42",
+      "wireDigest": "0d42d89ebf243beb9ebd3f3ad79f2a66b314d84513a068ba1ac48c6067f15600"
+    },
+    "qualification": {
+      "body": {
+        "version": 1,
+        "lane": "source",
+        "authorityId": "13dcc286162dd8390aef1f03d9ad113e05c2d90a7ca701110433a6a17f713bd4",
+        "keyId": "qualification-key",
+        "context": {
+          "kind": "enrolled",
+          "binding": {
+            "version": 1,
+            "profileId": "work-profile",
+            "generation": 7,
+            "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+            "distributionName": "Ubuntu Work",
+            "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+            "linuxUser": "developer",
+            "linuxUid": 1000,
+            "linuxHome": "/home/developer",
+            "filesystemPolicy": "wsl-linux",
+            "installationId": "12345678-1234-4123-8123-123456789abc",
+            "stateRoot": "/home/developer/.insrc/qualification-fixture"
+          }
+        },
+        "payload": {
+          "version": 1,
+          "environmentFingerprint": "9fafe3156a6379ed43ce8e1a94812c5ccb28bf33b2805fff431cb0f500da5b49",
+          "admissionPolicyDigest": "abb517e4e6732febb5e1105cd15ed510f0c1aca8235885268734b7a84115b07b",
+          "sequence": 10,
+          "artifactFingerprint": "d45644968552d0e81dc2ec060d99244a589f5282d11799b21ce99a793c9df1d0",
+          "domain": "wsl-qualification-v1",
+          "installationId": "12345678-1234-4123-8123-123456789abc",
+          "harnessFingerprint": "5d6389389e3c80233c87e22fc2d1a2ad46508b7b39ea6c0c552bf8062895039a",
+          "fixtureNamespaceDigest": "1d7fc3b3dac6c04a5cfef65d33fce4e8f27539b86ea8e52702390c8fad6dcfef"
+        }
+      },
+      "wire": "{\"payload\":\"eyJhdXRob3JpdHlJZCI6IjEzZGNjMjg2MTYyZGQ4MzkwYWVmMWYwM2Q5YWQxMTNlMDVjMmQ5MGE3Y2E3MDExMTA0MzNhNmExN2Y3MTNiZDQiLCJjb250ZXh0Ijp7ImJpbmRpbmciOnsiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dSBXb3JrIiwiZmlsZXN5c3RlbVBvbGljeSI6IndzbC1saW51eCIsImdlbmVyYXRpb24iOjcsImluc3RhbGxhdGlvbklkIjoiMTIzNDU2NzgtMTIzNC00MTIzLTgxMjMtMTIzNDU2Nzg5YWJjIiwibGludXhIb21lIjoiL2hvbWUvZGV2ZWxvcGVyIiwibGludXhVaWQiOjEwMDAsImxpbnV4VXNlciI6ImRldmVsb3BlciIsInByb2ZpbGVJZCI6IndvcmstcHJvZmlsZSIsInJlZ2lzdHJhdGlvbklkZW50aXR5IjoicmVnaXN0cmF0aW9uLXYxOnN5bnRoZXRpYy1rZXktYW5kLWJhY2tpbmctaWRlbnRpdHkiLCJzdGF0ZVJvb3QiOiIvaG9tZS9kZXZlbG9wZXIvLmluc3JjL3F1YWxpZmljYXRpb24tZml4dHVyZSIsInZlcnNpb24iOjEsIndpbmRvd3NPd25lclNpZCI6IlMtMS01LTIxLTEwMS0yMDItMzAzLTEwMDEifSwia2luZCI6ImVucm9sbGVkIn0sImtleUlkIjoicXVhbGlmaWNhdGlvbi1rZXkiLCJsYW5lIjoic291cmNlIiwicGF5bG9hZCI6eyJhZG1pc3Npb25Qb2xpY3lEaWdlc3QiOiJhYmI1MTdlNGU2NzMyZmViYjVlMTEwNWNkMTVlZDUxMGYwYzFhY2E4MjM1ODg1MjY4NzM0YjdhODQxMTViMDdiIiwiYXJ0aWZhY3RGaW5nZXJwcmludCI6ImQ0NTY0NDk2ODU1MmQwZTgxZGMyZWMwNjBkOTkyNDRhNTg5ZjUyODJkMTE3OTliMjFjZTk5YTc5M2M5ZGYxZDAiLCJkb21haW4iOiJ3c2wtcXVhbGlmaWNhdGlvbi12MSIsImVudmlyb25tZW50RmluZ2VycHJpbnQiOiI5ZmFmZTMxNTZhNjM3OWVkNDNjZThlMWE5NDgxMmM1Y2NiMjhiZjMzYjI4MDVmZmY0MzFjYjBmNTAwZGE1YjQ5IiwiZml4dHVyZU5hbWVzcGFjZURpZ2VzdCI6IjFkN2ZjM2IzZGFjNmMwNGE1Y2ZlZjY1ZDMzZmNlNGU4ZjI3NTM5Yjg2ZWE4ZTUyNzAyMzkwYzhmYWQ2ZGNmZWYiLCJoYXJuZXNzRmluZ2VycHJpbnQiOiI1ZDYzODkzODllM2M4MDIzM2M4N2UyMmZjMmQxYTJhZDQ2NTA4YjdiMzllYTZjMGM1NTJiZjgwNjI4OTUwMzlhIiwiaW5zdGFsbGF0aW9uSWQiOiIxMjM0NTY3OC0xMjM0LTQxMjMtODEyMy0xMjM0NTY3ODlhYmMiLCJzZXF1ZW5jZSI6MTAsInZlcnNpb24iOjF9LCJ2ZXJzaW9uIjoxfQ==\",\"signature\":\"vCifg2UWix6rRTLGSWWnKKmTEhC7v3YVNaS6KXCMn+e63B3i4MtOOKcSv70pFY4Df4uLbFCCdl64QnSqUNdiDQ==\"}",
+      "frameSha256": "e2b3ab601665435ae6bf653fadfec21388522c75fc90909b43ac93c5e1e1a7b3",
+      "wireDigest": "ee505b1f1faafcb6596f4c14f82c098acfae27c3c66fcd39ab255565b92931d1"
+    },
+    "production": {
+      "body": {
+        "version": 1,
+        "lane": "source",
+        "authorityId": "13dcc286162dd8390aef1f03d9ad113e05c2d90a7ca701110433a6a17f713bd4",
+        "keyId": "production-key",
+        "context": {
+          "kind": "enrolled",
+          "binding": {
+            "version": 1,
+            "profileId": "work-profile",
+            "generation": 7,
+            "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+            "distributionName": "Ubuntu Work",
+            "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+            "linuxUser": "developer",
+            "linuxUid": 1000,
+            "linuxHome": "/home/developer",
+            "filesystemPolicy": "wsl-linux",
+            "installationId": "12345678-1234-4123-8123-123456789abc",
+            "stateRoot": "/home/developer/.insrc/qualification-fixture"
+          }
+        },
+        "payload": {
+          "version": 1,
+          "environmentFingerprint": "9fafe3156a6379ed43ce8e1a94812c5ccb28bf33b2805fff431cb0f500da5b49",
+          "admissionPolicyDigest": "abb517e4e6732febb5e1105cd15ed510f0c1aca8235885268734b7a84115b07b",
+          "sequence": 10,
+          "artifactFingerprint": "d45644968552d0e81dc2ec060d99244a589f5282d11799b21ce99a793c9df1d0",
+          "domain": "wsl-activation-v1",
+          "deliveryReceiptDigest": "94178751a7e59788e0433bf152dd540db8afab0d342f7b51b81b1197c682aca8"
+        }
+      },
+      "wire": "{\"payload\":\"eyJhdXRob3JpdHlJZCI6IjEzZGNjMjg2MTYyZGQ4MzkwYWVmMWYwM2Q5YWQxMTNlMDVjMmQ5MGE3Y2E3MDExMTA0MzNhNmExN2Y3MTNiZDQiLCJjb250ZXh0Ijp7ImJpbmRpbmciOnsiZGlzdHJpYnV0aW9uTmFtZSI6IlVidW50dSBXb3JrIiwiZmlsZXN5c3RlbVBvbGljeSI6IndzbC1saW51eCIsImdlbmVyYXRpb24iOjcsImluc3RhbGxhdGlvbklkIjoiMTIzNDU2NzgtMTIzNC00MTIzLTgxMjMtMTIzNDU2Nzg5YWJjIiwibGludXhIb21lIjoiL2hvbWUvZGV2ZWxvcGVyIiwibGludXhVaWQiOjEwMDAsImxpbnV4VXNlciI6ImRldmVsb3BlciIsInByb2ZpbGVJZCI6IndvcmstcHJvZmlsZSIsInJlZ2lzdHJhdGlvbklkZW50aXR5IjoicmVnaXN0cmF0aW9uLXYxOnN5bnRoZXRpYy1rZXktYW5kLWJhY2tpbmctaWRlbnRpdHkiLCJzdGF0ZVJvb3QiOiIvaG9tZS9kZXZlbG9wZXIvLmluc3JjL3F1YWxpZmljYXRpb24tZml4dHVyZSIsInZlcnNpb24iOjEsIndpbmRvd3NPd25lclNpZCI6IlMtMS01LTIxLTEwMS0yMDItMzAzLTEwMDEifSwia2luZCI6ImVucm9sbGVkIn0sImtleUlkIjoicHJvZHVjdGlvbi1rZXkiLCJsYW5lIjoic291cmNlIiwicGF5bG9hZCI6eyJhZG1pc3Npb25Qb2xpY3lEaWdlc3QiOiJhYmI1MTdlNGU2NzMyZmViYjVlMTEwNWNkMTVlZDUxMGYwYzFhY2E4MjM1ODg1MjY4NzM0YjdhODQxMTViMDdiIiwiYXJ0aWZhY3RGaW5nZXJwcmludCI6ImQ0NTY0NDk2ODU1MmQwZTgxZGMyZWMwNjBkOTkyNDRhNTg5ZjUyODJkMTE3OTliMjFjZTk5YTc5M2M5ZGYxZDAiLCJkZWxpdmVyeVJlY2VpcHREaWdlc3QiOiI5NDE3ODc1MWE3ZTU5Nzg4ZTA0MzNiZjE1MmRkNTQwZGI4YWZhYjBkMzQyZjdiNTFiODFiMTE5N2M2ODJhY2E4IiwiZG9tYWluIjoid3NsLWFjdGl2YXRpb24tdjEiLCJlbnZpcm9ubWVudEZpbmdlcnByaW50IjoiOWZhZmUzMTU2YTYzNzllZDQzY2U4ZTFhOTQ4MTJjNWNjYjI4YmYzM2IyODA1ZmZmNDMxY2IwZjUwMGRhNWI0OSIsInNlcXVlbmNlIjoxMCwidmVyc2lvbiI6MX0sInZlcnNpb24iOjF9\",\"signature\":\"I7yxlpXLfE9RRALWXrNabQFFxWG2J4QOKNJ8zG1mfgrTDlfJRUFXhO7oq6Omnn+keGD9VzCUM0liINTdyrs2Cg==\"}",
+      "frameSha256": "f04649c0b396c9a72393ba9755efaf69cc7156af3d09c3a7441c6399988655dc",
+      "wireDigest": "0f5896c3c6702b352e1ab79f19ab2201a6e16085093de23dcb792f27201146d4"
+    }
+  }
+}

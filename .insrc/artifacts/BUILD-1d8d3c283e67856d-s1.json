@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "05fe8edd3d1e090d01601ee018831693d7048a03d387e0cf5b6ee769f9aa86b7",
+        "at": "2026-12-07T12:05:33.895Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T12:35:49.700Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-be661c8f-9cff-4f6b-aa7d-57f649d36ca7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T11:50:10.584Z",
+    "epicCreatedAt": "2026-12-07T11:42:43.596Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1d8d3c283e67856d",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "run-authenticated-wsl-bootstrap-under-default",
+    "updatedAt": "2026-12-07T12:04:09.474Z"
+  },
+  "body": {
+    "focus": "Implement approved ISSUE-1d8d3c283e67856d: make the fixed authenticated WSL bootstrap operate through compiled native orchestration under unchanged default/Restricted Windows policy. Preserve observe-v1, signature/asset authentication, explicit context, bounds and owned closure; no script-text or policy bypass, application admission, enrollment or daemon lifecycle changes.",
+    "producesLld": false,
+    "commit": "5e9d60982",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Replaced PowerShell runspace orchestration with compiled fixed observe-v1 orchestration in the authenticated native root. Real signed preflight passed under unchanged default policy (6227ms), explicit Restricted (648ms) and warm mode (703ms); a blocking authentication fixture refused within 10783ms. Tampered bytes, invalid signatures, wrong role/lane and mismatched context refused; both fixture roots closed and all policy scopes remained Undefined. All 32 focused source cases passed with confirmed cleanup. Native observations and signature were independently checked through strict Node decoders/OpenSSL. Evidence: docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/evidence/native-default-policy-proof.json and evidence/source-validation.json. Final release/owned-runtime qualification and cumulative S1 BUILD approval remain outside this correction.",
+    "testRecord": {
+      "md": "docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-1d8d3c283e67856d.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-STATUS.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T5-IMPLEMENTATION.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/IMPLEMENTATION.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/evidence/native-default-policy-proof.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/run-authenticated-wsl-bootstrap-under-default-E202612071d8d3c28/evidence/source-validation.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-host-signed-fixture.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-preflight-signed.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "src/native/wsl-environment/README.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      },
+      {
+        "target": {
+          "file": "src/native/wsl-environment/bootstrap.cs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-07T12:04:09.474Z"
+      }
+    ]
+  },
+  "citations": []
+}

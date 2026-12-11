@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-574071c9-b9db-4475-ab91-bba80946c87f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.483Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Join host and Linux enrollment into idempotent recoverable publication",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "427a7905fba0e60bedd946fc0f6124f7ccf0badd5f43bccefb63187cd4c861be",
+        "at": "2026-12-06T15:05:08.483Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.484Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Join host and Linux enrollment into idempotent recoverable publication",
+    "summary": "Implement enrollWslSelection from the approved sc1 contract over S1 fixed host/Linux primitives. Complete the exact pending/reserve/read-back/commit protocol before exposing WslBindingV1, without a daemon or S3/S5 dependency.",
+    "size": "L",
+    "order": 8,
+    "acceptanceChecks": [
+      "Prepare exact host/Linux intent/digests, durably reserve Linux anchor, publish host pending, verify both read-backs, commit Linux generation then host active pointer; never expose binding from one-sided progress.",
+      "Inject faults/cancellation before and after each write/flush/rename/read-back and concurrent enrollment; retries reconcile same UUID/intent and do not allocate a second installation or steal a live/unknown owner.",
+      "Empty verified anchor succeeds without payload/socket. Denied/legacy/partial state remains recovery. New boot reobserves capabilities without changing profile generation or reusing boot-specific handles.",
+      "Keep source/managed lane selection, application startup and persistent COMMIT outside S1."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "integration: WSL enrollment fences concurrent and interrupted generations"
+      },
+      {
+        "level": "integration",
+        "name": "integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

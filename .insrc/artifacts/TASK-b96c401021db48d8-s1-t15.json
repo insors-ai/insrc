@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a37364c5-e4d2-482a-b918-ec74f99b4c71",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.507Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Validate S1 boundaries and existing-platform compatibility",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t13",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "8bb1577a6f5c21ce41594217c3d856bf2cb724cc4b75b4b3dd737ead014c389c",
+        "at": "2026-12-06T15:05:08.507Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.509Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Validate S1 boundaries and existing-platform compatibility",
+    "summary": "Run focused deterministic/contract/enrollment/entry tests and required existing runtime/source/trust regressions through the owned Node22 coordinator. Recheck generated assets, exact shared declarations and absence of sibling imports before native qualification.",
+    "size": "M",
+    "order": 15,
+    "acceptanceChecks": [
+      "All approved S1 test strategy items have task tests and concrete negative expectations. Cover no-daemon enrollment, independent profile generations, stale/replaced registration, wrong key/purpose/floors and production refusal without its own grant.",
+      "Run affected node-runtime policy/store/bootstrap/CLI/shell/Python/migration/packaging/source-consumer and release-trust tests. A native test skipped for missing fixture is unavailable coverage and cannot qualify S1.",
+      "Shared runtime/helper changes retain actual qualified Linux and macOS evidence for affected native behavior; unchanged historic evidence is fingerprint-scoped. No deprecated insrc-ide gate.",
+      "No S1 status/schema/asset change alters S2-S8 ownership/shared contracts; preserve historical T6, T7 cleanup refusal and existing source V1 integrity."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "integration: WSL guards preserve qualified Linux and macOS runtime selection"
+      },
+      {
+        "level": "integration",
+        "name": "integration: WSL qualification evidence cannot promote production support"
+      }
+    ],
+    "planTaskId": "t15"
+  },
+  "citations": []
+}

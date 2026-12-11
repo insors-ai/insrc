@@ -1,0 +1,28 @@
+{
+  "kind": "insrc-s1-t8-tool-timeout-v1",
+  "observedAt": "2026-12-07T14:43:40Z",
+  "qualification": false,
+  "sourceCommit": "e7f207260",
+  "analysis": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `insrc/insrc_analyze_step`\n\nCaused by:\n    timed out awaiting tools/call after 300s"
+      }
+    ],
+    "isError": true
+  },
+  "validation": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `insrc/insrc_build_step`\n\nCaused by:\n    timed out awaiting tools/call after 300s"
+      }
+    ],
+    "isError": true
+  },
+  "schemaResponded": true,
+  "recordedBuildRevision": 10,
+  "recordedT8Passed": false,
+  "observation": "No corrected validation start/result was recorded. Do not treat tool timeout as a pass or manually rewrite lifecycle records. Restore the registered insrc MCP connection and rerun corrected T8 validation before T9."
+}

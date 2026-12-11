@@ -120,7 +120,7 @@ test('no module outside src/daemon and src/db calls declareLiveStoreOwner', () =
 		}
 	};
 	walk(SRC);
-	assert.ok(readFileSync(join(SRC, 'daemon', 'index.ts'), 'utf8').includes('declareLiveStoreOwner()'), 'the scan reads the files that do call it');
+	assert.ok(readFileSync(join(SRC, 'daemon', 'main.ts'), 'utf8').includes('declareLiveStoreOwner()'), 'the scan reads the files that do call it');
 	assert.deepEqual(hits, []);
 });
 

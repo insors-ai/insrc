@@ -12,6 +12,7 @@ import { ownedNodeEnvironment } from './owned-node-runtime.js';
 import type { OwnedToolchain } from './owned-node-runtime.js';
 import { verifyStagedReleasePin } from '../daemon/managed-release-staging.js';
 import type { StagedReleasePin } from '../daemon/managed-release-staging.js';
+import { requireWslEntry } from './wsl-entry-admission.js';
 import { verifySourceRuntime } from '../daemon/source-store-inspection.js';
 
 const execute = promisify(execFile);
@@ -57,6 +58,7 @@ export async function readSourceInstallation(stateRoot = PATHS.insrc, expectedRo
 
 /** Verify the manager before executing its controller or runtime bootstrap assets. */
 export async function resolveSourceControl(stateRoot = PATHS.insrc, expectedRoot?: string): Promise<SourceControlRoute | undefined> {
+ await requireWslEntry(expectedRoot, stateRoot);
  const store = await readSourceInstallation(stateRoot, expectedRoot);
  if (!store) return undefined;
  const state = store.read(), manager = state.active?.candidate ?? state.selected ?? state.outcome?.legacyRoute?.candidate;
@@ -73,6 +75,7 @@ export async function resolveSourceControl(stateRoot = PATHS.insrc, expectedRoot
 
 /** Entry launch cannot execute a provisional candidate, including during rollback. */
 export async function resolveSourceLaunch(stateRoot = PATHS.insrc, expectedRoot?: string): Promise<SourceControlRoute | undefined> {
+ await requireWslEntry(expectedRoot, stateRoot);
  const route = await resolveSourceControl(stateRoot, expectedRoot);
  if (!route) return undefined;
  if (route.active) throw new Error('Source transaction recovery must finish before launching a client');

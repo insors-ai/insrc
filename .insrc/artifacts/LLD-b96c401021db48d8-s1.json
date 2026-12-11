@@ -1,0 +1,1470 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796560213150-cvi74u",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T12:44:23.487Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 844474,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "epicHash": "b96c401021db48d8",
+    "epicSlug": "deliver-native-windows-daemon",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Prepare WSL and the verified Linux daemon runtime",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "c1935dbdcf0a1336478968ede4d37a536100202fc3add23d33733fc42282f219",
+        "at": "2026-12-06T12:44:25.499Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T16:47:54.660Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "S1 verifies an explicit WSL selection, reserves a recoverable private installation binding before a daemon exists, and prepares the release-owned Linux runtime/native inventory. It defines immutable measured subjects and separate authenticated installer, isolated full-product qualification and production admission roles. Missing context/evidence refuses without ambient runtime or environment bypass; native support is not yet proven."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Choose a1: per-client private WSL gateway with mode/state-specific bootstrap, controller and application admission; one Linux installation/store owner; explicit persistent-owner commit; shared transport/status/operation schemas; and a separate delivery ledger gating immutable production activation. Keep public daemon IPC and qualified Linux/macOS behavior. All native support remains unverified until the required actual Windows/WSL suite passes.",
+      "ownedContracts": [
+        {
+          "id": "sc1",
+          "name": "WSL environment and installation binding",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "The common immutable environment selection consumed by every later Story. A per-Windows-user profile binds one registered distribution and explicit non-root Linux user to one private Linux installation identity. Profile generations never redirect admitted operations. Registry/OS observations are version-gated and verified during preflight; a name alone is not authority. Separate verified selection from enrolled installation. S1 explicit enrollment reserves a private installation anchor without requiring installed payload or a daemon. Host generation publication is atomic after the Linux anchor is durable; interrupted enrollment is inspectable/recoverable by its id, never inferred absent. The fixed authenticated installer bootstrap and its release-owned Linux runtime are verified before this operation; callers cannot supply executable paths. Enrollment is not daemon installation or production execution.",
+          "interfaceSketch": "interface WslSelectionV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly generation: number;\n readonly windowsOwnerSid: string;\n readonly distributionName: string;\n readonly registrationIdentity: string;\n readonly linuxUser: string;\n readonly linuxUid: number;\n readonly linuxHome: string;\n readonly filesystemPolicy: 'wsl-linux';\n}\ninterface WslBindingV1 extends WslSelectionV1 {\n readonly installationId: string;\n readonly stateRoot: string;\n}\ntype WslContextRefV1 =\n | { readonly kind: 'selection'; readonly selection: WslSelectionV1 }\n | { readonly kind: 'enrolled'; readonly binding: WslBindingV1 };\ninterface WslEnvironmentObservation {\n readonly hostBuild: string;\n readonly hostArch: 'x64';\n readonly wslVersion: string;\n readonly distributionMode: 2;\n readonly kernelRelease: string;\n readonly distributionRelease: string;\n readonly bootId: string;\n readonly linuxArch: 'x64';\n readonly filesystemType: string;\n readonly capabilityProfile: string;\n}\ninterface WslEnrollmentIntentV1 {\n readonly version: 1;\n readonly enrollmentId: string;\n readonly selection: WslSelectionV1;\n readonly bootstrapArtifactDigest: string;\n readonly installationPurpose: 'qualification' | 'production';\n}\ndeclare function enrollWslSelection(intent: WslEnrollmentIntentV1, signal: AbortSignal): Promise<WslBindingV1>;",
+          "assumptions": [
+            "c1",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Runtime, release provenance and qualification identity",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One Linux runtime/release/target vocabulary and one evidence envelope, owned at the common ancestor so earlier Stories can emit evidence before S8 aggregates it. Linux target compatibility and Windows/WSL deployment qualification are distinct. New fields/version changes require coordinated Node/JVM/launcher compatibility checks. Immutable payload subject covers source/tree/lock, archive, manifest, owned runtime/npm, native/helper/build bytes, protocol schemas and admission-policy bytes. External signatures, grants, run evidence, approval snapshots and delivery ledger records are separately hashed authorization/evidence envelopes, not inputs to their own subject. No public-enabled flag is edited after measurement. S1 verifies signatures and distinct domain/key roles plus independent sequence/revocation floors; a digest/reference or actorsClosed assertion alone is never authority. Installer authority permits only fixed preflight/enrollment/status/install/recovery control, not application traffic. Qualification grants admit the actual packaged guarded product paths only inside matching private qualification installations/fixtures; activation grants admit production only after the release owner verifies a published delivery receipt for the exact measured subject and compatible live environment. WSL evidence/grant verification is explicit new work, not a relaxation of the native/full-system Linux verifier or Darwin promotion script.",
+          "interfaceSketch": "interface WslReleaseIdentityV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly sourceCommit: string;\n readonly linuxTarget: 'linux-x64';\n readonly nodeVersion: '22.22.1';\n readonly manifestDigest: string;\n readonly archiveDigest: string;\n readonly runtimeDigest: string;\n readonly nativeFingerprint: string;\n readonly qualificationProfile: string;\n}\ninterface WslEvidenceV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly environmentFingerprint: string;\n readonly artifactFingerprint: string;\n readonly suite: string;\n readonly result: 'pass' | 'fail' | 'unavailable';\n readonly logDigest: string;\n readonly actorsClosed: boolean;\n}\ninterface WslQualificationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-qualification-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly harnessFingerprint: string;\n readonly installationId: string;\n readonly fixtureNamespaceDigest: string;\n readonly admissionPolicyDigest: string;\n readonly sequence: number;\n}\ninterface WslActivationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-activation-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly admissionPolicyDigest: string;\n readonly deliveryReceiptDigest: string;\n readonly sequence: number;\n}\ntype WslAdmissionRefV1 =\n | { readonly role: 'installer'; readonly authenticatedArtifactDigest: string }\n | { readonly role: 'qualification'; readonly signedGrantDigest: string }\n | { readonly role: 'production'; readonly signedGrantDigest: string };",
+          "assumptions": [
+            "c5",
+            "c9",
+            "c15"
+          ]
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "sc1",
+          "sc2"
+        ],
+        "depends": [],
+        "internal": "WSL availability and exact native-profile inventory, Windows per-user enrollment/probe details, Linux runtime/native-load/build qualification and private binding storage. It defines cross-cutting environment/evidence identities used by every later Story; it does not create daemon RPC or installation transaction ownership. Own separate selection/enrollment snapshots and idempotent private anchor reservation before payload install; exact immutable subject/policy and distinct installer/qualification/activation signature codecs/verifiers. Enrollment/runtime/probe internals remain private; no S3 dependency or full controller implementation."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Kernel capability and boot/incarnation verification, Linux supervisor/subreaper behavior, gateway-versus-daemon handle distinctions and drain evidence. Its process implementation stays private; downstream code sees retained lifetime references and explicit unresolved outcomes. Own request/transaction/installation scope capabilities, persistent ownership COMMIT/receipt and interrupted handoff reconciliation. Signal/supervisor implementation remains private; S5 chooses intent/selection and transaction ordering."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "Windows argv launch and WSL bootstrap/Unix gateway internals, control framing, peer verification and RPC/MCP/terminal transport modes. Public session semantics are shared; no client implementation or storage access belongs here. Own exact open/admit/channel/close port, mode-state admission table, shared failure/cause registry, terminal/control byte framing and generated Node/JVM vectors. S5 composes its logical command codec/handler onto S3 framing after that Story lands; S3 never imports the later S5 schema/implementation; no live daemon prerequisite on fixed control admission."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "Canonical repository/locator verification and the full backend/provider/credential/watcher/tool workload suite on the WSL filesystem. Mapping implementations and per-tool compatibility adapters are private; consumers use the canonical location and capability reports. Qualify guarded actual backend/provider paths under isolated candidate authority, retain canonical paths and cleanup refusal; fixtures do not redefine admission or release authorization."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Authenticated source/managed installer routing, transactional activation/update/rollback/recovery, Windows-facing setup wrappers and exact durable outcome decoding. The Linux journal implementation remains private and host clients cannot become a second release authority. Own authoritative status/inspect-operation producer, operation-id ledger/tombstones, exact input digest and source/managed transaction integration including commit-before-success. New Linux managed activation and WSL promotion adapter are explicit delivery work; operation ledger internals and signing/release invocation remain private."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Terminal/MCP packaging and registration plus VS Code Windows/remote-host integration, context selection, file-link mapping and native user-flow evidence. It implements shared contracts and cannot own a shared transport contract needed by the independent JetBrains branch. Implement shared factory/codecs/status/query/error semantics in terminal/MCP/VS Code host adapters; explicit enrollment/setup consent, truthful delivery state and no mutation replay. No independent transport/status schema or daemon runtime on ambient Windows Node."
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "JVM process/stream adapter and packaged JetBrains discovery/control/settings/reconnect implementation. It consumes the same profile, location and transport contracts without introducing a client-owned store or release selector. Implement the same wire/status/query/error and lifetime contract in JVM/packaged assets, with off-EDT disposal and context-scoped single flight. No independent schema, release selector or unknown-absence fallback."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Exact artifact/environment qualification aggregation, negative/native failure matrix, compatibility signoff and the external cleanup-contract reconciliation handoff. S6/S7 private UI details are evidenced rather than adopted as shared architecture. Own separate delivery-id journal/finalizer/status/receipt, native full candidate proof, real approval snapshot and receipt-last publication. Workflow completion and delivery readiness are distinct; downstream release/cleanup owners consume published proof. No generic approval hook, BUILD payload rewrite, approval automation or production key."
+        }
+      ],
+      "rolloutPhase": "A — environment and admission",
+      "nonFunctional": {
+        "performance": "Proposed budgets, to be measured on the declared baseline: gateway preflight/control hello completes within 15 s for a running distribution and 120 s for a stopped distribution. Application request deadlines retain the existing per-method contract; no new global timeout truncates long workflows. The control preface is at most 64 KiB; data frames preserve the existing negotiated IPC lane limits (currently 16 MiB per frame/in-flight, 64 pending) with explicit backpressure and no unbounded relay queues. Benchmark warm persistent-lane throughput/latency against direct Unix IPC and record actual spawn/first-request time; budgets do not imply observed performance.",
+        "security": "Least-privilege explicit WSL user and private Windows/Linux profile anchors; fixed verified bootstrap and owned runtime; exact registration/installation/boot binding; peer credentials from live Linux handles; no TCP listener or credential-copy shortcut. Cross-user, wrong-distribution, replaced-environment, path alias/symlink, framing spoof and downgrade tests are mandatory. Windows launcher exit never authorizes Linux work completion; ambiguous ownership remains fenced. A controlling Windows user/administrator is outside the privilege-isolation threat model, while wrong-context and accidental replacement remain detectable. Fixed bootstrap authority can inspect/enroll/control but never act as application authority. Qualification and production grants are distinct verified roles; a decoded ref is not a signature capability. Error/wire schemas are shared and strict. S8 finalizer has no approval/production key; workflow completion alone never admits a deployment.",
+        "observability": "Bounded versioned diagnostics correlate profile/generation, installation, boot/incarnation, admission role, requestId versus mutation operationId/inputDigest and deliveryId/status. Use one shared failure registry; intent, observed status, workflow approval and published delivery are separate facts. Expose pending/recovery and exact unavailable native cases without secrets, credential data or false empty/absent success.",
+        "durability": "S1 enrollment commits Linux anchor before host generation, with explicit interrupted-enrollment recovery. S5 reserves operation identity before effects, retains immutable outcomes/tombstones and joins persistent-owner commit before success; source journal V1 semantics are preserved. S8 immutable delivery index/handoff is fsynced/read back and receipt published last under exclusive journal. No promotion edit changes measured bytes. Drift invalidates exact evidence; receipts/grants use separate signature domains/floors. Ambiguous ownership/publication never becomes completed delivery or replay permission."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "WslSelectionV1",
+          "signature": "interface WslSelectionV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly generation: number;\n readonly windowsOwnerSid: string;\n readonly distributionName: string;\n readonly registrationIdentity: string;\n readonly linuxUser: string;\n readonly linuxUid: number;\n readonly linuxHome: string;\n readonly filesystemPolicy: 'wsl-linux';\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslSelectionV1",
+            "meaning": "Exact HLD r4 sc1 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslBindingV1",
+          "signature": "interface WslBindingV1 extends WslSelectionV1 {\n readonly installationId: string;\n readonly stateRoot: string;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslBindingV1",
+            "meaning": "Exact HLD r4 sc1 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslContextRefV1",
+          "signature": "type WslContextRefV1 =\n | { readonly kind: 'selection'; readonly selection: WslSelectionV1 }\n | { readonly kind: 'enrolled'; readonly binding: WslBindingV1 };",
+          "parameters": [],
+          "returns": {
+            "type": "WslContextRefV1",
+            "meaning": "Exact HLD r4 sc1 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslEnvironmentObservation",
+          "signature": "interface WslEnvironmentObservation {\n readonly hostBuild: string;\n readonly hostArch: 'x64';\n readonly wslVersion: string;\n readonly distributionMode: 2;\n readonly kernelRelease: string;\n readonly distributionRelease: string;\n readonly bootId: string;\n readonly linuxArch: 'x64';\n readonly filesystemType: string;\n readonly capabilityProfile: string;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslEnvironmentObservation",
+            "meaning": "Exact HLD r4 sc1 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslEnrollmentIntentV1",
+          "signature": "interface WslEnrollmentIntentV1 {\n readonly version: 1;\n readonly enrollmentId: string;\n readonly selection: WslSelectionV1;\n readonly bootstrapArtifactDigest: string;\n readonly installationPurpose: 'qualification' | 'production';\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslEnrollmentIntentV1",
+            "meaning": "Exact HLD r4 sc1 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "enrollWslSelection",
+          "signature": "declare function enrollWslSelection(intent: WslEnrollmentIntentV1, signal: AbortSignal): Promise<WslBindingV1>;",
+          "parameters": [
+            {
+              "name": "intent",
+              "type": "WslEnrollmentIntentV1",
+              "purpose": "Exact approved sc1 input; validated by its owning Story before effects.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Exact approved sc1 input; validated by its owning Story before effects.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<WslBindingV1>",
+            "meaning": "Exact HLD r4 sc1 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslReleaseIdentityV1",
+          "signature": "interface WslReleaseIdentityV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly sourceCommit: string;\n readonly linuxTarget: 'linux-x64';\n readonly nodeVersion: '22.22.1';\n readonly manifestDigest: string;\n readonly archiveDigest: string;\n readonly runtimeDigest: string;\n readonly nativeFingerprint: string;\n readonly qualificationProfile: string;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslReleaseIdentityV1",
+            "meaning": "Exact HLD r4 sc2 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslEvidenceV1",
+          "signature": "interface WslEvidenceV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly environmentFingerprint: string;\n readonly artifactFingerprint: string;\n readonly suite: string;\n readonly result: 'pass' | 'fail' | 'unavailable';\n readonly logDigest: string;\n readonly actorsClosed: boolean;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslEvidenceV1",
+            "meaning": "Exact HLD r4 sc2 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslQualificationGrantV1",
+          "signature": "interface WslQualificationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-qualification-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly harnessFingerprint: string;\n readonly installationId: string;\n readonly fixtureNamespaceDigest: string;\n readonly admissionPolicyDigest: string;\n readonly sequence: number;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslQualificationGrantV1",
+            "meaning": "Exact HLD r4 sc2 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslActivationGrantV1",
+          "signature": "interface WslActivationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-activation-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly admissionPolicyDigest: string;\n readonly deliveryReceiptDigest: string;\n readonly sequence: number;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslActivationGrantV1",
+            "meaning": "Exact HLD r4 sc2 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "WslAdmissionRefV1",
+          "signature": "type WslAdmissionRefV1 =\n | { readonly role: 'installer'; readonly authenticatedArtifactDigest: string }\n | { readonly role: 'qualification'; readonly signedGrantDigest: string }\n | { readonly role: 'production'; readonly signedGrantDigest: string };",
+          "parameters": [],
+          "returns": {
+            "type": "WslAdmissionRefV1",
+            "meaning": "Exact HLD r4 sc2 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification."
+          ]
+        },
+        {
+          "name": "resolveOwnedToolchain",
+          "signature": "function resolveOwnedToolchain(installationRoot: string, stateRoot?: string, migration?: boolean): Promise<OwnedToolchain>;",
+          "parameters": [
+            {
+              "name": "installationRoot",
+              "type": "string",
+              "purpose": "Canonical Linux installation/release root already authorized by the existing source or bundle owner.",
+              "optional": false
+            },
+            {
+              "name": "stateRoot",
+              "type": "string",
+              "purpose": "Canonical private Linux state root bound to this installation; existing default retained.",
+              "optional": true
+            },
+            {
+              "name": "migration",
+              "type": "boolean",
+              "purpose": "Existing authenticated migration behavior; never a WSL qualification bypass.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<OwnedToolchain>",
+            "meaning": "Existing owned node/npm/identity result after current archive/inventory verification. In an installed WSL path, also require valid sc1/sc2 admission before executing scripts or package hooks."
+          },
+          "errors": [
+            {
+              "type": "wsl-unavailable",
+              "condition": "Required host observation/interop unavailable; a WSL hint or kernel marker cannot be positively verified."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Profile, current registration, Linux UID/home/install/state root or generation differs."
+            },
+            {
+              "type": "unqualified",
+              "condition": "Deployment/artifact/native evidence absent, failed, unavailable, stale, revoked or missing required capability; public enablement absent."
+            },
+            {
+              "type": "runtime-mismatch",
+              "condition": "Node/npm/archive/native inventory differs from the current authenticated Linux runtime authority."
+            }
+          ],
+          "preconditions": [
+            "Outside WSL retain existing behavior and signature. WSL observation is obtained from live host/Linux probes, not accepted from environment variables or host file paths.",
+            "Untrusted package/candidate code cannot execute until its existing release provenance and runtime owner authorize it. Candidate probe runs have isolated qualification-only authority, never a production override."
+          ],
+          "postconditions": [
+            "Never return ambient Windows/Linux Node/npm or widen generic Linux runtime qualification.",
+            "No npm install/rebuild on launch; no source selector, Darwin installation or writable-format change."
+          ]
+        },
+        {
+          "name": "resolveSourceLaunch",
+          "signature": "function resolveSourceLaunch(stateRoot?: string, expectedRoot?: string): Promise<SourceControlRoute | undefined>;",
+          "parameters": [
+            {
+              "name": "stateRoot",
+              "type": "string",
+              "purpose": "Existing private source selector root inside the bound Linux filesystem.",
+              "optional": true
+            },
+            {
+              "name": "expectedRoot",
+              "type": "string",
+              "purpose": "Existing expected canonical installation root.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<SourceControlRoute | undefined>",
+            "meaning": "Existing verified selected route, or undefined only for genuinely absent legacy source authority. WSL admission is enforced before installed launch and before any absence-driven legacy fallback."
+          },
+          "errors": [
+            {
+              "type": "wrong-context",
+              "condition": "WSL binding no longer matches Linux installation, host registration or immutable generation."
+            },
+            {
+              "type": "unqualified",
+              "condition": "WSL launch admission absent or changed; this is fatal rather than undefined."
+            },
+            {
+              "type": "recovery-required",
+              "condition": "Existing active transaction or uncertain enrollment publication prevents launch."
+            }
+          ],
+          "preconditions": [
+            "The existing Linux controller remains the only release selector; host profiles reference installation identity, not a second selected commit.",
+            "All installed WSL source/bundle entry paths pass the same pre-execution guard. Direct WSL-native terminal/MCP entry is included; caller flags/env cannot omit it.",
+            "Application-only route: never use it to admit fixed pre-install/status/enrollment/controller control. Actual packaged qualification entry is allowed only by matching fixture-scoped grant; production needs its distinct activation grant."
+          ],
+          "postconditions": [
+            "Existing selected/candidate/prior and active transaction semantics preserved.",
+            "No database access, daemon RPC/gateway implementation, lifecycle effect or sibling contract is introduced by resolving admission."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Verified selection, binding and fixed bootstrap",
+        "change": "new",
+        "details": "Implement sc1 selection and binding codecs in proposed src/shared/wsl-environment.ts with exact HLD fields and strict codecs. Proposed scripts/wsl-environment.ps1 is a Windows-only read-only observation/enrollment utility using current token SID, trusted system wsl.exe, WslGetDistributionConfiguration for registered mode and a versioned OS registration-state probe for registration identity. That documented API does not expose a registration GUID. The registration probe records the per-user registration key identity and opened backing-location identity, checks name/identity before and after the Linux probe and refuses unqualified layouts, duplicate/ambiguous registrations and replacement. No human-readable localized list output is treated as identity. Registry keys are routing observations, not proof against the controlling Windows account; combine them with the independently checked Linux anchor. Windows profile generation files live under a current-user-only local application directory, reject inherited broad write ACLs and reparse traversal, and use opened-handle identities, bounded reads, OS locking and compare-generation publication. No host Node prerequisite. Host probe launch uses fixed verified code, a scrubbed environment and explicit distribution/user argv with qualified Windows quoting; no shell interpolation/default context. S1 owns the reusable authenticated installer/bootstrap and owned Linux runtime admission independent of a daemon; S3 owns the later gateway/session and framing, consuming this authority. WslSelectionV1 contains no installation id/stateRoot; WslBindingV1 extends that exact selection only after durable explicit enrollment. The fixed bootstrap is authenticated from signed host/release inventory before execution, never a caller path or environment override. No selected application payload or daemon peer is required for observation/enrollment; installer role cannot run application traffic.",
+        "callSites": [
+          "src/shared/source-routing.ts",
+          "src/shared/owned-node-runtime.ts"
+        ]
+      },
+      {
+        "entity": "Linux installation enrollment and profile generations",
+        "change": "new",
+        "details": "Proposed src/shared/wsl-enrollment.ts owns explicit idempotent S1 enrollment, not daemon installation or release selection. A verified selection may have no binding. Under the intended canonical Linux user namespace, inspect the fixed owned enrollment index and paths with bounded descriptor-relative no-follow checks; unknown legacy/nonempty content, inaccessible metadata or a partial reservation is recovery, never positive absence or permission to overwrite. EnrollmentIntent binds UUID, expected selection/generation, authenticated bootstrap artifact and qualification/production purpose. Reserve a new private installation anchor/UUID with zero release pins and no selected payload before any host active-generation publication. One installation can serve multiple profiles; each committed profile generation has one installation and per-profile monotonic fencing, never a global generation comparison across profiles. No store open/adoption is allowed. Prepare exact pending host/Linux operation/digests, durably reserve Linux anchor, publish host pending state, confirm both read-backs, commit the Linux generation then host active pointer. One-sided/flush/rename uncertainty is fenced and inspectable by enrollment id; retry reconciles the same intent, not a second installation. A crash of the host does not authorize stale lock theft or automatic re-enrollment. Successful enrollment returns binding even while the application payload is absent. New boot reobserves capabilities without changing generation or reusing boot handles. S1 fixed observe/enroll utilities remain independent of S3/S5 and cannot execute arbitrary control/application commands.",
+        "callSites": [
+          "src/shared/source-installation.ts",
+          "src/shared/source-routing.ts"
+        ]
+      },
+      {
+        "entity": "WslEnvironmentObservation",
+        "change": "new",
+        "details": "Proposed scripts/wsl-environment-probe.sh and src/shared/wsl-environment.ts report only read-only native observations. Record exact host build/architecture, WSL executable/version/distro mode, Linux kernel/architecture/glibc/OS release, explicit effective UID/GID/home, boot id, root filesystem and actual mount topology for checkout/runtime/state/build/fixtures. Initial candidate is Windows11 x64 + WSL2 + Ubuntu24.04 amd64/glibc + Node22.22.1, but exact versions and mounted identities are unknown until native preflight. Require non-root user, WSL interoperability needed for live host context re-observation, Unix sockets/peer credentials, file locks/rename/fsync/no-follow and the reused Linux process capability prerequisites; probe capability availability only, leaving lifetime implementation/qualification to S2. Require current distro/user from explicit host launch and live Linux credentials, not WSL_DISTRO_NAME/WSL_INTEROP alone. Kernel WSL markers and environment hints trigger conservative detection; hints never grant support and a known WSL marker cannot be hidden by unsetting env. The initial qualified stock-kernel profile excludes unrecognized/custom kernels. Missing interop or unverifiable deployment yields unavailable. Stores/source/build/runtime/fixtures must resolve to WSL Linux ext4 with verified actual mount identity; reject DrvFS/9P/CIFS/NTFS, symlink escapes and nested foreign mounts. Windows registration/profile metadata itself may reside on host storage; it is never a backend or pressure fixture. Inventory commands may cold-start only the explicitly selected distribution; no install/convert/update/terminate/shutdown/default-user/default-distribution changes. Bounded host/Linux output is versioned JSON UTF-8, at most64KiB, diagnostics on stderr; record warm15s/cold120s observation budgets, and fail explicitly on timeout.",
+        "callSites": [
+          "src/shared/owned-node-runtime.ts",
+          "src/shared/source-installation.ts"
+        ]
+      },
+      {
+        "entity": "WslReleaseIdentityV1 and WslEvidenceV1",
+        "change": "new",
+        "details": "Implement exact sc2 canonical fingerprints, WslQualificationGrantV1, WslActivationGrantV1 and WslAdmissionRefV1 in proposed src/shared/wsl-runtime-admission.ts and src/shared/wsl-evidence.ts. Immutable execution subject covers source commit/tree/lock, archive/manifest, owned Node/npm, native/helper/build output, shipped protocol/schema/client inventory and admission-policy bytes. External signatures/grants/evidence/approval snapshots/delivery ledger records are separately hashed envelopes, excluded from their own execution subject. Freeze policy before measurement: it authorizes verified installer, isolated qualification and production roles and has no mutable public-enabled flag. Qualification grant is signed by the authenticated qualification role and binds artifact/environment/policy, exact installation/harness/fixture namespace and independent monotonic sequence/revocation floor. It admits actual guarded packaged entry paths after their Stories exist, including full daemon/client/gateway workloads inside that private qualification installation; it cannot target a production anchor or user data. Installer proof admits only fixed observe/enroll/status/install/recovery controls, never application execution. Production activation is a distinct signed role/domain naming unchanged measured bytes, matching environment/policy and a published delivery receipt digest; the existing release owner verifies full receipt/approval/evidence before signing. S1 verifies the generic signed activation envelope without importing S8 code or trusting a digest/actorsClosed assertion. Environment fingerprint covers stable host/WSL/kernel/distro/glibc/UID/home/registration/backing/mount/capability/tool-policy inputs; volatile boot/free-space/counters and designated per-case fixture identities remain independently checked live observations. Canonical sorted-key UTF-8, domain separation, duplicate-key rejection and fixed ordering have independent golden hashes. Existing Linux verifier only admits native/full-system-vm, and Darwin promotion is target-specific: define separate WSL evidence/grant verification without relabeling or weakening either. Source and bundle receipts keep distinct trust owners. Early S1 runtime evidence is partial; when later outputs change the frozen subject, S8 must rerun affected earlier cases against final bytes rather than relabel old evidence.",
+        "callSites": [
+          "src/shared/managed-release-trust.ts",
+          "src/daemon/managed-release-staging.ts",
+          "src/daemon/source-store-inspection.ts",
+          "src/shared/source-installation.ts"
+        ]
+      },
+      {
+        "entity": "Installed WSL admission and native build inventory",
+        "change": "invariant-change",
+        "details": "Before installed effects/imports/store access/fallback, select admission by verified role and current state. Fixed S1 installer/bootstrap observe/enroll/status paths verify their independent authenticated bootstrap/runtime and need no selected payload/daemon. Installed application source/bundle and direct WSL-native CLI/MCP paths require current enrolled binding, exact authenticated release/runtime, policy and either matching isolated qualification grant or production activation grant. Qualification is an actual packaged execution mode under trusted fixture authority, not a probe-only bypass and never an env-selected override. Production remains denied without its own grant. scripts/node-runtime-env.sh, scripts/insrc, scripts/insrc-mcp, scripts/daemon-ctl.sh and release/installer inventory guard their corresponding role before dispatch; preserve public filenames. src/bin/insrc-mcp.ts dynamic import stays behind admission; src/cli/index.tsx and src/daemon/index.ts defer effectful imports without relying on sibling import ordering. Fixed proposed src/bin/insrc-wsl-environment.ts exposes observe/enroll/verify/qualify developer/bootstrap operations only, not daemon command forwarding. ResolveSourceLaunch is application routing and cannot substitute for the independently trusted installer/controller route. Native candidate preparation runs npm ci/build in a fresh Linux-filesystem checkout with authenticated owned Node/npm and pinned native headers, never inside user stores. Inventory every actual native dependency from the lock/package tree (at least tree-sitter plus all shipped grammars, LMDB, LanceDB, DuckDB, fs-ext, keytar/libsecret and shipped helper executables), their resolved bytes/ELF architecture/linked libraries and compiler/build inputs; the existing five-module smoke is a subset, not sufficient AC1 proof. Load through the candidate's resolver, exercise parse/LMDB/Lance persistence/DuckDB query/flock, and isolate credential smoke in a disposable D-Bus/Secret Service session with synthetic data and confirmed deletion. Required executable inventory includes exact compiler/Python/Bash/Git/package binaries and native helpers; cloud CLI/Ollama availability is reported without credential contents or live LLM calls; full provider/workload behavior belongs to S4. Live S1 evidence requires no skipped required case and confirmed probe/fixture cleanup; a full Windows-host/WSL run is mandatory and bare Linux cannot substitute.",
+        "callSites": [
+          "src/bin/insrc-release-bootstrap.ts",
+          "src/bin/insrc-source-recovery.ts",
+          "src/cli/services/daemon.ts",
+          "src/cli/services/maintenance.ts",
+          "src/shared/source-routing.ts",
+          "src/shared/owned-node-runtime.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "implements",
+        "howDetails": "Implement the exact approved HLD r4 sc1 within this Story; details below specify its producer behavior. No sibling contract or implementation is adopted."
+      },
+      {
+        "contractId": "sc2",
+        "role": "implements",
+        "howDetails": "Implement the exact approved HLD r4 sc2 within this Story; details below specify its producer behavior. No sibling contract or implementation is adopted."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "WSL missing, stopped cold-start fails, host probe unavailable or unsupported mode/version",
+          "detection": "Trusted system executable/API lookup or bounded exit/status observation fails; registered mode is not2; host/Linux observation cannot be matched before deadline. Never infer success from a process spawn or env hint.",
+          "response": "Return wsl-unavailable or unqualified with the failed stage/HRESULT/exit and bounded stderr. Do not install, convert, elevate, change defaults or try another distro/user/runtime. A timed-out probe stays owned until closure is confirmed; unresolved Linux descendants keep the qualification run fenced.",
+          "userImpact": "Setup/launch is unavailable with an actionable capability report; previous installation/data and unrelated WSL work remain intact.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Wrong/replaced registration, SID, Linux user/home, installation anchor or profile generation",
+          "detection": "Compare current token SID and version-qualified registration observation before/after the explicit Linux probe; effective UID/home/private anchor and current generation differ from the immutable binding or read-back digest.",
+          "response": "Return wrong-context, keep original binding/evidence, and require explicit enrollment of a new generation. Never rewrite a remembered name into a new registration or adopt stores silently.",
+          "userImpact": "User must select and enroll the intended environment; no request reaches a substitute installation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Unsafe private storage, alias or host-mounted backend path",
+          "detection": "Opened-handle ACL/owner/reparse and final-path/file-identity checks on Windows, and descriptor no-follow/owner/link/size/filesystem/mount checks on Linux, fail or change during use. Bounded decoding detects duplicate keys, overflows or unknown required schema.",
+          "response": "Return wrong-context, unsafe-storage or version-unsupported before publication or installed execution. Preserve conflicting bytes for bounded diagnostics; do not fix permissions, follow an alias or delete unknown content automatically.",
+          "userImpact": "No launch or enrollment until storage/context is repaired explicitly; no user data is touched.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Concurrent enrollment, failure after rename/flush, or one-sided host/Linux commit",
+          "detection": "Expected profile generation or operation/digest comparison fails; pending records remain; write/flush/rename acknowledgement is missing; read-back shows a pending/committed state that does not match both sides.",
+          "response": "Return conflict before effects or uncertain-after-write/recovery-required after possible publication. Resume inspection only for the same operation id and digests, fencing older generations at the Linux anchor. No blind retry, rollback to an older authority or distributed-atomicity claim.",
+          "userImpact": "Enrollment may need explicit reconciliation; installed admission remains closed until a single consistent generation is proven.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Runtime/native files, release authority, qualification policy or trust floor drifts",
+          "detection": "Re-run existing release/channel/pin and owned Node/npm archive/inventory verification; compare canonical runtime/native/helper/output hashes, expected target/ABI and authenticated WSL deployment policy. Source transaction remains pending or selector changes during admission.",
+          "response": "Return runtime-mismatch, unqualified or recovery-required. Revalidate under the selected authority; no ambient Node/npm, launch-time npm rebuild, unsigned evidence promotion or fallback on undefined source route.",
+          "userImpact": "Start/setup cannot execute the changed candidate; prior data/release evidence is retained for the owning controller.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Required native build/load, filesystem primitive, keyring fixture or helper capability fails",
+          "detection": "Serial candidate build/native/behavior cases record actual exit/result plus output fingerprints; expected required case set is not identical, a case skips/unavailable, ABI/linked library differs or the owning runner cannot confirm all probe children/fixture work ended.",
+          "response": "Record fail/unavailable in sc2 with logs and actorsClosed:false where appropriate; keep candidate qualification and public support disabled. No Linux-host pass, provisioning script, module import subset or native-Windows fixture substitutes.",
+          "userImpact": "A precise missing component/capability is reported, without an unsupported launch or false pass.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Probe output/arguments are malformed, oversized, spoofed, injected or environment-contaminated",
+          "detection": "Strict64KiB versioned UTF-8 framing/codec, required nonce/context pairing, fixed verified entry identity, Windows argv round-trip vectors, scrubbed environment and stderr/stdout separation fail. PATH/WSLENV/loader/npm variables cannot redirect the fixed probe.",
+          "response": "Return invalid-observation and preserve bounded diagnostics; no eval/shell construction or execution of candidate/package hooks from an untrusted observation. Release verification precedes executable candidate work.",
+          "userImpact": "Setup refuses with the failed boundary, without running injected commands or disclosing credentials.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Installer, qualification or production authority is used in the wrong role",
+          "detection": "Strict signed envelope domain/key/floor plus anchor purpose/harness/fixture/live subject comparison.",
+          "response": "Return the shared unqualified/grant-invalid mapping before effectful imports. Keep current artifacts/state; no env override or candidate-to-production key promotion.",
+          "userImpact": "Authentic candidate code remains isolated; production cannot be enabled by a test or pass file.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Two Windows profiles refer to one existing Linux installation",
+          "expected": "Each immutable binding has its own profile generation; both reference the same private installation UUID and existing single Linux selector. Enrollment does not create a second daemon/store owner."
+        },
+        {
+          "input": "A valid current profile and unchanged environment after WSL restart",
+          "expected": "Re-observe a fresh boot and capabilities. Stable environment fingerprint excludes boot id, process ids, mount ids/device numbering, uptime and free-space counters; retain those only in the live report. Stable filesystem UUID/backing registration identity and normalized topology remain fingerprinted. Never reuse boot-specific admission/actor handles."
+        },
+        {
+          "input": "Distribution/user identifiers or Linux paths contain spaces or supported Unicode",
+          "expected": "Use tested separate-argv Windows quoting and strict value validation. Preserve case/Unicode per each OS identity contract; reject control/option-confusable or unroundtrippable values explicitly. Never normalize two distinct registrations or Linux paths into one identity."
+        },
+        {
+          "input": "A valid stopped distribution is explicitly selected for observation",
+          "expected": "It may be cold-started solely for the requested bounded read-only probe under the explicit non-root user; no default-distribution change or global WSL termination occurs. Record actual cold-start time and owned probe closure."
+        },
+        {
+          "input": "WSL-native CLI/MCP or a remote extension host avoids the Windows gateway",
+          "expected": "It still runs the installed environment/release guard, including fresh Windows registration observation through qualified interop. Direct Unix IPC is not an exemption. Disabled/unavailable interop refuses in the initial profile."
+        },
+        {
+          "input": "Bare Linux or supported macOS with no WSL context",
+          "expected": "Existing runtime qualification and routing remain unchanged. WSL env hints on a non-WSL kernel cannot enable WSL or force another runtime; contradictory observations refuse the WSL request."
+        },
+        {
+          "input": "A qualification-only source candidate before later Epic stories exist",
+          "expected": "Before later Stories exist, only their implemented S1 runtime preparation/probes can run. The same scoped signed qualification role later admits actual guarded packaged paths in the named private fixture installation; it never opens production/user stores or substitutes partial S1 evidence for S2–S8/T7 delivery proof."
+        },
+        {
+          "input": "Fresh selection or healthy empty enrolled anchor",
+          "expected": "S1 observation/enrollment uses fixed installer authority without daemon/payload. A healthy empty anchor has zero pins; partial/legacy/inaccessible state is recovery, never absence/adoption."
+        },
+        {
+          "input": "Qualification succeeds but public activation grant is absent",
+          "expected": "Keep production denied. Final release owner adds external signed activation after published receipt for unchanged measured subject; no policy flag or package byte edit is allowed."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Installed source/runtime authority never falls back to system Node/npm and never rebuilds native packages during launch.",
+          "source": "c3"
+        },
+        {
+          "text": "The Linux selected/prior/candidate controller and active transaction journal remain the only source release authority; no Windows profile selects a second release.",
+          "source": "c4"
+        },
+        {
+          "text": "Linux/macOS runtime and launch behavior remains qualified separately; generic Linux evidence cannot enable WSL and qualification-only keys cannot authorize production.",
+          "source": "c5"
+        },
+        {
+          "text": "The daemon remains the only store owner; probes use disposable fixtures and never inspect/copy live databases or credentials.",
+          "source": "c1"
+        },
+        {
+          "text": "WSL/native evidence never authorizes managed-temp mutation or satisfies the old native-Windows/NTFS T7 contract; reconciliation belongs to S8 and the cleanup owner.",
+          "source": "c2"
+        },
+        {
+          "text": "Apply approved HLD r4 role/mode/scoped ownership and shared schema boundaries. Installer control is not application authority; lifecycle completion is not published delivery. Native evidence remains unverified and no WSL destructive cleanup is enabled.",
+          "source": "c90"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing TypeScript node:test + node:assert/strict *.test.ts suites under src/shared/__tests__, scripts/__tests__ and src/daemon/__tests__. Run through the owned npm test coordinator under Node22.22.1+ within22.x, with exact selectors and bounded retained child ownership as documented in docs/testing.md. Native WSL cases run inside the actual Windows VM's selected WSL distribution with fixture/source/state/build roots on Linux ext4; host-only or mocked tests do not establish native qualification.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Prove sc1/sc2 decoding and canonical cross-language assets without requiring a live VM.",
+          "subjects": [
+            "contract: WSL V1 schemas preserve HLD fields and reject malformed or unknown authority",
+            "contract: WSL fingerprints distinguish stable context and exact artifact inputs"
+          ],
+          "fixturesNeeded": [
+            "Release-owned V1 schemas and positive/negative golden JSON vectors for future Node/JVM/Shell consumers; duplicate keys/Unicode/integer/size cases.",
+            "No concrete profile versions are enabled by fixture vectors."
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Test real domain decisions with independent expected outcomes: wrong context, stable identity and missing evidence must refuse before effects.",
+          "subjects": [
+            "unit: WSL admission rejects mismatched registration user runtime and qualification",
+            "unit: WSL detection cannot be bypassed by removing or forging environment hints"
+          ],
+          "fixturesNeeded": [
+            "Immutable host/Linux observation fixtures with differing SID, registration/backing identity, UID/home/install/generation/kernel/filesystem/runtime/native/policy digests.",
+            "Independent expected canonical digest vectors, boot/mount-number changes and distinct stable topology changes; no self-generated expected hashes."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise actual private files, publication faults, concurrent enrollment and installed entry boundaries, with process execution/store-open sentinels.",
+          "subjects": [
+            "integration: WSL enrollment fences concurrent and interrupted generations",
+            "integration: installed WSL entries refuse before fallback or startup effects",
+            "integration: WSL qualification evidence cannot promote production support"
+          ],
+          "fixturesNeeded": [
+            "Owned disposable Linux directories and native Windows ACL/reparse/profile files; publication fault points before/after writes/flush/rename and read-back mismatches on both sides.",
+            "Exact installed source and managed entry matrix, direct compiled daemon/MCP/CLI paths, no-ambient-runtime execution sentinels, clean/corrupt/active/absent source selectors.",
+            "Separate qualification and production key fixtures with genuine existing trust verification; candidate receipt/unsigned pass/false closure/wrong artifact tests. Native Windows ACL/quoting cases are required, not marked pass from Linux substitutes."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Prove the real host/WSL tuple and runtime preparation, full native dependency inventory and explicit refusals. Pending management access is unavailable coverage, not skip/pass.",
+          "subjects": [
+            "live: Windows WSL preflight records the exact supported Linux environment",
+            "live: WSL owned runtime builds and exercises all required native components",
+            "live: Windows WSL selection rejects wrong context and unavailable capabilities"
+          ],
+          "fixturesNeeded": [
+            "Read-only Windows token/WSL/API/registration inventory, actual distro mode/version/user/home/kernel/glibc/interop/mount identities and capabilities; exact proposal matched before build admission.",
+            "Fresh exact-commit Linux-filesystem checkout and authenticated owned Node22.22.1/npm/native-header archives; compiler/Python/tool versions; lock/build/module/helper/linked-library digests.",
+            "Disposable parser/LMDB/Lance/DuckDB/flock fixtures and isolated D-Bus/Secret Service with synthetic credential CRUD; logs/cleanup proofs outside fixtures. Serial provider inventory only; no live LLM work.",
+            "Dedicated test profiles/registrations with restored defaults; use the existing wrong-distro/user context where available or disposable explicitly authorized fixture enrollment. Do not terminate or alter the user's distribution to simulate failure. Missing-WSL failure can be exercised in an isolated host-probe fixture, with actual native unavailable/error mapping verified.",
+            "Exact run/case/input/output hashes, expected/observed outcomes, runner ownership and confirmed child/fixture closure; no skipped required cases. No actual host WSL values known at design time."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Preserve current runtime/entry and target authority behavior on existing platforms while WSL admission is introduced.",
+          "subjects": [
+            "integration: WSL guards preserve qualified Linux and macOS runtime selection"
+          ],
+          "fixturesNeeded": [
+            "Existing scripts/__tests__/node-runtime-policy.test.ts, node-runtime-store.test.ts, node-runtime-bootstrap-native.test.ts, node-runtime-cli-native.test.ts, node-runtime-shell-native.test.ts, node-runtime-python-native.test.ts, node-runtime-migration-native.test.ts, node-runtime-packaging.test.ts and source-consumers-native.test.ts.",
+            "Existing source selected/prior/candidate/recovery fixtures and owned-runtime/CLI/MCP launch regressions; Windows IDE provisioner refusal remains until S6/S7 implement their integration.",
+            "Actual supported macOS runtime regression host evidence where native semantics are affected; do not label a Linux-host fixture as a Darwin native pass. Unchanged historical qualified evidence stays commit-scoped."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove fresh/empty/stopped contexts and cross-host publication failures without mistaking errors for absence.",
+          "subjects": [
+            "integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors"
+          ],
+          "fixturesNeeded": [
+            "Fixed authenticated bootstrap and owned-runtime fixture; no application payload/socket; legacy/nonempty/denied/one-sided anchor sentinels.",
+            "Fault injection at Linux reserve, host pending/active publish and read-back, two profiles with independent generations."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Verify exact independent golden signed envelopes and canonical subjects; no self-referential fingerprint.",
+          "subjects": [
+            "contract: WSL grants admit full isolated paths without measured policy edits"
+          ],
+          "fixturesNeeded": [
+            "Separate installer/qualification/production keys/domains/floors; same payload/policy bytes, external evidence/grants excluded.",
+            "Wrong anchor purpose/installation/harness/namespace, changed environment/bytes, stale sequence and missing receipt-reference vectors."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "live: Windows WSL preflight records the exact supported Linux environment",
+            "live: WSL owned runtime builds and exercises all required native components",
+            "contract: WSL fingerprints distinguish stable context and exact artifact inputs",
+            "integration: WSL qualification evidence cannot promote production support",
+            "integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+            "contract: WSL grants admit full isolated paths without measured policy edits"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "contract: WSL V1 schemas preserve HLD fields and reject malformed or unknown authority",
+            "unit: WSL admission rejects mismatched registration user runtime and qualification",
+            "unit: WSL detection cannot be bypassed by removing or forging environment hints",
+            "integration: WSL enrollment fences concurrent and interrupted generations",
+            "integration: installed WSL entries refuse before fallback or startup effects",
+            "live: Windows WSL selection rejects wrong context and unavailable capabilities",
+            "integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors",
+            "contract: WSL grants admit full isolated paths without measured policy edits"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "integration: WSL guards preserve qualified Linux and macOS runtime selection",
+            "integration: WSL qualification evidence cannot promote production support"
+          ]
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Immutable selection and private enrollment with role-specific codecs",
+        "oneLineSummary": "Use explicit S1 snapshots, fixed authenticated bootstrap and separate signed admission envelopes.",
+        "approach": "Preserve existing release/runtime owner and add bounded versioned selection/binding/evidence/grant codecs. Enrollment reserves an empty private anchor with recoverable generation publication; qualification uses actual guarded fixture paths and production uses distinct external activation over unchanged measured bytes. Apply all exact approved HLD r4 contracts: independent non-daemon control, isolated actual candidate execution, typed historical status/inspection, persistent-owner commit, shared wire/errors and receipt-gated delivery as relevant to this Story. No implementation or native pass is implied.",
+        "pros": [
+          "Selection/enrollment requires no live daemon or selected payload.",
+          "Canonical signed roles keep exact proof and production authority separate without altering native Linux/Darwin lanes."
+        ],
+        "cons": [
+          "Windows ACL/registration/durability and WSL runtime/native inventory require real native proof."
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Generated schema-first admission domain",
+        "oneLineSummary": "Generate selection/enrollment/grant codecs and language assets from one declarative schema pipeline.",
+        "approach": "Keep the same approved S1 contracts and trust/role semantics, but introduce a schema code-generation toolchain for host/Linux/JVM artifacts and validation. The fixed bootstrap consumes generated codecs; enrollment and immutable production promotion still require the same native capability proofs.",
+        "pros": [
+          "One declarative schema can reduce hand-maintained cross-language codec drift."
+        ],
+        "cons": [
+          "A new generator/build bootstrap and its exact outputs/toolchain need independent qualification before it can authorize runtime preparation.",
+          "Current code uses explicit typed modules and existing trust owners; generator integration is additional unproven capability."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Both options preserve r4 semantics. The generated-schema option introduces a new generator/bootstrap trust and output qualification surface; explicit typed codecs can reuse current trust/native boundaries and independently cross-decode the same required vectors."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "erDefinition": {
+      "id": "wsl-s1-selection-subject-and-enrollment",
+      "narrative": "S1 separates verified selection from a committed installation binding; enrolled empty anchors have zero pins until install. Many qualification runs refer to one exact immutable measured subject and its enrolled generation/pin. Publication is outside S1 ownership.",
+      "classes": {
+        "LinuxInstallation": {
+          "description": "One private Linux installation anchor/controller, including an enrolled installation with no selected payload. The optional selected fingerprint names exactly one retained pin when installed.",
+          "attributes": {
+            "installationId": {
+              "description": "Persistent installation enrollment identity.",
+              "range": "string",
+              "identifier": true,
+              "required": true
+            },
+            "selectedReleaseFingerprint": {
+              "description": "Optional until S5 installs a payload; when present names exactly one retained pin. Absence alone is not an authoritative status observation.",
+              "range": "string",
+              "required": false
+            },
+            "profiles": {
+              "description": "Zero or more enrolled current/historical profile generations; each bound generation refers to exactly this installation.",
+              "range": "BoundWslProfile",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            },
+            "releasePins": {
+              "description": "Zero or more installation-owned pins; fresh enrolled anchor may have none. Installed state has exactly one selected pin.",
+              "range": "VerifiedLinuxReleasePin",
+              "required": false,
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        },
+        "BoundWslProfile": {
+          "description": "An enrolled immutable profile-generation snapshot, excluding incomplete/unbound host profile metadata.",
+          "attributes": {
+            "bindingId": {
+              "description": "Identity of the enrolled profile generation and installation binding.",
+              "range": "string",
+              "identifier": true,
+              "required": true
+            },
+            "profileId": {
+              "description": "Windows user's logical profile identity.",
+              "range": "string",
+              "required": true
+            },
+            "generation": {
+              "description": "Immutable generation used for admission and evidence.",
+              "range": "integer",
+              "required": true
+            },
+            "qualifications": {
+              "description": "Zero or more run records; every record belongs to this enrolled profile generation.",
+              "range": "WslQualification",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        },
+        "VerifiedLinuxReleasePin": {
+          "description": "Private retained pin owned by one installation; several pins may refer to identical package bytes without sharing installation authority.",
+          "attributes": {
+            "pinId": {
+              "description": "Per-installation retained-pin identity.",
+              "range": "string",
+              "identifier": true,
+              "required": true
+            },
+            "artifactFingerprint": {
+              "description": "Exact authenticated source/package/runtime/native fingerprint.",
+              "range": "string",
+              "required": true
+            },
+            "qualifications": {
+              "description": "Zero or more run records; every record names this exact retained pin.",
+              "range": "WslQualification",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        },
+        "WslQualification": {
+          "description": "Immutable evidence joining exactly one bound profile generation and one release pin, as expressed by the two owning collections.",
+          "attributes": {
+            "evidenceId": {
+              "description": "Content-addressed run/evidence identity.",
+              "range": "string",
+              "identifier": true,
+              "required": true
+            },
+            "environmentFingerprint": {
+              "description": "Observed Windows/WSL/kernel/distribution/user/filesystem tuple.",
+              "range": "string",
+              "required": true
+            },
+            "artifactFingerprint": {
+              "description": "Matches the release pin's exact executable fingerprint.",
+              "range": "string",
+              "required": true
+            }
+          }
+        },
+        "VerifiedWslSelection": {
+          "description": "Verified immutable pre-enrollment host selection; no daemon/payload/installation binding is inferred.",
+          "attributes": {
+            "selectionId": {
+              "description": "Private profile/generation identity after current registration/user verification.",
+              "range": "string",
+              "identifier": true,
+              "required": true
+            },
+            "binding": {
+              "description": "Zero or one committed enrolled generation. Interrupted enrollment is recovery, not a second binding.",
+              "range": "BoundWslProfile",
+              "maximum_cardinality": 1
+            }
+          }
+        },
+        "MeasuredExecutionSubject": {
+          "description": "Immutable artifact/environment/admission-policy subject, excluding external authorization/evidence envelopes.",
+          "attributes": {
+            "subjectDigest": {
+              "description": "Domain-separated canonical digest over exact measured inputs.",
+              "range": "string",
+              "identifier": true,
+              "required": true
+            },
+            "qualifications": {
+              "description": "Zero or more run records. Each run refers to exactly this one measured subject, as well as its enrolled generation and retained pin.",
+              "range": "WslQualification",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        }
+      }
+    },
+    "sequenceDefinition": {
+      "id": "wsl-s1-r4-contract-flow",
+      "narrative": "S1 fixed installer admission and explicit enrollment do not need a daemon or selected application. Native preparation/probes remain bounded isolated evidence; matching qualification grants later admit actual packaged product paths, while production requires a distinct external activation grant.",
+      "participants": [
+        {
+          "id": "host",
+          "label": "Explicit host selection",
+          "description": "Verifies current Windows owner, registration and selected non-root Linux user; no default context."
+        },
+        {
+          "id": "bootstrap",
+          "label": "S1 trusted bootstrap",
+          "description": "Authenticated fixed code/owned runtime with installer role, independent of daemon readiness."
+        },
+        {
+          "id": "enrollment",
+          "label": "Private enrollment state",
+          "description": "Owns expected per-profile generation, pending digest/UUID and recoverable private anchor reservation."
+        },
+        {
+          "id": "admission",
+          "label": "S1 subject / grant verifier",
+          "description": "Owns immutable fingerprint and strict domain/key/floor/fixture/production authorization checks."
+        },
+        {
+          "id": "probe",
+          "label": "Owned native fixture",
+          "description": "Exact Windows-host WSL runtime/native preparation and per-case closure, not production support."
+        }
+      ],
+      "messages": [
+        {
+          "from": "host",
+          "to": "bootstrap",
+          "label": "Verify selection and installer/runtime authority",
+          "description": "Separate argv, safe canonical namespace and independently observed UID/registration/boot; no application launch.",
+          "kind": "call"
+        },
+        {
+          "from": "bootstrap",
+          "to": "enrollment",
+          "label": "Inspect exact namespace; reject partial/legacy uncertainty",
+          "description": "No daemon socket or application payload prerequisite and no automatic adoption/overwrite.",
+          "kind": "call"
+        },
+        {
+          "from": "host",
+          "to": "enrollment",
+          "label": "Explicit enrollment id / expected generation",
+          "description": "User-intended context only; qualification/production purpose is explicit.",
+          "kind": "call"
+        },
+        {
+          "from": "enrollment",
+          "to": "enrollment",
+          "label": "Durably reserve empty Linux anchor before host active pointer",
+          "description": "Linux pending/commit and host publication/read-back uncertainty remains fenced.",
+          "kind": "call"
+        },
+        {
+          "from": "enrollment",
+          "to": "host",
+          "label": "Return committed binding or recoverable pending state",
+          "description": "Zero pins/selected payload is valid; each profile has independent generation fencing.",
+          "kind": "return"
+        },
+        {
+          "from": "host",
+          "to": "admission",
+          "label": "Resolve exact role and frozen measured subject",
+          "description": "Artifact includes policy/build/native/schema inputs; external evidence/grants are separate envelopes.",
+          "kind": "call"
+        },
+        {
+          "from": "admission",
+          "to": "probe",
+          "label": "Authorize bounded isolated preparation/probe",
+          "description": "Fixed installer preparation and exact scoped signed qualification execution use their own admission rules.",
+          "kind": "call"
+        },
+        {
+          "from": "probe",
+          "to": "admission",
+          "label": "Record exact native case results and owned closure",
+          "description": "Unavailable/failed/skipped/uncertain closure never becomes passed qualification.",
+          "kind": "return"
+        },
+        {
+          "from": "host",
+          "to": "admission",
+          "label": "Later guarded packaged application admission",
+          "description": "Matching fixture grant allows actual paths after implementation; production requires separate external activation for unchanged bytes.",
+          "kind": "call"
+        },
+        {
+          "from": "admission",
+          "to": "host",
+          "label": "Admit exact scope or refuse before imports/effects",
+          "description": "No edited public-enable flag, env bypass, ambient runtime or S8 code dependency.",
+          "kind": "return"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/er-model.html",
+        "title": "ER model"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/shared/owned-node-runtime.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/shared/source-routing.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "scripts/linux-daemon-qualification.mjs"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/shared/source-installation.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/shared/managed-release-trust.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/shared/managed-daemon-installation.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "src/bin/insrc-runtime-smoke.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "scripts/node-runtime-policy.mjs"
+    },
+    {
+      "id": "c11",
+      "kind": "doc",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "c12",
+      "kind": "analyze-bundle",
+      "ref": "S1 structural-map: six probes; source-routing and owned runtime import/profile inventory; managed path corrected in supplemental pass; graph indexed 2026-12-05."
+    },
+    {
+      "id": "c13",
+      "kind": "analyze-bundle",
+      "ref": "S1 discovery: seven probes; WSL symbols/model/callers/literals/test/managed module profiles; graph and inferred-caller limits retained."
+    },
+    {
+      "id": "c14",
+      "kind": "analyze-bundle",
+      "ref": "S1 signed Linux qualification capability reuse-check",
+      "quotedText": "Partial-match: Linux artifact/evidence primitives exist; Windows/WSL context binding is not established."
+    },
+    {
+      "id": "c15",
+      "kind": "doc",
+      "ref": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands"
+    },
+    {
+      "id": "c16",
+      "kind": "doc",
+      "ref": "https://learn.microsoft.com/en-us/windows/win32/api/wslapi/nf-wslapi-wslgetdistributionconfiguration"
+    },
+    {
+      "id": "c17",
+      "kind": "doc",
+      "ref": "https://learn.microsoft.com/en-us/windows/wsl/filesystems"
+    },
+    {
+      "id": "c18",
+      "kind": "doc",
+      "ref": "https://learn.microsoft.com/en-us/windows/wsl/wsl-config"
+    },
+    {
+      "id": "c19",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/hld-self-check-2026-12-06.json"
+    },
+    {
+      "id": "c20",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/design-self-check-2026-12-06.json"
+    },
+    {
+      "id": "c21",
+      "kind": "code",
+      "ref": "scripts/daemon-ctl.sh"
+    },
+    {
+      "id": "c22",
+      "kind": "code",
+      "ref": "src/bin/insrc-mcp.ts"
+    },
+    {
+      "id": "c23",
+      "kind": "code",
+      "ref": "src/daemon/index.ts"
+    },
+    {
+      "id": "c24",
+      "kind": "code",
+      "ref": "src/cli/index.tsx"
+    },
+    {
+      "id": "c25",
+      "kind": "stakeholder",
+      "ref": ".insrc/artifacts/DEF-b96c401021db48d8.feedback.jsonl",
+      "quotedText": "Windows implementation relies on WSL being installed and available. The daemon runs within the WSL environment, hence the simulation should use WSL not direct windows filesystem."
+    },
+    {
+      "id": "c26",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DEF.md"
+    },
+    {
+      "id": "c90",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c91",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-CORRECTIONS.md"
+    },
+    {
+      "id": "c92",
+      "kind": "analyze-bundle",
+      "ref": "s1"
+    },
+    {
+      "id": "c129",
+      "kind": "code",
+      "ref": "src/shared/source-actor-client.ts"
+    },
+    {
+      "id": "c130",
+      "kind": "code",
+      "ref": "src/shared/ipc-client.ts"
+    },
+    {
+      "id": "c131",
+      "kind": "code",
+      "ref": "vscode-plugin/src/daemon/controller.ts"
+    },
+    {
+      "id": "c132",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt"
+    },
+    {
+      "id": "c133",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt"
+    },
+    {
+      "id": "c134",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts"
+    }
+  ]
+}

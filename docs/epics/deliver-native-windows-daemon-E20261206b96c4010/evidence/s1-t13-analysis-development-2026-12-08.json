@@ -1,0 +1,171 @@
+{
+  "entry": {
+    "report": {
+      "completeness": {
+        "complete": false,
+        "incomplete": [
+          {
+            "sourceId": "import.graph [e2]",
+            "sourceKind": "lookup",
+            "reason": "completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 18 relationships point at files an ignore rule excludes; 123 relationships have not been attempted by the cross-file pass"
+          }
+        ],
+        "failed": [],
+        "basisNotes": [
+          "Entry points are recognised by file name, and by a marker anywhere in a file, which is read from disk once the index confirms it holds the file; a file the index cannot confirm is named as not covered.",
+          "this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 18 relationships point at files an ignore rule excludes; 123 relationships have not been attempted by the cross-file pass"
+        ]
+      },
+      "measure": {
+        "source": "lookup-results",
+        "items": 2,
+        "files": 2,
+        "characters": 1629,
+        "size": "S",
+        "determined": true,
+        "sizeHint": "M"
+      },
+      "scope": {
+        "kind": "file",
+        "value": "/home/subho/work/dev/insors/insrc/src/daemon/index.ts",
+        "named": "request"
+      },
+      "handling": {
+        "method": "single-pass",
+        "parts": 1,
+        "notCovered": [],
+        "budgets": [
+          {
+            "unit": "chars",
+            "limit": 60000,
+            "source": "default",
+            "basis": "default",
+            "inputSize": 13945
+          }
+        ]
+      }
+    },
+    "meta": {
+      "mode": "run",
+      "shaper": "code",
+      "toolCalls": 2,
+      "modelId": "client",
+      "emptyLayers": [
+        "artefacts",
+        "upstream"
+      ],
+      "schemaVersion": 2,
+      "repoLastIndexedAt": 1796746653714
+    },
+    "probes": "Classified intent:\n```json\n{\n  \"target\": \"code\",\n  \"focused\": true,\n  \"focus\": \"Map the daemon entry imports and pre-import/startup composition using deterministic file and import graph probes. Previous broad capability probe stalled; existing daemon has been restored through its installed detached CLI start helper.\",\n  \"scopeRef\": {\n    \"kind\": \"file\",\n    \"value\": \"/home/subho/work/dev/insors/insrc/src/daemon/index.ts\"\n  },\n  \"reasoning\": \"MCP structured request: Map the daemon entry imports and pre-import/startup composition using deterministic file and import graph probes. Previous broad capability probe stalled; existing daemon has been restored through its installed detached CLI start helper.\",\n  \"scopeSource\": \"request\",\n  \"context\": \"Approved S1 T13 admitted. Preserve daemon index.js, IPC, registry and native behavior. Earlier tool calls timed out and provide no completed bundle. Direct source reads found effectful static imports and one central worker launcher. T13 work is uncommitted.\",\n  \"scope\": \"S\"\n}\n```\n\nBackground context from the caller (it is background only and never changes what the bundle is about): Approved S1 T13 admitted. Preserve daemon index.js, IPC, registry and native behavior. Earlier tool calls timed out and provide no completed bundle. Direct source reads found effectful static imports and one central worker launcher. T13 work is uncommitted.\n\nAnswer type: structural-map\nSynthesis hint: Inspect only daemon index file imports, structural exports and tests. Distinguish the newly thin facade from its dynamic main body; use direct source reads for unindexed changes and worker context relationships. The broad capability query failed and is not evidence.\n\nExecuted explorations (2):\n\n### e1 :: module.profile\npurpose: Profile the public daemon entry file and current exports/entry behavior.\noutput:\n```json\n{\n  \"type\": \"module.profile\",\n  \"completeness\": {\n    \"complete\": true,\n    \"total\": 1,\n    \"returned\": 1,\n    \"basis\": \"filesystem\",\n    \"basisNote\": \"Entry points are recognised by file name, and by a marker anywhere in a file, which is read from disk once the index confirms it holds the file; a file the index cannot confirm is named as not covered.\"\n  },\n  \"profile\": {\n    \"path\": \"/home/subho/work/dev/insors/insrc/src/daemon/index.ts\",\n    \"kind\": \"file\",\n    \"subdirs\": [],\n    \"filesInDir\": [\n      {\n        \"file\": \"/home/subho/work/dev/insors/insrc/src/daemon/index.ts\",\n        \"language\": \"typescript\",\n        \"bytes\": 466,\n        \"kind\": \"file\"\n      }\n    ],\n    \"exports\": [],\n    \"entrypoints\": [\n      \"/home/subho/work/dev/insors/insrc/src/daemon/index.ts\"\n    ],\n    \"entityCount\": 0,\n    \"totalBytes\": 466\n  }\n}\n```\n\n### e2 :: import.graph\npurpose: Inspect dependencies and importers of the daemon entry; compare graph evidence with the actual source.\noutput:\n```json\n{\n  \"type\": \"import.graph\",\n  \"completeness\": {\n    \"complete\": false,\n    \"total\": 1,\n    \"returned\": 1,\n    \"basis\": \"graph\",\n    \"basisNote\": \"this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 18 relationships point at files an ignore rule excludes; 123 relationships have not been attempted by the cross-file pass\"\n  },\n  \"summary\": {\n    \"target\": \"/home/subho/work/dev/insors/insrc/src/daemon/index.ts\",\n    \"topImporters\": [],\n    \"topImportees\": [\n      {\n        \"file\": \"/home/subho/work/dev/insors/insrc/src/shared/wsl-entry-admission.ts\",\n        \"edges\": 1,\n        \"evidence\": {\n          \"extracted\": 1\n        }\n      }\n    ],\n    \"totalInDegree\": 0,\n    \"totalOutDegree\": 1\n  }\n}\n```\n\nCompose the AnalyzeContextBundle now. Emit the seven layers as strings. First char `{`, no markdown fence, no prose intro. Every string non-empty unless the layer's contract says empty is allowed (upstream = empty in run-mode). No claim without an exploration output."
+  },
+  "worker": {
+    "report": {
+      "completeness": {
+        "complete": false,
+        "incomplete": [
+          {
+            "sourceId": "import.graph [e2]",
+            "sourceKind": "lookup",
+            "reason": "completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 18 relationships point at files an ignore rule excludes; 97 relationships have not been attempted by the cross-file pass"
+          },
+          {
+            "sourceId": "usage.example [e3]",
+            "sourceKind": "lookup",
+            "reason": "skipped 4 other entities named startWorker (the name is ambiguous and only the callers of /home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts:81 were read)"
+          }
+        ],
+        "failed": [],
+        "basisNotes": [
+          "Entry points are recognised by file name, and by a marker anywhere in a file, which is read from disk once the index confirms it holds the file; a file the index cannot confirm is named as not covered.",
+          "this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 18 relationships point at files an ignore rule excludes; 97 relationships have not been attempted by the cross-file pass"
+        ]
+      },
+      "measure": {
+        "source": "lookup-results",
+        "items": 30,
+        "files": 23,
+        "characters": 9398,
+        "size": "M",
+        "determined": true,
+        "sizeHint": "M"
+      },
+      "scope": {
+        "kind": "file",
+        "value": "/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts",
+        "named": "request"
+      },
+      "handling": {
+        "method": "partitioned",
+        "parts": 1,
+        "partitionedBy": "directory",
+        "notCovered": [],
+        "budgets": [
+          {
+            "unit": "chars",
+            "limit": 60000,
+            "source": "default",
+            "basis": "default",
+            "inputSize": 7028
+          }
+        ],
+        "trigger": "size",
+        "combineStages": 0
+      }
+    },
+    "meta": {
+      "mode": "run",
+      "shaper": "code",
+      "toolCalls": 3,
+      "modelId": "client",
+      "emptyLayers": [
+        "artefacts",
+        "upstream"
+      ],
+      "schemaVersion": 2,
+      "repoLastIndexedAt": 1796746653714
+    },
+    "probes": "Classified intent:\n```json\n{\n  \"target\": \"code\",\n  \"focused\": true,\n  \"focus\": \"How is the central daemon worker launcher used and what imports/owners does it depend on? Use deterministic profile, import graph and startWorker usage probes to cross-check the T13 WSL bootstrap/queued shutdown change against existing supervisor and session ownership.\",\n  \"scopeRef\": {\n    \"kind\": \"file\",\n    \"value\": \"/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts\"\n  },\n  \"reasoning\": \"MCP structured request: How is the central daemon worker launcher used and what imports/owners does it depend on? Use deterministic profile, import graph and startWorker usage probes to cross-check the T13 WSL bootstrap/queued shutdown change against existing supervisor and session ownership.\",\n  \"scopeSource\": \"request\",\n  \"context\": \"Approved S1 T13. Native branch stays existing; WSL worker entry independently admits before imports, and queued startup is fenced during central shutdown. Do not introduce S2 persistent ownership or IPC/schema changes. Direct source search found Supervisor and session-routing callers; graph may be incomplete.\",\n  \"scope\": \"M\"\n}\n```\n\nBackground context from the caller (it is background only and never changes what the bundle is about): Approved S1 T13. Native branch stays existing; WSL worker entry independently admits before imports, and queued startup is fenced during central shutdown. Do not introduce S2 persistent ownership or IPC/schema changes. Direct source search found Supervisor and session-routing callers; graph may be incomplete.\n\nAnswer type: structural-map\nSynthesis hint: Describe the central worker launcher and its callers with graph coverage limits; distinguish worker creation/readiness/reclaim from application admission. Cross-check source before concluding ownership or callback behavior.\n\nEvidence of this part (part 1: e1); the answer is divided into parts and this is one of them:\n\n[e1, section 1 of 1]\ntaskId: e1\ntemplate: module.profile\nparams: {\"path\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts\"}\n\n{\"type\":\"module.profile\",\"completeness\":{\"complete\":true,\"total\":1,\"returned\":1,\"basis\":\"filesystem\",\"basisNote\":\"Entry points are recognised by file name, and by a marker anywhere in a file, which is read from disk once the index confirms it holds the file; a file the index cannot confirm is named as not covered.\"},\"profile\":{\"path\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts\",\"kind\":\"file\",\"subdirs\":[],\"filesInDir\":[{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts\",\"language\":\"typescript\",\"bytes\":7314,\"kind\":\"file\"}],\"exports\":[\"OnWorkerCreated\",\"Reclaimed\",\"StartedWorker\",\"WorkerExtra\",\"startClassWorker\",\"startWorker\",\"stopWslWorkerStarts\",\"workerScript\"],\"entrypoints\":[],\"entityCount\":12,\"totalBytes\":7314}}\n\n[e2, section 1 of 1]\ntaskId: e2\ntemplate: import.graph\nparams: {\"path\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts\"}\n\n{\"type\":\"import.graph\",\"completeness\":{\"complete\":false,\"total\":22,\"returned\":22,\"basis\":\"graph\",\"basisNote\":\"this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 18 relationships point at files an ignore rule excludes; 97 relationships have not been attempted by the cross-file pass\"},\"summary\":{\"target\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts\",\"topImporters\":[{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/artifact-write-authority.test.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/latency-isolation.test.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/maintenance.test.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/session-pool.test.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/session-worker.test.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/shared-state-worker.test.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/indexing-workers.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/session-pool.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/session-routing.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/supervisor.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/__tests__/managed-temp-sweep.test.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/managed-temp-sweep-service.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/scratchpad-query-workers.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/main.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}}],\"topImportees\":[{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/channel.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/main-services.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/router.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/db/store-guard.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/shared/locks/lock-manager.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/shared/paths.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/shared/wsl-environment.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}},{\"file\":\"/home/subho/work/dev/insors/insrc/src/shared/wsl-entry-admission.ts\",\"edges\":1,\"evidence\":{\"extracted\":1}}],\"totalInDegree\":14,\"totalOutDegree\":8}}\n\n[e3, section 1 of 1]\ntaskId: e3\ntemplate: usage.example\nparams: {\"symbolName\":\"startWorker\",\"kinds\":[\"function\"]}\n\n{\"type\":\"usage.example\",\"completeness\":{\"complete\":false,\"total\":7,\"returned\":7,\"skipped\":[{\"what\":\"4 other entities named startWorker\",\"reason\":\"the name is ambiguous and only the callers of /home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts:81 were read\"}],\"basis\":\"graph\",\"basisNote\":\"this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 18 relationships point at files an ignore rule excludes; 97 relationships have not been attempted by the cross-file pass\"},\"subject\":\"startWorker\",\"targetEntityId\":\"45d06640da4a2d499bf34d94bc7bac51\",\"callers\":[{\"entityId\":\"c2bf011e93db4d86806c5230b806b257\",\"name\":\"/home/subho/work/dev/insors/insrc/src/daemon/__tests__/managed-temp-sweep.test.ts\",\"kind\":\"file\",\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/__tests__/managed-temp-sweep.test.ts\",\"startLine\":1,\"endLine\":350,\"evidence\":\"inferred\"},{\"entityId\":\"75a1fc2a79614ee1aa62e9971513cad2\",\"name\":\"make\",\"kind\":\"function\",\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/artifact-write-authority.test.ts\",\"startLine\":20,\"endLine\":20,\"signature\":\"make()\",\"evidence\":\"inferred\"},{\"entityId\":\"9253d110962c38121baea234000d94ac\",\"name\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/session-worker.test.ts\",\"kind\":\"file\",\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/session-worker.test.ts\",\"startLine\":1,\"endLine\":125,\"evidence\":\"inferred\"},{\"entityId\":\"4af0ddcde15ea837dedc2169b118e493\",\"name\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/shared-state-worker.test.ts\",\"kind\":\"file\",\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/shared-state-worker.test.ts\",\"startLine\":1,\"endLine\":78,\"evidence\":\"inferred\"},{\"entityId\":\"436d6cfef3e0e87caa7622836746343a\",\"name\":\"startSessionRouting\",\"kind\":\"function\",\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/session-routing.ts\",\"startLine\":24,\"endLine\":48,\"signature\":\"startSessionRouting(services: ThreadServices, router: Router, idleTimeoutMs: number, supervisor?: Pick<Supervisor, 'track' | 'allowRestart'>): SessionPool\",\"evidence\":\"inferred\"},{\"entityId\":\"cb3c0ae369c2923f0c45780d5138fedf\",\"name\":\"start\",\"kind\":\"method\",\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/supervisor.ts\",\"startLine\":71,\"endLine\":89,\"signature\":\"start(spec: WorkerSpec): Promise<StartedWorker>\",\"evidence\":\"inferred\"},{\"entityId\":\"50ee184b1fb5b0fc7691da53cb68173c\",\"name\":\"startClassWorker\",\"kind\":\"function\",\"file\":\"/home/subho/work/dev/insors/insrc/src/daemon/threads/workers.ts\",\"startLine\":63,\"endLine\":68,\"signature\":\"startClassWorker(services: ThreadServices, router: Router, cls: MethodClass, script: string, extra?: WorkerExtra, onCreated?: OnWorkerCreated): Promise<StartedWorker>\",\"evidence\":\"extracted\"}],\"origin\":{\"counts\":{\"inferred\":6,\"extracted\":1},\"note\":\"1 of 7 listed callers read directly from the source; 6 of 7 listed callers inferred by resolution across files.\"}}\n\nCompose the AnalyzeContextBundle for THIS PART only: the seven layers as strings, from the evidence above. First char `{`, no markdown fence, no prose intro. Keep summary under 2000 characters. No claim without evidence."
+  },
+  "unavailable": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "tool call error: tool call failed for `insrc/insrc_analyze_step`\n\nCaused by:\n    timed out awaiting tools/call after 300s"
+        }
+      ],
+      "isError": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "tool call error: tool call failed for `insrc/insrc_analyze_step`\n\nCaused by:\n    timed out awaiting tools/call after 300s"
+        }
+      ],
+      "isError": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"next\": \"error\",\n  \"error\": {\n    \"code\": \"daemon-unreachable\",\n    \"name\": \"DaemonUnreachableError\",\n    \"message\": \"insrc_analyze_step: the insrc daemon is not running (ECONNREFUSED on /home/subho/.insrc/daemon.sock). Start it, then call insrc_analyze_step again.\",\n    \"retryable\": true\n  }\n}"
+        }
+      ],
+      "isError": true
+    }
+  ],
+  "recovery": {
+    "shellController": {
+      "pid": 210136,
+      "reportedReady": true,
+      "remainedAlive": false
+    },
+    "installedDetachedCliStart": {
+      "pid": 210696,
+      "registeredAnalysisSucceeded": true
+    },
+    "causeOfShellStartedExit": "Not established; no native startup defect fix is claimed."
+  }
+}

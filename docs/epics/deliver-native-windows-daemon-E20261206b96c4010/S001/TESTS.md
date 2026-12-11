@@ -323,7 +323,7 @@ Run at 2026-12-11T15:20:59.255Z on commit `f96dce196`. Tests check: **passed**. 
 
 ## t14
 
-Run at 2026-12-11T16:08:45.465Z on commit `0d06b5471`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-11T16:14:48.348Z on commit `252ddad23`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: Direct CLI/MCP/recovery entry admission preserves TTY, stdio and no-daemon bootstrap**
 
@@ -342,4 +342,4 @@ Run at 2026-12-11T16:08:45.465Z on commit `0d06b5471`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `scripts/__tests__/wsl-direct-entry.test.ts` | 0 | 8 | 48 s |  |
+| `scripts/__tests__/wsl-direct-entry.test.ts` | 0 | 8 | 49.5 s |  |

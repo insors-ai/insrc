@@ -204,5 +204,13 @@
       "finding": "Explicit store-import sentinel missing; file absence alone is insufficient.",
       "resolution": "Added actual graph/Lance load hooks and positive controls."
     }
+  },
+  "finalRegisteredGate": {
+    "sourceCommit": "252ddad239dd3bd1006c7f59bdfddb93091f9c97",
+    "passed": true,
+    "mappedCases": 8,
+    "skipped": 0,
+    "typecheckClean": true,
+    "checksSatisfied": true
   }
 }

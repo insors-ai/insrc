@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 24,
-        "contentHash": "5bc7b18ca048c8ec7ba9683a21e79f9ced598020873be0e40745fdc5d6f3dc3a",
-        "at": "2026-12-11T18:09:49.010Z",
+        "number": 25,
+        "contentHash": "ed5e3d9ea4001e47bca6c7932415a51c9514a52071dc765f3f96dd987c18d0f4",
+        "at": "2026-12-11T18:45:11.592Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-11T18:09:48.763Z",
+    "updatedAt": "2026-12-11T18:45:11.335Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 24
+    "revision": 25
   },
   "body": {
     "tasks": [
@@ -1458,9 +1458,9 @@
       },
       {
         "taskId": "t15",
-        "commit": "60e84e9bc",
-        "ranAt": "2026-12-11T18:09:48.763Z",
-        "testsPassed": true,
+        "commit": "8a5c707d9",
+        "ranAt": "2026-12-11T18:45:11.335Z",
+        "testsPassed": false,
         "tests": [
           {
             "name": "integration: WSL guards preserve qualified Linux and macOS runtime selection",
@@ -1488,106 +1488,6 @@
                 "result": "pass"
               },
               {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Signed CLI keeps real pipe refusal and real PTY admission before lazy UI imports",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Signed MCP runs the real logger session and SDK server with clean stdio and no daemon",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Independent signed recovery works with an empty anchor no selected payload and no socket",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Recovery code tampering and wrong role fail before body imports and installer cannot route applications",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Qualification grant cannot replace independent installer recovery authority",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Actual native smoke entry requires application authority for the exact candidate before loading modules",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-                "title": "Installer recovery cannot run the actual native smoke entry",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
-                "title": "Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
-                "title": "Prepared source and bundle entries require genuine qualification and use only its bound toolchain",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
-                "title": "Changed owner runtime trust or live context cannot reach installed application fallback",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
-                "title": "Installed application entry needs a distinct production grant and rejects altered bootstrap runtime",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
-                "title": "Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-installed-entry.test.ts",
-                "title": "Qualified status dispatch uses its enrolled socket and owner closure failure is terminal",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
-                "title": "Direct unprepared daemon refuses before the actual production body module is loaded",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
-                "title": "Unsupported native backend platform is refused before actual daemon body imports",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
-                "title": "Direct signed daemon loads real native and store sentinels only after admission and retains pre-existing port paths",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
-                "title": "Qualified direct entry reaches the actual production dependency graph while invalid grants cannot",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
-                "title": "WSL daemon workers admit before native bodies serialize starts and fence queued shutdown work",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
-                "title": "Direct daemon rejects a genuine owner returned for a different application operation",
-                "result": "pass"
-              },
-              {
                 "file": "scripts/__tests__/node-runtime-policy.test.ts",
                 "title": "pins candidate Node distributions to the authenticated checksum inventory",
                 "result": "pass"
@@ -1608,51 +1508,6 @@
                 "result": "pass"
               },
               {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "bootstraps without PATH Node and reuses a verified cache offline",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "rejects digest traversal links devices and runtime identity before publication",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "rejects cache corruption even when its cached inventory is rewritten",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "serializes concurrent publication and removes only owned failed stages",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "publishes one canonical binding and refuses escaping or unqualified roots",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "cleans an actually interrupted bootstrap and retries without publishing partial state",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "retries incomplete provisioning without selecting or deleting an unrelated stage",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "binding interruption preserves the old record and selected runtime without deleting referenced objects",
-                "result": "pass"
-              },
-              {
-                "file": "scripts/__tests__/node-runtime-store.test.ts",
-                "title": "source binding consumption rejects changed metadata and escaping directories",
-                "result": "pass"
-              },
-              {
                 "file": "scripts/__tests__/node-runtime-packaging.test.ts",
                 "title": "qualified IDE payload refuses development installers without release authority",
                 "result": "pass"
@@ -1664,7 +1519,7 @@
               },
               {
                 "file": "scripts/__tests__/node-runtime-packaging.test.ts",
-                "title": "standalone packaged installer bootstraps official Node without global Node or adjacent files",
+                "title": "standalone packaged installer enforces public target policy without global Node or adjacent files",
                 "result": "pass"
               },
               {
@@ -1673,19 +1528,49 @@
                 "result": "pass"
               },
               {
-                "file": "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
-                "title": "bootstraps the official archive in an empty HOME without PATH Node or npm",
+                "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+                "title": "private candidate packaged installer uses the exact official archive independently of public target enablement",
                 "result": "pass"
               },
               {
-                "file": "scripts/__tests__/node-runtime-python-native.test.ts",
-                "title": "native Python imports leave the owned npm distribution byte-for-byte reusable through shell and TUI environments",
+                "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
+                "title": "actual owned source staging retains legacy selection on native failure and binds only the ready candidate",
                 "result": "pass"
               },
               {
-                "file": "scripts/__tests__/node-runtime-python-native.test.ts",
-                "title": "shell and TUI npm lifecycle children default ONNX CUDA to skip while retaining explicit environment values",
+                "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
+                "title": "selected source shell and TUI updates refuse in-place mutation and retain the ready binding",
                 "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
+                "title": "installer refuses an existing non-Darwin source tree before lockfile dependencies or database bytes can change",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+                "title": "shell fresh install and restart preflight retain official Node while unauthenticated updates preserve installed bytes",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+                "title": "fresh installer uses official Node with absent Node and ambient Node20 or Node26",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+                "title": "successful restart retains actual official helper and daemon child identity across the runtime matrix",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/source-consumers-native.test.ts",
+                "title": "Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup",
+                "result": "fail"
+              },
+              {
+                "file": "scripts/__tests__/source-consumers-native.test.ts",
+                "title": "Native Linux MCP and daemon start resolve signed source selection and refuse malformed state",
+                "result": "fail"
               },
               {
                 "file": "src/shared/__tests__/source-installation.test.ts",
@@ -1808,61 +1693,6 @@
               {
                 "file": "src/shared/__tests__/wsl-evidence.test.ts",
                 "title": "WSL fingerprint inputs reject ambiguous raw JSON and unsafe object values without invoking code",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux intent retries bind bootstrap context generation purpose and explicit installation target",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux reservation preserves exact pending UUID across every persistence interruption",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux namespace initialization uncertainty and anchor substitution retain recovery evidence",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux partial journals and foreign staged records fence new effects instead of replay or overwrite",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux enrollment capacity is checked before adding an intent or an anchor",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux enrollment refuses stale live context before creation and never turns denied metadata into absence",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Linux inspection retains its original intent when caller objects change across authorization",
-                "result": "pass"
-              },
-              {
-                "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-                "title": "Known reserved anchors remain metadata references after an application owner populates them",
                 "result": "pass"
               },
               {
@@ -2039,7 +1869,7 @@
             "file": "scripts/__tests__/native-direct-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 5430,
+            "durationMs": 5442,
             "titles": [
               {
                 "title": "Native Linux and macOS direct CLI retain actual pipe TTY refusal without application imports",
@@ -2053,13 +1883,21 @@
             "otherFailures": []
           },
           {
-            "file": "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+            "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4606,
+            "durationMs": 22245,
             "titles": [
               {
-                "title": "bootstraps the official archive in an empty HOME without PATH Node or npm",
+                "title": "actual owned source staging retains legacy selection on native failure and binds only the ready candidate",
+                "result": "pass"
+              },
+              {
+                "title": "selected source shell and TUI updates refuse in-place mutation and retain the ready binding",
+                "result": "pass"
+              },
+              {
+                "title": "installer refuses an existing non-Darwin source tree before lockfile dependencies or database bytes can change",
                 "result": "pass"
               }
             ],
@@ -2069,7 +1907,7 @@
             "file": "scripts/__tests__/node-runtime-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 9124,
+            "durationMs": 13304,
             "titles": [
               {
                 "title": "qualified IDE payload refuses development installers without release authority",
@@ -2080,11 +1918,15 @@
                 "result": "pass"
               },
               {
-                "title": "standalone packaged installer bootstraps official Node without global Node or adjacent files",
+                "title": "standalone packaged installer enforces public target policy without global Node or adjacent files",
                 "result": "pass"
               },
               {
                 "title": "IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd",
+                "result": "pass"
+              },
+              {
+                "title": "private candidate packaged installer uses the exact official archive independently of public target enablement",
                 "result": "pass"
               }
             ],
@@ -2094,7 +1936,7 @@
             "file": "scripts/__tests__/node-runtime-policy.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 585,
+            "durationMs": 508,
             "titles": [
               {
                 "title": "pins candidate Node distributions to the authenticated checksum inventory",
@@ -2116,63 +1958,51 @@
             "otherFailures": []
           },
           {
-            "file": "scripts/__tests__/node-runtime-python-native.test.ts",
+            "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 21058,
+            "durationMs": 51211,
             "titles": [
               {
-                "title": "native Python imports leave the owned npm distribution byte-for-byte reusable through shell and TUI environments",
+                "title": "shell fresh install and restart preflight retain official Node while unauthenticated updates preserve installed bytes",
                 "result": "pass"
               },
               {
-                "title": "shell and TUI npm lifecycle children default ONNX CUDA to skip while retaining explicit environment values",
+                "title": "shell legacy upgrade bridge uses the same official Node and npm before managed delegation",
+                "result": "skipped"
+              },
+              {
+                "title": "fresh installer uses official Node with absent Node and ambient Node20 or Node26",
+                "result": "pass"
+              },
+              {
+                "title": "successful restart retains actual official helper and daemon child identity across the runtime matrix",
                 "result": "pass"
               }
             ],
             "otherFailures": []
           },
           {
-            "file": "scripts/__tests__/node-runtime-store.test.ts",
-            "exitCode": 0,
+            "file": "scripts/__tests__/source-consumers-native.test.ts",
+            "exitCode": 1,
             "timedOut": false,
-            "durationMs": 5033,
+            "durationMs": 44629,
             "titles": [
               {
-                "title": "bootstraps without PATH Node and reuses a verified cache offline",
-                "result": "pass"
+                "title": "Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup",
+                "result": "fail"
               },
               {
-                "title": "rejects digest traversal links devices and runtime identity before publication",
-                "result": "pass"
+                "title": "Native Linux MCP and daemon start resolve signed source selection and refuse malformed state",
+                "result": "fail"
               },
               {
-                "title": "rejects cache corruption even when its cached inventory is rewritten",
-                "result": "pass"
+                "title": "TUI and detached daemon update survive handoff and expose final outcome",
+                "result": "skipped"
               },
               {
-                "title": "serializes concurrent publication and removes only owned failed stages",
-                "result": "pass"
-              },
-              {
-                "title": "publishes one canonical binding and refuses escaping or unqualified roots",
-                "result": "pass"
-              },
-              {
-                "title": "cleans an actually interrupted bootstrap and retries without publishing partial state",
-                "result": "pass"
-              },
-              {
-                "title": "retries incomplete provisioning without selecting or deleting an unrelated stage",
-                "result": "pass"
-              },
-              {
-                "title": "binding interruption preserves the old record and selected runtime without deleting referenced objects",
-                "result": "pass"
-              },
-              {
-                "title": "source binding consumption rejects changed metadata and escaping directories",
-                "result": "pass"
+                "title": "MCP/start resolve source selection and reject malformed state",
+                "result": "skipped"
               }
             ],
             "otherFailures": []
@@ -2181,7 +2011,7 @@
             "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 11194,
+            "durationMs": 11093,
             "titles": [
               {
                 "title": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
@@ -2195,117 +2025,10 @@
             "otherFailures": []
           },
           {
-            "file": "scripts/__tests__/wsl-daemon-entry.test.ts",
-            "exitCode": 0,
-            "timedOut": false,
-            "durationMs": 31661,
-            "titles": [
-              {
-                "title": "Direct unprepared daemon refuses before the actual production body module is loaded",
-                "result": "pass"
-              },
-              {
-                "title": "Unsupported native backend platform is refused before actual daemon body imports",
-                "result": "pass"
-              },
-              {
-                "title": "Direct signed daemon loads real native and store sentinels only after admission and retains pre-existing port paths",
-                "result": "pass"
-              },
-              {
-                "title": "Qualified direct entry reaches the actual production dependency graph while invalid grants cannot",
-                "result": "pass"
-              },
-              {
-                "title": "WSL daemon workers admit before native bodies serialize starts and fence queued shutdown work",
-                "result": "pass"
-              },
-              {
-                "title": "Direct daemon rejects a genuine owner returned for a different application operation",
-                "result": "pass"
-              }
-            ],
-            "otherFailures": []
-          },
-          {
-            "file": "scripts/__tests__/wsl-direct-entry.test.ts",
-            "exitCode": 0,
-            "timedOut": false,
-            "durationMs": 47156,
-            "titles": [
-              {
-                "title": "Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports",
-                "result": "pass"
-              },
-              {
-                "title": "Signed CLI keeps real pipe refusal and real PTY admission before lazy UI imports",
-                "result": "pass"
-              },
-              {
-                "title": "Signed MCP runs the real logger session and SDK server with clean stdio and no daemon",
-                "result": "pass"
-              },
-              {
-                "title": "Independent signed recovery works with an empty anchor no selected payload and no socket",
-                "result": "pass"
-              },
-              {
-                "title": "Recovery code tampering and wrong role fail before body imports and installer cannot route applications",
-                "result": "pass"
-              },
-              {
-                "title": "Qualification grant cannot replace independent installer recovery authority",
-                "result": "pass"
-              },
-              {
-                "title": "Actual native smoke entry requires application authority for the exact candidate before loading modules",
-                "result": "pass"
-              },
-              {
-                "title": "Installer recovery cannot run the actual native smoke entry",
-                "result": "pass"
-              }
-            ],
-            "otherFailures": []
-          },
-          {
-            "file": "scripts/__tests__/wsl-installed-entry.test.ts",
-            "exitCode": 0,
-            "timedOut": false,
-            "durationMs": 47465,
-            "titles": [
-              {
-                "title": "Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects",
-                "result": "pass"
-              },
-              {
-                "title": "Prepared source and bundle entries require genuine qualification and use only its bound toolchain",
-                "result": "pass"
-              },
-              {
-                "title": "Changed owner runtime trust or live context cannot reach installed application fallback",
-                "result": "pass"
-              },
-              {
-                "title": "Installed application entry needs a distinct production grant and rejects altered bootstrap runtime",
-                "result": "pass"
-              },
-              {
-                "title": "Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths",
-                "result": "pass"
-              },
-              {
-                "title": "Qualified status dispatch uses its enrolled socket and owner closure failure is terminal",
-                "result": "pass"
-              }
-            ],
-            "otherFailures": []
-          },
-          {
             "file": "scripts/__tests__/wsl-native-cases.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1038,
+            "durationMs": 1121,
             "titles": [
               {
                 "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
@@ -2346,7 +2069,7 @@
             "file": "scripts/__tests__/wsl-native-inventory.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6188,
+            "durationMs": 6165,
             "titles": [
               {
                 "title": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary",
@@ -2399,7 +2122,7 @@
             "file": "src/shared/__tests__/source-installation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 827,
+            "durationMs": 836,
             "titles": [
               {
                 "title": "Linux selector/journal reject malformed, linked and nonprivate files",
@@ -2420,7 +2143,7 @@
             "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 45606,
+            "durationMs": 45343,
             "titles": [
               {
                 "title": "WSL enrollment fences concurrent and interrupted generations",
@@ -2482,63 +2205,10 @@
             "otherFailures": []
           },
           {
-            "file": "src/shared/__tests__/wsl-enrollment.test.ts",
-            "exitCode": 0,
-            "timedOut": false,
-            "durationMs": 2165,
-            "titles": [
-              {
-                "title": "Empty Linux anchor reservation never adopts legacy content or opens product stores",
-                "result": "pass"
-              },
-              {
-                "title": "Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption",
-                "result": "pass"
-              },
-              {
-                "title": "Linux intent retries bind bootstrap context generation purpose and explicit installation target",
-                "result": "pass"
-              },
-              {
-                "title": "Linux reservation preserves exact pending UUID across every persistence interruption",
-                "result": "pass"
-              },
-              {
-                "title": "Linux namespace initialization uncertainty and anchor substitution retain recovery evidence",
-                "result": "pass"
-              },
-              {
-                "title": "Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor",
-                "result": "pass"
-              },
-              {
-                "title": "Linux partial journals and foreign staged records fence new effects instead of replay or overwrite",
-                "result": "pass"
-              },
-              {
-                "title": "Linux enrollment capacity is checked before adding an intent or an anchor",
-                "result": "pass"
-              },
-              {
-                "title": "Linux enrollment refuses stale live context before creation and never turns denied metadata into absence",
-                "result": "pass"
-              },
-              {
-                "title": "Linux inspection retains its original intent when caller objects change across authorization",
-                "result": "pass"
-              },
-              {
-                "title": "Known reserved anchors remain metadata references after an application owner populates them",
-                "result": "pass"
-              }
-            ],
-            "otherFailures": []
-          },
-          {
             "file": "src/shared/__tests__/wsl-environment.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 638,
+            "durationMs": 643,
             "titles": [
               {
                 "title": "WSL detection cannot be bypassed by removing or forging environment hints",
@@ -2559,7 +2229,7 @@
             "file": "src/shared/__tests__/wsl-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 611,
+            "durationMs": 601,
             "titles": [
               {
                 "title": "WSL fingerprint canonical UTF-8 and domain separation match independent Python golden hashes",
@@ -2588,7 +2258,7 @@
             "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 813,
+            "durationMs": 785,
             "titles": [
               {
                 "title": "WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects",
@@ -2641,7 +2311,8 @@
             ],
             "otherFailures": []
           }
-        ]
+        ],
+        "note": "named test cases that did not pass: fail: 'Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup' in scripts/__tests__/source-consumers-native.test.ts; fail: 'Native Linux MCP and daemon start resolve signed source selection and refuse malformed state' in scripts/__tests__/source-consumers-native.test.ts"
       }
     ]
   },

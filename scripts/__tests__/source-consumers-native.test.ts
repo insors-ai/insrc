@@ -122,6 +122,10 @@ if (worker) {
  process.stdout.write(JSON.stringify({ phase: c.phase, ok: true }) + '\n');
 } else {
 async function matrix(mode: 'update' | 'launch', local = false) {
+ // The signed source fixture must not inherit a group-writable daemon umask.
+ // This applies only to fixture construction and its owned child processes.
+ const previousUmask=process.umask(0o022);
+ try {
  const root = mkdtempSync(join(project, '.insrc/tmp/source-consumers-')), bundle = join(root, 'worker.mjs'), migrate = join(root, 'migrate.mjs');
  const { buildSync } = await import('esbuild');
  for (const [input, outfile] of [[fileURLToPath(import.meta.url), bundle], [join(project, 'scripts/__tests__/source-entrypoints-native.test.ts'), migrate]]) buildSync({ entryPoints: [input!], outfile: outfile!, bundle: true, platform: 'node', format: 'esm', packages: 'external', logLevel: 'silent' });
@@ -173,6 +177,7 @@ if(r.method==='daemon.shutdown'){s.end(JSON.stringify({id:r.id,result:{ok:true}}
   }
  }
  return root;
+ }finally{process.umask(previousUmask);}
 }
 test('Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup', {timeout:1800000,skip:process.platform!=='linux'},async t=>{t.diagnostic(`Native consumer receipts: ${await matrix('update',true)}`);});
 test('Native Linux MCP and daemon start resolve signed source selection and refuse malformed state', {timeout:1200000,skip:process.platform!=='linux'},async t=>{t.diagnostic(`Native launch receipts: ${await matrix('launch',true)}`);});

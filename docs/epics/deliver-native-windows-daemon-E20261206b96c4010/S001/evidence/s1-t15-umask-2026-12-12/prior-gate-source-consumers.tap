@@ -1,0 +1,198 @@
+TAP version 13
+# Subtest: Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup
+not ok 1 - Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup
+  ---
+  duration_ms: 22018.12043
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/scripts/__tests__/source-consumers-native.test.ts:17:398'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: /usr/bin/env INSRC_ENTRYPOINT_WORKER={"root":"/tmp/insrc-consumers-ba1nUP","project":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1","origin":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/linux-x64/origin","prior":"cd2ab47ad1c7b210d6d208607ccd033d268fec23","installer":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/linux-x64/installer.sh","variant":"legacy","phase":"migrate"} /home/subho/.insrc/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/migrate.mjs
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] existing-target upgrades require the current authenticated release installer; the raw source template has no release signing authority 4
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    node:internal/errors:983
+      const err = new Error(message);
+                  ^
+    
+    Error: Command failed: /bin/bash /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/linux-x64/installer.sh -y --migrate-runtime --target /tmp/insrc-consumers-ba1nUP/home/.insrc/daemon --repo /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/linux-x64/origin --branch main --runtime-archive /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/node-runtime-provenance/node-v22.22.1-linux-x64.tar.gz --predecessor cd2ab47ad1c7b210d6d208607ccd033d268fec23 --rebuild-predecessor --no-start
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    
+        at genericNodeError (node:internal/errors:983:15)
+        at wrappedFn (node:internal/errors:537:14)
+        at checkExecSyncError (node:child_process:916:11)
+        at execFileSync (node:child_process:952:15)
+        at file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/migrate.mjs:1341:20
+        at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+        at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+      status: 4,
+      signal: null,
+      output: [
+        null,
+        '\n' +
+          '=== insrc daemon installer ===\n' +
+          '\n' +
+          '[00:13:22] target:    /tmp/insrc-consumers-ba1nUP/home/.insrc/daemon\n' +
+          '[00:13:22] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/linux-x64/origin\n' +
+          '[00:13:22] branch:    main\n' +
+          '[00:13:22] auto-start: no\n' +
+          '[00:13:22] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+          '[00:13:22] install log: /tmp/insrc/daemon-install-20261212-001322-555441.log\n' +
+          '\n' +
+          '[00:13:22] checking prerequisites...\n' +
+          '[OK] local Node v22.22.1 + git 2.53.0\n' +
+          '[00:13:23] staging authenticated source with the verified local Node/npm toolchain\n' +
+          '{"id":"fb6866a2-9f0d-41c5-85c3-07d3935c97ff","decision":"rolled-back","detail":"Admission failed before incumbent mutation: source installation state: unavailable or unsafe release reference","transaction":{"id":"fb6866a2-9f0d-41c5-85c3-07d3935c97ff","phase":"rolled-back","owner":{"pid":556624,"startedAt":"linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:1473546","commandLine":"/tmp/insrc-consumers-ba1nUP/home/.insrc/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node /tmp/insrc-consumers-ba1nUP/home/.insrc/source-lifecycle/releases/d2ac74e88dab5bc464c0c12ebfc7f1f735ce2f7a-CyXrS4/checkout/out/bin/insrc-source-control.js upgrade /tmp/insrc-consumers-ba1nUP/home/.insrc /tmp/insrc-consumers-ba1nUP/home/.insrc/daemon /tmp/insrc-source-upgrade-sewLXLQ3/staged.json /tmp/insrc-consumers-ba1nUP/home/.insrc/source-lifecycle/verifier.mjs /tmp/insrc-consumers-ba1nUP/hostile/node --rebuild-predecessor"},"baselineGeneration":0,"initialSelector":null,"prior":null,"candidate":null,"wasRunning":false}}\n',
+        'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+          '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+      ],
+      pid: 555441,
+      stdout: '\n' +
+        '=== insrc daemon installer ===\n' +
+        '\n' +
+        '[00:13:22] target:    /tmp/insrc-consumers-ba1nUP/home/.insrc/daemon\n' +
+        '[00:13:22] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/linux-x64/origin\n' +
+        '[00:13:22] branch:    main\n' +
+        '[00:13:22] auto-start: no\n' +
+        '[00:13:22] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+        '[00:13:22] install log: /tmp/insrc/daemon-install-20261212-001322-555441.log\n' +
+        '\n' +
+        '[00:13:22] checking prerequisites...\n' +
+        '[OK] local Node v22.22.1 + git 2.53.0\n' +
+        '[00:13:23] staging authenticated source with the verified local Node/npm toolchain\n' +
+        '{"id":"fb6866a2-9f0d-41c5-85c3-07d3935c97ff","decision":"rolled-back","detail":"Admission failed before incumbent mutation: source installation state: unavailable or unsafe release reference","transaction":{"id":"fb6866a2-9f0d-41c5-85c3-07d3935c97ff","phase":"rolled-back","owner":{"pid":556624,"startedAt":"linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:1473546","commandLine":"/tmp/insrc-consumers-ba1nUP/home/.insrc/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node /tmp/insrc-consumers-ba1nUP/home/.insrc/source-lifecycle/releases/d2ac74e88dab5bc464c0c12ebfc7f1f735ce2f7a-CyXrS4/checkout/out/bin/insrc-source-control.js upgrade /tmp/insrc-consumers-ba1nUP/home/.insrc /tmp/insrc-consumers-ba1nUP/home/.insrc/daemon /tmp/insrc-source-upgrade-sewLXLQ3/staged.json /tmp/insrc-consumers-ba1nUP/home/.insrc/source-lifecycle/verifier.mjs /tmp/insrc-consumers-ba1nUP/hostile/node --rebuild-predecessor"},"baselineGeneration":0,"initialSelector":null,"prior":null,"candidate":null,"wasRunning":false}}\n',
+      stderr: 'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+        '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+    }
+    
+    Node.js v22.22.1
+    
+  code: 1
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:916:11)
+    execFileSync (node:child_process:952:15)
+    file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-F5G0J2/migrate.mjs:1341:20
+    ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    ChildProcess.exithandler (node:child_process:417:12)
+    ChildProcess.emit (node:events:519:28)
+    maybeClose (node:internal/child_process:1101:16)
+    ChildProcess._handle.onexit (node:internal/child_process:304:5)
+  ...
+# Subtest: Native Linux MCP and daemon start resolve signed source selection and refuse malformed state
+not ok 2 - Native Linux MCP and daemon start resolve signed source selection and refuse malformed state
+  ---
+  duration_ms: 21999.80587
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/scripts/__tests__/source-consumers-native.test.ts:17:631'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: /usr/bin/env INSRC_ENTRYPOINT_WORKER={"root":"/tmp/insrc-consumers-JwLS2x","project":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1","origin":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/linux-x64/origin","prior":"c0779490ad8e578149f8b5991ce576f429174328","installer":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/linux-x64/installer.sh","variant":"legacy","phase":"migrate"} /home/subho/.insrc/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/migrate.mjs
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] existing-target upgrades require the current authenticated release installer; the raw source template has no release signing authority 4
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    node:internal/errors:983
+      const err = new Error(message);
+                  ^
+    
+    Error: Command failed: /bin/bash /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/linux-x64/installer.sh -y --migrate-runtime --target /tmp/insrc-consumers-JwLS2x/home/.insrc/daemon --repo /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/linux-x64/origin --branch main --runtime-archive /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/node-runtime-provenance/node-v22.22.1-linux-x64.tar.gz --predecessor c0779490ad8e578149f8b5991ce576f429174328 --rebuild-predecessor --no-start
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    
+        at genericNodeError (node:internal/errors:983:15)
+        at wrappedFn (node:internal/errors:537:14)
+        at checkExecSyncError (node:child_process:916:11)
+        at execFileSync (node:child_process:952:15)
+        at file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/migrate.mjs:1341:20
+        at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+        at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+      status: 4,
+      signal: null,
+      output: [
+        null,
+        '\n' +
+          '=== insrc daemon installer ===\n' +
+          '\n' +
+          '[00:13:44] target:    /tmp/insrc-consumers-JwLS2x/home/.insrc/daemon\n' +
+          '[00:13:44] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/linux-x64/origin\n' +
+          '[00:13:44] branch:    main\n' +
+          '[00:13:44] auto-start: no\n' +
+          '[00:13:44] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+          '[00:13:44] install log: /tmp/insrc/daemon-install-20261212-001344-557902.log\n' +
+          '\n' +
+          '[00:13:44] checking prerequisites...\n' +
+          '[OK] local Node v22.22.1 + git 2.53.0\n' +
+          '[00:13:45] staging authenticated source with the verified local Node/npm toolchain\n' +
+          '{"id":"d47c703f-c3ae-4a2f-97b6-61d718a6ddc0","decision":"rolled-back","detail":"Admission failed before incumbent mutation: source installation state: unavailable or unsafe release reference","transaction":{"id":"d47c703f-c3ae-4a2f-97b6-61d718a6ddc0","phase":"rolled-back","owner":{"pid":559084,"startedAt":"linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:1475750","commandLine":"/tmp/insrc-consumers-JwLS2x/home/.insrc/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node /tmp/insrc-consumers-JwLS2x/home/.insrc/source-lifecycle/releases/7645dfa9c03a3a756a607434cfad8a04534363d6-10VdlQ/checkout/out/bin/insrc-source-control.js upgrade /tmp/insrc-consumers-JwLS2x/home/.insrc /tmp/insrc-consumers-JwLS2x/home/.insrc/daemon /tmp/insrc-source-upgrade-WkooCRZ8/staged.json /tmp/insrc-consumers-JwLS2x/home/.insrc/source-lifecycle/verifier.mjs /tmp/insrc-consumers-JwLS2x/hostile/node --rebuild-predecessor"},"baselineGeneration":0,"initialSelector":null,"prior":null,"candidate":null,"wasRunning":false}}\n',
+        'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+          '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+      ],
+      pid: 557902,
+      stdout: '\n' +
+        '=== insrc daemon installer ===\n' +
+        '\n' +
+        '[00:13:44] target:    /tmp/insrc-consumers-JwLS2x/home/.insrc/daemon\n' +
+        '[00:13:44] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/linux-x64/origin\n' +
+        '[00:13:44] branch:    main\n' +
+        '[00:13:44] auto-start: no\n' +
+        '[00:13:44] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+        '[00:13:44] install log: /tmp/insrc/daemon-install-20261212-001344-557902.log\n' +
+        '\n' +
+        '[00:13:44] checking prerequisites...\n' +
+        '[OK] local Node v22.22.1 + git 2.53.0\n' +
+        '[00:13:45] staging authenticated source with the verified local Node/npm toolchain\n' +
+        '{"id":"d47c703f-c3ae-4a2f-97b6-61d718a6ddc0","decision":"rolled-back","detail":"Admission failed before incumbent mutation: source installation state: unavailable or unsafe release reference","transaction":{"id":"d47c703f-c3ae-4a2f-97b6-61d718a6ddc0","phase":"rolled-back","owner":{"pid":559084,"startedAt":"linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:1475750","commandLine":"/tmp/insrc-consumers-JwLS2x/home/.insrc/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node /tmp/insrc-consumers-JwLS2x/home/.insrc/source-lifecycle/releases/7645dfa9c03a3a756a607434cfad8a04534363d6-10VdlQ/checkout/out/bin/insrc-source-control.js upgrade /tmp/insrc-consumers-JwLS2x/home/.insrc /tmp/insrc-consumers-JwLS2x/home/.insrc/daemon /tmp/insrc-source-upgrade-WkooCRZ8/staged.json /tmp/insrc-consumers-JwLS2x/home/.insrc/source-lifecycle/verifier.mjs /tmp/insrc-consumers-JwLS2x/hostile/node --rebuild-predecessor"},"baselineGeneration":0,"initialSelector":null,"prior":null,"candidate":null,"wasRunning":false}}\n',
+      stderr: 'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+        '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+    }
+    
+    Node.js v22.22.1
+    
+  code: 1
+  stack: |-
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:916:11)
+    execFileSync (node:child_process:952:15)
+    file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-HUmZ1D/migrate.mjs:1341:20
+    ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    ChildProcess.exithandler (node:child_process:417:12)
+    ChildProcess.emit (node:events:519:28)
+    maybeClose (node:internal/child_process:1101:16)
+    ChildProcess._handle.onexit (node:internal/child_process:304:5)
+  ...
+# Subtest: TUI and detached daemon update survive handoff and expose final outcome
+ok 3 - TUI and detached daemon update survive handoff and expose final outcome # SKIP
+  ---
+  duration_ms: 0.117911
+  type: 'test'
+  ...
+# Subtest: MCP/start resolve source selection and reject malformed state
+ok 4 - MCP/start resolve source selection and reject malformed state # SKIP
+  ---
+  duration_ms: 0.05924
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 44020.481788

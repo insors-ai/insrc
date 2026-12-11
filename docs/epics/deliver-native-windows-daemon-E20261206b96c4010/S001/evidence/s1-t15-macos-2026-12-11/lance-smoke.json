@@ -1,0 +1,9 @@
+{
+  "pid": 8597,
+  "exited": true,
+  "exitCode": 0,
+  "signal": null,
+  "stdout": "{\"qualification\":false,\"platform\":\"darwin\",\"arch\":\"x64\",\"node\":\"22.22.1\",\"abi\":\"127\",\"binary\":\"/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/lancedb.darwin-x64.node\",\"sha256\":\"ccda535e9054454a53bc63f546d4769e38b3e020142862746894c03284f18cde\",\"loads\":[\"tree-sitter\",\"lmdb\",\"fs-ext\",\"@lancedb/lancedb\",\"@duckdb/node-api\"],\"operation\":\"write-vector-search-persisted-reopen-drop\",\"fixtureDeleted\":true}",
+  "stderr": "",
+  "truncated": false
+}

@@ -1,0 +1,20 @@
+{
+  "archiveSha256": "07b13722d558790fca20bb1ecf61bde24b7a4863111f7be77fc57251a407359a",
+  "officialNodeSha256": "79d179c289a57a2d2f1b8b1bf6533a987a2751eb9564783ab9746d3563a5f0e3",
+  "observation": {
+    "version": "22.22.1",
+    "platform": "darwin",
+    "arch": "x64",
+    "executable": "/Users/subho/.local/insrc-node/bin/node",
+    "sha256": "79d179c289a57a2d2f1b8b1bf6533a987a2751eb9564783ab9746d3563a5f0e3"
+  },
+  "actor": {
+    "pid": 467,
+    "exited": true,
+    "exitCode": 0,
+    "signal": null,
+    "stdout": "{\"version\":\"22.22.1\",\"platform\":\"darwin\",\"arch\":\"x64\",\"executable\":\"/Users/subho/.local/insrc-node/bin/node\",\"sha256\":\"79d179c289a57a2d2f1b8b1bf6533a987a2751eb9564783ab9746d3563a5f0e3\"}",
+    "stderr": "",
+    "truncated": false
+  }
+}

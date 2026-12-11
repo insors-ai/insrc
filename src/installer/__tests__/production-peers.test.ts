@@ -23,6 +23,7 @@ privateRuntimeTest(import.meta.url, 'production-peers-exposes-nine-real-lifecycl
     const before = tree(base.home), peers = productionPeers(base.target, base.location, base.options.runtime);
     assert.deepEqual(tree(base.home), before, 'factory construction performs no installation/probe writes');
     assert.equal(typeof peers.bundle?.resolve, 'function'); assert.equal(typeof peers.dev?.resolve, 'function');
+    assert.equal(peers.devCutover, base.target.os === 'win32' ? undefined : true);
     assert.equal(typeof peers.dependencies?.inspect, 'function'); assert.equal(typeof peers.dependencies?.decide, 'function');
     assert.ok(peers.migrations);
     assert.deepEqual(Object.keys(peers.migrations).sort(), ['allowRetry', 'reconcileJournal', 'verifyInstalled', 'waitForJournal']);
@@ -66,7 +67,7 @@ process.stdout.write(JSON.stringify({node:process.version,executable:process.exe
         env: { ...run.environment(), PATH: '', HOME: base.root, USERPROFILE: base.root, NODE_OPTIONS: '', NODE_PATH: '' } });
       const text = readFileSync(result.log, 'utf8'); assert.equal(result.code, 0, text);
       const observed = JSON.parse(text); assert.equal(observed.node, 'v22.22.1'); assert.equal(observed.executable, base.options.runtime.node); assert.equal(observed.report.runtimeReady, true); assert.equal(observed.report.ollama, 'ready');
-      assert.deepEqual(observed.ports, ['bundle', 'dependencies', 'dev', 'lifecycle', 'migrations', 'preflightUpgrade']);
+      assert.deepEqual(observed.ports, ['bundle', 'dependencies', 'dev', ...(base.target.os === 'win32' ? [] : ['devCutover']), 'lifecycle', 'migrations', 'preflightUpgrade']);
       for (const name of ['manager-entry', 'terminal-entry']) {
         const output = join(base.root, `${name}.mjs`), actual = await bundleControlEntrypoint(run, scope, join(out, `${name}.js`), output, base.target);
         for (const part of ['production-peers.js', 'dependencies.js', 'ollama-catalog.js', 'lifecycle-peer.js', 'migration-port.js']) assert.ok(Object.keys(actual.inputs).some(path => path.includes(part)), `${name}: ${part}`);

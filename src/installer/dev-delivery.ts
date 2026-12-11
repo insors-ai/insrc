@@ -18,7 +18,7 @@ import { devWorkerPaths, launchDevWorker, readClosedDevFailure, readVerifiedDevB
 import { devBuildEnvironment, verifyDevToolchain } from './dev-toolchain.js';
 import { readInstalledDevPayloadReceipt, verifyDevPayload } from './dev-payload.js';
 import { rememberCandidateIntegrity, rememberDevVersionIntegrity, verifyCandidateIntegrity } from './candidate-integrity.js';
-import { assertIntegrityOperationCurrent, bindIntegritySignal, invalidateIntegrityOperation } from './operation-integrity.js';
+import { assertIntegrityOperationCurrent, bindIntegritySignal, createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import { readInstalledReceipt, resolveInstalledControl } from './installed-receipt.js';
 import { assertToken } from './location.js';
@@ -237,6 +237,13 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
       });
     },
     open: (location, releaseId, integrity) => openPreparedDev(location, releaseId, target, { integrity }),
+    async verifyRetirement(candidate, location, signal) {
+      const receipt = await readInstalledDevPayloadReceipt(location, candidate.releaseId, target, signal);
+      const integrity = createIntegrityOperation(location, randomUUID(), () => signal.throwIfAborted(), signal);
+      try { await verifyCandidateIntegrity(candidate, location, integrity); }
+      finally { invalidateIntegrityOperation(integrity); }
+      await ownedScope(inherited(), (run, scope) => inspectManagedDevCheckout(location, receipt, ownedDevGit(run, scope, signal), { retirement: true }));
+    },
     async verify(candidate, location, integrity) {
       try {
         const verified = await openPreparedDev(location, candidate.releaseId, target, { integrity });

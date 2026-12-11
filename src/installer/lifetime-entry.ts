@@ -1,11 +1,15 @@
 import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
 import { InstallerError } from './contracts.js';
 import { readInstalledLaunch } from './managed-launch.js';
 import { runLifetime } from './lifetime-wrapper.js';
 import { admitOwnedQualificationTiming } from './qualification-delivery.js';
+import { holdInstalledDevVersion } from './dev-version-actors.js';
 
 try {
-  const launch = await readInstalledLaunch(fileURLToPath(import.meta.url), 'wrapper');
+  const entry = fileURLToPath(import.meta.url);
+  await holdInstalledDevVersion(dirname(dirname(dirname(entry))));
+  const launch = await readInstalledLaunch(entry, 'wrapper');
   const { location, target } = launch;
   await admitOwnedQualificationTiming(location.home, target, location.installationId, 'lifetime-wrapper');
   process.channel?.unref();

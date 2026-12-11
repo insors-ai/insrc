@@ -286,6 +286,32 @@ export class ControllerStore {
     if (!binding) this.#writePrivateRecord(devBindingRoot(this.location), value.releaseId, canonicalJson(value), false);
     flushDirectory(this.#root);
   }
+  readDevRetirement(releaseId: string): unknown | undefined {
+    this.assertHeld(); assertToken(releaseId); assertRelativeFile(releaseId);
+    const directory = join(this.#root, 'dev-retirements');
+    if (!present(directory)) return undefined;
+    assertLocalControlRoot(directory);
+    if (!controlBinding().safePath(directory, true, true)) throw new InstallerError('dev-retirement-uncertain', 'Dev retirement records must be private');
+    const file = join(directory, `${releaseId}.json`);
+    return present(file) ? readRecord(file) : undefined;
+  }
+  writeDevRetirement(releaseId: string, value: unknown, replace = false): void {
+    this.assertHeld(); assertToken(releaseId); assertRelativeFile(releaseId);
+    const bytes = JSON.stringify(value);
+    if (!bytes || Buffer.byteLength(bytes) > MAX_CONTROL_BYTES) throw new InstallerError('record-invalid', 'Dev retirement record exceeds its bound');
+    this.#writePrivateRecord(join(this.#root, 'dev-retirements'), releaseId, bytes, replace);
+    flushDirectory(this.#root);
+  }
+  quarantineDevVersion(version: DevVersionDirectory, successorId: string): void {
+    this.assertHeld(); assertToken(successorId);
+    const state = this.inspect();
+    if (state.kind !== 'present' || state.snapshot.operation || state.snapshot.installation.activeReleaseId !== successorId) {
+      throw new InstallerError('dev-retirement-uncertain', 'Dev version retirement needs the current committed successor');
+    }
+    const source = assertOwnedDevVersionDirectory(this.location, version);
+    controlBinding().publishDirectory(this.#handle, source, join(this.location.home, `.retiring-${version.versionName}`));
+    flushDirectory(this.location.home);
+  }
   retainLegacyDaemon(operationId: string, identity: DevVersionDirectory['directoryIdentity']): void {
     this.#assertDevCutoverOperation(operationId);
     const { home } = this.location, current = join(home, 'daemon');

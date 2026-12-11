@@ -14,6 +14,7 @@ import { productionPeers } from './production-peers.js';
 import { managerInspectionFlag, observeInstallation } from './manager-observation.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import { admitOwnedQualificationTiming } from './qualification-delivery.js';
+import { holdInstalledDevVersion } from './dev-version-actors.js';
 declare const __INSRC_INSTALLER_TARGET__: unknown;
 async function readManagerRequest() {
   let bytes = '';
@@ -23,6 +24,8 @@ async function readManagerRequest() {
 
 /** Ordinary CLI owns no prompts and cannot construct an install admission. */
 export async function managerMain(args: readonly string[] = process.argv.slice(2)): Promise<void> {
+  const entry = fileURLToPath(import.meta.url);
+  await holdInstalledDevVersion(dirname(entry));
   const inspection = args[0] === managerInspectionFlag;
   const request = inspection ? undefined : await readManagerRequest();
   if (inspection) args = args.slice(1);
@@ -38,7 +41,6 @@ export async function managerMain(args: readonly string[] = process.argv.slice(2
   if (typeof __INSRC_INSTALLER_TARGET__ === 'undefined') throw new InstallerError('target-unqualified', 'Use the installed manager for this platform');
   const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
   await admitOwnedQualificationTiming(location.home, target, installationId, 'manager');
-  const entry = fileURLToPath(import.meta.url);
   if (!request) {
     const manager = new InstallerManager(location, target, {});
     const result = await observeInstallation(manager, { entry, operationId, signal: AbortSignal.timeout(operationTimeBudgets().manager.fileMs) });

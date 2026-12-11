@@ -8,6 +8,7 @@ import { assertToken } from './location.js';
 import { parseInstaller, parseReleaseManifest } from './schemas.js';
 import { CODING_CLI_RECOMMENDATION } from './dependency-context.js';
 import { launchInstalledTui, migrationRetryCommand, publishInstalledLauncher, retryCommand, selectInstalledTui } from './installed-launcher.js';
+import { retirePreviousDevVersion } from './dev-retirement.js';
 import type { TuiExit, TuiSelection } from './installed-launcher.js';
 
 export interface TerminalUI {
@@ -160,7 +161,8 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
     checkCancellation();
     await (options.publish ?? publishInstalledLauncher)(location, target, ready.state.candidateId!, ready);
     checkCancellation();
-    const exit = await (options.launch ?? launchInstalledTui)(selected);
+    const retirement = retirePreviousDevVersion(location, target, peers, selected.releaseId);
+    const exit = await (options.launch ?? launchInstalledTui)(selected).finally(async () => { await retirement; });
     if (exit.code !== 0 || exit.signal) throw new InstallerError('post-install-tui-error', 'The TUI ended unsuccessfully');
     return { kind: 'completed', code: 0, event: ready };
   } catch (error) {

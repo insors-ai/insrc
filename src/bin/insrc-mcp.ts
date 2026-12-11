@@ -34,6 +34,8 @@
  */
 
 import { setLogMode, getLogger } from '../shared/logger.js';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Route logs to stderr so stdout stays clean for the MCP protocol.
 setLogMode('mcp');
@@ -41,6 +43,8 @@ setLogMode('mcp');
 const log = getLogger('bin:insrc-mcp');
 
 async function main(): Promise<void> {
+	const { holdInstalledDevVersion } = await import('../installer/dev-version-actors.js');
+	await holdInstalledDevVersion(dirname(dirname(dirname(fileURLToPath(import.meta.url)))));
 	const bootstrap = await import('../mcp/session-bootstrap.js');
 	if (process.argv.includes(bootstrap.SESSION_BOOTSTRAP_FLAG)) bootstrap.initializePrivateSessionPipe();
 	const { runInsrcMcpStdio } = await import('../mcp/server.js');

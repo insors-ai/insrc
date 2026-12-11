@@ -1,5 +1,7 @@
 import { createInterface } from 'node:readline/promises';
 import { randomUUID } from 'node:crypto';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { requireTerminal } from './terminal-admission.js';
 import { InstallerError } from './contracts.js';
 import { resolveInstallationLocation, assertToken } from './location.js';
@@ -11,17 +13,20 @@ import { privateRuntimeIdentity } from './runtime-policy.js';
 import { canonicalJson } from './release-descriptor.js';
 import { DevWorkerInput, executeDevWorker } from './dev-worker.js';
 import { createDevPreparationWork, readInstalledDevPayloadReceipt } from './dev-payload.js';
+import { holdInstalledDevVersion } from './dev-version-actors.js';
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import { assertExpectedOfferId, runTerminalInstall } from './terminal-install.js';
 import { terminalAbort } from './terminal-abort.js';
 import { InstallerManager } from './manager.js';
 import { executeOllamaServiceWorker } from './ollama-service-worker.js';
-import { launchInstalledTui, selectInstalledTui } from './installed-launcher.js';
+import { launchInstalledTui, publishInstalledLauncher, selectInstalledTui } from './installed-launcher.js';
+import { retirePreviousDevVersion } from './dev-retirement.js';
 import { admitOwnedQualificationTiming } from './qualification-delivery.js';
 /** Substituted only by the digest-bound release publisher, never wire/env input. */
 declare const __INSRC_INSTALLER_TARGET__: unknown;
 export async function terminalMain(args = process.argv.slice(2)): Promise<void> {
+  await holdInstalledDevVersion(dirname(fileURLToPath(import.meta.url)));
   if (args[0] === '--bootstrap-publication') {
     if (typeof __INSRC_INSTALLER_TARGET__ === 'undefined') throw new InstallerError('target-unqualified', 'Use the target-specific control bootstrap');
     const abort = new AbortController(), cancel = () => abort.abort(new InstallerError('cancelled', 'Bootstrap publication interrupted'));
@@ -96,7 +101,12 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
     const manager = new InstallerManager(location, target, peers);
     const ready = await manager.execute({ protocolVersion: 1, operationId: randomUUID(), installationId, action: 'start' });
     const selected = await selectInstalledTui(location, target, peers, ready);
-    const exit = await launchInstalledTui(selected); process.exitCode = exit.code ?? 1; return;
+    // A retry may be resuming after launcher publication was interrupted.
+    // Keep the launcher usable even if its refresh encounters a local edit.
+    const retirement = publishInstalledLauncher(location, target, selected.releaseId, ready)
+      .then(() => retirePreviousDevVersion(location, target, peers, selected.releaseId), () => undefined);
+    const exit = await launchInstalledTui(selected).finally(async () => { await retirement; });
+    process.exitCode = exit.code ?? 1; return;
   }
   const terminal = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
   const abort = terminalAbort(terminal, message => { process.stdout.write(message); });

@@ -18,6 +18,9 @@
  * that constructs a logger, so no library log ever touches stdout.
  */
 
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 process.env['INSRC_MODE'] ??= 'daemon';
 
 // ink needs a TTY: stdout for the render, stdin for raw-mode key input.
@@ -26,6 +29,8 @@ if (process.stdout.isTTY !== true || process.stdin.isTTY !== true) {
 	process.exit(1);
 }
 
+const { holdInstalledDevVersion } = await import('../installer/dev-version-actors.js');
+await holdInstalledDevVersion(dirname(dirname(dirname(fileURLToPath(import.meta.url)))));
 const { render } = await import('ink');
 const { createElement } = await import('react');
 const { App } = await import('./app.js');

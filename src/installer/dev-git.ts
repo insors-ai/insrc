@@ -104,7 +104,8 @@ const identityValidator = new Ajv({ strict: true }).compile<{
   attemptId: devTokenSchema, workerNonce: devNonceSchema, sourceSha256: devHashSchema, coordinatorRunId: devTokenSchema }));
 /** Consumes an independently verified selected receipt. No payload or selected
  * checkout is modified, and ignored build outputs are not source-input drift. */
-export async function inspectManagedDevCheckout(location: InstallationLocation, receiptInput: DevReleaseReceipt, git: DevGit): Promise<void> {
+export async function inspectManagedDevCheckout(location: InstallationLocation, receiptInput: DevReleaseReceipt, git: DevGit,
+  options: { retirement?: boolean } = {}): Promise<void> {
   const receipt = parseDevReleaseReceipt(receiptInput), home = normalizeHome(location.home, receipt.sourceOffer.target.os);
   const checkout = join(home, receipt.checkoutRelativePath);
   try {
@@ -128,8 +129,10 @@ export async function inspectManagedDevCheckout(location: InstallationLocation, 
     if (parseDevDelivery({ ...receipt.sourceOffer.delivery, repository: origin }).repository !== receipt.sourceOffer.delivery.repository
       || (await git(['rev-parse', '--verify', 'HEAD'], checkout)).text.trim() !== receipt.sourceOffer.sourceCommit
       || (await git(['rev-parse', '--abbrev-ref', 'HEAD'], checkout)).text.trim() !== 'HEAD') throw new Error('changed origin or HEAD');
-    const status = (await git(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none'], checkout)).text;
+    const status = (await git(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none',
+      ...(options.retirement ? ['--ignored=matching'] : [])], checkout)).text;
     const generated = new Set(['?? bootstrap.mjs', '?? manager.mjs', '?? native/control.node', '?? inventory.json', '?? .dev-release.json']);
+    if (options.retirement) for (const path of ['node_modules/', 'out/', '.insrc/tmp/', 'packages/project-memory/dist/']) generated.add(`!! ${path}`);
     if (status.split('\0').some(entry => entry && (receipt.schemaVersion === 2 || !generated.has(entry)))) throw new Error('dirty or conflicting checkout');
   } catch (cause) { throw new InstallerError('source-dirty', 'Selected managed checkout is missing, changed or foreign; retain it and resolve source changes before upgrade', { cause }); }
 }

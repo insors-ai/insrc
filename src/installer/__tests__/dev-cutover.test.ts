@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { cpSync, mkdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { cpSync, existsSync, mkdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import type { PreparedCandidate } from '../bundle.js';
 import { InstallerError, LaunchNotStartedError } from '../contracts.js';
 import { DaemonDataLease } from '../daemon-data-lease.js';
 import { ControllerStore, inspectController, readPrivateOperationData } from '../controller-store.js';
 import { readDevCutover, readDevPlacement } from '../dev-cutover.js';
+import { verifyCandidateIntegrity } from '../candidate-integrity.js';
+import { retirePreviousDevVersion } from '../dev-retirement.js';
+import { devActorControlEntry, holdInstalledDevVersion } from '../dev-version-actors.js';
 import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
 import type { DevReleaseReceipt, DevSourceOffer, DevVersionDirectory } from '../dev.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
 import { observeInstallation } from '../manager-observation.js';
 import { runtimeArchive } from '../runtime-policy.js';
 import { requireTerminal } from '../terminal-admission.js';
+import { runTerminalInstall } from '../terminal-install.js';
 import { managerFixture } from './_manager-fixture.js';
 
 const supported = process.platform === 'darwin' || process.platform === 'linux';
@@ -29,10 +33,19 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
     const predecessorId = placement === 'fresh' ? undefined : incumbent.releaseId;
     function writeRelease(offer: DevSourceOffer, directory: string, version?: DevVersionDirectory): PreparedCandidate {
       const files = [];
-      for (const relative of ['bootstrap.mjs', 'manager.mjs', 'out/daemon/index.js', 'out/cli/index.js', 'native/control.node']) {
+      const payload = new Map(['bootstrap.mjs', 'manager.mjs', 'out/daemon/index.js', 'out/cli/index.js', 'native/control.node'].map(relative => [relative, relative]));
+      if (version) {
+        payload.set('package.json', '{"type":"module"}');
+        payload.set('package-lock.json', '{"packages":{"":{}}}');
+        payload.set(devActorControlEntry, '{"schemaVersion":1,"versionActorLease":1}');
+        const evidence = join(directory, '.insrc/tmp/dev-preparation');
+        mkdirSync(evidence, { recursive: true, mode: 0o700 });
+        for (const name of ['result', 'closure']) writeFileSync(join(evidence, `${name}.json`), canonicalJson({ fixture: name }), { mode: 0o600 });
+      }
+      for (const [relative, contents] of payload) {
         const path = join(directory, relative);
-        mkdirSync(dirname(path), { recursive: true, mode: 0o700 }); writeFileSync(path, relative, { mode: 0o644 });
-        files.push({ path: relative, bytes: Buffer.byteLength(relative), sha256: digest(relative), mode: 0o644 });
+        mkdirSync(dirname(path), { recursive: true, mode: 0o700 }); writeFileSync(path, contents, { mode: 0o644 });
+        files.push({ path: relative, bytes: Buffer.byteLength(contents), sha256: digest(contents), mode: 0o644 });
       }
       const inventory = version ? { schemaVersion: 2, files, workspaceLinks: [] } : { schemaVersion: 1, files };
       const inventorySha256 = digest(canonicalJson(inventory));
@@ -98,6 +111,7 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
       },
       async open(_location, id) { return id === old.releaseId ? old : next!; },
       async verify(candidate) { assert.deepEqual(candidate, next); },
+      verifyRetirement: (candidate, location) => verifyCandidateIntegrity(candidate, location),
     };
     const manager = f.manager();
     return { ...f, old, alias, identity, manager, next: () => next!,
@@ -116,6 +130,100 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
       } };
   } catch (cause) { await f.cleanup(); throw cause; }
 }
+
+function observeActivation(f: Awaited<ReturnType<typeof fixture>>) {
+  const lifecycle = f.peers.lifecycle!, activate = lifecycle.activate.bind(lifecycle);
+  lifecycle.activate = async (...args) => {
+    const proof = await activate(...args);
+    f.state.observation = { state: 'present', identity: proof.identity, endpoint: proof.endpoint };
+    return proof;
+  };
+}
+
+test('predecessor retirement waits for a ready successor and closes all earlier actors', { skip: !supported }, async () => {
+  const f = await fixture('link');
+  const closeOld = await holdInstalledDevVersion(f.old.directory, f.location);
+  try {
+    const result = await f.upgrade();
+    assert.equal(result.state.phase, 'ready', result.state.message);
+    const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
+    assert.equal(await retire(), 'pending'); // Observation still names the old daemon.
+    f.state.observation = { state: 'present', endpoint: f.location.daemonEndpoint,
+      identity: { ...f.identity, instanceId: f.state.activations.at(-1)!.childInstanceId, releaseId: f.next().releaseId } };
+    assert.equal(await retire(), 'pending'); // An earlier control/TUI actor still has its OS lock.
+    assert.equal(existsSync(f.old.directory), true);
+    assert.ok(closeOld); closeOld();
+    const verification = Promise.withResolvers<void>(), proceed = Promise.withResolvers<void>();
+    const verify = f.peers.dev!.verifyRetirement!;
+    f.peers.dev!.verifyRetirement = async (...args) => { verification.resolve(); await proceed.promise; return verify(...args); };
+    const retirement = retire();
+    try {
+      assert.equal(await Promise.race([verification.promise.then(() => 'verifying'), retirement]), 'verifying');
+      assert.equal((await f.manager.execute({ protocolVersion: 1, installationId: f.location.installationId, operationId: 'ordinary-start', action: 'start' })).state.phase, 'ready');
+    } finally { proceed.resolve(); await retirement; }
+    assert.equal(await retirement, 'removed');
+    assert.equal(existsSync(f.old.directory), false);
+    assert.equal(existsSync(f.next().directory), true);
+    assert.ok(readPrivateOperationData(f.location, 'upgrade', 'retired-dev-evidence'));
+  } finally { closeOld?.(); await f.close(); }
+});
+
+test('interrupted cleanup is idempotent and preserves edits, user data, shared runtime and unrelated directories', { skip: !supported }, async context => {
+  const f = await fixture('link');
+  try {
+    (await holdInstalledDevVersion(f.old.directory, f.location))?.();
+    observeActivation(f);
+    const result = await f.upgrade();
+    assert.equal(result.state.phase, 'ready', result.state.message);
+    const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
+    const quarantine = join(f.home, `.retiring-${basename(f.old.directory)}`), edit = join(f.old.directory, 'bootstrap.mjs');
+    const keep = ['application-data', 'runtimes/fixture/marker', 'daemon-202001010000/marker'].map(name => join(f.home, name));
+    for (const path of keep) { mkdirSync(dirname(path), { recursive: true, mode: 0o700 }); writeFileSync(path, path); }
+    writeFileSync(edit, 'external edit');
+    assert.equal(await retire(), 'pending');
+    assert.equal(existsSync(quarantine), false);
+    writeFileSync(edit, 'bootstrap.mjs');
+    const original = ControllerStore.prototype.quarantineDevVersion;
+    const crash = context.mock.method(ControllerStore.prototype, 'quarantineDevVersion', function (this: ControllerStore, ...args: Parameters<typeof original>) {
+      original.apply(this, args);
+      throw new Error('interrupted after owned rename');
+    });
+    assert.equal(await retire(), 'pending');
+    crash.mock.restore();
+    assert.equal(existsSync(f.old.directory), false);
+    assert.equal(existsSync(quarantine), true);
+    assert.equal(await retire(), 'removed');
+    assert.equal(await retire(), 'removed');
+    assert.equal(existsSync(quarantine), false);
+    for (const path of keep) assert.equal(existsSync(path), true);
+  } finally { await f.close(); }
+});
+
+test('fresh dev install and upgrade use the complete cutover path while first-install cleanup stays separate', { skip: !supported }, async () => {
+  for (const placement of ['fresh', 'link'] as const) {
+    const f = await fixture(placement);
+    try {
+      if (placement === 'link') (await holdInstalledDevVersion(f.old.directory, f.location))?.();
+      observeActivation(f);
+      const answers = placement === 'fresh' ? ['dev', '/fixture-source', 'installer', 'yes'] : ['yes', 'yes'];
+      const output: string[] = [], handoff: string[] = [];
+      const outcome = await runTerminalInstall({ location: f.location, target: f.target, peers: f.peers, operationId: 'upgrade',
+        ui: { streams: { stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: true } }, async ask() { return answers.shift() ?? ''; },
+          write: line => { output.push(line); }, close() {} },
+        async select() { return { node: 'fixture', entry: 'fixture', managerEntry: 'fixture', location: f.location, releaseId: f.next().releaseId }; },
+        publish() { assert.equal(existsSync(f.old.directory), true); handoff.push('published'); return ''; },
+        async launch() { handoff.push('tui'); return { code: 0, signal: null }; },
+      });
+      assert.equal(outcome.kind, 'completed', output.join(''));
+      assert.deepEqual(handoff, ['published', 'tui']);
+      assert.equal(f.selection(), f.next().releaseId);
+      assert.equal(readDevCutover(f.location, 'upgrade')?.phase, 'ready');
+      assert.equal(readPrivateOperationData(f.location, 'upgrade', 'install-retry'), undefined);
+      assert.equal(existsSync(f.old.directory), placement === 'fresh');
+      assert.equal(f.state.shutdowns.length, placement === 'fresh' ? 0 : 1);
+    } finally { await f.close(); }
+  }
+});
 
 test('authenticated graceful shutdown and migration precede the stable alias switch', { skip: !supported }, async () => {
   const f = await fixture('link');

@@ -20,7 +20,10 @@ export function productionPeers(target: Target, location: InstallationLocation, 
   if (canonicalJson(runtime.identity.target) !== canonicalJson(target)) throw new InstallerError('runtime-invalid', 'Dependency runtime target differs');
   const workerEntrypoint = join(dirname(fileURLToPath(import.meta.url)), 'bootstrap.mjs');
   const qualification = qualificationDeliveryFor(location.home, target, location.installationId);
-  return { bundle: bundleDelivery(target, { qualification }), dev: devDelivery(target, { workerEntrypoint }),
+  const versioned = target.os !== 'win32';
+  return { bundle: bundleDelivery(target, { qualification }),
+    dev: devDelivery(target, { workerEntrypoint, ...(versioned ? { versionedPreparation: true } : {}) }),
+    ...(versioned ? { devCutover: true as const } : {}),
     dependencies: dependencyPort(target, location, { runtime, policies: ollamaPolicies, service: { workerEntrypoint } }),
     lifecycle: lifecyclePeer(location, target),
     migrations: migrationPort(location),

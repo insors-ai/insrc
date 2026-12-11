@@ -24,6 +24,7 @@ export interface DeliveryPort {
   resumePreparation?(store: PreparationLease, context: PreparationContext): Promise<PreparedCandidate>;
   open(location: InstallationLocation, releaseId: string, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<PreparedCandidate>;
   verify(candidate: PreparedCandidate, location: InstallationLocation, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<void>;
+  verifyRetirement?(candidate: PreparedCandidate, location: InstallationLocation, signal: AbortSignal): Promise<void>;
 }
 export interface BundleReleaseOffer { kind: 'bundle'; manifest: ReleaseManifest; descriptorSha256: string; descriptor?: BundleDescriptor | undefined }
 export type PreparedReleaseOffer = BundleReleaseOffer | DevSourceOffer;

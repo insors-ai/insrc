@@ -12,6 +12,7 @@ import { createDependencyOperationContext, createDependencyRetryContext, RETAINE
 import { acceptResolvedDevSource, devUpgradeOfferId, parseDevDelivery, parseDevPreparation, parseDevReleaseReceipt, parseDevSourceOffer } from './dev.js';
 import type { DevPreparationRecord, DevSourceOffer, PreparationContext } from './dev.js';
 import { beginDevCutover, readDevCutover, restoreDevCutover, retainDevCutoverReady, retainDevCutoverRelease, switchDevCutover } from './dev-cutover.js';
+import { nominateDevRetirement } from './dev-retirement.js';
 import type { DevCutoverRecord } from './dev-cutover.js';
 import { probeDataLease } from './daemon-data-lease.js';
 import { qualificationDeliveryFor } from './qualification-delivery.js';
@@ -247,6 +248,11 @@ export class InstallerManager {
   }
   #finish(active: Active, state: OperationRecord, select = false, preserveResult = false): ManagerEvent {
     this.#assertCurrent(active);
+    if (select && active.devCutover) {
+      const cutover = readDevCutover(this.location, active.devCutover.operationId);
+      if (cutover?.phase !== 'ready') fail('cutover-uncertain', 'Selection requires recorded dev readiness');
+      nominateDevRetirement(active.store, cutover);
+    }
     const next: ControllerSnapshot = { ...active.snapshot, revision: active.snapshot.revision + 1, installation: { ...active.snapshot.installation, operationId: undefined, ...(select ? { activeReleaseId: active.candidate!.releaseId } : {}) }, operation: undefined, lastResult: preserveResult ? active.previousResult : state };
     active.store.commit(next, active.snapshot.revision); active.snapshot = next; return this.#event(active, state, 'result');
   }

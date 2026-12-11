@@ -5,6 +5,7 @@ import { join, posix, win32 } from 'node:path';
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation, ManagerEvent, ManagerRequest, Target } from './contracts.js';
 import { ControllerStore, inspectController, resolveInstalledReleaseDirectory } from './controller-store.js';
+import { holdInstalledDevVersion } from './dev-version-actors.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
 import type { ManagerPeers } from './peer-contracts.js';
@@ -153,12 +154,14 @@ export async function publishInstalledLauncher(location: InstallationLocation, t
   }
 }
 
-export function launchInstalledTui(selection: TuiSelection): Promise<TuiExit> {
-  return new Promise((resolve, reject) => {
+export async function launchInstalledTui(selection: TuiSelection): Promise<TuiExit> {
+  const { directory } = resolveInstalledReleaseDirectory(selection.location, selection.releaseId);
+  const close = await holdInstalledDevVersion(directory, selection.location);
+  try { return await new Promise((resolve, reject) => {
     const env = privateRuntimeEnvironment(process.env);
     env['INSRC_HOME'] = selection.location.home; env['INSRC_INSTALLATION_ID'] = selection.location.installationId;
     env['INSRC_CWD'] = process.env['INSRC_CWD'] ?? process.cwd();
     const child = spawn(selection.node, [selection.entry], { cwd: selection.location.home, env, stdio: 'inherit' });
     child.once('error', reject); child.once('close', (code, signal) => resolve({ code, signal }));
-  });
+  }); } finally { close?.(); }
 }

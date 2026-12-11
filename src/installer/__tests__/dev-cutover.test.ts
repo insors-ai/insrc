@@ -4,19 +4,21 @@ import { cpSync, mkdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import type { PreparedCandidate } from '../bundle.js';
-import { InstallerError } from '../contracts.js';
-import { ControllerStore, inspectController } from '../controller-store.js';
+import { InstallerError, LaunchNotStartedError } from '../contracts.js';
+import { DaemonDataLease } from '../daemon-data-lease.js';
+import { ControllerStore, inspectController, readPrivateOperationData } from '../controller-store.js';
 import { readDevCutover, readDevPlacement } from '../dev-cutover.js';
 import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
 import type { DevReleaseReceipt, DevSourceOffer, DevVersionDirectory } from '../dev.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
+import { observeInstallation } from '../manager-observation.js';
 import { runtimeArchive } from '../runtime-policy.js';
 import { requireTerminal } from '../terminal-admission.js';
 import { managerFixture } from './_manager-fixture.js';
 
 const supported = process.platform === 'darwin' || process.platform === 'linux';
 
-async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'absent') {
+async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'absent', legacyUpgrade = false) {
   const f = await managerFixture();
   try {
     f.peers.devCutover = true;
@@ -38,7 +40,8 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
         sourceOffer: offer, inventorySha256, checkoutRelativePath: version?.versionName ?? 'dev/checkouts/legacy',
         manifest: { schemaVersion: 1, releaseId: offer.releaseId, sourceCommit: offer.sourceCommit, target: f.target, runtime,
           payloadSha256: inventorySha256, protocolVersion: 1, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs',
-          tuiEntry: 'out/cli/index.js', migrations: [], compatiblePredecessors: offer.releaseId === successor.releaseId && predecessorId ? [predecessorId] : [] } };
+          tuiEntry: 'out/cli/index.js', migrations: offer.releaseId === successor.releaseId ? [{ id: 'fixture', version: '1', module: 'out/daemon/index.js' }] : [],
+          compatiblePredecessors: offer.releaseId === successor.releaseId && predecessorId ? [predecessorId] : [] } };
       writeFileSync(join(directory, 'inventory.json'), canonicalJson(inventory), { mode: 0o600 });
       writeFileSync(join(directory, '.dev-release.json'), canonicalJson(receipt), { mode: 0o600 });
       return { directory, manifest: receipt.manifest, releaseId: offer.releaseId, descriptorSha256: digest(canonicalJson(receipt)),
@@ -78,6 +81,10 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
       async resolve() { return successor; },
       async prepare(_lease, offer, context) {
         assert.deepEqual(offer, successor);
+        if (legacyUpgrade) {
+          next = writeRelease(successor, join(f.home, 'releases', successor.releaseId));
+          return next;
+        }
         const version = context.reserveVersion!(), attemptId = 'new-attempt';
         const record = { schemaVersion: 2 as const, installationId: f.location.installationId, operationId: context.operationId, attemptId,
           predecessorId, sourceOffer: successor, coordinatorRunId: randomUUID(), workerNonce: 'n'.repeat(32), ...version,
@@ -100,6 +107,7 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
         return manager.execute({ protocolVersion: 1, action: 'upgrade', installationId: f.location.installationId, operationId: 'upgrade', acceptedOfferId: offer!.offerId });
       },
       install() { return manager.install(requireTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: true } }), 'upgrade', delivery); },
+      retry() { return f.manager().execute({ protocolVersion: 1, action: 'retry-migration', installationId: f.location.installationId, operationId: 'upgrade' }); },
       async close() {
         for (const name of ['daemon', '.daemon-swap-upgrade']) {
           if (readDevPlacement(f.location, name).kind === 'link') unlinkSync(join(f.home, name));
@@ -228,4 +236,103 @@ test('the successor commits selection only after exact instance readiness at the
     assert.equal(fresh.state.shutdowns.length, 0);
     assert.equal(fresh.state.migrations.length, 0);
   } finally { await fresh.close(); }
+});
+
+test('interrupted dev cutover reconciles symlink and controller without a duplicate owner', { skip: !supported }, async () => {
+  for (const fault of ['prepared', 'released', 'legacy-moved', 'link-moved', 'ready', 'commit']) {
+    const f = await fixture(fault === 'legacy-moved' ? 'directory' : 'absent');
+    const write = ControllerStore.prototype.writeOperationData, commit = ControllerStore.prototype.commit;
+    const retain = ControllerStore.prototype.retainLegacyDaemon, replace = ControllerStore.prototype.replaceDevDaemonAlias;
+    const interrupted = () => new InstallerError('fixture-interrupted', fault);
+    const restoreMethods = () => { ControllerStore.prototype.writeOperationData = write; ControllerStore.prototype.commit = commit;
+      ControllerStore.prototype.retainLegacyDaemon = retain; ControllerStore.prototype.replaceDevDaemonAlias = replace; };
+    try {
+      const lifecycle = f.peers.lifecycle!, original = lifecycle.activate.bind(lifecycle);
+      let proof: Awaited<ReturnType<typeof lifecycle.activate>> | undefined;
+      lifecycle.activate = async (...args) => { proof = await original(...args); return proof; };
+      lifecycle.reconcileActivation = async () => proof;
+      ControllerStore.prototype.writeOperationData = function (...args) {
+        write.apply(this, args);
+        if (args[1] === 'dev-cutover' && (args[2] as { phase: string }).phase === fault) throw interrupted();
+      };
+      ControllerStore.prototype.retainLegacyDaemon = function (...args) { retain.apply(this, args); if (fault === 'legacy-moved') throw interrupted(); };
+      ControllerStore.prototype.replaceDevDaemonAlias = function (...args) { replace.apply(this, args); if (fault === 'link-moved') throw interrupted(); };
+      ControllerStore.prototype.commit = function (...args) {
+        commit.apply(this, args);
+        if (fault === 'commit' && args[0].lastResult?.operationId === 'upgrade' && !args[0].operation) throw interrupted();
+      };
+      let recovered;
+      if (fault === 'commit') {
+        await assert.rejects(f.upgrade(), { code: 'revision-conflict' });
+        restoreMethods();
+        recovered = await f.manager.execute(readPrivateOperationData(f.location, 'upgrade', 'intent'));
+      } else {
+        const failed = await f.upgrade();
+        assert.equal(failed.state.errorCode, 'fixture-interrupted', failed.state.message);
+        assert.equal(f.selection(), f.old.releaseId);
+        assert.ok(['busy', 'blocked'].includes((await observeInstallation(f.manager)).status));
+        restoreMethods();
+        recovered = await f.retry();
+      }
+      assert.equal(recovered.state.phase, 'ready', recovered.state.message);
+      assert.equal(f.selection(), f.next().releaseId);
+      assert.equal(f.state.shutdowns.length, 1);
+      assert.equal(f.state.migrations.length, 1);
+      assert.equal(f.state.activations.length, 1);
+      assert.equal(readDevCutover(f.location, 'upgrade')?.phase, 'ready');
+    } finally { restoreMethods(); await f.close(); }
+  }
+});
+
+test('failed successor restores and verifies the prior daemon only when data compatibility and actor exit are proved', { skip: !supported }, async () => {
+  for (const missing of ['closure', 'compatibility']) {
+    const f = await fixture('link');
+    try {
+      const lease = DaemonDataLease.acquire(f.location);
+      await lease.closeResources(async () => {});
+      const prior = readDevPlacement(f.location), lifecycle = f.peers.lifecycle!;
+      let attempts = 0;
+      f.state.performedWork = missing === 'compatibility';
+      lifecycle.activate = async () => {
+        attempts++;
+        if (missing === 'compatibility') throw new LaunchNotStartedError(new Error('Same data compatibility could not be proved'));
+        throw new InstallerError('readiness-uncertain', 'Activation may have started');
+      };
+      lifecycle.reconcileActivation = async () => undefined;
+      const result = await f.upgrade();
+      assert.equal(result.state.phase, 'blocked', result.state.message);
+      const selected = readDevPlacement(f.location);
+      assert.notDeepEqual(selected, prior);
+      assert.equal(f.selection(), f.old.releaseId);
+      assert.equal(readDevCutover(f.location, 'upgrade')?.phase, 'linked');
+      assert.equal(attempts, 1);
+      if (missing === 'closure') {
+        assert.equal((await f.retry()).state.phase, 'blocked');
+        assert.equal(attempts, 1);
+      }
+    } finally { await f.close(); }
+  }
+});
+
+test('interrupted old-layout dev and bundle operations retain their existing recovery behavior', { skip: !supported }, async () => {
+  for (const mode of ['dev', 'bundle']) {
+    const dev = mode === 'dev' ? await fixture('absent', true) : undefined;
+    const bundle = dev ? undefined : await managerFixture(), f = dev ?? bundle!;
+    try {
+      const manager = dev ? dev.manager : bundle!.manager();
+      const lifecycle = f.peers.lifecycle!, activate = lifecycle.activate.bind(lifecycle);
+      let proof: Awaited<ReturnType<typeof lifecycle.activate>> | undefined;
+      lifecycle.activate = async (...args) => { proof = await activate(...args); throw new InstallerError('fixture-interrupted', 'Lost response from the original activation'); };
+      lifecycle.reconcileActivation = async () => proof;
+      const offered = await manager.checkUpgrade(); assert.ok(offered);
+      const result = await manager.execute({ protocolVersion: 1, action: 'upgrade', operationId: 'upgrade', installationId: f.location.installationId, acceptedOfferId: offered.offerId });
+      assert.equal(result.state.phase, 'blocked');
+      assert.equal(readDevCutover(f.location, 'upgrade'), undefined);
+      const recovered = await (dev ? dev.retry() : bundle!.manager().execute({ protocolVersion: 1, action: 'retry-migration', operationId: 'upgrade', installationId: f.location.installationId }));
+      assert.equal(recovered.state.phase, 'ready', recovered.state.message);
+      assert.equal(recovered.state.candidateId, offered.candidateReleaseId);
+      assert.equal(f.state.activations.length, 1);
+      assert.equal(readDevPlacement(f.location).kind, 'absent');
+    } finally { if (dev) await dev.close(); else await bundle!.cleanup(); }
+  }
 });

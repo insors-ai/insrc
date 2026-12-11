@@ -16,6 +16,7 @@ import type { BootstrapHashes } from './bootstrap-control.js';
 import { BUNDLE_LIMITS, canonicalJson } from './release-descriptor.js';
 import { assertDevVersionName, devVersionName, parseDevPreparation, parseDevVersionBinding } from './dev.js';
 import type { DevPreparationRecord, DevVersionBinding, DevVersionDirectory } from './dev.js';
+import { hasRetainedDevSelection } from './dev-cutover.js';
 
 export type ControllerInspection = { kind: 'missing' } | { kind: 'present'; snapshot: ControllerSnapshot } | { kind: 'corrupt'; reason: string };
 export type CommitPoint = 'temp-flushed' | 'replaced' | 'directory-flushed';
@@ -136,6 +137,7 @@ export function assertSelectedDevVersion(location: InstallationLocation, binding
   const state = inspectController(location);
   if (state.kind !== 'present') throw new InstallerError('candidate-conflict', 'Dev version has no valid installation controller');
   if (state.snapshot.installation.activeReleaseId !== binding.releaseId) return;
+  if (hasRetainedDevSelection(location, state.snapshot, binding)) return;
   const alias = join(location.home, 'daemon');
   try {
     const stat = lstatSync(alias);
@@ -323,6 +325,22 @@ export class ControllerStore {
       }
       controlBinding().replace(this.#handle, stage, alias);
     } else controlBinding().publishDirectory(this.#handle, stage, alias);
+    flushDirectory(home);
+  }
+  removeDevDaemonAlias(operationId: string, link: { identity: DevVersionDirectory['directoryIdentity']; target: string }): void {
+    this.#assertDevCutoverOperation(operationId);
+    const { home } = this.location, alias = join(home, 'daemon'), stat = lstatSync(alias, { bigint: true });
+    if (!stat.isSymbolicLink() || stat.uid !== BigInt(process.getuid?.() ?? -1) || String(stat.dev) !== link.identity.device
+      || String(stat.ino) !== link.identity.inode || readlinkSync(alias) !== link.target) throw new InstallerError('dev-cutover-conflict', 'Cannot remove a changed daemon alias');
+    unlinkSync(alias);
+    flushDirectory(home);
+  }
+  restoreLegacyDaemon(operationId: string, identity: DevVersionDirectory['directoryIdentity']): void {
+    this.#assertDevCutoverOperation(operationId);
+    const { home } = this.location, retained = join(home, `daemon-legacy-${operationId}`), stat = lstatSync(retained, { bigint: true });
+    if (!stat.isDirectory() || stat.uid !== BigInt(process.getuid?.() ?? -1) || (stat.mode & 0o022n) !== 0n
+      || String(stat.dev) !== identity.device || String(stat.ino) !== identity.inode) throw new InstallerError('dev-cutover-conflict', 'Cannot restore a changed legacy daemon directory');
+    controlBinding().publishDirectory(this.#handle, retained, join(home, 'daemon'));
     flushDirectory(home);
   }
   #assertDevCutoverOperation(operationId: string): void {

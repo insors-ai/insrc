@@ -5,6 +5,7 @@ import { cpSync, lstatSync, readFileSync, readlinkSync, symlinkSync, unlinkSync 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withRun } from '../../../scripts/test-harness/process.mjs';
+import { InstallerError, LaunchNotStartedError } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
 import { probeDataLease } from '../daemon-data-lease.js';
 import { readDevCutover, readDevPlacement } from '../dev-cutover.js';
@@ -12,6 +13,7 @@ import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
 import type { DevSourceOffer } from '../dev.js';
 import { readMigrationExit, readShutdownExit } from '../lifetime-receipts.js';
 import { InstallerManager } from '../manager.js';
+import { observeInstallation } from '../manager-observation.js';
 import { readMigrationCompletion } from '../migration-completion.js';
 import type { ShutdownRequest } from '../peer-contracts.js';
 import { productionPeers } from '../production-peers.js';
@@ -30,6 +32,7 @@ if (process.platform === 'darwin' || process.platform === 'linux') privateRuntim
     const local = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
     const alias = join(home, 'daemon');
     const reserve = ControllerStore.prototype.reserveDevVersion;
+    const replace = ControllerStore.prototype.replaceDevDaemonAlias;
     let minute = 0;
     ControllerStore.prototype.reserveDevVersion = function (operationId, now) {
       return reserve.call(this, operationId, this.location.home === home ? new Date(Date.UTC(2026, 0, 1, 0, minute++)) : now);
@@ -63,7 +66,9 @@ if (process.platform === 'darwin' || process.platform === 'linux') privateRuntim
           stage: 'building' as const, coordinatorRunId: randomUUID(), workerNonce: randomBytes(32).toString('hex'), ...version,
           ...devPreparationPaths(operationId, attemptId, version.versionName) };
         context.checkpoint({ ...record, stage: 'accepted' }); context.checkpoint(record);
-        return (await prepareFixtureRelease(f, delivery, available.sourceCommit[0] === 'b' ? 'b' : 'c', predecessorId, {
+        const generation = available.sourceCommit[0];
+        assert.ok(generation === 'b' || generation === 'c' || generation === 'd');
+        return (await prepareFixtureRelease(f, delivery, generation, predecessorId, {
           outputDirectory, version: { record, context }, hook: source => source.replace("  throw new Error('Fixture interruption after committing the hook-owned change');", ''),
         })).candidate;
       };
@@ -118,12 +123,40 @@ if (process.platform === 'darwin' || process.platform === 'linux') privateRuntim
       const observed = await lifecycle.observe(location);
       assert.equal(observed.state, 'absent'); assert.equal(observed.evidence?.kind, 'observed-exit');
       assert.equal(probeDataLease(location), 'released');
-      const second = await upgrade('stopped', 'c');
+      ControllerStore.prototype.replaceDevDaemonAlias = function (...args) {
+        replace.apply(this, args);
+        if (this.location.home === home && args[0] === 'stopped') throw new InstallerError('fixture-interrupted', 'Link rename completed before the controller update');
+      };
+      const interrupted = await upgrade('stopped', 'c');
+      ControllerStore.prototype.replaceDevDaemonAlias = replace;
+      assert.equal(interrupted.state.errorCode, 'fixture-interrupted', interrupted.state.message);
+      assert.equal(readDevCutover(location, 'stopped')?.phase, 'switching-link');
+      assert.equal(probeDataLease(location), 'released');
+      assert.equal((await observeInstallation(manager)).status, 'blocked');
+      const second = await manager.execute({ protocolVersion: 1, action: 'retry-migration', installationId: location.installationId, operationId: 'stopped' });
       assert.equal(second.state.phase, 'ready', second.state.message);
       assert.equal(readDevCutover(location, 'stopped')?.lifecycle.kind, 'stopped');
       assert.equal(authenticated, 2);
+
+      const originalLink = readlinkSync(alias), previousReady = await lifecycle.observe(location);
+      assert.equal(previousReady.state, 'present');
+      const rejectedRelease = makeOffer('d').releaseId;
+      lifecycle.activate = async (...args) => {
+        if (args[0].releaseId === rejectedRelease) throw new LaunchNotStartedError(new Error('Fixture refuses to dispatch successor'));
+        assert.equal(probeDataLease(location), 'released');
+        assert.equal(readlinkSync(alias), originalLink);
+        return originalActivate(...args);
+      };
+      const restored = await upgrade('rollback', 'd');
+      assert.equal(restored.state.errorCode, 'upgrade-rolled-back', restored.state.message);
+      assert.equal(restored.state.candidateId, previousReady.identity.releaseId);
+      const afterwards = await lifecycle.observe(location);
+      assert.equal(afterwards.state, 'present'); assert.equal(afterwards.identity.releaseId, previousReady.identity.releaseId);
+      assert.notEqual(afterwards.identity.instanceId, previousReady.identity.instanceId);
+      assert.equal(probeDataLease(location), 'held');
     } finally {
       ControllerStore.prototype.reserveDevVersion = reserve;
+      ControllerStore.prototype.replaceDevDaemonAlias = replace;
       try {
         if (probeDataLease(location) === 'held') {
           const drained = await manager.execute({ protocolVersion: 1, action: 'stop', installationId: location.installationId, operationId: 'fixture-cleanup' });

@@ -11,8 +11,9 @@ import type { DeliveryPort, DependencyOperationContext, LaunchAdmission, Manager
 import { createDependencyOperationContext, createDependencyRetryContext, RETAINED_DEPENDENCY_NOTICE } from './dependency-context.js';
 import { acceptResolvedDevSource, devUpgradeOfferId, parseDevDelivery, parseDevPreparation, parseDevReleaseReceipt, parseDevSourceOffer } from './dev.js';
 import type { DevPreparationRecord, DevSourceOffer, PreparationContext } from './dev.js';
-import { beginDevCutover, readDevCutover, retainDevCutoverReady, retainDevCutoverRelease, switchDevCutover } from './dev-cutover.js';
+import { beginDevCutover, readDevCutover, restoreDevCutover, retainDevCutoverReady, retainDevCutoverRelease, switchDevCutover } from './dev-cutover.js';
 import type { DevCutoverRecord } from './dev-cutover.js';
+import { probeDataLease } from './daemon-data-lease.js';
 import { qualificationDeliveryFor } from './qualification-delivery.js';
 import { readBoundedFile } from './safe-zip.js';
 import { assertTerminalAdmission } from './terminal-admission.js';
@@ -20,7 +21,8 @@ import type { TerminalAdmission } from './terminal-admission.js';
 import { forwardImmediate, openOperationControl } from './operation-control.js';
 import { assertToken } from './location.js';
 import { MigrationPeerError } from './migration-port.js';
-import { retainMigrationCompletion } from './migration-completion.js';
+import { readMigrationCompletion, retainMigrationCompletion } from './migration-completion.js';
+import { parseLaunchAdmission } from './lifecycle-evidence.js';
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 
@@ -466,6 +468,8 @@ export class InstallerManager {
   }
   #recordLaunchNotStarted(active: Active, admission: LaunchAdmission): void {
     this.assertLiveAdmission(admission);
+    if (active.devCutover) active.store.writeOperationData(admission.operationId, `dispatch-${admission.sessionId}`,
+      { admissionSha256: digest(canonicalJson(admission)), started: false }, true);
     active.store.writeOperationData(admission.operationId, `${admission.purpose}-not-started`,
       { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)) }, true);
   }
@@ -516,6 +520,52 @@ export class InstallerManager {
   #ready(active: Active, admission: LaunchAdmission, proof: ReadyEvidence): void {
     if (!proof || proof.identity?.protocolVersion !== 1 || proof.identity.state !== 'ready' || proof.identity.instanceId !== admission.childInstanceId || proof.identity.installationId !== this.location.installationId || proof.identity.releaseId !== active.candidate!.releaseId || proof.sessionId !== admission.sessionId || proof.completionNonce !== admission.completionNonce || proof.candidateInventorySha256 !== admission.candidateInventorySha256 || canonicalJson(proof.endpoint) !== canonicalJson(this.location.daemonEndpoint)) fail('readiness-uncertain', 'Exact candidate readiness, endpoint and completion identity are required');
   }
+  async #rollbackDevCutover(active: Active, failed: LaunchAdmission, signal?: AbortSignal): Promise<ManagerEvent | undefined> {
+    const cutover = active.devCutover;
+    if (!cutover || cutover.lifecycle.kind === 'never-started' || !['linked', 'restoring', 'restored'].includes(cutover.phase)) return undefined;
+    const failedAdmission = parseLaunchAdmission(failed, this.location, failed);
+    if (failedAdmission.purpose !== 'activation' || failedAdmission.operationId !== active.request.operationId
+      || failedAdmission.candidateReleaseId !== cutover.successor.releaseId
+      || failedAdmission.candidateInventorySha256 !== cutover.successor.inventorySha256 || !this.#launchWasNotStarted(active, failedAdmission)) return undefined;
+    const successor = active.candidate?.releaseId === cutover.successor.releaseId ? active.candidate : await this.#open(active, cutover.successor.releaseId);
+    const completion = readMigrationCompletion(this.location, successor);
+    if (completion?.kind !== 'upgrade' || completion.outcome !== 'no-migration' || completion.fromReleaseId !== cutover.lifecycle.releaseId
+      || completion.operationId !== failedAdmission.operationId) return undefined;
+    if (cutover.phase !== 'restored' && probeDataLease(this.location) !== 'released') return undefined;
+    this.#assertCurrent(active); active.checkCancellation();
+    const recordName = 'dev-failed-activation', previous = active.store.readOperationData(failedAdmission.operationId, recordName);
+    if (previous === undefined) active.store.writeOperationData(failedAdmission.operationId, recordName, failedAdmission);
+    else if (canonicalJson(previous) !== canonicalJson(failedAdmission)) fail('recovery-uncertain', 'Failed dev activation identity changed');
+    active.devCutover = await restoreDevCutover(active.store, cutover, failedAdmission, this.target, signal);
+
+    const predecessor = await this.#open(active, cutover.lifecycle.releaseId);
+    active.candidate = predecessor;
+    await this.#verify(active, predecessor);
+    await this.#requireInstalledMigration(active, 'The retained predecessor has no validated migration state');
+    const retained = active.store.readOperationData(active.request.operationId, 'admission') as LaunchAdmission | undefined;
+    const previousRestore = retained?.candidateReleaseId === predecessor.releaseId ? this.#checkAdmission(retained, active) : undefined;
+    let admission: LaunchAdmission, ready: ReadyEvidence;
+    if (previousRestore && !this.#launchWasNotStarted(active, previousRestore)) {
+      if (previousRestore.purpose !== 'activation' || active.snapshot.operation?.candidateId !== predecessor.releaseId) {
+        fail('recovery-uncertain', 'Predecessor launch is not bound to the interrupted rollback');
+      }
+      admission = previousRestore;
+      ready = await this.peers.lifecycle!.reconcileActivation(predecessor, admission, this.#integrity(active))
+        ?? fail('recovery-uncertain', 'The earlier predecessor restart may still own the daemon');
+    } else {
+      if (probeDataLease(this.location) !== 'released') fail('recovery-uncertain', 'Predecessor restart requires a released data lease');
+      this.#update(active, 'activating', { candidateId: predecessor.releaseId });
+      admission = this.#admit(active, 'activation');
+      try { ready = await this.peers.lifecycle!.activate(predecessor, admission, () => this.assertLiveAdmission(admission), this.#integrity(active)); }
+      catch (error) {
+        if (error instanceof LaunchNotStartedError) this.#recordLaunchNotStarted(active, admission);
+        throw error;
+      }
+    }
+    this.#ready(active, admission, ready);
+    return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: 'upgrade-rolled-back',
+      message: 'The successor could not launch. The previous daemon is running with its original placement.' });
+  }
   #completion(request: ShutdownRequest, completion: ShutdownCompletion | undefined): asserts completion is ShutdownCompletion {
     if (!completion || completion.operationId !== request.operationId || completion.instanceId !== request.expectedInstanceId || completion.completionNonce !== request.completionNonce || completion.resourceOwnershipReleased !== true) fail('shutdown-uncertain', 'Exact wrapper-observed exit and released resource ownership are required');
   }
@@ -525,11 +575,12 @@ export class InstallerManager {
     return observed.evidence?.kind === 'observed-exit' && observed.evidence.identity.installationId === this.location.installationId && observed.evidence.identity.releaseId === active.snapshot.installation.activeReleaseId && observed.evidence.identity.protocolVersion === 1;
   }
   async #reconcileShutdown(active: Active): Promise<boolean> {
+    if (active.devCutover && active.devCutover.phase !== 'prepared') return true;
     const shutdown = active.store.readOperationData(active.request.operationId, 'shutdown') as ShutdownRequest | undefined;
     if (shutdown === undefined) return false;
     if (!shutdown || Object.keys(shutdown).sort().join(',') !== 'completionEndpoint,completionNonce,expectedInstanceId,mode,operationId' || shutdown.operationId !== active.request.operationId || !hash(shutdown.completionNonce) || !['graceful', 'immediate'].includes(shutdown.mode) || typeof shutdown.expectedInstanceId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(shutdown.expectedInstanceId) || typeof shutdown.completionEndpoint !== 'string' || (this.location.daemonEndpoint.kind === 'unix' ? !shutdown.completionEndpoint.startsWith(join(this.location.home, 's')) || !/^s[A-Za-z0-9_-]{10}$/.test(shutdown.completionEndpoint.slice(this.location.home.length + 1)) : shutdown.completionEndpoint !== this.location.daemonEndpoint.address + '-' + shutdown.completionNonce.slice(0, 16))) fail('recovery-uncertain', 'No exact interrupted instance evidence');
     active.shutdown = shutdown;
-    const completion = await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown);
+    let completion = await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown);
     if (completion !== undefined) this.#completion(shutdown, completion);
     else {
       if (active.interruptedPhase !== 'quiescing') fail('shutdown-uncertain', 'Interrupted shutdown phase differs');
@@ -541,10 +592,16 @@ export class InstallerManager {
         || observed.identity.protocolVersion !== 1 || observed.identity.state === 'migration-blocked'
         || canonicalJson(observed.endpoint) !== canonicalJson(this.location.daemonEndpoint)) {
         // The daemon may have exited between the first receipt read and the IPC probe.
-        this.#completion(shutdown, await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown));
-      } else await this.#waitForShutdown(active, shutdown);
+        completion = await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown);
+        this.#completion(shutdown, completion);
+      } else completion = await this.#waitForShutdown(active, shutdown);
     }
-    active.store.assertHeld(); return true;
+    active.store.assertHeld();
+    if (active.devCutover) {
+      this.#completion(shutdown, completion);
+      active.devCutover = retainDevCutoverRelease(active.store, active.devCutover, { request: shutdown, completion });
+    }
+    return true;
   }
   async #startObserved(active: Active): Promise<boolean> {
     const running = await this.peers.lifecycle!.observe(this.location); active.store.assertHeld();
@@ -554,12 +611,13 @@ export class InstallerManager {
   }
   async #quiesce(active: Active, mode: ShutdownRequest['mode'] = active.request.shutdownMode ?? 'graceful', signal?: AbortSignal): Promise<void> {
     active.checkCancellation();
+    if (active.devCutover && active.devCutover.phase !== 'prepared') return;
     const observed = await this.peers.lifecycle!.observe(this.location); active.store.assertHeld();
     active.checkCancellation();
     if (active.candidate && active.candidate.releaseId !== active.snapshot.installation.activeReleaseId
       && resolveInstalledReleaseDirectory(this.location, active.candidate.releaseId).binding) {
       if (this.peers.devCutover !== true || mode !== 'graceful') fail('dev-cutover-unavailable', 'Timestamped dev activation requires the graceful cutover owner');
-      active.devCutover = await beginDevCutover(active.store, active.candidate, observed, this.target, signal);
+      if (!active.devCutover) active.devCutover = await beginDevCutover(active.store, active.candidate, observed, this.target, signal);
       this.#assertCurrent(active); active.checkCancellation();
     }
     if (this.#absent(active, observed)) {
@@ -567,6 +625,9 @@ export class InstallerManager {
       return;
     }
     if (observed.state !== 'present' || observed.identity.installationId !== this.location.installationId || observed.identity.releaseId !== active.snapshot.installation.activeReleaseId || observed.identity.protocolVersion !== 1 || observed.identity.state === 'migration-blocked' || canonicalJson(observed.endpoint) !== canonicalJson(this.location.daemonEndpoint)) { active.disrupted = true; fail('shutdown-uncertain', 'Incumbent identity or ownership is uncertain'); }
+    if (active.devCutover && (active.devCutover.lifecycle.kind !== 'running' || active.devCutover.lifecycle.instanceId !== observed.identity.instanceId)) {
+      fail('shutdown-uncertain', 'Current daemon differs from the cutover incumbent');
+    }
     const nonce = randomBytes(32).toString('hex');
     const request: ShutdownRequest = { operationId: active.request.operationId, expectedInstanceId: observed.identity.instanceId, mode, completionNonce: nonce, completionEndpoint: this.location.daemonEndpoint.kind === 'unix' ? join(this.location.home, 's' + randomBytes(7).toString('base64url').slice(0, 10)) : this.location.daemonEndpoint.address + '-' + nonce.slice(0, 16) };
     active.store.writeOperationData(active.request.operationId, 'shutdown', request); active.shutdown = request;
@@ -667,7 +728,8 @@ export class InstallerManager {
       if (intent && request.action !== 'retry-migration') fail('operation-conflict', 'Operation identity was already used');
       const recovering = request.action === 'retry-migration';
       if (recovering && !intent) fail('recovery-uncertain', 'Recovery requires the original operation intent');
-      if (recovering && readDevCutover(this.location, request.operationId)) fail('dev-cutover-recovery-uncertain', 'Cutover recovery requires its durable placement reconciler');
+      const cutover = recovering ? readDevCutover(this.location, request.operationId) : undefined;
+      if (cutover && this.peers.devCutover !== true) fail('dev-cutover-unavailable', 'Cutover recovery requires the enabled dev placement reconciler');
       const originalAction = recovering ? intent!.action : request.action;
       const stopping = originalAction === 'stop';
       const firstInstall = originalAction === 'install';
@@ -679,7 +741,7 @@ export class InstallerManager {
         && store.readOperationData(request.operationId, 'delivery-preparation') === undefined
         && store.readOperationData(request.operationId, 'candidate') === undefined) fail('install-retry-required', 'Use explicit Retry install in the shared terminal to complete cleanup before a fresh installation');
       active = { store, snapshot: initial, request, checkCancellation, ownerNonce: randomBytes(32).toString('hex'), previousResult: initial.lastResult, started: false, disrupted: recovering,
-        interruptedPhase }; this.#active = active;
+        interruptedPhase, ...(cutover ? { devCutover: cutover } : {}) }; this.#active = active;
       if (stopping) {
         if (recovering) {
           if (!['preparing', 'quiescing'].includes(active.interruptedPhase ?? '')) fail('recovery-uncertain', 'Interrupted stop phase is uncertain');
@@ -706,6 +768,11 @@ export class InstallerManager {
       let firstInstallReady = false;
       let offer: PreparedReleaseOffer | undefined;
       if (recovering && (firstInstall || migrate)) await this.#trackOwner(active);
+      if (cutover && (cutover.phase === 'restoring' || cutover.phase === 'restored' || readOperation('dev-failed-activation') !== undefined)) {
+        const failed = readOperation('dev-failed-activation') as LaunchAdmission | undefined;
+        if (!failed) fail('recovery-uncertain', 'The interrupted rollback has no failed successor record');
+        return await this.#rollbackDevCutover(active, failed, signal) ?? fail('recovery-uncertain', 'The prior daemon cannot be safely restored');
+      }
       if (!recovering) {
         if (firstInstall || migrate) {
           try {
@@ -788,6 +855,10 @@ export class InstallerManager {
           const admission = admissionData === undefined ? undefined : this.#checkAdmission(admissionData, active);
           if (admission?.purpose === 'activation') {
             if (this.#launchWasNotStarted(active, admission)) {
+              if (active.devCutover?.phase === 'linked' && originalAction === 'upgrade') {
+                const rolledBack = await this.#rollbackDevCutover(active, admission, signal);
+                if (rolledBack) return rolledBack;
+              }
               // The previous owner proved it never invoked spawn for this
               // admission. Revalidate migration state and create a new grant.
               migrate = false;
@@ -796,6 +867,7 @@ export class InstallerManager {
               if (!ready) fail('recovery-uncertain', 'Candidate activation is uncertain');
               await this.#requireInstalledMigration(active, 'Recovered activation lacks migration validation');
               this.#ready(active, admission, ready);
+              if (active.devCutover) retainDevCutoverReady(active.store, active.devCutover, admission, ready);
               return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
             }
           } else if (admission && this.#launchWasNotStarted(active, admission)) {
@@ -824,6 +896,7 @@ export class InstallerManager {
               }
             }
             migrate = originalAction === 'upgrade';
+            if (active.devCutover && firstInstall) firstInstallReady = true;
           }
         }
       } else {
@@ -872,7 +945,13 @@ export class InstallerManager {
       let ready: ReadyEvidence;
       try { ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation), this.#integrity(active)); }
       catch (error) {
-        if (error instanceof LaunchNotStartedError) this.#recordLaunchNotStarted(active, activation);
+        if (error instanceof LaunchNotStartedError) {
+          this.#recordLaunchNotStarted(active, activation);
+          if (active.devCutover && originalAction === 'upgrade') {
+            const rolledBack = await this.#rollbackDevCutover(active, activation, signal);
+            if (rolledBack) return rolledBack;
+          }
+        }
         throw error;
       }
       this.#ready(active, activation, ready);
@@ -886,7 +965,9 @@ export class InstallerManager {
         const base = (hook + message).replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 3000) || 'Operation failed';
         const detail = active.dependencyServiceAdmitted && !base.includes(RETAINED_DEPENDENCY_NOTICE) ? `${base} ${RETAINED_DEPENDENCY_NOTICE}` : base;
         const code = error instanceof InstallerError ? error.code : 'operation-failed';
-        const blocked = active.disrupted || code === 'preparation-uncertain' || code === 'dependency-uncertain';
+        const blocked = active.disrupted || active.devCutover !== undefined
+          || (active.candidate !== undefined && active.store.readOperationData(request.operationId, 'dev-cutover') !== undefined)
+          || code === 'preparation-uncertain' || code === 'dependency-uncertain';
         const hookStatus = error instanceof MigrationPeerError ? { hookId: error.hookId, hookStage: error.hookStage } : {};
         const failed: OperationRecord = { ...active.snapshot.operation, ...hookStatus, operationId: request.operationId,
           phase: blocked ? 'blocked' : 'preparing', errorCode: code, message: detail };

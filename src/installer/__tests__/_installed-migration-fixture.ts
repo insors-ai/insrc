@@ -37,7 +37,7 @@ export async function bundleControls({ root, target }: Fixture) {
   });
 }
 
-export async function prepareFixtureRelease(f: Fixture, delivery: Delivery, generation: 'a' | 'b' | 'c', predecessor?: string,
+export async function prepareFixtureRelease(f: Fixture, delivery: Delivery, generation: 'a' | 'b' | 'c' | 'd', predecessor?: string,
   adapt?: { application?(source: string): string; tui?(source: string): string; hook?(source: string): string; outputDirectory?: string;
     version?: { record: Extract<DevPreparationRecord, { schemaVersion: 2 }>; context: PreparationContext } }) {
   const { home, root, target, location, options } = f;

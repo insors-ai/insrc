@@ -6,6 +6,7 @@ import type { ControllerSnapshot, InstallationLocation, OperationRecord, Target 
 import { inspectController } from './controller-store.js';
 import { parseDevDelivery } from './dev.js';
 import { resolveInstalledControl } from './installed-receipt.js';
+import { readDevCutover } from './dev-cutover.js';
 import { assertToken, resolveInstallationLocation } from './location.js';
 import { InstallerManager } from './manager.js';
 import { managerInspectionFlag, observeInstallation, uncorrelatedLaunch } from './manager-observation.js';
@@ -88,7 +89,7 @@ async function discover(location: InstallationLocation, target: Target, operatio
   const initial = inspectController(location);
   if (initial.kind !== 'present') return { ...base, status: 'uncertain', code: initial.kind === 'corrupt' ? 'controller-corrupt' : 'inspection-uncertain' };
   const { snapshot } = initial, { activeReleaseId, delivery } = snapshot.installation;
-  if (!activeReleaseId) {
+  if (!activeReleaseId || (delivery.mode === 'dev' && snapshot.operation && readDevCutover(location, snapshot.operation.operationId))) {
     await resolveControlRuntime(location, privateRuntimeIdentity(target), { signal });
     // Pre-selection operations can provide exact first-install retry evidence.
     // There is no selected manager or ready daemon to launch in this state.

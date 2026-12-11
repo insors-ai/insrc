@@ -4,11 +4,12 @@ import { lstatSync, readlinkSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PreparedCandidate } from './bundle.js';
 import { InstallerError } from './contracts.js';
-import type { InstallationLocation, Target } from './contracts.js';
+import type { ControllerSnapshot, InstallationLocation, Target } from './contracts.js';
 import { readPrivateOperationData, resolveInstalledReleaseDirectory } from './controller-store.js';
 import type { ControllerStore } from './controller-store.js';
 import { assertDevVersionName, devHashSchema, devObjectSchema, devTokenSchema, parseDevRecord, parseDevVersionBinding } from './dev.js';
 import type { DevVersionBinding, DevVersionDirectory } from './dev.js';
+import { flushDirectory } from './durability.js';
 import { resolveInstalledMetadata } from './installed-receipt.js';
 import { readMigrationCompletion } from './migration-completion.js';
 import { assertRelativeFile } from './location.js';
@@ -19,7 +20,7 @@ import { readBoundedFile, verifyPayloadInventory } from './safe-zip.js';
 type Identity = DevVersionDirectory['directoryIdentity'];
 export type DevPlacement = { kind: 'absent' } | { kind: 'link'; identity: Identity; target: string } | { kind: 'directory'; identity: Identity };
 type PriorLifecycle = { kind: 'never-started' } | { kind: 'running' | 'stopped'; releaseId: string; instanceId: string };
-type Phase = 'prepared' | 'released' | 'moving-legacy' | 'legacy-retained' | 'switching-link' | 'linked' | 'ready';
+type Phase = 'prepared' | 'released' | 'moving-legacy' | 'legacy-retained' | 'switching-link' | 'linked' | 'ready' | 'restoring' | 'restored';
 export interface DevCutoverRecord {
   schemaVersion: 1;
   operationId: string;
@@ -31,6 +32,8 @@ export interface DevCutoverRecord {
   releaseProofSha256?: string;
   linkIdentity?: Identity;
   ready?: { sessionId: string; instanceId: string; proofSha256: string };
+  failedAdmissionSha256?: string;
+  restoreLinkIdentity?: Identity;
 }
 
 const identitySchema = devObjectSchema({ device: { type: 'string', pattern: '^(0|[1-9][0-9]{0,19})$' }, inode: { type: 'string', pattern: '^[1-9][0-9]{0,19}$' } });
@@ -39,9 +42,10 @@ const fields = {
   prior: { oneOf: [devObjectSchema({ kind: { const: 'absent' } }), devObjectSchema({ kind: { const: 'directory' }, identity: identitySchema }),
     devObjectSchema({ kind: { const: 'link' }, identity: identitySchema, target: devTokenSchema })] },
   lifecycle: { oneOf: [devObjectSchema({ kind: { const: 'never-started' } }), devObjectSchema({ kind: { enum: ['running', 'stopped'] }, releaseId: devTokenSchema, instanceId: devTokenSchema })] },
-  phase: { enum: ['prepared', 'released', 'moving-legacy', 'legacy-retained', 'switching-link', 'linked', 'ready'] },
+  phase: { enum: ['prepared', 'released', 'moving-legacy', 'legacy-retained', 'switching-link', 'linked', 'ready', 'restoring', 'restored'] },
   legacyReceiptSha256: devHashSchema, releaseProofSha256: devHashSchema, linkIdentity: identitySchema,
   ready: devObjectSchema({ sessionId: devTokenSchema, instanceId: devTokenSchema, proofSha256: devHashSchema }),
+  failedAdmissionSha256: devHashSchema, restoreLinkIdentity: identitySchema,
 };
 const validator = new Ajv({ strict: true }).compile<DevCutoverRecord>(devObjectSchema(fields, ['schemaVersion', 'operationId', 'successor', 'prior', 'lifecycle', 'phase']));
 const conflict = (message: string, cause?: unknown) => new InstallerError('dev-cutover-conflict', message, { cause });
@@ -51,11 +55,15 @@ export function readDevCutover(location: InstallationLocation, operationId: stri
   if (input === undefined) return undefined;
   const record = parseDevRecord(validator, input);
   const successor = parseDevVersionBinding(record.successor);
+  const restoring = record.phase === 'restoring' || record.phase === 'restored';
   if (record.operationId !== operationId || successor.operationId !== operationId || successor.installationId !== location.installationId
     || (record.prior.kind === 'directory') !== (record.legacyReceiptSha256 !== undefined)
     || (record.phase !== 'prepared') !== (record.releaseProofSha256 !== undefined)
-    || ['switching-link', 'linked', 'ready'].includes(record.phase) !== (record.linkIdentity !== undefined)
+    || ['switching-link', 'linked', 'ready', 'restoring', 'restored'].includes(record.phase) !== (record.linkIdentity !== undefined)
     || (record.phase === 'ready') !== (record.ready !== undefined)
+    || restoring !== (record.failedAdmissionSha256 !== undefined)
+    || (restoring && record.prior.kind === 'link') !== (record.restoreLinkIdentity !== undefined)
+    || (restoring && record.lifecycle.kind === 'never-started')
     || (record.lifecycle.kind === 'never-started' && record.prior.kind !== 'absent')) throw conflict('Dev cutover journal has a conflicting identity or phase');
   if (record.prior.kind === 'link') assertDevVersionName(record.prior.target);
   return record;
@@ -75,9 +83,22 @@ export function readDevPlacement(location: InstallationLocation, name = 'daemon'
   throw conflict('Dev placement is not an owned directory or link');
 }
 
-function checkPlacement(actual: DevPlacement, expected: DevPlacement): void {
-  if (canonicalJson(actual) !== canonicalJson(expected)) throw conflict('Dev daemon placement changed outside the journaled cutover');
+/** A pending journal can authorize reading the retained incumbent by its physical path. */
+export function hasRetainedDevSelection(location: InstallationLocation, snapshot: ControllerSnapshot, binding: DevVersionBinding): boolean {
+  const operation = snapshot.operation;
+  if (!operation || operation.predecessorId !== binding.releaseId) return false;
+  const transition = readDevCutover(location, operation.operationId);
+  if (!transition || transition.lifecycle.kind === 'never-started' || transition.lifecycle.releaseId !== binding.releaseId
+    || transition.prior.kind !== 'link' || transition.prior.target !== binding.versionName || !transition.linkIdentity
+    || !['switching-link', 'linked', 'ready', 'restoring'].includes(transition.phase)) return false;
+  return samePlacement(readDevPlacement(location), { kind: 'link', identity: transition.linkIdentity, target: transition.successor.versionName });
 }
+
+function checkPlacement(actual: DevPlacement, expected: DevPlacement): void {
+  if (!samePlacement(actual, expected)) throw conflict('Dev daemon placement changed outside the journaled cutover');
+}
+
+const samePlacement = (actual: DevPlacement, expected: DevPlacement) => canonicalJson(actual) === canonicalJson(expected);
 
 function write(store: ControllerStore, record: DevCutoverRecord, phase: Phase, extra: Partial<DevCutoverRecord> = {}): DevCutoverRecord {
   const next = { ...record, ...extra, phase };
@@ -90,18 +111,19 @@ function checkOperation(store: ControllerStore, record: DevCutoverRecord): void 
   const state = store.inspect();
   const previous = record.lifecycle.kind === 'never-started' ? undefined : record.lifecycle.releaseId;
   if (state.kind !== 'present' || state.snapshot.operation?.operationId !== record.operationId
-    || state.snapshot.operation.candidateId !== record.successor.releaseId || state.snapshot.installation.activeReleaseId !== previous
+    || (state.snapshot.operation.candidateId !== record.successor.releaseId && !(record.phase === 'restored' && state.snapshot.operation.candidateId === previous))
+    || state.snapshot.installation.activeReleaseId !== previous
     || state.snapshot.operation.predecessorId !== previous) throw conflict('Dev cutover no longer belongs to its original operation');
   const current = resolveInstalledReleaseDirectory(store.location, record.successor.releaseId);
   if (canonicalJson(current.binding ?? null) !== canonicalJson(record.successor)) throw conflict('Dev cutover successor binding changed');
 }
 
-async function verifyLegacyDirectory(location: InstallationLocation, releaseId: string, target: Target, signal?: AbortSignal): Promise<string> {
+async function verifyLegacyDirectory(location: InstallationLocation, releaseId: string, target: Target, signal?: AbortSignal, leaf = 'daemon'): Promise<string> {
   const expected = await resolveInstalledMetadata(location, releaseId, target, signal);
   if (expected.installed.mode !== 'dev' || expected.installed.receipt.schemaVersion !== 2 || expected.inventory.schemaVersion !== 1) {
     throw conflict('Legacy daemon directory requires its original managed dev receipt');
   }
-  const directory = join(location.home, 'daemon');
+  const directory = join(location.home, leaf);
   const receipt = await readBoundedFile(join(directory, '.dev-release.json'), BUNDLE_LIMITS.descriptorBytes);
   const inventory = await readBoundedFile(join(directory, 'inventory.json'), BUNDLE_LIMITS.inventoryBytes);
   if (digest(receipt) !== expected.candidate.descriptorSha256 || digest(inventory) !== expected.candidate.inventorySha256) {
@@ -170,37 +192,130 @@ export async function switchDevCutover(store: ControllerStore, record: DevCutove
   signal?: AbortSignal): Promise<DevCutoverRecord> {
   checkOperation(store, record);
   const completion = readMigrationCompletion(store.location, candidate);
-  if (record.phase !== 'released' || candidate.releaseId !== record.successor.releaseId || candidate.descriptorSha256 !== record.successor.descriptorSha256
+  if (['prepared', 'restoring', 'restored'].includes(record.phase) || candidate.releaseId !== record.successor.releaseId || candidate.descriptorSha256 !== record.successor.descriptorSha256
     || completion?.operationId !== record.operationId) throw conflict('The dev link requires confirmed shutdown and completed migration checks');
   const { location } = store;
   const prior = record.prior;
-  checkPlacement(readDevPlacement(location), prior);
-  if (prior.kind === 'directory' && record.lifecycle.kind !== 'never-started') {
-    if (await verifyLegacyDirectory(location, record.lifecycle.releaseId, target, signal) !== record.legacyReceiptSha256) {
-      throw conflict('Admitted legacy daemon was edited while shutting down');
+  const absent: DevPlacement = { kind: 'absent' };
+  if (record.phase === 'released') {
+    checkPlacement(readDevPlacement(location), prior);
+    if (prior.kind === 'directory') record = write(store, record, 'moving-legacy');
+  }
+  if (record.phase === 'moving-legacy') {
+    if (prior.kind !== 'directory' || record.lifecycle.kind === 'never-started') throw conflict('Legacy rename lacks its original managed daemon');
+    const retainedName = `daemon-legacy-${record.operationId}`, retained = readDevPlacement(location, retainedName);
+    if (retained.kind === 'absent') {
+      checkPlacement(readDevPlacement(location), prior);
+      if (await verifyLegacyDirectory(location, record.lifecycle.releaseId, target, signal) !== record.legacyReceiptSha256) {
+        throw conflict('Admitted legacy daemon was edited while shutting down');
+      }
+      checkOperation(store, record); checkPlacement(readDevPlacement(location), prior);
+      store.retainLegacyDaemon(record.operationId, prior.identity);
     }
-    checkOperation(store, record); checkPlacement(readDevPlacement(location), prior);
-    record = write(store, record, 'moving-legacy');
-    store.retainLegacyDaemon(record.operationId, prior.identity);
-    checkPlacement(readDevPlacement(location, `daemon-legacy-${record.operationId}`), prior);
-    checkPlacement(readDevPlacement(location), { kind: 'absent' });
+    checkPlacement(readDevPlacement(location, retainedName), prior);
+    checkPlacement(readDevPlacement(location), absent);
+    flushDirectory(location.home);
     record = write(store, record, 'legacy-retained');
   }
-  checkOperation(store, record); signal?.throwIfAborted();
-  const linkIdentity = store.stageDevDaemonAlias(record.operationId, record.successor);
-  record = write(store, record, 'switching-link', { linkIdentity });
-  store.replaceDevDaemonAlias(record.operationId, record.successor, linkIdentity, record.prior.kind === 'link' ? record.prior : undefined);
-  checkPlacement(readDevPlacement(location), { kind: 'link', identity: linkIdentity, target: record.successor.versionName });
-  return write(store, record, 'linked');
+  if (prior.kind === 'directory') checkPlacement(readDevPlacement(location, `daemon-legacy-${record.operationId}`), prior);
+  const beforeLink = prior.kind === 'directory' ? absent : prior;
+  const stage = `.daemon-swap-${record.operationId}`;
+  if (record.phase === 'released' || record.phase === 'legacy-retained') {
+    checkOperation(store, record); signal?.throwIfAborted();
+    checkPlacement(readDevPlacement(location), beforeLink);
+    const pending = readDevPlacement(location, stage);
+    if (pending.kind !== 'absent' && (pending.kind !== 'link' || pending.target !== record.successor.versionName)) {
+      throw conflict('Previously staged daemon link differs from the exact successor');
+    }
+    const linkIdentity = pending.kind === 'link' ? pending.identity : store.stageDevDaemonAlias(record.operationId, record.successor);
+    flushDirectory(location.home);
+    record = write(store, record, 'switching-link', { linkIdentity });
+  }
+  if (!record.linkIdentity) throw conflict('Cutover has no durable staged link identity');
+  const expected: DevPlacement = { kind: 'link', identity: record.linkIdentity, target: record.successor.versionName };
+  if (record.phase === 'switching-link') {
+    const live = readDevPlacement(location);
+    if (!samePlacement(live, expected)) {
+      checkPlacement(live, beforeLink); checkPlacement(readDevPlacement(location, stage), expected);
+      signal?.throwIfAborted();
+      store.replaceDevDaemonAlias(record.operationId, record.successor, record.linkIdentity, prior.kind === 'link' ? prior : undefined);
+    }
+    checkPlacement(readDevPlacement(location), expected);
+    checkPlacement(readDevPlacement(location, stage), absent);
+    flushDirectory(location.home);
+    return write(store, record, 'linked');
+  }
+  checkPlacement(readDevPlacement(location), expected);
+  return record;
+}
+
+/** Restore only the placement captured before shutdown. The manager supplies closure and old-data proof. */
+export async function restoreDevCutover(store: ControllerStore, record: DevCutoverRecord, failedAdmission: LaunchAdmission,
+  target: Target, signal?: AbortSignal): Promise<DevCutoverRecord> {
+  checkOperation(store, record);
+  if (!record.linkIdentity || record.lifecycle.kind === 'never-started' || !['linked', 'restoring', 'restored'].includes(record.phase)
+    || failedAdmission.purpose !== 'activation' || failedAdmission.candidateReleaseId !== record.successor.releaseId
+    || failedAdmission.operationId !== record.operationId) throw conflict('No exact failed successor can authorize predecessor restoration');
+  const failedAdmissionSha256 = digest(canonicalJson(failedAdmission));
+  if (record.failedAdmissionSha256 && record.failedAdmissionSha256 !== failedAdmissionSha256) throw conflict('Rollback belongs to another failed admission');
+  const { location } = store, { prior, operationId } = record, retained = `daemon-legacy-${operationId}`;
+  const successor = { kind: 'link' as const, identity: record.linkIdentity, target: record.successor.versionName };
+  const predecessor = prior.kind === 'link' ? resolveInstalledReleaseDirectory(location, record.lifecycle.releaseId).binding : undefined;
+  if (prior.kind === 'link' && (!predecessor || predecessor.versionName !== prior.target)) throw conflict('Prior dev version is no longer bound to its recorded placement');
+  if (record.phase === 'linked') {
+    checkPlacement(readDevPlacement(location), successor);
+    if (prior.kind === 'directory') {
+      checkPlacement(readDevPlacement(location, retained), prior);
+      if (await verifyLegacyDirectory(location, record.lifecycle.releaseId, target, signal, retained) !== record.legacyReceiptSha256) {
+        throw conflict('Retained legacy daemon changed before restoration');
+      }
+    }
+    checkOperation(store, record); signal?.throwIfAborted();
+    let restoreLinkIdentity: Identity | undefined;
+    if (predecessor) {
+      const staged = readDevPlacement(location, `.daemon-swap-${operationId}`);
+      if (staged.kind === 'absent') restoreLinkIdentity = store.stageDevDaemonAlias(operationId, predecessor);
+      else if (staged.kind === 'link' && staged.target === predecessor.versionName) restoreLinkIdentity = staged.identity;
+      else throw conflict('Staged rollback link has another owner');
+    }
+    record = write(store, record, 'restoring', { failedAdmissionSha256, ...(restoreLinkIdentity ? { restoreLinkIdentity } : {}) });
+  }
+  const restored: DevPlacement = prior.kind === 'link' && record.restoreLinkIdentity
+    ? { ...prior, identity: record.restoreLinkIdentity } : prior;
+  if (record.phase === 'restoring') {
+    const live = readDevPlacement(location);
+    if (!samePlacement(live, restored)) {
+      if (predecessor && record.restoreLinkIdentity) {
+        checkPlacement(live, successor);
+        store.replaceDevDaemonAlias(operationId, predecessor, record.restoreLinkIdentity, successor);
+      } else {
+        if (live.kind !== 'absent') { checkPlacement(live, successor); store.removeDevDaemonAlias(operationId, successor); }
+        if (prior.kind === 'directory') {
+          checkPlacement(readDevPlacement(location, retained), prior);
+          store.restoreLegacyDaemon(operationId, prior.identity);
+        }
+      }
+    }
+    checkPlacement(readDevPlacement(location), restored);
+    flushDirectory(location.home);
+    return write(store, record, 'restored');
+  }
+  checkPlacement(readDevPlacement(location), restored);
+  return record;
 }
 
 export function retainDevCutoverReady(store: ControllerStore, record: DevCutoverRecord, admission: LaunchAdmission, proof: ReadyEvidence): void {
   checkOperation(store, record);
-  if (record.phase !== 'linked' || !record.linkIdentity || admission.operationId !== record.operationId || admission.purpose !== 'activation'
+  if (!['linked', 'ready'].includes(record.phase) || !record.linkIdentity || admission.operationId !== record.operationId || admission.purpose !== 'activation'
     || admission.candidateReleaseId !== record.successor.releaseId || proof.identity.instanceId !== admission.childInstanceId
     || canonicalJson(store.readOperationData(record.operationId, 'admission')) !== canonicalJson(admission)) {
     throw conflict('Dev cutover has no exact successor readiness');
   }
   checkPlacement(readDevPlacement(store.location), { kind: 'link', target: record.successor.versionName, identity: record.linkIdentity });
-  write(store, record, 'ready', { ready: { sessionId: admission.sessionId, instanceId: admission.childInstanceId, proofSha256: digest(canonicalJson(proof)) } });
+  const ready = { sessionId: admission.sessionId, instanceId: admission.childInstanceId, proofSha256: digest(canonicalJson(proof)) };
+  if (record.phase === 'ready') {
+    if (canonicalJson(record.ready) !== canonicalJson(ready)) throw conflict('Recovered readiness differs from its cutover record');
+    return;
+  }
+  write(store, record, 'ready', { ready });
 }

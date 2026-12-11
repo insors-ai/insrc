@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import type { ControllerSnapshot, ImmediateStopEligibility, InstallationLocation, LocalEndpoint, OperationRecord, Target } from './contracts.js';
 import { inspectController } from './controller-store.js';
 import { parseDevDelivery } from './dev.js';
+import { readDevCutover } from './dev-cutover.js';
 import { resolveInstalledControl } from './installed-receipt.js';
 import { parseLaunchAdmission } from './lifecycle-evidence.js';
 import { observeInstalledDaemon } from './lifecycle-peer.js';
@@ -113,6 +114,7 @@ export async function observeInstallation(manager: InstallerManager, options: { 
   const result: InstallationInspection = { ...base, ...uncorrelatedLaunch(options.operationId), revision, status: 'uncertain', code: 'inspection-uncertain' };
   try {
     options.signal?.throwIfAborted();
+    const cutover = operation && installation.delivery.mode === 'dev' ? readDevCutover(location, operation.operationId) : undefined;
     if (installation.activeReleaseId) {
       const { candidate, installed, runtime } = await resolveInstalledControl(location, installation.activeReleaseId, target, options);
       const managerEntry = join(candidate.directory, candidate.manifest.managerEntry);
@@ -124,14 +126,16 @@ export async function observeInstallation(manager: InstallerManager, options: { 
         (installed.mode === 'dev' && canonicalJson(parseDevDelivery(installation.delivery)) !== canonicalJson(installed.receipt.sourceOffer.delivery))) {
         return { ...uncertain, code: 'candidate-conflict' };
       }
-      const lifecycle = await observeInstalledDaemon(location, snapshot, candidate);
-      if (lifecycle.state === 'conflict') return uncertain;
       result.selected = { mode: installed.mode, releaseId: candidate.releaseId, node: runtime.node, managerEntry, endpoint: location.daemonEndpoint };
-      if (lifecycle.state === 'present' && lifecycle.identity.state === 'ready') {
-        result.status = 'ready';
-        result.daemon = { releaseId: lifecycle.identity.releaseId, instanceId: lifecycle.identity.instanceId, endpoint: lifecycle.endpoint };
-      } else if (lifecycle.state === 'absent') {
-        result.status = 'stopped';
+      if (!cutover) {
+        const lifecycle = await observeInstalledDaemon(location, snapshot, candidate);
+        if (lifecycle.state === 'conflict') return uncertain;
+        if (lifecycle.state === 'present' && lifecycle.identity.state === 'ready') {
+          result.status = 'ready';
+          result.daemon = { releaseId: lifecycle.identity.releaseId, instanceId: lifecycle.identity.instanceId, endpoint: lifecycle.endpoint };
+        } else if (lifecycle.state === 'absent') {
+          result.status = 'stopped';
+        }
       }
     } else if (options.entry !== undefined) {
       return { ...uncertain, code: 'candidate-conflict' };
@@ -162,5 +166,13 @@ export async function observeInstallation(manager: InstallerManager, options: { 
     options.signal?.throwIfAborted();
     const current = inspectController(location);
     return current.kind === 'present' && canonicalJson(current.snapshot) === canonicalJson(snapshot) ? result : uncertain;
-  } catch { return uncertain; }
+  } catch {
+    if (operation && installation.delivery.mode === 'dev') {
+      try {
+        if (readDevCutover(location, operation.operationId)) return { ...uncertain, status: 'blocked', code: 'candidate-conflict',
+          revision, active: operationView(operation), ...(lastResult ? { last: operationView(lastResult) } : {}) };
+      } catch { /* Unreadable journal remains uncertain. */ }
+    }
+    return uncertain;
+  }
 }

@@ -56,7 +56,8 @@ export type QaRecoveryTransition =
 
 /** Reused by memory and durable bindings; caller retains its owner/file lock and stores the event atomically. */
 export function prepareQaRecovery(record: QaRecord, input: QaRecoveryCommit, evidence: unknown,
-  events: readonly QaRecoveryEvent[], sessionRecords: readonly QaRecord[]): QaRecoveryTransition {
+  events: readonly QaRecoveryEvent[], sessionRecords: readonly QaRecord[],
+  acceptedCommands: ReadonlyMap<string, QaRecoveryCommit> = new Map()): QaRecoveryTransition {
   const command = readQaRecoveryCommit(input);
   if (!command) return { ok: false, code: 'invalid' };
   const { request, proof } = command;
@@ -69,7 +70,10 @@ export function prepareQaRecovery(record: QaRecord, input: QaRecoveryCommit, evi
       : !record.terminal || request.resolutionId !== record.terminal.resolutionId) return { ok: false, code: 'invalid' };
   const previous = events.find(event => event.recoveryId === request.recoveryId);
   if (previous) {
-    if (!same(previous.identity, request.identity) || previous.action !== request.action ||
+    // Event summaries deliberately omit private proof. Replay requires the original
+    // host receipt as well; absent/changed receipts never infer resend authority.
+    if (!same(acceptedCommands.get(request.recoveryId), command) ||
+        !same(previous.identity, request.identity) || previous.action !== request.action ||
         (request.resolutionId !== undefined && request.resolutionId !== previous.resolutionId) ||
         request.expectedAttemptId !== previous.priorAttemptId || authorization.priorAttemptId !== previous.priorAttemptId ||
         authorization.nextAttemptId !== previous.nextAttemptId || authorization.bindingHash !== previous.bindingHash ||

@@ -69,7 +69,7 @@ export function createQaMemoryStore(context: QaMemoryContext): QaHostStore {
   const { repoKey, sessionId } = context.identity;
   const records = new Map<string, QaRecord>();
   const recoveryEvents: QaRecoveryEvent[] = [];
-  const recoveryCommands = new Map<string, string>();
+  const recoveryCommands = new Map<string, import('./chat-qa.js').QaRecoveryCommit>();
   const sameSession = (i: QaIdentity) => i.repoKey === repoKey && i.sessionId === sessionId;
   const owned = (i: QaIdentity) => sameSession(i) && equalIdentity(i, context.identity);
   const success = (record: QaRecord): QaMutationResult => ({ ok: true, record: clone(record), savedRevision: record.revision });
@@ -124,17 +124,15 @@ export function createQaMemoryStore(context: QaMemoryContext): QaHostStore {
         if (!owned(identity) || !context.owns(recovery.proof.ownershipToken)) return refuse('not-owner');
         const current = records.get(key(identity));
         if (!current || !equalIdentity(current.identity, identity)) return refuse('stale');
-        const acceptedCommand = recoveryCommands.get(recovery.request.recoveryId);
-        if (acceptedCommand !== undefined && acceptedCommand !== canonical(recovery)) return refuse('stale', current);
         let authorization: unknown;
         try { authorization = context.authorizeRecovery?.(clone(recovery.request), clone(recovery.proof)); }
         catch { return refuse('not-owner', current); }
-        const result = prepareQaRecovery(current, recovery, authorization, recoveryEvents, [...records.values()]);
+        const result = prepareQaRecovery(current, recovery, authorization, recoveryEvents, [...records.values()], recoveryCommands);
         if (!result.ok) return refuse(result.code, current);
         if (!owned(identity) || !context.owns(recovery.proof.ownershipToken)) return refuse('not-owner', current);
         if (result.event) {
           recoveryEvents.push(clone(result.event));
-          recoveryCommands.set(recovery.request.recoveryId, canonical(recovery)!);
+          recoveryCommands.set(recovery.request.recoveryId, clone(recovery));
         }
         return save(result.record);
       }

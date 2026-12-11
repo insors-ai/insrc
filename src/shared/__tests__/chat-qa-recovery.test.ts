@@ -142,6 +142,17 @@ test('canonical recovery events prevent conflicting identities attempts and reso
   if (!first.ok || !first.event) throw Error('Expected event');
   const terminalBytes = JSON.stringify(before.terminal);
   assert.equal(JSON.stringify(first.record.terminal), terminalBytes);
+  const receipts = new Map([[command.request.recoveryId, structuredClone(command)]]);
+  assert.equal(prepareQaRecovery(first.record, command, authorization, [first.event], [first.record], receipts).ok, true);
+  assert.equal(prepareQaRecovery(first.record, command, authorization, [first.event], [first.record]).ok, false, 'missing original receipt refuses replay');
+  for (const changed of [
+    { ...command, request: { ...command.request, expectedRevision: first.record.revision } },
+    { ...command, proof: { ...command.proof, authorizationId: 'changed' } },
+    { ...command, proof: { ...command.proof, processProofRef: 'changed' } },
+  ]) {
+    const changedAuth = { ...authorization, request: changed.request, proof: changed.proof };
+    assert.deepEqual(prepareQaRecovery(first.record, changed, changedAuth, [first.event], [first.record], receipts), { ok: false, code: 'stale' });
+  }
   const conflict = { ...authorization, bindingHash: 'c'.repeat(64) };
   assert.deepEqual(prepareQaRecovery(first.record, command, conflict, [first.event], [first.record]), { ok: false, code: 'stale' });
   const wrongAttempt = { ...command, request: { ...command.request, expectedAttemptId: 'unrelated' } };

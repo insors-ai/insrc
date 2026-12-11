@@ -1,0 +1,51 @@
+TAP version 13
+# Subtest: installed TUI and MCP symlink wrappers use official owned Node under absent and hostile PATH
+ok 1 - installed TUI and MCP symlink wrappers use official owned Node under absent and hostile PATH
+  ---
+  duration_ms: 27376.478299
+  type: 'test'
+  ...
+# Subtest: TUI refuses historical inline builds without invoking ambient or incumbent npm
+ok 2 - TUI refuses historical inline builds without invoking ambient or incumbent npm
+  ---
+  duration_ms: 5479.58999
+  type: 'test'
+  ...
+# Subtest: TUI daemon start retains actual owned child identity and fails closed on corrupt runtime
+ok 3 - TUI daemon start retains actual owned child identity and fails closed on corrupt runtime
+  ---
+  duration_ms: 14330.738135
+  type: 'test'
+  ...
+# Subtest: packaged launchers verify retained signed runtime before executing tools Node
+not ok 4 - packaged launchers verify retained signed runtime before executing tools Node
+  ---
+  duration_ms: 101017.591943
+  type: 'test'
+  location: '/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-cli-native.test.ts:24:427'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-cli-native.test.ts:109:11)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148386.001602

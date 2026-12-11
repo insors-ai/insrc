@@ -7,6 +7,7 @@ import { assertDevVersionBinding, createDevSourceOffer, devPreparationPaths, par
 import type { DevReleaseReceipt, DevVersionBinding, DevVersionDirectory } from '../dev.js';
 import { parseDevVersionInventory, verifyDevVersionInventory } from '../dev-version-inventory.js';
 import type { DevVersionInventory } from '../dev-version-inventory.js';
+import { devWorkerPaths, requireClosedDevAttempt } from '../dev-worker.js';
 import { readInstalledReceipt } from '../installed-receipt.js';
 import { resolveInstallationLocation } from '../location.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
@@ -58,7 +59,7 @@ test('timestamp allocation and receipt binding reject occupied names, foreign ro
       const receipt = receiptFor(version, 'e'.repeat(64));
       assert.deepEqual(parseDevReleaseReceipt(receipt), receipt);
       assert.throws(() => parseDevReleaseReceipt({ ...receipt, checkoutRelativePath: 'dev/checkouts/old' }), { code: 'path-invalid' });
-      const binding: DevVersionBinding = { schemaVersion: 1, installationId: 'home', releaseId: sourceOffer.releaseId, ...version,
+      const binding: DevVersionBinding = { schemaVersion: 1, installationId: 'home', operationId: 'op', releaseId: sourceOffer.releaseId, ...version,
         descriptorSha256: digest(canonicalJson(receipt)), inventorySha256: receipt.inventorySha256 };
       assert.deepEqual(assertDevVersionBinding(binding, location, receipt), binding);
       for (const mismatch of [{ installationId: 'another' }, { releaseId: `dev-${'0'.repeat(48)}` },
@@ -110,7 +111,7 @@ test('new dev inventory validates contained npm workspace links and rejects out-
 
 test('legacy dev preparation records and bundle receipts retain their established paths', { skip: process.platform === 'win32' }, async () => {
   const record = { schemaVersion: 1, installationId: 'home', operationId: 'op', attemptId: 'attempt', sourceOffer,
-    workerNonce: 'a'.repeat(32), stage: 'building', coordinatorRunId: 'run', ...devPreparationPaths('op', 'attempt') };
+    workerNonce: 'a'.repeat(32), stage: 'building', coordinatorRunId: '00000000-0000-4000-8000-000000000001', ...devPreparationPaths('op', 'attempt') };
   const legacy = parseDevPreparation(record);
   assert.deepEqual(legacy, record);
   assert.equal(legacy.checkoutRelativePath, 'dev/checkouts/attempt');
@@ -121,6 +122,13 @@ test('legacy dev preparation records and bundle receipts retain their establishe
   assert.equal(version.stageRelativePath, versionName);
   const home = root();
   try {
+    const retained = devWorkerPaths(home, legacy);
+    assert.equal(retained.checkout, join(home, 'dev/checkouts/attempt'));
+    assert.equal(retained.stage, join(home, 'install/staging/op-attempt'));
+    mkdirSync(retained.privateRoot, { recursive: true, mode: 0o700 });
+    writeFileSync(retained.identity, canonicalJson({ operationId: record.operationId }), { mode: 0o600 });
+    await assert.rejects(requireClosedDevAttempt(home, legacy, 'retry'), { code: 'preparation-uncertain' });
+    assert.equal(lstatSync(retained.identity).isFile(), true);
     const devDirectory = join(home, 'releases', sourceOffer.releaseId), bundleDirectory = join(home, 'releases', 'bundle-release');
     mkdirSync(devDirectory, { recursive: true, mode: 0o700 }); mkdirSync(bundleDirectory, { mode: 0o700 });
     const inventorySha256 = digest('fixture inventory');

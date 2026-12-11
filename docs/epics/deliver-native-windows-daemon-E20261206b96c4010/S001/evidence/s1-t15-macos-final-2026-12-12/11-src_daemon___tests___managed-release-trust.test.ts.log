@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Signed release metadata rejects wrong authority, duplicate fields, tree, order, expiry and revocation
+ok 1 - Signed release metadata rejects wrong authority, duplicate fields, tree, order, expiry and revocation
+  ---
+  duration_ms: 6.141505
+  type: 'test'
+  ...
+# Subtest: Trust rotation, expiry, replay and offline rollback at the fence boundary
+ok 2 - Trust rotation, expiry, replay and offline rollback at the fence boundary
+  ---
+  duration_ms: 3511.245765
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3661.997282

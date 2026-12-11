@@ -1,0 +1,69 @@
+{
+  "runId": "ffae8f82-d522-4a68-9438-9887a8bfbc70",
+  "counts": {
+    "tests": 41,
+    "pass": 41,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "candidateCommit": "a6adfd1cd4a92cc97226dfb42d84a2f2d2c0d9bc",
+  "files": [
+    [
+      "scripts/__tests__/native-direct-entry.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-cli-native.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-migration-native.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-packaging.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-policy.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-python-native.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-shell-native.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/node-runtime-store.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/source-predecessor-native.test.ts",
+      0
+    ],
+    [
+      "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+      0
+    ],
+    [
+      "src/daemon/__tests__/managed-release-trust.test.ts",
+      0
+    ]
+  ]
+}

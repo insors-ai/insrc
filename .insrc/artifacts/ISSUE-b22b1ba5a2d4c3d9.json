@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796999775197-y65p8n",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T14:36:37.842Z",
+    "epicCreatedAt": "2026-12-11T14:36:37.842Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 22644,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "b22b1ba5a2d4c3d9",
+    "epicSlug": "stop-kept-diff-lines-from-holding",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "db91cf838d69a504e4cc52a8d000a63b5249264049ef3a6cc920c2881b01920a",
+        "at": "2026-12-11T14:36:37.851Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T14:37:02.255Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "b22b1ba5a2d4c3d9",
+      "slug": "EPIC-b22b1ba5a2d4c3d9"
+    }
+  },
+  "body": {
+    "title": "Stop kept diff lines from holding the whole git patch in memory",
+    "reproduction": "Observed on 2026-12-11 at 17:03 with extension version 0.5.24: the VS Code extension host stopped with 'JavaScript heap out of memory'. The crash dump held about 30 near-identical copies of one git diff of about 48 million characters each, about 2.9 GB of a heap of about 3.4 GB.\n\nTo trigger it:\n1. Start a dev chat turn in a repository.\n2. During the turn, make the working folder differ from the turn's starting point by tens of megabytes, for example by merging a branch that adds many large generated files.\n3. Let the turn keep using tools while files keep changing, so the diff is computed again and again.\n\nExpected: after each check, the diff text can be freed and only the lines that are shown or saved stay in memory.\nObserved: copies of the diff accumulate until the process runs out of memory.",
+    "rootCause": "The extension computes the diff of the turn as one string. The parser splits it into lines and keeps pieces of those lines, and file paths cut from its header lines, in the sections it returns (`vscode-plugin/src/chat/diff-sections.ts:126-240`). In the JavaScript engine a piece cut from a string can be only a reference into the original, so one kept line keeps the whole diff alive. The sections are held between checks by the edit governor (`vscode-plugin/src/chat/edit-governor.ts:195-196`) and are stored in chat history rows held in memory (`vscode-plugin/src/chat/chat-panel.ts:742-755`). So each check that adds or changes a row can retain another full copy of the diff.\n\nThat this retention is what filled the heap is an inference: the behaviour was reproduced in plain Node.js, and the crash dump shows the copies, but the references inside the dump were not traced.",
+    "fixIntent": "Every string the parser returns is an independent copy, so the diff text can be freed once a check finishes. What the sections and history rows contain does not change.\n\nA test shows the difference: parsing many large diffs and keeping one line of each no longer grows the heap with the size of the diffs.\n\nNot part of this defect: the memory used by long chat histories, the size of the history files, and the temporary memory one check needs while it runs. The history memory redesign is paused and recorded in `docs/plans/dev-chat-memory-framework.md`."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/diff-sections.ts:126-240"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/edit-governor.ts:195-196"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:742-755"
+    },
+    {
+      "id": "c4",
+      "kind": "doc",
+      "ref": "docs/plans/dev-chat-memory-framework.md"
+    }
+  ]
+}

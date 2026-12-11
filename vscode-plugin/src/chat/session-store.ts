@@ -1487,7 +1487,7 @@ export function createFallbackEvictionGuard(deps: {
         const owner = homes.length === 1 ? homes[0] : undefined;
         if (!owner?.repoKey || !owner.supports({ repoKey: owner.repoKey, sessionId: id }) || !owner.allowed(id)) return false;
         const session = deps.fallback.get(id);
-        return session !== undefined && hasQaState(session) && qaMayEvict(session, { repoKey: owner.repoKey, sessionId: id });
+        return session !== undefined && hasQaState(session) && owner.retentionReady?.(id) === true;
       };
       if (!soleCompleted()) return false;
       deps.promoted.note(id);

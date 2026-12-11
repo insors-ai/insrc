@@ -171,6 +171,8 @@ export interface FileStoreDeps {
    * only when the record persisted.
    */
   readonly evictGuard?: ((sessionId: string) => boolean) | undefined;
+  /** Trusted queue check: no live execution/control or staged transfer; authorizes v2 cleanup. */
+  readonly qaRetentionGuard?: ((sessionId: string) => boolean) | undefined;
 }
 
 
@@ -250,7 +252,7 @@ export function headOf(s: ChatSession, savedAt: string, rowsOnDisk?: number): Se
 /** Serialize storage-owned Q&A independently of caller descriptors or custom serializers.
  * Migration has no Q&A authority and supplies no canonical state. */
 function serializeSessionHead(session: ChatSession, savedAt: string, rowsOnDisk?: number,
-  canonicalQa?: import('./qa-session-state.js').QaSessionStateV1): string {
+  canonicalQa?: import('./qa-session-state.js').QaSessionStateV1 | import('./qa-session-state.js').QaSessionStateV2): string {
   const head = Object.assign(Object.create(null) as Record<string, unknown>, headOf(session, savedAt, rowsOnDisk));
   delete head['toJSON'];
   delete head['qaState'];
@@ -415,7 +417,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         try {
           const raw = parseQaProtectedHead(headText!) as Record<string, unknown>;
           qaRepairAllowed = raw['v'] === 1 && typeof raw['rows'] === 'number' && Number.isSafeInteger(raw['rows']) && raw['rows'] >= 0 && parsed >= raw['rows'] &&
-            inspectQaSession(raw, { repoKey: deps.repoKey, sessionId: id }).kind === 'supported';
+            inspectQaSession(raw, { repoKey: deps.repoKey, sessionId: id }, 2).kind === 'supported';
         } catch { /* preserve unsupported raw state */ }
       }
       if (previous === undefined && torn && qaRepairAllowed && qaCapability.canWrite?.(id) === true && (deps.repairOnRead?.(id) ?? true)) {
@@ -473,7 +475,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const head = parseHead(text);
       if (head !== undefined) {
         if (hasQaState(head)) {
-          try { if (!qaMayEvict(parseQaProtectedHead(text!), deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id })) continue; }
+          try { if (!qaMayEvict(parseQaProtectedHead(text!), deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id }, deps.qaRetentionGuard?.(head.id))) continue; }
           catch { continue; }
         }
         if (qaCapability.canEvict?.(head.id) !== true) continue;
@@ -483,7 +485,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     return heads
       .filter((h) => h.id !== keepId)
       .filter((h) => (h.status === undefined || h.status === 'done') && !(h.pendingRequests ?? []).some((r) => !r.resolved))
-      .filter(h => qaMayEvict(h, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: h.id }))
+      .filter(h => qaMayEvict(h, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: h.id }, deps.qaRetentionGuard?.(h.id)))
       .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id < b.id ? -1 : 1));
   };
 
@@ -511,11 +513,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const evict = (head: SessionHead): void => {
-    if (!qaMayEvict(head, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id })) throw new QaSessionWriteRefused();
+    if (!qaMayEvict(head, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id }, deps.qaRetentionGuard?.(head.id))) throw new QaSessionWriteRefused();
     const p = paths(head.id);
     if (hasQaState(head)) {
       const text = fs.readText(p.head);
-      if (text === undefined || !qaMayEvict(parseQaProtectedHead(text), deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id })) throw new QaSessionWriteRefused();
+      if (text === undefined || !qaMayEvict(parseQaProtectedHead(text), deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id }, deps.qaRetentionGuard?.(head.id))) throw new QaSessionWriteRefused();
     }
     // Write-ahead: the evictGuard may durably record the eviction; if it refuses, the files
     // stay (a failed durable record must never be followed by a deletion).
@@ -856,7 +858,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const qaCapability = createQaFileCapability({ root: deps.root, repoKey: deps.repoKey, lockRoot: deps.lockRoot, fs, paths,
-      writeGuard: deps.writeGuard, store: () => store, presence: id => {
+      writeGuard: deps.writeGuard, retentionGuard: deps.qaRetentionGuard, store: () => store, presence: id => {
       try {
         const text = fs.readText(paths(id).head);
         if (text === undefined) return fs.stat(paths(id).head) === undefined ? 'absent' : 'unknown';

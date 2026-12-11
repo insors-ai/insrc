@@ -67,6 +67,9 @@ export interface QaHostStore extends QaStore { commitHost(command: QaHostMutatio
 export const QaHostStore = Object.freeze({ memory: createQaMemoryStore });
 export interface QaMemoryContext {
   readonly identity: QaIdentity; currentViewGeneration(): number; owns(token: string): boolean; verifiesProducer(proof: QaProducerProof): boolean;
+  /** New admission version is opt-in; supported existing v2 state is never downgraded. */
+  readonly qaVersion?: 1 | 2 | undefined;
+  recoveryHistory?(identity: QaIdentity): { readonly commands: ReadonlyMap<string, QaRecoveryCommit>; readonly attemptIds: readonly string[] };
   /** Absence explicitly refuses recovery; normal v1 behavior is unchanged. */
   authorizeRecovery?(request: QaRecoveryRequest, proof: QaRecoveryProof): QaRecoveryAuthorization | undefined;
 }

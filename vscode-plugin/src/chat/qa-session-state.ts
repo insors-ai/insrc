@@ -14,11 +14,11 @@ export interface QaSessionStateV2 {
   readonly version: 2; readonly minimumQaReader: 2; readonly records: readonly QaRecord[];
   readonly recoveryEvents: readonly import('../../../src/shared/chat-qa.js').QaRecoveryEvent[];
 }
-export interface QaSessionExtension { readonly qaState?: QaSessionStateV1 | undefined }
+export interface QaSessionExtension { readonly qaState?: QaSessionStateV1 | QaSessionStateV2 | undefined }
 export interface QaReadCapability { readonly supportedVersion: 1 | 2; readonly safeToMutate: boolean; readonly reason?: string | undefined }
 export interface QaTranscriptRef { readonly role: 'qa'; readonly at: string; readonly identity: QaIdentity; readonly requestSnapshot: Request; readonly terminalSnapshot?: QaTerminal | undefined }
 export interface QaSessionScope { readonly repoKey: string; readonly sessionId: string }
-export type QaSessionInspection<State = QaSessionStateV1> =
+export type QaSessionInspection<State = QaSessionStateV1 | QaSessionStateV2> =
   | { readonly kind: 'legacy'; readonly capability: QaReadCapability; readonly records: readonly [] }
   | { readonly kind: 'supported'; readonly capability: QaReadCapability; readonly state: State; readonly records: readonly QaRecord[] }
   | { readonly kind: 'unsupported'; readonly capability: QaReadCapability; readonly records: readonly []; readonly reason: string };
@@ -160,7 +160,7 @@ function readRecoveryLedger(input: unknown, records: readonly QaRecord[]): QaSes
 
 /** Raw unknown data stays with the caller. Inspection never edits, drops or normalizes it. */
 export function inspectQaSession(head: unknown, scope: QaSessionScope, reader: 2): QaSessionInspection<QaSessionStateV1 | QaSessionStateV2>;
-export function inspectQaSession(head: unknown, scope: QaSessionScope, reader?: 1): QaSessionInspection;
+export function inspectQaSession(head: unknown, scope: QaSessionScope, reader?: 1): QaSessionInspection<QaSessionStateV1>;
 export function inspectQaSession(head: unknown, scope: QaSessionScope, reader: number): QaSessionInspection<QaSessionStateV1 | QaSessionStateV2>;
 export function inspectQaSession(head: unknown, scope: QaSessionScope, reader = 1): QaSessionInspection<QaSessionStateV1 | QaSessionStateV2> {
   const supportedVersion = reader >= 2 ? 2 : 1;

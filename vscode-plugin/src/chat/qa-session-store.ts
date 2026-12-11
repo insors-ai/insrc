@@ -27,7 +27,10 @@ export interface QaFileBindingDeps {
   /** Rechecked under the physical lock and immediately before publication. */
   readonly writeGuard?: (() => boolean) | undefined;
 }
-export interface QaFileBinding extends QaHostStore { inspect(): Promise<QaSessionInspection> }
+export interface QaFileBinding extends QaHostStore {
+  inspect(): Promise<QaSessionInspection>;
+  migrate?(ownershipToken: string): Promise<QaSessionInspection>;
+}
 type QaState = QaSessionStateV1 | QaSessionStateV2;
 type QaInspection = QaSessionInspection<QaState>;
 export interface QaRecoveryHistory {
@@ -35,6 +38,7 @@ export interface QaRecoveryHistory {
   readonly attemptIds: readonly string[];
 }
 export interface QaV2FileBindingDeps extends QaFileBindingDeps {
+  readonly newAdmissionsVersion?: 1 | 2 | undefined;
   /** Scoped trusted queue receipts. Browser/model inputs cannot create this capability. */
   readonly recoveryHistory: (identity: QaIdentity) => QaRecoveryHistory;
 }
@@ -110,10 +114,10 @@ export function createQaFileBinding(deps: QaFileBindingDeps): QaFileBinding {
 }
 /** Explicit opt-in until the queue/wrapper capability integration is qualified. */
 export function createQaV2FileBinding(deps: QaV2FileBindingDeps): QaV2FileBinding {
-  return createBinding(deps, 2, deps.recoveryHistory);
+  return createBinding(deps, 2, deps.recoveryHistory, deps.newAdmissionsVersion ?? 2);
 }
 function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
-  recoveryHistory?: QaV2FileBindingDeps['recoveryHistory']): QaV2FileBinding {
+  recoveryHistory?: QaV2FileBindingDeps['recoveryHistory'], admissionVersion: 1 | 2 = reader): QaV2FileBinding {
   if (!identityShape(deps.context.identity)) throw new Error('Invalid Q&A file scope.');
   const scope: QaSessionScope = { repoKey: deps.context.identity.repoKey, sessionId: deps.context.identity.sessionId };
   let tail: Promise<void> = Promise.resolve(), pending = 0, cached: Loaded | undefined;
@@ -193,9 +197,10 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
     });
     cached = { text: after, head, inspection };
   };
-  const withRecords = (loaded: Loaded, records: readonly QaRecord[]): QaState => {
+  const withRecords = (loaded: Loaded, records: readonly QaRecord[], newAdmission = false): QaState => {
     const state = loaded.inspection.kind === 'supported' ? loaded.inspection.state : undefined;
-    return state ? { ...state, records } : reader === 2
+    if (newAdmission && state?.version === 1 && admissionVersion === 2) return { version: 2, minimumQaReader: 2, records, recoveryEvents: [] };
+    return state ? { ...state, records } : admissionVersion === 2
       ? { version: 2, minimumQaReader: 2, records, recoveryEvents: [] }
       : { version: 1, minimumQaReader: 1, records };
   };
@@ -291,8 +296,9 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
         next = { ...current, revision: current.revision + 1, delivery: command.next };
       }
     }
-    const records = current ? loaded.inspection.records.map(r => r === current ? next : r) : [...loaded.inspection.records, next];
-    publish(loaded, withRecords(loaded, records), owns, rows);
+    const records = current ? loaded.inspection.records.map(r => r === current ? next : r)
+      : [...(loaded.inspection.kind === 'supported' ? originalState(loaded).records : []), next];
+    publish(loaded, withRecords(loaded, records, command.kind === 'admit' && !current), owns, rows);
     return success(next);
   }, () => hostOwned(command.identity));
   const mutation = (command: QaMutation): Promise<QaMutationResult> => locked(() => {

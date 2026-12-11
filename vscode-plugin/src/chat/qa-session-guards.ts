@@ -1,7 +1,7 @@
 /** Ordinary session writers never author Q&A or discard unknown Q&A state. */
 import { isDeepStrictEqual } from 'node:util';
 import { inspectQaSession, qaIdentityKey } from './qa-session-state.js';
-import type { QaSessionScope, QaSessionStateV1 } from './qa-session-state.js';
+import type { QaSessionScope, QaSessionStateV1, QaSessionStateV2 } from './qa-session-state.js';
 
 export class QaSessionWriteRefused extends Error {
   constructor() { super('This session contains protected Q&A state; the ordinary write was refused.'); }
@@ -13,31 +13,38 @@ export function hasQaState(value: unknown): boolean {
 }
 
 /** Disk authority is re-read under the file lock. Caller snapshots can only be stale or equal. */
-export function protectedQaState(incoming: unknown, existing: unknown, scope: QaSessionScope | undefined): QaSessionStateV1 | undefined {
+export function protectedQaState(incoming: unknown, existing: unknown, scope: QaSessionScope | undefined): QaSessionStateV1 | QaSessionStateV2 | undefined {
   if (!hasQaState(existing)) {
     if (hasQaState(incoming)) throw new QaSessionWriteRefused();
     return undefined;
   }
   if (!scope) throw new QaSessionWriteRefused();
-  const current = inspectQaSession(existing, scope);
+  const current = inspectQaSession(existing, scope, 2);
   if (current.kind !== 'supported') throw new QaSessionWriteRefused();
   if (hasQaState(incoming)) {
-    const supplied = inspectQaSession(incoming, scope);
+    const supplied = inspectQaSession(incoming, scope, 2);
     if (supplied.kind !== 'supported') throw new QaSessionWriteRefused();
+    if (current.state.version === 1 && supplied.state.version !== 1) throw new QaSessionWriteRefused();
+    const events = current.state.version === 2 ? current.state.recoveryEvents : [];
+    const priorEvents = supplied.state.version === 2 ? supplied.state.recoveryEvents : [];
+    if (priorEvents.length > events.length || priorEvents.some((event, index) => !isDeepStrictEqual(event, events[index]))) throw new QaSessionWriteRefused();
     const byId = new Map(current.records.map(r => [qaIdentityKey(r.identity), r]));
     for (const r of supplied.records) {
       const saved = byId.get(qaIdentityKey(r.identity));
       if (!saved || r.revision > saved.revision || r.revision === saved.revision && !isDeepStrictEqual(r, saved)) throw new QaSessionWriteRefused();
+      if (r.revision === saved.revision && events.slice(priorEvents.length).some(event => qaIdentityKey(event.identity) === qaIdentityKey(r.identity))) throw new QaSessionWriteRefused();
     }
   }
-  return current.state;
+  // The decoded source was validated above. Retain its original component member order.
+  return Object.getOwnPropertyDescriptor(existing, 'qaState')!.value as QaSessionStateV1 | QaSessionStateV2;
 }
 
-export function qaMayEvict(head: unknown, scope: QaSessionScope | undefined): boolean {
+export function qaMayEvict(head: unknown, scope: QaSessionScope | undefined, quiescent?: boolean): boolean {
   if (!hasQaState(head)) return true;
   if (!scope) return false;
-  const inspected = inspectQaSession(head, scope);
-  return inspected.kind === 'supported' && inspected.records.every(r => r.phase === 'resolved' && r.delivery?.state === 'completed');
+  const inspected = inspectQaSession(head, scope, 2);
+  return inspected.kind === 'supported' && (inspected.state.version === 2 ? quiescent === true : quiescent !== false) &&
+    inspected.records.every(r => r.phase === 'resolved' && (r.delivery?.state === 'completed' || quiescent === true && r.delivery?.state === 'skipped'));
 }
 
 /** JSON.parse alone silently overwrites duplicate keys. Check Q&A-bearing raw heads before

@@ -9,7 +9,7 @@ import { isSession, ownsReplay, surplusRows } from './session-store.js';
 import { hasQaState, parseQaProtectedHead, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
 import { inspectQaSession } from './qa-session-state.js';
 import type { QaSessionInspection, QaSessionScope } from './qa-session-state.js';
-import { createQaFileBinding } from './qa-session-store.js';
+import { createQaFileBinding, createQaV2FileBinding } from './qa-session-store.js';
 import type { QaFileBinding, QaFileBindingDeps } from './qa-session-store.js';
 import { hasQaDurability, syncQaHead, QaStorageRefused } from './qa-session-files.js';
 import { acquireSessionFileLock, waitForSessionFileLock } from './session-file-lock.js';
@@ -18,7 +18,7 @@ type Presence = 'absent' | 'present' | 'unknown';
 export interface QaSessionCapability {
   presence(id: string): Presence;
   inspect?(scope: QaSessionScope): Promise<QaSessionInspection>;
-  bind?(context: QaMemoryContext): Promise<QaHostStore>;
+  bind?(context: QaMemoryContext): Promise<QaHostStore & Pick<QaFileBinding, 'migrate'>>;
   /** Private composition surfaces; not serialized or exposed to the webview. */
   sources?(): readonly QaPhysicalSource[];
   home?(id: string): string | undefined;
@@ -39,8 +39,8 @@ export interface QaPhysicalSource {
   retainWith?(sources: readonly QaPhysicalSource[]): void;
   retentionReady?(id: string): boolean;
 }
-const unavailable = (reason: string): QaSessionInspection => ({ kind: 'unsupported', capability: { supportedVersion: 1, safeToMutate: false, reason }, reason, records: [] });
-const readOnly = (inspection: QaSessionInspection, reason: string): QaSessionInspection => ({ ...inspection, capability: { supportedVersion: 1, safeToMutate: false, reason } });
+const unavailable = (reason: string): QaSessionInspection => ({ kind: 'unsupported', capability: { supportedVersion: 2, safeToMutate: false, reason }, reason, records: [] });
+const readOnly = (inspection: QaSessionInspection, reason: string): QaSessionInspection => ({ ...inspection, capability: { ...inspection.capability, safeToMutate: false, reason } });
 const refusedPort = (code: 'unsupported' | 'storage' = 'unsupported'): QaFileBinding => ({
   async inspect() { return unavailable(code); }, async read() { throw new QaStorageRefused(code); },
   async mutate() { return { ok: false, code }; }, async commitHost() { return { ok: false, code }; },
@@ -96,7 +96,7 @@ export function createQaRefusedCapability(store: () => ChatSessionStore, presenc
         const raw = store().get(scope.sessionId);
         if (!raw) return unavailable('unsupported');
         if (!hasQaState(raw)) return { kind: 'legacy', capability: { supportedVersion: 1, safeToMutate: false, reason: 'unsupported' }, records: [] };
-        return readOnly(inspectQaSession(raw, scope), 'unsupported');
+        return readOnly(inspectQaSession(raw, scope, 2), 'unsupported');
       } catch { return unavailable('storage'); }
     },
     bind: () => refusedPort(),
@@ -108,6 +108,7 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
   readonly repoKey?: string | undefined;
   readonly paths: (id: string) => QaFileBindingDeps['paths'];
   readonly writeGuard?: ((id: string) => boolean) | undefined;
+  readonly retentionGuard?: ((id: string) => boolean) | undefined;
   readonly store: () => ChatSessionStore;
   readonly presence: (id: string) => Presence;
 }): QaSessionCapability {
@@ -138,7 +139,7 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
         if (text === undefined) return source.exists(scope.sessionId) ? unavailable('storage') : { kind: 'legacy', capability: { supportedVersion: 1, safeToMutate: false, reason: 'storage' }, records: [] };
         const raw = parseQaProtectedHead(text) as Record<string, unknown>;
         if (!raw || raw['v'] !== 1 || !isSession({ ...raw, transcript: [] })) return unavailable('unsupported');
-        const inspection = inspectQaSession(raw, scope);
+        const inspection = inspectQaSession(raw, scope, 2);
         return source.supports(scope) && source.allowed(scope.sessionId) ? inspection : readOnly(inspection, 'storage');
       } catch { return unavailable('storage'); }
     },
@@ -149,19 +150,22 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
         const inspection = source.snapshot({ repoKey: deps.repoKey, sessionId: id });
         if (inspection.kind !== 'supported' || !inspection.capability.safeToMutate) return false;
         const session = deps.store().get(id);
-        if (!session || !hasQaState(session) || !qaMayEvict(session, { repoKey: deps.repoKey, sessionId: id })) return false;
+        if (!session || !hasQaState(session) || !qaMayEvict(session, { repoKey: deps.repoKey, sessionId: id }, deps.retentionGuard?.(id))) return false;
         const path = deps.paths(id), text = deps.fs.readText(path.head);
-        if (text === undefined || !qaMayEvict(parseQaProtectedHead(text), { repoKey: deps.repoKey, sessionId: id })) return false;
+        if (text === undefined || !qaMayEvict(parseQaProtectedHead(text), { repoKey: deps.repoKey, sessionId: id }, deps.retentionGuard?.(id))) return false;
         if (deps.fs.stat(path.rows) !== undefined) deps.fs.syncFile!(path.rows);
         syncQaHead(deps.fs, path.head, text);
-        return true;
+        return deps.fs.readText(path.head) === text && qaMayEvict(parseQaProtectedHead(text), { repoKey: deps.repoKey, sessionId: id }, deps.retentionGuard?.(id));
       } catch { return false; }
     },
     bind(context, guard) {
       const scope = { repoKey: context.identity.repoKey, sessionId: context.identity.sessionId };
       if (!source.supports(scope)) return refusedPort();
-      return createQaFileBinding({ root: canonical, lockRoot: deps.lockRoot, paths: deps.paths(scope.sessionId), fs: deps.fs, context,
-        writeGuard: () => source.allowed(scope.sessionId) && peerWriteAllowed(scope.sessionId) && guard() });
+      const binding = { root: canonical, lockRoot: deps.lockRoot, paths: deps.paths(scope.sessionId), fs: deps.fs, context,
+        writeGuard: () => source.allowed(scope.sessionId) && peerWriteAllowed(scope.sessionId) && guard() };
+      return context.qaVersion === 1 ? createQaFileBinding(binding) : createQaV2FileBinding({ ...binding,
+        newAdmissionsVersion: context.qaVersion ?? 1,
+        recoveryHistory: identity => context.recoveryHistory?.(identity) ?? { commands: new Map(), attemptIds: [] } });
     },
   };
   const capability = createQaRouter([source], () => source.key);
@@ -295,7 +299,8 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
       const mutation = async (work: (port: QaFileBinding) => Promise<QaMutationResult>): Promise<QaMutationResult> => {
         try { return await run(true, work); } catch (error) { if (error instanceof QaStorageRefused) return { ok: false, code: error.reason }; throw error; }
       };
-      return { read: identity => run(false, port => port.read(identity)), mutate: command => mutation(port => port.mutate(command)), commitHost: command => mutation(port => port.commitHost(command)) };
+      return { read: identity => run(false, port => port.read(identity)), mutate: command => mutation(port => port.mutate(command)), commitHost: command => mutation(port => port.commitHost(command)),
+        migrate: token => run(true, port => { if (!port.migrate) throw new QaStorageRefused('unsupported'); return port.migrate(token); }) };
     },
     pinnedStore(id) { return (sources.find(s => s.presence(id) === 'present') ?? sources.find(s => s.exists(id)))?.store(); },
     pinnedGet(id) {

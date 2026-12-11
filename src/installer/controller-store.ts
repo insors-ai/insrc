@@ -26,19 +26,19 @@ const privateFile = (file: string): void => {
     throw new InstallerError('controller-corrupt', 'Control record is not a private regular file');
   }
 };
-// Only the private accepted release descriptor uses this larger bound. Control
-// snapshots, intent, wire frames and every other metadata record stay at 64 KiB.
+// Larger records are private, bounded release or directory evidence.
 const releaseOfferBytes = BUNDLE_LIMITS.descriptorBytes + MAX_CONTROL_BYTES;
+const devRetirementTreeBytes = 64 * 1024 * 1024;
 function readRecord(file: string, maximum = MAX_CONTROL_BYTES): unknown {
   privateFile(file);
   const fd = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   try {
     const s = fstatSync(fd);
-    if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > releaseOfferBytes || !s.isFile() || s.size > maximum) throw new Error('Control record exceeds bound');
-    const bytes = Buffer.alloc(maximum + 1);
+    if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > devRetirementTreeBytes || !s.isFile() || s.size > maximum) throw new Error('Control record exceeds bound');
+    const bytes = Buffer.alloc(s.size + 1);
     let count = 0, got: number;
     while (count < bytes.length && (got = readSync(fd, bytes, count, bytes.length - count, null)) > 0) count += got;
-    if (count > maximum) throw new Error('Control record exceeds bound');
+    if (count !== s.size) throw new Error('Control record changed during read');
     return JSON.parse(bytes.subarray(0, count).toString('utf8')) as unknown;
   } finally { closeSync(fd); }
 }
@@ -301,6 +301,18 @@ export class ControllerStore {
     if (!bytes || Buffer.byteLength(bytes) > MAX_CONTROL_BYTES) throw new InstallerError('record-invalid', 'Dev retirement record exceeds its bound');
     this.#writePrivateRecord(join(this.#root, 'dev-retirements'), releaseId, bytes, replace);
     flushDirectory(this.#root);
+  }
+  readDevRetirementTree(releaseId: string): unknown {
+    this.assertHeld(); assertToken(releaseId); assertRelativeFile(releaseId);
+    const directory = join(this.#root, 'dev-retirements');
+    assertLocalControlRoot(directory);
+    if (!controlBinding().safePath(directory, true, true)) throw new InstallerError('dev-retirement-uncertain', 'Dev retirement tree must be private');
+    return readRecord(join(directory, `${releaseId}.tree.json`), devRetirementTreeBytes);
+  }
+  writeDevRetirementTree(releaseId: string, bytes: string): void {
+    this.assertHeld(); assertToken(releaseId); assertRelativeFile(releaseId);
+    if (Buffer.byteLength(bytes) > devRetirementTreeBytes) throw new InstallerError('record-invalid', 'Dev retirement tree exceeds its bound');
+    this.#writePrivateRecord(join(this.#root, 'dev-retirements'), `${releaseId}.tree`, bytes, true);
   }
   quarantineDevVersion(version: DevVersionDirectory, successorId: string): void {
     this.assertHeld(); assertToken(successorId);

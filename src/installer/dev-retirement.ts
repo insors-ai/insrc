@@ -1,19 +1,20 @@
 import { Ajv } from 'ajv';
-import { lstat, readdir, rm } from 'node:fs/promises';
+import { lstat, readdir, rmdir, unlink } from 'node:fs/promises';
+import type { BigIntStats } from 'node:fs';
 import { join } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { InstallationLocation, Target } from './contracts.js';
 import { assertSelectedDevVersion, ControllerStore, resolveInstalledReleaseDirectory } from './controller-store.js';
 import { readDevCutover, readDevPlacement } from './dev-cutover.js';
 import type { DevCutoverRecord } from './dev-cutover.js';
-import { devObjectSchema, devTokenSchema, parseDevRecord, parseDevVersionBinding } from './dev.js';
+import { devHashSchema, devObjectSchema, devTokenSchema, parseDevRecord, parseDevVersionBinding } from './dev.js';
 import type { DevVersionBinding } from './dev.js';
 import { verifiesDevActorContract, withClosedDevVersionActors } from './dev-version-actors.js';
 import { flushDirectory } from './durability.js';
 import { resolveInstalledMetadata } from './installed-receipt.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import type { ManagerPeers } from './peer-contracts.js';
-import { canonicalJson } from './release-descriptor.js';
+import { canonicalJson, digest } from './release-descriptor.js';
 import { readBoundedFile } from './safe-zip.js';
 
 type Phase = 'pending' | 'moving' | 'deleting' | 'removed';
@@ -23,9 +24,11 @@ interface DevRetirement {
   predecessor: DevVersionBinding;
   successor: DevVersionBinding;
   phase: Phase;
+  treeSha256?: string;
 }
 const parse = new Ajv({ strict: true }).compile<DevRetirement>(devObjectSchema({ schemaVersion: { const: 1 }, operationId: devTokenSchema,
-  predecessor: { type: 'object' }, successor: { type: 'object' }, phase: { enum: ['pending', 'moving', 'deleting', 'removed'] } }));
+  predecessor: { type: 'object' }, successor: { type: 'object' }, phase: { enum: ['pending', 'moving', 'deleting', 'removed'] },
+  treeSha256: devHashSchema }, ['schemaVersion', 'operationId', 'predecessor', 'successor', 'phase']));
 const uncertain = (detail: string) => new InstallerError('dev-retirement-uncertain', detail);
 
 function read(store: ControllerStore, successorId: string): DevRetirement | undefined {
@@ -34,7 +37,9 @@ function read(store: ControllerStore, successorId: string): DevRetirement | unde
   const record = parseDevRecord(parse, input), predecessor = parseDevVersionBinding(record.predecessor), successor = parseDevVersionBinding(record.successor);
   if (record.operationId !== successor.operationId || successor.releaseId !== successorId || predecessor.releaseId === successorId
     || predecessor.installationId !== store.location.installationId || successor.installationId !== store.location.installationId
-    || predecessor.versionName === successor.versionName) throw uncertain('Retirement names a different installation or release');
+    || predecessor.versionName === successor.versionName || (record.phase === 'pending') !== (record.treeSha256 === undefined)) {
+    throw uncertain('Retirement names a different installation, release or tree');
+  }
   return record;
 }
 
@@ -46,7 +51,8 @@ export function nominateDevRetirement(store: ControllerStore, cutover: DevCutove
   const record: DevRetirement = { schemaVersion: 1, operationId: cutover.operationId, predecessor: binding, successor: cutover.successor, phase: 'pending' };
   const existing = read(store, record.successor.releaseId);
   if (existing) {
-    if (canonicalJson({ ...existing, phase: 'pending' }) !== canonicalJson(record)) throw uncertain('A different retirement is already recorded');
+    const { treeSha256: _tree, ...intent } = existing;
+    if (canonicalJson({ ...intent, phase: 'pending' }) !== canonicalJson(record)) throw uncertain('A different retirement is already recorded');
   } else store.writeDevRetirement(record.successor.releaseId, record);
 }
 
@@ -80,21 +86,62 @@ function assertRetirementSelection(store: ControllerStore, record: DevRetirement
   assertSelectedDevVersion(store.location, record.successor, selected.directory);
 }
 
-async function verifyRemovalRoot(directory: string, identity: DevVersionBinding['directoryIdentity'], signal: AbortSignal): Promise<void> {
+type TreeEntry = [path: string, identity: string];
+const maximumEntries = 200_000;
+
+function entryIdentity(stat: BigIntStats): string {
+  const modeAndIdentity = `${stat.dev}:${stat.ino}:${stat.uid}:${stat.mode}`;
+  // Removing children changes directory timestamps. File and symlink changes
+  // must still match their original metadata even across interrupted deletion.
+  return stat.isDirectory() ? modeAndIdentity : `${modeAndIdentity}:${stat.nlink}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}`;
+}
+
+async function captureRemovalTree(directory: string, identity: DevVersionBinding['directoryIdentity'], signal: AbortSignal): Promise<TreeEntry[]> {
   const root = await lstat(directory, { bigint: true });
   if (!root.isDirectory() || String(root.dev) !== identity.device || String(root.ino) !== identity.inode
     || root.uid !== BigInt(process.getuid?.() ?? -1) || (root.mode & 0o077n) !== 0n) throw uncertain('Retained predecessor directory changed');
+  const entries: TreeEntry[] = [];
   let count = 0;
-  async function visit(path: string, depth: number): Promise<void> {
+  async function visit(relative: string, depth: number): Promise<void> {
     signal.throwIfAborted();
-    if (++count > 200_000 || depth > 64) throw uncertain('Retained predecessor exceeds the removal bounds');
-    const stat = await lstat(path, { bigint: true });
+    if (++count > maximumEntries || depth > 64) throw uncertain('Retained predecessor exceeds the removal bounds');
+    const path = join(directory, relative), stat = await lstat(path, { bigint: true });
     if (stat.uid !== root.uid || stat.dev !== root.dev || (!stat.isDirectory() && !stat.isSymbolicLink() && (!stat.isFile() || stat.nlink !== 1n))) {
       throw uncertain('Retained predecessor contains a foreign or special entry');
     }
-    if (stat.isDirectory()) for (const name of await readdir(path)) await visit(join(path, name), depth + 1);
+    if (stat.isDirectory()) for (const name of (await readdir(path)).sort()) await visit(join(relative, name), depth + 1);
+    entries.push([relative, entryIdentity(stat)]);
   }
-  await visit(directory, 0);
+  await visit('', 0);
+  if (entries.at(-1)?.[1] !== entryIdentity(root)) throw uncertain('Retained predecessor changed during the walk');
+  return entries;
+}
+
+function retainedTree(store: ControllerStore, successorId: string, sha256: string): Map<string, string> {
+  const input = store.readDevRetirementTree(successorId);
+  if (!Array.isArray(input) || input.length > maximumEntries || digest(canonicalJson(input)) !== sha256) throw uncertain('Retirement tree proof changed');
+  const tree = new Map<string, string>();
+  for (const item of input) {
+    if (!Array.isArray(item) || item.length !== 2 || typeof item[0] !== 'string' || typeof item[1] !== 'string' || tree.has(item[0])) throw uncertain('Retirement tree proof is malformed');
+    tree.set(item[0], item[1]);
+  }
+  return tree;
+}
+
+function assertTreeSubset(tree: Map<string, string>, entries: TreeEntry[], allowMissing: boolean) {
+  if ((!allowMissing && tree.size !== entries.length) || entries.some(([path, identity]) => tree.get(path) !== identity)) {
+    throw uncertain('Retiring predecessor was edited or contains a foreign entry');
+  }
+}
+
+async function removeVerifiedEntries(directory: string, entries: TreeEntry[], signal: AbortSignal): Promise<void> {
+  for (const [relative, identity] of entries) {
+    signal.throwIfAborted();
+    const path = join(directory, relative), stat = await lstat(path, { bigint: true });
+    if (entryIdentity(stat) !== identity) throw uncertain('Retiring predecessor changed during removal');
+    if (stat.isDirectory()) await rmdir(path);
+    else await unlink(path);
+  }
 }
 
 export async function retirePreviousDevVersion(location: InstallationLocation, target: Target, peers: ManagerPeers,
@@ -120,30 +167,42 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
     const previous = record.predecessor;
     const source = join(location.home, previous.versionName), leaf = `.retiring-${previous.versionName}`, quarantine = join(location.home, leaf);
     return await withClosedDevVersionActors<'pending' | 'removed'>(location, previous.releaseId, async () => {
-      const save = (store: ControllerStore, phase: Phase) => {
-        const next = { ...record, phase };
+      const save = (store: ControllerStore, phase: Phase, treeSha256 = record.treeSha256) => {
+        const next = { ...record, phase, ...(treeSha256 ? { treeSha256 } : {}) };
         store.writeDevRetirement(successorId, next, true); record = next;
       };
       withController(location, store => assertRetirementSelection(store, record));
+      let tree = record.treeSha256 ? withController(location, store => retainedTree(store, successorId, record.treeSha256!)) : undefined;
       if (record.phase === 'pending' || (record.phase === 'moving' && readDevPlacement(location, leaf).kind === 'absent')) {
         const installed = await resolveInstalledMetadata(location, previous.releaseId, target, signal);
         if (installed.candidate.directory !== source || installed.candidate.descriptorSha256 !== previous.descriptorSha256
           || !await verifiesDevActorContract(source, installed.inventory.files)) return 'pending';
         await verify(installed.candidate, location, signal);
-        await verifyRemovalRoot(source, previous.directoryIdentity, signal);
+        const entries = await captureRemovalTree(source, previous.directoryIdentity, signal);
+        if (tree) assertTreeSubset(tree, entries, false);
         const proof = await readBuildEvidence(record, source);
+        const encoded = canonicalJson(entries);
         if (!await ready()) return 'pending';
         signal.throwIfAborted();
         withController(location, store => {
           assertRetirementSelection(store, record);
           preserveBuildEvidence(store, record, proof);
           if (readDevPlacement(location, leaf).kind !== 'absent') throw uncertain('Retirement quarantine is already occupied');
-          if (record.phase === 'pending') save(store, 'moving');
+          if (record.phase === 'pending') {
+            store.writeDevRetirementTree(successorId, encoded);
+            save(store, 'moving', digest(encoded));
+          }
           store.quarantineDevVersion(previous, successorId);
         });
+        tree ??= new Map(entries);
       }
       if (!await ready()) return 'pending';
       signal.throwIfAborted();
+      if (!tree) throw uncertain('Retirement has no verified tree');
+      if (readDevPlacement(location, previous.versionName).kind !== 'absent') throw uncertain('Predecessor path was reoccupied');
+      const retained = readDevPlacement(location, leaf);
+      const remaining = retained.kind === 'absent' ? [] : await captureRemovalTree(quarantine, previous.directoryIdentity, signal);
+      assertTreeSubset(tree, remaining, record.phase === 'deleting');
       if (record.phase === 'moving') {
         withController(location, store => {
           assertRetirementSelection(store, record);
@@ -153,12 +212,7 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
           save(store, 'deleting');
         });
       }
-      if (readDevPlacement(location, previous.versionName).kind !== 'absent') throw uncertain('Predecessor path was reoccupied');
-      if (readDevPlacement(location, leaf).kind !== 'absent') {
-        await verifyRemovalRoot(quarantine, previous.directoryIdentity, signal);
-        signal.throwIfAborted();
-        await rm(quarantine, { recursive: true });
-      }
+      await removeVerifiedEntries(quarantine, remaining, signal);
       flushDirectory(location.home);
       withController(location, store => {
         if (canonicalJson(read(store, successorId)) !== canonicalJson(record)) throw uncertain('Retirement checkpoint changed after removal');

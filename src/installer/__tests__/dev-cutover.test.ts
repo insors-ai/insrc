@@ -192,11 +192,48 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     crash.mock.restore();
     assert.equal(existsSync(f.old.directory), false);
     assert.equal(existsSync(quarantine), true);
+    const unexpected = join(quarantine, 'user-edited-notes');
+    writeFileSync(unexpected, 'Keep my edits');
+    assert.equal(await retire(), 'pending');
+    assert.equal(existsSync(unexpected), true);
+    assert.equal(existsSync(join(quarantine, 'bootstrap.mjs')), true);
+    unlinkSync(unexpected);
+    const checkpoint = ControllerStore.prototype.writeDevRetirement;
+    const partial = context.mock.method(ControllerStore.prototype, 'writeDevRetirement', function (this: ControllerStore, ...args: Parameters<typeof checkpoint>) {
+      checkpoint.apply(this, args);
+      if ((args[1] as { phase?: unknown }).phase === 'deleting') {
+        unlinkSync(join(quarantine, 'out/daemon/index.js'));
+        throw new Error('interrupted after removing one verified file');
+      }
+    });
+    assert.equal(await retire(), 'pending');
+    partial.mock.restore();
+    assert.equal(existsSync(join(quarantine, 'out/daemon/index.js')), false);
     assert.equal(await retire(), 'removed');
     assert.equal(await retire(), 'removed');
     assert.equal(existsSync(quarantine), false);
     for (const path of keep) assert.equal(existsSync(path), true);
   } finally { await f.close(); }
+
+  const edited = await fixture('link');
+  try {
+    (await holdInstalledDevVersion(edited.old.directory, edited.location))?.();
+    observeActivation(edited);
+    const result = await edited.upgrade();
+    assert.equal(result.state.phase, 'ready', result.state.message);
+    const retire = () => retirePreviousDevVersion(edited.location, edited.target, edited.peers, edited.next().releaseId);
+    const original = ControllerStore.prototype.quarantineDevVersion;
+    const crash = context.mock.method(ControllerStore.prototype, 'quarantineDevVersion', function (this: ControllerStore, ...args: Parameters<typeof original>) {
+      original.apply(this, args);
+      throw new Error('interrupted after owned rename');
+    });
+    assert.equal(await retire(), 'pending');
+    crash.mock.restore();
+    const file = join(edited.home, `.retiring-${basename(edited.old.directory)}`, 'bootstrap.mjs');
+    writeFileSync(file, 'retained edit');
+    assert.equal(await retire(), 'pending');
+    assert.equal(existsSync(file), true);
+  } finally { await edited.close(); }
 });
 
 test('fresh dev install and upgrade use the complete cutover path while first-install cleanup stays separate', { skip: !supported }, async () => {

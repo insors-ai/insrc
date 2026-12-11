@@ -1,0 +1,841 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796998667108-c5d7b7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T14:20:50.501Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 178678,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "epicSlug": "dev-chat-runs-vs-code-extension",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796998667108-c5d7b7",
+    "hldEffectiveHash": "f21fb3087788c9ffb70d5a89e6995cc51a86ab688abd93a4214a39d1a5ea44ad",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Rewrite the LLD for ISSUE a21e8a34a23a2fbc to the user's redesign of the dev chat memory framework, replacing the earlier pending draft (details file beside the rows), which the user did not accept. User's spec: per session a ring of 5 buffers; each buffer at most 100 rows or 50 MB; the current buffer is never overwritten, and when it hits the limit it is sealed as a segment and a new current buffer starts; all diffs and commands load lazily from the history file (no separate details file, no extra disk copy); a diff shows a summary plus the first 8 changed lines; a command shows the command line cut to 128 chars plus 2 lines of output; only one expansion at a time per session (expanding another frees the previous one and collapses its widget); the one expansion buffer per session is not counted in the 50 MB and is capped at 128 MB; a diff over 16 MB opens in the VS Code diff view instead of the chat view. Saving must be checkpoint based, not row-count based: rows before the saved checkpoint need not be in memory. Assumed and told to the user: the 100 limit counts history rows; the 5 include the current buffer; a file's whole change over 16 MB opens from git where the old version is still available; the 400-line per-section save limit is left for a separate fix.",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "cb2d7468c8d3f7951009dc08c9bb53e057f07530e94ffaf02e3f5283c4f77707",
+        "at": "2026-12-11T14:20:52.502Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 2
+  },
+  "body": {
+    "summary": {
+      "prose": "The chat stops holding a session's whole history in memory. It keeps a current buffer for new rows and up to four older segments read from the history file, and it saves only what comes after a checkpoint. Diffs and commands show a short preview; one at a time can be expanded, read from the same file. The file format and disk use stay as they are.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Rewrite the LLD for ISSUE a21e8a34a23a2fbc to the user's redesign of the dev chat memory framework, replacing the earlier pending draft (details file beside the rows), which the user did not accept. User's spec: per session a ring of 5 buffers; each buffer at most 100 rows or 50 MB; the current buffer is never overwritten, and when it hits the limit it is sealed as a segment and a new current buffer starts; all diffs and commands load lazily from the history file (no separate details file, no extra disk copy); a diff shows a summary plus the first 8 changed lines; a command shows the command line cut to 128 chars plus 2 lines of output; only one expansion at a time per session (expanding another frees the previous one and collapses its widget); the one expansion buffer per session is not counted in the 50 MB and is capped at 128 MB; a diff over 16 MB opens in the VS Code diff view instead of the chat view. Saving must be checkpoint based, not row-count based: rows before the saved checkpoint need not be in memory. Assumed and told to the user: the 100 limit counts history rows; the 5 include the current buffer; a file's whole change over 16 MB opens from git where the old version is still available; the 400-line per-section save limit is left for a separate fix."
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "createFileChatSessionStore",
+          "signature": "(deps: FileStoreDeps) => ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined }",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "FileStoreDeps",
+              "purpose": "As today, with chunked and positioned reads and a ranged file copy added to the file system seam.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ChatSessionStore",
+            "meaning": "A store whose sessions expose their rows through a TranscriptLog (new) instead of a full array."
+          },
+          "errors": [
+            {
+              "type": "WriteRefusedError",
+              "condition": "As today."
+            }
+          ],
+          "preconditions": [
+            "The history file format is one JSON row per line, unchanged."
+          ],
+          "postconditions": [
+            "Opening a session streams the file once to build a segment index and loads only the newest buffer and the segment before it."
+          ]
+        },
+        {
+          "name": "ChatSessionStore.save",
+          "signature": "(session: ChatSession, opts?: SaveOptions) => void",
+          "parameters": [
+            {
+              "name": "session",
+              "type": "ChatSession",
+              "purpose": "Holds its pending rows and checkpoint through the log.",
+              "optional": false
+            },
+            {
+              "name": "opts",
+              "type": "SaveOptions",
+              "purpose": "replaceFrom is the absolute row number of a replay cut, as today.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "The checkpoint has advanced past every pending row."
+          },
+          "errors": [
+            {
+              "type": "WriteRefusedError",
+              "condition": "As today."
+            }
+          ],
+          "preconditions": [
+            "Rows after the checkpoint are held in full."
+          ],
+          "postconditions": [
+            "An ordinary save appends the pending rows only; no earlier row is needed in memory.",
+            "If the file grew beyond the checkpoint, only that tail is read, and pending rows already in it are not appended again.",
+            "If the row at the checkpoint no longer matches its recorded hash, the file was rewritten: the index is rebuilt before appending.",
+            "A replay cut writes a new file from the old file's bytes up to the cut row, then the pending rows; the old file is kept as the backup until the head is published.",
+            "A failed save leaves the checkpoint where it was and the pending rows in memory."
+          ]
+        },
+        {
+          "name": "ChatSessionStore.append",
+          "signature": "(id: string, entry: TranscriptEntry) => void",
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "purpose": "Session id.",
+              "optional": false
+            },
+            {
+              "name": "entry",
+              "type": "TranscriptEntry",
+              "purpose": "The new row.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "The row is in the current buffer and saved."
+          },
+          "errors": [
+            {
+              "type": "WriteRefusedError",
+              "condition": "As today; the row is removed from the buffer."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "The current buffer is sealed and a new one started when it reaches 100 rows or 50 MB."
+          ]
+        },
+        {
+          "name": "readRows",
+          "signature": "(fs: SessionFilesFs, path: string, range: { fromByte: number; toByte?: number }, onRow: (row: TranscriptEntry, at: { byte: number; length: number }) => void) => { rows: number; bytes: number }",
+          "parameters": [
+            {
+              "name": "fs",
+              "type": "SessionFilesFs",
+              "purpose": "File access.",
+              "optional": false
+            },
+            {
+              "name": "path",
+              "type": "string",
+              "purpose": "History file.",
+              "optional": false
+            },
+            {
+              "name": "range",
+              "type": "{ fromByte: number; toByte?: number }",
+              "purpose": "The part to read.",
+              "optional": false
+            },
+            {
+              "name": "onRow",
+              "type": "(row: TranscriptEntry, at: { byte: number; length: number }) => void",
+              "purpose": "Receives each row and where it is.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ rows: number; bytes: number }",
+            "meaning": "What was read."
+          },
+          "errors": [],
+          "preconditions": [
+            "The file is read in chunks, never as one string."
+          ],
+          "postconditions": [
+            "Torn and damaged lines are handled as today."
+          ]
+        },
+        {
+          "name": "pageBefore",
+          "signature": "(log: TranscriptLog, before: number) => TranscriptPage",
+          "parameters": [
+            {
+              "name": "log",
+              "type": "TranscriptLog",
+              "purpose": "The session's rows.",
+              "optional": false
+            },
+            {
+              "name": "before",
+              "type": "number",
+              "purpose": "Absolute row number.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "TranscriptPage",
+            "meaning": "The segment before that row, loaded into the ring."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "At most four older segments are loaded; the one farthest from the requested one is dropped.",
+            "The current buffer is never dropped."
+          ]
+        },
+        {
+          "name": "parsePatch",
+          "signature": "(patch: string) => DiffSection[]",
+          "parameters": [
+            {
+              "name": "patch",
+              "type": "string",
+              "purpose": "A git patch.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "DiffSection[]",
+            "meaning": "Sections whose strings are their own copies, with the file's old and new object ids and the byte size of that file's patch."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "No kept string refers to the patch."
+          ]
+        },
+        {
+          "name": "toViewModel",
+          "signature": "(entry: TranscriptEntry | TurnEvent) => RowViewModel",
+          "parameters": [
+            {
+              "name": "entry",
+              "type": "TranscriptEntry | TurnEvent",
+              "purpose": "A row preview or a live event.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RowViewModel",
+            "meaning": "A diff: file, added and removed counts, and the first 8 changed lines. A command: up to 128 characters of the command and the first 2 output lines. Both with an expand control."
+          },
+          "errors": [],
+          "preconditions": [
+            "The TypeScript mapping and its webview source stay in step."
+          ],
+          "postconditions": [
+            "The view holds one expansion per session; opening another removes the previous content and collapses its widget.",
+            "A diff of a file whose patch is over 16 MB gets a control that opens the VS Code diff view instead."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "TranscriptLog",
+        "change": "new",
+        "details": "Replaces ChatSession.transcript as the way to reach rows: total row count, a current buffer, up to four loaded older segments, a segment index (first row and byte range) for the whole file, a checkpoint, a flag for any Q&A row, a user-row count and an attachment-id index. A session that is not on screen keeps only its current buffer.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-store.ts",
+          "vscode-plugin/src/chat/session-file-store.ts",
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/turn-lifecycle.ts",
+          "vscode-plugin/src/chat/qa-session-routing.ts"
+        ]
+      },
+      {
+        "entity": "Checkpoint",
+        "change": "new",
+        "details": "{ rows, bytes, lastRowHash }: how far the history file holds this session's rows. Recorded in the head file as an additive field.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-file-store.ts"
+        ]
+      },
+      {
+        "entity": "RowPreview",
+        "change": "new",
+        "details": "The in-memory form of a saved diff or tool-result row: identifying fields, the preview lines (each cut to 128 characters), payload size, and the row's byte position. Never written to disk.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-file-store.ts",
+          "vscode-plugin/src/chat/render-registry.ts"
+        ]
+      },
+      {
+        "entity": "TranscriptEntry",
+        "change": "field-add",
+        "details": "New diff rows gain optional oldBlob, newBlob and fileDiffBytes, used to open a diff over 16 MB from git.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/diff-sections.ts"
+        ]
+      },
+      {
+        "entity": "createVerifiedStore",
+        "change": "invariant-change",
+        "details": "Today it merges whole arrays from the project and fallback stores by row content. It will copy a history file byte for byte when one side is missing, and otherwise compare row hashes read in a stream, appending only the rows the destination lacks. Order and multiplicity rules are unchanged. The legacy memento store keeps arrays and is migrated as today.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-store.ts"
+        ]
+      },
+      {
+        "entity": "HostToWebview",
+        "change": "field-add",
+        "details": "New messages expand-row { sessionId, rowIndex }, open-row-diff { sessionId, rowIndex } from the view, and row-expanded from the host. The host reads one row, sends at most 128 MB of it and keeps nothing.",
+        "callSites": [
+          "vscode-plugin/src/chat/protocol.ts",
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/transcript-pager.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A save fails (disk full, permission, write refused).",
+          "detection": "The write or lock throws, or the write guard returns false.",
+          "response": "The checkpoint does not move. Pending rows stay in full in memory, even past the buffer limit, and the next save tries again.",
+          "userImpact": "Memory can exceed the budget until a save succeeds; a warning is logged.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Another window or an older extension version rewrote the history file.",
+          "detection": "The row ending at the checkpoint, or at a preview's byte position, does not match the recorded hash.",
+          "response": "Rebuild the segment index by streaming the file, find the row by hash, then continue.",
+          "userImpact": "A short delay.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An expanded row is no longer in the file or its backup.",
+          "detection": "No row with its hash is found after rebuilding the index.",
+          "response": "Answer that the details are not available.",
+          "userImpact": "The widget says so.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The old version of a file for a large diff has been removed by git.",
+          "detection": "Reading the recorded object id fails.",
+          "response": "Show a message and keep the preview.",
+          "userImpact": "The full diff of that old turn cannot be opened.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The process stops while a replay cut is replacing the file.",
+          "detection": "A backup file exists whose recorded head matches the current head, as checked today.",
+          "response": "Restore the backup, then rebuild the index.",
+          "userImpact": "None.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The history file ends in a half-written line.",
+          "detection": "The last line has no newline while streaming.",
+          "response": "It is not counted in the checkpoint and is handled as today.",
+          "userImpact": "None.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A single row larger than 50 MB.",
+          "expected": "A diff or command row is reduced to its preview once saved; any other row sits alone in its segment."
+        },
+        {
+          "input": "More than 100 rows arrive within one save interval.",
+          "expected": "Buffers are sealed, but a sealed buffer is not dropped or reduced until its rows are saved."
+        },
+        {
+          "input": "A new buffer is sealed while the user reads old segments.",
+          "expected": "The segment farthest from what is shown is dropped, never the current buffer."
+        },
+        {
+          "input": "A replay cut that lands inside an older segment.",
+          "expected": "The new file is the old bytes up to that row, then the pending rows; segments after the cut are discarded."
+        },
+        {
+          "input": "A command output line of hundreds of kilobytes.",
+          "expected": "The preview line is cut to 128 characters."
+        },
+        {
+          "input": "An expansion larger than 128 MB.",
+          "expected": "The first 128 MB are shown with a note."
+        },
+        {
+          "input": "A diff of a file whose patch is over 16 MB.",
+          "expected": "The control opens the VS Code diff view; nothing is expanded in the chat."
+        },
+        {
+          "input": "A diff row saved before this change.",
+          "expected": "It has no object ids, so it only expands the saved lines."
+        },
+        {
+          "input": "The user switches to another session.",
+          "expected": "The old session keeps only its current buffer and its expansion is closed."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A row's absolute number does not change except by a replay cut; paging, cuts, turn positions and Q&A anchors rely on it.",
+          "source": "c1"
+        },
+        {
+          "text": "Rows written by another window are not lost or duplicated.",
+          "source": "c2"
+        },
+        {
+          "text": "An ordinary save appends only new rows.",
+          "source": "c3"
+        },
+        {
+          "text": "The previous file is recoverable until a rewrite is published.",
+          "source": "c3"
+        },
+        {
+          "text": "Merging the project and fallback stores keeps order and multiplicity.",
+          "source": "c4"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Buffers, previews and patch copies.",
+          "subjects": [
+            "a buffer is sealed at 100 rows and at 50 MB, and the current buffer is never dropped",
+            "at most four older segments are held",
+            "diff and command previews follow the 8 line, 2 line and 128 character limits",
+            "parsePatch keeps no reference into the patch and records object ids and file patch size"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Checkpoint saving and loading against real files.",
+          "subjects": [
+            "an ordinary save appends only rows after the checkpoint without any earlier row in memory",
+            "a failed save keeps the checkpoint and the pending rows",
+            "rows appended by another store instance are neither lost nor duplicated",
+            "a replay cut in an older segment yields the same file a full rewrite would",
+            "a file rewritten by another writer is detected and re-indexed",
+            "merging the project and fallback stores gives the same rows as today's array merge",
+            "an interrupted replay cut restores from the backup",
+            "an existing history file opens unchanged and every row can be read back equal",
+            "heap stays bounded while loading and scrolling a generated 300 MB history"
+          ],
+          "fixturesNeeded": [
+            "a temporary session root",
+            "generated history files",
+            "the existing file store and merge test cases as the reference behaviour"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "The panel host and view.",
+          "subjects": [
+            "opening a second expansion removes the first",
+            "a diff of a file with a patch over 16 MB opens the diff view",
+            "restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "The built extension in VS Code.",
+          "subjects": [
+            "open a large existing session, scroll to the start, expand a diff and a command, run a turn"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "heap stays bounded while loading and scrolling a generated 300 MB history"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "an ordinary save appends only rows after the checkpoint without any earlier row in memory",
+            "a replay cut in an older segment yields the same file a full rewrite would"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "diff and command previews follow the 8 line, 2 line and 128 character limits",
+            "opening a second expansion removes the first"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "an existing history file opens unchanged and every row can be read back equal",
+            "merging the project and fallback stores gives the same rows as today's array merge"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "A session is a head file and a history file of one row per line. Opening reads the whole file and keeps every row; saving decides by row count and can rewrite the file from the in-memory array (read:save-path, read:replay-and-merge).",
+      "stateAfter": "The same two files. The head also records a checkpoint. Memory holds a current buffer, up to four older segments and previews of saved diffs and commands; saving appends after the checkpoint.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Make kept diff strings their own copies in the patch parser.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Introduce the transcript log over today's full array and move every reader to it, with no change in behaviour.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Switch saving and the two-store merge to the checkpoint, with every row still in memory.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Load by segment, bound the ring and reduce saved diffs and commands to previews.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Add single expansion, record object ids on new diff rows and open large diffs in the diff view.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The file format is unchanged apart from additive fields: the checkpoint in the head and object ids on new diff rows. Older builds read the files. Existing sessions are indexed on first open and not rewritten. An older build writing from a second window is detected by the checkpoint hash. Whether an older build keeps the added head field when it saves is not verified; if it drops it, the newer build rebuilds it from the file.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Checkpointed log with a segment ring",
+        "oneLineSummary": "The full row array is replaced by a log object holding a current buffer, up to four older segments and a saved checkpoint; the history file is read by byte range.",
+        "approach": "A session keeps a segment index (first row and byte range per segment), a current buffer and up to four loaded segments of reduced rows. A checkpoint (rows and bytes on disk, hash of the last row) says what is saved; saving appends only rows after it. A replay cut copies the file up to the cut row's byte position and appends. Every reader of the full array uses the log's read calls. The file format is unchanged.",
+        "pros": [
+          "Memory is bounded whatever the session length",
+          "Saving needs only unsaved rows",
+          "No placeholders, no second file, older builds read the files"
+        ],
+        "cons": [
+          "Changes every reader of the transcript array",
+          "The two-store merge must work on files instead of arrays",
+          "Largest change"
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Full-length array of placeholders",
+        "oneLineSummary": "Keep the array at full length with a small stub for each old row that reads itself from the file when asked.",
+        "approach": "Save, merge and readers stay as they are. Rows outside the buffers become stubs with getters over a byte range of the history file. The count-based save keeps working because the length never changes.",
+        "pros": [
+          "Much smaller change",
+          "Save and merge code unchanged"
+        ],
+        "cons": [
+          "Memory still grows with the number of rows",
+          "A reader that scans all rows silently loads them all",
+          "Keeps count-based saving, which the user rejected"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Smaller, but memory still grows with row count and it keeps count-based saving, which the user rejected."
+      },
+      {
+        "id": "a3",
+        "name": "Daemon owns the chat history",
+        "oneLineSummary": "The daemon stores and pages chat history; the extension holds only what it shows.",
+        "approach": "Move the session files behind daemon IPC with paging, append and expand methods; the extension keeps the buffers only.",
+        "pros": [
+          "The extension host holds no history logic",
+          "Shared by other clients"
+        ],
+        "cons": [
+          "New IPC surface and migration of ownership",
+          "Chat history would depend on the daemon running",
+          "Far larger than the defect"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Moves ownership to the daemon, which neither the user nor the defect asks for."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "erDefinition": {
+      "narrative": "A session's rows live in one history file; memory holds a current buffer, some loaded segments and the checkpoint.",
+      "classes": {
+        "TranscriptLog": {
+          "description": "A session's rows as held in memory.",
+          "attributes": {
+            "current": {
+              "description": "The buffer new rows enter; never dropped.",
+              "range": "Segment",
+              "required": true
+            },
+            "loaded": {
+              "description": "Older segments, at most four.",
+              "range": "Segment",
+              "multivalued": true,
+              "maximum_cardinality": 4
+            },
+            "checkpoint": {
+              "description": "How far the file is saved.",
+              "range": "Checkpoint",
+              "required": true
+            }
+          }
+        },
+        "Segment": {
+          "description": "A run of rows, at most 100 rows or 50 MB.",
+          "attributes": {
+            "firstRow": {
+              "description": "Absolute number of its first row.",
+              "range": "integer",
+              "identifier": true,
+              "required": true
+            },
+            "fromByte": {
+              "description": "Where it starts in the history file.",
+              "range": "integer"
+            }
+          }
+        },
+        "Checkpoint": {
+          "description": "The saved position.",
+          "attributes": {
+            "rows": {
+              "description": "Rows on disk.",
+              "range": "integer",
+              "required": true
+            },
+            "bytes": {
+              "description": "File length at that point.",
+              "range": "integer",
+              "required": true
+            },
+            "lastRowHash": {
+              "description": "Detects a rewritten file.",
+              "range": "string",
+              "required": true
+            }
+          }
+        }
+      }
+    },
+    "sequenceDefinition": {
+      "narrative": "Saving appends after the checkpoint; expanding reads one row from the same file.",
+      "participants": [
+        {
+          "id": "view",
+          "label": "Chat view",
+          "description": "The webview."
+        },
+        {
+          "id": "host",
+          "label": "Chat panel",
+          "description": "Extension host code."
+        },
+        {
+          "id": "store",
+          "label": "Session store",
+          "description": "Owns the transcript log and checkpoint."
+        },
+        {
+          "id": "file",
+          "label": "History file",
+          "description": "One row per line."
+        }
+      ],
+      "messages": [
+        {
+          "from": "host",
+          "to": "store",
+          "label": "save",
+          "kind": "call",
+          "description": "At most every half second during a turn."
+        },
+        {
+          "from": "store",
+          "to": "file",
+          "label": "append rows after checkpoint",
+          "kind": "call",
+          "description": "No earlier row is needed."
+        },
+        {
+          "from": "store",
+          "to": "store",
+          "label": "advance checkpoint, reduce rows to previews",
+          "kind": "recurse",
+          "description": "Only after the write succeeds."
+        },
+        {
+          "from": "view",
+          "to": "host",
+          "label": "expand-row",
+          "kind": "call",
+          "description": "The view first removes any open expansion."
+        },
+        {
+          "from": "host",
+          "to": "file",
+          "label": "read one row",
+          "kind": "call",
+          "description": "By byte position, checked by hash."
+        },
+        {
+          "from": "host",
+          "to": "view",
+          "label": "row-expanded",
+          "kind": "return",
+          "description": "At most 128 MB; the host keeps nothing."
+        }
+      ]
+    },
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "narrative": "A diff and a command in the chat before expanding.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "src/a.ts  +42 -7",
+          "description": "Diff summary."
+        },
+        {
+          "type": "TextBlock",
+          "text": "-const a = 1;\n+const a = 2;\n+const b = 3;\n(first 8 changed lines)",
+          "wrap": true,
+          "description": "Diff preview."
+        },
+        {
+          "type": "ActionSet",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Expand",
+              "description": "Loads the full saved section; closes any other expansion."
+            }
+          ],
+          "description": "Diff expand control."
+        },
+        {
+          "type": "TextBlock",
+          "text": "$ npm test -- 'src/chat/**'   (cut at 128 characters)",
+          "description": "Command line."
+        },
+        {
+          "type": "TextBlock",
+          "text": "> insrc@1.0.0 test\n> node scripts/test.mjs",
+          "wrap": true,
+          "description": "First two output lines."
+        },
+        {
+          "type": "ActionSet",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Expand",
+              "description": "Loads the full output; closes any other expansion."
+            }
+          ],
+          "description": "Command expand control."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/dev-chat-runs-vs-code-extension-E20261211a21e8a34/S001/er-model.html",
+        "title": "ER model"
+      },
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/dev-chat-runs-vs-code-extension-E20261211a21e8a34/S001/ux-mock.html",
+        "title": "UX mock"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/dev-chat-runs-vs-code-extension-E20261211a21e8a34/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1 grep:full-array-readers"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "s1 read:replay-and-merge"
+    },
+    {
+      "id": "c3",
+      "kind": "analyze-bundle",
+      "ref": "s1 read:save-path"
+    },
+    {
+      "id": "c4",
+      "kind": "analyze-bundle",
+      "ref": "s1 read:replay-and-merge"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/turn-lifecycle.ts:288-332"
+    }
+  ]
+}

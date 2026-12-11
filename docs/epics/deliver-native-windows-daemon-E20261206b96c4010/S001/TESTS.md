@@ -302,7 +302,7 @@ Run at 2026-12-08T15:53:42.089Z on commit `baecc44b7`. Tests check: **passed**. 
 
 ## t13
 
-Run at 2026-12-08T16:36:03.336Z on commit `fc98ba22e`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-11T15:20:59.255Z on commit `f96dce196`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: Direct daemon refusal precedes actual effectful/native import and first store-open sentinel**
 
@@ -319,4 +319,4 @@ Run at 2026-12-08T16:36:03.336Z on commit `fc98ba22e`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `scripts/__tests__/wsl-daemon-entry.test.ts` | 0 | 6 | 30.5 s |  |
+| `scripts/__tests__/wsl-daemon-entry.test.ts` | 0 | 6 | 29.9 s |  |

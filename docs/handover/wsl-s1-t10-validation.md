@@ -125,3 +125,30 @@ source/release recovery analysis. Preserve genuine installer bootstrap without
 selected application payload; do not blindly require an application-role grant
 for fixed installer recovery. Then T15 compatibility and T16/T17 actual native
 Windows/WSL qualification remain. BUILD approval stays pending all 17 tasks.
+
+## Post-crash checkpoint (2026-12-11)
+
+T1–T13 registered pass records survived. Daemon PID 12374 and the registered
+MCP tools respond after the host reboot. No guest is currently running; the
+transient Windows VM/TPM/bridge units are absent. The recovered Windows disk and
+NVRAM under /D/libvirt/images/windows-11-insrc/recovery-20261208 remain present.
+No image repair or VM modification was performed during this status check.
+
+Fetched 146 incoming commits and merged origin/v2 at 31983db71 in a separate
+no-ff merge f1fd61af7. T14's two uncommitted entry changes were saved and restored
+byte-for-byte, then temporarily stashed at
+62182e9a66a0b37ecd9dd6bdc7f5e64a08449f3b for registered validation. The local
+recovery patch and status are in .insrc/tmp/crash-recovery-20261211/.
+
+Upstream renamed ThreadServices.reclaimArtifactWrites to reclaimChannel. The
+S1 worker fixture was updated in f96dce196. Fresh coordinator run
+df64cb51-d5df-4b85-9350-1af2a7460376 passes all 12 T12/T13 entry cases with
+confirmed closure. Registered T13 validation again passes typecheck and all six
+mapped cases; its new receipt is evidence/s1-t13-post-crash-gate-2026-12-11.json.
+The first post-merge fixture failure is retained in
+ evidence/s1-crash-recovery-2026-12-11.json.
+
+T14 is admitted and unfinished: only src/cli/index.tsx and src/bin/insrc-mcp.ts
+have pending entry-guard edits. Recovery/installer-role composition and T14
+execution tests remain. T15–T17 are pending. No partial S1 BUILD approval is
+requested or claimed; all 17 tasks must finish first.

@@ -242,7 +242,7 @@ test('the extension passes a file-backed lock registry and the turnLockTimeoutMs
   assert.ok(host, 'the createChatPanelHost call is present');
   assert.match(
     host![1]!,
-    /sessionLocks: createFileSessionLocks\(\{ fs: nodeFsp, lockDir: join\(PATHS\.insrc, 'chat-locks'\), hostPid: process\.pid, logger: panelLog \}\)/,
+    /sessionLocks: createFileSessionLocks\(\{ fs: nodeFsp, lockDir: join\(PATHS\.insrc, 'chat-locks'\), hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive, logger: panelLog \}\)/,
     'a file-backed registry on ~/.insrc/chat-locks, owned by this extension host',
   );
   assert.match(host![1]!, /turnLockTimeoutMs: \(\) =>[\s\S]*?get<number>\('insrc\.chat\.turnLockTimeoutMs'\)/, 'a live read of the setting');

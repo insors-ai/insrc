@@ -9521,16 +9521,29 @@ test('chat-panel observer: a legacy liveTurn (no ownerHostStartedAt) with a veri
 test("chat-panel Stop: a detached turn with a departed owner identity and dead CLI ends without the 'Could not confirm' loop", async () => {
   const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash4-'));
   try {
-    const t = await crashedTurn(root, OWNER_THEN, Date.now());
+    // Seed a placeholder first so the store/output exist, then open the host and let its one
+    // immediate observer pass run BEFORE the crashed turn exists: the observer cannot close it.
+    const out = createSessionOutput({ root, pollMs: 5 });
+    const store = createInMemoryChatSessionStore();
+    const adapter = createProviderRegistry({ spawn: (() => { throw new Error('no spawn'); }) as never, isInstalled: () => true, sessionOutput: out, livenessPollMs: 5, isAlive: () => false, processStartTime: () => 1 }).get('claude');
     const fc = fakeChannel();
-    // the observer stays out of the way: this exercises opening the chat and Stop only
-    const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs: 1_000_000, hostPid: 77, hostStartedAt: formatOwnerIdentity(77, 'linux:this-boot:77'), isAlive: crashAlive('linux:this-boot:4667') });
+    const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store, cwd: () => '/repo', sessionOutput: out, observerTimerMs: 1_000_000, hostPid: 77, hostStartedAt: formatOwnerIdentity(77, 'linux:this-boot:77'), isAlive: crashAlive('linux:this-boot:4667') });
     host.open();
-    await new Promise((r) => setTimeout(r, 30)); // the one immediate observer pass on attach has run
-    fc.send(env('open-chat', { chatId: t.id }));
+    await new Promise((r) => setTimeout(r, 50)); // the immediate observer pass on attach has finished
+    const s = store.create('claude' as never);
+    const seg = await out.beginTurn(s.id, 't-crash');
+    appendFileSync(seg.outPath, JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'partial answer' }] } }) + '\n');
+    store.setStatus(s.id, 'working');
+    const cur = store.get(s.id)!;
+    cur.lastActivityAt = Date.now();
+    cur.liveTurn = { cursor: { turnId: 't-crash', generation: seg.cursor.generation, offset: 0 }, ownerHostPid: CRASH_OWNER, ownerHostStartedAt: OWNER_THEN, pid: CRASH_CLI, startedAt: 1 };
+    cur.observerCheckpoint = { turnId: 'an-older-turn', generation: seg.cursor.generation, offset: 0, selectionSeq: 0, sawTerminal: true };
+    store.save(cur);
+    fc.send(env('open-chat', { chatId: s.id }));
     fc.send(env('cancel-turn'));
-    await waitFor(() => t.store.get(t.id)?.status !== 'working', 5000, 'the turn ends');
-    assert.equal(t.store.get(t.id)?.liveTurn, undefined, 'the saved turn is cleared');
+    await waitFor(() => store.get(s.id)?.status !== 'working', 5000, 'the turn ends');
+    assert.equal(store.get(s.id)?.liveTurn, undefined, 'the saved turn is cleared');
+    assert.equal(store.get(s.id)?.observerCheckpoint?.turnId, 'an-older-turn', 'ended by opening the chat and Stop, not by the observer');
     const stuck = turnEvents(fc).filter((e) => e.kind === 'error' && /Could not confirm that the process stopped/.test(e.message));
     assert.deepEqual(stuck, [], "no 'Could not confirm' loop");
     host.dispose();

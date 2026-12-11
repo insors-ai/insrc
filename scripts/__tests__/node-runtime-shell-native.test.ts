@@ -115,7 +115,9 @@ setTimeout(exit,15000);
 		const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
 		let data = '';
 		const ready = new Promise<any>((resolve, reject) => {
-			const timer = setTimeout(() => reject(new Error(`daemon descriptor handshake timed out: ${output}`)), 10000);
+			// Includes authenticated runtime preflight before the fixture daemon
+			// starts; identity/closure, rather than startup latency, is this case's gate.
+			const timer = setTimeout(() => reject(new Error(`daemon descriptor handshake timed out: ${output}`)), 30000);
 			child.stdio[3]!.on('data', chunk => { data += chunk; if (data.includes('\n')) { clearTimeout(timer); resolve(JSON.parse(data.split('\n')[0]!)); } });
 		});
 		const shutdown = async () => {

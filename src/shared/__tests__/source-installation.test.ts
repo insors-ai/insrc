@@ -174,8 +174,8 @@ if (process.env.INSRC_SOURCE_STATE_WORKER) {
 	test('Linux source journal serializes competing writers', { timeout: 240_000 }, async t => linux(t, async () => {
 		const f = fixture(t); const env = { ...process.env, INSRC_SOURCE_STATE_WORKER: JSON.stringify({ root: f.root, logical: f.logical }) };
 		delete env.NODE_TEST_CONTEXT;
-		const settled = await Promise.allSettled(Array.from({ length: 4 }, () => exec(process.execPath, [file], { env, timeout: 20_000 })));
-		const results = settled.map(result => { assert.equal(result.status, 'fulfilled'); if (result.status !== 'fulfilled') throw result.reason; return result.value; });
+		const settled = await Promise.allSettled(Array.from({ length: 4 }, () => exec(process.execPath, ['--import', 'tsx', file], { env, timeout: 20_000 })));
+		const results = settled.map(result => { if (result.status !== 'fulfilled') throw result.reason; return result.value; });
 		assert.equal(results.filter(r => r.stdout === 'published').length, 1);
 		assert.equal(results.filter(r => r.stdout === 'refused').length, 3);
 		assert.equal(f.store.read().generation, 1); assert.ok(f.store.read().active);

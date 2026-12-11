@@ -1,0 +1,723 @@
+{
+  "version": 1,
+  "task": "b96c401021db48d8/s1/t15",
+  "status": "in-progress",
+  "qualification": false,
+  "date": "2026-12-11",
+  "umask": "0022",
+  "runs": [
+    {
+      "runId": "a6ddb04d-8546-43b5-ab78-7f7fd677e150",
+      "runtime": {
+        "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+        "version": "v22.22.1"
+      },
+      "selectedFiles": [
+        "scripts/__tests__/node-runtime-policy.test.ts",
+        "scripts/__tests__/node-runtime-store.test.ts",
+        "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+        "scripts/__tests__/wsl-native-cases.test.ts",
+        "scripts/__tests__/wsl-native-inventory.test.ts",
+        "src/shared/__tests__/wsl-bootstrap.test.ts",
+        "src/shared/__tests__/wsl-codec.test.ts",
+        "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+        "src/shared/__tests__/wsl-enrollment.test.ts",
+        "src/shared/__tests__/wsl-environment.test.ts",
+        "src/shared/__tests__/wsl-evidence.test.ts",
+        "src/shared/__tests__/wsl-host-observation.test.ts",
+        "src/shared/__tests__/wsl-host-profiles.test.ts",
+        "src/shared/__tests__/wsl-runtime-admission.test.ts"
+      ],
+      "results": [
+        {
+          "file": "scripts/__tests__/node-runtime-policy.test.ts",
+          "childId": "64516e9b-4b26-4338-8f8d-d3b98624aca6",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/0-scripts___tests___node-runtime-policy.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 4,
+              "pass": 4,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-store.test.ts",
+          "childId": "29e74add-e2c5-4a98-8c8c-0007a94899ab",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/0-scripts___tests___node-runtime-store.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 9,
+              "pass": 9,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/wsl-native-cases.test.ts",
+          "childId": "c130603b-c4c3-41f2-8f9f-7a5c64b53cfb",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/2-scripts___tests___wsl-native-cases.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
+          "childId": "84531560-1052-44ff-8866-2dcb81a98e4f",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/1-scripts___tests___wsl-bootstrap-packaging.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 1,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+          "childId": "e25a8d75-f64d-4fe3-ad7f-b366c1d8ab62",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/3-scripts___tests___wsl-native-inventory.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-codec.test.ts",
+          "childId": "84f377dc-da4c-49d4-8387-4967ee189f17",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/5-src_shared___tests___wsl-codec.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-bootstrap.test.ts",
+          "childId": "680efc38-2486-4a26-8268-cecddc55f375",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/4-src_shared___tests___wsl-bootstrap.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 8,
+              "pass": 8,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-enrollment.test.ts",
+          "childId": "f73c1b90-1f4f-4ca5-a15c-d7cf014322cd",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/7-src_shared___tests___wsl-enrollment.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 11,
+              "pass": 11,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-environment.test.ts",
+          "childId": "ddff7ac5-9a3c-4477-99bf-731ecca5bf46",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/8-src_shared___tests___wsl-environment.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 3,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-evidence.test.ts",
+          "childId": "76205657-8384-44f1-af7e-e31b520fa383",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/9-src_shared___tests___wsl-evidence.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 5,
+              "pass": 5,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-host-observation.test.ts",
+          "childId": "248bd683-849e-40b1-b0d1-e47762009b7c",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/10-src_shared___tests___wsl-host-observation.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 4,
+              "pass": 4,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-host-profiles.test.ts",
+          "childId": "ddc93293-794c-4c01-b957-ce8b542b33a4",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/11-src_shared___tests___wsl-host-profiles.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 6,
+              "pass": 6,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+          "childId": "d7e8b389-2314-4b2e-82db-f369ffc62c31",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/12-src_shared___tests___wsl-runtime-admission.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 12,
+              "pass": 12,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
+          "childId": "0da02d86-7955-4392-a767-2c00c1859e29",
+          "log": ".insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/6-src_shared___tests___wsl-enrollment-coordinator.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/a6ddb04d-8546-43b5-ab78-7f7fd677e150/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 14,
+              "pass": 14,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "totals": {
+        "tests": 105,
+        "pass": 104,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "runId": "4601864e-7b67-423d-9947-8a330dced528",
+      "runtime": {
+        "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+        "version": "v22.22.1"
+      },
+      "selectedFiles": [
+        "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+        "scripts/__tests__/node-runtime-cli-native.test.ts",
+        "scripts/__tests__/node-runtime-coordinator-native.test.ts",
+        "scripts/__tests__/node-runtime-migration-native.test.ts",
+        "scripts/__tests__/node-runtime-packaging.test.ts",
+        "scripts/__tests__/node-runtime-python-native.test.ts",
+        "scripts/__tests__/node-runtime-shell-native.test.ts",
+        "scripts/__tests__/source-consumers-native.test.ts",
+        "scripts/__tests__/source-predecessor-native.test.ts",
+        "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+        "src/daemon/__tests__/managed-release-trust.test.ts",
+        "src/shared/__tests__/source-installation.test.ts"
+      ],
+      "results": [
+        {
+          "file": "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+          "childId": "fa028ccc-ae8f-408c-af39-5d97afd1feb4",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/0-scripts___tests___node-runtime-bootstrap-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-coordinator-native.test.ts",
+          "childId": "b0e34954-9d5a-4091-83ae-984ac2566cc7",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/1-scripts___tests___node-runtime-coordinator-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-cli-native.test.ts",
+          "childId": "cad9861b-054b-46db-ae1a-7a6870c99fe8",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/0-scripts___tests___node-runtime-cli-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 4,
+              "pass": 3,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 1,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+          "childId": "94e0dc09-03f0-46ad-be9e-ec5cff68324f",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/3-scripts___tests___node-runtime-packaging.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 4,
+              "pass": 3,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
+          "childId": "8e57d395-0e84-47dd-a920-d835aa5dcc78",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/2-scripts___tests___node-runtime-migration-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 1,
+              "fail": 2,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-python-native.test.ts",
+          "childId": "9dac3011-ddc6-4bb2-abce-205439e5c8e2",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/4-scripts___tests___node-runtime-python-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/source-consumers-native.test.ts",
+          "childId": "5a6ecfd0-4bb5-4547-bff1-44d05511c059",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/6-scripts___tests___source-consumers-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 0,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 2,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/source-predecessor-native.test.ts",
+          "childId": "d9246744-df54-4588-9297-44bee9823317",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/7-scripts___tests___source-predecessor-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+          "childId": "a8f71f86-16a3-4192-8b78-9f35013fb36e",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/5-scripts___tests___node-runtime-shell-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 4,
+              "pass": 2,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 1,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/daemon/__tests__/managed-release-trust.test.ts",
+          "childId": "16b037c8-9b91-4c41-822f-2a996abb06c7",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/9-src_daemon___tests___managed-release-trust.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 1,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 1,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "src/shared/__tests__/source-installation.test.ts",
+          "childId": "58d53328-1ce4-4d8f-be4d-e32f43cd543b",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/10-src_shared___tests___source-installation.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 1,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 2,
+              "fail": 1,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+          "childId": "b638458d-27f7-4055-a30a-99bee4683fbe",
+          "log": ".insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/8-scripts___tests___source-upgrade-qualification-native.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/4601864e-7b67-423d-9947-8a330dced528/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 3,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "totals": {
+        "tests": 31,
+        "pass": 21,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 5,
+        "todo": 0
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "runId": "24bd367e-60cc-4c9f-9088-142bb46a8482",
+      "runtime": {
+        "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+        "version": "v22.22.1"
+      },
+      "selectedFiles": [
+        "scripts/__tests__/node-runtime-packaging.test.ts",
+        "src/shared/__tests__/source-installation.test.ts"
+      ],
+      "results": [
+        {
+          "file": "src/shared/__tests__/source-installation.test.ts",
+          "childId": "70b2d367-1036-478b-b8a1-cc6e2dd4be1e",
+          "log": ".insrc/tmp/test-harness/runs/24bd367e-60cc-4c9f-9088-142bb46a8482/0-src_shared___tests___source-installation.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/24bd367e-60cc-4c9f-9088-142bb46a8482/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 3,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+          "childId": "80a5354c-4254-4fc7-a215-8af8d64ac1a5",
+          "log": ".insrc/tmp/test-harness/runs/24bd367e-60cc-4c9f-9088-142bb46a8482/0-scripts___tests___node-runtime-packaging.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/24bd367e-60cc-4c9f-9088-142bb46a8482/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 4,
+              "pass": 4,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "totals": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "incomplete": false,
+      "error": null
+    }
+  ],
+  "fixes": {
+    "generatedInstaller": "Regenerated by scripts/sync-client-runtime-assets.mjs vscode; embedded runtime bytes now equal canonical scripts including S1 guards. No release key or target enablement changed.",
+    "typedChild": "Four competing source-journal children explicitly load existing tsx. Native Node22 source-test syntax/resolution is not application semantics. Actual publication/refusal/generation assertions remain unchanged.",
+    "sha256": {
+      "vscode-plugin/assets/insrc-daemon-install.sh": "12041cb0164ddd0d6d9deb1ff22cf5cc0d997c0b38ecd6e4650f404c44fbdfa3",
+      "src/shared/__tests__/source-installation.test.ts": "c0b3a809362a07a7e43f442b1f17748a286972b377d4303531f94bb8f5e854fc"
+    }
+  },
+  "outstanding": [
+    "Historical T9 proof source hash for shared/paths differs after T12; fresh actual Windows bootstrap proof needed. Existing proof retained, not relabeled.",
+    "Three existing Linux source-migration/shell diagnostic expectations fail against authenticated-installer refusal messages. Earlier T12 baseline reproduced the shell case; not counted as passes.",
+    "Actual Mac compatibility run not yet executed. Platform/public-policy skips in Linux run do not qualify those cases."
+  ]
+}

@@ -15,7 +15,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 1,
         "contentHash": "7841f46fd66f7e66ba86b7e51f22d31b7ac2667d9f0cb8069befac27dbe58c0d",
@@ -26,7 +26,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:09:56.552Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-2 in chat after it was presented."
+        }
+      }
     },
     "revision": 1
   },

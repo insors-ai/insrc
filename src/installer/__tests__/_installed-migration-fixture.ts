@@ -8,6 +8,7 @@ import { bundleControlEntrypoint } from '../../../scripts/package-installer.mjs'
 import { collectTree, inventoryFor } from '../../../scripts/installer-payload.mjs';
 import type { Delivery, ReleaseManifest } from '../contracts.js';
 import { createDevSourceOffer } from '../dev.js';
+import type { DevPreparationRecord, PreparationContext } from '../dev.js';
 import { assembleDevReleaseMetadata } from '../dev-payload.js';
 import { resolveInstalledControl } from '../installed-receipt.js';
 import type { PreparedReleaseOffer } from '../peer-contracts.js';
@@ -37,23 +38,27 @@ export async function bundleControls({ root, target }: Fixture) {
 }
 
 export async function prepareFixtureRelease(f: Fixture, delivery: Delivery, generation: 'a' | 'b' | 'c', predecessor?: string,
-  adapt?: { application(source: string): string; tui(source: string): string }) {
+  adapt?: { application?(source: string): string; tui?(source: string): string; hook?(source: string): string; outputDirectory?: string;
+    version?: { record: Extract<DevPreparationRecord, { schemaVersion: 2 }>; context: PreparationContext } }) {
   const { home, root, target, location, options } = f;
   const sourceCommit = generation.repeat(40), runtime = options.runtime.identity;
   const source = delivery.mode === 'dev'
     ? createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit, target, runtime, recipeVersion: 'dev-v2-app-only' })
     : undefined;
-  const releaseId = source?.releaseId ?? `fixture-${generation}`, directory = join(home, 'releases', releaseId);
+  const version = adapt?.version;
+  const releaseId = source?.releaseId ?? `fixture-${generation}`, directory = version ? join(home, version.record.versionName) : join(home, 'releases', releaseId);
   mkdirSync(join(directory, 'native'), { recursive: true });
-  cpSync(out, join(directory, 'out'), { recursive: true });
+  cpSync(adapt?.outputDirectory ?? out, join(directory, 'out'), { recursive: true });
   for (const file of ['manager.mjs', 'bootstrap.mjs']) copyFileSync(join(root, file), join(directory, file));
   copyFileSync(join(out, 'installer/native/control.node'), join(directory, 'native/control.node'));
   writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
   const application = readFileSync(testFile('application'), 'utf8').replace('IS_PREDECESSOR', JSON.stringify(!predecessor));
-  writeFileSync(join(directory, 'out/daemon/application.js'), adapt ? adapt.application(application) : application);
-  copyFileSync(testFile('hook'), join(directory, hook.module));
+  writeFileSync(join(directory, 'out/daemon/application.js'), adapt?.application ? adapt.application(application) : application);
+  const hookCode = readFileSync(testFile('hook'), 'utf8');
+  writeFileSync(join(directory, hook.module), adapt?.hook ? adapt.hook(hookCode) : hookCode);
   const tui = readFileSync(testFile('tui'), 'utf8');
-  writeFileSync(join(directory, 'out/cli/index.js'), adapt ? adapt.tui(tui) : tui);
+  writeFileSync(join(directory, 'out/cli/index.js'), adapt?.tui ? adapt.tui(tui) : tui);
+  if (version) writeFileSync(join(directory, 'package-lock.json'), '{"packages":{"":{}}}');
   const files = collectTree(directory, directory, '');
   const inventory = { schemaVersion: 1 as const, files: inventoryFor(files) };
   const compatiblePredecessors = predecessor ? [predecessor] : [];
@@ -62,8 +67,20 @@ export async function prepareFixtureRelease(f: Fixture, delivery: Delivery, gene
   if (source) {
     const assembled = assembleDevReleaseMetadata(files, inventory, source, `dev/checkouts/fixture-${generation}`,
       { compatiblePredecessors, migrations });
-    writeFileSync(join(directory, 'inventory.json'), assembled.inventoryBytes);
-    writeFileSync(join(directory, '.dev-release.json'), assembled.receiptBytes);
+    if (version) {
+      const { record, context } = version;
+      const { operationId, installationId, versionName, directoryIdentity } = record;
+      const inventoryBytes = canonicalJson({ schemaVersion: 2, files: inventory.files, workspaceLinks: [] }), inventorySha256 = digest(inventoryBytes);
+      const receipt = canonicalJson({ ...assembled.receipt, schemaVersion: 3, versionName, directoryIdentity,
+        checkoutRelativePath: versionName, inventorySha256, manifest: { ...assembled.receipt.manifest, payloadSha256: inventorySha256 } });
+      writeFileSync(join(directory, 'inventory.json'), inventoryBytes, { mode: 0o600 });
+      writeFileSync(join(directory, '.dev-release.json'), receipt, { mode: 0o600 });
+      context.checkpoint({ ...record, stage: 'prepared' });
+      context.bindVersion!({ schemaVersion: 1, installationId, operationId, releaseId, versionName, directoryIdentity, inventorySha256, descriptorSha256: digest(receipt) });
+    } else {
+      writeFileSync(join(directory, 'inventory.json'), assembled.inventoryBytes);
+      writeFileSync(join(directory, '.dev-release.json'), assembled.receiptBytes);
+    }
     offer = source;
   } else {
     // Local materialized receipt to exercise the bundle consumer. No test

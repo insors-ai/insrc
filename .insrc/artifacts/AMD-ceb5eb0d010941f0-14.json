@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-278f2ef7-b82c-4df7-afdc-76d816b92d45",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:04:58.761Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ede1fec688943237a8de790ab893d015917069bb1dc8b9996834b357594847fd",
+        "at": "2026-12-07T05:04:58.761Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:25:16.445Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-14 in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-14",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc4",
+      "field": {
+        "name": "approvedDrops",
+        "type": "readonly { readonly path: string; readonly approvedAt: string }[]   // on LanguagePatternRecord",
+        "optional": false,
+        "purpose": "Approval is per repository and language (decision 47). StoredPatternVersion loses approvedAt, and its state is no longer stored: the reader answers 'held' while a left-over path is not in approvedDrops. approve-patterns becomes { kind; languageId; files: readonly string[] } with no toolVersionKey and no shownGeneratedAt (this replaces AMD-ceb5eb0d010941f0-1), a sixth change undo-approval { kind; languageId; files: readonly string[] } is added, and put-patterns carries a version without state."
+      },
+      "breaking": true
+    },
+    "rationale": "The user decided that approvals belong to the registered repository and language, not to a tool version, that new patterns ask again only for files not already approved, and that an approval can be undone. Nothing is built or released against the earlier shape, so no data needs converting; Stories s3, s6 and s12 consume the new shape.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796619603607-k3lp0j",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-07T05:04:58.756Z"
+  },
+  "citations": []
+}

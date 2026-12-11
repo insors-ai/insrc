@@ -15,6 +15,14 @@ export interface DevVersionInventory {
 
 export const devRuntimeTrees = ['out', 'native', 'node_modules', 'packages'] as const;
 export const devRuntimeRootFiles = ['bootstrap.mjs', 'manager.mjs', 'package.json', 'package-lock.json'] as const;
+// The accepted checkout remains in this same directory. These are its build
+// inputs and source-only trees, alongside separately bound private evidence.
+export const devSourceRootFiles = ['.gitattributes', '.gitignore', '.npmrc', 'AGENTS.md', 'CLAUDE.md', 'LICENSE',
+  'README.md', 'THIRD_PARTY_NOTICES.md', 'copy-assets.mjs', 'tsconfig.json', 'tsconfig.typecheck.json'] as const;
+const devSourceTrees = new Set(['.git', '.github', '.insrc', '.vibe', '.vscode', 'camon', 'design', 'docs',
+  'jetbrains-plugin', 'mocks', 'plans', 'scripts', 'site', 'src', 'test-fixtures', 'vscode-plugin']);
+const devEvidenceFiles = new Set(['.dev-release.json', 'inventory.json']);
+const devRootFiles = new Set<string>([...devRuntimeRootFiles, ...devSourceRootFiles]);
 const unsafe = (message: string) => new InstallerError('archive-unsafe', message);
 
 function object(value: unknown): Record<string, unknown> {
@@ -65,7 +73,7 @@ export function parseDevVersionInventory(input: unknown, lockfile: unknown): Dev
   }
   let bytes = 0;
   for (const file of files) {
-    if (!devRuntimeRootFiles.some(name => name === file.path) && !devRuntimeTrees.some(name => file.path.startsWith(name + '/'))) {
+    if (!devRootFiles.has(file.path) && !devRuntimeTrees.some(name => file.path.startsWith(name + '/'))) {
       throw unsafe('Dev inventory entry is outside the admitted runtime roots');
     }
     bytes += file.bytes;
@@ -88,6 +96,25 @@ export function parseDevVersionInventory(input: unknown, lockfile: unknown): Dev
   return inventory;
 }
 
+/** Bounded metadata and workspace declarations. Ordinary starts do not scan dependencies. */
+export async function readDevVersionInventory(directory: string, input: unknown, expectedSha256: string): Promise<DevVersionInventory> {
+  const lockfile = await readBoundedFile(join(directory, 'package-lock.json'), BUNDLE_LIMITS.descriptorBytes);
+  const inventory = parseDevVersionInventory(input, JSON.parse(lockfile.toString('utf8')) as unknown);
+  if (digest(canonicalJson(inventory)) !== expectedSha256) throw unsafe('Dev inventory differs from its receipt');
+  if (inventory.files.find(file => file.path === 'package-lock.json')?.sha256 !== digest(lockfile)) throw unsafe('Dev workspace lockfile differs from its inventory');
+  return inventory;
+}
+
+async function verifyWorkspaceLink(directory: string, path: string, target: string): Promise<void> {
+  const link = join(directory, path), resolved = join(directory, target), stat = await lstat(link);
+  if (!stat.isSymbolicLink() || stat.uid !== process.getuid?.() || await readlink(link) !== posix.relative(posix.dirname(path), target)
+    || await realpath(link) !== resolved || !(await lstat(resolved)).isDirectory()) throw unsafe('Dev workspace link target differs');
+}
+
+export async function verifyDevVersionWorkspaceLinks(directory: string, inventory: DevVersionInventory): Promise<void> {
+  for (const link of inventory.workspaceLinks) await verifyWorkspaceLink(directory, link.path, link.target);
+}
+
 /** Verify the physical tree a new dev daemon can load. Keep bundle verification strict and separate. */
 export async function verifyDevVersionInventory(directory: string, input: unknown,
   receipt: Extract<DevReleaseReceipt, { schemaVersion: 3 }>, signal?: AbortSignal): Promise<DevVersionInventory> {
@@ -96,11 +123,8 @@ export async function verifyDevVersionInventory(directory: string, input: unknow
   const { device, inode } = receipt.directoryIdentity;
   if (!root.isDirectory() || root.uid !== BigInt(process.getuid?.() ?? -1) || (root.mode & 0o077n) !== 0n
       || String(root.dev) !== device || String(root.ino) !== inode || await realpath(directory) !== directory) throw unsafe('Unsafe dev version root');
-  const lockfileBytes = await readBoundedFile(join(directory, 'package-lock.json'), BUNDLE_LIMITS.descriptorBytes);
-  const inventory = parseDevVersionInventory(input, JSON.parse(lockfileBytes.toString('utf8')) as unknown);
-  if (digest(canonicalJson(inventory)) !== receipt.inventorySha256) throw unsafe('Dev inventory digest differs from its receipt');
+  const inventory = await readDevVersionInventory(directory, input, receipt.inventorySha256);
   const expectedFiles = new Map(inventory.files.map(file => [file.path, file]));
-  if (expectedFiles.get('package-lock.json')?.sha256 !== digest(lockfileBytes)) throw unsafe('Dev workspace lockfile differs from its inventory');
   for (const entry of ['package.json', 'package-lock.json', 'bootstrap.mjs', 'native/control.node', receipt.manifest.daemonEntry,
     receipt.manifest.managerEntry, receipt.manifest.tuiEntry, ...receipt.manifest.migrations.map(hook => hook.module)]) {
     if (!expectedFiles.has(entry)) throw unsafe('Dev inventory lacks a required runtime file');
@@ -118,9 +142,9 @@ export async function verifyDevVersionInventory(directory: string, input: unknow
     const stat = await lstat(path);
     if (stat.uid !== Number(root.uid) || BigInt(stat.dev) !== root.dev) throw unsafe('Dev runtime entry belongs to another owner or filesystem');
     if (stat.isSymbolicLink()) {
-      const target = expectedLinks.get(relative), targetPath = target && join(directory, target);
-      if (!target || !targetPath || await readlink(path) !== posix.relative(posix.dirname(relative), target)
-          || await realpath(path) !== targetPath || !(await lstat(targetPath)).isDirectory()) throw unsafe('Dev workspace link target differs');
+      const target = expectedLinks.get(relative);
+      if (!target) throw unsafe('Unexpected dev workspace link');
+      await verifyWorkspaceLink(directory, relative, target);
       expectedLinks.delete(relative);
       return;
     }
@@ -135,8 +159,16 @@ export async function verifyDevVersionInventory(directory: string, input: unknow
     expectedFiles.delete(relative);
   }
   for (const name of await readdir(directory)) {
-    if (devRuntimeTrees.some(rootName => rootName === name) || devRuntimeRootFiles.some(rootName => rootName === name)) {
-      await verify(join(directory, name), name, 1);
+    const path = join(directory, name);
+    if (devRuntimeTrees.some(rootName => rootName === name) || devRootFiles.has(name)) {
+      await verify(path, name, 1);
+      continue;
+    }
+    if (!devSourceTrees.has(name) && !devEvidenceFiles.has(name)) throw unsafe('Unrecognized top-level entry in the dev version');
+    const entry = await lstat(path, { bigint: true });
+    if (entry.uid !== root.uid || entry.dev !== root.dev || (entry.mode & 0o7022n) !== 0n
+      || (devSourceTrees.has(name) ? !entry.isDirectory() : (!entry.isFile() || entry.nlink !== 1n))) {
+      throw unsafe('Dev source or evidence root is not an owned real entry');
     }
   }
   if (expectedFiles.size || expectedLinks.size) throw unsafe('Dev runtime entry is missing');

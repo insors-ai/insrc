@@ -104,7 +104,15 @@ test('new dev inventory validates contained npm workspace links and rejects out-
     writeFileSync(join(directory, 'package-lock.json'), JSON.stringify({ ...lockfile, changed: true }));
     await assert.rejects(verifyDevVersionInventory(directory, inventory, receipt), { code: 'archive-unsafe' });
     writeFileSync(join(directory, 'package-lock.json'), JSON.stringify(lockfile));
-    writeFileSync(join(directory, 'out/extra.js'), 'extra');
+    for (const path of ['out/extra.js', 'unsealed-root.mjs']) {
+      writeFileSync(join(directory, path), 'extra');
+      await assert.rejects(verifyDevVersionInventory(directory, inventory, receipt), { code: 'archive-unsafe' });
+      unlinkSync(join(directory, path));
+    }
+    mkdirSync(join(directory, 'src'));
+    assert.deepEqual(await verifyDevVersionInventory(directory, inventory, receipt), inventory);
+    rmSync(join(directory, 'src'), { recursive: true });
+    symlinkSync(home, join(directory, 'src'));
     await assert.rejects(verifyDevVersionInventory(directory, inventory, receipt), { code: 'archive-unsafe' });
   } finally { rmSync(home, { recursive: true, force: true }); }
 });

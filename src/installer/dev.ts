@@ -58,6 +58,7 @@ export type DevReleaseReceipt = ReceiptFields & (
 export interface DevVersionBinding extends DevVersionDirectory {
   schemaVersion: 1;
   installationId: string;
+  operationId: string;
   releaseId: string;
   descriptorSha256: string;
   inventorySha256: string;
@@ -107,7 +108,7 @@ const receiptValidator = ajv.compile<DevReleaseReceipt>({ oneOf: [
   devObjectSchema({ schemaVersion: { const: 3 }, ...receiptFields, ...versionFields }),
 ] });
 const bindingValidator = ajv.compile<DevVersionBinding>(devObjectSchema({
-  schemaVersion: { const: 1 }, installationId: devTokenSchema, releaseId: devTokenSchema,
+  schemaVersion: { const: 1 }, installationId: devTokenSchema, operationId: devTokenSchema, releaseId: devTokenSchema,
   descriptorSha256: devHashSchema, inventorySha256: devHashSchema, ...versionFields,
 }));
 const hooksValidator = ajv.compile<{ schemaVersion: 1; migrations: HookReference[] }>(devObjectSchema({

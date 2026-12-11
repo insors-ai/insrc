@@ -11,6 +11,8 @@ import type { DeliveryPort, DependencyOperationContext, LaunchAdmission, Manager
 import { createDependencyOperationContext, createDependencyRetryContext, RETAINED_DEPENDENCY_NOTICE } from './dependency-context.js';
 import { acceptResolvedDevSource, devUpgradeOfferId, parseDevDelivery, parseDevPreparation, parseDevReleaseReceipt, parseDevSourceOffer } from './dev.js';
 import type { DevPreparationRecord, DevSourceOffer, PreparationContext } from './dev.js';
+import { beginDevCutover, readDevCutover, retainDevCutoverReady, retainDevCutoverRelease, switchDevCutover } from './dev-cutover.js';
+import type { DevCutoverRecord } from './dev-cutover.js';
 import { qualificationDeliveryFor } from './qualification-delivery.js';
 import { readBoundedFile } from './safe-zip.js';
 import { assertTerminalAdmission } from './terminal-admission.js';
@@ -34,6 +36,7 @@ interface Active {
   dependencyServiceAdmitted?: boolean | undefined;
   integrity?: IntegrityOperation | undefined;
   control?: Awaited<ReturnType<typeof openOperationControl>> | undefined;
+  devCutover?: DevCutoverRecord;
 }
 export class InstallerManager {
   #active: Active | undefined;
@@ -513,7 +516,7 @@ export class InstallerManager {
   #ready(active: Active, admission: LaunchAdmission, proof: ReadyEvidence): void {
     if (!proof || proof.identity?.protocolVersion !== 1 || proof.identity.state !== 'ready' || proof.identity.instanceId !== admission.childInstanceId || proof.identity.installationId !== this.location.installationId || proof.identity.releaseId !== active.candidate!.releaseId || proof.sessionId !== admission.sessionId || proof.completionNonce !== admission.completionNonce || proof.candidateInventorySha256 !== admission.candidateInventorySha256 || canonicalJson(proof.endpoint) !== canonicalJson(this.location.daemonEndpoint)) fail('readiness-uncertain', 'Exact candidate readiness, endpoint and completion identity are required');
   }
-  #completion(request: ShutdownRequest, completion: ShutdownCompletion | undefined): void {
+  #completion(request: ShutdownRequest, completion: ShutdownCompletion | undefined): asserts completion is ShutdownCompletion {
     if (!completion || completion.operationId !== request.operationId || completion.instanceId !== request.expectedInstanceId || completion.completionNonce !== request.completionNonce || completion.resourceOwnershipReleased !== true) fail('shutdown-uncertain', 'Exact wrapper-observed exit and released resource ownership are required');
   }
   #absent(active: Active, observed: import('./peer-contracts.js').DaemonObservation): boolean {
@@ -549,18 +552,28 @@ export class InstallerManager {
     if (!this.#absent(active, running)) { active.disrupted = true; fail('readiness-uncertain', 'Existing daemon ownership is uncertain'); }
     return false;
   }
-  async #quiesce(active: Active, mode: ShutdownRequest['mode'] = active.request.shutdownMode ?? 'graceful'): Promise<void> {
+  async #quiesce(active: Active, mode: ShutdownRequest['mode'] = active.request.shutdownMode ?? 'graceful', signal?: AbortSignal): Promise<void> {
     active.checkCancellation();
     const observed = await this.peers.lifecycle!.observe(this.location); active.store.assertHeld();
     active.checkCancellation();
-    if (this.#absent(active, observed)) return;
+    if (active.candidate && active.candidate.releaseId !== active.snapshot.installation.activeReleaseId
+      && resolveInstalledReleaseDirectory(this.location, active.candidate.releaseId).binding) {
+      if (this.peers.devCutover !== true || mode !== 'graceful') fail('dev-cutover-unavailable', 'Timestamped dev activation requires the graceful cutover owner');
+      active.devCutover = await beginDevCutover(active.store, active.candidate, observed, this.target, signal);
+      this.#assertCurrent(active); active.checkCancellation();
+    }
+    if (this.#absent(active, observed)) {
+      if (active.devCutover) active.devCutover = retainDevCutoverRelease(active.store, active.devCutover, observed);
+      return;
+    }
     if (observed.state !== 'present' || observed.identity.installationId !== this.location.installationId || observed.identity.releaseId !== active.snapshot.installation.activeReleaseId || observed.identity.protocolVersion !== 1 || observed.identity.state === 'migration-blocked' || canonicalJson(observed.endpoint) !== canonicalJson(this.location.daemonEndpoint)) { active.disrupted = true; fail('shutdown-uncertain', 'Incumbent identity or ownership is uncertain'); }
     const nonce = randomBytes(32).toString('hex');
     const request: ShutdownRequest = { operationId: active.request.operationId, expectedInstanceId: observed.identity.instanceId, mode, completionNonce: nonce, completionEndpoint: this.location.daemonEndpoint.kind === 'unix' ? join(this.location.home, 's' + randomBytes(7).toString('base64url').slice(0, 10)) : this.location.daemonEndpoint.address + '-' + nonce.slice(0, 16) };
     active.store.writeOperationData(active.request.operationId, 'shutdown', request); active.shutdown = request;
-    await this.#waitForShutdown(active, request);
+    const completion = await this.#waitForShutdown(active, request);
+    if (active.devCutover) active.devCutover = retainDevCutoverRelease(active.store, active.devCutover, { request, completion });
   }
-  async #waitForShutdown(active: Active, request: ShutdownRequest): Promise<void> {
+  async #waitForShutdown(active: Active, request: ShutdownRequest): Promise<ShutdownCompletion> {
     this.#update(active, 'quiescing', { errorCode: undefined, message: undefined }); active.disrupted = true;
     active.checkCancellation();
     const lifecycle = this.peers.lifecycle!;
@@ -576,13 +589,14 @@ export class InstallerManager {
       catch (error) {
         const completion = await lifecycle.reconcileShutdown(this.location, request);
         if (!completion) throw error;
-        this.#completion(request, completion); active.store.assertHeld(); return;
+        this.#completion(request, completion); active.store.assertHeld(); return completion;
       }
       let completion: ShutdownCompletion | undefined;
       try { completion = await lifecycle.waitShutdownCompletion(this.location, request); }
       catch { completion = await lifecycle.reconcileShutdown(this.location, request); }
       this.#completion(request, completion);
       active.store.assertHeld();
+      return completion;
     } finally {
       active.gracefulAcknowledged = false;
       if (!active.control) await control.close();
@@ -592,7 +606,7 @@ export class InstallerManager {
     const request = active.shutdown, snapshot = active.snapshot;
     const releaseId = snapshot.installation.activeReleaseId;
     const lifecycle = this.peers.lifecycle;
-    if (!request || request.mode !== 'graceful' || request.operationId !== snapshot.operation?.operationId
+    if (active.devCutover || !request || request.mode !== 'graceful' || request.operationId !== snapshot.operation?.operationId
       || snapshot.operation.phase !== 'quiescing' || !releaseId || !lifecycle?.inspectImmediate) return;
     const stillDraining = () => this.#active === active && active.snapshot === snapshot && active.shutdown === request
       && active.gracefulAcknowledged === true && !active.immediate && !signal.aborted
@@ -606,7 +620,7 @@ export class InstallerManager {
   /** t7 forwards to this live owner; no second snapshot writer is exposed. */
   async requestImmediate(input: unknown): Promise<ManagerEvent> {
     const request = parseManagerRequest(input), active = this.#active;
-    if (!active || !active.shutdown || !active.shutdownAccepted || active.snapshot.operation?.phase !== 'quiescing' || request.action !== 'stop' || request.shutdownMode !== 'immediate' || request.operationId !== active.request.operationId || request.installationId !== this.location.installationId) fail('escalation-unavailable', 'No matching live draining operation');
+    if (!active || active.devCutover || !active.shutdown || !active.shutdownAccepted || active.snapshot.operation?.phase !== 'quiescing' || request.action !== 'stop' || request.shutdownMode !== 'immediate' || request.operationId !== active.request.operationId || request.installationId !== this.location.installationId) fail('escalation-unavailable', 'No matching live draining operation');
     await active.shutdownAccepted;
     this.#assertCurrent(active);
     if (!active.immediate) {
@@ -653,6 +667,7 @@ export class InstallerManager {
       if (intent && request.action !== 'retry-migration') fail('operation-conflict', 'Operation identity was already used');
       const recovering = request.action === 'retry-migration';
       if (recovering && !intent) fail('recovery-uncertain', 'Recovery requires the original operation intent');
+      if (recovering && readDevCutover(this.location, request.operationId)) fail('dev-cutover-recovery-uncertain', 'Cutover recovery requires its durable placement reconciler');
       const originalAction = recovering ? intent!.action : request.action;
       const stopping = originalAction === 'stop';
       const firstInstall = originalAction === 'install';
@@ -763,7 +778,7 @@ export class InstallerManager {
           if (stored === undefined) store.writeOperationData(request.operationId, 'candidate', candidate);
           this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
           active.disrupted = false;
-          await this.#quiesce(active, intent!.shutdownMode);
+          await this.#quiesce(active, intent!.shutdownMode, signal);
           firstInstallReady = firstInstall;
         } else {
           if (!stored || Object.keys(stored).sort().join(',') !== 'descriptorSha256,inventorySha256,payloadSha256,releaseId' || typeof stored.releaseId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(stored.releaseId)) fail('recovery-uncertain', 'Missing candidate identity');
@@ -825,7 +840,7 @@ export class InstallerManager {
         this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
         if (request.action !== 'start') {
           if (originalAction === 'restart') await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated', false);
-          await this.#quiesce(active);
+          await this.#quiesce(active, undefined, signal);
           firstInstallReady = firstInstall;
         }
         else if (await this.#startObserved(active)) return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready' });
@@ -848,6 +863,11 @@ export class InstallerManager {
       } else await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated');
       await this.#verify(active, active.candidate!);
       checkCancellation();
+      if (active.devCutover) {
+        active.disrupted = true;
+        active.devCutover = await switchDevCutover(active.store, active.devCutover, active.candidate!, this.target, signal);
+        checkCancellation();
+      }
       const activation = this.#admit(active, 'activation');
       let ready: ReadyEvidence;
       try { ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation), this.#integrity(active)); }
@@ -856,6 +876,7 @@ export class InstallerManager {
         throw error;
       }
       this.#ready(active, activation, ready);
+      if (active.devCutover) retainDevCutoverReady(active.store, active.devCutover, activation, ready);
       return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
     } catch (error) {
       if (active?.started || (active && request.action === 'retry-migration')) {

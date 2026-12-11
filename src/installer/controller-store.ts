@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { closeSync, constants, existsSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readlinkSync, readSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readlinkSync, readSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, isAbsolute, sep } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, RuntimeIdentity } from './contracts.js';
@@ -283,6 +283,55 @@ export class ControllerStore {
     }
     if (!binding) this.#writePrivateRecord(devBindingRoot(this.location), value.releaseId, canonicalJson(value), false);
     flushDirectory(this.#root);
+  }
+  retainLegacyDaemon(operationId: string, identity: DevVersionDirectory['directoryIdentity']): void {
+    this.#assertDevCutoverOperation(operationId);
+    const { home } = this.location, current = join(home, 'daemon');
+    const stat = lstatSync(current, { bigint: true });
+    if (!stat.isDirectory() || stat.uid !== BigInt(process.getuid?.() ?? -1) || (stat.mode & 0o022n) !== 0n
+      || String(stat.dev) !== identity.device || String(stat.ino) !== identity.inode) throw new InstallerError('dev-cutover-conflict', 'Legacy daemon identity changed before retention');
+    controlBinding().publishDirectory(this.#handle, current, join(home, `daemon-legacy-${operationId}`));
+    flushDirectory(home);
+  }
+  stageDevDaemonAlias(operationId: string, version: DevVersionDirectory): DevVersionDirectory['directoryIdentity'] {
+    this.#assertDevCutoverOperation(operationId);
+    assertOwnedDevVersionDirectory(this.location, version);
+    const { home } = this.location, stage = join(home, `.daemon-swap-${operationId}`);
+    symlinkSync(version.versionName, stage);
+    const stat = lstatSync(stage, { bigint: true });
+    if (!stat.isSymbolicLink() || stat.uid !== BigInt(process.getuid?.() ?? -1) || readlinkSync(stage) !== version.versionName) {
+      throw new InstallerError('dev-cutover-conflict', 'Staged daemon link differs from its owned version');
+    }
+    flushDirectory(home);
+    return { device: String(stat.dev), inode: String(stat.ino) };
+  }
+  replaceDevDaemonAlias(operationId: string, version: DevVersionDirectory, staged: DevVersionDirectory['directoryIdentity'],
+    previous?: { identity: DevVersionDirectory['directoryIdentity']; target: string }): void {
+    this.#assertDevCutoverOperation(operationId);
+    assertOwnedDevVersionDirectory(this.location, version);
+    const { home } = this.location, stage = join(home, `.daemon-swap-${operationId}`), alias = join(home, 'daemon');
+    const stageStat = lstatSync(stage, { bigint: true });
+    if (!stageStat.isSymbolicLink() || stageStat.uid !== BigInt(process.getuid?.() ?? -1) || String(stageStat.dev) !== staged.device
+      || String(stageStat.ino) !== staged.inode || readlinkSync(stage) !== version.versionName) {
+      throw new InstallerError('dev-cutover-conflict', 'Staged daemon link identity changed before replacement');
+    }
+    if (previous) {
+      const stat = lstatSync(alias, { bigint: true });
+      if (!stat.isSymbolicLink() || stat.uid !== BigInt(process.getuid?.() ?? -1) || String(stat.dev) !== previous.identity.device
+        || String(stat.ino) !== previous.identity.inode || readlinkSync(alias) !== previous.target) {
+        throw new InstallerError('dev-cutover-conflict', 'Stable daemon link changed before replacement');
+      }
+      controlBinding().replace(this.#handle, stage, alias);
+    } else controlBinding().publishDirectory(this.#handle, stage, alias);
+    flushDirectory(home);
+  }
+  #assertDevCutoverOperation(operationId: string): void {
+    this.assertHeld(); assertToken(operationId); assertRelativeFile(operationId);
+    const state = this.inspect();
+    if (this.location.daemonEndpoint.kind !== 'unix' || state.kind !== 'present' || state.snapshot.installation.delivery.mode !== 'dev'
+      || state.snapshot.operation?.operationId !== operationId || !state.snapshot.operation.candidateId) {
+      throw new InstallerError('phase-conflict', 'Dev placement mutation requires the current cutover operation');
+    }
   }
   #writePrivateRecord(directory: string, name: string, bytes: string, replace: boolean): void {
     assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);

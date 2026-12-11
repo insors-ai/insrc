@@ -70,5 +70,7 @@ export interface MigrationPort {
   verifyInstalled(candidate: PreparedCandidate, context: MigrationContext): Promise<boolean>;
 }
 export interface ManagerPeers {
+  /** Private composition flag while dev cutover recovery and retirement are gated. */
+  devCutover?: true;
   preflightUpgrade?(candidate: PreparedCandidate, predecessorId: string, delivery: Delivery, integrity?: IntegrityOperation): Promise<void>;
   bundle?: DeliveryPort | undefined; dev?: DeliveryPort | undefined; dependencies?: DependencyPort | undefined; lifecycle?: LifecyclePort | undefined; migrations?: MigrationPort | undefined }

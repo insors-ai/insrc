@@ -28,7 +28,7 @@ import type { TranscriptEntry } from '../session-store.js';
 import { createReviewPresenter, type DeclaredOutcome, type ReviewPresenter } from '../review-presenter.js';
 import { createChatQueueStore, type SqliteDatabase } from '../chat-queue-store.js';
 import { createChatQueueWorker, type QueuedTurnRunner } from '../chat-queue-worker.js';
-import { createQueueFactory } from '../chat-queue-setup.js';
+import { createQueueFactory, formatOwnerIdentity, processAliveCheck } from '../chat-queue-setup.js';
 import { DatabaseSync } from 'node:sqlite';
 import { appendFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9440,4 +9440,101 @@ test('optional QA checkpoint round trips preserve legacy session behavior', asyn
       } finally { alive = false; handoff.dispose(); await out.endTurn(s.id, turnId, { code: 0, signal: null }); }
     }
   } finally { await rmrf(root); }
+});
+
+// ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t5): a crashed window's turn whose owner pid was reused.
+const CRASH_OWNER = 999;
+const CRASH_CLI = 1234;
+/** A detached claude turn left by a crash: a segment with partial output and NO turn-end marker. */
+async function crashedTurn(root: string, ownerIdentity: string | undefined, lastActivityAt: number) {
+  const out = createSessionOutput({ root, pollMs: 5 });
+  const store = createInMemoryChatSessionStore();
+  const s = store.create('claude' as never);
+  const seg = await out.beginTurn(s.id, 't-crash');
+  appendFileSync(seg.outPath, JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'partial answer' }] } }) + '\n');
+  store.setStatus(s.id, 'working');
+  const cur = store.get(s.id)!;
+  cur.lastActivityAt = lastActivityAt;
+  cur.liveTurn = { cursor: { turnId: 't-crash', generation: seg.cursor.generation, offset: 0 }, ownerHostPid: CRASH_OWNER, ...(ownerIdentity !== undefined ? { ownerHostStartedAt: ownerIdentity } : {}), pid: CRASH_CLI, startedAt: 1 };
+  cur.observerCheckpoint = { turnId: 'an-older-turn', generation: seg.cursor.generation, offset: 0, selectionSeq: 0, sawTerminal: true };
+  store.save(cur);
+  // the CLI is dead (the adapter's own liveness check), so its resume drains to the synthetic end
+  const adapter = createProviderRegistry({ spawn: (() => { throw new Error('no spawn'); }) as never, isInstalled: () => true, sessionOutput: out, livenessPollMs: 5, isAlive: () => false, processStartTime: () => 1 }).get('claude');
+  return { out, store, id: s.id, adapter };
+}
+/** Every pid is present (a bare probe says alive); the CLI's start time changed (it was reused), and
+ *  the owner pid now carries `ownerNow` as its identity. */
+const crashAlive = (ownerNow: string | undefined) => processAliveCheck(() => true, (pid) => (pid === CRASH_CLI ? 2 : undefined), (pid) => (pid === CRASH_OWNER ? ownerNow : undefined));
+const OWNER_THEN = formatOwnerIdentity(CRASH_OWNER, 'linux:old-boot:3200038');
+
+test('chat-panel observer: finalizes a detached turn whose owner pid is held by a different live identity (status done, liveTurn cleared, checkpoint advanced)', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash1-'));
+  try {
+    const t = await crashedTurn(root, OWNER_THEN, Date.now());
+    const host = createChatPanelHost({ createPanel: () => fakeChannel().channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs: 20, hostPid: 77, isAlive: crashAlive('linux:this-boot:4667') });
+    host.open();
+    await waitFor(() => t.store.get(t.id)?.liveTurn === undefined, 5000, 'the crashed turn is finalized');
+    assert.equal(t.store.get(t.id)?.status, 'done');
+    assert.equal(t.store.get(t.id)?.observerCheckpoint?.turnId, 't-crash', 'the checkpoint advanced to the crashed turn');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+test('chat-panel observer: leaves a detached turn alone while its owner identity still matches', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash2-'));
+  try {
+    // long idle, dead CLI: only the owner's matching identity keeps the observer away
+    const t = await crashedTurn(root, OWNER_THEN, 0);
+    const host = createChatPanelHost({ createPanel: () => fakeChannel().channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs: 20, hostPid: 77, isAlive: crashAlive('linux:old-boot:3200038') });
+    host.open();
+    await new Promise((r) => setTimeout(r, 250)); // many observer passes
+    assert.ok(t.store.get(t.id)?.liveTurn !== undefined, 'a live owner keeps its turn');
+    assert.equal(t.store.get(t.id)?.status, 'working');
+    assert.equal(t.store.get(t.id)?.observerCheckpoint?.turnId, 'an-older-turn', 'the observer never read it');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+test('chat-panel observer: a legacy liveTurn (no ownerHostStartedAt) with a verifiably dead CLI is finalized only after the grace period, not before', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash3-'));
+  try {
+    const observerTimerMs = 150; // grace = 2 x 150 ms of inactivity
+    const t = await crashedTurn(root, undefined, Date.now());
+    const host = createChatPanelHost({ createPanel: () => fakeChannel().channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs, hostPid: 77, isAlive: crashAlive(undefined) });
+    const opened = Date.now();
+    host.open();
+    await new Promise((r) => setTimeout(r, 200));
+    assert.ok(t.store.get(t.id)?.liveTurn !== undefined, 'inside the grace period the legacy owner (bare probe: alive) still blocks');
+    await waitFor(() => t.store.get(t.id)?.liveTurn === undefined, 5000, 'finalized once idle past the grace period');
+    assert.ok(Date.now() - opened >= 2 * observerTimerMs, 'not before 2 x observerTimerMs of inactivity');
+    assert.equal(t.store.get(t.id)?.status, 'done');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+test("chat-panel Stop: a detached turn with a departed owner identity and dead CLI ends without the 'Could not confirm' loop", async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash4-'));
+  try {
+    const t = await crashedTurn(root, OWNER_THEN, Date.now());
+    const fc = fakeChannel();
+    // the observer stays out of the way: this exercises opening the chat and Stop only
+    const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs: 1_000_000, hostPid: 77, hostStartedAt: formatOwnerIdentity(77, 'linux:this-boot:77'), isAlive: crashAlive('linux:this-boot:4667') });
+    host.open();
+    await new Promise((r) => setTimeout(r, 30)); // the one immediate observer pass on attach has run
+    fc.send(env('open-chat', { chatId: t.id }));
+    fc.send(env('cancel-turn'));
+    await waitFor(() => t.store.get(t.id)?.status !== 'working', 5000, 'the turn ends');
+    assert.equal(t.store.get(t.id)?.liveTurn, undefined, 'the saved turn is cleared');
+    const stuck = turnEvents(fc).filter((e) => e.kind === 'error' && /Could not confirm that the process stopped/.test(e.message));
+    assert.deepEqual(stuck, [], "no 'Could not confirm' loop");
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
 });

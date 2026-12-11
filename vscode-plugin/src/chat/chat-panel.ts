@@ -33,8 +33,9 @@ import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, typ
 import { latestWindow, pageBefore } from './transcript-window.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
+import { parseOwnerIdentity } from './chat-queue-setup.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
-import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
+import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, LiveTurn, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
 import { readTurnProgress, setTurnProgress } from './session-store.js';
 import type { ModelDefinitions } from '../models/definitions.js';
 import { providerIcon, PROVIDER_ICON_SVGS } from './provider-icons.js';
@@ -253,10 +254,14 @@ export interface ChatPanelHostDeps {
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
   readonly hostPid?: number | undefined;
+  /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), recorded beside
+   * hostPid as a turn's owner; undefined when it could not be read (records stay legacy). */
+  readonly hostStartedAt?: string | undefined;
   /** A pid's process start time, recorded with the cursor so a reused pid is never followed. */
   readonly processStartTime?: ((pid: number) => number | undefined) | undefined;
-  /** Whether a pid is alive (another window's extension host owning a saved cursor). */
-  readonly isAlive?: ((pid: number, startedAt?: number) => boolean) | undefined;
+  /** Whether a pid is alive (another window's extension host owning a saved cursor). With an owner
+   * `identity` (processAliveCheck) a host pid reused by another process reads as departed. */
+  readonly isAlive?: ((pid: number, startedAt?: number, identity?: string) => boolean) | undefined;
   /**
    * Story E2026101259da3204:S001: pasting images and attaching documents. The store keeps the
    * files; `pickFiles` (the file dialog, resolving with the chosen paths, none when dismissed)
@@ -419,6 +424,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     locks: sessionLocks,
     lockTimeoutMs: () => deps.turnLockTimeoutMs?.() ?? DEFAULT_TURN_LOCK_TIMEOUT_MS,
     hostPid: deps.hostPid ?? process.pid,
+    ...(deps.hostStartedAt !== undefined ? { hostStartedAt: deps.hostStartedAt } : {}),
     processStartTime: deps.processStartTime ?? defaultProcessStartTime,
     isAlive: deps.isAlive ?? defaultIsAlive,
     isOpen: () => !disposed,
@@ -846,6 +852,22 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       return true;
     }
   };
+  /**
+   * ISSUE-056392991699e275: whether another window still owns a detached turn. An owner identity bound
+   * to ownerHostPid decides by identity (a pid reused by another process, or after a reboot, is
+   * departed). A record without a usable identity (written before it existed, by a pre-fix window, or
+   * by a host that could not read its identity) keeps the bare probe — except that once its CLI is
+   * verifiably gone and the chat has been idle for two observer intervals, the owner no longer blocks
+   * the turn, so a dead legacy owner cannot hold a turn at 'working' forever.
+   */
+  const ownerStillLive = (isAlive: NonNullable<ChatPanelHostDeps['isAlive']>, s: ChatSession, live: LiveTurn): boolean => {
+    const bound = parseOwnerIdentity(live.ownerHostStartedAt);
+    if (bound !== undefined && bound.pid === live.ownerHostPid) return isAlive(live.ownerHostPid, undefined, live.ownerHostStartedAt);
+    if (!isAlive(live.ownerHostPid)) return false;
+    const cliGone = live.pid !== undefined && live.startedAt != null && !isAlive(live.pid, live.startedAt);
+    const idleMs = Date.now() - (s.lastActivityAt ?? 0);
+    return !(cliGone && idleMs >= 2 * (deps.observerTimerMs ?? 60_000));
+  };
   const observeDetached = async (): Promise<void> => {
     const out = deps.sessionOutput;
     if (out === undefined) return;
@@ -861,7 +883,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const live = s?.liveTurn;
       if (s === undefined || live === undefined) continue;
       if (live.ownerHostPid === hostPid) continue; // this host's own live/followed turn: the lifecycle owns it
-      if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && deps.isAlive(live.ownerHostPid)) continue; // another live window owns it
+      if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && ownerStillLive(deps.isAlive, s, live)) continue; // another live window owns it
       const turnId = live.cursor.turnId;
       // The checkpoint is turn-scoped: a checkpoint of ANOTHER turn is never reused. With no valid
       // checkpoint the observer re-anchors to the TURN'S START (recoverTurn), never to the advanced

@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1796967082732-qh02az",
+    "runId": "wf-1796968595792-paomtn",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-11T05:32:40.223Z",
+    "createdAt": "2026-12-11T06:16:51.363Z",
     "attribution": {
       "outputs": [
         {
@@ -14,24 +14,24 @@
         }
       ]
     },
-    "elapsedMs": 75334,
+    "elapsedMs": 1213050,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicHash": "dd79c32976299859",
     "epicSlug": "present-structured-q-chat",
     "storyId": "s4",
-    "hldBaseRunId": "wf-1796571249933-9yx9h5",
-    "hldEffectiveHash": "9521208c7dee105510553e02a86315e5a088ab7def28fdd00ff40741a584c386",
+    "hldBaseRunId": "wf-1796968389640-ozf71d",
+    "hldEffectiveHash": "09e21895a2164c30ee5187974f94c2b08201f64c0094c00b6e404a84c4b20110",
     "hldAmendmentsApplied": [],
     "storyTitle": "Continue the agent without overlapping queued chat",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "c89bcc41ff86023b569532d8615a564106aa052736a2fe34526caba44ee2cc70",
-        "at": "2026-12-11T05:32:40.997Z",
+        "number": 2,
+        "contentHash": "8af03dc326eb38deed894b1f1fa08d1f288b924b4e782d515f09219f021b5f28",
+        "at": "2026-12-11T06:16:52.868Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -40,24 +40,15 @@
       },
       "signoffs": []
     },
-    "revision": 1,
-    "questionResolutions": {
-      "qf8067d2f": {
-        "question": "Delivery recovery policy (blocking before PLAN/build): sc2 currently makes delivery.blocked absorbing, but the HLD describes explicit human retry/cancellation of delivery. Should S004 first propose a narrowly scoped, separately approved sc2/HLD recovery amendment (recommended), defining new-attempt authorization, positive prior-process exit proof and explicit abandon semantics without changing the accepted terminal response; or retain blocked delivery as a permanent same-session fence requiring controlled manual recovery? No recovery transition, button, fabricated completion or automatic resend is authorized until this decision and any affected upstream approval are recorded.",
-        "status": "resolved",
-        "choice": "Provide explicit, complete recovery; permanent chat blocking is unacceptable. Rework the affected shared contracts through governed HLD back-flow, then update S004.",
-        "rationale": "User explicitly requires proper recovery for every failure. Preserve immutable decisions and audit evidence; no blind replay or overlapping uncertain native work. Offer safe retry, stop-and-recover, explicit non-redelivery disposition and fresh-session recovery when the prior native session cannot be proven safe.",
-        "resolvedAt": "2026-12-11T05:42:55.766Z"
-      }
-    }
+    "revision": 2
   },
   "body": {
     "summary": {
       "audience": "product",
-      "prose": "Connect structured questions to the live chat queue so users can keep composing messages while they answer. Submit, Reject and Cancel deliver one immutable outcome to the originating provider session before that chat's queued messages can run; other chats retain their existing concurrency. Reload and process loss reconcile saved intent without blindly repeating an uncertain delivery. Production authoring stays off until protected compatibility cutover and real-provider qualification pass."
+      "prose": "Connect saved structured questions to live agent delivery and the existing chat queue. Failed or uncertain delivery always offers supported recovery: status/Stop, explicit retry, skip and continue, restart the agent session, or recover in a separate chat. Recorded answers and queued text remain intact; recovery never grants tool/workflow approval or silently repeats uncertain work. Versioned storage and durable receipts make these choices survive reload and process loss."
     },
     "hldContextSlice": {
-      "frameworkSummary": "Choose a host-owned Q&A state machine over the existing provider-neutral chat stream and session queue (a1). The extension host is the sole authority for request identity, validation, acknowledged drafts, terminal user outcomes and delivery. The webview is a projection; the daemon remains outside live chat orchestration. A pure shared TypeScript contract and JSON Schema define the supported dialect. Existing legacy selections and tool permissions retain their contracts. The new widget is enabled for agent authoring only after all four stories qualify.",
+      "frameworkSummary": "Choose a host-owned Q&A state machine over the existing provider-neutral chat stream and session queue (a1). The extension host is the sole authority for request identity, validation, acknowledged drafts, terminal user outcomes and delivery. The webview is a projection; the daemon remains outside live chat orchestration. A pure shared TypeScript contract and JSON Schema define the supported dialect. Existing legacy selections and tool permissions retain their contracts. The new widget is enabled for agent authoring only after all four stories qualify. Delivery failures are recoverable through explicit, durable, host-owned recovery actions; no failed Q&A may strand a chat in a permanent blocked state.",
       "ownedContracts": [],
       "consumedContracts": [
         {
@@ -76,50 +67,50 @@
         {
           "id": "sc2",
           "name": "Revisioned request aggregate and conditional mutation port",
-          "purpose": "Canonical state and mutation type contract established in S001; S002 consumes a memory binding and S003 owns production persistence binding. All mutations revalidate identity/revision under the current session owner/lock. No generic save may replace a resolved outcome.",
+          "purpose": "Canonical state and mutation type contract established in S001; S002 consumes a memory binding and S003 owns production persistence binding. All mutations revalidate identity/revision under the current session owner/lock. No generic save may replace a resolved outcome. Recovery is a dedicated host-authorized conditional operation; an absorbing blocked state is no longer the complete contract. Original response immutability remains absolute.",
           "ownedByStory": "s1",
           "consumedByStories": [
             "s2",
             "s3",
             "s4"
           ],
-          "interfaceSketch": "interface QaIdentity { repoKey: string; sessionId: string; originTurnId: string; requestId: string; requestHash: string }\ninterface QaDraft { answers: readonly QaAnswer[]; activeQuestionId: string }\ninterface QaTerminal { resolutionId: string; at: string; response: QaResponseV1 }\ninterface QaRecord { identity: QaIdentity; request: QaRequestV1; revision: number; phase: 'preparing' | 'pending' | 'resolved' | 'blocked'; draft: QaDraft; terminal?: QaTerminal | undefined; delivery?: QaDelivery | undefined }\ninterface QaMutationTarget { identity: QaIdentity; expectedRevision: number; viewGeneration: number }\ntype QaMutation = { kind: 'patch-draft'; target: QaMutationTarget; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { kind: 'resolve'; target: QaMutationTarget; resolutionId: string; outcome: QaOutcome };\ntype QaMutationResult = { ok: true; record: QaRecord; savedRevision: number } | { ok: false; code: 'stale' | 'invalid' | 'not-owner' | 'storage' | 'unsupported'; current?: QaRecord | undefined; issues?: readonly QaValidationIssue[] | undefined };\ninterface QaStore { read(identity: QaIdentity): Promise<QaRecord | undefined>; mutate(command: QaMutation): Promise<QaMutationResult> }\ninterface QaProducerProof { originTurnId: string; nativeSessionId: string; terminalObserved: boolean; processExitVerified: boolean }\ntype QaHostMutation = { kind: 'admit'; identity: QaIdentity; request: QaRequestV1; proof: QaProducerProof } | { kind: 'activate'; identity: QaIdentity; expectedRevision: number; proof: QaProducerProof } | { kind: 'delivery-transition'; identity: QaIdentity; expectedRevision: number; resolutionId: string; next: QaDelivery; ownershipToken: string };\ninterface QaHostStore extends QaStore { commitHost(command: QaHostMutation): Promise<QaMutationResult> }",
+          "interfaceSketch": "interface QaIdentity { repoKey: string; sessionId: string; originTurnId: string; requestId: string; requestHash: string }\ninterface QaDraft { answers: readonly QaAnswer[]; activeQuestionId: string }\ninterface QaTerminal { resolutionId: string; at: string; response: QaResponseV1 }\ninterface QaRecord { identity: QaIdentity; request: QaRequestV1; revision: number; phase: 'preparing' | 'pending' | 'resolved' | 'blocked'; draft: QaDraft; terminal?: QaTerminal | undefined; delivery?: QaDelivery | undefined }\ninterface QaMutationTarget { identity: QaIdentity; expectedRevision: number; viewGeneration: number }\ntype QaMutation = { kind: 'patch-draft'; target: QaMutationTarget; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { kind: 'resolve'; target: QaMutationTarget; resolutionId: string; outcome: QaOutcome };\ntype QaMutationResult = { ok: true; record: QaRecord; savedRevision: number } | { ok: false; code: 'stale' | 'invalid' | 'not-owner' | 'storage' | 'unsupported'; current?: QaRecord | undefined; issues?: readonly QaValidationIssue[] | undefined };\ninterface QaStore { read(identity: QaIdentity): Promise<QaRecord | undefined>; mutate(command: QaMutation): Promise<QaMutationResult> }\ninterface QaProducerProof { originTurnId: string; nativeSessionId: string; terminalObserved: boolean; processExitVerified: boolean }\ntype QaHostMutation = { kind: 'admit'; identity: QaIdentity; request: QaRequestV1; proof: QaProducerProof } | { kind: 'activate'; identity: QaIdentity; expectedRevision: number; proof: QaProducerProof } | { kind: 'delivery-transition'; identity: QaIdentity; expectedRevision: number; resolutionId: string; next: QaDelivery; ownershipToken: string };\ntype QaRecoveryAction = 'retry-delivery' | 'skip-delivery' | 'restart-session' | 'cancel-request';\ninterface QaRecoveryRequest { identity: QaIdentity; expectedRevision: number; recoveryId: string; action: QaRecoveryAction; resolutionId?: string | undefined; expectedAttemptId?: string | undefined }\ninterface QaRecoveryProof { authorizationId: string; ownershipToken: string; processProofRef: string }\ninterface QaRecoveryEvent { recoveryId: string; identity: QaIdentity; action: QaRecoveryAction; at: string; resolutionId?: string | undefined; priorAttemptId?: string | undefined; nextAttemptId?: string | undefined; bindingHash?: string | undefined }\ntype QaRecoveryCommit = { kind: 'recover'; request: QaRecoveryRequest; proof: QaRecoveryProof };\ninterface QaHostStore extends QaStore { commitHost(command: QaHostMutation | QaRecoveryCommit): Promise<QaMutationResult> }",
           "assumptions": []
         },
         {
           "id": "sc3",
           "name": "Targeted widget projection and action protocol",
-          "purpose": "One protocol between host/controller and inline renderer, including draft acknowledgements, terminal actions and read-only restore projections. S002 owns it; S003 adds durable binding and S004 delivery status without changing answer semantics.",
+          "purpose": "One protocol between host/controller and inline renderer, including draft acknowledgements, terminal actions and read-only restore projections. S002 owns it; S003 adds durable binding and S004 delivery status without changing answer semantics. S004 release integration adds targeted recovery intent/status to the existing widget/outbox surfaces; normal question and terminal commands keep their semantics.",
           "ownedByStory": "s2",
           "consumedByStories": [
             "s3",
             "s4"
           ],
-          "interfaceSketch": "interface QaViewTarget { repoKey: string; sessionId: string; originTurnId: string; requestId: string; requestHash: string; viewGeneration: number }\ntype QaClientAction = { type: 'qa-draft'; target: QaViewTarget; expectedRevision: number; editId: string; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { type: 'qa-resolve'; target: QaViewTarget; expectedRevision: number; resolutionId: string; outcome: QaOutcome };\ninterface QaProjection { target: QaViewTarget; record: QaRecord; editable: boolean; saveState: 'saving' | 'saved' | 'error'; issues: readonly QaValidationIssue[] }\ninterface QaDraftAck { type: 'qa-ack'; target: QaViewTarget; editId: string; savedRevision: number }\ninterface QaStateMessage { type: 'qa-state'; projection: QaProjection }",
+          "interfaceSketch": "type QaRecoveryControl = QaRecoveryAction | 'check-status' | 'stop-and-recover' | 'recover-new-chat';\ninterface QaViewTarget { repoKey: string; sessionId: string; originTurnId: string; requestId: string; requestHash: string; viewGeneration: number }\ntype QaOrdinaryClientAction = { type: 'qa-draft'; target: QaViewTarget; expectedRevision: number; editId: string; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { type: 'qa-resolve'; target: QaViewTarget; expectedRevision: number; resolutionId: string; outcome: QaOutcome };\ninterface QaRecoveryView { status: 'available' | 'checking' | 'stopping' | 'saving' | 'failed'; actions: readonly QaRecoveryControl[]; message: string; recoveryId?: string | undefined }\ninterface QaRecoverAction { type: 'qa-recover'; target: QaViewTarget; expectedRevision: number; recoveryId: string; action: QaRecoveryControl; resolutionId?: string | undefined; expectedAttemptId?: string | undefined }\ninterface QaRecoveryStateMessage { type: 'qa-recovery-state'; target: QaViewTarget; expectedRevision: number; recovery: QaRecoveryView }\ninterface QaProjection { target: QaViewTarget; record: QaRecord; editable: boolean; saveState: 'saving' | 'saved' | 'error'; issues: readonly QaValidationIssue[] }\ninterface QaDraftAck { type: 'qa-ack'; target: QaViewTarget; editId: string; savedRevision: number }\ninterface QaStateMessage { type: 'qa-state'; projection: QaProjection }\ntype QaClientAction = QaOrdinaryClientAction | QaRecoverAction;",
           "assumptions": []
         },
         {
           "id": "sc4",
           "name": "Persisted Q&A session capability and compatibility",
-          "purpose": "S003 owns storage capability/version and aggregate binding; S004 consumes it for gate admission and delivery. Request state belongs to the chat session head; transcript rows reference immutable snapshots, not a second editable draft store.",
+          "purpose": "S003 owns storage capability/version and aggregate binding; S004 consumes it for gate admission and delivery. Request state belongs to the chat session head; transcript rows reference immutable snapshots, not a second editable draft store. Recovery writes require version2/minimumQaReader2 and append-only recovery events, with explicit lossless v1 migration and old-reader refusal. S004 qualifies these release deltas across all storage/generic-save consumers.",
           "ownedByStory": "s3",
           "consumedByStories": [
             "s4"
           ],
-          "interfaceSketch": "interface QaSessionStateV1 { version: 1; minimumQaReader: 1; records: readonly QaRecord[] }\ninterface QaSessionExtension { qaState?: QaSessionStateV1 | undefined }\ninterface QaTranscriptRef { role: 'qa'; at: string; identity: QaIdentity; requestSnapshot: QaRequestV1; terminalSnapshot?: QaTerminal | undefined }\ninterface QaReadCapability { supportedVersion: 1; safeToMutate: boolean; reason?: string | undefined }",
+          "interfaceSketch": "interface QaSessionStateV1 { version: 1; minimumQaReader: 1; records: readonly QaRecord[] }\ninterface QaSessionStateV2 { version: 2; minimumQaReader: 2; records: readonly QaRecord[]; recoveryEvents: readonly QaRecoveryEvent[] }\ninterface QaSessionExtension { qaState?: QaSessionStateV1 | QaSessionStateV2 | undefined }\ninterface QaTranscriptRef { role: 'qa'; at: string; identity: QaIdentity; requestSnapshot: QaRequestV1; terminalSnapshot?: QaTerminal | undefined }\ninterface QaReadCapability { supportedVersion: 1 | 2; safeToMutate: boolean; reason?: string | undefined }",
           "assumptions": []
         },
         {
           "id": "sc5",
           "name": "Delivery intent and session queue barrier",
-          "purpose": "S001 owns the cross-cutting lifecycle vocabulary; S004 implements its queue/delivery integration. S002/S003 can display/persist status without creating provider calls. Durable outbox to unique queue item reconciles file/SQLite writes without pretending they are atomic.",
+          "purpose": "S001 owns the cross-cutting lifecycle vocabulary; S004 implements its queue/delivery integration. S002/S003 can display/persist status without creating provider calls. Durable outbox to unique queue item reconciles file/SQLite writes without pretending they are atomic. Unique logical outcomes own distinct authorized delivery attempts. Recoverable blocked status and explicit skipped disposition preserve audit and safe queue progress.",
           "ownedByStory": "s1",
           "consumedByStories": [
             "s2",
             "s3",
             "s4"
           ],
-          "interfaceSketch": "type QaDelivery = { state: 'ready'; resolutionId: string } | { state: 'launch-intent'; resolutionId: string; attemptId: string } | { state: 'running'; resolutionId: string; attemptId: string; continuationTurnId: string; pid: number; startedAt: number } | { state: 'completed'; resolutionId: string; continuationTurnId: string } | { state: 'blocked'; resolutionId: string; reason: 'delivery-unknown' | 'failed' | 'unsupported'; message: string };\ninterface QaQueueBarrier { identity: QaIdentity; resolutionId?: string | undefined; reason: 'pending' | 'delivery' | 'blocked' }\ninterface QaContinuationItem { kind: 'qa-continuation'; key: string; identity: QaIdentity; resolutionId: string; response: QaResponseV1; providerSessionId: string }\ninterface QaDispatchEligibility { allowed: boolean; barrier?: QaQueueBarrier | undefined; reason?: string | undefined }",
+          "interfaceSketch": "type QaDeliveryV1 = { state: 'ready'; resolutionId: string } | { state: 'launch-intent'; resolutionId: string; attemptId: string } | { state: 'running'; resolutionId: string; attemptId: string; continuationTurnId: string; pid: number; startedAt: number } | { state: 'completed'; resolutionId: string; continuationTurnId: string } | { state: 'blocked'; resolutionId: string; reason: 'delivery-unknown' | 'failed' | 'unsupported'; message: string };\ninterface QaQueueBarrier { identity: QaIdentity; resolutionId?: string | undefined; reason: 'pending' | 'delivery' | 'blocked' }\ninterface QaContinuationItem { kind: 'qa-continuation'; key: string; identity: QaIdentity; resolutionId: string; response: QaResponseV1; providerSessionId: string }\ninterface QaDispatchEligibility { allowed: boolean; barrier?: QaQueueBarrier | undefined; reason?: string | undefined }\ntype QaDelivery = QaDeliveryV1 | { state: 'skipped'; resolutionId: string; recoveryId: string; at: string };\ninterface QaDeliveryAttempt { key: string; attemptId: string; recoveryId?: string | undefined; bindingHash: string; state: 'reserved' | 'spawned' | 'completed' | 'failed' | 'unknown' | 'skipped' }\ninterface QaRecoveryTransfer { recoveryId: string; fromSessionId: string; toSessionId: string; queuedMessageKeys: readonly string[] }",
           "assumptions": []
         }
       ],
@@ -133,7 +124,7 @@
           "sc4",
           "sc5"
         ],
-        "internal": "Queue barrier, unique internal outcome continuation, reconciliation and process/delivery proofs, native-provider qualification, final authoring enablement and end-to-end compatibility. It preserves existing queue concurrency scope, tool-permission authority and workflow approval gates."
+        "internal": "Queue barrier, unique internal outcome continuation, reconciliation and process/delivery proofs, native-provider qualification, final authoring enablement and end-to-end compatibility. It preserves existing queue concurrency scope, tool-permission authority and workflow approval gates. Mandatory explicit recovery, canonical recovery audit, version2 storage compatibility, targeted recovery commands/status and all affected shared-contract migration/consumer qualification belong to S004 release integration under this revised HLD. Shared answer semantics and existing predecessor ownership remain unchanged; no permanent failure fence is a supported endpoint."
       },
       "adjacentBoundaries": [
         {
@@ -172,12 +163,12 @@
           "internal": "File-backed conditional mutations, session head merging under lock, normal restore/rehydration, reference projections, stale-window conflicts, preserved unknown-version data and older-writer refusal. No CLI dispatch is implemented here."
         }
       ],
-      "rolloutPhase": "Phase D — serial delivery and release",
+      "rolloutPhase": "Phase D — delivery and recovery",
       "nonFunctional": {
         "performance": "At the32-question/32-option and256KiB bounds, require native UI input-to-paint p95<=100ms and tab-switch p95<=150ms on recorded reference hardware after warmup; host save acknowledgement p95<=500ms under uncontended normal local storage. Rendering is immediate and independent of disk/provider work; slow storage shows Saving rather than blocking typing. Validate changed draft questions incrementally, full group only on resolution. Measure with at least100 trusted edits and40 tab transitions across representative boolean/radio/checkbox/text widgets; no LLM time included in these UI figures.",
-        "security": "Closed versioned schemas, bounded UTF-8 payloads, untrusted ids/text, escaped/sanitized rendering, no script/HTML/actions in agent payload, strict target/revision/lease ownership, no approval/tool-grant side effects. Keep freeform answer bodies out of logs. Retain CLI OAuth/subscription paths and existing process sandbox/permissions; this widget adds no new authority.",
-        "observability": "Structured events cover request admission, draft saved/failed, rejected stale actions, terminal outcome, barrier state, queue reconciliation, launch intent/process receipt and terminal delivery. Record identity hashes, revision, resolutionId and reason codes, never answer text. Distinguish user pending, committed outcome waiting to send, live continuation and delivery unknown in UI/outbox.",
-        "durability": "Acknowledge drafts only after conditional file mutation succeeds under the session file lock; S003 must qualify atomic replacement plus file and containing-directory synchronization before claiming abrupt-host-loss persistence. Normal close/reopen and daemon restart restore saved state automatically. Commit immutable outcome and delivery intent together before success acknowledgement. SQLite unique continuation key reconciles separately; crash fault injection covers each boundary. Unsupported state stays read-only/preserved and blocks unsafe continuation; no exactly-once external execution claim."
+        "security": "Closed versioned schemas, bounded UTF-8 payloads, untrusted ids/text, escaped/sanitized rendering, no script/HTML/actions in agent payload, strict target/revision/lease ownership, no approval/tool-grant side effects. Keep freeform answer bodies out of logs. Retain CLI OAuth/subscription paths and existing process sandbox/permissions; this widget adds no new authority. Recovery requires host-verified scope, epoch and process proof; only explicit recovery can authorize a new uncertain-delivery attempt. No inferred human consent or generic Retry alias; retain no-overlap and all independent approval gates.",
+        "observability": "Structured events cover request admission, draft saved/failed, rejected stale actions, terminal outcome, barrier state, queue reconciliation, launch intent/process receipt and terminal delivery. Record identity hashes, revision, resolutionId and reason codes, never answer text. Distinguish user pending, committed outcome waiting to send, live continuation and delivery unknown in UI/outbox. Record each recoveryId/action/attempt/disposition without answer bodies. Distinguish delivered, skipped, retrying and needs-attention; every nonterminal recovery failure exposes retry/status/escape actions.",
+        "durability": "Acknowledge drafts only after conditional file mutation succeeds under the session file lock; S003 must qualify atomic replacement plus file and containing-directory synchronization before claiming abrupt-host-loss persistence. Normal close/reopen and daemon restart restore saved state automatically. Commit immutable outcome and delivery intent together before success acknowledgement. SQLite unique continuation key reconciles separately; crash fault injection covers each boundary. Unsupported state stays read-only/preserved and blocks unsafe continuation; no exactly-once external execution claim. Recovery state/event and resulting delivery disposition commit atomically in version2 canonical head; persist new provider binding before referenced recovery commit and reconcile via stable hashes. skipped is not delivery success. Migration and interrupted recovery retain all old evidence and current operation ownership."
       }
     },
     "contractDetails": {
@@ -185,11 +176,11 @@
       "api": [
         {
           "name": "createChatQueueStore",
-          "signature": "createChatQueueStore(deps: SessionQueueStoreDeps & { qaCapability?: 1 }): SessionQueueStore & { qa?: QaQueuePort }",
+          "signature": "createChatQueueStore(deps: SessionQueueStoreDeps & { qaCapability?: 2 }): SessionQueueStore & { qa?: QaQueuePort }",
           "parameters": [
             {
               "name": "deps",
-              "type": "SessionQueueStoreDeps & { qaCapability?: 1 }",
+              "type": "SessionQueueStoreDeps & { qaCapability?: 2 }",
               "purpose": "Proposed optional Q&A-aware open; existing non-Q&A/session APIs retain their signatures. QaQueuePort is private to S004.",
               "optional": false
             }
@@ -217,7 +208,8 @@
           ],
           "postconditions": [
             "Every Q&A-capable writer uses WAL + synchronous=FULL and v4 connection-local trigger guard; older v3 connections cannot mutate any protected table.",
-            "No implicit downgrade or fallback to unprotected v3 when Q&A data exists."
+            "No implicit downgrade or fallback to unprotected v3 when Q&A data exists.",
+            "Private recovery-control ownership, per-attempt receipts and transfer transactions do not expose internal work to ordinary message actions. All Q&A writers fence current execution and recovery generations."
           ]
         },
         {
@@ -227,7 +219,7 @@
             {
               "name": "deps",
               "type": "SessionQueueWorkerDeps & { qa?: QaQueueCoordinator }",
-              "purpose": "Consume private queue/head reconciliation and actual provider runner; optional only before Q&A cutover.",
+              "purpose": "Consume private queue/head reconciliation and actual provider runner; optional only before Q&A cutover. Coordinates explicit recovery, never releases execution occupancy because a view or recovery timer expired.",
               "optional": false
             }
           ],
@@ -254,12 +246,13 @@
           ],
           "postconditions": [
             "Same-session ordinary FIFO waits behind pending/delivery/blocked gate; no change to cross-session REPO_TURN_CAPACITY=6.",
-            "Internal outcomes never flow through ordinary resend/cancel/dismiss/retry commands; busy claims retain intent and retry metadata only."
+            "Internal outcomes never flow through ordinary resend/cancel/dismiss/retry commands; busy claims retain intent and retry metadata only.",
+            "Every unresolved failure remains observable/recoverable. Recovery controls have their own scoped token; they never grant another CLI slot until old execution exit is verified."
           ]
         },
         {
           "name": "sessionQueueWait",
-          "signature": "sessionQueueWait(row: QueuedMessage, snapshot: SessionQueueSnapshot): SessionQueueWait | undefined",
+          "signature": "sessionQueueWait(row: QueuedMessage, snapshot: SessionQueueSnapshot): SessionQueueWait | 'qa-pending' | 'qa-delivery' | 'qa-recovery' | undefined",
           "parameters": [
             {
               "name": "row",
@@ -275,7 +268,7 @@
             }
           ],
           "returns": {
-            "type": "SessionQueueWait | undefined",
+            "type": "SessionQueueWait | 'qa-pending' | 'qa-delivery' | 'qa-recovery' | undefined",
             "meaning": "Explain outbox waits; actual admission repeats gate/capacity/FIFO checks inside the claim transaction."
           },
           "errors": [
@@ -296,7 +289,8 @@
             "Never use a stale snapshot as dispatch authority."
           ],
           "postconditions": [
-            "Preserve existing wait explanations; Q&A waiting uses a targeted status observation, not fabricated approval or selection."
+            "Preserve existing wait explanations; Q&A waiting uses a targeted status observation, not fabricated approval or selection.",
+            "Explain temporary Q&A/recovery waits without disabling the composer; admission authority stays in the claim transaction."
           ]
         },
         {
@@ -306,7 +300,7 @@
             {
               "name": "deps",
               "type": "ChatPanelHostDeps & { qaAdmission?: QaAdmissionCapability }",
-              "purpose": "Host-injected Q&A capability bound to current queue claim, canonical repo/session, provider/native session and qualified runtime.",
+              "purpose": "Host-injected Q&A capability bound to current queue claim, canonical repo/session, provider/native session and qualified runtime. Recovery controls are QaRecoveryControl intents bound to a view target and expected revision. Status and Stop do not grant permission to resend.",
               "optional": false
             }
           ],
@@ -335,17 +329,18 @@
           "postconditions": [
             "Candidates alone are nonactionable; no provider call follows UI selection or restoring a pending/terminal widget.",
             "Ordinary sends keep existing queue path; no direct-run fallback while any Q&A gate or unknown capability exists.",
-            "Head publication remains through sc4; observer refresh updates delivery projections without permitting edits to terminal answers."
+            "Head publication remains through sc4; observer refresh updates delivery projections without permitting edits to terminal answers.",
+            "Keep composer/local text/outbox and recovery controls available through storage/provider/ownership failures. A supported recovery into a fresh chat is explicit, scoped and preserves the source audit."
           ]
         },
         {
           "name": "QaHostStore",
-          "signature": "QaHostStore.commitHost(command: QaHostMutation): Promise<QaMutationResult>",
+          "signature": "QaHostStore.commitHost(command: QaHostMutation | QaRecoveryCommit): Promise<QaMutationResult>",
           "parameters": [
             {
               "name": "command",
-              "type": "QaHostMutation",
-              "purpose": "Consume unchanged admit/activate/delivery-transition variants; token/proof from current native session/queue owner.",
+              "type": "QaHostMutation | QaRecoveryCommit",
+              "purpose": "Consume approved conditional normal mutations or dedicated human-authorized recovery commit. Proof/authorization IDs are host-created and checked against a live scoped registry.",
               "optional": false
             }
           ],
@@ -368,11 +363,13 @@
             }
           ],
           "preconditions": [
-            "sc1/sc2 validation, fresh revision and exact identity/hash; file lock and current ownership verified by sc4."
+            "sc1/sc2 validation, fresh revision and exact identity/hash; file lock and current ownership verified by sc4.",
+            "V2 writable canonical capability before any recovery mutation. Empty/missing PID or old heartbeat is not process-exit proof; the independently validated proof must match the fenced prior execution."
           ],
           "postconditions": [
             "User terminal response never changes; delivery token is current epoch plus private context validation, not model identity.",
-            "Delivery.blocked remains absorbing under current sc2; no human retry/cancel implementation is authorized by this LLD until its open shared-contract decision is resolved."
+            "Normal delivery-transition cannot leave blocked; only a valid recovery commit may authorize a fresh attempt or skipped disposition, and must atomically append the canonical recovery event.",
+            "Retry of the same recoveryId returns its recorded result without a second attempt; conflict/stale proofs refuse. Original terminal response/hash/resolutionId never change."
           ]
         },
         {
@@ -418,6 +415,39 @@
             "onSpawn receipt and positive process exit retained even if view detaches; adapter.resume only observes existing output and never authorizes a second launch.",
             "No allowedTools expansion, permission-mode escalation, workflow approval, MCP reconfiguration or direct cloud REST is introduced."
           ]
+        },
+        {
+          "name": "createQaFileBinding",
+          "signature": "createQaFileBinding(deps: QaFileBindingDeps & { writerVersion?: 1 | 2; verifiesRecoveryProof?: (proof: QaRecoveryProof) => boolean }): QaFileBinding",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "QaFileBindingDeps & { writerVersion?: 1 | 2; verifiesRecoveryProof?: (proof: QaRecoveryProof) => boolean }",
+              "purpose": "Proposed additive approved-HLD recovery/version integration; legacy default1 remains explicit and refuses recovery, production v2 requires protected queue+proof capability.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "QaFileBinding",
+            "meaning": "One storage-owned conditional port decodes strict v1/v2, migrates losslessly when required and commits recovery plus state atomically."
+          },
+          "errors": [
+            {
+              "type": "QaStorageRefused",
+              "condition": "Proven no-write storage/unsupported/not-owner refusal."
+            },
+            {
+              "type": "QaPublicationUncertain",
+              "condition": "Possible canonical publication has not been durably confirmed."
+            }
+          ],
+          "preconditions": [
+            "Pinned root, physical lock, exact committed-prefix integrity, native file/dir synchronization and independently checked current owner/generation."
+          ],
+          "postconditions": [
+            "No get/save emulation, bare callback trust or direct cloud/provider calls.",
+            "Legacy v1 operations retain their semantics; new recovery state cannot be stored under v1 metadata."
+          ]
         }
       ]
     },
@@ -425,7 +455,7 @@
       {
         "entity": "Qa producer/session gate (private schema4 row)",
         "change": "new",
-        "details": "One repo/session owns0..1 active gate; gate references exactly one originating turn and its lease epoch/provider-binding digest. Private stage is producer|pending|delivery|blocked; producer exists durably BEFORE granting request.qa or spawning, so producer exit cannot leave an eligibility gap. A candidate request is at most one validated <=256KiB immutable staging payload, with identity/hash and source cursor/native binding; it has no draft, admission or provider authority. If the origin emits no valid group and successful terminal+exit is proven, remove reservation before releasing its lease. A valid candidate remains staged across reload until trusted terminal+process proof lets sc2 admit preparing then activate; install pending gate before ending original queue work. Conflicting second candidate or unresolved source/process evidence retains blocked gate. Head/sc4 remains final authority; reconcile never constructs a request merely from a reference, browser command or gate row. Proposed methods on private QaQueuePort: reserveProducer(token,binding), stageCandidate(token,candidate), reconcile(token,headObservation), claimContinuation(key,claim), attachReceipt(token,receipt), settle(token,evidence). All writes epoch/CAS scoped. Missing/unknown head for an existing gate is blocked, never empty. A stale projection cannot clear a newer gate.",
+        "details": "One repo/session owns0..1 active gate; gate references exactly one originating turn and its lease epoch/provider-binding digest. Private stage is producer|pending|delivery|needs-attention|recovering; producer exists durably BEFORE granting request.qa or spawning, so producer exit cannot leave an eligibility gap. A candidate request is at most one validated <=256KiB immutable staging payload, with identity/hash and source cursor/native binding; it has no draft, admission or provider authority. If the origin emits no valid group and successful terminal+exit is proven, remove reservation before releasing its lease. A valid candidate remains staged across reload until trusted terminal+process proof lets sc2 admit preparing then activate; install pending gate before ending original queue work. Conflicting second candidate or unresolved source/process evidence retains a recoverable needs-attention gate. Head/sc4 remains final authority; reconcile never constructs a request merely from a reference, browser command or gate row. Proposed methods on private QaQueuePort: reserveProducer(token,binding), stageCandidate(token,candidate), reconcile(token,headObservation), claimContinuation(key,claim), attachReceipt(token,receipt), settle(token,evidence). All writes epoch/CAS scoped. Missing/unknown head for an existing gate is blocked, never empty. A stale projection cannot clear a newer gate. Every producer/candidate error supports discard/cancel, owned Stop/status and fresh-chat recovery; a valid pending record keeps normal Cancel. A no-terminal invalid candidate can be discarded after safe producer proof without manufacturing a canonical question. There is no permanent failure endpoint.",
         "schemaDiff": "qa_gates PRIMARY KEY(session_id); origin_turn_id, producer_epoch, provider_binding_hash, stage, identity_json?, candidate_json?, candidate_hash?, resolution_id?, updated_at. CHECK constraints and closed parsing; no freeform answer log.",
         "callSites": [
           "vscode-plugin/src/chat/chat-queue-store.ts",
@@ -436,8 +466,8 @@
       {
         "entity": "Private unique continuation and immutable origin binding",
         "change": "new",
-        "details": "A resolved QaRecord owns exactly one logical outcome identified by full identity + resolutionId. It maps0..1 to qa_continuations via deterministic SHA256 of the canonical tuple (repoKey,sessionId,originTurnId,requestId,requestHash,resolutionId). Internal table stores metadata/receipt only, not another editable answer copy; QaContinuationItem.response is assembled from the fresh canonical terminal after hash/id verification. Bind provider family, nativeSessionId, original turn/cursor and applicable run config/permission ceiling from host-owned producer evidence, never from mutable current chat controls. Canonical request owns no native provider handle; preserve binding in gate/origin metadata until delivery and recovery retention finish. Unique key+resolutionId and session ensure idempotent reconcile; conflict in identity/hash/binding quarantines. Queue receipts retained through head completion and any uncertain recovery; deletion follows session's safe canonical retention, not user outbox dismiss. An internal row is not counted against the ordinary500-message limit so a full user outbox cannot strand an accepted decision. Internal active rows limited to one current delivery per session; historic completed receipts compact only when canonical completion and all children are verified. A completed head can repair a stale queue row without relaunch; missing row for ready head recreates same key.",
-        "schemaDiff": "qa_continuations PRIMARY KEY(key), UNIQUE(session_id,resolution_id); identity_json, origin_binding_json, response_hash, attempt_id?, continuation_turn_id?, claim_epoch?, launch_stage, process_receipt_json?, completion_receipt_json?. No generic user-message actions.",
+        "details": "A resolved QaRecord owns exactly one logical outcome identified by full identity + resolutionId. It maps0..1 to qa_continuations via deterministic SHA256 of the canonical tuple (repoKey,sessionId,originTurnId,requestId,requestHash,resolutionId). Internal table stores metadata/receipt only, not another editable answer copy; QaContinuationItem.response is assembled from the fresh canonical terminal after hash/id verification. Bind provider family, nativeSessionId, original turn/cursor and applicable run config/permission ceiling from host-owned producer evidence, never from mutable current chat controls. Canonical request owns no native provider handle; preserve binding in gate/origin metadata until delivery and recovery retention finish. Unique key+resolutionId and session ensure idempotent reconcile; conflict in identity/hash/binding quarantines. Queue receipts retained through head completion and any uncertain recovery; deletion follows session's safe canonical retention, not user outbox dismiss. An internal row is not counted against the ordinary500-message limit so a full user outbox cannot strand an accepted decision. Internal active rows limited to one current delivery per session; historic completed receipts compact only when canonical completion and all children are verified. A completed head can repair a stale queue row without relaunch; missing row for ready head recreates same key. Keep the logical outcome key stable across recovery. Each explicitly authorized retry/restart owns a new unique attemptId and immutable attempt receipt under that root key. Old attempts/receipts remain auditable; they never become another response or ordinary user row. Only the canonical current attempt/recovery generation is eligible. A skipped canonical disposition repairs old queue metadata without any provider call.",
+        "schemaDiff": "qa_continuations PRIMARY KEY(key), UNIQUE(session_id,resolution_id); identity_json, origin_binding_json, response_hash, attempt_id?, continuation_turn_id?, claim_epoch?, launch_stage, process_receipt_json?, completion_receipt_json?. No generic user-message actions. qa_attempts PRIMARY KEY(outcome_key,attempt_id), immutable dispatch/native/binding/result receipt hashes; recoveryId unique per source identity. No coalescing two distinct authorized attempts into the original receipt.",
         "callSites": [
           "vscode-plugin/src/chat/chat-queue-store.ts",
           "vscode-plugin/src/chat/chat-queue-worker.ts",
@@ -448,7 +478,7 @@
       {
         "entity": "Session lease and transactional eligibility",
         "change": "field-add",
-        "details": "Retain one active lease per session and repository capacity6. Proposed schema4 lease discriminant names ordinary message seq OR internal continuation key (exclusive CHECK), with epoch/window owner/start identity as today. Claim is one BEGIN IMMEDIATE transaction that checks schema4 writer capability, session gate, active lease, capacity and ordinary FIFO. A pending/blocked gate refuses all ordinary claims, including queued retries/review-pane messages. A resolved ready/delivery gate selects its matching internal continuation before ordinary rows even if they have smaller seq; unrelated sessions retain their existing ordering/fairness. A producer reservation belongs to the current ordinary lease; it is not an extra slot. Release original lease only after durable no-request clearance or installed pending gate. Same session locks remain the final OS process barrier; worker must not invoke timeout takeover/kill to bypass unresolved Q&A. Queue/file lock order: claim/reserve in short SQLite transaction, release DB transaction, call sc4 locked mutation, then CAS-reconcile SQLite under retained logical lease; NEVER hold SQLite transaction across await/provider/fsync or file lock and never nest SQLite under file lock. Any crash in the gap leaves a durable gate; ordinary eligibility does not depend on in-memory state or periodic poll freshness.",
+        "details": "Retain one active lease per session and repository capacity6. Proposed schema4 lease discriminant names ordinary message seq OR internal continuation key (exclusive CHECK), with epoch/window owner/start identity as today. Claim is one BEGIN IMMEDIATE transaction that checks schema4 writer capability, session gate, active lease, capacity and ordinary FIFO. A pending/blocked gate refuses all ordinary claims, including queued retries/review-pane messages. A resolved ready/delivery gate selects its matching internal continuation before ordinary rows even if they have smaller seq; unrelated sessions retain their existing ordering/fairness. A producer reservation belongs to the current ordinary lease; it is not an extra slot. Release original lease only after durable no-request clearance or installed pending gate. Same session locks remain the final OS process barrier; worker must not invoke timeout takeover/kill to bypass unresolved Q&A. Queue/file lock order: claim/reserve in short SQLite transaction, release DB transaction, call sc4 locked mutation, then CAS-reconcile SQLite under retained logical lease; NEVER hold SQLite transaction across await/provider/fsync or file lock and never nest SQLite under file lock. Any crash in the gap leaves a durable gate; ordinary eligibility does not depend on in-memory state or periodic poll freshness. Recovery-control ownership is separate from execution occupancy: acquire a durable per-session control token to fence future dispatch/mutation callbacks before inspecting/stopping prior work. Fencing an old execution epoch does not delete its live-process lease or refund capacity. Same-host handoff, dead-owner reclaim, cross-window command routing and control-owner recovery all use current scope/epoch and positive owner/process observations. Only actual exit/no-child proof allows a same-session new execution slot. Unknown/live work retains occupancy while status/stop/independent fresh-chat recovery stays available.",
         "schemaDiff": "session_leases retains session_id PK and epoch; extend referenced work discriminator for internal deliveries. Existing QueuedMessage/new user enqueue APIs stay unchanged. Snapshot may carry validated private gate metadata for outbox explanation only.",
         "callSites": [
           "vscode-plugin/src/chat/chat-queue-store.ts",
@@ -460,7 +490,7 @@
       {
         "entity": "Launch/process/completion receipts and reconciliation protocol",
         "change": "new",
-        "details": "Resolution saves terminal+ready atomically in sc4; existing pending gate remains continuously closed. Reconciler validates head then upserts the unique internal row and delivery gate. Under an owned internal lease, persist sc2 launch-intent(attemptId) BEFORE any launch, then a durable queue launch reservation. shouldSpawn rechecks lease epoch, origin/provider binding and exact launch identity immediately before the adapter spawns. onSpawn records pid/start/continuationTurnId plus session-output cursor; commit sc2 running only after durable receipt. If receipt persistence fails after spawn, retain process owner and barrier, never release claim or retry another prompt. A success needs correlated done(ok=true,replayUnsafe!=true), matching native session and positive exit for all relevant child/follow-up chains; then commit sc2 completed before clearing its matching gate/retiring receipt and finishing lease. Crash before any spawn can reuse identical attempt only with positive no-child proof covering the entire prior owner lifetime, not merely absent PID/receipt. Launch-intent alone after host death is ambiguous and blocks: no receipt is NOT proof of no spawn. Existing output marker/cursor plus verified process observation may reconstruct receipt/terminal evidence; reader attach never reissues input. running + live child reattaches observer, keeps lease and blocks ordinary work; running + dead child without complete terminal proof -> blocked(delivery-unknown). Completed head clears stale queue state without dispatch. On new Q&A in a successful continuation, keep same lease while complete old delivery and install/admit the new producer/pending gate; CAS clearing old resolution must not erase a newer gate. Cross-store crash reconciliation is monotonic and conservative; no exactly-once external acceptance claim.",
+        "details": "Resolution saves terminal+ready atomically in sc4; existing pending gate remains continuously closed. Reconciler validates head then upserts the unique internal row and delivery gate. Under an owned internal lease, persist sc2 launch-intent(attemptId) BEFORE any launch, then a durable queue launch reservation. shouldSpawn rechecks lease epoch, origin/provider binding and exact launch identity immediately before the adapter spawns. onSpawn records pid/start/continuationTurnId plus session-output cursor; commit sc2 running only after durable receipt. If receipt persistence fails after spawn, retain process owner and barrier, never release claim or retry another prompt. A success needs correlated done(ok=true,replayUnsafe!=true), matching native session and positive exit for all relevant child/follow-up chains; then commit sc2 completed before clearing its matching gate/retiring receipt and finishing lease. Crash before any spawn can reuse identical attempt only with positive no-child proof covering the entire prior owner lifetime, not merely absent PID/receipt. Launch-intent alone after host death is ambiguous and blocks: no receipt is NOT proof of no spawn. Existing output marker/cursor plus verified process observation may reconstruct receipt/terminal evidence; reader attach never reissues input. running + live child reattaches observer, keeps lease and blocks ordinary work; running + dead child without complete terminal proof -> blocked(delivery-unknown). Completed head clears stale queue state without dispatch. On new Q&A in a successful continuation, keep same lease while complete old delivery and install/admit the new producer/pending gate; CAS clearing old resolution must not erase a newer gate. Cross-store crash reconciliation is monotonic and conservative; no exactly-once external acceptance claim. Add recoveryId/current attempt checks at every publication, process receipt and cleanup. A recovery deadline does not end the actual command; observers reconcile the same operation. Skip is a deliberate non-delivery terminal, not successful completion; queue cleanup accepts only canonical completed OR explicit skipped matching current outcome and recovery receipt, plus old process exit proof. A new Q&A gate always wins over an old attempt's late clear callback.",
         "callSites": [
           "vscode-plugin/src/chat/chat-queue-worker.ts",
           "vscode-plugin/src/chat/chat-queue-store.ts",
@@ -471,12 +501,79 @@
       {
         "entity": "Protected Q&A-aware cutover, capability and durability",
         "change": "invariant-change",
-        "details": "Current production uses schema3; add protected schema4, not another v2->v3 migration. Before first authoring, take exclusive repo cutover ownership, verify old presence owners, every v3 session lease owner+CLI, recorded per-session process locks/live checkpoints and all captured physical head writers are positively departed. No heartbeat expiry, missing PID start-time, unknown EPERM or empty registry is proof; old host may still write files after SQLite is fenced. Host registration/compatibility inventory coverage is mandatory; if coverage is incomplete require an explicit controlled cold-start maintenance procedure that produces process/lock departure evidence, otherwise disable Q&A and do not claim quiescence. Current upgrader's own new process is exempt only after proving it owns no pre-cutover work; unrelated repos/processes are never killed. Backup via verified SQLite snapshot, preserve ordinary rows/order/retries/window metadata and all sc4 head/rows bytes; sync backup/new DB and parent dirs as qualified. Install v4 writer-function triggers on messages/presence/meta/session_leases/gates/continuations in one transaction, register function only on qualified connections, reject unknown/newer schema, use FULL synchronization on all Q&A-capable writers. An already-open v3 connection must fail DML despite owning v3 function. Persist capability generation and minimum writer before admitting new hosts; migration interrupted => reopen verify completed schema/triggers or refuse, never delete backup to auto-downgrade. After any Q&A admission rollback requires supported export/recovery and verified no live intent/children; never strip qaState or remove gates to force ordinary sends. Runtime authoring requires current schema4 generation+sc4 supported/writable+origin lease+native qualification for exact installed provider binary/version. Capability loss disables new authoring, preserves existing pending/terminal state and blocks unsafe delivery.",
+        "details": "Current production uses schema3; add protected schema4, not another v2->v3 migration. Before first authoring, take exclusive repo cutover ownership, verify old presence owners, every v3 session lease owner+CLI, recorded per-session process locks/live checkpoints and all captured physical head writers are positively departed. No heartbeat expiry, missing PID start-time, unknown EPERM or empty registry is proof; old host may still write files after SQLite is fenced. Host registration/compatibility inventory coverage is mandatory; if coverage is incomplete require an explicit controlled cold-start maintenance procedure that produces process/lock departure evidence, otherwise disable Q&A and do not claim quiescence. Current upgrader's own new process is exempt only after proving it owns no pre-cutover work; unrelated repos/processes are never killed. Backup via verified SQLite snapshot, preserve ordinary rows/order/retries/window metadata and all sc4 head/rows bytes; sync backup/new DB and parent dirs as qualified. Install v4 writer-function triggers on messages/presence/meta/session_leases/gates/continuations in one transaction, register function only on qualified connections, reject unknown/newer schema, use FULL synchronization on all Q&A-capable writers. An already-open v3 connection must fail DML despite owning v3 function. Persist capability generation and minimum writer before admitting new hosts; migration interrupted => reopen verify completed schema/triggers or refuse, never delete backup to auto-downgrade. After any Q&A admission rollback requires supported export/recovery and verified no live intent/children; never strip qaState or remove gates to force ordinary sends. Runtime authoring requires current schema4 generation+sc4 supported/writable+origin lease+native qualification for exact installed provider binary/version. Capability loss disables new authoring, preserves existing pending/terminal state and blocks unsafe delivery. Approved storage evolution: QaSessionStateV2 uses version2/minimumQaReader2, the same records and an append-only recoveryEvents ledger in the canonical head. New production admissions use v2 only after schema4/provider/sc4 readiness; legacy no-Q&A sessions remain unchanged. Strict v1 decode rejects v2-only skipped/recovery data even on an upgraded reader. On a current V1 Q&A head, migrate under the same physical lock and exact source bytes: preserve all request/draft/terminal hashes, revision semantics, transcript rows and unrelated fields, initialize recoveryEvents empty, publish v2 durably, then perform the requested conditional recovery using the migrated current record. CAS retries are idempotent; never migrate future/unknown/damaged/ambiguous roots. All generic save/replay/retention wrappers must preserve the v2 ledger just as they protect qaState today. Minimum-reader2 fences existing S003 readers; older prefeature writers still require the separate positive cutover proof. Do not claim S001-S003 frozen evidence covers these new source changes.",
         "callSites": [
           "vscode-plugin/src/chat/chat-queue-store.ts",
           "vscode-plugin/src/chat/chat-queue-setup.ts",
           "vscode-plugin/src/chat/chat-queue-worker.ts",
           "vscode-plugin/src/extension.ts"
+        ]
+      },
+      {
+        "entity": "Canonical recovery intent, proof and event",
+        "change": "new",
+        "details": "Consume approved QaRecoveryRequest/QaRecoveryCommit/QaRecoveryEvent. The client sends only identity, expectedRevision, viewGeneration, recoveryId, action and applicable resolution/attempt IDs. The host rejects getters/unknown fields/oversized controls and validates the current view/target, exact source record, terminal immutability and current recovery/control generation. It creates an opaque authorizationId tied to that command, queue owner, prior process receipt/proof and chosen binding; browser/model values never supply authoritative proof. Status is read-only; Stop stores actual process-control evidence and does not authorize redelivery; fresh-chat transfer has its own queue receipt and does not rewrite an uncertain source head. Delivery-changing requests append one canonical event and resulting state in the same sc4 publication. A repeated identical recoveryId is idempotent; mismatched action/identity/response/binding or stale callback refuses. Migration/version changes alone cannot alter accepted answers. If head publication is uncertain retain actual serial work/ownership and reconcile same recoveryId before allowing a changed recovery action. Audit contains identity hashes/actions/attempt IDs/proof references and time, never answer bodies in logs.",
+        "schemaDiff": "QaSessionStateV2 { version:2; minimumQaReader:2; records; recoveryEvents }. Events bind recoveryId + full identity/hash + action + resolutionId/priorAttemptId/nextAttemptId/bindingHash as applicable. Canonical event and delivery state are one revision; prior terminal stays byte/hash identical.",
+        "callSites": [
+          "src/shared/chat-qa.ts",
+          "src/shared/chat-qa-state.ts",
+          "vscode-plugin/src/chat/qa-session-store.ts",
+          "vscode-plugin/src/chat/qa-session-state.ts",
+          "vscode-plugin/src/chat/session-file-store.ts",
+          "vscode-plugin/src/chat/qa-session-guards.ts"
+        ]
+      },
+      {
+        "entity": "Recovery action policy and native execution",
+        "change": "new",
+        "details": "Action matrix: (1) check-status reads current canonical/queue/actual process state, never writes a new attempt or cancels a timed-out operation. (2) stop-and-recover signals only the scope-verified PID/start/process group through existing verified-stop hooks; it retains execution occupancy until proof, then offers an explicit disposition instead of automatically resending. (3) retry-delivery, after verified prior exit/no-child and explicit human confirmation for any earlier acceptance ambiguity, appends event and sets a distinct launch-intent attempt for the identical immutable QaResponseV1/resolutionId. (4) skip-delivery requires the same safe process proof, publishes skipped(resolutionId,recoveryId,at) and never changes the original user outcome or claims Delivered; then current matching gate can clear without a provider call. (5) restart-session requires verified old exit, an explicit new native context/binding and a new audited attempt; preserve chat/history and accepted response, use only explicit current config within the permission ceiling, never silently resume/retarget another old handle or inherit a tool grant. (6) cancel-request applies only before a terminal exists: pending can use normal Cancel; stalled canonical preparing/blocked requests use the approved host recovery path after producer proof. Publish one cancelled terminal plus its delivery intent or explicit non-delivery disposition; an invalid staging candidate can be discarded without inventing canonical state. (7) recover-new-chat is always offered when same-session proof is unavailable; it uses an independent destination session/native scope, retains/quarantines original uncertain work and never starts another turn in that old native session. No action relies on heartbeat expiry, absent receipt or unverified PID. Recovery failure preserves text and offers current status/stop/retry/alternative controls, not manual file editing.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/chat-queue-worker.ts",
+          "vscode-plugin/src/chat/chat-queue-store.ts",
+          "vscode-plugin/src/chat/cli-adapter.ts",
+          "vscode-plugin/src/chat/session-lock.ts",
+          "vscode-plugin/src/chat/turn-lifecycle.ts",
+          "vscode-plugin/src/chat/qa-session-store.ts"
+        ]
+      },
+      {
+        "entity": "Recovery control work and immutable proof receipts",
+        "change": "new",
+        "details": "Private schema4 qa_recovery_controls stores recoveryId, source identity/outcome, expected revision/attempt, action, control epoch/owner, current phase, operation receipt and proposed binding hash. One current control operation per source target; duplicate UI retries across notification deadlines share that actual work. Execution leases/process occupancy stay separate. Current live owner handles forwarded recovery controls; a dead owner can be reclaimed only with positive identity proof. On an explicit supported ownership handoff, fence older dispatch/publication generations but retain the old process receipt/occupancy until departure. All new S004 writers check this fence. Restore reads actual operation state and proves owner/child status before reclaiming; no timeout clears ownership or repeats an external effect. Recovery from a half-written queue/head state is a monotonic receipt/CAS reconciliation, not an ordinary message resend. Keep append-only prior-attempt receipts until canonical/audit retention safely permits cleanup. Queue/control unavailable => show local copy/export/retry/independent-chat options; never claim recovery was saved.",
+        "schemaDiff": "qa_recovery_controls keyed by(source identity,recoveryId), current-control uniqueness per source; durable action/expectedRevision/attempt/controlEpoch/phase/receipt fields. qa_attempts retains actual process identity and dispatch/completion evidence per attempt. Control phases checking/stopping/saving/failed/settled explain recovery, not permission to dispatch.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-queue-store.ts",
+          "vscode-plugin/src/chat/chat-queue-worker.ts",
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/qa-session-store.ts"
+        ]
+      },
+      {
+        "entity": "Idempotent recovery into a fresh chat and attachment custody",
+        "change": "new",
+        "details": "The explicit recover-new-chat control creates a separate destination chat/native identity and an auditable source link; it never resumes the uncertain source native handle. Ask which never-started source queue messages to move, and preserve their original order. First persist a unique recovery-transfer reservation/destination ID and pin both sessions; create and durably synchronize the destination head. Copy selected attachment bytes into the destination's own attachment directory before queue publication: validate source AttachmentRef id/path against the owned source directory, reject symlink/path escapes and bound actual bytes, retain original name/type/content, then synchronize copied files and directory ancestry. Reuse existing AttachmentStore bounded-copy APIs where safe; do not leave destination transcript references pointing into a source directory that eviction/removeSession can delete. Persist copy mapping/receipts; an unrecorded owned partial copy is an orphan, not authority to remove source data. After all destination prerequisites are durable, one SQLite transaction rechecks each selected source row is queued with no prior execution/claim, inserts new destination turn rows under recoveryId/source-key uniqueness, records transfer receipt and removes only those source rows. Any changed/processing/unknown/failed row refuses transfer; no running work moves. New head/files before transaction are staged non-dispatchable orphans; transaction without confirmed files is forbidden. Crash/retry returns the same destination/receipt, not another copy or duplicate user turn. Switch view only after receipt confirmation. Unselected/newly typed source messages remain visible in source outbox. Destination IDs/receipts are repo-scoped; current UI selection does not grant cross-repo movement. Pins protect staged files and both sessions until durable completion or confirmed owned cleanup; source files/old raw head remain preserved, and completed destination messages own their attachment copies.",
+        "schemaDiff": "qa_transfers(recoveryId PK,sourceSessionId,destinationSessionId,selectedSourceKeys,stage,copyMapping,receipt); UNIQUE(recoveryId,sourceMessageKey) for destination inserts. No queued-message origin/attachments are silently dropped. Lifecycle retention considers staged transfer pins, then normal destination queue/transcript ownership.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-queue-store.ts",
+          "vscode-plugin/src/chat/chat-queue-worker.ts",
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/attachment-store.ts",
+          "vscode-plugin/src/extension.ts",
+          "vscode-plugin/src/chat/session-store.ts"
+        ]
+      },
+      {
+        "entity": "Recovery UI projections and action availability",
+        "change": "field-add",
+        "details": "Consume approved QaRecoveryControl, QaRecoverAction and QaRecoveryStateMessage beside existing qa-state/qa-ack. Keep answer editing permanently read-only after a terminal; recovery operates on delivery, not reopening answers. Distinguish the two protocols: observational check-status/stop/new-chat controls do not call a delivery-changing commit; retry/skip/restart/cancel map to dedicated QaRecoveryCommit after host proof. No model envelope can invoke them. Recovery messages carry full target/viewGeneration and expected record revision; stale projections cannot reopen answer editing, change a newer operation or suppress an actionable error. Each recovery failure has explanatory text plus available status/Stop/retry/skip/restart/new-chat routes derived from actual safe state. Keep composer and queue visible/sendable, local failed edits retained and normal group controls/icons unchanged. Recovery row is icon-only, monochrome and theme-inheriting, with tooltips/accessible names/focus, and explicit confirmation describing possible duplicate external effects before retrying an uncertain outcome. Skip is labelled delivery skipped, never Delivered or cancelled answer. Stop/checking status cannot present a timeout as success. Browser reload can restore ongoing recovery progress without resending input; old S002 client answer readonly latch does not disable the separate recovery control row. Corrupt source storage offers copy/export and a fresh independently stored session instead of allowing unsafe writes or hiding the failure.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts",
+          "vscode-plugin/src/chat/qa-widget-protocol.ts",
+          "vscode-plugin/src/chat/qa-widget-controller.ts",
+          "vscode-plugin/src/chat/qa-widget-client.ts",
+          "vscode-plugin/src/chat/qa-widget-renderer.ts",
+          "vscode-plugin/src/chat/qa-session-history.ts"
         ]
       }
     ],
@@ -489,22 +586,22 @@
       {
         "contractId": "sc2",
         "role": "consumes",
-        "howDetails": "Use current scoped host mutations and delivery transitions, with current epoch injected into ownership verifier. Terminal answers/resolutionId remain immutable. delivery.blocked is absorbing; explicit retry/abandon is an OPEN upstream decision, not a local extension hidden in S004."
+        "howDetails": "Consume the revised HLD normal and dedicated recovery host commits. Ordinary transitions still cannot escape blocked; explicit scoped recovery with host proof/CAS can create a distinct attempt or skipped disposition. Same recoveryId coalesces across retries; accepted terminal remains immutable. Pure reference and durable implementations must implement the same approved semantics and be requalified."
       },
       {
         "contractId": "sc3",
         "role": "consumes",
-        "howDetails": "Existing controller/client handles drafts/group resolution and read-only terminal. Host refreshes canonical delivery status after every receipt/reconcile, targeted by full identity+viewGeneration. Reuse existing theme/icon-only status affordances and outbox; no alternate editor. Human recovery buttons are not designed/enabled until the open recovery contract is settled."
+        "howDetails": "Consume existing answer/action/ack and newly approved targeted recovery controls/status. Separate readonly accepted answers from actionable delivery recovery; preserve read-only latches, composition, focus, exact retry semantics and icon-only theme UX. No permanent error screen or browser-granted host authority."
       },
       {
         "contractId": "sc4",
         "role": "consumes",
-        "howDetails": "All admission/activation/delivery writes go through pinned physical sc4 capability with actual-work serialization, CAS and fsync. Ordinary save/head normalization and damaged committed-prefix refusal remain untouched; unknown/future/storage-unsafe reads block reconciliation and dispatch rather than falling back."
+        "howDetails": "Use version-aware pinned sc4 binding. Production recovery writes require version2/minReader2 with canonical recovery event and state in one publication. Explicit strict v1 migration preserves all data and committed-prefix protection; old writers refuse rather than drop recovery metadata. Generic saves/replay/retention and wrappers preserve v2 state. This approved compatibility evolution is requalified in S004."
       },
       {
         "contractId": "sc5",
         "role": "consumes",
-        "howDetails": "Implement private queue integration for existing QaQueueBarrier/QaContinuationItem lifecycle vocabulary. Derive response from terminal, use deterministic unique key, persist intent before process, preserve concurrency scope and explicit uncertainty. No shared lifecycle variant is silently added."
+        "howDetails": "Logical outcome key remains unique; authorized recovery creates distinct audited attempts and explicit skipped disposition. Per-session gates/claims, separate recovery control, native process receipts and transfer receipts prevent automatic duplicate/overlapping work. Safe completed/skipped current outcome permits queue continuation; unknown work retains proof/occupancy while recovery remains available."
       }
     ],
     "errorPaths": {
@@ -512,7 +609,7 @@
         {
           "scenario": "Older/unverifiable writers during protected v3->v4 cutover",
           "detection": "Migration inventories presence, every session lease, native CLI identity and per-session live checkpoints/locks; positive processDeparted proof is missing, permissions deny observation, registration coverage is incomplete or a source changes across the exclusive snapshot.",
-          "response": "Refuse Q&A capability before any producer flag; retain queue/head bytes and backup. Require supported cold-start evidence; do not kill unrelated sessions or infer departure from stale heartbeats.",
+          "response": "Refuse Q&A capability before any producer flag; retain queue/head bytes and backup. Require supported cold-start evidence; do not kill unrelated sessions or infer departure from stale heartbeats. Before the first Q&A/cutover, ordinary schema3 chat may continue when no Q&A data exists; show the concrete upgrade/reload action instead of unnecessarily disabling unrelated chat.",
           "userImpact": "Ordinary pre-cutover operation may remain available only when no Q&A data/cutover has begun; otherwise chat fails closed with a precise upgrade notice.",
           "recoverable": true
         },
@@ -526,15 +623,15 @@
         {
           "scenario": "Candidate source or native session binding is invalid",
           "detection": "Candidate identity/hash differs from bounded staging payload, source turn/cursor/nativeSessionId does not match host receipt, parser reports conflicting groups, or terminal/exit proof is absent.",
-          "response": "No canonical activation; gate remains blocked on unverifiable producing work. A merely malformed request with no valid candidate may finish as diagnostic only after clean terminal+exit. Replay cannot create admission authority.",
+          "response": "No canonical activation; gate remains blocked on unverifiable producing work. A merely malformed request with no valid candidate may finish as diagnostic only after clean terminal+exit. Replay cannot create admission authority. Stalled/invalid requests expose status, owned Stop, cancellation/discard or new-chat recovery; they do not remain a dead-end nonactionable card.",
           "userImpact": "Questions may show Preparing/unavailable; no editable group or overlapping same-session dispatch.",
           "recoverable": true
         },
         {
           "scenario": "Storage/head corruption or unsupported sc4 capability",
           "detection": "sc4 inspect/read refuses unknown version, duplicate/conflicting records, missing/damaged committed rows, root ambiguity, Git-protection loss or inability to sync; existing gate/head presence prevents absence fallback.",
-          "response": "Leave physical evidence untouched; do not clear gate or enqueue from transcript snapshots. Definitive no-write and uncertain publication remain distinct; reconcile retries actual settled operations under current owner.",
-          "userImpact": "User edits/outcome remain retained; same-session messages wait for safe storage recovery.",
+          "response": "Leave physical evidence untouched; do not clear gate or enqueue from transcript snapshots. Definitive no-write and uncertain publication remain distinct; reconcile retries actual settled operations under current owner. Keep composer text and copy/export/retry/reopen/fresh-chat controls visible. Never overwrite damaged source data or use unsupported recovery metadata as canonical authority.",
+          "userImpact": "Saved and unsaved data remains inspectable/recoverable; supported in-product recovery is available while unsafe automatic dispatch is paused.",
           "recoverable": true
         },
         {
@@ -548,14 +645,14 @@
           "scenario": "Spawn boundary becomes uncertain",
           "detection": "Persisted launch-intent/reservation exists but the previous owner died without complete no-child proof, or onSpawn/process receipt persistence failed after possible spawn.",
           "response": "Retain claim/process ownership, fence ordinary messages and retry only receipt/status writes. Reattach output if correlated. Persist blocked(delivery-unknown) when exact dispatch/completion cannot be proven. No automatic second prompt and no blind ordinary retry.",
-          "userImpact": "Needs-attention delivery is visible; original submitted/rejected/cancelled decision remains immutable.",
+          "userImpact": "Show delivery needs attention with scoped status/Stop and explicit retry, skip, restart or independent-chat recovery. Preserve the accepted decision; never an unresolvable blocked screen.",
           "recoverable": true
         },
         {
           "scenario": "Producer/continuation process terminal and exit disagree",
           "detection": "Result event arrives without actual exit, exit arrives without a trustworthy complete terminal, native session mismatch or replayUnsafe=true; background permission follow-up chain remains unresolved.",
           "response": "Keep session lease until all relevant process exits settle; no timeout means delivered. Failed pre-spawn work reuses identical attempt only with positive no-child proof; observed post-spawn failure becomes blocked(failed/unknown).",
-          "userImpact": "Same-session queue pauses; Stop does not implicitly cancel a question or convert an uncertain delivery into success.",
+          "userImpact": "Keep recovery controls and composer available. A stop/status timeout reports the still-owned operation and offers safe alternatives; it is not delivery success or request cancellation.",
           "recoverable": true
         },
         {
@@ -573,10 +670,59 @@
           "recoverable": true
         },
         {
-          "scenario": "Human requests retry/abandon on absorbing delivery.blocked",
-          "detection": "Existing sc2 transition validator rejects outgoing transitions from blocked; no approved recovery method/disposition currently exists.",
-          "response": "Keep blocked and retain diagnostic; no recovery button or hidden forced transition in the base contract. Resolve the explicit upstream recovery decision before PLAN/build can implement the HLD recovery promise.",
-          "userImpact": "User must be shown the design gap and approve a specific policy/contract change; automatic resend is never the fallback.",
+          "scenario": "Malformed, forged or stale recovery control",
+          "detection": "Closed recovery-control parsing rejects unknown fields/action/status, invalid target/recoveryId, mismatched view/revision/resolution/attempt or payload over32KiB UTF-8. ID bounds match existing1024-code-point identities/256-character operation IDs; status text is bounded to8192characters and actions are a bounded closed enum.",
+          "response": "Never accept client proof/ownership tokens. Refresh current canonical recovery state; status/Stop/new-chat escape remains available under current valid target. No tool/workflow approval method is invoked.",
+          "userImpact": "A stale view cannot cancel, resend, skip or move another request. Explain the refusal and show the current action state.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Two windows choose conflicting recovery actions",
+          "detection": "Private control uniqueness/CAS or canonical event lookup finds a current different recoveryId/action, prior generation or conflicting reuse of an ID across source identities.",
+          "response": "One actual operation owns the control fence; repeated identical command coalesces, conflicting stale command refreshes state. Do not release execution occupancy, duplicate a prompt or overwrite a prior accepted terminal.",
+          "userImpact": "Show which recovery is in progress and retain useful status/alternative controls without falsely accepting both actions.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Stop cannot prove the prior process ended",
+          "detection": "Verified-stop returns false, process observation is alive/unknown/reused without valid proof, or owner cannot be safely reached/reclaimed.",
+          "response": "Keep old execution occupancy and evidence; no same-native-session new turn. Offer current status/Stop retry and explicitly separate recover-new-chat action. Do not signal an unrelated/reused PID or silently steal a live owner.",
+          "userImpact": "User can recover into an independent chat while original work remains quarantined and auditable; there is no permanent UI dead-end.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Recovery commit succeeds but acknowledgement or queue reconciliation is lost",
+          "detection": "Canonical v2 event/recoveryId and resulting attempt/skipped state exist while control/queue receipt is missing or an old view still shows saving.",
+          "response": "Read/verify the same canonical event and idempotently reconcile its queue generation; return original result. No second prompt, response mutation or duplicate skipped event. Late old callbacks are fenced.",
+          "userImpact": "Reload/status restores the acknowledged or uncertain recovery correctly; local text remains retained until confirmed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "V1 migration or generic save might lose recovery metadata",
+          "detection": "A v1 writer encounters v2/minimumQaReader2; v2-only skipped/event fields appear under v1 metadata; a generic save supplies absent/lower/equal-conflicting canonical state; or locked migration bytes changed.",
+          "response": "Refuse unsupported/forged state. Preserve source/transcript/raw evidence, losslessly migrate only strict supported v1 under the physical lock, and protect v2 ledger/current delivery during every generic metadata/replay/retention operation. Post-rename doubt stays uncertainty.",
+          "userImpact": "No old window can erase the recovery audit or revive a pending answer. Recovery has retry/copy/fresh-session alternatives if storage cannot safely migrate.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Fresh-chat transfer source work changes while files copy",
+          "detection": "The final transaction finds any selected row missing, claimed/processing, previously started, altered attachment digest/reference or a different transfer destination/receipt.",
+          "response": "Refuse that transfer atomically; original queue rows remain. Do not move executing/unknown work. Retain staged destination/copies under an owned pin until confirmed cleanup; retry of the same recoveryId uses the same destination/receipt.",
+          "userImpact": "Explain which messages were not moved; no lost or double-executed message. User can choose current eligible rows or open a fresh chat without moving them.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Attachment copy/transfer publication fails or source storage is unsafe",
+          "detection": "Actual source-path validation/bounded read rejects escapes/symlinks, copy/fsync fails, staged destination head/file digest is incomplete, or queue commit is uncertain.",
+          "response": "No queue transfer before destination bytes/head are durable. Pin source and destination; reconcile exact transfer receipt after uncertainty. Never leave destination refs pointing into a deletable source directory, delete source data early or fabricate verified history from a corrupt head.",
+          "userImpact": "Original messages/attachments remain available; retry/export/new chat without transfer stays supported.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Recovery itself fails repeatedly or the queue/database is unavailable",
+          "detection": "Actual storage/provider/control retry budget is exhausted, SQLite cannot read/commit current receipts or the current actor remains alive beyond a notification deadline.",
+          "response": "Show bounded factual failure and safe actions; retain ongoing actual operations without blind restart. Provide status/Stop when proofs are available, copy/export and retry/reopen/verified recovery into a fresh session. A no-Q&A pre-cutover failure must not needlessly disable legacy chat. Never claim a saved decision/recovery or transferred queue item without durable proof.",
+          "userImpact": "Every failure state has an actionable recovery route and preserved text/history; the user is not sent to edit internal files or left on a permanent blocked screen.",
           "recoverable": true
         }
       ],
@@ -620,6 +766,30 @@
         {
           "input": "A valid request/response/draft reaches its independent exact256KiB limit.",
           "expected": "Transport framing and prompt encoding add no lossy truncation; internal metadata stores only immutable hashes/bindings, not a second editable draft. Reference UI and acknowledgement budgets remain unchanged."
+        },
+        {
+          "input": "Retry delivery, Skip delivery and Restart are clicked after an already accepted answer.",
+          "expected": "Each is an explicit delivery-changing recovery, not a new group resolution. Terminal response/hash/resolutionId remains identical; only attempt/disposition plus audit changes."
+        },
+        {
+          "input": "Status or Stop is clicked repeatedly while another recovery operation outlives UI deadlines.",
+          "expected": "Read/check the same actual operation; Stop never authorizes resend. RecoveryId, scope and control generation coalesce duplicate work; composer and independent-chat escape remain usable."
+        },
+        {
+          "input": "An old worker posts success after a new recovery or new Q&A gate exists.",
+          "expected": "Fresh attempt/epoch/recovery/revision checks prevent clearing the newer gate or presenting a stale Delivered status."
+        },
+        {
+          "input": "A recovery transfer includes attachments and later deletes/evicts the original session.",
+          "expected": "Destination uses its own synchronized attachment copies; transfer pins protect staging and no destination message retains a dangling source path."
+        },
+        {
+          "input": "The user chooses Skip delivery while the provider is unavailable.",
+          "expected": "After safe process proof, skipped commits without a provider call, preserves the original decision and permits queued chat according to existing provider availability. It never claims the response was delivered."
+        },
+        {
+          "input": "The pending request has no terminal; the user chooses Cancel request.",
+          "expected": "Publish one distinct cancelled outcome or explicitly discard invalid staging after safety proof. Never overwrite a previously submitted/rejected/cancelled response."
         }
       ],
       "invariantsToPreserve": [
@@ -642,11 +812,19 @@
         {
           "text": "s1 analyzeBundles[0]: CLI run/resume and process receipt boundaries remain independent from tool permissions, workflow approval and daemon state; no untrusted model/browser ownership.",
           "source": "c1"
+        },
+        {
+          "text": "Approved HLD recovery revision6 evolves sc2/sc3/sc4/sc5 intentionally. Normal v1 request/answer semantics and all completed predecessor safeguards remain compatibility invariants; no old qualification is claimed for new code.",
+          "source": "c2"
+        },
+        {
+          "text": "Recovery controls cannot refund execution occupancy or create native dispatch authority. Current queue capacity6, scoped PID/start/exit proof and independent tool/workflow approval remain mandatory even during explicit recovery.",
+          "source": "c1"
         }
       ]
     },
     "testStrategy": {
-      "testFramework": "Use existing node:test and node:assert/strict suites found by test.locate, existing injected SqliteDatabase backed by node:sqlite for real files, production adapters/session-output and owned child-process helpers, and S002/S003 real Chrome nonce-shell fixtures. Run via the canonical coordinator in docs/testing.md on Node22.22.1+ within22; no raw emitting build or test runner. Keep all native LLM/provider probes sequential. Tests requiring unavailable providers/platform proofs are explicitly blocked, not silently skipped/pass; final enablement requires actual retained evidence. Extend the frozen-source S003 qualification driver approach for affected predecessors and exact named-case completeness, using new S004 evidence destinations so historical qualifications remain intact.",
+      "testFramework": "Use existing node:test and node:assert/strict suites found by test.locate, existing injected SqliteDatabase backed by node:sqlite for real files, production adapters/session-output and owned child-process helpers, and S002/S003 real Chrome nonce-shell fixtures. Run via the canonical coordinator in docs/testing.md on Node22.22.1+ within22; no raw emitting build or test runner. Keep all native LLM/provider probes sequential. Tests requiring unavailable providers/platform proofs are explicitly blocked, not silently skipped/pass; final enablement requires actual retained evidence. Extend the frozen-source S003 owned qualification approach with a new S004 driver for affected predecessors and exact named-case completeness, using new S004 evidence destinations so historical qualifications remain intact. Existing S001-S003 source manifests remain historical; record intentional approved shared-contract deltas in S004 rather than modifying old evidence or weakening old gates. Native providers run sequentially; multiple owned fake children/SQLite handles may exercise concurrency without parallel LLM calls.",
       "testLevels": [
         {
           "level": "unit",
@@ -695,13 +873,15 @@
           "level": "live",
           "purpose": "Release qualification of actual installed CLI request transport and originating-session continuation; fixture-only results cannot enable authoring.",
           "subjects": [
-            "Claude Codex and Vibe native Q&A outcomes resume the exact originating session"
+            "Claude Codex and Vibe native Q&A outcomes resume the exact originating session",
+            "explicit Q&A retry skip restart and request cancellation preserve immutable decisions"
           ],
           "fixturesNeeded": [
             "New proposed vscode-plugin/src/chat/__tests__/qa-session-native.test.ts with explicit native opt-in and owned child/profile/output roots. Record binary path/digest/version/argv capabilities, nativeSessionId, origin/continuation turn/cursor, normalized request/outcome hashes and positive process exit; never answer bodies/auth material.",
             "Run Claude, Codex and Vibe serially through actual CLI adapters/OAuth: request fixed benign mixed question group, Submit/Reject/Cancel, follow-up correction, origin binding, second group, real reload output observation and actual benign tool-permission denial independent from Q&A. Assert provider transcript/result receives one exact canonical outcome before queued message markers.",
             "Qualify CLI parser item-final/cumulative/UTF8/checkpoint behavior and replayUnsafe using native outputs; prove missing transport support is disabled with explicit diagnostic. No globally registered MCP changes, native-tool privilege additions or direct REST.",
-            "Pause/terminate only owned fixture processes to verify pre-spawn safe retry proof and post-spawn uncertain delivery fence; never kill another user's session. Actual external prompt acceptance is at-most-one automatic dispatch, not exactly-once. Missing provider/auth/quota/native launch access blocks release and requires input, not a weaker test."
+            "Pause/terminate only owned fixture processes to verify pre-spawn safe retry proof and post-spawn uncertain delivery fence; never kill another user's session. Actual external prompt acceptance is at-most-one automatic dispatch, not exactly-once. Missing provider/auth/quota/native launch access blocks release and requires input, not a weaker test.",
+            "For each installed/qualified Claude/Codex/Vibe binary, run sequential explicit retry/skip/restart/request-cancel recovery cases and at least one actual owned stop/disconnect/reattach scenario. Verify exact origin or explicitly restarted native binding, immutable decision and queued order. Capture evidence of external ambiguity honestly; no exactly-once claim. Fixture-only or missing native/auth capability cannot count as release qualification."
           ]
         },
         {
@@ -713,7 +893,52 @@
           "fixturesNeeded": [
             "Canonical backend/native/workspace build; extension host/webview typechecks/bundle; browser import/CSP boundaries; every required/affected S001/S002/S003 fixture plus new schema/queue/setup/outbox/session-lock/process/extension wiring/native probes. Only previously disclosed chat-panel fixture may use force-exit; new fixtures close naturally.",
             "Reference32questions/32options/256KiB components and100historic groups, >=100trusted edits/40tabs: p95 input<=100ms/tab<=150ms/durable ack<=500ms; real disk/SQLite/provider scheduling separated. Persist raw samples, exact head bytes, machine/runtime/CLI versions, all source/log hashes and canonical gate results.",
-            "Freeze before/after manifest, approvals/upstream content hashes, generated companions, literal named-case completeness, reached crash boundary accounting and all child/group cleanup. No source drift/skips/missing cases or installed-VSCodeGUI/physical-power-loss claim. Authoring capability enabled last, only for the qualified binary/version and protected generation."
+            "Freeze before/after manifest, approvals/upstream content hashes, generated companions, literal named-case completeness, reached crash boundary accounting and all child/group cleanup. No source drift/skips/missing cases or installed-VSCodeGUI/physical-power-loss claim. Authoring capability enabled last, only for the qualified binary/version and protected generation.",
+            "S004 qualification additionally binds approved HLD revision6 and current rebased LLD, new ER/sequence/recovery UX companions, recovery action/attempt and transfer fault accounting, all affected attachment/queue/setup/retention/extension wiring suites. Intentional foundation source changes must be named and semantically requalified; retain prior1055-case qualification unchanged as historical evidence."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Prove the revised HLD recovery state machine and closed protocol, with normal v1 behavior preserved.",
+          "subjects": [
+            "explicit Q&A retry skip restart and request cancellation preserve immutable decisions",
+            "Q&A v2 migration and generic saves preserve recovery audit and strict v1 compatibility"
+          ],
+          "fixturesNeeded": [
+            "Extend src/shared/__tests__/chat-qa-state.test.ts and protocol/state fixtures with normal transition table versus dedicated recovery commits, unchanged terminal request/response/hash/resolution bytes and one canonical event per recoveryId. Retry creates new attempt, skip is not completed, restart has an explicit new binding, cancel applies only before terminal.",
+            "Forged proof/auth IDs, different identity/resolution/attempt, old generation/view, conflicting reused recoveryId, numeric revision exhaustion, unknown fields/getters, oversized32KiB control/status metadata, IDs at Unicode limits and exact original256KiB payloads. Client action cannot carry ownership/proof or grant approvals.",
+            "Strict v1 state retains original behavior and rejects v2-only skipped/events; v2 decode requires reader2 and validates event/record/attempt correlation. Simulated reader1 refuses/preserves v2. Memory/durable normal and recovery command sequences match normalized semantics."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove process/control/receipt and cross-store recovery with real native filesystem/SQLite boundaries.",
+          "subjects": [
+            "Q&A recovery ownership coalesces retries without releasing live execution",
+            "recovery head queue and transfer crashes reconcile without duplicate execution",
+            "recovery chat transfer preserves order messages and attachment custody exactly once",
+            "Q&A v2 migration and generic saves preserve recovery audit and strict v1 compatibility"
+          ],
+          "fixturesNeeded": [
+            "New proposed vscode-plugin/src/chat/__tests__/qa-session-recovery-actions.test.ts and qa-session-transfer.test.ts plus current native helpers; real createQaFileBinding, session routing, session queue factory/worker and independent SQLite connections. No generic get/save substitution.",
+            "Cross-window conflict and duplicate recoveryId; delayed real mutation/Stop beyond both retry clocks; control owner death, live prior child and dead prior owner; verified Stop failure/EPERM/reused PID; old callbacks after a new attempt/request. Assert exact process launch counts, retained occupancy, current gate and immutable terminal, not merely number of function calls.",
+            "SIGKILL/fault every reached boundary: v1->v2 publication; authorization/queue reservation; canonical event+attempt/skipped commit; acknowledgement; old/new process receipt; gate cleanup; fresh destination head; each copied attachment; final queue transfer transaction; view switch. Cold independent readers reconcile old/new complete revision and actual operation, never assume no-child from no receipt.",
+            "Transfer selected queued never-started rows only; concurrently claimed/changed rows refuse atomically. Source/destination attachment path/byte/digest validation, symlink escape refusal, copy/fsync failure, queue commit uncertainty and retry/reload produce same destination and no duplicate messages. Delete/evict source AFTER completed transfer and verify destination attachments still open; staged pins prevent sweep/removeSession races before commit.",
+            "Generic metadata/replay/save/retention after recovery cannot regress current attempt, erase events or revive pending. Keep S003 committed-prefix damaged/orphan/torn-tail tests. New writer/reader migration preserves unrelated head/rows bytes and older unknown roots."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Verify complete recovery UX through existing real browser/host/queue path.",
+          "subjects": [
+            "every Q&A failure exposes accessible recovery without disabling the composer",
+            "explicit Q&A retry skip restart and request cancellation preserve immutable decisions"
+          ],
+          "fixturesNeeded": [
+            "Extend disk/queue-backed Chrome shell fixtures and normal host lifecycle: every detector/error state must yield a bounded explanatory message and at least one working appropriate status/Stop/retry/skip/restart/cancel/new-chat/copy/export action. Assert composer usable, queued messages and local drafts retained, not just that a button exists.",
+            "Keyboard/pointer focus, tooltips/accessible names, monochrome theme icons in light/dark/high contrast. Answer readonly latch remains; distinct recovery controls continue working on resolved records. Reload/status restores in-progress recovery without another prompt. Retry uncertainty confirmation explains duplicate effects; Stop never resends; skipped is never Delivered.",
+            "Safe separate-chat recovery when old process/owner is unknown: no new work in the old native session, existing capacity preserved, selected message/attachment transfer exact and unselected/new source messages unchanged. A storage/provider failure still offers data-preserving recovery instead of raw-file editing or permanent blocked UI.",
+            "Independent tool permission/workflow approvals remain untouched by every recovery control and forged action. A new recovery/request generation defeats stale action/status/clear messages."
           ]
         }
       ],
@@ -723,7 +948,9 @@
           "provingTests": [
             "Q&A gates preserve same-session FIFO and existing cross-session capacity",
             "native producer proof installs pending Q&A without an eligibility gap",
-            "Q&A restore and delivery status preserve native widget targets and independent approvals"
+            "Q&A restore and delivery status preserve native widget targets and independent approvals",
+            "every Q&A failure exposes accessible recovery without disabling the composer",
+            "Q&A recovery ownership coalesces retries without releasing live execution"
           ]
         },
         {
@@ -731,7 +958,9 @@
           "provingTests": [
             "Submit Reject and Cancel deliver immutable outcomes before queued messages",
             "Q&A continuation claims are unique epoch-fenced and immune to ordinary message actions",
-            "Claude Codex and Vibe native Q&A outcomes resume the exact originating session"
+            "Claude Codex and Vibe native Q&A outcomes resume the exact originating session",
+            "explicit Q&A retry skip restart and request cancellation preserve immutable decisions",
+            "recovery chat transfer preserves order messages and attachment custody exactly once"
           ]
         },
         {
@@ -739,7 +968,11 @@
           "provingTests": [
             "head queue and process crashes never lose outcomes or blindly replay prompts",
             "protected Q&A schema cutover fences real v3 connections and unverified old processes",
-            "Q&A restore and delivery status preserve native widget targets and independent approvals"
+            "Q&A restore and delivery status preserve native widget targets and independent approvals",
+            "explicit Q&A retry skip restart and request cancellation preserve immutable decisions",
+            "recovery head queue and transfer crashes reconcile without duplicate execution",
+            "Q&A v2 migration and generic saves preserve recovery audit and strict v1 compatibility",
+            "every Q&A failure exposes accessible recovery without disabling the composer"
           ]
         },
         {
@@ -747,117 +980,117 @@
           "provingTests": [
             "Claude Codex and Vibe native Q&A outcomes resume the exact originating session",
             "Q&A restore and delivery status preserve native widget targets and independent approvals",
-            "S004 full affected qualification preserves S001 S002 S003 contracts and reference budgets"
+            "S004 full affected qualification preserves S001 S002 S003 contracts and reference budgets",
+            "explicit Q&A retry skip restart and request cancellation preserve immutable decisions",
+            "every Q&A failure exposes accessible recovery without disabling the composer"
           ]
         }
       ]
     },
     "migration": {
-      "stateBefore": "s1.analyzeBundles[0] and s1.epicImpact: S001 schema/transport, S002 widgets and S003 durable storage/restore are completed and qualified; production authoring is absent. Current createQueueFactory selects protected session-leases schema3, with capacity6 and no Q&A eligibility table/internal item. Older v3 workers can still perform ordinary queue actions and generic file writes. Current sc2 delivery.blocked is absorbing. The latest S003 qualified physical-prefix corruption fix is a required baseline.",
-      "stateAfter": "A protected schema4 queue owns per-session producer/pending/delivery/blocked gates and unique internal continuations while sc4 files remain canonical answer/outcome authority. Actual installed provider qualification plus storage/queue/writer/process capability permits host-injected authoring. Same-session outcomes precede queued messages, unrelated chats retain capacity6, restart reconciles monotonic intent without blind replay. Explicit blocked-delivery recovery is subject to the unresolved upstream policy; no hidden transition or recovery enablement is included.",
+      "stateBefore": "s1 analyzer/source evidence and completed-story impact: S001 request/schema/state transport, S002 widgets and S003 v1 durable storage/restoration are qualified historical baselines. Current production queue is schema3/session-leases/capacity6 and production Q&A authoring is still disabled. Shared recovery, v2 storage and targeted controls are now specified by approved HLD revision6 but are not implemented. Prior S004 LLD's permanent-block option is superseded by the recorded user decision and approved HLD.",
+      "stateAfter": "Protected schema4 queue and version-aware sc4 integration deliver normal Q&A outcomes before same-session ordinary messages, with canonical version2 recovery audit, current attempt/control proof and explicit skipped disposition. Status/Stop/retry/skip/restart/cancel/new-chat/transfer preserve decisions, local text and queued work; no failure is a permanent product dead-end. Normal v1 semantics stay supported by strict legacy decoding, old writers refuse v2, actual native delivery/recovery is qualified before enabling host authoring.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Resolve the blocked-delivery recovery policy before PLAN/build. If explicit retry/abandon is required, govern a precise sc2/HLD amendment and any sc3/sc4 compatibility consequences first; do not implement from an unapproved LLD open question.",
+          "action": "Rebase S004 LLD on approved recovery HLD revision6 and obtain its own human approval before PLAN/build. Record intended sc2/sc3/sc4/sc5 implementation deltas under S004; completed predecessor records remain historical and are not reopened to claim new behavior.",
           "rollbackable": true,
           "prerequisiteFlags": [
-            "S004 LLD decision recorded; affected shared-contract owner approvals current."
+            "Approved recovery HLD; no unresolved product question."
           ]
         },
         {
           "order": 2,
-          "action": "Implement private schema4 data/eligibility/receipt primitives and coordinator integration behind authoring-disabled capability, retaining ordinary v3 path only while no Q&A cutover/data exists. Extend exact named-case and native provider fixtures without modifying historical evidence or sc1/sc3 answer semantics.",
+          "action": "Implement approved pure/durable recovery parity and strict v1/v2 decode with default legacy behavior retained where explicitly selected. Add private queue/control/attempt/transfer primitives and host/UI integration behind authoring-disabled capability. Preserve prior source/evidence manifests; qualify changed consumers in a new S004 record.",
           "rollbackable": true,
           "prerequisiteFlags": [
-            "Approved S004 LLD and PLAN; S001/S002/S003 baselines current."
+            "Approved S004 LLD/PLAN; current clean-source analysis; no production Q&A enablement."
           ]
         },
         {
           "order": 3,
-          "action": "Qualify real v3->v4 migration, already-open old connection fencing and all process/writer quiescence proofs on owned fixtures. Define the controlled cold-start maintenance receipt and reject unknown/unregistered inventory coverage; this is a release blocker, not an assumed operator promise.",
+          "action": "Qualify complete action/state/error/ownership/crash/migration/attachment-transfer/browser and affected predecessor suites on owned fixtures, plus sequential actual CLI outcome/recovery round trips. Verify generated UX/ER/sequence source/rendering and type/bundle/CSP boundaries. A skipped/unavailable required native capability blocks release with a precise actionable explanation, not a fabricated pass.",
           "rollbackable": true,
           "prerequisiteFlags": [
-            "No Q&A production data; complete registry/process evidence and qualified native platform."
+            "Frozen S004 candidate; native runtime/provider access; old qualifications retained unchanged."
           ]
         },
         {
           "order": 4,
-          "action": "Enter controlled repository upgrade: stop admission to this repository, drain or retain owned live turns, have older affected windows close without killing unrelated work, positively prove recorded old owners/CLIs/head writers have exited, capture and synchronize backup, then atomically install schema4 metadata/lease discriminant/tables/triggers and verify on a fresh connection.",
+          "action": "Controlled repo cutover from actual schema3 to4: stop new unsafe admission, inventory all supported old hosts/session leases/native processes/head writers, positively prove quiescence, preserve/synchronize verified backup and atomically install schema4 metadata/tables/lease discriminants/writer triggers. Refuse unknown proof; do not kill unrelated work. Before first cutover, unaffected ordinary schema3 chat may remain available when no Q&A data exists.",
           "rollbackable": false,
           "prerequisiteFlags": [
-            "Exclusive cutover ownership; all old-writer/process proofs; no unknown live native work."
+            "Exclusive cutover owner; complete current process/compatibility evidence; no unknown old native work."
           ]
         },
         {
           "order": 5,
-          "action": "Before any question is admitted, qualify actual Claude/Codex/Vibe native transport and originating-session Submit/Reject/Cancel delivery sequentially, failure/reattach cases, independent approvals, full affected tests/builds/browser/CSP/latency and frozen source/evidence completeness. Persist qualifying runtime capability tied to protected queue generation.",
-          "rollbackable": true,
+          "action": "For new eligible Q&A admissions create canonical v2 state. Existing strict supported v1 Q&A migrates under the same physical lock before v2 recovery/writes: preserve every request/draft/terminal hash and row plus unrelated metadata, initialize recoveryEvents empty and synchronize publication. Unknown/future/damaged roots remain preserved with recovery/copy/fresh-session UX; never normalize them or promote an unsafe physical owner.",
+          "rollbackable": false,
           "prerequisiteFlags": [
-            "Authoring remains disabled; native provider/auth/platform availability; all required tests pass without silent skips."
+            "Schema4 proof capability; writerVersion2; actual native sync/locks/root guard; record/source CAS current."
           ]
         },
         {
           "order": 6,
-          "action": "Enable host-supplied qa version1 only after all S004 release gates pass. Reserve producer gate durably before each eligible launch. A provider binary/version/capability change disables new authoring until requalified, preserving already saved state and barriers.",
+          "action": "Enable host-supplied authoring only after all normal/recovery release checks and human S004 BUILD approval. Per launch reserve producer gate; per explicit recovery authorize a scoped current operation. Capability loss pauses only unsafe work while composer/status/recovery alternatives remain accessible; no bypass of physical execution proof/capacity/tool approval.",
           "rollbackable": false,
           "prerequisiteFlags": [
-            "Human S004 BUILD approval and final release qualification; schema4+sc4+provider capability current."
+            "Qualified installed provider version/binary, schema4 generation and sc4v2 capability current; end-to-end proofs complete."
           ]
         },
         {
           "order": 7,
-          "action": "For operational disablement, stop new authoring and let supported current readers/workers retain reconciliation and pending drafts. Never restore a pre-v4 database, strip qaState or drop a live gate while outcomes/receipts/children remain. Any downgrade/export needs separate verified recovery with all old/new ownership and process proofs; restoring a backup is not a routine feature toggle.",
+          "action": "Disablement stops new authoring while supported recovery/readers remain available. Do not downgrade schema4, restore old snapshots over live receipts, strip v2 audit, mark skipped as completed or delete a live process/gate. Recovery transfer creates verified independent storage/session and copies attachments before atomically moving selected never-started rows; staged pins and exact receipt reconciliation retain all source evidence.",
           "rollbackable": false,
           "prerequisiteFlags": [
-            "No blind replay or canonical outcome removal; safe retention and recovery policy."
+            "No data loss/blind replay; supported recovery and retention proofs."
           ]
         }
       ],
-      "backwardCompat": "No user message or schema/answer UI redesign. Existing provider authentication, permissions, legacy selection, ordinary outbox actions and capacity6 remain compatible on current readers. Existing public QueuedMessage retains its shape; internal continuation is private. All old v3 connections must be fenced and their actual processes quiescent before first Q&A. Schema4 is deliberately unreadable/writable to older plugins; code rollback after cutover cannot reopen it as v3. No Q&A head conversion/backfill, historical snapshot rewrite or automatic downgrade. Human recovery is not compatible by assertion: its open decision must govern any consumed-contract extension.",
+      "backwardCompat": "Ordinary user message shape, queue FIFO/capacity6, request/answer semantics, existing drafts/tabs/focus, immutable terminal decisions, tool permissions and workflow approvals remain compatibility requirements. Recovery is an approved intentional shared-contract evolution, not byte-identical new source under old qualification. Legacy v1 decode/default bindings preserve their existing normal behavior and reject all v2-only data; new recovery writes require v2/minReader2. Older binaries cannot write new canonical state or protected schema4. No automatic downgrade or generic-save loss of audit; fresh-chat escape is an explicit separate session and moves only never-started selected work. No zero-downtime claim for unproven old writer quiescence.",
       "zeroDowntime": false,
       "dataRewriteRequired": true
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Private continuation table beside existing user messages",
-        "oneLineSummary": "Extend the protected session queue with per-session gates and uniquely keyed internal deliveries, consuming canonical sc4 state.",
-        "approach": "Retain the existing ordinary messages schema/API and session-lease concurrency scope. Add a private per-session gate and continuation metadata table in the same SQLite database. Session heads remain sole response/draft authority. Queue selection and transactional acknowledge enforce the gate for every dispatch; internal continuation takes precedence within its own session, never becomes an editable/cancellable ordinary outbox message. Reconcile immutable sc4 terminal+ready intent into a deterministic unique continuation key. A protected Q&A-aware queue schema fences older v3 workers. Native provider delivery consumes existing run/resume/process contracts. Explicit blocked-delivery recovery remains a separately identified consumed-contract question rather than an invented transition.",
+        "name": "Private queue metadata with canonical recovery audit",
+        "oneLineSummary": "Keep ordinary messages unchanged; add private session gates, delivery attempts, recovery controls and transfer receipts beside them.",
+        "approach": "Smallest complete shape: consume approved sc1-sc5, retain canonical version2 head plus recovery events and existing ordinary message schema. In the same protected schema4 queue database, keep private producer/gates, unique logical outcome and per-attempt receipts, scoped recovery-control work and idempotent transfers. One transactional eligibility/claim path prevents ordinary dispatch overtaking a pending decision, uncertain process or unsettled recovery. UI controls use approved targeted commands; only host-acquired proof authorizes canonical delivery-changing recovery.",
         "pros": [
-          "Smallest complete runtime integration without changing the ordinary user-message wire shape or duplicating editable answers.",
-          "Database transactions can enforce one gate/lease/continuation claim per session and preserve existing cross-session capacity6.",
-          "Internal items cannot accidentally inherit ordinary resend/cancel/retry behavior; canonical file authority remains intact."
+          "Keeps internal delivery/recovery out of ordinary cancel/resend/retry actions.",
+          "Uses existing SQLite/process/file ownership surfaces without another daemon or persistence service.",
+          "Version2 canonical audit and distinct skipped disposition preserve immutable answers and recoverability."
         ],
         "cons": [
-          "Requires a unified eligibility/claim path across two queue item kinds and crash reconciliation across files/SQLite.",
-          "Protected migration and positive old-writer/process quiescence must be qualified; human recovery policy must be resolved before build."
+          "Needs explicit file/SQLite reconciliation and retention integration; proof/lease state must be exact.",
+          "Requires protected schema4/v2 migration and substantive native crash/recovery/transfer qualification."
         ],
         "costEstimate": "L"
       },
       {
         "id": "a2",
-        "name": "Discriminated items in the existing messages table",
-        "oneLineSummary": "Add an internal qa-continuation kind to every queue row and carry its metadata in the existing table.",
-        "approach": "Use the same canonical session state and protected cutover, but migrate messages to an explicit tagged union for user rows and internal continuation rows. A private session gate plus unique delivery key enforce precedence and claims; every existing queue reader, outbox mapper, retention operation, resend/cancel/retry command and runner must discriminate the new kind without treating Q&A delivery as a user message. Native processes and immutable terminal semantics remain the same.",
+        "name": "Tagged work in the existing message table",
+        "oneLineSummary": "Migrate every queued row into a user/outcome/recovery tagged union, with the same canonical v2 audit and scoped ownership.",
+        "approach": "Consume the same approved recovery state machine and versioned storage, but expand the existing messages table/API to represent ordinary messages, internal outcome attempts and recovery work. Keep gates/claims and transfers transactional. Every queue worker/outbox/filter/retry/cancel/dismiss/retention caller must discriminate all kinds without exposing internal actions as ordinary messages.",
         "pros": [
-          "One physical queue item table and unified lease sequence references.",
-          "Existing queue ordering and inspection machinery can be extended rather than joined."
+          "One physical queue-work table can reference all ordinary and internal work.",
+          "Can meet all recovery and ownership requirements with exhaustive consumer changes."
         ],
         "cons": [
-          "Touches every ordinary message consumer and increases the chance that resend/cancel/dismiss semantics duplicate or discard a terminal delivery.",
-          "More widespread API migration than a private continuation table despite unchanged user-facing requirements."
+          "Expands the compatibility surface of every ordinary message consumer and increases accidental retry/dismiss risk.",
+          "Does not reduce migration, process-proof or two-store crash obligations."
         ],
         "costEstimate": "L",
-        "reasonRejected": "Can meet all runtime criteria but unnecessarily broadens ordinary message/outbox/action APIs and increases internal-message replay risk. Does not eliminate sc2 recovery or protected-cutover obligations."
+        "reasonRejected": "Broader ordinary-message/API migration adds internal-action replay/dismiss risk without removing any recovery/durability obligation."
       }
     ],
     "chosenAlternative": "a1",
-    "openQuestions": [
-      "Delivery recovery policy (blocking before PLAN/build): sc2 currently makes delivery.blocked absorbing, but the HLD describes explicit human retry/cancellation of delivery. Should S004 first propose a narrowly scoped, separately approved sc2/HLD recovery amendment (recommended), defining new-attempt authorization, positive prior-process exit proof and explicit abandon semantics without changing the accepted terminal response; or retain blocked delivery as a permanent same-session fence requiring controlled manual recovery? No recovery transition, button, fabricated completion or automatic resend is authorized until this decision and any affected upstream approval are recorded."
-    ],
+    "openQuestions": [],
     "erDefinition": {
-      "id": "s4-delivery-ownership",
-      "narrative": "Shows the session-owned canonical outcome and its private queue gate/continuation receipt. File and SQLite records are correlated by full identity and resolutionId; they are reconciled rather than presented as one transaction.",
+      "id": "s4-outcome-recovery-ownership",
+      "narrative": "Canonical v2 state owns immutable outcomes and recovery events. The same logical delivery owns distinct attempts; separate control and transfer receipts coordinate recovery without granting an extra execution slot or moving running work.",
       "classes": {
         "ChatSession": {
           "description": "Canonical sc4 physical chat session; owns all Q&A records and one queue concurrency scope.",
@@ -882,6 +1115,23 @@
               "description": "At most one current ordinary or internal process owner.",
               "range": "SessionLease",
               "maximum_cardinality": 1
+            },
+            "recoveryEvents": {
+              "description": "Append-only canonical delivery-changing recovery audit in v2 head.",
+              "range": "QaRecoveryEvent",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            },
+            "recoveryControl": {
+              "description": "At most one active scoped recovery-control owner; separate from execution occupancy.",
+              "range": "RecoveryControl",
+              "maximum_cardinality": 1
+            },
+            "transfers": {
+              "description": "Zero or more explicit outbound transfer receipts, each with a separate destination session.",
+              "range": "RecoveryTransfer",
+              "multivalued": true,
+              "minimum_cardinality": 0
             }
           }
         },
@@ -930,6 +1180,12 @@
               "description": "Zero or one active epoch-fenced owner; historic receipt outlives live lease.",
               "range": "SessionLease",
               "maximum_cardinality": 1
+            },
+            "attempts": {
+              "description": "Distinct explicitly authorized attempts under the one immutable logical outcome key.",
+              "range": "DeliveryAttempt",
+              "multivalued": true,
+              "minimum_cardinality": 0
             }
           }
         },
@@ -942,141 +1198,456 @@
               "identifier": true
             }
           }
+        },
+        "QaRecoveryEvent": {
+          "description": "Canonical recoveryId/action/attempt correlation, atomically committed with resulting current delivery state; accepted answers stay unchanged.",
+          "attributes": {
+            "recoveryId": {
+              "description": "Idempotent source-scoped operation identity.",
+              "range": "string",
+              "identifier": true
+            },
+            "attempt": {
+              "description": "Optional new authorized attempt; skip/cancel need not create a process.",
+              "range": "DeliveryAttempt",
+              "maximum_cardinality": 1
+            }
+          }
+        },
+        "DeliveryAttempt": {
+          "description": "Immutable reservation/spawn/process/result evidence for one automatic or explicitly recovered attempt.",
+          "attributes": {
+            "attemptId": {
+              "description": "Unique identity under the logical outcome key.",
+              "range": "string",
+              "identifier": true
+            },
+            "executionOwner": {
+              "description": "At most one actual execution owner; old occupancy persists until verified exit.",
+              "range": "SessionLease",
+              "maximum_cardinality": 1
+            }
+          }
+        },
+        "RecoveryControl": {
+          "description": "Private scoped control actor for checking/stopping/saving recovery; not a second CLI execution lease.",
+          "attributes": {
+            "controlEpoch": {
+              "description": "Current control generation fences stale callbacks/authority.",
+              "range": "string",
+              "identifier": true
+            },
+            "priorExecution": {
+              "description": "Optional prior execution being inspected/stopped; not deleted merely by fencing.",
+              "range": "SessionLease",
+              "maximum_cardinality": 1
+            },
+            "event": {
+              "description": "Optional canonical delivery-changing event produced once by this operation.",
+              "range": "QaRecoveryEvent",
+              "maximum_cardinality": 1
+            }
+          }
+        },
+        "RecoveryTransfer": {
+          "description": "Idempotent transfer of explicitly selected never-started messages to a separately owned chat with destination attachment copies.",
+          "attributes": {
+            "recoveryId": {
+              "description": "Stable transfer identity.",
+              "range": "string",
+              "identifier": true
+            },
+            "destinationSessionId": {
+              "description": "Independent destination identity; never aliases uncertain old native session.",
+              "range": "string"
+            },
+            "attachmentCopies": {
+              "description": "Owned destination file references synchronized before queue move.",
+              "range": "string",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
         }
       }
     },
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "S004-specific states consume the approved HLD recovery UX: read-only accepted answers, separate icon-only recovery controls, ongoing operation status and a usable composer/outbox. Static icons stand in for production monochrome vector controls; accessible names/tooltips and action conditions are specified. Transfer selection is explicit, not an automatic move of running work.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "S004 — delivery recovery inside existing chat",
+          "description": "Runtime contract mock; normal pending question controls/layout remain the approved S002 widget.",
+          "wrap": true,
+          "weight": "bolder"
+        },
+        {
+          "type": "TextBlock",
+          "text": "State E — recorded answer, delivery needs attention",
+          "description": "The immutable decision remains visible while the external delivery result is uncertain.",
+          "wrap": true
+        },
+        {
+          "type": "Container",
+          "description": "Existing inline outcome widget with a dedicated recovery action row and status message.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Submitted — delivery not confirmed",
+              "description": "Does not claim delivery failure or success merely from a timeout.",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "Your recorded answers are unchanged. Retry safely, stop the old agent, skip sending this outcome, or restart the agent session.",
+              "description": "Explains distinct recovery choices and preserves original outcome.",
+              "wrap": true
+            },
+            {
+              "type": "ActionSet",
+              "description": "Recovery action row; production action availability and confirmation are derived from current host-owned state/process proof.",
+              "actions": [
+                {
+                  "type": "Action.Submit",
+                  "title": "↻",
+                  "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Retry delivery. Explicitly authorize a new attempt of the same recorded response after prior-process proof. Explain possible duplicate external effects when earlier acceptance is unknown."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "■",
+                  "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Stop and recover. Stop only the owned process, verify exit and update recovery status; never presume success from a timer."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "↠",
+                  "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Skip delivery and continue. Explicitly record that this outcome will not be redelivered, then continue queued chat once prior process exit is proved. This does not cancel/change the accepted answer."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "⟳",
+                  "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Restart agent session. After verified stop/exit, start a fresh native context in this chat using preserved history and decision; no inherited tool grant."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "＋",
+                  "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Recover in a new chat. If old native work cannot be proven safe, open a separately owned chat/session. Ask which never-started queued messages to transfer; leave running work and original audit untouched."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Input.Text",
+          "id": "recovery-composer",
+          "isMultiline": true,
+          "label": "Message",
+          "placeholder": "Keep typing; your messages remain queued.",
+          "description": "Existing composer remains usable throughout recovery; a delayed delivery does not discard or disable drafting."
+        },
+        {
+          "type": "TextBlock",
+          "text": "Queued messages: 2 · Waiting for your recovery choice",
+          "description": "Existing outbox explains order and retains messages.",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "State F — stop/recovery in progress",
+          "description": "A recovery operation has an actual owner and does not become a second operation after a UI timeout.",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Stopping the previous agent… checking process exit. Your text and recorded answer are retained.",
+          "description": "Visible asynchronous status; late callbacks remain scoped to this attempt.",
+          "wrap": true
+        },
+        {
+          "type": "ActionSet",
+          "description": "While an operation is unsettled, status/retry inspection and separate recovery-chat escape remain available; duplicate dispatch actions are coalesced by recoveryId.",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "↻",
+              "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Check recovery status. Refresh actual operation status; do not launch a duplicate attempt."
+            },
+            {
+              "type": "Action.Submit",
+              "title": "＋",
+              "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Recover in a new chat. Offer the separate-session escape if stopping/observation cannot complete."
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "State G — delivery deliberately skipped",
+          "description": "Explicit non-delivery is distinct from a user cancelling the original question or the agent receiving an answer.",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Submitted — delivery skipped by you · Queued chat can continue",
+          "description": "The original recorded answer remains immutable; status never says Delivered.",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "State H — unanswered request cannot proceed",
+          "description": "No terminal user decision has been recorded; request cancellation is still meaningful.",
+          "wrap": true
+        },
+        {
+          "type": "ActionSet",
+          "description": "An unanswered invalid/stalled request exposes cancellation and safe escape, without rewriting a prior accepted decision.",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "×",
+              "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Cancel request. Explicitly cancel this unanswered group; verify producer safety and record the cancelled outcome/disposition before advancing queued chat."
+            },
+            {
+              "type": "Action.Submit",
+              "title": "■",
+              "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Stop and recover. Verify the owned producer ends; preserve valid question/draft data."
+            },
+            {
+              "type": "Action.Submit",
+              "title": "＋",
+              "description": "Icon-only monochrome theme-inheriting control. Tooltip and accessible name: Recover in a new chat. Provide a safe separately owned chat if the original producer cannot be recovered."
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "State I — recover in a new chat",
+          "description": "Independent destination conversation with explicit queue transfer; original uncertain work remains auditable.",
+          "wrap": true,
+          "weight": "bolder"
+        },
+        {
+          "type": "TextBlock",
+          "text": "The previous agent may still be running. A new chat will use a separate agent session. Only messages you select below will move.",
+          "description": "Does not pretend old execution stopped or silently resume its native handle.",
+          "wrap": true
+        },
+        {
+          "type": "Input.ChoiceSet",
+          "id": "recovery-transfer-selection",
+          "label": "Never-started queued messages to move (optional)",
+          "isMultiSelect": true,
+          "choices": [
+            {
+              "title": "First queued message · 1 attachment",
+              "value": "queued-1"
+            },
+            {
+              "title": "Second queued message",
+              "value": "queued-2"
+            }
+          ],
+          "description": "No selection prechecked. Production lists only currently eligible never-started queue rows and rechecks them atomically after destination/attachment preparation."
+        },
+        {
+          "type": "ActionSet",
+          "description": "One explicit, idempotent transfer/recovery gesture. Attachments are copied into destination custody before source rows move.",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "＋",
+              "description": "Icon-only monochrome control. Tooltip and accessible name: Recover in a new chat. Create one destination and move only selected still-eligible messages; do not move running work."
+            }
+          ]
+        }
+      ]
+    },
     "sequenceDefinition": {
-      "id": "s4-serial-outcome-delivery",
-      "narrative": "Shows the continuous per-session gate across producer exit, file/SQLite reconciliation and one native continuation. Each persistence arrow is a separate commit; uncertainty retains the gate rather than authorizing replay.",
+      "id": "s4-delivery-recovery-transfer",
+      "narrative": "Normal delivery and conditional recovery share a continuously scoped queue gate. Each arrow is a separate file/SQLite/process boundary; failure pauses unsafe dispatch while keeping recovery actions usable. The recovery branch applies only when normal delivery is unconfirmed/failed, never to silently resend a completed outcome.",
       "participants": [
         {
-          "id": "user",
-          "label": "User / existing widget",
-          "description": "Explicit group actions and ordinary chat composer; no admission/grant authority."
+          "id": "ui",
+          "label": "Existing widget / composer",
+          "description": "Targeted explicit human commands and retained local text; no ownership/approval authority."
         },
         {
           "id": "host",
-          "label": "Extension host / queue owner",
-          "description": "Checks origin/current epoch and consumes existing sc2/sc3/sc4 contracts."
+          "label": "Host coordinator",
+          "description": "Validates current view/revision, trusted proof and normal/recovery state."
         },
         {
           "id": "queue",
-          "label": "Protected SQLite queue v4",
-          "description": "Private producer/gate/continuation metadata; one lease per session and capacity6."
+          "label": "Protected schema4 queue",
+          "description": "Private gates, execution/control ownership, attempts and transfer receipts; capacity6."
         },
         {
           "id": "head",
-          "label": "Canonical sc4 session head",
-          "description": "Immutable request/outcome and delivery state published durably under file lock."
+          "label": "Canonical session files",
+          "description": "Strict v1/v2 decoding, immutable decisions and atomic v2 recovery audit."
         },
         {
           "id": "cli",
-          "label": "Existing provider CLI",
-          "description": "Originating native session; locally installed CLI/OAuth, process/terminal proof required."
+          "label": "Scoped native CLI process",
+          "description": "Originating or explicitly restarted/fresh native session; actual exit proof."
+        },
+        {
+          "id": "files",
+          "label": "Attachment storage",
+          "description": "Owned source and synchronized destination attachment copies."
         }
       ],
       "messages": [
         {
           "from": "host",
           "to": "queue",
-          "label": "Claim ordinary lease; durably reserve producer gate",
-          "description": "Gate exists before requesting Q&A authoring or starting a producing CLI; all competing ordinary claims check it transactionally."
+          "label": "Claim turn + reserve producer gate",
+          "description": "Durable reservation before authoring/native spawn; same-session ordinary work cannot overtake."
         },
         {
           "from": "host",
           "to": "cli",
-          "label": "Run with qualified qa v1 and native origin binding",
-          "description": "Existing adapter and process owner; no additional tool or approval authority."
+          "label": "Run with qualified Q&A capability",
+          "description": "Existing provider/OAuth/permission/session locks; no new authority."
         },
         {
           "from": "cli",
           "to": "host",
-          "label": "Bounded request candidate; later matching terminal + exit",
-          "description": "Stage immutable validated candidate under current producer epoch; neither parser nor candidate grants canonical admission."
-        },
-        {
-          "from": "user",
-          "to": "queue",
-          "label": "Send ordinary messages while answering",
-          "description": "Existing queue keeps FIFO; same-session gate prevents dispatch, unrelated chats retain existing capacity."
+          "label": "Candidate; matching terminal + actual exit",
+          "description": "Stage nonactionable bounded candidate; canonical admission follows trusted terminal+exit proof."
         },
         {
           "from": "host",
           "to": "head",
-          "label": "Admit + activate using verified producer proof",
-          "description": "Existing sc2 host port/sc4 synchronization; pending becomes editable only after trusted terminal and positive process departure."
+          "label": "Admit/activate pending under sc4 lock",
+          "description": "Use v2 production capability after schema4 cutover; preserve legacy decode and immutable request."
         },
         {
           "from": "host",
           "to": "queue",
-          "label": "Install pending gate; finish producer lease",
-          "description": "Never release original work while a valid question lacks a durable gate."
+          "label": "Install pending gate; release ended producer execution",
+          "description": "No eligibility gap; composer sends normal FIFO messages into queue."
         },
         {
-          "from": "user",
-          "to": "head",
-          "label": "Explicit Submit / Reject / Cancel through owned sc3/sc2",
-          "description": "Host validates and commits immutable terminal plus ready delivery together; drafts/actions never dispatch directly."
-        },
-        {
-          "from": "host",
-          "to": "queue",
-          "label": "Upsert unique internal key; claim outcome lease",
-          "description": "Canonical ready intent repairs missing SQLite row idempotently; private continuation takes same-session precedence."
+          "from": "ui",
+          "to": "host",
+          "label": "Explicit group Submit / Reject / Cancel",
+          "description": "Existing answer semantics, validation and actual-work retry tail retained."
         },
         {
           "from": "host",
           "to": "head",
-          "label": "Commit launch-intent(attemptId)",
-          "description": "sc4 CAS and fsync before external action."
+          "label": "Commit immutable outcome + ready intent",
+          "description": "Atomic durable decision; no provider dispatch from browser."
         },
         {
           "from": "host",
           "to": "queue",
-          "label": "Persist launch reservation; recheck epoch/binding",
-          "description": "No live transaction held over file I/O or provider work."
+          "label": "Reconcile root outcome key and current attempt",
+          "description": "One logical outcome; separate immutable attempt receipts."
+        },
+        {
+          "from": "host",
+          "to": "head",
+          "label": "Persist launch-intent before external action",
+          "description": "Current revision/epoch and origin binding required."
         },
         {
           "from": "host",
           "to": "cli",
-          "label": "Resume exact originating native session with canonical outcome",
-          "description": "shouldSpawn checks owner immediately before launch; no unrelated model/session retargeting."
+          "label": "Dispatch exact canonical outcome under owned execution",
+          "description": "shouldSpawn and process/session lock recheck current authority."
         },
         {
           "from": "cli",
           "to": "host",
-          "label": "onSpawn receipt; correlated success + actual exit",
-          "description": "Possible spawn without receipt is uncertain; missing PID is not no-child proof.",
-          "note": "On ambiguous delivery retain gate and show needs attention; no automatic second prompt."
+          "label": "Verified success + exit OR failure/uncertainty",
+          "description": "Success can complete; unconfirmed work retains occupancy and exposes recovery."
+        },
+        {
+          "from": "host",
+          "to": "ui",
+          "label": "Delivery status + available recovery controls",
+          "description": "Accepted answers remain read-only; composer/outbox and safe actions remain usable."
+        },
+        {
+          "from": "ui",
+          "to": "host",
+          "label": "Status / Stop / explicit retry, skip or restart",
+          "description": "Status does not mutate delivery; Stop does not authorize resend.",
+          "note": "Conditional recovery branch only: never auto-resend a completed or uncertain attempt."
         },
         {
           "from": "host",
           "to": "queue",
-          "label": "Persist process/terminal receipt",
-          "description": "Keep process owner if metadata write fails; retry bookkeeping only."
+          "label": "Acquire control fence; retain old execution occupancy",
+          "description": "Current control owner inspects/coordinates exact old process; no extra native slot."
+        },
+        {
+          "from": "host",
+          "to": "cli",
+          "label": "Stop owned process if chosen; verify departure",
+          "description": "Unknown/reused/unowned process cannot be signalled or assumed dead; independent-chat escape remains available."
         },
         {
           "from": "host",
           "to": "head",
-          "label": "Commit running, then completed with verified evidence",
-          "description": "Accepted terminal remains identical; do not report completed from mere EOF or process exit."
+          "label": "V2 migrate if needed; atomic event + new attempt or skipped",
+          "description": "Original response/hash/resolution unchanged; duplicate recoveryId returns same result."
         },
         {
           "from": "host",
           "to": "queue",
-          "label": "CAS clear matching gate and finish outcome lease",
-          "description": "A newly requested Q&A installs its successor gate before old work finishes; old callbacks cannot clear it."
+          "label": "Reconcile current generation and receipt",
+          "description": "Only current completed/skipped plus safe process proof can release its matching gate."
         },
         {
-          "from": "queue",
+          "from": "host",
+          "to": "cli",
+          "label": "Explicit retry/restart only if authorized and safe",
+          "description": "Skip makes no provider call; restart creates a documented fresh binding, never inherited grants."
+        },
+        {
+          "from": "ui",
           "to": "host",
-          "label": "Admit next eligible ordinary message",
-          "description": "Same-session FIFO resumes after outcome completion; other sessions were never globally blocked."
+          "label": "Recover in a new chat + selected unstarted rows",
+          "description": "Independent-session escape if original execution proof is unavailable."
+        },
+        {
+          "from": "host",
+          "to": "queue",
+          "label": "Reserve stable destination/transfer and pin staging",
+          "description": "Source executing work stays in its own scope; duplicate control gets same destination."
+        },
+        {
+          "from": "host",
+          "to": "head",
+          "label": "Persist/synchronize destination chat",
+          "description": "No dispatch or view switch from merely staged files."
+        },
+        {
+          "from": "host",
+          "to": "files",
+          "label": "Validate/copy selected attachments into destination; sync",
+          "description": "No dangling reference into source directory; source remains pinned during preparation."
+        },
+        {
+          "from": "host",
+          "to": "queue",
+          "label": "Atomic recheck + destination inserts + source row removal",
+          "description": "Only unchanged never-started selections move; source/receipt keys enforce idempotence."
+        },
+        {
+          "from": "host",
+          "to": "ui",
+          "label": "Confirm destination/receipt or retain source and retry actions",
+          "description": "Switch only after confirmed commit; late callbacks cannot duplicate/move new work."
         }
       ]
     },
     "adherence": {
       "dimensions": [
+        "ux",
         "diagram-er",
         "diagram-sequence",
         "functional-coverage"
@@ -1089,7 +1660,7 @@
         "s2",
         "s3"
       ],
-      "findings": "s1: consume sc1/sc2/sc5 unchanged: closed schemas, independent256KiB bounds, logical identity+hash, one unresolved, terminal immutability, resolution uniqueness, host-only admit/activate/delivery, bounded opt-in assistant transport and checkpoints. Qualified779/20 files; actual native CLI delivery explicitly deferred. s2: consume targeted sc3 and native widget/controller: group Submit/Reject/Cancel, owned read-only latch, one actual mutation tail through retry deadlines, immutable terminal and draft overlays/focus. Qualified967/29 files; no provider/storage production authoring. s3: consume sc4 file-capability, physical routing/retention, real fsync publication, immutable anchors and normal async restore; no get/save emulation or timestamp reconciliation. Final correction validates physical committed NDJSON prefix before read/save/mutate/repair, including orphan/torn-tail evidence preservation. Completed approved-with-override;1055/45-file qualification adc04f0a-eac1-41b4-aa57-bc470c89f5e0 on67a3590ae,88 frozen sources,17SIGKILL+15exception cases, p95 input29.6/tab35/hostack181.95ms. S004 must preserve all affected tests, committed-prefix fix, phase semantics, unknown-version refusal and full-session resolution uniqueness. All predecessors intentionally withhold production authoring and native dispatch; S004 adds operational integration, not alternative answer/UI/storage authority. Existing per-session queuev3 concurrency6 and independent tool permissions/workflow approvals remain authoritative. Compatibility marker alone is insufficient to fence pre-feature writers; native provider delivery, final cutover and old-writer quiescence are S004 obligations. No installed VSCodeGUI/physical-power-loss/exactly-once external execution claim is inherited.",
+      "findings": "s1: consume sc1/sc2/sc5 unchanged: closed schemas, independent256KiB bounds, logical identity+hash, one unresolved, terminal immutability, resolution uniqueness, host-only admit/activate/delivery, bounded opt-in assistant transport and checkpoints. Qualified779/20 files; actual native CLI delivery explicitly deferred. s2: consume targeted sc3 and native widget/controller: group Submit/Reject/Cancel, owned read-only latch, one actual mutation tail through retry deadlines, immutable terminal and draft overlays/focus. Qualified967/29 files; no provider/storage production authoring. s3: consume sc4 file-capability, physical routing/retention, real fsync publication, immutable anchors and normal async restore; no get/save emulation or timestamp reconciliation. Final correction validates physical committed NDJSON prefix before read/save/mutate/repair, including orphan/torn-tail evidence preservation. Completed approved-with-override;1055/45-file qualification adc04f0a-eac1-41b4-aa57-bc470c89f5e0 on67a3590ae,88 frozen sources,17SIGKILL+15exception cases, p95 input29.6/tab35/hostack181.95ms. S004 must preserve all affected tests, committed-prefix fix, phase semantics, unknown-version refusal and full-session resolution uniqueness. All predecessors intentionally withhold production authoring and native dispatch; S004 adds operational integration, not alternative answer/UI/storage authority. Existing per-session queuev3 concurrency6 and independent tool permissions/workflow approvals remain authoritative. Compatibility marker alone is insufficient to fence pre-feature writers; native provider delivery, final cutover and old-writer quiescence are S004 obligations. No installed VSCodeGUI/physical-power-loss/exactly-once external execution claim is inherited. Approved HLD recovery revision6 is now the authority for S004: preserve v1 behavior as a compatibility lane, add closed v2 recovery semantics and explicit minimum-reader fencing, update the pure reference and physical validator consistently, extend targeted controls and requalify all touched consumers. These deliberate shared-contract implementation/migration deltas are now specified by the HLD, not invented inside S004. Existing S001-S003 approval/test evidence covers original frozen versions only; new qualification must prove the evolved code and retain historical evidence. No retroactive passing claim. The user's permanent-block option is rejected; every failed/uncertain/pending recovery state has supported status/stop/retry/skip/restart/cancel/fresh-chat routes.",
       "sources": [
         "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/BUILD.md",
         "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/TESTS.md",
@@ -1109,6 +1680,11 @@
         "kind": "diagram-mermaid",
         "relPath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/er-model.html",
         "title": "ER model"
+      },
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/ux-mock.html",
+        "title": "UX mock"
       },
       {
         "kind": "diagram-mermaid",
@@ -1131,68 +1707,50 @@
     },
     {
       "id": "c3",
-      "kind": "prior-artifact",
-      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/BUILD.md"
+      "kind": "analyze-bundle",
+      "ref": "S004 recovery transfer/process analysis",
+      "quotedText": "Multi-turn analysis located AttachmentStore/createAttachmentStore, seven inferred callers including extension/tests, observeProcess/processDeparted and createQaFileBinding. Graph coverage incomplete; direct source checks confirm attachment refs point into per-session directories and removeSession can delete them. New transfer must copy destination custody before source queue removal; no existing atomic recovery transfer is claimed."
     },
     {
       "id": "c4",
       "kind": "prior-artifact",
-      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/BUILD.md"
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/BUILD.md"
     },
     {
       "id": "c5",
       "kind": "prior-artifact",
-      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/BUILD.md"
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/BUILD.md"
     },
     {
       "id": "c6",
-      "kind": "code",
-      "ref": "src/shared/chat-qa-state.ts:58"
+      "kind": "prior-artifact",
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/BUILD.md"
     },
     {
       "id": "c7",
-      "kind": "code",
-      "ref": "vscode-plugin/src/chat/chat-queue-store.ts:203"
+      "kind": "stakeholder",
+      "ref": "User recovery decision, 2026-12-11",
+      "quotedText": "chat shouldn't get blocked for any reason, there has to be a proper recovery"
     },
     {
       "id": "c8",
-      "kind": "code",
-      "ref": "vscode-plugin/src/chat/chat-queue-setup.ts:103"
-    },
-    {
-      "id": "c9",
-      "kind": "code",
-      "ref": "vscode-plugin/src/extension.ts:969"
-    },
-    {
-      "id": "c10",
       "kind": "step-output",
       "ref": "s4"
     },
     {
-      "id": "c11",
+      "id": "c9",
       "kind": "step-output",
       "ref": "s5"
     },
     {
-      "id": "c12",
+      "id": "c10",
       "kind": "step-output",
       "ref": "s6"
     },
     {
-      "id": "c13",
+      "id": "c11",
       "kind": "step-output",
       "ref": "s7"
-    },
-    {
-      "id": "c14",
-      "kind": "step-output",
-      "ref": "s3"
-    },
-    {
-      "id": "c15",
-      "kind": "prior-artifact",
-      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/qualification.json"
     }
   ]
 }

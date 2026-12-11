@@ -256,6 +256,9 @@ export interface LockFileRecord {
   readonly cliPid: number | null;
   /** The extension host that took the lease. */
   readonly hostPid: number;
+  /** ISSUE-056392991699e275: hostPid's pid-bound identity ('<pid>@<startedAt>'); null on a lock
+   * written before it existed or by a host that could not read its identity. */
+  readonly hostStartedAt?: string | null | undefined;
   /** cliPid's process start time (processStartTime), when the platform reports one. */
   readonly startedAt: number | null;
   /** Unique per lease: tells two leases of one host apart, so a lease only ever removes its own file. */
@@ -368,7 +371,7 @@ export function defaultProcessStartTime(pid: number): number | undefined {
 const lockFileName = (sessionId: string): string => `${sessionId.replace(/[^A-Za-z0-9_-]/g, '_')}.lock`;
 
 
-function parseRecord(text: string): LockFileRecord | undefined {
+export function parseRecord(text: string): LockFileRecord | undefined {
   try {
     const r = JSON.parse(text) as Partial<LockFileRecord>;
     if (typeof r.hostPid !== 'number') return undefined;
@@ -376,6 +379,7 @@ function parseRecord(text: string): LockFileRecord | undefined {
       sessionId: String(r.sessionId),
       cliPid: typeof r.cliPid === 'number' ? r.cliPid : null,
       hostPid: r.hostPid,
+      hostStartedAt: typeof r.hostStartedAt === 'string' ? r.hostStartedAt : null,
       startedAt: typeof r.startedAt === 'number' ? r.startedAt : null,
       token: typeof r.token === 'string' ? r.token : '',
       output:

@@ -21,6 +21,7 @@ import {
   type LockFileRecord,
   LockWaitAborted,
   LockWaitSuperseded,
+  parseRecord,
   runLeased,
   stopProcess,
   type LockFs,
@@ -586,4 +587,16 @@ test('the lock file is never rewritten after it is created; holder details live 
   await tick(30);
   assert.deepEqual(readdirSync(dir), [], 'no lock file or sidecar left');
   assert.deepEqual(l.error, [], 'no false error');
+});
+
+// ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t2): the lock's host identity field.
+test('session-lock: parseRecord accepts a lock without hostStartedAt (null) and round-trips one with it', () => {
+  const legacy = { sessionId: 's1', cliPid: null, hostPid: 9576, startedAt: null, token: '9576-a-0-x', output: null };
+  assert.equal(parseRecord(JSON.stringify(legacy))?.hostStartedAt, null, 'a pre-fix lock parses with hostStartedAt null');
+  assert.equal(parseRecord(JSON.stringify({ ...legacy, hostStartedAt: 42 }))?.hostStartedAt, null, 'a non-string value is no identity');
+  const identity = '9576@linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:6826';
+  const rec = parseRecord(JSON.stringify({ ...legacy, hostStartedAt: identity }));
+  assert.equal(rec?.hostStartedAt, identity);
+  assert.deepEqual(parseRecord(JSON.stringify(rec)), rec, 'round-trips');
+  assert.equal(parseRecord(JSON.stringify({ sessionId: 's1' })), undefined, 'still requires a numeric hostPid');
 });

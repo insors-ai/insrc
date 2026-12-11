@@ -310,6 +310,10 @@ export interface LiveTurn {
     readonly qaMode?: 1 | 'blocked' | undefined;
   } | undefined;
   readonly ownerHostPid: number;
+  /** ISSUE-056392991699e275: the owner window's pid-bound identity ('<pid>@<startedAt>', see
+   * formatOwnerIdentity), written and cleared together with ownerHostPid. Absent on records written
+   * before it existed or by a window that could not read its identity (legacy: bare pid probe). */
+  readonly ownerHostStartedAt?: string | undefined;
   readonly pid?: number | undefined;
   readonly startedAt?: number | null | undefined;
   /** Transcript rows persisted when this cursor was last saved — the observer truncates back to

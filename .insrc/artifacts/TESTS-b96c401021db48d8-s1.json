@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 20,
-        "contentHash": "a1613d98c80b1b47a095f2e682aa2d3249fb72700fcc1ce9356c710ec893e5eb",
-        "at": "2026-12-11T16:02:40.624Z",
+        "number": 21,
+        "contentHash": "44ec4c3e86dca07f1ef84066cabf173f172d134782e3d7a48a5b0a5a8e484263",
+        "at": "2026-12-11T16:08:45.716Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-11T16:02:40.299Z",
+    "updatedAt": "2026-12-11T16:08:45.465Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 20
+    "revision": 21
   },
   "body": {
     "tasks": [
@@ -1359,8 +1359,8 @@
       },
       {
         "taskId": "t14",
-        "commit": "bad28f10b",
-        "ranAt": "2026-12-11T16:02:40.299Z",
+        "commit": "0d06b5471",
+        "ranAt": "2026-12-11T16:08:45.465Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1417,7 +1417,7 @@
             "file": "scripts/__tests__/wsl-direct-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 47328,
+            "durationMs": 48017,
             "titles": [
               {
                 "title": "Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports",

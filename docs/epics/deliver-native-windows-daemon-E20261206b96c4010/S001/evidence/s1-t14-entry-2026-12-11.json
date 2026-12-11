@@ -94,7 +94,7 @@
     "src/shared/owned-node-runtime.ts": "bd622b036f39e91b76d5bced96502aa156bcdab182a37b08ecf3799bb6a70ba1",
     "src/daemon/source-predecessor.ts": "ebf4ab8a25db9b5082b95f17bf65b9812533e0f067d4cc475e3267c10e9b765a",
     "scripts/package-wsl-entry-owner.mjs": "42e2ddf13ae6fa8b8639d4cddef860112f64f0b34f0231f0c5b8f4d82a4c6216",
-    "scripts/__tests__/wsl-direct-entry.test.ts": "4c3a1161564ea4ad773d7197bf3469ba4173e48a0d2e53c33176aa359f9e3159"
+    "scripts/__tests__/wsl-direct-entry.test.ts": "884d1650be37b8429ab71a09e71f2997101b23604bbc3c0e3e974baed6cbdbf6"
   },
   "limits": [
     "Linux-host modeled Windows/artifact observation ports; no live Windows qualification",
@@ -162,5 +162,47 @@
     "passed": true,
     "mappedCases": 8,
     "typecheckClean": true
+  },
+  "storeSentinelFollowup": {
+    "runId": "84af6e90-9037-4d7e-9cff-1a32d882ff8a",
+    "results": [
+      {
+        "file": "scripts/__tests__/wsl-direct-entry.test.ts",
+        "childId": "c336fc00-48ab-4658-be9b-5454617a30ef",
+        "log": ".insrc/tmp/test-harness/runs/84af6e90-9037-4d7e-9cff-1a32d882ff8a/0-scripts___tests___wsl-direct-entry.test.ts.log",
+        "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/84af6e90-9037-4d7e-9cff-1a32d882ff8a/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 8,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "controls": "Both real graph/store and lance/conn imports trigger STORE_IMPORT_SENTINEL before evaluation in positive-control subprocesses. Unprepared entries and real admitted MCP have no store-import trace.",
+    "priorRegisteredAssessment": {
+      "sourceCommit": "0d06b5471",
+      "passed": false,
+      "testsPassed": true,
+      "typecheckClean": true,
+      "finding": "Explicit store-import sentinel missing; file absence alone is insufficient.",
+      "resolution": "Added actual graph/Lance load hooks and positive controls."
+    }
   }
 }

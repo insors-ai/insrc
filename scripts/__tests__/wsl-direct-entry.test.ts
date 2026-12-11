@@ -25,9 +25,12 @@ async function application(f:Fixture,entry:'cli/index'|'bin/insrc-mcp'|'bin/insr
  await packageWslEntryOwner({sourceRoot:resolve('.'),installationRoot:f.seed,runtimeRoot:f.distribution,factorySource:ownerFactory(m.config),signingKey:key()});
  return {m,target};
 }
+const storeModules=['out/db/graph/store.js','out/db/lance/conn.js'].map(url);
+// Throw before module evaluation, so positive controls cannot open a store.
+function storeLoadSentinel(trace:string){return `load(target,ctx,next){if(${JSON.stringify(storeModules)}.includes(target)){appendFileSync(${JSON.stringify(trace)},target+'\\n');throw Error('STORE_IMPORT_SENTINEL');}if(target.endsWith('.node'))appendFileSync(${JSON.stringify(trace)},target+'\\n');return next(target,ctx);}`;}
 function loadSentinel(f:Fixture,entries:string[],trace:string){
  const preload=join(f.root,'load-sentinel.mjs');
- writeFileSync(preload,`import{registerHooks}from'node:module';import{appendFileSync}from'node:fs';const entries=${JSON.stringify(entries.map(url))};registerHooks({resolve(specifier,ctx,next){if(entries.includes(ctx.parentURL)&&/logger|session-bootstrap|server\\.js|app\\.js|services|ink|react|bootstrap-body|recovery-body/.test(specifier))appendFileSync(${JSON.stringify(trace)},specifier+'\\n');return next(specifier,ctx);},load(target,ctx,next){if(target.endsWith('.node'))appendFileSync(${JSON.stringify(trace)},target+'\\n');return next(target,ctx);}});`);
+ writeFileSync(preload,`import{registerHooks}from'node:module';import{appendFileSync}from'node:fs';const entries=${JSON.stringify(entries.map(url))};registerHooks({resolve(specifier,ctx,next){if(entries.includes(ctx.parentURL)&&/logger|session-bootstrap|server\\.js|app\\.js|services|ink|react|bootstrap-body|recovery-body/.test(specifier))appendFileSync(${JSON.stringify(trace)},specifier+'\\n');return next(specifier,ctx);},${storeLoadSentinel(trace)}});`);
  return preload;
 }
 
@@ -37,6 +40,11 @@ test('Unprepared direct CLI MCP recovery and native probes refuse before actual 
   const trace=join(f.root,'load-trace'),preload=loadSentinel(f,entries,trace);
   for(const entry of entries){const r=exec(f,resolve(entry),['inspect',f.home,f.seed,join(f.distribution,'bin/node')],preload);assert.notEqual(r.status,0,entry);assert.match(r.stderr,/Authenticated WSL installed owner is unavailable/,entry);assert.equal(r.stdout,'');}
   assert.equal(existsSync(trace),false);assert.equal(existsSync(f.fakeTrace),false);
+  for(const store of storeModules){
+   const control=spawnSync(join(f.distribution,'bin/node'),['--import',preload,'--input-type=module','-e',`await import(${JSON.stringify(store)});`],{env:env(f),encoding:'utf8',timeout:10000});
+   assert.notEqual(control.status,0);assert.match(control.stderr,/STORE_IMPORT_SENTINEL/);
+  }
+  assert.deepEqual(readFileSync(trace,'utf8').trim().split('\n'),storeModules);
  }finally{f.clean();}
 });
 
@@ -74,14 +82,15 @@ print(json.dumps({'exit':os.waitstatus_to_exitcode(status),'output':data.decode(
 
 test('Signed MCP runs the real logger session and SDK server with clean stdio and no daemon',linuxOptions,async()=>{
  const f=ownedSourceFixture();try{
-  const {m,target}=await application(f,'bin/insrc-mcp');const trace=join(f.root,'mcp-imports'),preload=join(f.root,'actual-mcp-modules.mjs');
+  const {m,target}=await application(f,'bin/insrc-mcp');const trace=join(f.root,'mcp-imports'),storeTrace=join(f.root,'mcp-store-imports'),preload=join(f.root,'actual-mcp-modules.mjs');
   // Resolve real application modules while sharing the independently packaged
   // core/context instance. No logger/session/server implementation is mocked.
-  writeFileSync(preload,`import{registerHooks}from'node:module';import{appendFileSync}from'node:fs';registerHooks({resolve(specifier,ctx,next){if(/wsl-entry-(admission|context)\\.js$/.test(specifier))return{url:${JSON.stringify(url(join(f.seed,'out/shared/'))+'/')}+specifier.split('/').at(-1),shortCircuit:true};if(ctx.parentURL===${JSON.stringify(url(target))}&&['../shared/logger.js','../mcp/session-bootstrap.js','../mcp/server.js'].includes(specifier)){appendFileSync(${JSON.stringify(trace)},specifier+'\\n');return{url:new URL(specifier,${JSON.stringify(url(resolve('out/bin/insrc-mcp.js')))}).href,shortCircuit:true};}return next(specifier,ctx);}});`);
+  writeFileSync(preload,`import{registerHooks}from'node:module';import{appendFileSync}from'node:fs';registerHooks({resolve(specifier,ctx,next){if(/wsl-entry-(admission|context)\\.js$/.test(specifier))return{url:${JSON.stringify(url(join(f.seed,'out/shared/'))+'/')}+specifier.split('/').at(-1),shortCircuit:true};if(ctx.parentURL===${JSON.stringify(url(target))}&&['../shared/logger.js','../mcp/session-bootstrap.js','../mcp/server.js'].includes(specifier)){appendFileSync(${JSON.stringify(trace)},specifier+'\\n');return{url:new URL(specifier,${JSON.stringify(url(resolve('out/bin/insrc-mcp.js')))}).href,shortCircuit:true};}return next(specifier,ctx);},${storeLoadSentinel(storeTrace)}});`);
   const client=new Client({name:'s1-direct-entry',version:'1'}),transport=new StdioClientTransport({command:join(f.distribution,'bin/node'),args:['--import',preload,target],env:env(f),stderr:'pipe'});
   let stderr='';transport.stderr?.on('data',chunk=>{stderr+=String(chunk);});
   try{await client.connect(transport);await client.ping();assert.ok((await client.listTools()).tools.some(t=>t.name==='insrc_schema'));}finally{await client.close();}
   assert.deepEqual(readFileSync(trace,'utf8').trim().split('\n'),['../shared/logger.js','../mcp/session-bootstrap.js','../mcp/server.js']);
+  assert.equal(existsSync(storeTrace),false,'real MCP must not import graph/Lance store modules or load native bindings');
   assert.doesNotMatch(stderr,/fatal|unqualified|WSL admission refused/);assert.equal(existsSync(join(m.config.state,'daemon.sock')),false);assert.equal(existsSync(join(m.config.state,'graph.lmdb')),false);assert.equal(existsSync(join(m.config.state,'lance')),false);
  }finally{f.clean();}
 });

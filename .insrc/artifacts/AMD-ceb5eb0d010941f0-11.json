@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-7740458a-4e52-437e-9290-f206a2e15ac5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T04:12:44.330Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "26d1e7cab56594e14b8c500657581491c819d5569e791b0d35c68e3414a46d08",
+        "at": "2026-12-07T04:12:44.331Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:20:53.540Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-11 in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-11",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc1",
+      "field": {
+        "name": "bootstrapVersion",
+        "type": "number",
+        "optional": false,
+        "purpose": "On LanguageDescriptor: a non-negative integer, the security-bootstrap version at which this language's security data (its pattern groups, command defaults and anything else a bootstrap settles) last changed in a release. The daemon's bootstrap check compares it with the version a repository's entry stores; a repository needs a bootstrap when it has no stored version or when a language it uses declares a higher one. A language that did not change keeps its number, so a release that touches another language never triggers a bootstrap."
+      },
+      "breaking": false
+    },
+    "rationale": "The bootstrap flag is one number, and the check must know per language whether that language's data changed after the number a repository stores. That fact belongs in the language's own description (the framework takes no language decisions), so LanguageDescriptor needs one additive required field; every shipped unit starts at 1. The field is additive and the description's schema-version rule already covers it.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796616356971-donnv5",
+      "storyId": "s12",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-07T04:12:44.325Z"
+  },
+  "citations": []
+}

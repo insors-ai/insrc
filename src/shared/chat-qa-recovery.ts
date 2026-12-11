@@ -57,7 +57,8 @@ export type QaRecoveryTransition =
 /** Reused by memory and durable bindings; caller retains its owner/file lock and stores the event atomically. */
 export function prepareQaRecovery(record: QaRecord, input: QaRecoveryCommit, evidence: unknown,
   events: readonly QaRecoveryEvent[], sessionRecords: readonly QaRecord[],
-  acceptedCommands: ReadonlyMap<string, QaRecoveryCommit> = new Map()): QaRecoveryTransition {
+  acceptedCommands: ReadonlyMap<string, QaRecoveryCommit> = new Map(),
+  attemptHistory: readonly string[] = []): QaRecoveryTransition {
   const command = readQaRecoveryCommit(input);
   if (!command) return { ok: false, code: 'invalid' };
   const { request, proof } = command;
@@ -97,8 +98,11 @@ export function prepareQaRecovery(record: QaRecord, input: QaRecoveryCommit, evi
     const delivery = record.delivery, terminal = record.terminal;
     if ((record.phase !== 'resolved' && record.phase !== 'blocked') || !terminal || !delivery || request.resolutionId !== terminal.resolutionId || delivery.resolutionId !== terminal.resolutionId ||
         delivery.state === 'completed' || delivery.state === 'skipped' || cancellationResolutionId !== undefined) return { ok: false, code: 'invalid' };
-    const currentAttempt = delivery.state === 'launch-intent' || delivery.state === 'running' ? delivery.attemptId : undefined;
-    if ((currentAttempt !== undefined && priorAttemptId !== currentAttempt) ||
+    const recordEvents = events.filter(e => same(e.identity, request.identity));
+    const lastRecoveryAttempt = recordEvents.filter(e => e.nextAttemptId !== undefined).at(-1)?.nextAttemptId;
+    const currentAttempt = delivery.state === 'launch-intent' || delivery.state === 'running'
+      ? delivery.attemptId : attemptHistory.at(-1) ?? lastRecoveryAttempt;
+    if (priorAttemptId !== currentAttempt ||
         (delivery.state === 'ready' && priorAttemptId !== undefined) ||
         request.expectedAttemptId !== priorAttemptId) return { ok: false, code: 'stale' };
     if (request.action === 'skip-delivery') {
@@ -107,7 +111,8 @@ export function prepareQaRecovery(record: QaRecord, input: QaRecoveryCommit, evi
         delivery: { state: 'skipped', resolutionId: terminal.resolutionId, recoveryId: request.recoveryId, at: authorization.at } };
     } else {
       if (!nextAttemptId || !bindingHash || nextAttemptId === priorAttemptId) return { ok: false, code: 'invalid' };
-      if (events.some(e => same(e.identity, request.identity) && e.nextAttemptId === nextAttemptId)) return { ok: false, code: 'stale' };
+      if (attemptHistory.includes(nextAttemptId) || recordEvents.some(e =>
+        e.nextAttemptId === nextAttemptId || e.priorAttemptId === nextAttemptId)) return { ok: false, code: 'stale' };
       next = { ...record, phase: 'resolved', revision: record.revision + 1,
         delivery: { state: 'launch-intent', resolutionId: terminal.resolutionId, attemptId: nextAttemptId } };
     }

@@ -70,12 +70,21 @@ export function createQaMemoryStore(context: QaMemoryContext): QaHostStore {
   const records = new Map<string, QaRecord>();
   const recoveryEvents: QaRecoveryEvent[] = [];
   const recoveryCommands = new Map<string, import('./chat-qa.js').QaRecoveryCommit>();
+  const attempts = new Map<string, string[]>();
   const sameSession = (i: QaIdentity) => i.repoKey === repoKey && i.sessionId === sessionId;
   const owned = (i: QaIdentity) => sameSession(i) && equalIdentity(i, context.identity);
   const success = (record: QaRecord): QaMutationResult => ({ ok: true, record: clone(record), savedRevision: record.revision });
   const refuse = (code: 'stale' | 'invalid' | 'not-owner', current?: QaRecord, issues?: readonly QaValidationIssue[]): QaMutationResult =>
     ({ ok: false, code, ...(current ? { current: clone(current) } : {}), ...(issues ? { issues: clone(issues) } : {}) });
-  const save = (record: QaRecord): QaMutationResult => { records.set(key(record.identity), clone(record)); return success(record); };
+  const save = (record: QaRecord): QaMutationResult => {
+    const delivery = record.delivery;
+    if (delivery?.state === 'launch-intent') {
+      const history = attempts.get(key(record.identity)) ?? [];
+      if (history.at(-1) !== delivery.attemptId) history.push(delivery.attemptId);
+      attempts.set(key(record.identity), history);
+    }
+    records.set(key(record.identity), clone(record)); return success(record);
+  };
   const proofValid = (i: QaIdentity, proof: import('./chat-qa.js').QaProducerProof) => proof.originTurnId === i.originTurnId && context.verifiesProducer(clone(proof));
 
   return {
@@ -127,7 +136,7 @@ export function createQaMemoryStore(context: QaMemoryContext): QaHostStore {
         let authorization: unknown;
         try { authorization = context.authorizeRecovery?.(clone(recovery.request), clone(recovery.proof)); }
         catch { return refuse('not-owner', current); }
-        const result = prepareQaRecovery(current, recovery, authorization, recoveryEvents, [...records.values()], recoveryCommands);
+        const result = prepareQaRecovery(current, recovery, authorization, recoveryEvents, [...records.values()], recoveryCommands, attempts.get(key(identity)));
         if (!result.ok) return refuse(result.code, current);
         if (!owned(identity) || !context.owns(recovery.proof.ownershipToken)) return refuse('not-owner', current);
         if (result.event) {

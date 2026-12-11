@@ -68,6 +68,8 @@ test('recovery reference transitions preserve immutable decisions and idempotent
   saved(await f.transition({ state: 'launch-intent', resolutionId: 'decision', attemptId: 'original' }));
   saved(await f.transition({ state: 'blocked', resolutionId: 'decision', reason: 'delivery-unknown', message: 'Needs attention' }));
   refused(await f.transition({ state: 'ready', resolutionId: 'decision' }), 'invalid');
+  refused(await f.store.commitHost(await f.command('retry-delivery', 'missing-prior')), 'stale');
+  refused(await f.store.commitHost(await f.command('retry-delivery', 'wrong-prior', 'unrelated')), 'stale');
   let prior = 'original';
   for (const action of ['retry-delivery', 'restart-session'] as const) {
     const command = await f.command(action, action, prior);
@@ -88,6 +90,9 @@ test('recovery reference transitions preserve immutable decisions and idempotent
     prior = 'attempt-' + action;
     saved(await f.transition({ state: 'blocked', resolutionId: 'decision', reason: 'failed', message: 'Retry available' }));
   }
+  const reuse = await f.command('retry-delivery', 'reuse-original', prior);
+  f.authorizations.set('reuse-original', { ...f.authorizations.get('reuse-original')!, nextAttemptId: 'original' });
+  refused(await f.store.commitHost(reuse), 'stale');
   const skip = await f.command('skip-delivery', 'skip', prior), skipped = saved(await f.store.commitHost(skip));
   assert.deepEqual(skipped.delivery, { state: 'skipped', resolutionId: 'decision', recoveryId: 'skip', at: '2026-12-11T12:00:00.000Z' });
   assert.deepEqual(skipped.terminal, original.terminal);
@@ -158,6 +163,12 @@ test('canonical recovery events prevent conflicting identities attempts and reso
   const wrongAttempt = { ...command, request: { ...command.request, expectedAttemptId: 'unrelated' } };
   assert.equal(prepareQaRecovery(first.record, wrongAttempt, { ...authorization, request: wrongAttempt.request }, [first.event], [first.record]).ok, false);
   assert.equal(prepareQaRecovery(before, command, authorization, [{ ...first.event, identity: { ...first.event.identity, originTurnId: 'other' } }], [before]).ok, false);
+  const blocked: QaRecord = { ...first.record, delivery: { state: 'blocked', resolutionId: 'decision', reason: 'failed', message: 'Failed' } };
+  const retry: QaRecoveryCommit = { ...command, request: { ...command.request, expectedRevision: blocked.revision,
+    recoveryId: 'new-recovery', expectedAttemptId: 'attempt-operation' } };
+  const nextAuth = { ...authorization, request: retry.request, proof: retry.proof, priorAttemptId: 'attempt-operation', nextAttemptId: 'original' };
+  assert.deepEqual(prepareQaRecovery(blocked, retry, nextAuth, [{ ...first.event, priorAttemptId: 'original' }], [blocked]), { ok: false, code: 'stale' });
+  assert.deepEqual(prepareQaRecovery(blocked, retry, { ...nextAuth, nextAttemptId: 'fresh', priorAttemptId: 'wrong' }, [first.event], [blocked]), { ok: false, code: 'stale' });
   const pending = fixture(); const record = saved(await pending.admit()), cancel = await pending.command('cancel-request', 'same-resolution');
   const auth = { ...pending.authorizations.get('same-resolution')!, cancellationResolutionId: 'decision' };
   assert.deepEqual(prepareQaRecovery(record, cancel, auth, [], [record, before]), { ok: false, code: 'stale' });

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 25,
-        "contentHash": "ed5e3d9ea4001e47bca6c7932415a51c9514a52071dc765f3f96dd987c18d0f4",
-        "at": "2026-12-11T18:45:11.592Z",
+        "number": 26,
+        "contentHash": "c564844a693ca6a20c7f5271c624d2a6835bbe95ae94b048d373fb47935ed04d",
+        "at": "2026-12-11T19:04:26.730Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-11T18:45:11.335Z",
+    "updatedAt": "2026-12-11T19:04:26.471Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 25
+    "revision": 26
   },
   "body": {
     "tasks": [
@@ -1458,9 +1458,9 @@
       },
       {
         "taskId": "t15",
-        "commit": "8a5c707d9",
-        "ranAt": "2026-12-11T18:45:11.335Z",
-        "testsPassed": false,
+        "commit": "f0de77892",
+        "ranAt": "2026-12-11T19:04:26.471Z",
+        "testsPassed": true,
         "tests": [
           {
             "name": "integration: WSL guards preserve qualified Linux and macOS runtime selection",
@@ -1565,12 +1565,12 @@
               {
                 "file": "scripts/__tests__/source-consumers-native.test.ts",
                 "title": "Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup",
-                "result": "fail"
+                "result": "pass"
               },
               {
                 "file": "scripts/__tests__/source-consumers-native.test.ts",
                 "title": "Native Linux MCP and daemon start resolve signed source selection and refuse malformed state",
-                "result": "fail"
+                "result": "pass"
               },
               {
                 "file": "src/shared/__tests__/source-installation.test.ts",
@@ -1869,7 +1869,7 @@
             "file": "scripts/__tests__/native-direct-entry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 5442,
+            "durationMs": 5378,
             "titles": [
               {
                 "title": "Native Linux and macOS direct CLI retain actual pipe TTY refusal without application imports",
@@ -1886,7 +1886,7 @@
             "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 22245,
+            "durationMs": 22041,
             "titles": [
               {
                 "title": "actual owned source staging retains legacy selection on native failure and binds only the ready candidate",
@@ -1907,7 +1907,7 @@
             "file": "scripts/__tests__/node-runtime-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 13304,
+            "durationMs": 13250,
             "titles": [
               {
                 "title": "qualified IDE payload refuses development installers without release authority",
@@ -1936,7 +1936,7 @@
             "file": "scripts/__tests__/node-runtime-policy.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 508,
+            "durationMs": 498,
             "titles": [
               {
                 "title": "pins candidate Node distributions to the authenticated checksum inventory",
@@ -1961,7 +1961,7 @@
             "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 51211,
+            "durationMs": 51148,
             "titles": [
               {
                 "title": "shell fresh install and restart preflight retain official Node while unauthenticated updates preserve installed bytes",
@@ -1984,17 +1984,17 @@
           },
           {
             "file": "scripts/__tests__/source-consumers-native.test.ts",
-            "exitCode": 1,
+            "exitCode": 0,
             "timedOut": false,
-            "durationMs": 44629,
+            "durationMs": 354346,
             "titles": [
               {
                 "title": "Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup",
-                "result": "fail"
+                "result": "pass"
               },
               {
                 "title": "Native Linux MCP and daemon start resolve signed source selection and refuse malformed state",
-                "result": "fail"
+                "result": "pass"
               },
               {
                 "title": "TUI and detached daemon update survive handoff and expose final outcome",
@@ -2011,7 +2011,7 @@
             "file": "scripts/__tests__/wsl-bootstrap-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 11093,
+            "durationMs": 11038,
             "titles": [
               {
                 "title": "Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon",
@@ -2028,7 +2028,7 @@
             "file": "scripts/__tests__/wsl-native-cases.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1121,
+            "durationMs": 1044,
             "titles": [
               {
                 "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
@@ -2069,7 +2069,7 @@
             "file": "scripts/__tests__/wsl-native-inventory.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6165,
+            "durationMs": 6183,
             "titles": [
               {
                 "title": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary",
@@ -2122,7 +2122,7 @@
             "file": "src/shared/__tests__/source-installation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 836,
+            "durationMs": 841,
             "titles": [
               {
                 "title": "Linux selector/journal reject malformed, linked and nonprivate files",
@@ -2143,7 +2143,7 @@
             "file": "src/shared/__tests__/wsl-enrollment-coordinator.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 45343,
+            "durationMs": 44954,
             "titles": [
               {
                 "title": "WSL enrollment fences concurrent and interrupted generations",
@@ -2208,7 +2208,7 @@
             "file": "src/shared/__tests__/wsl-environment.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 643,
+            "durationMs": 640,
             "titles": [
               {
                 "title": "WSL detection cannot be bypassed by removing or forging environment hints",
@@ -2229,7 +2229,7 @@
             "file": "src/shared/__tests__/wsl-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 601,
+            "durationMs": 602,
             "titles": [
               {
                 "title": "WSL fingerprint canonical UTF-8 and domain separation match independent Python golden hashes",
@@ -2258,7 +2258,7 @@
             "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 785,
+            "durationMs": 885,
             "titles": [
               {
                 "title": "WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects",
@@ -2311,8 +2311,7 @@
             ],
             "otherFailures": []
           }
-        ],
-        "note": "named test cases that did not pass: fail: 'Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup' in scripts/__tests__/source-consumers-native.test.ts; fail: 'Native Linux MCP and daemon start resolve signed source selection and refuse malformed state' in scripts/__tests__/source-consumers-native.test.ts"
+        ]
       }
     ]
   },

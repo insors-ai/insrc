@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 181 pass, 2 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 183 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -346,9 +346,7 @@ Run at 2026-12-11T16:14:48.348Z on commit `252ddad23`. Tests check: **passed**. 
 
 ## t15
 
-Run at 2026-12-11T18:45:11.335Z on commit `8a5c707d9`. Tests check: **failed**. 75 pass, 2 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
-
-named test cases that did not pass: fail: 'Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup' in scripts/__tests__/source-consumers-native.test.ts; fail: 'Native Linux MCP and daemon start resolve signed source selection and refuse malformed state' in scripts/__tests__/source-consumers-native.test.ts
+Run at 2026-12-11T19:04:26.471Z on commit `f0de77892`. Tests check: **passed**. 77 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: integration: WSL guards preserve qualified Linux and macOS runtime selection**
 
@@ -373,8 +371,8 @@ named test cases that did not pass: fail: 'Native Linux TUI and detached daemon 
 | pass | shell fresh install and restart preflight retain official Node while unauthenticated updates preserve installed bytes | `scripts/__tests__/node-runtime-shell-native.test.ts` |
 | pass | fresh installer uses official Node with absent Node and ambient Node20 or Node26 | `scripts/__tests__/node-runtime-shell-native.test.ts` |
 | pass | successful restart retains actual official helper and daemon child identity across the runtime matrix | `scripts/__tests__/node-runtime-shell-native.test.ts` |
-| fail | Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup | `scripts/__tests__/source-consumers-native.test.ts` |
-| fail | Native Linux MCP and daemon start resolve signed source selection and refuse malformed state | `scripts/__tests__/source-consumers-native.test.ts` |
+| pass | Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup | `scripts/__tests__/source-consumers-native.test.ts` |
+| pass | Native Linux MCP and daemon start resolve signed source selection and refuse malformed state | `scripts/__tests__/source-consumers-native.test.ts` |
 | pass | Linux selector/journal reject malformed, linked and nonprivate files | `src/shared/__tests__/source-installation.test.ts` |
 | pass | Atomic publication with unknown fsync/rename outcome reconciles safely | `src/shared/__tests__/source-installation.test.ts` |
 | pass | Linux source journal serializes competing writers | `src/shared/__tests__/source-installation.test.ts` |
@@ -442,16 +440,16 @@ named test cases that did not pass: fail: 'Native Linux TUI and detached daemon 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `scripts/__tests__/native-direct-entry.test.ts` | 0 | 2 | 5.4 s |  |
-| `scripts/__tests__/node-runtime-migration-native.test.ts` | 0 | 3 | 22.2 s |  |
+| `scripts/__tests__/node-runtime-migration-native.test.ts` | 0 | 3 | 22 s |  |
 | `scripts/__tests__/node-runtime-packaging.test.ts` | 0 | 5 | 13.3 s |  |
 | `scripts/__tests__/node-runtime-policy.test.ts` | 0 | 4 | 0.5 s |  |
-| `scripts/__tests__/node-runtime-shell-native.test.ts` | 0 | 4 | 51.2 s |  |
-| `scripts/__tests__/source-consumers-native.test.ts` | 1 | 4 | 44.6 s |  |
-| `scripts/__tests__/wsl-bootstrap-packaging.test.ts` | 0 | 2 | 11.1 s |  |
-| `scripts/__tests__/wsl-native-cases.test.ts` | 0 | 8 | 1.1 s |  |
+| `scripts/__tests__/node-runtime-shell-native.test.ts` | 0 | 4 | 51.1 s |  |
+| `scripts/__tests__/source-consumers-native.test.ts` | 0 | 4 | 354.3 s |  |
+| `scripts/__tests__/wsl-bootstrap-packaging.test.ts` | 0 | 2 | 11 s |  |
+| `scripts/__tests__/wsl-native-cases.test.ts` | 0 | 8 | 1 s |  |
 | `scripts/__tests__/wsl-native-inventory.test.ts` | 0 | 11 | 6.2 s |  |
 | `src/shared/__tests__/source-installation.test.ts` | 0 | 3 | 0.8 s |  |
-| `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` | 0 | 14 | 45.3 s |  |
+| `src/shared/__tests__/wsl-enrollment-coordinator.test.ts` | 0 | 14 | 45 s |  |
 | `src/shared/__tests__/wsl-environment.test.ts` | 0 | 3 | 0.6 s |  |
 | `src/shared/__tests__/wsl-evidence.test.ts` | 0 | 5 | 0.6 s |  |
-| `src/shared/__tests__/wsl-runtime-admission.test.ts` | 0 | 12 | 0.8 s |  |
+| `src/shared/__tests__/wsl-runtime-admission.test.ts` | 0 | 12 | 0.9 s |  |

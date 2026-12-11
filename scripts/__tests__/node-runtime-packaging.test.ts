@@ -9,6 +9,10 @@ import { NODE_RUNTIME_ASSETS, assertPackagedRuntimeAssets, assertPackagedSourceB
 import { composeMcpEntry } from '../../vscode-plugin/src/hosts/mcp-writer.js';
 import { archive, nativeOptions, ownedSourceFixture } from './helpers/owned-source-fixture.js';
 
+// Register all cases only after policy loading, including under the gate's
+// direct forced-exit runner. A later top-level await can lose trailing cases.
+const { NODE_RUNTIME_POLICY } = await import(new URL('../node-runtime-policy.mjs', import.meta.url).href);
+const publicTarget = NODE_RUNTIME_POLICY.targets[`${process.platform}-${process.arch}`];
 const source=readFileSync(resolve('scripts/insrc-daemon-install.sh'),'utf8');
 test('qualified IDE payload refuses development installers without release authority',()=>{
  assert.throws(()=>assertPackagedSourceBootstrap(packageNodeRuntimeInstaller(source)),/authenticated release bootstrap/);
@@ -40,8 +44,6 @@ test('packaged installer embeds exactly the canonical shared runtime assets and 
  assert.throws(()=>packageNodeRuntimeInstaller('without markers'),/markers missing/);
 });
 
-const { NODE_RUNTIME_POLICY } = await import(new URL('../node-runtime-policy.mjs', import.meta.url).href);
-const publicTarget = NODE_RUNTIME_POLICY.targets[`${process.platform}-${process.arch}`];
 test('standalone packaged installer bootstraps official Node without global Node or adjacent files', {
  ...nativeOptions, skip: nativeOptions.skip || !publicTarget?.enabled,
 },()=>{

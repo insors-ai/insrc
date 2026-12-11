@@ -94,7 +94,7 @@ test('WSL daemon workers admit before native bodies serialize starts and fence q
   const m=await prepare(f,m=>`
 import assert from'node:assert/strict';import{MessageChannel,Worker}from'node:worker_threads';import{readFileSync,writeFileSync,unlinkSync}from'node:fs';
 const {startWorker,stopWslWorkerStarts}=await import('./threads/workers.js');
-const services={connectWorker(){const {port1,port2}=new MessageChannel();return{workerData:{hubPort:port2},transferList:[port2],port:port1,disconnect(){port1.close();}};},reclaimArtifactWrites(){}};
+const services={connectWorker(){const {port1,port2}=new MessageChannel();return{workerData:{hubPort:port2},transferList:[port2],port:port1,disconnect(){port1.close();}};},reclaimChannel(){}};
 const close=async started=>{const ended=new Promise(yes=>started.worker.once('exit',yes));started.worker.postMessage('close');assert.equal(await ended,0);await started.reclaimed;started.disconnect();};
 const [first,second]=await Promise.all([startWorker(services,'first','admin-worker'),startWorker(services,'second','summary-worker')]);
 await close(first);await close(second);

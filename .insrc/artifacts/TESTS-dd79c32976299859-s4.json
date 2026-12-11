@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 5,
+        "contentHash": "f531c7e43811e836ba5dc18117b18e31ec641697de68154a5035ab81b62b9980",
+        "at": "2026-12-11T11:51:32.192Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "createdAt": "2026-12-11T11:32:48.929Z",
+    "updatedAt": "2026-12-11T11:51:32.053Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "epicSlug": "present-structured-q-chat",
+    "revision": 5
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "ae9572fc1",
+        "ranAt": "2026-12-11T11:38:48.016Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "normal Q&A transitions preserve v1 semantics alongside authorized recovery",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "normal Q&A transitions preserve v1 semantics alongside authorized recovery",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "recovery reference transitions preserve immutable decisions and idempotent recovery identities",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "recovery reference transitions preserve immutable decisions and idempotent recovery identities",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "recovery proof bindings and all refusal paths preserve the current revision",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+                "title": "canonical recovery events prevent conflicting identities attempts and resolution reuse",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 533,
+            "titles": [
+              {
+                "title": "normal Q&A transitions preserve v1 semantics alongside authorized recovery",
+                "result": "pass"
+              },
+              {
+                "title": "recovery reference transitions preserve immutable decisions and idempotent recovery identities",
+                "result": "pass"
+              },
+              {
+                "title": "recovery proof bindings and all refusal paths preserve the current revision",
+                "result": "pass"
+              },
+              {
+                "title": "canonical recovery events prevent conflicting identities attempts and resolution reuse",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "46340bf3e",
+        "ranAt": "2026-12-11T11:51:32.053Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Q&A readers strictly separate v1 v2 and future recovery state",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+                "title": "Q&A readers strictly separate v1 v2 and future recovery state",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+                "title": "recovery projections contain current state without exposing historical audit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "targeted recovery controls reject forged oversized and stale metadata",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+                "title": "targeted recovery controls reject forged oversized and stale metadata",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+                "title": "recovery wire schemas retain independent public type parity",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1546,
+            "titles": [
+              {
+                "title": "targeted recovery controls reject forged oversized and stale metadata",
+                "result": "pass"
+              },
+              {
+                "title": "recovery wire schemas retain independent public type parity",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 803,
+            "titles": [
+              {
+                "title": "Q&A readers strictly separate v1 v2 and future recovery state",
+                "result": "pass"
+              },
+              {
+                "title": "recovery projections contain current state without exposing historical audit",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

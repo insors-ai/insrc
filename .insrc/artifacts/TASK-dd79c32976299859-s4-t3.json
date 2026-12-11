@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d0bb9b57-cc68-40f9-adc4-260cd2bc0342",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.511Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement atomic v2 migration and durable recovery publication",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#584",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0aee886f5fb58b615c3746f0c0b2ab9e416ada49759c8238e60d347cf5992acd",
+        "at": "2026-12-11T11:15:56.511Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.512Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement atomic v2 migration and durable recovery publication",
+    "summary": "Extend the physical binding with proof-verified recovery and lossless locked v1 migration using the existing fsync/uncertainty contract.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Preserve request/draft/terminal hashes, revisions, transcript rows and unrelated fields on migration; unknown/damaged/ambiguous heads remain untouched.",
+      "Recovery event and resulting attempt/skipped state publish in one canonical revision; duplicate recovery retries do not write another event/attempt.",
+      "Actual-work tails, current ownership/CAS and prepublication versus ambiguous publication semantics remain correct at every boundary."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native v2 recovery publication and v1 migration are atomic and lossless"
+      },
+      {
+        "level": "integration",
+        "name": "recovery publication uncertainty retains actual work and identical retry semantics"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-dda9029d-7c57-4b9e-98d7-2dad80e95e4f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.523Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement recovery control ownership and scoped process proof",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#589",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fc6599f81a369534744530fee0a31ac3a7c769fea80e988dbf9b61429abeaa53",
+        "at": "2026-12-11T11:15:56.523Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.525Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement recovery control ownership and scoped process proof",
+    "summary": "Add separately owned recovery controls, current-generation fences and verified status/Stop routing without refunding execution occupancy.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "Duplicate recoveryId shares actual work through deadlines; conflicting/stale owners/views/actions refresh current state without another external action.",
+      "Control handoff/reclaim/restore preserves actual old process receipt and occupancy until positive exit/no-child proof; EPERM/unknown/reused PID is safe.",
+      "Stop targets only the owned scope and does not authorize resend; unrecoverable observation exposes explicit independent-chat escape and preserves composer text."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "recovery control retries retain actual execution occupancy and current ownership"
+      },
+      {
+        "level": "integration",
+        "name": "scoped status and Stop cannot grant resend or target an unrelated process"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

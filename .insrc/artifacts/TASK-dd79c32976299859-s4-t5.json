@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a27f0515-30c5-4d9c-8ed2-bf384ee00792",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.515Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Add protected schema4 queue cutover",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#586",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fea7a4eeca716df089abe878634b002f2aef347f74d2280ff3f19e652734ea11",
+        "at": "2026-12-11T11:15:56.515Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.516Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add protected schema4 queue cutover",
+    "summary": "Evolve actual schema3 with private gate/attempt/control/transfer tables, lease work discrimination and connection-local writer fences.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Backup and preserve ordinary rows/order/retries; already-open v3 connections fail protected DML after cutover.",
+      "Require positive old-host/session-lease/CLI/head-writer quiescence and complete proof coverage; no heartbeat-based assumption, unrelated kill or silent downgrade.",
+      "WAL/FULL durability, unsupported runtime/newer schema/migration interruption and pre-cutover ordinary-chat availability follow the LLD."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers"
+      },
+      {
+        "level": "integration",
+        "name": "Q&A cutover refuses unproven old hosts and native processes"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

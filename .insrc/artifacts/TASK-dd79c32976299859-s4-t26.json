@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c0d127dc-dd2e-4e61-8cae-2de88f908a04",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.611Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Run final frozen-source qualification critical review and handoff",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t25",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#607",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4bb577a121cd9ad62318010193b4133a92cd49143f5a199f456acfd680845202",
+        "at": "2026-12-11T11:15:56.611Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.615Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Run final frozen-source qualification critical review and handoff",
+    "summary": "Bind approved upstreams, full affected normal/recovery/native/browser/crash/performance evidence and BUILD/TESTS before human release approval.",
+    "size": "M",
+    "order": 26,
+    "acceptanceChecks": [
+      "All S004 ac1-ac4 and named task cases map to substantive current passing evidence; all required affected predecessor/new/native cases ran with zero missing/skipped/failure/cancellation. Rerun required native-provider cases serially on the final frozen sources after readiness/source changes; earlier per-task evidence is historical.",
+      "Canonical backend/native/workspace and extension typechecks/bundle/CSP/import/companion checks pass on exact frozen sources; approve hashes, intentional foundation deltas, logs and child closure verified.",
+      "BUILD begins Epic impact: names s1/s2/s3, records every fix/recovery/transfer/compatibility proof and limitations; no enabled production install, installed-VSCodeGUI, physical-power-loss or exactly-once provider claim without actual proof. Human BUILD approval remains required."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "S004 canonical builds browser boundaries and approved companion sources pass"
+      },
+      {
+        "level": "smoke",
+        "name": "S004 full frozen-source affected and native qualification has no missing or skipped cases"
+      },
+      {
+        "level": "smoke",
+        "name": "S004 critical review and BUILD handoff bind recovery proofs sources approvals and cleanup"
+      }
+    ],
+    "planTaskId": "t26"
+  },
+  "citations": []
+}

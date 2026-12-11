@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 5,
+        "contentHash": "3ade058688e35ba4918009213daa0bbf3365d01310064bb6f93232c9bd69b72c",
+        "at": "2026-12-11T11:52:37.885Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-a286a46d-479d-44d0-b090-87dad5e92725",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:32:48.929Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "revision": 5,
+    "updatedAt": "2026-12-11T11:51:32.053Z",
+    "authoredBy": "controller",
+    "epicSlug": "present-structured-q-chat"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: s1 request/answer and normal-transition semantics and independent component budgets remain unchanged; s2 retains its ordinary protocol while receiving closed recovery-control parsers and current-only skipped projections; s3 keeps reader1 strict and gains explicit reader2/event correlation without enabling durable recovery writes yet. Pure recovery and legacy/schema suites passed in the eight-file owned run 1fd62cc1-7000-4b96-a020-1a3a25e6927b; added independent compile parity and adversarial v1/v2/control tests. No production authoring, queue or native recovery integration is enabled.",
+    "testRecord": {
+      "md": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/shared/__tests__/chat-qa-recovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa-recovery.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa-state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-recovery-protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-session-state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-session-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa-validation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-widget-protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T11:51:32.053Z"
+      }
+    ],
+    "commit": "46340bf3e"
+  },
+  "citations": []
+}

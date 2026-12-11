@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-73641a0e-fd17-4d2e-a6fb-fbfd330f5de0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.554Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Verify cross-story compatibility and independent authority",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t15",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#597",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b9586dbd19bb777da01f57cbb253167d6bffc67d711489b7c4e7fc19902bf67e",
+        "at": "2026-12-11T11:15:56.554Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.556Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify cross-story compatibility and independent authority",
+    "summary": "Qualify end-to-end queue/host/store integration against legacy selection, permissions, workflow approval and existing rendering/retention contracts.",
+    "size": "M",
+    "order": 16,
+    "acceptanceChecks": [
+      "Forged Q&A/recovery commands and native envelopes cannot grant permissions, call workflow approval, change allowedTools or dispatch another session.",
+      "All affected S001/S002/S003 cases, explicit v1 compatibility and committed-prefix regression remain substantive passing tests.",
+      "Corrections stay separate queued messages; normal chat/provider controls/pins/pagination/retry/focus/attachments retain their original semantics."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "S004 integration preserves legacy chat queue selection permission and artifact authority"
+      },
+      {
+        "level": "integration",
+        "name": "S004 compatibility retains original durable prefix protection and separate corrections"
+      }
+    ],
+    "planTaskId": "t16"
+  },
+  "citations": []
+}

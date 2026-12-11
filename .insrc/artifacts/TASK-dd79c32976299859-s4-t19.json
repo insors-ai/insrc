@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d6558943-45d0-4329-8c62-4a938c54e533",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.569Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify real browser recovery and restoration",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t15",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t16",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t17",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t18",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#600",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f13a526da03a14a64c85e892707ea25cd40dc4b281fe25d26246746997ab6035",
+        "at": "2026-12-11T11:15:56.569Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.571Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify real browser recovery and restoration",
+    "summary": "Drive the actual nonce shell against real file/queue paths for every normal/recovery state and transfer flow.",
+    "size": "M",
+    "order": 19,
+    "acceptanceChecks": [
+      "Keyboard/pointer/IME/focus, all terminal kinds, saved answers/tabs, readonly recovery and current generation behavior work through normal ready/switch/reload.",
+      "Delayed native operations cross retry deadlines with exact process/write/transfer counts and retained text; every error has actionable recovery and a usable composer.",
+      "Light/dark/high-contrast icon/accessibility/status/transfer mocks match rendered behavior; no memory binding substitutes for storage/queue."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "real disk and queue browser recovery restores every actionable failure state"
+      },
+      {
+        "level": "integration",
+        "name": "native browser recovery delays retain focus drafts exact counts and current generations"
+      }
+    ],
+    "planTaskId": "t19"
+  },
+  "citations": []
+}

@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a85743a4-521e-4c9b-8256-7bcfa093755d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.598Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify reference UI and durable acknowledgement latency",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t17",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t18",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t19",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#605",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "51d7a2df3c39a5123ccd66f316fd4caf5f71058a8ba6de68b6a02f450bd384d2",
+        "at": "2026-12-11T11:15:56.598Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.601Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify reference UI and durable acknowledgement latency",
+    "summary": "Measure actual native browser/file/SQLite integration at prescribed bounds with recovery work included in behavior accounting.",
+    "size": "M",
+    "order": 24,
+    "acceptanceChecks": [
+      "After warmup, >=100trusted edits/40tabs at32questions/32options/exact256KiB components and100historic groups meet p95 input<=100ms/tab<=150ms/durable ack<=500ms.",
+      "Retain raw samples, exact head bytes, source/runtime/machine/filesystem/browser versions and actual disk/queue receipt timings; no memory timing substitution. Include current v2 recovery-ledger head bytes and real queue/control lookups in the measurement.",
+      "Separate delayed faults/provider time and prove recovery/status work does not freeze typing, coalesce away unsaved data or silently weaken budgets."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native v2 Q&A input tabs and durable acknowledgement meet reference budgets"
+      },
+      {
+        "level": "integration",
+        "name": "recovery activity preserves immediate typing with retained raw latency evidence"
+      }
+    ],
+    "planTaskId": "t24"
+  },
+  "citations": []
+}

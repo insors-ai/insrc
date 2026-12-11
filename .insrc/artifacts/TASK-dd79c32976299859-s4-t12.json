@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ba38d973-d117-424c-a26b-fa0e1e9c0bff",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T11:15:56.537Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement atomic recovery transfer transactions",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s4-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#593",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "9a9593aa91be8789e664645912977909b0e21befee73b8c5aee627d76ae0ec7f",
+        "at": "2026-12-11T11:15:56.537Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T11:15:56.539Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement atomic recovery transfer transactions",
+    "summary": "Add source-scoped recovery/destination reservation and idempotent selection/queue move receipts.",
+    "size": "M",
+    "order": 12,
+    "acceptanceChecks": [
+      "Only explicit unchanged never-started queued rows move; a concurrent claim/change refuses atomically and running/unknown work never transfers.",
+      "One recoveryId yields one destination and exact sorted message inserts/source removal transaction; source ordinary actions cannot create duplicates.",
+      "Transaction requires verified destination preparation receipts; staged pins and crash reconciliation preserve source data and unselected/newly typed messages."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "recovery transfer transactions move selected unstarted rows once in original order"
+      },
+      {
+        "level": "integration",
+        "name": "concurrent source claims and changed selections refuse recovery transfer atomically"
+      }
+    ],
+    "planTaskId": "t12"
+  },
+  "citations": []
+}

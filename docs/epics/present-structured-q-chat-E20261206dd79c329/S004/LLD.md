@@ -577,3 +577,17 @@ Consume the same approved recovery state machine and versioned storage, but expa
 - **[[c9]]** `step-output` `s5`
 - **[[c10]]** `step-output` `s6`
 - **[[c11]]** `step-output` `s7`
+
+## Citations
+
+- **[[c1]]** `analyze-bundle` `s1.analyzeBundles[0]` — "Analyzer symbol/data-model/usage/text/test/file profiles located shared QaHostStore/QaProducerProof/QaContinuationItem, createChatPanelHost, createSessionQueueWorker and sessionQueueWait. Graph caller"
+- **[[c2]]** `prior-artifact` `docs/epics/present-structured-q-chat-E20261206dd79c329/HLD.md`
+- **[[c3]]** `analyze-bundle` `S004 recovery transfer/process analysis` — "Multi-turn analysis located AttachmentStore/createAttachmentStore, seven inferred callers including extension/tests, observeProcess/processDeparted and createQaFileBinding. Graph coverage incomplete; "
+- **[[c4]]** `prior-artifact` `docs/epics/present-structured-q-chat-E20261206dd79c329/S001/BUILD.md`
+- **[[c5]]** `prior-artifact` `docs/epics/present-structured-q-chat-E20261206dd79c329/S002/BUILD.md`
+- **[[c6]]** `prior-artifact` `docs/epics/present-structured-q-chat-E20261206dd79c329/S003/BUILD.md`
+- **[[c7]]** `stakeholder` `User recovery decision, 2026-12-11` — "chat shouldn't get blocked for any reason, there has to be a proper recovery"
+- **[[c8]]** `step-output` `s4`
+- **[[c9]]** `step-output` `s5`
+- **[[c10]]** `step-output` `s6`
+- **[[c11]]** `step-output` `s7`

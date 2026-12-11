@@ -27,7 +27,7 @@
     "storyTitle": "Continue the agent without overlapping queued chat",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 2,
         "contentHash": "8af03dc326eb38deed894b1f1fa08d1f288b924b4e782d515f09219f021b5f28",
@@ -38,9 +38,23 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T07:10:01.174Z"
+      }
     },
-    "revision": 2
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
     "summary": {

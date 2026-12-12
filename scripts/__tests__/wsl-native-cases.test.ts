@@ -1,7 +1,7 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,12 +10,46 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 const {planWslNativeCases}=await import(new URL('../wsl-native-case-plan.mjs',import.meta.url).href);
 const {runWslNativeSuite,wslNativeExecutionSubject}=await import(new URL('../wsl-native-suite.mjs',import.meta.url).href);
+const {verifyWslCredentialOverwrite}=await import(new URL('../wsl-native-operations.mjs',import.meta.url).href);
 const {WslAdmissionVerifier,wslAuthoritySigningBytes}=await import(new URL('../../out/shared/wsl-runtime-admission.js',import.meta.url).href);
 const {WslAdmissionFloorStore}=await import(new URL('../../out/shared/wsl-floor-store.js',import.meta.url).href);
 const {fingerprintWslExecutionV1}=await import(new URL('../../out/shared/wsl-evidence.js',import.meta.url).href);
 const {canonicalJson}=await import(new URL('../../out/design/corpus/canonical.js',import.meta.url).href);
 const source='docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t10-native-candidate-inventory-2026-12-08.json';
 const record=()=>JSON.parse(readFileSync(source,'utf8'));
+
+test('Credential qualification verifies overwrite and cleans up partial writes without exposing values',async()=>{
+ for(const outcome of ['success','create-rejected','overwrite-rejected','cleanup-unconfirmed']){
+  let value:string|null=null;
+  const writes:string[]=[];
+  const keys=new Set<string>();
+  const sdk={
+   async getPassword(service:string,account:string){keys.add(service+'/'+account);return value;},
+   async setPassword(service:string,account:string,secret:string){
+    keys.add(service+'/'+account);writes.push(secret);value=secret;
+    if((outcome==='create-rejected'&&writes.length===1)||
+       (['overwrite-rejected','cleanup-unconfirmed'].includes(outcome)&&writes.length===2))throw new Error(secret);
+   },
+   async deletePassword(service:string,account:string){
+    keys.add(service+'/'+account);
+    if(outcome==='cleanup-unconfirmed')throw new Error(value??'');
+    value=null;return true;
+   },
+  };
+  if(outcome==='success'){
+   assert.equal(await verifyWslCredentialOverwrite(sdk,async()=>{}),'synthetic-overwrite-and-deletion-confirmed');
+   assert.equal(writes.length,2);assert.notEqual(writes[0],writes[1]);
+  }else{
+   await assert.rejects(verifyWslCredentialOverwrite(sdk,async()=>{}),(error:Error)=>{
+    assert.match(error.message,outcome==='cleanup-unconfirmed'?/cleanup unconfirmed$/:/cleanup confirmed$/);
+    assert.ok(writes.every(secret=>!error.message.includes(secret)));
+    return true;
+   });
+  }
+  assert.equal(keys.size,1);
+  if(outcome!=='cleanup-unconfirmed')assert.equal(value,null);
+ }
+});
 
 test('Native case policy accounts for every measured runtime artifact and all shipped grammar versions',()=>{
  const input=record(),plan=planWslNativeCases(input);
@@ -108,6 +142,30 @@ test('Private native owner performs real parser and flock operations and proves 
  }
 });
 
+test('Private Secret Service confirms real credential overwrite and service closure',{
+ skip:process.platform!=='linux'||process.arch!=='x64'||
+  ['/usr/bin/dbus-daemon','/usr/bin/dbus-send','/usr/bin/gnome-keyring-daemon'].some(path=>!existsSync(path)),
+},t=>{
+ const directory=mkdtempSync(join(tmpdir(),'insrc-native-secret-service-'));
+ chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
+ const digest=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex');
+ const path='node_modules/keytar/build/Release/keytar.node';
+ const child=spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
+  input:JSON.stringify({
+   node:process.execPath,candidate:process.cwd(),directory,
+   definition:{id:'credential-overwrite',operation:'credential',package:'node_modules/keytar'},
+   nativePins:[{path,sha256:digest(path)}],
+   workerSha256:digest('scripts/__tests__/fixtures/wsl-native-case-worker.mjs'),
+  }),
+  env:{PATH:'/usr/bin:/bin'},encoding:'utf8',timeout:45000,maxBuffer:65536,
+ });
+ assert.ifError(child.error);assert.equal(child.status,0,child.stdout+'\n'+child.stderr);
+ const receipt=JSON.parse(child.stdout);
+ assert.equal(receipt.observed.credential,'synthetic-overwrite-and-deletion-confirmed');
+ assert.equal(receipt.actorsClosed,true);assert.equal(receipt.kernelNoChildren,true);
+ assert.ok(!/synthetic-(?:create|update)-/.test(child.stdout+child.stderr));
+});
+
 test('Changed native bytes are refused before dlopen and the private owner still proves closure',{
  skip:process.platform!=='linux'||process.arch!=='x64',
 },t=>{
@@ -129,7 +187,11 @@ test('Recorded WSL native suite binds genuine isolated authority every required 
  const proof=JSON.parse(readFileSync(join(directory,'s1-t11-native-development-2026-12-08.json'),'utf8'));
  const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
  assert.equal(proof.qualification,false);
- for(const [path,expected] of Object.entries(proof.sourceHashes))assert.equal(digest(readFileSync(path)),expected,path);
+ for(const [path,expected] of Object.entries(proof.sourceHashes)){
+  const retained=path==='scripts/wsl-native-operations.mjs'
+   ?join(directory,'s1-t11-frozen-source','wsl-native-operations.mjs'):path;
+  assert.equal(digest(readFileSync(retained)),expected,retained);
+ }
  const bytes=readFileSync(join(directory,proof.resultFile));assert.equal(digest(bytes),proof.resultSha256);const actual=JSON.parse(bytes.toString());
  const inventoryBytes=readFileSync(join(directory,proof.inventoryFile));assert.equal(digest(inventoryBytes),proof.inventorySha256);const input=JSON.parse(inventoryBytes.toString());
  assert.equal(digest(readFileSync(join(directory,proof.driverFile))),proof.driverSha256);

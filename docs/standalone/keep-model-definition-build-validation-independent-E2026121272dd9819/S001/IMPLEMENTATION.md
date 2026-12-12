@@ -38,3 +38,19 @@ source is 0a0b953bbca397a9108ae550663ac56d9c3eca1e; full base and delta source
 bundles are SHA pinned. Registered bugfix validation/BUILD approval and T17 native
 qualification remain pending. No partial S1 BUILD approval, S8 receipt or production
 activation is claimed.
+
+
+## Fresh WSL build verification
+
+After human sign-in, read-only inspection established that the incomplete second
+attempt's files predated the current kernel boot and no matching build processes
+remained. That interrupted attempt is retained, without a graceful-cleanup claim.
+A NEW clean ext4 source candidate at a2ffa94b9e1d56783408ee6681d2906f3aac93e6
+completed authenticated Node22.22.1/npm installation and the full source build
+(exit0, 289347ms), including the model-definition gate. It measured682 packages
+and185 native artifacts, with no unavailable components. The actual build owner
+confirmed actor closure, including one adopted child exiting zero. Evidence:
+parent S001/evidence/s1-t17-native-2026-12-12/build-summary.json and
+windows-fresh-build.json. Native operation qualification remains separate T17 work.
+The source commit differs from the previous local/Mac test commit only by retained
+records/evidence; the model-check source and regression-test bytes are unchanged.

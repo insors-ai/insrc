@@ -98,7 +98,7 @@ export interface TurnRequest {
   readonly model?: string | undefined;
   readonly effort?: string | undefined;
   /** S001 development/test opt-in only. Production callers leave this absent until S004. */
-  readonly qa?: { readonly version: 1 } | undefined;
+  readonly qa?: { readonly version: 1; readonly originTurnId?: string } | undefined;
 }
 
 /** The started CLI process of a turn, handed to the caller so it can tie a session lease to it. */
@@ -215,7 +215,7 @@ export interface RunOptions {
    * the session-output beginTurn() await above can outlast the delivery timeout, so the lifecycle's
    * pre-run check alone cannot stop a timed-out continuation from launching.
    */
-  readonly shouldSpawn?: (() => boolean) | undefined;
+  readonly shouldSpawn?: ((turnId?: string) => boolean) | undefined;
   /**
    * The chat session the turn belongs to. With AdapterDeps.sessionOutput, the turn's output is
    * kept in that session's file. Pass it only while holding the session's lease.
@@ -1401,7 +1401,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
 
   async function* run(req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
     const requestUuid = mapper.formatInput === undefined ? undefined : randomUUID();
-    const turnId = requestUuid === undefined ? `${mapper.id}-${Date.now()}-${turnSeq++}` : `claude-request-${requestUuid}`;
+    const turnId = req.qa?.originTurnId ?? (requestUuid === undefined ? `${mapper.id}-${Date.now()}-${turnSeq++}` : `claude-request-${requestUuid}`);
     // Honor the capability: if this provider can't resume, drop the handle and
     // start a fresh session rather than passing an unsupported flag (never throw).
     let effectiveReq = req;
@@ -1446,7 +1446,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     // MR3-R2: recheck cancellation immediately before the actual spawn; a timed-out continuation
     // whose delivery-failed was already recorded must not launch a child. The begun output segment
     // is closed again so no orphaned turn file remains.
-    if (opts?.shouldSpawn !== undefined && !opts.shouldSpawn()) {
+    if (opts?.shouldSpawn !== undefined && !opts.shouldSpawn(turnId)) {
       if (segment !== undefined && sessionOutput !== undefined && sessionId !== undefined) {
         void sessionOutput.endTurn(sessionId, turnId, { code: null, signal: null }).catch(() => {});
       }

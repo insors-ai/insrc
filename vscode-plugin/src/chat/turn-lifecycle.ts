@@ -102,7 +102,7 @@ export interface TurnSink {
    * spawns; when it returns false the turn ends without spawning (the lease is released), so a
    * continuation whose delivery was already recorded as failed can never execute later.
    */
-  shouldSpawn?(): boolean;
+  shouldSpawn?(turnId?: string): boolean;
   /** Every CLI process the turn starts, as it starts (Story S001: the queue's lease records it). */
   onSpawn?(cli: SpawnedCli): void;
   /** The turn is queued behind the session's previous process. */
@@ -518,7 +518,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
           onSpawn, onProgress: (c) => dec.onProgress(c), onDecoderState: dec.onDecoderState, sessionId: s.id,
           // Routing/configuration can await IPC before spawning. Stop, detach or supersession
           // during that await must still prevent a child from launching afterwards.
-          shouldSpawn: () => isCurrent(myGen) && chainEpoch === spawnEpoch && (sink.shouldSpawn?.() ?? true),
+          shouldSpawn: turnId => isCurrent(myGen) && chainEpoch === spawnEpoch && (sink.shouldSpawn?.(turnId) ?? true),
         })[Symbol.asyncIterator]();
         iterator = it;
         activeIterator = it;

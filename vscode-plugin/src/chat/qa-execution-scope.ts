@@ -12,7 +12,7 @@ interface Proof { state: QaScopeState; disposition: 'exit-proven' | 'no-child-pr
 const proofs = new WeakMap<QaProcessProof, Proof>();
 export function readQaProcessProof(proof: QaProcessProof): Proof | undefined { const p = proofs.get(proof); return p ? structuredClone(p) : undefined; }
 export interface QaExecutionScope {
-  reserveLaunch(): string | undefined;
+  reserveLaunch(turnId?: string): string | undefined;
   shouldSpawn(ticket: string): boolean;
   attach(ticket: string, child: QaNativeChild): boolean;
   seal(): void;
@@ -23,7 +23,7 @@ export interface QaExecutionScope {
 }
 export function createQaExecutionScope(initial: QaScopeState, current: () => boolean, persist: (state: QaScopeState) => void): QaExecutionScope {
   let state = structuredClone(initial);
-  const native = new Map<number, QaNativeChild>(), granted = new Set<string>();
+  const native = new Map<number, QaNativeChild>(), granted = new Set<string>(), turns = new Map<string, string>();
   const save = (next: QaScopeState) => { persist(next); state = next; };
   const status = (): ReturnType<QaExecutionScope['status']> => {
     if (!state.sealed || state.pending.length) return { state: state.children.some(r => native.has(r.pid) && qaNativeChildStatus(native.get(r.pid)!) === 'live') ? 'live' : 'unknown' };
@@ -34,15 +34,15 @@ export function createQaExecutionScope(initial: QaScopeState, current: () => boo
     return { state: state.children.length ? 'departed' : 'no-child', proof };
   };
   const scope: QaExecutionScope = {
-    reserveLaunch() {
-      if (!current() || state.sealed || state.pending.length >= 16) return undefined;
-      const ticket = randomUUID(); save({ ...state, pending: [...state.pending, ticket] }); return ticket;
+    reserveLaunch(turnId = state.turnId) {
+      if (!current() || state.sealed || state.pending.length >= 16 || !turnId || turnId.length > 1024) return undefined;
+      const ticket = randomUUID(); turns.set(ticket, turnId); save({ ...state, pending: [...state.pending, ticket] }); return ticket;
     },
     shouldSpawn(ticket) { const allowed = current() && !state.sealed && state.pending.includes(ticket); if (allowed) granted.add(ticket); return allowed; },
     revokeUnissued(ticket) { if (!state.sealed || granted.has(ticket) || !state.pending.includes(ticket)) return false; save({ ...state, pending: state.pending.filter(t => t !== ticket) }); return true; },
     attach(ticket, child) {
       const receipt = qaNativeChildReceipt(child);
-      if (!receipt || !state.pending.includes(ticket) || receipt.cursor?.sessionId !== state.sessionId || receipt.cursor.turnId !== state.turnId || state.children.some(r => r.pid === receipt.pid)) return false;
+      if (!receipt || !state.pending.includes(ticket) || receipt.cursor?.sessionId !== state.sessionId || receipt.cursor.turnId !== (turns.get(ticket) ?? state.turnId) || state.children.some(r => r.pid === receipt.pid)) return false;
       // Keep the real child even if DB persistence fails after spawn. No proof can
       // be generated while its persisted pending reservation remains uncertain.
       native.set(receipt.pid, child);

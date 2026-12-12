@@ -1,3 +1,5 @@
+import { createQaProducerLedger } from './qa-producer-ledger.js';
+import type { QaProducerLedger } from './qa-producer-ledger.js';
 /**
  * Epic E20261014613abdb3 Story S001 — the repository's chat queue store.
  *
@@ -237,6 +239,7 @@ export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknow
   readonly qa?: QaQueueGatePort | undefined;
   readonly qaOutcomes?: QaQueueOutcomePort | undefined;
   readonly qaControls?: QaQueueControlPort | undefined;
+  readonly qaProducer?: QaProducerLedger | undefined;
   readonly qaRecovery?: QaRecoveryLedger | undefined;
   readonly qaDiscard?: QaProducerDiscardPort | undefined;
   snapshot(at: number): SessionQueueSnapshot;
@@ -955,6 +958,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     reserveProducer: (token: LeaseToken, binding: string) => write(() => reserveProducer(token, binding)),
     settleProducer: (token: LeaseToken, binding: string, settlement: QaProducerSettlement) => write(() => {
       const lease = readLease(token.sessionId), gate = readGate(token.sessionId), message = bySeq(token.seq);
+      if (gateRow(token.sessionId)?.['control_epoch'] != null) return false;
       if (!matchesToken(lease, token) || !gate || gate.producerEpoch !== token.epoch || gate.providerBindingHash !== binding ||
           !message || message.state !== 'processing' || gate.originTurnId !== message.turnId || settlement.proof.originTurnId !== message.turnId ||
           !qaGateId(settlement.proof.nativeSessionId) || settlement.proof.terminalObserved !== true || settlement.proof.processExitVerified !== true ||
@@ -963,7 +967,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
           lease.cliPid === undefined || !processDeparted((sessionConfig?.observe ?? observeProcess)(lease.cliPid), lease.cliStartedAt)) return false;
       if (gateRow(token.sessionId)?.['producer_proof_json'] == null && db.prepare('SELECT process_scope_json FROM session_leases WHERE session_id=?').get(token.sessionId)?.['process_scope_json'] != null) return false;
       if (settlement.kind === 'no-request') {
-        if (gate.stage !== 'producer' || gate.identity || gate.hasCandidate) return false;
+        if (gate.stage !== 'producer' || gate.identity || gate.hasCandidate || gateRow(token.sessionId)?.['producer_issue'] != null) return false;
         db.prepare('DELETE FROM qa_gates WHERE session_id=? AND producer_epoch=? AND provider_binding_hash=?')
           .run(token.sessionId, token.epoch, binding);
         finishMessage(token.seq, { kind: 'done' }); release(token);
@@ -982,7 +986,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
         if (row['origin_binding_json'] != null && row['origin_binding_json'] !== origin) return false;
       }
       if (gate.stage === 'pending') return sameQaGateIdentity(gate.identity, identity);
-      if (gate.stage !== 'producer') return false;
+      if (gate.stage !== 'producer' || row['producer_issue'] != null) return false;
       db.prepare("UPDATE qa_gates SET stage='pending',identity_json=?,origin_binding_json=?,updated_at=? WHERE session_id=? AND producer_epoch=? AND stage='producer'")
         .run(qaMetadataJson(identity), origin ?? null, now(), token.sessionId, token.epoch);
       return true;
@@ -995,7 +999,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
-    ...(qa ? { qa, qaControls, qaOutcomes, qaRecovery, qaDiscard: createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
+    ...(qa ? { qa, qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard: createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
       finishMessage(token.seq, { kind: 'stopped', reason: 'Invalid Q&A staging discarded after verified producer closure' }); release(token);
     }) } : {}),
     snapshot(at) {

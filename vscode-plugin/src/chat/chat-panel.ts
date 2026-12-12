@@ -1,3 +1,4 @@
+import type { QaProducerHooks } from './qa-producer-coordinator.js';
 /**
  * Story E20260925edb76e2e:S003 / t3 — the terminal chat panel host.
  *
@@ -512,6 +513,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     readonly message: QueuedMessage;
     readonly session: ChatSession;
     readonly onSpawn: (cli: QueuedCliIdentity) => void;
+    readonly producer?: QaProducerHooks | undefined;
     /** Story S002: tells the worker the card this message waits on, so every window's outbox can say so. */
     readonly onWaiting: ((on: WaitingOn) => void) | undefined;
     /** The card last reported. */
@@ -541,6 +543,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     startingTurns: number;
     pendingTurnId?: string | undefined;
     queued?: QueuedRun | undefined;
+    producer?: QaProducerHooks | undefined;
     shownApproval?: string | undefined;
     shownTotal: number;
     restored: boolean;
@@ -977,6 +980,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
             if ((ev.kind === 'done' || (ev.kind === 'error' && ev.observationFailure !== true)) && st.preTerminal === undefined) {
               st.preTerminal = { generation: st.last.generation, offset: st.last.offset, seq: st.seq, buf: st.buf, qa: st.qa !== undefined ? structuredClone(st.qa) : undefined, qaMode: st.qaMode, rows: pendingRows.length };
             }
+            runtimes.get(s.id)?.producer?.event(ev);
             // collect the event's transcript row exactly like the live path maps it (rowForEvent), so
             // an observer-completed detached chat reopens with its output, not an empty transcript.
             // Observation failures are transient read errors, not durable output — never persisted.
@@ -2221,6 +2225,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     let shown: PresentedTurn | undefined;
     rt.turns.follow(s, {
       onEvent: (ev) => {
+        rt.producer?.event(ev);
         const cp = s.observerCheckpoint, live = s.liveTurn;
         const terminal = ev.kind === 'done' || ev.kind === 'error' && ev.observationFailure !== true;
         const alreadyStored = terminal && live?.decoder?.qaMode !== undefined && cp?.turnId === ev.turnId && cp.sawTerminal === true && cp.rewound !== true &&
@@ -3368,7 +3373,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         q.waitTimer = undefined;
       }
     }
-    const req = s.nativeSessionId !== undefined
+    const source = q?.producer?.intent;
+    if (source && source.provider !== s.provider) throw Error('Q&A producer provider changed before native launch');
+    const sourceResume = q?.spawned ? s.nativeSessionId : source?.resumeSessionId;
+    const req = source ? { provider: source.provider, prompt, cwd: source.cwd, permissionMode: source.permissionMode, ...source.runConfig, ...grant, ...readable,
+      ...(sourceResume ? { resume: { provider: source.provider, nativeSessionId: sourceResume } } : {}),
+      ...(!q?.spawned ? { qa: { version: 1 as const, originTurnId: q!.producer!.originTurnId } } : {}) }
+      : s.nativeSessionId !== undefined
       ? { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable, resume: { provider: s.provider, nativeSessionId: s.nativeSessionId } }
       : { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable };
 
@@ -3379,7 +3390,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const releaseWriter = (): void => { if (rt.writer === writer) rt.writer = undefined; };
     const sink: TurnSink = {
       // MR3: checked by the lifecycle immediately before the CLI spawns; false ends the turn without spawning
-      ...(opts?.shouldSpawn !== undefined ? { shouldSpawn: opts.shouldSpawn } : {}),
+      ...((opts?.shouldSpawn || q?.producer) ? { shouldSpawn: (turnId?: string) => (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
       onSpawn: (cli) => {
         spawned = true;
         void cli.exited.then(releaseWriter);
@@ -3432,6 +3443,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         dt = active ? openDiffTurn(s) : undefined;
       },
       onEvent: (ev) => {
+        q?.producer?.event(ev);
+        if (q?.producer && (ev.kind === 'qa-request-candidate' || ev.kind === 'qa-diagnostic')) return;
         ensureRealTurnProgress(s, ev);
         // a pending follow-up run produced a non-error event: it started, so its decisions were
         // delivered (adapters that never call onSpawn are covered here; onSpawn covers spawn-only).
@@ -4140,6 +4153,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * continuations have ended.
    */
   const queueRunner: QueuedTurnRunner = {
+    qaFinished(message) { const rt = runtimes.get(message.sessionId); if (rt?.producer?.originTurnId === message.turnId) rt.producer = undefined; },
+    qaPending(message) {
+      const rt = runtimes.get(message.sessionId); if (!rt || disposed) return;
+      const fresh = deps.store.get(message.sessionId); if (fresh) rt.session.transcript = [...fresh.transcript];
+      if (session === rt.session) postRestored(rt.session);
+    },
     recoverCli(lease) {
       const live = deps.store.get(lease.sessionId)?.liveTurn;
       if (live?.pid === undefined || (live.ownerHostPid !== 0 && live.ownerHostPid !== lease.pid)) return undefined;
@@ -4149,7 +4168,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (disposed || session === undefined || session.id !== message.sessionId) return log.warn(`[chat-queue] note for ${message.key} not shown (its chat is not open): ${text}`);
       postInfo(`queue-giveup-${message.turnId}`, text); // live only: it is about the queue, not the conversation
     },
-    run(message, onSpawn, onWaiting) {
+    run(message, onSpawn, onWaiting, producer) {
       return new Promise<TurnOutcome>((resolve) => {
         let rt: SessionRuntime | undefined;
         void (async (): Promise<void> => {
@@ -4165,7 +4184,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
               postInfo(`queue-note-${message.turnId}`, `Running your queued message in "${s.title}".`);
             }
             if (rt.queued !== undefined) return resolve({ kind: 'failed', error: 'this chat already owns a queue run', acted: false });
-            rt.queued = { message, session: s, onSpawn, onWaiting, waiting: undefined, turns: 0, spawned: false, lastCli: undefined, terminal: undefined, error: undefined, acted: false, stopped: false, viewLost: false, waitTimer: undefined, resolve };
+            rt.producer = producer;
+            rt.queued = { message, session: s, onSpawn, onWaiting, producer, waiting: undefined, turns: 0, spawned: false, lastCli: undefined, terminal: undefined, error: undefined, acted: false, stopped: false, viewLost: false, waitTimer: undefined, resolve };
             const retried = message.attempts > 0;
             if (retried) {
               const cause = classifyFailure(message.error ?? '');

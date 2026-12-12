@@ -1,3 +1,8 @@
+import { createQaProducerCoordinator } from './qa-producer-coordinator.js';
+import type { QaProducerCoordinator, QaProducerHooks } from './qa-producer-coordinator.js';
+import { qaMetadataHash, readQaProducerIntent } from './qa-origin-binding.js';
+import type { QaProducerIntent } from './qa-origin-binding.js';
+import type { QaSessionCapability } from './qa-session-routing.js';
 /**
  * Epic E20261014613abdb3 Story S001 — a window's chat queue worker (HLD sc4).
  *
@@ -50,9 +55,13 @@ export interface QueuedTurnRunner {
     message: QueuedMessage,
     onSpawn: (cli: QueuedCliIdentity) => void,
     onWaiting?: (on: WaitingOn) => void,
+    producer?: QaProducerHooks,
   ): Promise<TurnOutcome>;
   /** Story S004: says a line in the message's chat (the worker's give-up note for a busy outcome write). */
   note?(message: QueuedMessage, text: string): void;
+  /** A durable pending gate is installed; refresh the existing canonical widget. */
+  qaPending?(message: QueuedMessage): void;
+  qaFinished?(message: QueuedMessage): void;
   /** Positive spawn evidence from the persisted live-turn checkpoint if the lease missed it. */
   recoverCli?(lease: SessionLease): QueuedCliIdentity | undefined;
 }
@@ -119,6 +128,8 @@ export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
   /** Opt-in native origin digest. Its producer gate is committed before runner.run. */
   readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
+  /** Private staged admission seam. Production setup leaves this absent until qualification. */
+  readonly qaAdmission?: { readonly intent: (message: QueuedMessage) => QaProducerIntent | undefined; readonly capability: QaSessionCapability } | undefined;
 }
 
 const errText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -483,6 +494,9 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   interface LocalRun {
     readonly token: LeaseToken;
     readonly message: QueuedMessage;
+    producer?: QaProducerCoordinator;
+    producerState?: 'waiting' | 'pending' | 'cleared' | 'attention' | undefined;
+    settlingProducer?: boolean;
     child?: { readonly identity: QueuedCliIdentity; exited: boolean } | undefined;
     pendingCli?: QueuedCliIdentity | undefined;
     pendingWaiting?: { readonly on: WaitingOn } | undefined;
@@ -518,6 +532,14 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
       }
       if (run.outcome === undefined || run.gaveUp ||
           (run.child !== undefined && !run.child.exited && !departed(run.child.identity))) return;
+      if (run.producer && run.producerState !== 'pending' && run.producerState !== 'cleared') {
+        if (!run.settlingProducer && run.producerState !== 'attention') {
+          run.settlingProducer = true;
+          void run.producer.settle(run.outcome).then(state => { run.producerState = state; if (state === 'pending' || state === 'cleared') { try { if (state === 'pending') runner.qaPending?.(run.message); runner.qaFinished?.(run.message); } catch (error) { log?.warn(`[chat-queue] pending Q&A projection refresh failed: ${errText(error)}`); } } }, () => { run.producerState = 'attention'; })
+            .finally(() => { run.settlingProducer = false; schedule(run.producerState === 'pending' || run.producerState === 'cleared' ? 0 : ACTIVE_POLL_MS); });
+        }
+        return;
+      }
       if (store.finish(run.token, run.outcome).kind === 'gated') return;
       active.delete(run.token.sessionId);
     } catch (err) {
@@ -531,12 +553,14 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     }
   }
 
-  async function runMessage(message: QueuedMessage, token: LeaseToken): Promise<void> {
+  async function runMessage(message: QueuedMessage, token: LeaseToken, intent?: QaProducerIntent): Promise<void> {
     const run: LocalRun = { message, token };
     active.set(token.sessionId, run);
     const isCurrent = () => !disposed && active.get(token.sessionId) === run;
     try {
+      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId, changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); } });
       run.outcome = await runner.run(message, (identity) => {
+        run.producer?.hooks.spawn(identity);
         if (!isCurrent()) return;
         const child = { identity, exited: false };
         run.child = child;
@@ -552,7 +576,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         run.pendingWaiting = { on };
         flush(run, now());
         schedule(0);
-      });
+      }, run.producer?.hooks);
     } catch (err) {
       run.outcome = { kind: 'failed', error: errText(err), acted: true };
     }
@@ -633,9 +657,10 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         catch (err) { log?.warn(`[chat-queue] recovery of message ${lease.seq} will retry: ${errText(err)}`); }
       }
       for (let head = store.head(claim.windowKey, at); head !== undefined; head = store.head(claim.windowKey, at)) {
-        const token = store.acknowledge(head.seq, claim, deps.qaProducer?.(head));
+        const intent = deps.qaAdmission ? readQaProducerIntent(deps.qaAdmission.intent(head)) : undefined;
+        const token = store.acknowledge(head.seq, claim, intent ? qaMetadataHash(intent) : deps.qaProducer?.(head));
         if (token === undefined) break;
-        void runMessage({ ...head, state: 'processing' }, token);
+        void runMessage({ ...head, state: 'processing' }, token, intent);
       }
       markClosedRows(store.list(), at);
       const nextStamp = `${store.dataVersion()}:${store.ownWrites()}`;

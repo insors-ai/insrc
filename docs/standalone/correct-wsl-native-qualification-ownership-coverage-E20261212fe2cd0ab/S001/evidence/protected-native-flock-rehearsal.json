@@ -1,0 +1,454 @@
+{
+  "classification": "WSL rehearsal using an already measured fs-ext image without a fresh qualification grant",
+  "jobId": "a4262e07-6e4e-4892-859f-b54e79ebcbc7",
+  "pre-disposal": {
+    "sha256": "d58a059238c4cedc35f89a2d84aafdd5f9721fe6aa219ad59e7a96405d928de5",
+    "record": {
+      "qualification": false,
+      "observation": {
+        "id": "protected-flock",
+        "operation": "flock",
+        "observed": "completed",
+        "lock": "contended-released-reacquired",
+        "nativeLoads": [
+          "node_modules/fs-ext/build/Release/fs_ext.node"
+        ],
+        "libraries": [
+          {
+            "path": "/candidate/node_modules/fs-ext/build/Release/fs_ext.node",
+            "sha256": "a490bb25fc016030b3279ab4ddb197d225860ea9f9305893bd7a78c0ae030583"
+          },
+          {
+            "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+            "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+          },
+          {
+            "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+          },
+          {
+            "path": "/usr/lib/x86_64-linux-gnu/libdl.so.2",
+            "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+          },
+          {
+            "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+            "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+          },
+          {
+            "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+            "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+          },
+          {
+            "path": "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+            "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+          },
+          {
+            "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+            "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+          }
+        ],
+        "images": [
+          {
+            "pid": 710,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "usr/bin/python3.12",
+                "sha256": "6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libz.so.1.3",
+                "sha256": "f61677c7bdb7c2aa2a243ea781bfd16afcb361cede7b4ef76127a9d8eb9a5242"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1",
+                "sha256": "c188f9c3e754488b984562e49fcc89db56f558f345bf9b817e44c82e272c2d7e"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so",
+                "sha256": "efc9b66227beba4bc48864c5f518b333843bdeda613088cbf63e6cd295cfe560"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+                "sha256": "00f593fe192f2851b8ce23b25cec2488d769beb5a8f63e8c9e563071e1075153"
+              },
+              {
+                "path": "usr/lib/python3.12/lib-dynload/_hashlib.cpython-312-x86_64-linux-gnu.so",
+                "sha256": "be1fcd727f2b0211fea910468baf0da4c30bb876e9aecbd0e3cead5287a92978"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+                "sha256": "2785b623b3867b92d9c996b65b475a2e7ea048fd62155b80db5fbc1ead88b05e"
+              },
+              {
+                "path": "usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so",
+                "sha256": "55b59b4aa61d656882416ab3c91e2a62d821792a536a7851b4cb46fc874b9f0e"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 0
+          },
+          {
+            "pid": 711,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "usr/bin/python3.12",
+                "sha256": "6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+                "sha256": "2785b623b3867b92d9c996b65b475a2e7ea048fd62155b80db5fbc1ead88b05e"
+              },
+              {
+                "path": "usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so",
+                "sha256": "55b59b4aa61d656882416ab3c91e2a62d821792a536a7851b4cb46fc874b9f0e"
+              },
+              {
+                "path": "usr/lib/python3.12/lib-dynload/_hashlib.cpython-312-x86_64-linux-gnu.so",
+                "sha256": "be1fcd727f2b0211fea910468baf0da4c30bb876e9aecbd0e3cead5287a92978"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+                "sha256": "00f593fe192f2851b8ce23b25cec2488d769beb5a8f63e8c9e563071e1075153"
+              },
+              {
+                "path": "usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so",
+                "sha256": "efc9b66227beba4bc48864c5f518b333843bdeda613088cbf63e6cd295cfe560"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1",
+                "sha256": "c188f9c3e754488b984562e49fcc89db56f558f345bf9b817e44c82e272c2d7e"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libz.so.1.3",
+                "sha256": "f61677c7bdb7c2aa2a243ea781bfd16afcb361cede7b4ef76127a9d8eb9a5242"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              },
+              {
+                "path": "runtime/bin/node",
+                "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+                "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+                "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+                "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+                "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+              },
+              {
+                "path": "candidate/node_modules/fs-ext/build/Release/fs_ext.node",
+                "sha256": "a490bb25fc016030b3279ab4ddb197d225860ea9f9305893bd7a78c0ae030583"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 1
+          },
+          {
+            "pid": 712,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "runtime/bin/node",
+                "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+                "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+                "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+                "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+                "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              },
+              {
+                "path": "candidate/node_modules/fs-ext/build/Release/fs_ext.node",
+                "sha256": "a490bb25fc016030b3279ab4ddb197d225860ea9f9305893bd7a78c0ae030583"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 0
+          },
+          {
+            "pid": 713,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "runtime/bin/node",
+                "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+                "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+                "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+                "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+                "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 0
+          },
+          {
+            "pid": 714,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "runtime/bin/node",
+                "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+                "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+                "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+                "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+                "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              },
+              {
+                "path": "candidate/node_modules/fs-ext/build/Release/fs_ext.node",
+                "sha256": "a490bb25fc016030b3279ab4ddb197d225860ea9f9305893bd7a78c0ae030583"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 0
+          },
+          {
+            "pid": 715,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "runtime/bin/node",
+                "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+                "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+                "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+                "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+                "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              },
+              {
+                "path": "candidate/node_modules/fs-ext/build/Release/fs_ext.node",
+                "sha256": "a490bb25fc016030b3279ab4ddb197d225860ea9f9305893bd7a78c0ae030583"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 1
+          },
+          {
+            "pid": 716,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "runtime/bin/node",
+                "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+                "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+                "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+                "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+                "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              },
+              {
+                "path": "candidate/node_modules/fs-ext/build/Release/fs_ext.node",
+                "sha256": "a490bb25fc016030b3279ab4ddb197d225860ea9f9305893bd7a78c0ae030583"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 1
+          },
+          {
+            "pid": 717,
+            "exitCode": 0,
+            "images": [
+              {
+                "path": "runtime/bin/node",
+                "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+                "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+                "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+                "sha256": "cd34f895c9d2aa669d5d2654bed6b71210fc9003c3a1e96bb5311a40feb86039"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+                "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+                "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+                "sha256": "4dbcca3c01ca84d092b5b7b2610f5835b55fc70a0288dd9d766b40ac9386e2d9"
+              },
+              {
+                "path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+                "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+              }
+            ],
+            "maximumAnonymousExecutableRanges": 0
+          }
+        ],
+        "actorsClosed": true,
+        "kernelNoChildren": true,
+        "logs": [
+          {
+            "name": "operation",
+            "stdoutSha256": "3f395d3618fa1955a2c99297f5b3918b82fd9c5f1b89c8deccfcd5d551019586",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout": null,
+            "stdoutSource": "observed",
+            "stderr": ""
+          }
+        ]
+      }
+    }
+  },
+  "terminal": {
+    "sha256": "56a130e72023be837aeb9efd66d92eecec130b53dbc555c514eec1d0d53d740a",
+    "record": {
+      "qualification": false,
+      "kernelNoChildren": true
+    }
+  },
+  "ownerResult": {
+    "qualification": false,
+    "protectedNativeRehearsal": "passed"
+  }
+}

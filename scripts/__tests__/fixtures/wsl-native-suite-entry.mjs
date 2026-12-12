@@ -44,8 +44,13 @@ await verifyHarness();
 const controlNode=realpathSync(process.execPath);
 const controlRuntime=dirname(dirname(controlNode));
 assert.equal(controlNode,join(controlRuntime,'bin/node'));
-if(input.operation!=='run')assert.equal(controlRuntime,config.bootstrapRuntimeRoot);
-assert.equal(hash(runtimeInventory(controlRuntime)),config.runtimeInventorySha256);
+const originalRuntimeInventory=runtimeInventory(config.bootstrapRuntimeRoot);
+assert.equal(hash(originalRuntimeInventory),config.runtimeInventorySha256);
+if(input.operation==='run'){
+ const projected=JSON.parse(originalRuntimeInventory);
+ for(const row of projected)if(row[1]==='file')row[2]=(row[2]&0o100)?0o111:0;
+ assert.equal(runtimeInventory(controlRuntime),JSON.stringify(projected));
+}else assert.equal(controlRuntime,config.bootstrapRuntimeRoot);
 const harnessFingerprint=hash(canonicalJson(manifest,1048576));
 const fixtureNamespaceDigest=hash(canonicalJson({version:1,domain:'wsl-native-fixtures-v1',namespaceRoot:config.namespaceRoot}));
 const bootstrapArtifactDigest=hash(canonicalJson({version:1,domain:'wsl-native-fixture-bootstrap-v1',harnessFingerprint,

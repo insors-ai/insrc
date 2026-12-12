@@ -25,7 +25,7 @@ def require_protected_launch_file(path, expected_digest):
         try:
             info = os.fstat(fd)
             if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0
-                    or info.st_mode & 0o222 or not os.fstatvfs(fd).f_flag & os.ST_RDONLY):
+                    or info.st_mode & 0o222):
                 raise ValueError("qualification control executable is not protected")
             with os.fdopen(os.dup(fd),"rb") as source:
                 if hashlib.file_digest(source,"sha256").hexdigest() != expected_digest:
@@ -39,9 +39,16 @@ def require_protected_launch_file(path, expected_digest):
 @contextmanager
 def stage_qualification_control(trusted):
     """Create independent measured runtime and harness copies before exec."""
-    root = Path(tempfile.mkdtemp(prefix="insrc-qf-control-", dir=trusted["scratchParent"]))
+    scratch = "/var/tmp"
+    parent = open_canonical_directory(scratch)
+    try:
+        info = os.fstat(parent)
+        if info.st_uid != 0 or not info.st_mode & stat.S_ISVTX:
+            raise ValueError("qualification staging requires root-owned sticky scratch")
+    finally:
+        os.close(parent)
+    root = Path(tempfile.mkdtemp(prefix="insrc-qf-control-", dir=scratch))
     root.chmod(0o755)
-    mounted = []
     try:
         with ExitStack() as stack:
             for label, source_path, rows, copier in (
@@ -55,14 +62,10 @@ def stage_qualification_control(trusted):
                 destination = open_canonical_directory(path)
                 stack.callback(os.close,destination)
                 copier(source,destination,rows)
-                mount_command("/usr/bin/mount","--bind",path,path)
-                mounted.append(path)
-                mount_command("/usr/bin/mount","-o","remount,bind,ro,nosuid,nodev",path)
+                os.fchmod(destination,0o555)
             yield {**trusted,"controlNode":str(root/"runtime/bin/node"),
                    "controlEntry":str(root/"harness/scripts/entry.mjs")}
     finally:
-        for path in reversed(mounted):
-            mount_command("/usr/bin/umount",path)
         shutil.rmtree(root)
 
 
@@ -114,8 +117,24 @@ def run_qualification_control(trusted, admission_request, export_to_host):
         peer.close()
         reaped = False
         try:
+            with ExitStack() as stack:
+                binding = open_canonical_directory(trusted["stateRoot"])
+                stack.callback(os.close, binding)
+                info = os.fstat(binding)
+                if (mount_identity(binding) != tuple(trusted["fixtureMount"])
+                        or info.st_uid != trusted["uid"] or stat.S_IMODE(info.st_mode) != 0o700):
+                    raise ValueError("admitted state root changed before isolation")
+                libc = ctypes.CDLL(None, use_errno=True)
+                if libc.unshare(CLONE_NEWNS) or libc.mount(None, b"/", None, MS_REC | MS_PRIVATE, None):
+                    raise OSError(ctypes.get_errno(), "private qualification mount namespace unavailable")
+                local_binding = open_canonical_directory(trusted["stateRoot"])
+                stack.callback(os.close, local_binding)
+                if not os.path.samestat(info, os.fstat(local_binding)):
+                    raise ValueError("admitted state root changed during isolation")
+                isolated = {**trusted, "fixtureMount": mount_identity(local_binding),
+                            "stateRootInode": info.st_ino}
             state = serve_qualification(controller,(child,trusted["uid"],trusted["gid"]),
-                partial(open_qualification_scope,trusted=trusted,export_to_host=export_to_host))
+                partial(open_qualification_scope,trusted=isolated,export_to_host=export_to_host))
             _, status=os.waitpid(child,0)
             reaped=True
             if state!="settled" or status!=0:

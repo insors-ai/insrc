@@ -52,8 +52,9 @@ def open_qualification_scope(request, trusted, export_to_host):
                 handles.callback(os.close, fd)
                 return fd
             binding = retain(open_canonical_directory(binding_path))
-            if mount_identity(binding) != tuple(trusted["fixtureMount"]):
-                raise ValueError("admitted ext4 fixture mount changed")
+            if (mount_identity(binding) != tuple(trusted["fixtureMount"])
+                    or os.fstat(binding).st_ino != trusted["stateRootInode"]):
+                raise ValueError("admitted ext4 fixture identity changed")
             os.mkdir(scope_name, 0o700, dir_fd=binding)
             parent = retain(os.open(scope_name, DIRECTORY, dir_fd=binding))
             os.mkdir("run", 0o700, dir_fd=parent)

@@ -38,7 +38,7 @@ export async function packageWslNativeFixture({sourceRoot,output,bootstrapPayloa
   'wsl-qualification-projection.py','wsl-qualification-images.py','wsl-qualification-trace.py',
   'wsl-qualification-disposal.py','wsl-qualification-channel.py',
   'wsl-qualification-case-launch.py','wsl-qualification-scope.py','wsl-qualification-control-launch.py',
-  'wsl-qualification-baseline.py',
+  'wsl-qualification-baseline.py','wsl-qualification-readiness.ps1','wsl-qualification-export-controller.ps1',
  ];
  for(const name of fixedFixtures)cpSync(join(source,'scripts/__tests__/fixtures',name),join(destination,'scripts/__tests__/fixtures',name),{errorOnExist:true,force:false});
  cpSync(join(source,'scripts/wsl-native-operations.mjs'),join(destination,'scripts/wsl-native-operations.mjs'),{errorOnExist:true,force:false});

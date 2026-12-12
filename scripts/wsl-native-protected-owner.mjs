@@ -66,6 +66,7 @@ export function createWslProtectedOwner({verifyHarness,verifyAuthority,verifySet
    assert.equal(receipt?.preDisposalEvidenceSha256,digest);
    assert.equal(receipt.terminalExportVerified,true);
    assert.equal(receipt.deletionConfirmed,true);
+   assert.match(receipt.terminalEvidenceSha256??'',/^[a-f0-9]{64}$/);
    assert.equal(receipt.actorsClosed,true);
    scope.state='settled';
    return receipt;

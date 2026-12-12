@@ -144,6 +144,7 @@ try{
  if(input.operation==='run'){
   const output=join(config.work,'native-result-'+randomUUID()+'.json'),bytes=JSON.stringify(result);
   writeFileSync(output,bytes,{flag:'wx',mode:0o600});
-  process.stdout.write(JSON.stringify({qualification:false,phase:result.phase,output,sha256:hash(bytes),caseCount:result.results.length}));
+  process.stdout.write(JSON.stringify({qualification:false,phase:result.phase,output,sha256:hash(bytes),caseCount:result.results.length,
+   deletionConfirmed:result.settlement?.deletionConfirmed===true,terminalEvidenceSha256:result.settlement?.terminalEvidenceSha256}));
  }else process.stdout.write(JSON.stringify({qualification:false,...result}));
 }finally{floors.close();}

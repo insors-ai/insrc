@@ -108,10 +108,6 @@ def serve_qualification(connection, expected_peer, open_scope):
                 elif command == "settle" and state == "actors-closed":
                     state = "settling"
                     result = scope.settle(value, require_live_peer, confirm_export_authority)
-                    closing = lifetime
-                    lifetime = None
-                    closing.__exit__(None, None, None)
-                    state = "settled"
                 else:
                     raise ValueError("qualification request violates run order")
                 response = {"version":1,"sequence":sequence,"status":"ok","result":result}
@@ -119,6 +115,12 @@ def serve_qualification(connection, expected_peer, open_scope):
                 if len(encoded) > MAX_FRAME:
                     raise ValueError("qualification response exceeds budget")
                 connection.sendall(encoded)
+                if state == "settling":
+                    scope.finish_settlement()
+                    closing = lifetime
+                    lifetime = None
+                    closing.__exit__(None, None, None)
+                    state = "settled"
             except (OSError, ValueError, RuntimeError):
                 # Do not expose arbitrary exceptions from native or secret actors.
                 connection.sendall(json.dumps(

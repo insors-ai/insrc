@@ -267,15 +267,20 @@ class QualificationScope:
         self.disposal = receipt
         if receipt["deletionConfirmed"]:
             recheck()
-        terminal = json.dumps(receipt,sort_keys=True,separators=(",",":")).encode()
+        provisional = {**receipt, "deletionConfirmed":False,
+                       "settlementPending":receipt["deletionConfirmed"]}
+        terminal = json.dumps(provisional,sort_keys=True,separators=(",",":")).encode()
         terminal_sha = hashlib.sha256(terminal).hexdigest()
         if self.exporter("terminal",self.run_id,terminal) != terminal_sha:
             raise ValueError("terminal disposition export failed acknowledgement")
         if receipt["deletionConfirmed"]:
             recheck()
-        self.settled = True
         return {**receipt,"preDisposalEvidenceSha256":value["digest"],
+                "terminalEvidenceSha256":terminal_sha,
                 "terminalExportVerified":True,"actorsClosed":True}
+
+    def finish_settlement(self):
+        self.settled = True
 
     def record_interruption(self, parent):
         if not self.settled:

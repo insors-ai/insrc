@@ -46,6 +46,7 @@ class LiveFixtureDisposal:
         self._stack = ExitStack()
         self.parent_name, self.run_name = component(parent_name), component(run_name)
         self._used = False
+        self._requires_private_parent = original_parent is not None
         self.progress = {"deletionConfirmed":False,"removedEntries":0,
                          "disposition":"retained","quarantineName":None}
         try:
@@ -86,6 +87,10 @@ class LiveFixtureDisposal:
 
     def require_original_parent(self):
         self._check_entry(self.binding, self.parent_name, self.parent)
+        if self._requires_private_parent:
+            info = os.fstat(self.parent)
+            if (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700):
+                raise ValueError("original qualification parent no longer private")
 
     def _scan(self, root, stack):
         entries = []

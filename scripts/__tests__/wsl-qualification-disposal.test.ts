@@ -17,10 +17,12 @@ import os
 import runpy
 import sys
 import tempfile
+import time
 from unittest.mock import patch
 from pathlib import Path
 
-authority = runpy.run_path(sys.argv[1])["LiveFixtureDisposal"]
+disposal_helpers = runpy.run_path(sys.argv[1])
+authority = disposal_helpers["LiveFixtureDisposal"]
 for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "changed-run-after-ack",
                  "closure-unavailable", "unexpected-link", "partial", "signal-after-unlink", "parent-after-move", "signal-after-rename", "replacement-at-rename", "late-peer-loss"):
     with tempfile.TemporaryDirectory() as temporary:
@@ -143,6 +145,9 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
 scope_path = Path(sys.argv[1]).with_name("wsl-qualification-scope.py")
 namespace = runpy.run_path(str(scope_path), init_globals={
     "WRITE_NEW": os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+    "DIRECTORY": os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+    "components": lambda path: path.split("/"),
+    "mount_identity": disposal_helpers["mount_identity"],
 })
 with tempfile.TemporaryDirectory() as temporary:
     parent = os.open(temporary, os.O_RDONLY | os.O_DIRECTORY)
@@ -153,6 +158,46 @@ with tempfile.TemporaryDirectory() as temporary:
         }
     finally:
         os.close(parent)
+with tempfile.TemporaryDirectory() as temporary:
+    base = Path(temporary)
+    run = base / "parent" / "run"
+    run.parent.mkdir(mode=0o700)
+    run.mkdir(mode=0o700)
+    (run / "fixture").write_text("owned")
+    quarantine = base / "quarantine"
+    quarantine.mkdir(mode=0o700)
+    binding_fd = os.open(base, os.O_DIRECTORY)
+    quarantine_fd = os.open(quarantine, os.O_DIRECTORY)
+    owner = authority(binding_fd, "parent", "run", quarantine_fd)
+    os.close(binding_fd)
+    os.close(quarantine_fd)
+    exported = {}
+    def export(stage, run_id, payload):
+        exported[stage] = json.loads(payload)
+        if stage == "terminal":
+            (base / "replacement").mkdir()
+            run.parent.rename(base / "retained")
+            (base / "replacement").rename(run.parent)
+        return hashlib.sha256(payload).hexdigest()
+    scope = namespace["QualificationScope"](str(run), {"cases":[]}, owner, "", "", None, None,
+        {"stateRoot":str(base)}, export, lambda:None, "", [])
+    try:
+        scope.close_actors({"root":str(run)})
+        try:
+            scope.settle({"root":str(run),"evidence":"{}","digest":hashlib.sha256(b"{}").hexdigest()},
+                         lambda:None, lambda:time.time_ns() // 1_000_000+10000)
+        except ValueError as error:
+            assert "entry replaced" in str(error)
+        else:
+            raise AssertionError("terminal scope succeeded after an acknowledged replacement")
+        assert exported["terminal"]["settlementPending"] is True
+        assert exported["terminal"]["deletionConfirmed"] is False
+        scope.record_interruption(owner.parent)
+        retained = json.loads((base / "retained" / "interrupted-disposition.json").read_text())
+        assert retained["removedEntries"] == 2 and retained["deletionConfirmed"] is False
+        assert not list(run.parent.iterdir())
+    finally:
+        owner.close()
 `;
 	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, helper], {
 		encoding: 'utf8', timeout: 10_000, maxBuffer: 8192,
@@ -216,6 +261,7 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
             require_live_peer()
             assert confirm_export_authority() == 10
             events.append("settle")
+        def finish_settlement(self):events.append("result-delivered")
     @contextmanager
     def open_scope(value):
         try:
@@ -227,7 +273,7 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
             expected = child if scenario != "wrong-peer" else os.getpid()
             state = module["serve_qualification"](server, (expected,os.getuid(),os.getgid()),open_scope)
             assert scenario == "success" and state == "settled"
-            assert events == ["open","case","actors-closed","settle","released"]
+            assert events == ["open","case","actors-closed","settle","result-delivered","released"]
         except (ValueError, BrokenPipeError):
             if scenario in ("lost-peer", "held-peer-reference"):
                 assert events == ["open","case","actors-closed","released"]

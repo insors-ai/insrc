@@ -16,10 +16,12 @@ import os
 import runpy
 import sys
 import tempfile
+from unittest.mock import patch
 from pathlib import Path
 
 authority = runpy.run_path(sys.argv[1])["LiveFixtureDisposal"]
-for scenario in ("complete", "wrong-export", "changed-parent", "closure-unavailable", "unexpected-link"):
+for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "changed-run-after-ack",
+                 "closure-unavailable", "unexpected-link", "partial"):
     with tempfile.TemporaryDirectory() as temporary:
         base = Path(temporary)
         binding, quarantine = base / "binding", base / "quarantine"
@@ -27,6 +29,8 @@ for scenario in ("complete", "wrong-export", "changed-parent", "closure-unavaila
         run.mkdir(parents=True, mode=0o700)
         quarantine.mkdir(mode=0o700)
         (run / "fixture").write_text("owned data")
+        if scenario == "partial":
+            (run / "second").write_text("second owned entry")
         unrelated = base / "unrelated"
         unrelated.write_text("preserve")
         binding_fd = os.open(binding, os.O_DIRECTORY)
@@ -48,18 +52,44 @@ for scenario in ("complete", "wrong-export", "changed-parent", "closure-unavaila
                     raise ValueError("actor closure unavailable")
             def export(evidence):
                 events.append("export")
+                if scenario == "lost-export":
+                    raise OSError("exporter lost before acknowledgement")
+                if scenario == "changed-run-after-ack":
+                    run.rename(run.with_name("original-retained"))
+                    run.mkdir()
+                    (run / "replacement").write_text("preserve")
                 return ("0" * 64 if scenario == "wrong-export"
                         else hashlib.sha256(evidence).hexdigest())
-            receipt = owner.dispose(b'{"run":"original"}', export, verify)
+            if scenario == "partial":
+                unlink = os.unlink
+                removed = []
+                def interrupted(name, *, dir_fd):
+                    if removed:
+                        raise OSError("fixture removal interrupted")
+                    unlink(name, dir_fd=dir_fd)
+                    removed.append(name)
+                with patch.object(os, "unlink", interrupted):
+                    receipt = owner.dispose(b'{"run":"original"}', export, verify)
+            else:
+                receipt = owner.dispose(b'{"run":"original"}', export, verify)
             assert events[0] == "recheck"
             assert unrelated.read_text() == "preserve"
             if scenario == "complete":
                 assert receipt == {"deletionConfirmed": True, "removedEntries": 2}
                 assert events == ["recheck", "export", "recheck"]
                 assert not run.exists() and not list(quarantine.iterdir())
+            elif scenario == "partial":
+                assert receipt["deletionConfirmed"] is False
+                assert receipt["removedEntries"] == 1
+                assert receipt["disposition"] == "partial"
+                retained = quarantine / receipt["quarantineName"]
+                assert {path.name for path in retained.iterdir()} == {"fixture", "second"} - set(removed)
             else:
                 assert not receipt["deletionConfirmed"] and receipt["removedEntries"] == 0
-                if scenario == "changed-parent":
+                if scenario == "changed-run-after-ack":
+                    assert (run / "replacement").read_text() == "preserve"
+                    assert (run.with_name("original-retained") / "fixture").exists()
+                elif scenario == "changed-parent":
                     assert (run / "replacement").read_text() == "preserve"
                     assert (binding / "original-parent" / "original" / "fixture").exists()
                 elif scenario == "unexpected-link":

@@ -261,3 +261,30 @@ verified118 resumed and21 initial retention hashes,110 steps and7,067 native
 closures. Registered verdict retained beside the final summary. Commit governed
 BUILD/TESTS records, then admit T17; no partial Story approval. Windows is still
 accessible after waking its display; no additional sign-in was needed.
+
+
+### T17 fresh source build blocked at model catalog check (2026-12-12)
+
+T16 governed records were committed/pushed at 0b24f5379. T17 admission and complete
+reuse analysis succeeded. A fresh exact 0b24f5379618e931447a3f5630831ea415cda573
+source clone on WSL ext4 installed 680 packages with authenticated owned Node
+22.22.1/npm. The source build failed at scripts/check-model-definitions.mjs:
+the eager catalog logger opened guarded application paths before authenticated
+entry admission. The guard must remain intact; structural build validation must
+avoid application state/logging. No native inventory or T17 qualification exists.
+
+Failure/stack and confirmed build-child cleanup receipt are retained under
+S001/evidence/s1-t17-build-failure-2026-12-12. Failed WSL fixtures are retained;
+confirmed actor closure does not mean fixture deletion. Source transfer initially
+hit the existing 160 MiB asset bound; SHA-verified parts plus a prerequisite-checked
+head bundle succeeded without changing that bound. No provider access or production
+activation was attempted.
+
+The defect was triaged small and recorded through the issue workflow as
+ISSUE-72dd981922705b78, pending human approval at
+`docs/standalone/keep-model-definition-build-validation-independent-E2026121272dd9819/ISSUE.md`.
+No implementation changes have been made. After explicit approval, follow the
+registered bugfix build route, add meaningful regression coverage, validate and
+rebuild a NEW clean source candidate in WSL. T17 still requires all native cases,
+isolated Secret Service CRUD/deletion and complete closure plus registered
+validation. Story BUILD approval remains after all 17 tasks pass.

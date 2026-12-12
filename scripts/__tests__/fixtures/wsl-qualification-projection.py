@@ -12,6 +12,7 @@ import os
 import posixpath
 import re
 import stat
+import struct
 import subprocess
 from contextlib import contextmanager
 
@@ -412,26 +413,53 @@ def watch_projection_source(root, rows, *, baseline=False):
     write_file = 0x2 | 0x8
     change_children = 0x40 | 0x80 | 0x100 | 0x200
 
-    def watch(handle, mask):
+    measured_children = {}
+    watch_names = {}
+    if baseline:
+        for row in rows:
+            parent, name = posixpath.split(row["path"])
+            measured_children.setdefault(parent, set()).add(os.fsencode(name))
+
+    def watch(handle, mask, path):
         location = os.fsencode(f"/proc/self/fd/{handle}")
-        if libc.inotify_add_watch(fd, location, mask) < 0:
+        descriptor = libc.inotify_add_watch(fd, location, mask)
+        if descriptor < 0:
             raise OSError(ctypes.get_errno(), "source continuity watch unavailable")
+        if baseline:
+            watch_names.setdefault(descriptor, set()).update(measured_children.get(path, ()))
+        else:
+            watch_names[descriptor] = None
 
     changed = False
+    event_header = struct.Struct("=iIII")
 
     def require_unchanged():
         nonlocal changed
         if not changed:
-            try:
-                changed = bool(os.read(fd, 65536))
-            except BlockingIOError:
-                return
+            for _ in range(64):
+                try:
+                    data = os.read(fd, 65536)
+                except BlockingIOError:
+                    return
+                offset = 0
+                while offset < len(data):
+                    descriptor, mask, _, size = event_header.unpack_from(data, offset)
+                    offset += event_header.size
+                    name = data[offset:offset + size].split(b"\0", 1)[0]
+                    offset += size
+                    names = watch_names.get(descriptor)
+                    if mask & 0x4000 or names is None or not name or name in names:
+                        changed = True
+                        break
+                if changed:
+                    break
+            changed = True
         if changed:
-            raise ValueError("measured projection source changed")
+            label = "measured platform baseline" if baseline else "measured projection"
+            raise ValueError(label + " source changed")
 
     try:
-        if not baseline:
-            watch(root, change_metadata | change_children | write_file)
+        watch(root, change_metadata | change_children | write_file, "")
         for row in rows:
             kind = row["kind"]
             if kind != "directory" and (not baseline or kind != "file"):
@@ -444,7 +472,7 @@ def watch_projection_source(root, rows, *, baseline=False):
                         mask |= write_file
                     if kind == "directory":
                         mask |= change_children
-                    watch(handle, mask)
+                    watch(handle, mask, row["path"])
                 finally:
                     os.close(handle)
         require_unchanged()

@@ -87,6 +87,17 @@ with tempfile.TemporaryDirectory() as temporary:
             assert "link target differs" in str(error)
         else:
             raise AssertionError("changed link topology was accepted")
+        with watch_source(src_fd, [row], baseline=True) as baseline_unchanged:
+            (source / "unrelated").write_bytes(b"outside the measured baseline")
+            baseline_unchanged()
+            original.write_bytes(b"changed measured asset")
+            original.write_bytes(b"admitted fixture bytes")
+            try:
+                baseline_unchanged()
+            except ValueError as error:
+                assert "measured platform baseline source changed" in str(error)
+            else:
+                raise AssertionError("changed measured baseline asset was accepted")
         with watch_source(src_fd, [row]) as unchanged:
             unchanged()
             original.write_bytes(b"changed")

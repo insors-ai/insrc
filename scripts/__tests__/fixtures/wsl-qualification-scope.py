@@ -73,7 +73,8 @@ def open_qualification_scope(request, trusted, export_to_host):
             if mount_identity(destination) != mount_identity(binding):
                 raise ValueError("protected view must use admitted ext4 storage")
             host_root = retain(os.open("/", DIRECTORY))
-            baseline = project_candidate_tree(host_root, destination, trusted["baselineEntries"])
+            baseline = project_candidate_tree(host_root, destination, trusted["baselineEntries"],
+                                               system_baseline=True)
             projections = [("", destination, baseline)]
             for label, root_path, rows, copier in (
                 ("candidate", trusted["candidate"], projection["candidateEntries"], project_candidate_tree),

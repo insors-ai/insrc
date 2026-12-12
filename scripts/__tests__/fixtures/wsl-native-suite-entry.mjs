@@ -41,8 +41,11 @@ const verifyHarness=async()=>{
  assert.equal(hash(readFileSync(config.bootstrapImage)),config.bootstrapSha256);
 };
 await verifyHarness();
-assert.equal(realpathSync(process.execPath),join(config.bootstrapRuntimeRoot,'bin/node'));
-assert.equal(hash(runtimeInventory(config.bootstrapRuntimeRoot)),config.runtimeInventorySha256);
+const controlNode=realpathSync(process.execPath);
+const controlRuntime=dirname(dirname(controlNode));
+assert.equal(controlNode,join(controlRuntime,'bin/node'));
+if(input.operation!=='run')assert.equal(controlRuntime,config.bootstrapRuntimeRoot);
+assert.equal(hash(runtimeInventory(controlRuntime)),config.runtimeInventorySha256);
 const harnessFingerprint=hash(canonicalJson(manifest,1048576));
 const fixtureNamespaceDigest=hash(canonicalJson({version:1,domain:'wsl-native-fixtures-v1',namespaceRoot:config.namespaceRoot}));
 const bootstrapArtifactDigest=hash(canonicalJson({version:1,domain:'wsl-native-fixture-bootstrap-v1',harnessFingerprint,

@@ -7,10 +7,13 @@ import hashlib
 import json
 import os
 import resource
+import shutil
 import signal
 import stat
 import tempfile
+from contextlib import ExitStack, contextmanager
 from functools import partial
+from pathlib import Path
 
 
 def require_protected_launch_file(path, expected_digest):
@@ -31,6 +34,36 @@ def require_protected_launch_file(path, expected_digest):
             os.close(fd)
     finally:
         os.close(root)
+
+
+@contextmanager
+def stage_qualification_control(trusted):
+    """Create independent measured runtime and harness copies before exec."""
+    root = Path(tempfile.mkdtemp(prefix="insrc-qf-control-", dir=trusted["scratchParent"]))
+    root.chmod(0o755)
+    mounted = []
+    try:
+        with ExitStack() as stack:
+            for label, source_path, rows, copier in (
+                ("runtime", trusted["controlRuntime"], trusted["controlRuntimeEntries"], project_official_runtime),
+                ("harness", trusted["harness"], trusted["harnessEntries"], project_candidate_tree),
+            ):
+                path = str(root/label)
+                os.mkdir(path,0o755)
+                source = open_canonical_directory(source_path)
+                stack.callback(os.close,source)
+                destination = open_canonical_directory(path)
+                stack.callback(os.close,destination)
+                copier(source,destination,rows)
+                mount_command("/usr/bin/mount","--bind",path,path)
+                mounted.append(path)
+                mount_command("/usr/bin/mount","-o","remount,bind,ro,nosuid,nodev",path)
+            yield {**trusted,"controlNode":str(root/"runtime/bin/node"),
+                   "controlEntry":str(root/"harness/scripts/entry.mjs")}
+    finally:
+        for path in reversed(mounted):
+            mount_command("/usr/bin/umount",path)
+        shutil.rmtree(root)
 
 
 def run_qualification_control(trusted, admission_request, export_to_host):

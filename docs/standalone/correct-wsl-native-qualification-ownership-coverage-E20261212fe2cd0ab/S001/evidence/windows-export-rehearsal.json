@@ -1,0 +1,12 @@
+{
+  "jobId": "55311937-037b-4fc1-baf7-5b4225c4ffee",
+  "stage": "qualification-host-export",
+  "report": {
+    "exports": {
+      "pre-disposal": "a93f99816085d1f2b82e683419784a756a6320636f001cd7cba8ddcfe378b7ef",
+      "terminal": "3a64efd6c873ae9880dc484c45df2d9f32acfd79f5e022153f79cc37778a8669"
+    },
+    "resultSha256": "50e1b2f9fba1d09ccda477ce55511a6cc23703153bd61c9f30676e0a17257c27",
+    "supervisorClosed": true
+  }
+}

@@ -111,7 +111,7 @@ def project_regular_file(source_root, destination_root, row, byte_budget=MAX_TRE
             return project_file(source, destination, name, row, byte_budget)
 
 
-def project_candidate_tree(source_root, destination_root, entries):
+def project_candidate_tree(source_root, destination_root, entries, *, system_baseline=False):
     """Materialize a measured candidate under an empty, exclusively owned root."""
     if os.listdir(destination_root):
         raise ValueError("projection destination must be empty")
@@ -139,9 +139,10 @@ def project_candidate_tree(source_root, destination_root, entries):
                 elif kind == "link":
                     target = row["target"]
                     resolved = posixpath.normpath(posixpath.join(parent_path, target))
+                    source_target = row.get("sourceTarget", target) if system_baseline else target
                     if (not target or target.startswith("/") or resolved == ".."
                             or resolved.startswith("../")
-                            or os.readlink(name, dir_fd=source) != target):
+                            or os.readlink(name, dir_fd=source) != source_target):
                         raise ValueError("invalid projection symlink")
                     os.symlink(target, name, dir_fd=destination)
                     links.append(path)

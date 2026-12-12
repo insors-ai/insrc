@@ -1,0 +1,98 @@
+# Copyright (c) Procix Software India. Licensed under the MIT License.
+# Private controller for a fixed, independently digest-pinned WSL capsule.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_.-]*\z')][string]$Distro,
+    [Parameter(Mandatory)][string]$CapsulePath,
+    [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{64}\z')][string]$CapsuleSha256,
+    [Parameter(Mandatory)][string]$EvidenceRoot
+)
+$ErrorActionPreference = 'Stop'
+$utf8 = New-Object Text.UTF8Encoding($false, $true)
+function Digest([byte[]]$Bytes) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+}
+function Save-Verified([string]$Name, [byte[]]$Bytes) {
+    if ($Bytes.Length -eq 0 -or $Bytes.Length -gt 16MB) { throw 'Qualification evidence size refused' }
+    $path = Join-Path $EvidenceRoot $Name
+    $file = New-Object IO.FileStream($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+    try {
+        $file.Write($Bytes,0,$Bytes.Length)
+        $file.Flush($true)
+    } finally { $file.Dispose() }
+    $digest = Digest $Bytes
+    if ((Digest ([IO.File]::ReadAllBytes($path))) -cne $digest) { throw 'Qualification evidence read-back differs' }
+    return $digest
+}
+
+[byte[]]$capsule = [IO.File]::ReadAllBytes($CapsulePath)
+if ($capsule.Length -eq 0 -or $capsule.Length -gt 4MB -or (Digest $capsule) -cne $CapsuleSha256) {
+    throw 'The fixed qualification capsule does not match its pinned bytes'
+}
+$evidence = Get-Item -LiteralPath $EvidenceRoot -Force
+if (!$evidence.PSIsContainer -or ($evidence.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    throw 'Expected an owned Windows evidence directory'
+}
+$loader = @'
+import base64,hashlib,sys
+line=sys.stdin.buffer.readline(6*1024*1024)
+if not line.endswith(b"\n"):raise SystemExit(42)
+blob=base64.b64decode(line[:-1],validate=True)
+if hashlib.sha256(blob).hexdigest()!=sys.argv[1]:raise SystemExit(42)
+exec(compile(blob,"<fixed-qualification-capsule>","exec"),{"__name__":"__main__"})
+'@
+$encoded = [Convert]::ToBase64String($utf8.GetBytes($loader))
+$image = Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'
+$process = New-Object Diagnostics.Process
+$process.StartInfo.FileName = $image
+$process.StartInfo.Arguments = "--distribution $Distro --user root --exec /usr/bin/unshare --mount --propagation private /usr/bin/python3 -I -S -B -c `"import base64;exec(base64.b64decode('$encoded'))`" $CapsuleSha256"
+$process.StartInfo.UseShellExecute = $false
+$process.StartInfo.CreateNoWindow = $true
+$process.StartInfo.RedirectStandardInput = $true
+$process.StartInfo.RedirectStandardOutput = $true
+$process.StartInfo.RedirectStandardError = $true
+$started = $false
+$clock = [Diagnostics.Stopwatch]::StartNew()
+try {
+    $started = $process.Start()
+    if (!$started) { throw 'Windows qualification launcher unavailable' }
+    $errors = $process.StandardError.ReadToEndAsync()
+    $inputBytes = $utf8.GetBytes([Convert]::ToBase64String($capsule) + "`n")
+    $write = $process.StandardInput.BaseStream.WriteAsync($inputBytes,0,$inputBytes.Length)
+    if (!$write.Wait(15000)) { throw 'Qualification capsule transfer timed out' }
+    $process.StandardInput.BaseStream.Flush()
+    $exported = [ordered]@{}
+    foreach ($stage in @('pre-disposal','terminal')) {
+        $line = $process.StandardOutput.ReadLineAsync()
+        # This also bounds a run that never reaches its first durable export.
+        $remaining = [int](7200000 - $clock.ElapsedMilliseconds)
+        if ($remaining -le 0 -or !$line.Wait($remaining)) { throw 'Qualification export timed out' }
+        if (!$line.Result -or $line.Result.Length -gt 24MB) { throw 'Qualification export missing or oversized' }
+        $frame = $line.Result | ConvertFrom-Json
+        if ($frame.stage -cne $stage) { throw 'Qualification export stage mismatch' }
+        [byte[]]$bytes = [Convert]::FromBase64String($frame.bytes)
+        $ack = Save-Verified ($stage+'.json') $bytes
+        $exported[$stage] = $ack
+        $process.StandardInput.WriteLine($ack)
+        $process.StandardInput.Flush()
+    }
+    $process.StandardInput.Close()
+    $final = $process.StandardOutput.ReadLineAsync()
+    if (!$final.Wait(30000) -or !$final.Result -or $final.Result.Length -gt 1MB) {
+        throw 'Qualification terminal receipt unavailable'
+    }
+    if (!$process.WaitForExit(10000) -or $process.ExitCode -ne 0 -or !$errors.Wait(1000)) {
+        throw 'Qualification supervisor did not close cleanly'
+    }
+    $finalDigest = Save-Verified 'controller-result.json' ($utf8.GetBytes($final.Result))
+    [ordered]@{exports=$exported;resultSha256=$finalDigest;supervisorClosed=$true}
+} finally {
+    try {
+        if ($started -and !$process.HasExited) {
+            $process.Kill()
+            if (!$process.WaitForExit(5000)) { throw 'Windows qualification launcher closure unavailable' }
+        }
+    } finally { $process.Dispose() }
+}

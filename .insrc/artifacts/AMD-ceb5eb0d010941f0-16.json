@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-9518f2ca-b316-43da-b9c3-9802f8d2e271",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:39:06.649Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b171d7f090687784eed70373ac992ed11673d45e05ba24ce55234682a6b727ee",
+        "at": "2026-12-07T05:39:06.650Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:25:36.003Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-16 in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-16",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc4",
+      "field": {
+        "name": "undoneDrops",
+        "type": "readonly { readonly path: string; readonly undoneAt: string }[]   // on LanguagePatternRecord",
+        "optional": false,
+        "purpose": "Remembers the files whose approval a person undid (decision 49). undo-approval moves a path from approvedDrops to undoneDrops; approve-patterns takes it out again; a path is never in both."
+      },
+      "breaking": false
+    },
+    "rationale": "The user decided that the chat card must leave out files whose approval a person undid, and that they are approved again only in Review settings. The settings therefore have to remember them. The field is additive; nothing is built against the record yet.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796621650380-k445fb",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-07T05:39:06.644Z"
+  },
+  "citations": []
+}

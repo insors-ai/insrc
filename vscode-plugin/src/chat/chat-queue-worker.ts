@@ -5,6 +5,9 @@ import type { QaProducerCoordinator, QaProducerHooks } from './qa-producer-coord
 import { qaMetadataHash, readQaProducerIntent } from './qa-origin-binding.js';
 import type { QaProducerIntent } from './qa-origin-binding.js';
 import type { QaSessionCapability } from './qa-session-routing.js';
+import { createQaTransferPreparer } from './qa-transfer-destination.js';
+import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
+import type { QaTransferCommand } from './qa-transfer-ledger.js';
 /**
  * Epic E20261014613abdb3 Story S001 — a window's chat queue worker (HLD sc4).
  *
@@ -97,6 +100,9 @@ export interface ChatQueueSubmission {
 }
 
 export interface ChatQueueWorker {
+  /** Private host path; present only on qualified protected Q&A workers. */
+  recoverNewChat?(repoKey: string, command: QaTransferCommand): Promise<QaTransferDestinationResult | undefined>;
+  canShowRecovery?(destinationSessionId: string, origin: { repoKey: string; sessionId: string; recoveryId: string }): boolean;
   submit(m: ChatQueueSubmission): EnqueueResult;
   /** After any commit, this window's or another's: the live rows in queue order. */
   onChange(listener: (rows: readonly QueuedMessage[]) => void): { dispose(): void };
@@ -518,6 +524,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   let stamp = '';
 
   const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, changed: () => schedule(0) }) : undefined;
+  const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
 
   const proofFor = (pid: number, startedAt?: number): ProcessExitProof =>
     ({ pid, recordedStartedAt: startedAt, observation: observe(pid) });
@@ -700,6 +707,20 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   schedule();
   return {
     ...queueCommands(store, claim, deps.newTurnId ?? randomUUID, listeners, () => disposed, schedule, log),
+    ...(transferPreparer ? { async recoverNewChat(repoKey: string, command: QaTransferCommand) {
+      if (disposed || repoKey !== store.qaTransfers!.repoKey) return undefined;
+      store.presence(claim);
+      const reservation = store.qaTransfers!.reserve(command, claim); if (!reservation) return undefined;
+      if (reservation.kind === 'committed') return reservation;
+      const result = await transferPreparer.run(reservation);
+      schedule(0); return result;
+    } } : {}),
+    canShowRecovery(destinationSessionId, origin) {
+      try {
+        const receipt = store.qaTransfers?.receipt(origin.recoveryId);
+        return receipt?.repoKey === origin.repoKey && receipt.sourceSessionId === origin.sessionId && receipt.destinationSessionId === destinationSessionId;
+      } catch { return false; }
+    },
     liveSessionIds: () => new Set([...store.list().map(row => row.sessionId), ...(dispatcher?.liveSessionIds() ?? []), ...(store.qaTransfers?.pinnedSessionIds() ?? [])]),
     running: () => active.size > 0 || recovered.size > 0 || (dispatcher?.running() ?? false),
     eligibility: () => store.snapshot(now()),

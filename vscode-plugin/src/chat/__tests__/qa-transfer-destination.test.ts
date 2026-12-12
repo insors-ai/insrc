@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, lstatSync, unlinkSync, symlinkSync } from 'node:fs';
 import { qaQueueFixture } from './qa-queue-fixture.js';
 import { observeProcess } from '../session-lock.js';
@@ -11,6 +11,10 @@ import { createQaTransferPreparer, nativeQaTransferIo } from '../qa-transfer-des
 import type { QaTransferIo } from '../qa-transfer-destination.js';
 import { sessionPaths, createFileChatSessionStore } from '../session-file-store.js';
 import { sessionFileName } from '../session-output.js';
+import { createChatPanelHost } from '../chat-panel.js';
+import type { ChatPanelChannel } from '../chat-panel.js';
+import { createSessionQueueWorker } from '../chat-queue-worker.js';
+import type { ProviderRegistry } from '../cli-adapter.js';
 
 const titles = ['recovery destination owns durable attachment copies after source deletion', 'failed recovery preparation retains source data and staging custody'];
 if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
@@ -34,6 +38,47 @@ async function fixture() {
   const destination = join(reservation.paths.attachmentRoot, sessionFileName(reservation.destinationSessionId), ref.id);
   return { ...f, store, owner, assets, bytes, ref, sent, command, reservation, sourceHead, destination, closeAll() { store.close(); f.close(); } };
 }
+async function hostTransfer(changeView = false) {
+  const f = qaQueueFixture(), queue = f.upgrade(), native = observeProcess(process.pid);
+  assert.equal(native.kind, 'present'); if (native.kind !== 'present') throw Error('native identity');
+  const owner = { windowKey: 'A', pid: process.pid, pidStartedAt: native.startedAt };
+  let ids = 0;
+  const sessions = createFileChatSessionStore({ root: f.fallbackRoot, lockRoot: join(f.home, 'chat-file-locks'), genId: () => ids++ === 0 ? 'source' : 'other-' + ids });
+  const source = sessions.create('codex'); source.nativeSessionId = 'uncertain-old-native'; sessions.save(source);
+  const assets = createAttachmentStore({ root: join(f.home, 'chat-attachments') });
+  const picked = join(f.dir, 'selected.txt'); writeFileSync(picked, 'real attachment');
+  const ref = await assets.addFile('source', picked);
+  assert.ok(queue.enqueue({ key: 'source::queued', sessionId: 'source', turnId: 'queued', windowKey: 'A', origin: 'typed', text: 'queued', attachments: [ref] }).ok);
+  let generation = 0, current = '', listener: ((m: unknown) => void) | undefined, disposedListener: (() => void) | undefined, calls = 0;
+  const posted: any[] = [];
+  const channel: ChatPanelChannel = { setHtml() {}, postMessage(m) { posted.push(m); if (m.payload.type === 'session-restored') { generation = m.payload.viewGeneration ?? 0; current = m.payload.sessionId; } }, onMessage(fn) { listener = fn; }, onDidDispose(fn) { disposedListener = fn; }, reveal() {}, dispose() { disposedListener?.(); } };
+  const providers: ProviderRegistry = { available: ['codex'], get: () => ({ async *run() { calls++; }, async *resume() { calls++; }, cancel() {}, decide() { calls++; return { delivered: true }; }, capabilities: { resume: true } }) };
+  const host = createChatPanelHost({ createPanel: () => channel, providers, store: sessions, qaRepoKey: basename(f.path, '.sqlite'), cwd: () => f.workspaceRoot,
+    queue: runner => createSessionQueueWorker({ store: queue, claim: owner, runner, now: () => Date.now(), timers: { setTimeout: () => 0, clearTimeout() {} }, qaAdmission: { intent: () => undefined, capability: sessions.qa! } }),
+  });
+  try {
+    host.open(); listener?.({ v: 1, payload: { type: 'open-chat', chatId: source.id } });
+    assert.equal(current, 'source');
+    const input = { repoKey: basename(f.path, '.sqlite'), sessionId: source.id, viewGeneration: generation, recoveryId: 'host-recovery', selected: queue.qaTransfers!.select(source.id) };
+    assert.equal(await host.recoverQueuedChat({ ...input, viewGeneration: generation - 1 }), undefined);
+    assert.equal(await host.recoverQueuedChat({ ...input, repoKey: 'other-repo' }), undefined);
+    writeFileSync(sessionPaths(f.fallbackRoot, source.id).head, '{corrupt source remains evidence');
+    unlinkSync(ref.path); symlinkSync(picked, ref.path);
+    const before = posted.filter(m => m.payload.type === 'session-restored').length;
+    const failed = await host.recoverQueuedChat(input); assert.equal(failed?.kind, 'retained'); assert.equal(current, 'source');
+    if (failed?.kind === 'retained') listener?.({ v: 1, payload: { type: 'open-chat', chatId: failed.destinationSessionId } });
+    assert.equal(current, 'source', 'ordinary open-chat cannot bypass the staged destination receipt fence');
+    assert.equal(posted.filter(m => m.payload.type === 'session-restored').length, before, 'failed preparation never switches the normal host view');
+    unlinkSync(ref.path); writeFileSync(ref.path, 'real attachment');
+    const work = host.recoverQueuedChat(input);
+    if (changeView) listener?.({ v: 1, payload: { type: 'new-chat', provider: 'codex' } });
+    const result = await work; assert.equal(result?.kind, 'committed'); if (result?.kind !== 'committed') throw Error('host transfer not committed');
+    if (changeView) assert.notEqual(current, result.destinationSessionId, 'late receipt cannot hijack a newer view');
+    else assert.equal(current, result.destinationSessionId, 'normal host switches only after a confirmed exact receipt');
+    assert.equal(sessions.get(result.destinationSessionId)!.nativeSessionId, undefined); assert.equal(calls, 0, 'recovery does not resume uncertain work or grant decisions');
+    assert.equal(readFileSync(sessionPaths(f.fallbackRoot, source.id).head, 'utf8'), '{corrupt source remains evidence', 'normal host recovery never repairs or rewrites a corrupt source head');
+  } finally { host.dispose(); queue.close(); f.close(); }
+}
 test(titles[0]!, async () => {
   const f = await fixture();
   try {
@@ -53,8 +98,10 @@ test(titles[0]!, async () => {
     assert.deepEqual(phases, ['creating','copying','verifying','publishing']);
     await assert.rejects(preparer.run(structuredClone(f.reservation)), /native reservation/);
   } finally { f.closeAll(); }
+  await hostTransfer();
 });
 test(titles[1]!, async () => {
+  await hostTransfer(true);
   const paused = await fixture();
   let unblock!: () => void;
   try {

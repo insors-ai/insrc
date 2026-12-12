@@ -48,6 +48,7 @@ const rowHash = (row: Record<string, unknown>) => digest(Object.keys(row).sort()
 // is gone; a new explicit resend has a distinct sequence and user intent.
 export const qaMessageClaimKey = (seq: number, _key: string) => 'qa_message_claim/' + seq;
 export interface QaTransferLedger {
+  readonly repoKey: string;
   select(sourceSessionId: string): readonly QaTransferSelection[];
   reserve(command: QaTransferCommand, owner: LeaseClaim): QaTransferReservation | QaTransferReceipt | undefined;
   status(sourceSessionId: string, recoveryId: string): { readonly kind: 'prepared'; readonly command: QaTransferCommand; readonly destinationSessionId: string; readonly owner: LeaseClaim } | QaTransferReceipt | undefined;
@@ -90,6 +91,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
     grants.set(reservation, { data: structuredClone(reservation), current: () => current(reservation) }); return reservation;
   };
   return Object.freeze({
+    repoKey,
     select(sourceSessionId: string) {
       if (!qaGateId(sourceSessionId)) return [];
       return db.prepare('SELECT * FROM messages WHERE session_id=? ORDER BY seq').all(sourceSessionId).filter(unstarted).map(r => ({ seq: Number(r['seq']), key: String(r['key']), hash: rowHash(r) }));

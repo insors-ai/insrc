@@ -1,5 +1,7 @@
 import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
 import { qaMetadataJson } from './qa-origin-binding.js';
+import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
+import type { QaTransferCommand } from './qa-transfer-ledger.js';
 import type { QaProducerHooks } from './qa-producer-coordinator.js';
 /**
  * Story E20260925edb76e2e:S003 / t3 — the terminal chat panel host.
@@ -331,6 +333,9 @@ export interface ChatAttachmentDeps {
 export { DEFAULT_TURN_LOCK_TIMEOUT_MS };
 
 export interface ChatPanelHost {
+  /** Trusted host recovery command. Browser authorization/projection is layered
+   * above this port; a committed receipt is required before changing the view. */
+  recoverQueuedChat(input: { repoKey: string; sessionId: string; viewGeneration: number; recoveryId: string; selected: QaTransferCommand['selected'] }): Promise<QaTransferDestinationResult | undefined>;
   open(): void;
   /**
    * S001 (bugfix): adopt an EXTERNALLY-supplied channel — a VS-Code-restored WebviewPanel
@@ -4138,6 +4143,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   /** Shows a stored chat in the panel, as opening it from the history does. */
   const showSession = (candidate: ChatSession): void => {
+    if (candidate.recoveryOrigin && !worker?.canShowRecovery?.(candidate.id, candidate.recoveryOrigin)) return;
     const s = runtimeOf(candidate).session;
     session = s;
     permissionMode = modeOf(s);
@@ -4342,6 +4348,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
 
   return {
+    async recoverQueuedChat(input) {
+      if (disposed || !channel || !session || !deps.qaRepoKey || input.repoKey !== deps.qaRepoKey || input.sessionId !== session.id || input.viewGeneration !== viewGeneration || !worker?.recoverNewChat) return undefined;
+      const source = session, generation = viewGeneration;
+      const result = await worker.recoverNewChat(deps.qaRepoKey, { sourceSessionId: source.id, recoveryId: input.recoveryId, selected: input.selected,
+        intent: { provider: source.provider, cwd: deps.cwd(), permissionMode: modeOf(source), runConfig: {
+          ...(source.model !== undefined ? { model: source.model } : {}), ...(source.effort !== undefined ? { effort: source.effort } : {}),
+        } } });
+      if (result?.kind === 'committed' && result.repoKey === deps.qaRepoKey && result.sourceSessionId === source.id && result.recoveryId === input.recoveryId && !disposed && channel && session === source && viewGeneration === generation) {
+        const destination = deps.store.get(result.destinationSessionId), origin = destination?.recoveryOrigin;
+        if (destination && origin?.repoKey === result.repoKey && origin.sessionId === source.id && origin.recoveryId === result.recoveryId) showSession(destination);
+      }
+      return result;
+    },
     open(): void {
       hostOpen();
     },

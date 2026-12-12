@@ -192,6 +192,7 @@ test('Private Secret Service confirms real credential overwrite and service clos
   const sdk=require('./node_modules/keytar/build/Release/keytar.node');
   module.exports={...sdk,async setPassword(service,account,value){
    await sdk.setPassword(service,account,value);
+   process.stderr.write('Error: credential fixture failed at create; cleanup confirmed\\n'+value+'\\n');
    process.exit(19);
   }};
  `);
@@ -202,6 +203,9 @@ test('Private Secret Service confirms real credential overwrite and service clos
  assert.equal(stopped.credentialCleanup,'confirmed',interruptedChild.stdout);
  assert.equal(stopped.actorsClosed,true);assert.equal(stopped.kernelNoChildren,true);
  assert.ok(stopped.logs.some((actor:{name:string})=>actor.name==='credential-recovery'));
+ assert.ok(stopped.logs.every((actor:{stdout:unknown;stderr:unknown;stdoutSha256:unknown;stderrSha256:unknown})=>
+  actor.stdout===null&&actor.stderr===null&&actor.stdoutSha256===null&&actor.stderrSha256===null));
+ assert.ok(!interruptedChild.stdout.includes('synthetic-create-'));
 });
 
 test('Changed native bytes are refused before dlopen and the private owner still proves closure',{

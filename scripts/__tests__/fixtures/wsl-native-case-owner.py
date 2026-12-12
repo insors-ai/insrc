@@ -59,12 +59,16 @@ def run_case(config):
     credential=config['definition']['operation']=='credential'
     if credential:_credential_cleanup='unnecessary'
     def logs():
+        if credential:
+            # Opaque diagnostics from any credential actor could contain
+            # secret bytes. Evidence contains neither the logs nor their hashes.
+            return [{'name':a['name'],'stdoutSha256':None,'stderrSha256':None,
+                     'stdout':None,'stdoutSource':'redacted','stderr':None} for a in actors]
         return [{'name':a['name'],'stdoutSha256':hashlib.sha256(a['output'][0]).hexdigest(),
             'stderrSha256':hashlib.sha256(a['output'][1]).hexdigest(),
-            'stdout':None if a['name'] in ('operation','credential-recovery') else bytes(a['output'][0]).decode(errors='replace'),
-            'stdoutSource':'observed' if a['name'] in ('operation','credential-recovery') else 'inline',
-            'stderr':None if credential and a['name'] in ('operation','credential-recovery')
-            else bytes(a['output'][1]).decode(errors='replace')} for a in actors]
+            'stdout':None if a['name']=='operation' else bytes(a['output'][0]).decode(errors='replace'),
+            'stdoutSource':'observed' if a['name']=='operation' else 'inline',
+            'stderr':bytes(a['output'][1]).decode(errors='replace')} for a in actors]
     env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','GSETTINGS_BACKEND':'memory'}
     operation=None
     try:
@@ -103,11 +107,6 @@ def run_case(config):
         while any(key.data[0] is operation for key in selector.get_map().values()):pump()
         exit_code=operation['p'].wait()
         if credential and exit_code!=0:
-            diagnostic=bytes(operation['output'][1]).decode(errors='replace')
-            for state in ('unnecessary','confirmed','unconfirmed'):
-                if any(line.startswith('Error: credential fixture failed at ')
-                       and line.endswith('; cleanup '+state) for line in diagnostic.splitlines()):
-                    _credential_cleanup=state
             raise RuntimeError('credential operation failed')
         need(exit_code==0,'native case failed: '+bytes(operation['output'][1]).decode(errors='replace')[-3000:])
         observed=json.loads(operation['output'][0]);service_alive()

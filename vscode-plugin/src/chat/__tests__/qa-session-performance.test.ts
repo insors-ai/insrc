@@ -4,20 +4,12 @@ import { readFileSync, writeFileSync, mkdirSync, statfsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { QaRequestV1 } from '../../../../src/shared/chat-qa.js';
-import type { QaAnswer, QaRequestV1 as Request } from '../../../../src/shared/chat-qa.js';
+import type { QaAnswer } from '../../../../src/shared/chat-qa.js';
 import { qaBrowserFixture, until, click } from './qa-widget-browser-fixture.js';
-import { maximumQaRequest, qaSourceManifest, sha256 } from './qa-widget-evidence.js';
+import { qaSourceManifest, sha256 } from './qa-widget-evidence.js';
 import { p95, observe, typeKey, saved as waitSaved, validateFrames } from './qa-widget-timing.js';
 
-function maximumAlternativeRequest():Request{
- const r=structuredClone(maximumQaRequest()) as any;for(const q of r.questions)if(q.type==='multiple')q.feedback='alternative';
- let excess=Buffer.byteLength(JSON.stringify(r))-262144;for(const q of [...r.questions].reverse()){const cut=Math.min(q.prompt.length,excess);q.prompt=q.prompt.slice(0,q.prompt.length-cut);excess-=cut;}
- assert.equal(excess,0);assert.equal(Buffer.byteLength(QaRequestV1.canonical(r)),262144);return r;
-}
-function answersAtBytes(request:Request,bytes:number):QaAnswer[]{
- const answers:QaAnswer[]=request.questions.map(q=>({questionId:q.id,value:q.type==='text'?{type:'text',text:'x'.repeat(8000)}:{type:'alternative',text:'x'.repeat(8000)}}));
- const first=answers[0]!;assert.ok(first.value.type==='text');const remaining=bytes-Buffer.byteLength(JSON.stringify(answers));assert.ok(remaining>=0&&first.value.text.length+remaining<=16384);(first.value as {text:string}).text+='x'.repeat(remaining);assert.equal(Buffer.byteLength(JSON.stringify(answers)),bytes);return answers;
-}
+import { maximumAlternativeRequest, answersAtBytes } from './qa-reference-data.js';
 
 test('native durable Q&A input tab and acknowledgement meet reference performance budgets',async()=>{
  const selector='.insrc-qa[aria-label="Maximum-size structured questions"]';

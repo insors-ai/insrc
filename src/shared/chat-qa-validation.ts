@@ -5,6 +5,7 @@ import type { QaValidation, QaValidationIssue } from './chat-qa.js';
 import type { ErrorObject } from 'ajv';
 
 const encoder = new TextEncoder();
+const nonAscii = /[^\u0000-\u007f]/;
 const issue = (property: string, code: string, message: string, questionId?: string): QaValidationIssue =>
   ({ property, code, message, ...(questionId === undefined ? {} : { questionId }) });
 const failure = <T>(...issues: QaValidationIssue[]): QaValidation<T> => ({ ok: false, issues });
@@ -12,7 +13,10 @@ const shapeFailure = <T>(errors: readonly ErrorObject[] | null | undefined, mess
   const limit = errors?.find(e => e.keyword === 'maxLength' || e.keyword === 'maxItems');
   return failure(issue(limit?.instancePath ?? '', limit ? 'size-limit' : code, limit ? 'Q&A field exceeds its configured size limit.' : message, questionId));
 };
-const bytes = (s: string) => encoder.encode(s).byteLength;
+// ASCII code units are exactly one UTF-8 byte. Avoid allocating an encoded
+// array for every JSON punctuation/key fragment; retain native encoding for
+// every non-ASCII string, including its replacement semantics.
+const bytes = (s: string) => nonAscii.test(s) ? encoder.encode(s).byteLength : s.length;
 const wellFormed = (s: string): boolean => {
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);

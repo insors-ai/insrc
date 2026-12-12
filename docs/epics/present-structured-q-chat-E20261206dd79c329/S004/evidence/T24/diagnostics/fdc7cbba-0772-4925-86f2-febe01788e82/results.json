@@ -1,0 +1,42 @@
+{
+  "runId": "fdc7cbba-0772-4925-86f2-febe01788e82",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
+      "childId": "2bc57600-4f8d-4dfb-bff5-5a0c5748bc62",
+      "log": ".insrc/tmp/test-harness/runs/fdc7cbba-0772-4925-86f2-febe01788e82/0-vscode-plugin_src_chat___tests___qa-recovery-performance.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/fdc7cbba-0772-4925-86f2-febe01788e82/child-results.jsonl",
+      "code": null,
+      "signal": null,
+      "interrupted": true,
+      "coverageIncomplete": true,
+      "coverage": {
+        "status": "unavailable",
+        "counts": {}
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/fdc7cbba-0772-4925-86f2-febe01788e82/cleanup.json",
+  "incomplete": true,
+  "error": {
+    "code": "harness-interrupted",
+    "message": "Interrupted/deadline: validation is incomplete."
+  }
+}

@@ -8,6 +8,20 @@ const q = { id: 'q', title: 'Question', prompt: '?', required: true, type: 'bool
 const req = (questions: readonly QaQuestion[] = [q]): Request => ({ version: 1, id: 'r', title: 'Group', questions });
 const submitted = (answers: unknown[], omittedQuestionIds: string[] = []) => ({ kind: 'submitted', answers, omittedQuestionIds });
 
+test('canonical JSON byte boundaries agree with native UTF-8 encoding for ASCII and Unicode', () => {
+  const encoder = new TextEncoder();
+  for (const text of ['ascii', '\u0000\n\t"\\', '\u007f', '\u0080\u07ff\u0800', '日本語 😀', 'é'.repeat(4096), 'x'.repeat(262130)]) {
+    const input = { text }, expected = JSON.stringify(input), bytes = encoder.encode(expected).byteLength;
+    const exact = qaCanonicalJson(input, false, bytes);
+    assert.ok(exact.ok); assert.equal(exact.value, expected);
+    const short = qaCanonicalJson(input, false, bytes - 1);
+    assert.equal(short.ok, false);
+    if (!short.ok) assert.equal(short.issues[0]?.code, 'size-limit');
+  }
+  assert.equal(qaCanonicalJson({ text: '\ud800' }).ok, false);
+  assert.equal(qaCanonicalJson({ text: '\udc00' }).ok, false);
+});
+
 test('full required optional question and allowed feedback matrix validates schema drafts and outcomes', () => {
   let count = 0;
   for (const required of [true, false]) for (const type of ['boolean', 'single', 'multiple', 'text'] as const) {

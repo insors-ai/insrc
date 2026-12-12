@@ -1,0 +1,119 @@
+TAP version 13
+# (node:344088) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native v2 Q&A input tabs and durable acknowledgement meet reference budgets
+not ok 1 - native v2 Q&A input tabs and durable acknowledgement meet reference budgets
+  ---
+  duration_ms: 154919.837534
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:1:1338'
+  failureType: 'testCodeFailure'
+  error: |-
+    TAP version 13
+    # (node:8) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+    # (Use `node --trace-warnings ...` to show where the warning was created)
+    # Subtest: native v2 Q&A input tabs and durable acknowledgement meet reference budgets
+    not ok 1 - native v2 Q&A input tabs and durable acknowledgement meet reference budgets
+      ---
+      duration_ms: 154361.695753
+      type: 'test'
+      location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:1:8283'
+      failureType: 'testCodeFailure'
+      error: '{"inputPaint":28.899999976158142,"tabPaint":36.59999996423721,"durableMutationToAck":504.615966796875,"fullHostToAck":543.583984375}'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:71:77)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..1
+    # tests 1
+    # suites 0
+    # pass 0
+    # fail 1
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 154872.885253
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:24:139)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: recovery activity preserves immediate typing with retained raw latency evidence
+not ok 2 - recovery activity preserves immediate typing with retained raw latency evidence
+  ---
+  duration_ms: 78281.355049
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:1:1338'
+  failureType: 'testCodeFailure'
+  error: |-
+    TAP version 13
+    # (node:8) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+    # (Use `node --trace-warnings ...` to show where the warning was created)
+    # Subtest: recovery activity preserves immediate typing with retained raw latency evidence
+    not ok 1 - recovery activity preserves immediate typing with retained raw latency evidence
+      ---
+      duration_ms: 77737.904146
+      type: 'test'
+      location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:1:11625'
+      failureType: 'testCodeFailure'
+      error: 'Timed out: all dirty text reaches native file'
+      code: 'ERR_TEST_FAILURE'
+      stack: |-
+        until (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts:22:180)
+        async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:80:17)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..1
+    # tests 1
+    # suites 0
+    # pass 0
+    # fail 1
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 78239.569697
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts:24:139)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 233698.495581

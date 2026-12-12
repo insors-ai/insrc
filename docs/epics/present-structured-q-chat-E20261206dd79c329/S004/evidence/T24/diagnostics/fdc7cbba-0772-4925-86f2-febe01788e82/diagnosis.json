@@ -1,0 +1,11 @@
+{
+  "reason": "fixture expected Check status instead of actual Check recovery status; post-mount assertion failure did not close owned browser",
+  "operatorInterruptedKnownCoordinator": true,
+  "confirmedOuterClosure": true,
+  "observedHeadBytes": 1428733,
+  "records": 101,
+  "recoveryEvents": 100,
+  "timingStarted": false,
+  "retainedFixtureRoot": ".insrc/tmp/qa-native/queue-v4-muwV7I",
+  "qualification": false
+}

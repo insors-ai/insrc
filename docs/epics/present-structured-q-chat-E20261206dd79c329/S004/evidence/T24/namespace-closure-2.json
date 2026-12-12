@@ -1,0 +1,51 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-sqys4B/closure.json",
+  "sha256": "c9e746016541191d6ae075c222d8ad30c03de1103ff2ddb17c871de9135ab161",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 2716,
+        "exitCode": 0
+      },
+      {
+        "pid": 2717,
+        "exitCode": 0
+      },
+      {
+        "pid": 3030,
+        "exitCode": 0
+      },
+      {
+        "pid": 3029,
+        "exitCode": 0
+      },
+      {
+        "pid": 2725,
+        "exitCode": 0
+      },
+      {
+        "pid": 2727,
+        "exitCode": 0
+      },
+      {
+        "pid": 2732,
+        "exitCode": 0
+      },
+      {
+        "pid": 2733,
+        "exitCode": 0
+      },
+      {
+        "pid": 2723,
+        "exitCode": 0
+      },
+      {
+        "pid": 2722,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

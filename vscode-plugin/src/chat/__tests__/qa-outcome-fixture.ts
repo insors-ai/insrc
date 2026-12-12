@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { basename, join } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import type { QaMutationResult, QaOutcome, QaRequestV1, QaRecord, QaRecoveryAuthorization, QaRecoveryCommit } from '../../../../src/shared/chat-qa.js';
+import type { QaAnswer, QaMutationResult, QaOutcome, QaRequestV1, QaRecord, QaRecoveryAuthorization, QaRecoveryCommit } from '../../../../src/shared/chat-qa.js';
 import { qaQueueFixture } from './qa-queue-fixture.js';
 import { qaPending } from './qa-session-fixture.js';
 import { createChatQueueStore, QUEUE_RECORD_BOUND, sessionQueueWait } from '../chat-queue-store.js';
@@ -16,19 +16,24 @@ import { createQaV2FileBinding } from '../qa-session-store.js';
 import { captureQaNativeChild } from '../qa-native-child.js';
 import { observeProcess } from '../session-lock.js';
 import { registerQaStorageFunction } from '../qa-storage-inventory.js';
+import { resolveProjectSessionsRoot, isLocalRootContractHeld, areSessionFilesIgnored } from '../project-local-store.js';
+import { spawnSync } from 'node:child_process';
 import { qaMetadataHash } from '../qa-origin-binding.js';
 import type { QaProducerIntent } from '../qa-origin-binding.js';
 import { observeQaOutcome, qaOutcomeKey } from '../qa-queue-outcomes.js';
 
-function saved(r: QaMutationResult): QaRecord { assert.ok(r.ok, JSON.stringify(r)); if (!r.ok) throw Error(r.code); return r.record; }
+function saved(r: QaMutationResult): QaRecord { assert.ok(r.ok, JSON.stringify(r)); return r.record; }
 export async function runningChild() {
   const child = spawn(process.execPath, ['-e', "process.stdout.write('ready');process.stdin.once('data',()=>process.exit(0))"], { stdio: ['pipe', 'pipe', 'pipe'] });
   const closed = once(child, 'close'); await once(child.stdout!, 'data'); assert.ok(child.pid);
   const observation = observeProcess(child.pid); assert.equal(observation.kind, 'present'); if (observation.kind !== 'present') throw Error('native child unavailable');
   return { pid: child.pid, startedAt: observation.startedAt, async exit() { if (child.exitCode === null) child.stdin!.end('exit'); await closed; } };
 }
-export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: boolean; outcome?: QaOutcome; request?: QaRequestV1; retainProducerLease?: boolean | undefined; files?: SessionFilesFs | undefined; database?: ((db: SqliteDatabase) => SqliteDatabase) | undefined } = {}) {
+export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: boolean; productionGuard?: boolean; history?: {count:number; request:QaRequestV1; firstOutcome:QaOutcome}; draftAnswers?:readonly QaAnswer[]; outcome?: QaOutcome; request?: QaRequestV1; retainProducerLease?: boolean | undefined; files?: SessionFilesFs | undefined; database?: ((db: SqliteDatabase) => SqliteDatabase) | undefined } = {}) {
   const f = qaQueueFixture(true, options.database), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
+  let gitGuardChecks=0,rootAt=Date.now(),rootSafe=true;
+  if(options.productionGuard){assert.equal(spawnSync('git',['init','--quiet',f.workspaceRoot],{encoding:'utf8'}).status,0);assert.equal(resolveProjectSessionsRoot(f.workspaceRoot,f.fallbackRoot),f.localRoot);}
+  const writeGuard=(id:string)=>{if(!options.productionGuard)return true;gitGuardChecks++;if(Date.now()-rootAt>=30000){rootAt=Date.now();rootSafe=resolveProjectSessionsRoot(f.workspaceRoot,f.fallbackRoot)===f.localRoot;}return rootSafe&&isLocalRootContractHeld(f.workspaceRoot)&&areSessionFilesIgnored(f.workspaceRoot,id);};
   const observed = observeProcess(process.pid); assert.equal(observed.kind, 'present'); if (observed.kind !== 'present') throw Error('native owner unavailable');
   const claim = { windowKey: 'A', pid: process.pid, pidStartedAt: observed.startedAt }; a.presence(claim);
   const pending = qaPending({ repoKey: basename(f.path, '.sqlite'), sessionId: 'chat' }), identity = { ...pending.identity, ...(options.request ? { requestId: options.request.id, requestHash: qaMetadataHash(options.request) } : {}) };
@@ -52,15 +57,28 @@ export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: 
   assert.equal(a.qaRecovery!.producerProof(token, nativeProducerProof), true);
   const root = f.localRoot, lockRoot = join(f.home, 'chat-file-locks');
   let created = 0;
-  const sessions = createFileChatSessionStore({ root, lockRoot, repoKey: identity.repoKey, ...(options.files ? { fs: options.files } : {}), genId: () => created++ === 0 ? identity.sessionId : 'draft-' + created }); sessions.create('codex');
+  const sessions = createFileChatSessionStore({ root, lockRoot, repoKey: identity.repoKey, ...(options.files ? { fs: options.files } : {}),writeGuard, genId: () => created++ === 0 ? identity.sessionId : 'draft-' + created }); sessions.create('codex');
   const paths = sessionPaths(root, identity.sessionId), auth = new Map<string, QaRecoveryAuthorization>(), commands = new Map<string, QaRecoveryCommit>();
-  const bind = createQaV2FileBinding({ root, lockRoot, paths, fs: options.files ?? nodeSessionFilesFs, context: {
+  const bind = createQaV2FileBinding({ root, lockRoot, paths, writeGuard:()=>writeGuard(identity.sessionId), fs: options.files ?? nodeSessionFilesFs, context: {
     identity, qaVersion: 2, currentViewGeneration: () => 1, owns: t => t === 'owner', verifiesProducer: () => true,
     authorizeRecovery: r => auth.get(r.recoveryId),
   }, recoveryHistory: () => ({ commands, attemptIds: a.qaOutcomes!.read(qaOutcomeKey(identity, 'decision'))?.attempts.map(x => x.attemptId) ?? [] }) });
+  for(let i=0;i<(options.history?.count??0);i++){
+    const request=i===0?options.history!.request:{version:1 as const,id:'History',title:'Earlier decision',questions:[{id:'h',title:'Earlier',prompt:'?',required:false,type:'boolean' as const,feedback:'none' as const}]};
+    const historic={...identity,originTurnId:'history-'+i,requestId:request.id,requestHash:qaMetadataHash(request)},resolutionId='history-resolution-'+i,recoveryId='history-skip-'+i;
+    const h=createQaV2FileBinding({root,lockRoot,paths,fs:options.files??nodeSessionFilesFs,writeGuard:()=>writeGuard(identity.sessionId),context:{identity:historic,qaVersion:2,currentViewGeneration:()=>1,owns:t=>t==='owner',verifiesProducer:()=>true,authorizeRecovery:r=>auth.get(r.recoveryId)},recoveryHistory:()=>({commands,attemptIds:[]})});
+    const proof={originTurnId:historic.originTurnId,nativeSessionId:'historical-fixture-'+i,terminalObserved:true,processExitVerified:true};
+    let past=saved(await h.commitHost({kind:'admit',identity:historic,request,proof}));past=saved(await h.commitHost({kind:'activate',identity:historic,expectedRevision:past.revision,proof}));
+    const outcome=i===0?options.history!.firstOutcome:{kind:'cancelled' as const};
+    if(outcome.kind==='submitted')for(const answer of outcome.answers)past=saved(await h.mutate({kind:'patch-draft',target:{identity:historic,expectedRevision:past.revision,viewGeneration:1},questionId:answer.questionId,answer,activeQuestionId:answer.questionId}));
+    past=saved(await h.mutate({kind:'resolve',target:{identity:historic,expectedRevision:past.revision,viewGeneration:1},resolutionId,outcome}));
+    const command:QaRecoveryCommit={kind:'recover',request:{identity:historic,expectedRevision:past.revision,resolutionId,recoveryId,action:'skip-delivery'},proof:{authorizationId:'history-auth-'+i,ownershipToken:'owner',processProofRef:'history-no-child-'+i}};
+    auth.set(recoveryId,{request:command.request,proof:command.proof,at:'2026-12-12T00:00:00.000Z',priorProcess:'no-child-proven'});commands.set(recoveryId,command);saved(await h.commitHost(command));
+  }
   const proof = { originTurnId: 'origin', nativeSessionId: 'actual-native', terminalObserved: true, processExitVerified: true };
   let record = saved(await bind.commitHost({ kind: 'admit', identity, request: options.request ?? pending.request, proof }));
   if (options.activate !== false) record = saved(await bind.commitHost({ kind: 'activate', identity, expectedRevision: 0, proof }));
+  for(const answer of options.draftAnswers??[])record=saved(await bind.mutate({kind:'patch-draft',target:{identity,expectedRevision:record.revision,viewGeneration:1},questionId:answer.questionId,answer,activeQuestionId:options.request?.questions[0]?.id??answer.questionId}));
   const terminal = { kind: 'done' as const, turnId: 'origin', sessionId: 'actual-native', ok: true };
   assert.equal(a.qa!.settleProducer(token, hash, { kind: 'pending', identity, proof, terminal }), false, 'a captured origin requires its actual source cursor');
   assert.equal(a.qa!.settleProducer(token, hash, { kind: 'pending', identity, proof, terminal, cursor: { sessionId: 'chat', turnId: 'origin', generation: 1, offset: 42 } }), true);
@@ -84,5 +102,6 @@ export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: 
       ...(action === 'retry-delivery' ? { nextAttemptId: 'attempt-' + recoveryId, bindingHash: qaMetadataHash(a.qaOutcomes!.read(key)!.binding) } : {}) });
     commands.set(recoveryId, c); record = saved(await bind.commitHost(c));
   };
-  return { ...f, a, b, raw, claim, sessions, producerScope, nativeProducerProof, paths, bind, identity, key, observe, transition, recover, get record() { return record; }, close() { raw.close(); a.close(); b.close(); f.close(); } };
+  let closedFixture=false;
+  return { ...f, a, b, raw, claim, sessions, producerScope, nativeProducerProof, paths, bind, identity, key, observe, get gitGuardChecks(){return gitGuardChecks;}, transition, recover, get record() { return record; }, close() { if(closedFixture)return;closedFixture=true;raw.close(); a.close(); b.close(); f.close(); } };
 }

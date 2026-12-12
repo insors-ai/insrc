@@ -1933,7 +1933,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 234798, bytes: 234909, sha256: '6b4f21fb9ffa8258794bf7741e9ca06bb194bc2e210e246870ced0f44ae28d20' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
+const CHAT_SHELL_PIN = { chars: 236362, bytes: 236473, sha256: 'cc29541089463edc63700828305acfc01e449f1e8fe3d6db0031863a6b4419b7' }; // ISSUE-516707441b5dc636 s1/t6-t7: live tool rows carry a running label with a per-row timer, tool-progress and background-task state.
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});
@@ -2017,4 +2017,65 @@ test('ISSUE-516707441b5dc636 t6: an informational notice during a turn does not 
   assert.equal(textOf(statusChips(v)[0]!), '● running · 0:04', 'the notice leaves the live row running');
   v.msg({ type: 'turn-event', event: { kind: 'tool-result', turnId: 't1', callId: 'toolu_1', command: 'sleep 600', output: 'ok' }, rowIndex: 2 });
   assert.equal(textOf(statusChips(v)[0]!), '✓ took 0:04', 'and its result still pairs with it after the notice');
+});
+
+// ISSUE-516707441b5dc636 t7: tool-progress events reach their row.
+const progressEv = (callId: string, state: string, extra: Record<string, unknown> = {}) => ({ type: 'turn-event', event: { kind: 'tool-progress', turnId: 't1', callId, state, ...extra } });
+
+test('ISSUE-516707441b5dc636 t7: tool-progress corrects a row\'s elapsed time and shows the description; unknown callId draws nothing', () => {
+  const clock = { t: 5_000_000 };
+  const v = runShell({ clock });
+  v.msg({ type: 'user-row', text: 'go', key: 'r0', rowIndex: 0 });
+  v.msg(liveCall('toolu_1', 'curl -s -m 580 http://127.0.0.1:11435/api/chat', 1));
+  clock.t += 2_000;
+  // the window joined late: the provider says the tool has run for 90 s
+  v.msg(progressEv('toolu_1', 'running', { elapsedMs: 90_000, description: 'Load Qwen 4 and measure its memory use' }));
+  const [chip] = statusChips(v);
+  assert.equal(textOf(chip!), '● running · 1:30 · Load Qwen 4 and measure its memory use');
+  clock.t += 5_000;
+  v.tickIntervals();
+  assert.equal(textOf(chip!), '● running · 1:35 · Load Qwen 4 and measure its memory use', 'the corrected start keeps ticking with the description');
+  const before = v.term.children.length;
+  v.msg(progressEv('unknown', 'running', { elapsedMs: 1_000, description: 'nobody' }));
+  assert.equal(v.term.children.length, before, 'an unknown call id draws no row');
+  assert.equal(allOf(v.term).some((n) => textOf(n).includes('nobody')), false);
+});
+
+test('ISSUE-516707441b5dc636 t7: background task chip on a paired row ticks until completed progress and stops at turn end', () => {
+  const clock = { t: 5_000_000 };
+  const v = runShell({ clock });
+  v.msg({ type: 'user-row', text: 'go', key: 'r0', rowIndex: 0 });
+  // a run_in_background Bash: the call returns at once, then its task keeps running
+  v.msg(liveCall('toolu_bg', 'ollama serve', 1));
+  v.msg({ type: 'turn-event', event: { kind: 'tool-result', turnId: 't1', callId: 'toolu_bg', command: 'ollama serve', output: 'Command running in background' }, rowIndex: 2 });
+  v.msg(progressEv('toolu_bg', 'running', { description: 'Run new Ollama server on port 11435', background: true }));
+  let chips = statusChips(v);
+  assert.equal(chips.length, 2, 'the paired row keeps its final duration and gains a background chip');
+  assert.match(textOf(chips[0]!), /took/);
+  assert.equal(textOf(chips[1]!), '◌ background · running · 0:00 · Run new Ollama server on port 11435');
+  clock.t += 42_000;
+  v.tickIntervals();
+  assert.match(textOf(chips[1]!), /background · running · 0:42/, 'the background chip ticks');
+  // a completed progress for the paired foreground call never reopens it
+  v.msg(progressEv('toolu_bg', 'completed', {}));
+  chips = statusChips(v);
+  assert.match(textOf(chips[0]!), /took/, 'the paired row is not reopened');
+  assert.equal(textOf(chips[1]!), '✓ background done · 0:42', 'the background task completed');
+  clock.t += 10_000;
+  v.tickIntervals();
+  assert.equal(textOf(chips[1]!), '✓ background done · 0:42', 'and stopped ticking');
+  // a second background task still running when the turn ends stops ticking with its last state
+  v.msg(liveCall('toolu_bg2', 'npm test', 3));
+  v.msg({ type: 'turn-event', event: { kind: 'tool-result', turnId: 't1', callId: 'toolu_bg2', command: 'npm test', output: 'started' }, rowIndex: 4 });
+  v.msg(progressEv('toolu_bg2', 'running', { description: 'Run the test sweep', background: true }));
+  clock.t += 3_000;
+  v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 't1', ok: true }, rowIndex: 5 });
+  const bg2 = statusChips(v)[3]!;
+  assert.equal(textOf(bg2), '◌ background · still running when the turn ended · 0:03');
+  clock.t += 30_000;
+  v.tickIntervals();
+  assert.equal(textOf(bg2), '◌ background · still running when the turn ended · 0:03', 'it stops ticking at turn end');
+  // its completion, arriving later, still reaches the row
+  v.msg(progressEv('toolu_bg2', 'failed', {}));
+  assert.match(textOf(bg2), /background failed/);
 });

@@ -1,26 +1,33 @@
 {
-  "coordinatorRun": "3ebb1da3-10a6-42bb-8071-05f8d36157d0",
+  "coordinatorRun": "b47f18b4-e07c-4699-8ac8-15233426dc62",
   "evidenceRoots": [
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-f42271b0-6fec-4479-9400-0d1100733cdd"
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-190e06c5-f67b-4715-9a7a-cb6ed1e98aa2"
   ],
-  "fixtureNativeStarts": 21,
-  "verifiedClosures": 21,
+  "fixtureNativeStarts": 27,
+  "verifiedClosures": 27,
   "nativeVendorQualified": false,
   "sha256": {
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/cancelled.json": "12f8d246bbba40c8467af53caf28fa781eac66fa7a8fed0874731b87e76d9dfd",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/restart-session.json": "209193559ca7a27fb33de850ecc751469eb8eb4e18910bbaee4e0853921baedb",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/rejected.json": "f1ffac848cd25440d7374523035cba3d7d45321ab213115b15cf98241c48486b",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/cancel-request.json": "4130188f96cc45b1056ef804cdde360a9df22327ac49176ead2e6ec3f8a0cd08",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/submitted-concurrent.json": "b5864319e212fe556a4c0d683eb54d21a21fca5e441d6ea647a65fd9c198cc4c",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/submitted.json": "a39bb494b95a12f0e8c3142c7bcd86d9a8f444ff0d76d76ee3e74e7fcbed48fe",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/cancelled-concurrent.json": "134e0bebd175624a28d8d23db37cb6fa1d14d4a368ddefcf69cb0ad78240cf74",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/retry-delivery.json": "da22fa832824859bd4d0494dfc2fb2eec8600a3aab5e882444c3033a2923e4be",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/opt-in-blocked.json": "272eaec43745b82add305c43bba4e5a955aecc6f648d6350fca8a35bf8143a7c",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/skip-delivery.json": "44275339c6cb1b39769f53274e862cacfe9baec70de3a4f60ed040f7f62efe56",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-5730a31e-0d08-4de5-97f5-62c1e15ea5fa/rejected-concurrent.json": "d01c903bbcf02fcaa0dd9c1391cf66d2d592ca8f8aee652cb76238dd91491fef",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-f42271b0-6fec-4479-9400-0d1100733cdd/timeout-concurrent.json": "d46356c4e31c7fc2cb53a91851941f067b0403c9d053df5b7d31eff10345e99a",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-f42271b0-6fec-4479-9400-0d1100733cdd/after-positive-closure.json": "1d17ff5e3443a269d3a76b5ad5fcedaf66f19a54b5f9f3736fea5049c00639a7",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-f42271b0-6fec-4479-9400-0d1100733cdd/observer-timeout.json": "f0f9613801bce755230b0e4def01a7122bccc36c136a8f9cc881069769c8ca1c"
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/cancelled.json": "b0a43e24b967f430b6365a5474fa7c23d26a9e63049fbb42ff40fc1f16aa7f86",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/restart-session.json": "5215050ce5169694ec644647d3b1dfd813171bbb69dd1ca848a9db4e3567bd96",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/negative-QUOTA.json": "8571999c7f46e12c023e714a70111abaed338f5b08ae91a2ab025e64cc23ea2d",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/negative-DONE_FALSE.json": "e88e54b204805efb94c0d01ad6b8ae9ee9f99bff8f95404c9140990c6f9b1762",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/rejected.json": "3af6b6000164b01a1f79ca8f4a8eb53ed0fa3105acffb55aa775c76127a3f9d7",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/cancel-request.json": "bf413cae26ecf98bbe4a86e9f9f397103705d6742aa96dd79a1f05b9cfe62267",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/submitted-concurrent.json": "67a0c83eaee6dbc5895740e22548dfc521ea47328191416a6cf9b096327dc8c7",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/negative-CAPABILITY.json": "354eb1eb37ef0cd11aa51c459d0150a48db974cfaf5599efb5a319383d9fad23",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/submitted.json": "40def94b38e6bb061cbc45895cbf5e740897758c30cacf5268837debd2a37146",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/negative-incomplete.json": "fb6be20450a298fb99fb8c35c961e2d8e9d6d0c9be8555327d8d8c1317f51423",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/missing-binary.json": "edfeea57e5d450c652f6b09d1bdb47f56c1baf0b4757df1d19ad2980b7076996",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/negative-AUTH.json": "ccb11b33019dc7d6bed363a727dd6a8a1be93370c77baeee5453d797d7aece62",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/negative-NO_QA.json": "871dbbb9c0e9673c8d0e003b7e90934daae5ea40f1ec4771d04754fd455264f7",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/cancelled-concurrent.json": "056e1e961086b2d8cd3a10ca2cd6690da59db320617cbdb7102f8afc514d6981",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/retry-delivery.json": "cefff55a95aa57ab9e43295b88be361c75b86253079bfea559b3bc3a7e3d2fb8",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/opt-in-blocked.json": "1539166ad2dde6efacd8876d74fa74b111dcd6709d3157d251b5e1cbce788a6e",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/skip-delivery.json": "13cd8c04e7d7a2563499849ffd1269fdb0958fbd5f3531cbba229560650cc5e3",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-53a8c639-137d-4d4d-956d-fa3a0768b911/rejected-concurrent.json": "5dfe15d7d54d1e71657d92fc635933e0e3146f1a9e8933c588dae0ee6ba52d1f",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-190e06c5-f67b-4715-9a7a-cb6ed1e98aa2/timeout-concurrent.json": "d0d5539d4fda377d307a0bc06305d3638ffda6757c63160508a41cff64a3eb71",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-190e06c5-f67b-4715-9a7a-cb6ed1e98aa2/after-positive-closure.json": "0c61b41e46049040f62875d0de07d056931ef0158a76dc206bb6275ab48f8ad4",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-190e06c5-f67b-4715-9a7a-cb6ed1e98aa2/observer-timeout.json": "9972521280404908cd15f217a19c77238fe8386fad74f1d73ebb744b012e2592"
   }
 }

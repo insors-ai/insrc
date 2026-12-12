@@ -1,12 +1,12 @@
 {
-  "runId": "3ebb1da3-10a6-42bb-8071-05f8d36157d0",
+  "runId": "b47f18b4-e07c-4699-8ac8-15233426dc62",
   "runtime": {
     "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
     "version": "v22.22.1"
   },
   "budgets": {
     "buildMs": 600000,
-    "fileMs": 600000,
+    "fileMs": 1800000,
     "runMs": 5400000,
     "cleanupMs": 5000
   },
@@ -20,9 +20,9 @@
   "results": [
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
-      "childId": "9678558b-5231-4e5c-94b9-00730b63e20b",
-      "log": ".insrc/tmp/test-harness/runs/3ebb1da3-10a6-42bb-8071-05f8d36157d0/0-vscode-plugin_src_chat___tests___qa-native-qualification-harness.test.ts.log",
-      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/3ebb1da3-10a6-42bb-8071-05f8d36157d0/child-results.jsonl",
+      "childId": "3c7884e2-63c8-4408-a812-aa02bb273a21",
+      "log": ".insrc/tmp/test-harness/runs/b47f18b4-e07c-4699-8ac8-15233426dc62/0-vscode-plugin_src_chat___tests___qa-native-qualification-harness.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b47f18b4-e07c-4699-8ac8-15233426dc62/child-results.jsonl",
       "code": 0,
       "signal": null,
       "timedOut": false,
@@ -40,6 +40,6 @@
       }
     }
   ],
-  "cleanupPath": ".insrc/tmp/test-harness/runs/3ebb1da3-10a6-42bb-8071-05f8d36157d0/cleanup.json",
+  "cleanupPath": ".insrc/tmp/test-harness/runs/b47f18b4-e07c-4699-8ac8-15233426dc62/cleanup.json",
   "incomplete": false
 }

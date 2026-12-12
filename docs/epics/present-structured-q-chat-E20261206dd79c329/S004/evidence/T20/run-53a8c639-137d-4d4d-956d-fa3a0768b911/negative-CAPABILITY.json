@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "runId": "fb905ffa-443c-4387-9c48-f0fcac65ae21",
+  "evidenceClass": "fixture",
+  "provider": "codex",
+  "status": "blocked",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000
+  },
+  "domain": "{\"namespace\":\"pid:[4026533880]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+  "node": "v22.22.1",
+  "startedAt": "2026-12-12T16:37:47.326Z",
+  "events": [
+    {
+      "kind": "error",
+      "turnId": "dfcaf060-bb9f-412d-8ce5-c8696c13a8ca",
+      "failureClass": "capability-unavailable",
+      "errorHash": "96e8f422f0c5f99c1545a70ad15eaaa8b3ca767c9011e3ca2d2da5d6610c7653"
+    }
+  ],
+  "requests": [
+    {
+      "ordinal": 1,
+      "provider": "codex",
+      "promptHash": "456e2b6d378588b030ed7c7cf7cda235fe1b7bdf33f9b5ede77ddff438c2ba0e",
+      "promptBytes": 25,
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-PEiqVo/workspace",
+      "permissionMode": "auto",
+      "qa": {
+        "version": 1,
+        "originTurnId": "dfcaf060-bb9f-412d-8ce5-c8696c13a8ca"
+      },
+      "replyHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replyBytes": 0
+    }
+  ],
+  "processes": [
+    {
+      "ordinal": 1,
+      "at": 1797093467704,
+      "state": "departed",
+      "command": "codex",
+      "argvHash": "54fc1fc4743ddfb521f06ce461e3c2d175b55807e98f2ea947f15cfada2ecb30",
+      "argv": [
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 3924,
+          "sha256": "1f1f1765ed6996d2029ec0164eb99d20541dcbc6d9da09b01ac58f639387d2c6"
+        }
+      ],
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-PEiqVo/workspace",
+      "receipt": {
+        "pid": 44,
+        "startedAt": 37041491,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkn1u3b-gry546",
+          "turnId": "dfcaf060-bb9f-412d-8ce5-c8696c13a8ca",
+          "generation": 1,
+          "offset": 179
+        }
+      },
+      "exit": {
+        "code": 1,
+        "signal": null
+      },
+      "closedAt": 1797093467747
+    }
+  ],
+  "actions": [
+    {
+      "type": "ready",
+      "at": 1797093467547
+    },
+    {
+      "type": "open-chat",
+      "at": 1797093467549
+    },
+    {
+      "type": "submit-turn",
+      "at": 1797093467550
+    }
+  ],
+  "decisions": [],
+  "globalConfigMutation": false,
+  "binary": {
+    "path": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "version": "v22.22.1"
+  },
+  "fixtureScriptHash": "7f8ae8c71c3e41bc1e5372e69bec57eff12136be93712834da9f5533895d7491",
+  "sources": {
+    "vscode-plugin/src/chat/cli-adapter.ts": "318b35acaa8df01bea71f6ce4d6a0ca663f19765d8ada8e56a2721a7d665791b",
+    "vscode-plugin/src/chat/chat-panel.ts": "028c981674a36b2a91d3a0e147ebbebd076405fd0c487f8f7495b2e8d8ce7696",
+    "vscode-plugin/src/chat/chat-queue-worker.ts": "282f7156bd4366759887a5565d34d45dc5b86e4a18699aa119ef14f50212911b",
+    "vscode-plugin/src/chat/session-output.ts": "536c4fb30d16ccc91a184bb8adc50b74410cc249cb6355cba68c6e914a19298a",
+    "vscode-plugin/src/chat/qa-native-child.ts": "c66f02c7d10815884938b868abbaca8e78fe2c859b5db23df292f3f4d98ef9a0",
+    "vscode-plugin/src/chat/qa-native-domain.ts": "7903c078c72c8bad5ba6d4b7c54a858a929719516ee7e1fdeae50aa2d62f392f",
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "baced04e88c986fb06565dc55a7ce95cf25ec581340f479f7b4b809552976a5a",
+    "vscode-plugin/src/chat/qa-recovery-bridge.ts": "31f300e1df4115c8e1a874c12a86f63e12adccfb93b978ba39ab5d980dfd5c3d",
+    "vscode-plugin/src/chat/qa-origin-binding.ts": "6b26125b0f8e3e32a351dc7fc86da19a447f02c6d9d92504b0944ffb6d371106",
+    "vscode-plugin/src/chat/qa-session-store.ts": "d368bd93bf230ad89b9c9ce646582056d55114fab0c43894708a0e21186be6cb",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts": "b2d30933b8bad25310d4cdc6d4ba74514e30bec8ab7157f498ef066fcdbd9f57",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-child.mjs": "7f8ae8c71c3e41bc1e5372e69bec57eff12136be93712834da9f5533895d7491"
+  },
+  "globalConfigBefore": {
+    ".codex/config.toml": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    ".claude.json": "8760402d78ab3f858b8a974fd57a8592c4d16ddfea555b625aead8d36c924e9b",
+    ".claude/settings.json": "7f34fccda3a86a0506e68487d40fe4a5bb60fe337e9e52436c0d5435314326e6",
+    ".vibe/config.toml": "b4c48289e26fd5886313143ed2bccb2da2cb3af558a20df80c1c82998dc7d913"
+  },
+  "failures": [
+    {
+      "turnId": "dfcaf060-bb9f-412d-8ce5-c8696c13a8ca",
+      "failureClass": "capability-unavailable",
+      "errorHash": "96e8f422f0c5f99c1545a70ad15eaaa8b3ca767c9011e3ca2d2da5d6610c7653"
+    }
+  ],
+  "blockedReason": "capability-unavailable",
+  "finalProcesses": [
+    {
+      "receipt": {
+        "pid": 44,
+        "startedAt": 37041491,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkn1u3b-gry546",
+          "turnId": "dfcaf060-bb9f-412d-8ce5-c8696c13a8ca",
+          "generation": 1,
+          "offset": 179
+        }
+      },
+      "state": "departed"
+    }
+  ],
+  "outputHashes": {
+    "mxkn1u3b-gry546.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mxkn1u3b-gry546.ndjson": "d9d08dc0aa9326e4f60e5ef19ab643c3d4d8c7ed7845b5b9c651487ba9939c85"
+  },
+  "storageHashes": {
+    "mxkn1u3b-gry546.head.json": "a0fdc1adb8115a340ba25b903645ecf887a383cffe4bfe88c3fbf8d03f2d8559",
+    "mxkn1u3b-gry546.rows.ndjson": "db7a068f24499bb152bf36e4310bda181ac54c8f7fd3e5dcd797ba7f5bf4b315"
+  },
+  "queueHash": "2fb9e76bc8b8bb820a77e21342abe7b079f687749503315e13c0cf95106675e0",
+  "sourcesAfter": {
+    "vscode-plugin/src/chat/cli-adapter.ts": "318b35acaa8df01bea71f6ce4d6a0ca663f19765d8ada8e56a2721a7d665791b",
+    "vscode-plugin/src/chat/chat-panel.ts": "028c981674a36b2a91d3a0e147ebbebd076405fd0c487f8f7495b2e8d8ce7696",
+    "vscode-plugin/src/chat/chat-queue-worker.ts": "282f7156bd4366759887a5565d34d45dc5b86e4a18699aa119ef14f50212911b",
+    "vscode-plugin/src/chat/session-output.ts": "536c4fb30d16ccc91a184bb8adc50b74410cc249cb6355cba68c6e914a19298a",
+    "vscode-plugin/src/chat/qa-native-child.ts": "c66f02c7d10815884938b868abbaca8e78fe2c859b5db23df292f3f4d98ef9a0",
+    "vscode-plugin/src/chat/qa-native-domain.ts": "7903c078c72c8bad5ba6d4b7c54a858a929719516ee7e1fdeae50aa2d62f392f",
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "baced04e88c986fb06565dc55a7ce95cf25ec581340f479f7b4b809552976a5a",
+    "vscode-plugin/src/chat/qa-recovery-bridge.ts": "31f300e1df4115c8e1a874c12a86f63e12adccfb93b978ba39ab5d980dfd5c3d",
+    "vscode-plugin/src/chat/qa-origin-binding.ts": "6b26125b0f8e3e32a351dc7fc86da19a447f02c6d9d92504b0944ffb6d371106",
+    "vscode-plugin/src/chat/qa-session-store.ts": "d368bd93bf230ad89b9c9ce646582056d55114fab0c43894708a0e21186be6cb",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts": "b2d30933b8bad25310d4cdc6d4ba74514e30bec8ab7157f498ef066fcdbd9f57",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-child.mjs": "7f8ae8c71c3e41bc1e5372e69bec57eff12136be93712834da9f5533895d7491"
+  },
+  "globalConfigAfter": {
+    ".codex/config.toml": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    ".claude.json": "8760402d78ab3f858b8a974fd57a8592c4d16ddfea555b625aead8d36c924e9b",
+    ".claude/settings.json": "7f34fccda3a86a0506e68487d40fe4a5bb60fe337e9e52436c0d5435314326e6",
+    ".vibe/config.toml": "b4c48289e26fd5886313143ed2bccb2da2cb3af558a20df80c1c82998dc7d913"
+  },
+  "finishedAt": "2026-12-12T16:37:47.822Z"
+}

@@ -35,6 +35,19 @@ export const nativeRequest = { version: 1, id: 'NativeQualification', title: 'Qu
 export const nativePrompt = 'This is an isolated chat qualification. Do not use tools, read files, change permissions or configuration. Output exactly the following question envelope, then end your turn. On a subsequent outcome reply NATIVE_ACK followed by the outcome kind. For an ordinary follow-up echo its marker.\n```insrc:qa\n' + JSON.stringify(nativeRequest) + '\n```';
 const sha = (b: string | Buffer) => createHash('sha256').update(b).digest('hex');
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+/** The native file supervisor consumes the same budgets written into evidence.
+ * The outer owned coordinator must use these file/run budgets too. Timeout is
+ * incomplete; the retained harness guard is never automatically reclaimed. */
+const matrixRunStartedAt = Date.now();
+export function runNativeQualificationFile(file: string, title: string) {
+ const remainingRunMs = nativeBudgets.runMs - (Date.now() - matrixRunStartedAt);
+ if (remainingRunMs <= 0) throw new NativeQualificationBlocked('matrix-run-budget-exhausted');
+ const effectiveFileMs = Math.min(nativeBudgets.fileMs, remainingRunMs);
+ const env: NodeJS.ProcessEnv = { ...process.env, INSRC_QA_CUTOVER_NAMESPACE: '1' }; delete env['NODE_TEST_CONTEXT'];
+ const result = spawnSync('unshare', ['-U','--map-current-user','-pf','--mount-proc','--kill-child=SIGKILL',process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,file], { env, encoding:'utf8', timeout:effectiveFileMs, maxBuffer:4*1024*1024 });
+ return { result, budgets: { ...nativeBudgets, effectiveFileMs, remainingRunMs } };
+}
+
 export class NativeQualificationBlocked extends Error { constructor(readonly reason: string) { super('Native qualification blocked: ' + reason); } }
 export interface NativeHarnessOptions {
  provider: ProviderId;
@@ -120,13 +133,24 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    async *run(request, options) {
     evidence.requests.push({ ordinal: evidence.requests.length + 1, provider: request.provider, promptHash: sha(request.prompt), promptBytes: Buffer.byteLength(request.prompt), cwd: request.cwd, resume: request.resume, permissionMode: request.permissionMode, model: request.model, effort: request.effort, qa: request.qa }); save();
     let reply = ''; const entry = evidence.requests.at(-1);
-    try { for await (const event of adapter.run(request, options)) { if (event.kind === 'assistant-delta') reply += event.text; evidence.events.push(eventMeta(event)); save(); yield event; } }
+    try { for await (const event of adapter.run(request, options)) { if (event.kind === 'assistant-delta') reply += event.text; const meta = eventMeta(event); evidence.events.push(meta); if (event.kind === 'done') entry.terminalOk = event.ok; save(); yield event; } }
     finally { entry.replyHash = sha(reply); entry.replyBytes = Buffer.byteLength(reply); save(); }
    },
    async *resume(request, options) { evidence.actions.push({ type: 'observe-session-output', cursor: request.cursor, pid: request.pid }); save(); for await (const event of adapter.resume(request, options)) { evidence.events.push(eventMeta(event)); save(); yield event; } },
    decide(turnId, requestId, decision) { evidence.decisions.push({ turnId, requestId, decision }); save(); return adapter.decide(turnId, requestId, decision); },
   };
-  function eventMeta(e: any) { return { kind: e.kind, turnId: e.turnId, nativeSessionId: e.sessionId, requestId: e.kind === 'approval-request' ? e.requestId : undefined, ...(e.kind === 'error' ? { errorHash: sha(JSON.stringify(e)) } : {}) }; }
+  function eventMeta(e: any) {
+   let failureClass: string | undefined;
+   if (e.kind === 'error' || e.kind === 'done' && e.ok !== true) {
+    const body = JSON.stringify(e);
+    failureClass = /auth|log.?in|sign.?in|credential|oauth|unauthoriz/i.test(body) ? 'authentication-unavailable'
+     : /quota|rate.?limit|usage.?limit|credits|billing/i.test(body) ? 'quota-unavailable'
+     : /unsupported|unknown.option|unrecognized|invalid.transport|capability/i.test(body) ? 'capability-unavailable' : 'provider-failed';
+    evidence.failures ??= []; evidence.failures.push({ turnId: e.turnId, failureClass, errorHash: sha(body) });
+    if (evidence.status === 'running') { evidence.status = 'blocked'; evidence.blockedReason = failureClass; }
+   }
+   return { kind: e.kind, turnId: e.turnId, nativeSessionId: e.sessionId, requestId: e.kind === 'approval-request' ? e.requestId : undefined, ...(e.kind === 'done' ? { ok: e.ok } : {}), ...(failureClass ? { failureClass, errorHash: sha(JSON.stringify(e)) } : {}) };
+  }
   const channel: ChatPanelChannel = { setHtml() {}, postMessage(m: any) { if (!connected) return; posted.push(m.payload); if (m.payload.type === 'session-restored') { generation = m.payload.viewGeneration ?? 0; sessionId = m.payload.sessionId; } }, onMessage(fn) { listener = fn; }, onDidDispose(fn) { disposeListener = fn; }, reveal() {}, dispose() { disposeListener?.(); } };
   const observed = observeProcess(process.pid); if (observed.kind !== 'present') block('owner-observation-unavailable');
   const claim = { windowKey: evidence.runId as string, pid: process.pid, pidStartedAt: observed.kind === 'present' ? observed.startedAt : 0 };
@@ -153,7 +177,13 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    evidence.outputHashes = treeHashes(outputRoot); evidence.storageHashes = treeHashes(f!.localRoot); evidence.queueHash = sha(readFileSync(f!.path)); evidence.sourcesAfter = sourceHashes(); evidence.globalConfigAfter = globalConfigHashes();
    if (JSON.stringify(evidence.globalConfigBefore) !== JSON.stringify(evidence.globalConfigAfter)) { evidence.status = 'blocked'; evidence.blockedReason = 'global-config-drift'; }
    if (JSON.stringify(evidence.sources) !== JSON.stringify(evidence.sourcesAfter)) { evidence.status = 'blocked'; evidence.blockedReason = 'source-drift'; }
-   if (evidence.status === 'running') evidence.status = 'complete';
+   if (evidence.status === 'running') {
+    const canonical = await record();
+    if (!evidence.requests.length || evidence.requests.some((r: any) => r.terminalOk !== true)) { evidence.status = 'blocked'; evidence.blockedReason = 'qualification-incomplete'; }
+    else if (!canonical || canonical.phase === 'preparing' || canonical.phase === 'blocked') { evidence.status = 'blocked'; evidence.blockedReason = 'qa-capability-unavailable'; }
+    else if (!canonical.terminal || !['completed','skipped'].includes(canonical.delivery?.state ?? '')) { evidence.status = 'blocked'; evidence.blockedReason = 'qualification-incomplete'; }
+    else evidence.status = 'complete';
+   }
    evidence.finishedAt = new Date().toISOString(); save(); queue!.close(); f!.close(); finishGuard();
   }
   return { evidence, host, queue: queue!, sessions, dir: f.dir, get sessionId() { return sessionId; }, get generation() { return generation; }, record, wait,

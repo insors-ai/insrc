@@ -1,16 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { nativeQualificationHarness, nativePrompt, NativeQualificationBlocked, nativeBudgets } from './qa-native-qualification-harness.js';
+import { nativeQualificationHarness, nativePrompt, NativeQualificationBlocked, nativeBudgets, runNativeQualificationFile } from './qa-native-qualification-harness.js';
 const titles = ['native provider qualification harness enforces serial owned runs and complete evidence', 'native qualification timeouts retain actual process ownership until verified closure'];
 if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
  for (const title of titles) test(title, () => {
-  const env: NodeJS.ProcessEnv = { ...process.env, INSRC_QA_CUTOVER_NAMESPACE: '1' }; delete env['NODE_TEST_CONTEXT'];
-  const run = spawnSync('unshare', ['-U','--map-current-user','-pf','--mount-proc','--kill-child=SIGKILL',process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,fileURLToPath(import.meta.url)], { env, encoding:'utf8', timeout:180_000, maxBuffer:4*1024*1024 });
+  const {result:run,budgets}=runNativeQualificationFile(fileURLToPath(import.meta.url),title);
+  assert.equal(budgets.effectiveFileMs,nativeBudgets.fileMs);assert.ok(budgets.remainingRunMs>nativeBudgets.fileMs);
   assert.equal(run.status, 0, run.stdout + run.stderr); assert.match(run.stdout, /# fail 0/);
  });
 } else {
@@ -22,6 +21,18 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
   const old = process.env['INSRC_QA_NATIVE_QUALIFY']; delete process.env['INSRC_QA_NATIVE_QUALIFY'];
   try { await assert.rejects(nativeQualificationHarness({ provider:'codex', kind:'native', evidencePath:join(root,'opt-in-blocked.json') }), (e: unknown) => e instanceof NativeQualificationBlocked && e.reason === 'explicit-native-opt-in-required'); }
   finally { if (old !== undefined) process.env['INSRC_QA_NATIVE_QUALIFY'] = old; }
+  const savedEnv={path:process.env['PATH'],live:process.env['INSRC_LIVE_TESTS'],native:process.env['INSRC_QA_NATIVE_QUALIFY']};
+  try { process.env['PATH']='';process.env['INSRC_LIVE_TESTS']='1';process.env['INSRC_QA_NATIVE_QUALIFY']='1';await assert.rejects(nativeQualificationHarness({provider:'claude',kind:'native',evidencePath:join(root,'missing-binary.json')}),/binary-unavailable/); }
+  finally {for(const [key,value]of [['PATH',savedEnv.path],['INSRC_LIVE_TESTS',savedEnv.live],['INSRC_QA_NATIVE_QUALIFY',savedEnv.native]] as const){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
+  for(const [suffix,reason]of [['AUTH','authentication-unavailable'],['QUOTA','quota-unavailable'],['CAPABILITY','capability-unavailable'],['DONE_FALSE','provider-failed'],['NO_QA','qa-capability-unavailable']]as const){
+   const opts=options('negative-'+suffix),h=await nativeQualificationHarness(opts);
+   try{h.submit('NATIVE_FAILURE_'+suffix);await h.wait(()=>h.evidence.processes.length===1&&h.evidence.processes[0].state==='departed'&&h.evidence.events.some((e:any)=>e.kind==='done'||e.kind==='error'),'negative-child-not-closed',10_000);}finally{await h.close();}
+   const e=JSON.parse(readFileSync(opts.evidencePath,'utf8'));assert.equal(e.status,'blocked');assert.equal(e.blockedReason,reason);assert.equal(e.finalProcesses[0].state,'departed');
+   if(suffix==='DONE_FALSE')assert.ok(e.events.some((v:any)=>v.kind==='done'&&v.ok===false));
+  }
+  const incompleteOptions=options('negative-incomplete'),incomplete=await nativeQualificationHarness(incompleteOptions);
+  try{incomplete.submit();await incomplete.wait(async()=>(await incomplete.record())?.phase==='pending','incomplete-producer-not-ready',10_000);}finally{await incomplete.close();}
+  assert.equal(JSON.parse(readFileSync(incompleteOptions.evidencePath,'utf8')).blockedReason,'qualification-incomplete');
   for (const kind of ['submitted','rejected','cancelled'] as const) {
    const opts = options(kind), h = await nativeQualificationHarness(opts);
    try {
@@ -33,7 +44,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
     h.submit('FIFO_NATIVE_MARKER'); await new Promise(r=>setTimeout(r,100)); assert.equal(h.evidence.processes.length,1,'ordinary correction remains queued');
     await h.resolve(kind === 'submitted' ? { kind, omittedQuestionIds:[], answers:[{questionId:'go',value:{type:'boolean',value:true}},{questionId:'one',value:{type:'single',optionId:'a'}},{questionId:'many',value:{type:'multiple',optionIds:['a','b']}},{questionId:'text',value:{type:'text',text:'Native fixed qualification'}}] } : {kind});
     await h.wait(async () => (await h.record())?.delivery?.state === 'completed', 'native-outcome-not-completed', 20_000);
-    await h.wait(() => h.evidence.processes.length === 3 && h.evidence.processes.every((p:any)=>p.state==='departed'), 'fifo-correction-not-closed', 20_000);
+    await h.wait(() => h.evidence.processes.length === 3 && h.evidence.processes.every((p:any)=>p.state==='departed') && h.evidence.requests.every((r:any)=>r.terminalOk===true), 'fifo-correction-not-closed', 20_000);
     const final = (await h.record())!; assert.equal(final.terminal!.response.outcome.kind,kind); assert.equal(h.evidence.decisions.length,0); assert.equal(h.evidence.requests[1].replyHash,createHash('sha256').update('NATIVE_ACK').digest('hex'));
     assert.equal(h.evidence.requests[1].resume.nativeSessionId,h.evidence.events.find((e:any)=>e.nativeSessionId)?.nativeSessionId);
     assert.equal(h.evidence.requests[2].resume.nativeSessionId,h.evidence.requests[1].resume.nativeSessionId);

@@ -68,13 +68,19 @@ export function formatOwnerIdentity(pid: number, startedAt: string): string {
   return `${pid}@${startedAt}`;
 }
 
-/** The pid and start marker of an owner identity; undefined for a missing or malformed value. */
+/** The start-marker kinds defaultIdentityOf produces; any other kind (e.g. a superseded local-time 'darwin:') is unusable. */
+const OWNER_MARKER = /^(?:linux:[^:\s]+:\d+|darwin-utc:.+)$/;
+
+/**
+ * The pid and start marker of an owner identity; undefined for a missing or malformed value, or a marker
+ * of a kind defaultIdentityOf never produces — such a record takes the legacy (bare probe) path.
+ */
 export function parseOwnerIdentity(value: string | null | undefined): { readonly pid: number; readonly startedAt: string } | undefined {
   if (typeof value !== 'string') return undefined;
   const at = value.indexOf('@'); // the start marker itself may contain ':' but never splits the pid off
   const pidText = at > 0 ? value.slice(0, at) : '';
   const startedAt = value.slice(at + 1);
-  if (!/^[1-9]\d*$/.test(pidText) || startedAt === '') return undefined;
+  if (!/^[1-9]\d*$/.test(pidText) || !OWNER_MARKER.test(startedAt)) return undefined;
   const pid = Number(pidText);
   return Number.isSafeInteger(pid) ? { pid, startedAt } : undefined;
 }

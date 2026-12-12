@@ -70,7 +70,7 @@ test('processAliveCheck: an identity bound to a different pid is ignored (legacy
 
 test("owner identity: format/parse round-trips 'linux:<boot>:<ticks>', splits on first '@', malformed -> no identity", () => {
   assert.deepEqual(parseOwnerIdentity(formatOwnerIdentity(9576, MARK)), { pid: 9576, startedAt: MARK });
-  assert.deepEqual(parseOwnerIdentity('12@darwin:Fri Dec 11 20:09:03 2026@x'), { pid: 12, startedAt: 'darwin:Fri Dec 11 20:09:03 2026@x' });
+  assert.deepEqual(parseOwnerIdentity('12@darwin-utc:Fri Dec 11 20:09:03 2026@x'), { pid: 12, startedAt: 'darwin-utc:Fri Dec 11 20:09:03 2026@x' });
   for (const bad of [undefined, null, '', '@x', '12@', 'x@y', '0@m', '-1@m', '1.5@m', '99999999999999999999@m', MARK]) {
     assert.equal(parseOwnerIdentity(bad), undefined, String(bad));
   }
@@ -271,4 +271,34 @@ test('owner marker reader live: this process and a real kernel thread pid yield 
   });
   assert.ok(kthread !== undefined, 'a kernel thread is visible in /proc');
   assert.match(defaultIdentityOf(kthread) ?? '', new RegExp(`^linux:${boot}:\\d+$`));
+});
+
+// ISSUE-056392991699e275 (LLD-99660481453d1482-s1 t2): only the marker kinds the reader produces are usable.
+test("owner identity: parse accepts linux: and darwin-utc: markers and rejects a superseded 'darwin:' marker", () => {
+  assert.deepEqual(parseOwnerIdentity(`7@linux:${BOOT}:22`), { pid: 7, startedAt: `linux:${BOOT}:22` });
+  assert.deepEqual(parseOwnerIdentity('7@darwin-utc:Fri Dec 11 20:09:03 2026'), { pid: 7, startedAt: 'darwin-utc:Fri Dec 11 20:09:03 2026' });
+  for (const bad of ['7@darwin:Fri Dec 11 20:09:03 2026', '7@linux:boot', '7@linux::22', '7@linux:boot:2x', '7@darwin-utc:', '7@win32:1', '7@other']) {
+    assert.equal(parseOwnerIdentity(bad), undefined, bad);
+  }
+});
+
+test('processAliveCheck: an identity whose marker kind is rejected behaves as no identity', () => {
+  let read = 0;
+  const reader = () => { read++; return 'darwin-utc:Sat Dec 12 01:00:00 2026'; };
+  const old = '9@darwin:Fri Dec 11 20:09:03 2026';
+  for (const bare of [true, false]) {
+    const withIdentity = processAliveCheck(() => bare, () => undefined, reader)(9, undefined, old);
+    const without = processAliveCheck(() => bare, () => undefined, reader)(9);
+    assert.equal(withIdentity, without, `bare probe ${bare}`);
+    assert.equal(withIdentity, bare);
+  }
+  assert.equal(read, 0, 'a rejected identity is never compared');
+});
+
+test('owner marker reader: a kernel thread (empty cmdline) yields its own start marker, so a recorded owner identity on that pid reads departed', () => {
+  // the crashed window was pid 4 started at tick 5322357; pid 4 is now a kernel thread started at tick 22
+  const fs = linuxFs({ '/proc/4/stat': statLine(4, 'I', 22), '/proc/4/cmdline': '', '/proc/sys/kernel/random/boot_id': BOOT });
+  const alive = processAliveCheck(() => true, () => undefined, (pid) => defaultIdentityOf(pid, fs.deps));
+  assert.equal(alive(4, undefined, formatOwnerIdentity(4, `linux:${BOOT}:5322357`)), false, 'departed');
+  assert.equal(alive(4, undefined, formatOwnerIdentity(4, `linux:${BOOT}:22`)), true, 'the same kernel thread would match');
 });

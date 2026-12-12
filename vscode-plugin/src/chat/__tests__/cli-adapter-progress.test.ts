@@ -121,6 +121,9 @@ test('ISSUE-516707441b5dc636 t4: codex item.started draws the tool-call and the 
   const result = events.find((e) => e.kind === 'tool-result') as Extract<TurnEvent, { kind: 'tool-result' }>;
   assert.deepEqual([result.output, result.exitCode, result.command], ['done', 0, 'sleep 600'], 'the result keeps its shape');
   assert.deepEqual(state?.startedCalls, ['item_2'], 'a completed item is forgotten; a running one stays tracked');
+  const quiet = await replay('codex', [{ type: 'item.started', item: { id: 'item_3', type: 'tool_call', tool: 'web_search' } }, { type: 'item.completed', item: { id: 'item_3', type: 'tool_call', tool: 'web_search', status: 'completed' } }]);
+  assert.deepEqual(rowsOf(quiet.events), ['tool-call:item_3', 'tool-result:item_3'], 'an output-less completion of a started item still closes its row');
+  assert.equal((quiet.events.find((e) => e.kind === 'tool-result') as { output: string }).output, '');
 });
 
 test('ISSUE-516707441b5dc636 t4: codex item.completed without a start, file_change and mcp present declaration keep their mapping', async () => {

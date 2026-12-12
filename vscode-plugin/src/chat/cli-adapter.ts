@@ -1219,17 +1219,19 @@ const codexMapper: ProviderMapper = {
           (state.startedCalls ??= []).push(callId);
           return [call];
         }
-        const events: TurnEvent[] = callId !== undefined && takeStarted(state, callId) ? [] : [call];
+        const wasStarted = callId !== undefined && takeStarted(state, callId);
+        const events: TurnEvent[] = wasStarted ? [] : [call];
         // S001 (dev-chat ux polish): a completed codex command/tool item also carries its OUTPUT
         // (aggregated_output / output / stdout) — surface it as a ToolResultEvent so the transcript
         // shows the collapsed result. An output-less completion is byte-identical to today (k2).
         const rawOut = item['aggregated_output'] ?? item['output'] ?? item['stdout'];
-        if (typeof rawOut === 'string') {
+        // ISSUE-516707441b5dc636: a row drawn at start is always closed by a result, even an empty one.
+        if (typeof rawOut === 'string' || wasStarted) {
           const exitCode = typeof item['exit_code'] === 'number' ? (item['exit_code'] as number) : undefined;
           events.push({
             kind: 'tool-result',
             turnId,
-            output: rawOut,
+            output: typeof rawOut === 'string' ? rawOut : '',
             ...(command !== undefined ? { command } : {}),
             ...(exitCode !== undefined ? { exitCode } : {}),
             ...(callId !== undefined ? { callId } : {}),

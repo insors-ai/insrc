@@ -134,9 +134,11 @@ def open_qualification_scope(request, trusted, export_to_host):
                 os.mkdir(label, 0o755, dir_fd=destination)
                 output = retain(os.open(label, DIRECTORY, dir_fd=destination))
                 source = retain(open_canonical_directory(root_path))
+                watched_rows = ([{"path":row[0], "kind":row[1]} for row in rows]
+                                if label == "runtime" else rows)
+                watches.append(handles.enter_context(watch_projection_source(source, watched_rows)))
                 if label == "candidate":
-                    watches.append(handles.enter_context(watch_projection_source(source, rows)))
-                    rows = [{**row, "mode": row["mode"] & ~0o111}
+                    rows = [{**row, "admittedMode": row["mode"], "mode": row["mode"] & ~0o111}
                             if row["kind"] == "file" and row["path"].startswith("docs/") else row
                             for row in rows]
                 copied = copier(source, output, rows)
@@ -178,19 +180,22 @@ def open_qualification_scope(request, trusted, export_to_host):
                 for handle in image_handles:
                     os.close(handle)
             handles.callback(images.close)
-            wire = json.dumps(correspondence, sort_keys=True, separators=(",", ":")).encode()
-            view_digest = hashlib.sha256(wire).hexdigest()
-            packed = base64.b64encode(gzip.compress(wire, compresslevel=4, mtime=0)).decode()
             safe_to_remove_stage = False
             with ExitStack() as mounts:
                 view = mounts.enter_context(mount_protected_projection(destination,target,data,null_device=True))
                 view_handle = os.open(view, DIRECTORY)
                 try:
                     verify_protected_tree(view_handle, correspondence)
+                    sealed_mount = mount_identity(view_handle)
                 finally:
                     os.close(view_handle)
                 for unchanged in watches:
                     unchanged()
+                wire = json.dumps({"sealedMount":{"device":sealed_mount[0],"id":sealed_mount[1]},
+                                   "entries":correspondence},
+                                  sort_keys=True, separators=(",", ":")).encode()
+                view_digest = hashlib.sha256(wire).hexdigest()
+                packed = base64.b64encode(gzip.compress(wire, compresslevel=4, mtime=0)).decode()
                 instance = QualificationScope(root, request["plan"], original, view, view_digest,
                                               data, images, trusted, export_to_host, mounts.close,
                                               packed, watches)

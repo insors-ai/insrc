@@ -161,20 +161,28 @@ test('Private Secret Service confirms real credential overwrite and service clos
  chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
  const digest=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex');
  const path='node_modules/keytar/build/Release/keytar.node';
- const child=spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
+ const run=(base:string,packagePath:string)=>spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
   input:JSON.stringify({
-   node:process.execPath,candidate:process.cwd(),directory,
-   definition:{id:'credential-overwrite',operation:'credential',package:'node_modules/keytar'},
+   node:process.execPath,candidate:process.cwd(),directory:base,
+   definition:{id:'credential-overwrite',operation:'credential',package:packagePath},
    nativePins:[{path,sha256:digest(path)}],
    workerSha256:digest('scripts/__tests__/fixtures/wsl-native-case-worker.mjs'),
   }),
   env:{PATH:'/usr/bin:/bin'},encoding:'utf8',timeout:45000,maxBuffer:65536,
  });
+ const child=run(directory,'node_modules/keytar');
  assert.ifError(child.error);assert.equal(child.status,0,child.stdout+'\n'+child.stderr);
  const receipt=JSON.parse(child.stdout);
  assert.equal(receipt.observed.credential,'synthetic-overwrite-and-deletion-confirmed');
  assert.equal(receipt.actorsClosed,true);assert.equal(receipt.kernelNoChildren,true);
  assert.ok(!/synthetic-(?:create|update)-/.test(child.stdout+child.stderr));
+ const failed=mkdtempSync(join(directory,'failed-'));chmodSync(failed,0o700);
+ const failedChild=run(failed,'node_modules/insrc-missing-credential-fixture');
+ assert.ifError(failedChild.error);assert.equal(failedChild.status,2,failedChild.stderr);
+ const failure=JSON.parse(failedChild.stdout);
+ assert.equal(failure.credentialCleanup,'unconfirmed');
+ assert.equal(failure.actorsClosed,true);assert.equal(failure.kernelNoChildren,true);
+ assert.equal(failure.logs.find((actor:{name:string})=>actor.name==='operation').stderr,null);
 });
 
 test('Changed native bytes are refused before dlopen and the private owner still proves closure',{
@@ -199,8 +207,8 @@ test('Recorded WSL native suite binds genuine isolated authority every required 
  const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
  assert.equal(proof.qualification,false);
  for(const [path,expected] of Object.entries(proof.sourceHashes)){
-  const retained=path==='scripts/wsl-native-operations.mjs'
-   ?join(directory,'s1-t11-frozen-source','wsl-native-operations.mjs'):path;
+  const retained=['scripts/wsl-native-operations.mjs','scripts/__tests__/fixtures/wsl-native-case-owner.py'].includes(path)
+   ?join(directory,'s1-t11-frozen-source',path.split('/').at(-1)!):path;
   assert.equal(digest(readFileSync(retained)),expected,retained);
  }
  const bytes=readFileSync(join(directory,proof.resultFile));assert.equal(digest(bytes),proof.resultSha256);const actual=JSON.parse(bytes.toString());

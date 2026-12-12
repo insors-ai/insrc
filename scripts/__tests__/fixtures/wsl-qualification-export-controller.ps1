@@ -5,7 +5,12 @@ param(
     [Parameter(Mandatory)][ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_.-]*\z')][string]$Distro,
     [Parameter(Mandatory)][string]$CapsulePath,
     [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{64}\z')][string]$CapsuleSha256,
-    [Parameter(Mandatory)][string]$EvidenceRoot
+    [Parameter(Mandatory)][string]$EvidenceRoot,
+    [Parameter(Mandatory)][string]$ReadinessPath,
+    [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{64}\z')][string]$ReadinessSha256,
+    [Parameter(Mandatory)][string]$EnrolledUser,
+    [Parameter(Mandatory)][string]$FilesystemUuid,
+    [Parameter(Mandatory)][string]$StateRoot
 )
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object Text.UTF8Encoding($false, $true)
@@ -35,6 +40,18 @@ $evidence = Get-Item -LiteralPath $EvidenceRoot -Force
 if (!$evidence.PSIsContainer -or ($evidence.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
     throw 'Expected an owned Windows evidence directory'
 }
+[byte[]]$readinessBytes = [IO.File]::ReadAllBytes($ReadinessPath)
+if ($readinessBytes.Length -eq 0 -or $readinessBytes.Length -gt 64KB -or (Digest $readinessBytes) -cne $ReadinessSha256) {
+    throw 'The fixed qualification readiness probe does not match its pinned bytes'
+}
+$probe = [ScriptBlock]::Create($utf8.GetString($readinessBytes))
+$readiness = & $probe -Distro $Distro -EnrolledUser $EnrolledUser -FilesystemUuid $FilesystemUuid -StateRoot $StateRoot
+if ($readiness.domain -cne 'insrc-wsl-qualification-readiness-v1' -or
+    $readiness.distro -cne $Distro -or $readiness.stateRoot -cne $StateRoot -or
+    $readiness.filesystemUuid -cne $FilesystemUuid -or !$readiness.privateMountAndPidNamespace) {
+    throw 'Qualification launch readiness did not hold'
+}
+$readinessDigest = Save-Verified 'readiness.json' ($utf8.GetBytes(($readiness | ConvertTo-Json -Compress -Depth 4)))
 $loader = @'
 import base64,hashlib,sys
 line=sys.stdin.buffer.readline(6*1024*1024)
@@ -87,7 +104,7 @@ try {
         throw 'Qualification supervisor did not close cleanly'
     }
     $finalDigest = Save-Verified 'controller-result.json' ($utf8.GetBytes($final.Result))
-    [ordered]@{exports=$exported;resultSha256=$finalDigest;supervisorClosed=$true}
+    [ordered]@{exports=$exported;resultSha256=$finalDigest;readinessSha256=$readinessDigest;supervisorClosed=$true}
 } finally {
     try {
         if ($started -and !$process.HasExited) {

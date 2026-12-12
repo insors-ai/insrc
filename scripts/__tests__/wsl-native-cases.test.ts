@@ -1,7 +1,7 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -93,7 +93,7 @@ test('Native execution subject excludes case identities but binds code runtime c
 
 function authority(t:test.TestContext){
  const vectors=JSON.parse(readFileSync('src/assets/wsl/wsl-authority-v1.vectors.json','utf8'));
- const directory=mkdtempSync(join(tmpdir(),'insrc-native-suite-auth-'));chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
+ const directory=mkdtempSync(join(realpathSync(tmpdir()),'insrc-native-suite-auth-'));chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
  const floors=new WslAdmissionFloorStore(directory,'source',vectors.authorityId);floors.initializeNew();
  const data=record(),subject=wslNativeExecutionSubject(data,{archiveDigest:'a'.repeat(64),admissionPolicyDigest:vectors.policyDigest});
  const body=structuredClone(vectors.grants.qualification.body);body.payload.artifactFingerprint=fingerprintWslExecutionV1(subject).fingerprint;

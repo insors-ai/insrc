@@ -169,7 +169,9 @@ function measureCandidate(candidate,{runtimeRoot,archiveSha256,tools=inventoryWs
   const info=isElf?elf(join(root,file.path),tools,root):{format:'non-elf',candidate:!foreign,compatible:false,needed:[],reason:foreign?'foreign or non-ELF artifact; retained, never loaded by inventory':'unrecognized native bytes'};
   return {...file,package:owner?.path??null,role:owner?'dependency':'shipped-helper',...info};
  });
- for(const entry of measured.entries.filter(e=>/(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/.test(e.path))){
+ // Retained qualification bundles under docs remain measured source bytes.
+ // Their frozen package metadata is not an installed runtime dependency.
+ for(const entry of measured.entries.filter(e=>!e.path.startsWith('docs/')&&/(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/.test(e.path))){
   need(closure.packages.some(p=>entry.path===p.realPath+'/package.json' || entry.path===p.path+'/package.json'),'installed package absent from lock '+entry.path);
  }
  const parts={source:[],dependencies:[],build:[],helpers:[],protocol:[],schemas:[],clients:[],compiler:[]};

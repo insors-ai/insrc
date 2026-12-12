@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as temporary:
         assert not list(target.iterdir())
         runtime = project_runtime(src_fd, dst_fd, [
             ["alias", "link", "helper"],
-            ["helper", "file", 0o111, row["sha256"]],
+            ["helper", "file", 0o100, row["sha256"]],
         ])
         assert len(runtime) == 2
         assert (target / "alias").read_bytes() == original.read_bytes()

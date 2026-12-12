@@ -47,6 +47,22 @@ test('Native inventory follows candidate lock/resolver closure and detects an om
  assert.ok(inventoryWslCandidate(root,{tools:[]}).natives.filter((n:{path:string})=>n.path.includes('/variant-')).every((n:{candidate:boolean})=>!n.candidate));
 });
 
+test('Retained documentation package metadata is measured as source outside the installed closure',t=>{
+ const root=fixture(t);
+ const before=inventoryWslCandidate(root,{tools:[]});
+ const archived=join(root,'docs','frozen-harness','node_modules','archive-only');
+ mkdirSync(archived,{recursive:true,mode:0o700});
+ writeFileSync(join(archived,'package.json'),'{"name":"archive-only","version":"1.0.0"}',{mode:0o600});
+ const after=inventoryWslCandidate(root,{tools:[]});
+ assert.deepEqual(after.packages,before.packages);
+ assert.notEqual(after.trees.source,before.trees.source);
+ assert.equal(after.trees.dependencies,before.trees.dependencies);
+ const installed=join(root,'node_modules','archive-only');
+ mkdirSync(installed,{mode:0o700});
+ writeFileSync(join(installed,'package.json'),'{"name":"archive-only","version":"1.0.0"}',{mode:0o600});
+ assert.throws(()=>inventoryWslCandidate(root,{tools:[]}),/installed package absent from lock/);
+});
+
 test('Candidate inventory refuses missing required packages unlocked resolution and escaping links',t=>{
  const root=fixture(t),manifest=join(root,'node_modules/parser/node_modules/new-transitive-native/package.json');
  const saved=readFileSync(manifest);unlinkSync(manifest);

@@ -78,7 +78,10 @@ def project_file(source, destination, name, row, byte_budget):
             if digest.hexdigest() != row["sha256"]:
                 raise ValueError("projection digest mismatch")
             # Never carry setid bits, write access, ACLs or source capabilities.
-            os.fchmod(output_fd, 0o444 | (row["mode"] & 0o111))
+            # The source owner is the enrolled actor. Reproduce its execute right
+            # after moving the image to trusted root ownership.
+            execute = 0o111 if row["mode"] & 0o100 else 0
+            os.fchmod(output_fd, 0o444 | execute)
             expected_identity = identify(output_fd)
         finally:
             os.close(output_fd)

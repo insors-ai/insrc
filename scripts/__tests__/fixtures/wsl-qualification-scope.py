@@ -230,6 +230,8 @@ class QualificationScope:
 
         receipt = self.original.dispose(evidence, acknowledge, recheck)
         self.disposal = receipt
+        if receipt["deletionConfirmed"]:
+            recheck()
         terminal = json.dumps(receipt,sort_keys=True,separators=(",",":")).encode()
         terminal_sha = hashlib.sha256(terminal).hexdigest()
         if self.exporter("terminal",self.run_id,terminal) != terminal_sha:
@@ -240,7 +242,7 @@ class QualificationScope:
 
     def record_interruption(self, parent):
         if not self.settled:
-            record_interrupted_disposition(parent, self.run_id, self.disposal)
+            record_interrupted_disposition(parent, self.run_id, self.disposal or self.original.progress)
 
     def confirm_closed(self):
         if not self.actors_closed:

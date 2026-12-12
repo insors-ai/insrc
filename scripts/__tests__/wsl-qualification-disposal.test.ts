@@ -22,7 +22,7 @@ from pathlib import Path
 
 authority = runpy.run_path(sys.argv[1])["LiveFixtureDisposal"]
 for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "changed-run-after-ack",
-                 "closure-unavailable", "unexpected-link", "partial", "signal-after-unlink", "parent-after-move", "signal-after-rename"):
+                 "closure-unavailable", "unexpected-link", "partial", "signal-after-unlink", "parent-after-move", "signal-after-rename", "replacement-at-rename", "late-peer-loss"):
     with tempfile.TemporaryDirectory() as temporary:
         base = Path(temporary)
         binding, quarantine = base / "binding", base / "quarantine"
@@ -51,6 +51,8 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                 events.append("recheck")
                 if scenario == "closure-unavailable":
                     raise ValueError("actor closure unavailable")
+                if scenario == "late-peer-loss" and owner.progress["disposition"] == "disposed-unconfirmed":
+                    raise ValueError("peer lost after root removal")
             def export(evidence):
                 events.append("export")
                 if scenario == "lost-export":
@@ -77,12 +79,17 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                         (binding / "runs" / "replacement").write_text("preserve")
                 with patch.object(os, "unlink", interrupted):
                     receipt = owner.dispose(b'{"run":"original"}', export, verify)
-            elif scenario == "signal-after-rename":
+            elif scenario in ("signal-after-rename", "replacement-at-rename"):
                 globals = owner.dispose.__func__.__globals__
                 rename = globals["move_without_replacement"]
                 def interrupted_rename(*args):
+                    if scenario == "replacement-at-rename":
+                        run.rename(run.with_name("original-retained"))
+                        run.mkdir()
+                        (run / "replacement").write_text("preserve")
                     rename(*args)
-                    raise KeyboardInterrupt()
+                    if scenario == "signal-after-rename":
+                        raise KeyboardInterrupt()
                 with patch.dict(globals, {"move_without_replacement": interrupted_rename}):
                     receipt = owner.dispose(b'{"run":"original"}', export, verify)
             else:
@@ -91,8 +98,11 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
             assert unrelated.read_text() == "preserve"
             if scenario == "complete":
                 assert receipt == {"deletionConfirmed": True, "removedEntries": 2}
-                assert events == ["recheck", "export", "recheck", "recheck", "recheck"]
+                assert events == ["recheck", "export", "recheck", "recheck", "recheck", "recheck"]
                 assert not run.exists() and not list(quarantine.iterdir())
+            elif scenario == "late-peer-loss":
+                assert receipt["deletionConfirmed"] is False and receipt["removedEntries"] == 2
+                assert receipt["disposition"] == "disposed-unconfirmed"
             elif scenario in ("partial", "signal-after-unlink", "parent-after-move"):
                 assert receipt["deletionConfirmed"] is False
                 assert receipt["removedEntries"] == 1
@@ -109,6 +119,10 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                 elif scenario == "changed-parent":
                     assert (run / "replacement").read_text() == "preserve"
                     assert (binding / "original-parent" / "original" / "fixture").exists()
+                elif scenario == "replacement-at-rename":
+                    retained = quarantine / receipt["quarantineName"]
+                    assert (retained / "replacement").read_text() == "preserve"
+                    assert (run.with_name("original-retained") / "fixture").exists()
                 elif scenario == "signal-after-rename":
                     assert not run.exists()
                     assert (quarantine / receipt["quarantineName"] / "fixture").exists()

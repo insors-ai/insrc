@@ -45,6 +45,8 @@ class LiveFixtureDisposal:
         self._stack = ExitStack()
         self.parent_name, self.run_name = component(parent_name), component(run_name)
         self._used = False
+        self.progress = {"deletionConfirmed":False,"removedEntries":0,
+                         "disposition":"retained","quarantineName":None}
         try:
             self.binding = self._retain(os.dup(binding))
             self.parent = self._retain(os.open(self.parent_name, OPEN_DIRECTORY, dir_fd=self.binding))
@@ -112,12 +114,9 @@ class LiveFixtureDisposal:
         if not isinstance(evidence, bytes) or not 0 < len(evidence) <= 16 * 1024 ** 2:
             raise ValueError("invalid pre-disposal evidence size")
         expected = hashlib.sha256(evidence).hexdigest()
-        moved = False
-        removed = 0
         quarantine_name = secrets.token_hex(24)
 
         def remove(parent, name, is_directory):
-            nonlocal removed
             try:
                 if is_directory:
                     os.rmdir(name, dir_fd=parent)
@@ -129,7 +128,11 @@ class LiveFixtureDisposal:
                 try:
                     os.stat(name, dir_fd=parent, follow_symlinks=False)
                 except FileNotFoundError:
-                    removed += 1
+                    self.progress["removedEntries"] += 1
+                    self.progress["disposition"] = "partial"
+                    if parent == self.quarantine:
+                        self.progress["quarantineName"] = None
+                        self.progress["disposition"] = "disposed-unconfirmed"
 
         def recheck_quarantine():
             recheck_closed_authority()
@@ -144,17 +147,21 @@ class LiveFixtureDisposal:
             recheck_closed_authority()
             self._check_entry(self.binding, self.parent_name, self.parent)
             self._check_entry(self.parent, self.run_name, self.run)
+            collision = False
             try:
                 move_without_replacement(self.parent, self.run_name, self.quarantine, quarantine_name)
+            except FileExistsError:
+                collision = True
+                raise
             finally:
-                try:
-                    moved = os.path.samestat(
-                        os.stat(quarantine_name, dir_fd=self.quarantine, follow_symlinks=False),
-                        os.fstat(self.run))
-                except FileNotFoundError:
-                    pass
-            if not moved:
-                raise ValueError("original fixture was not quarantined")
+                if not collision:
+                    try:
+                        os.stat(quarantine_name, dir_fd=self.quarantine, follow_symlinks=False)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        self.progress["quarantineName"] = quarantine_name
+            self._check_entry(self.quarantine, quarantine_name, self.run)
             with ExitStack() as stack:
                 root = os.open(quarantine_name, OPEN_DIRECTORY, dir_fd=self.quarantine)
                 stack.callback(os.close, root)
@@ -171,9 +178,8 @@ class LiveFixtureDisposal:
                 remove(self.quarantine, quarantine_name, True)
                 os.fsync(self.quarantine)
                 os.fsync(self.parent)
-            return {"deletionConfirmed": True, "removedEntries": removed}
+            recheck_closed_authority()
+            self._check_entry(self.binding, self.parent_name, self.parent)
+            return {"deletionConfirmed":True,"removedEntries":self.progress["removedEntries"]}
         except (OSError, ValueError, KeyboardInterrupt) as error:
-            return {"deletionConfirmed": False, "removedEntries": removed,
-                    "disposition": "partial" if removed else "retained",
-                    "quarantineName": quarantine_name if moved else None,
-                    "reason": str(error) or type(error).__name__}
+            return {**self.progress,"reason":str(error) or type(error).__name__}

@@ -51,14 +51,18 @@ if ($readiness.domain -cne 'insrc-wsl-qualification-readiness-v1' -or
     $readiness.filesystemUuid -cne $FilesystemUuid -or !$readiness.privateMountAndPidNamespace) {
     throw 'Qualification launch readiness did not hold'
 }
-$readinessDigest = Save-Verified 'readiness.json' ($utf8.GetBytes(($readiness | ConvertTo-Json -Compress -Depth 4)))
+$readinessJson = $readiness | ConvertTo-Json -Compress -Depth 4
+$readinessDigest = Save-Verified 'readiness.json' ($utf8.GetBytes($readinessJson))
 $loader = @'
-import base64,hashlib,sys
+import base64,hashlib,json,sys
 line=sys.stdin.buffer.readline(6*1024*1024)
 if not line.endswith(b"\n"):raise SystemExit(42)
 blob=base64.b64decode(line[:-1],validate=True)
 if hashlib.sha256(blob).hexdigest()!=sys.argv[1]:raise SystemExit(42)
-exec(compile(blob,"<fixed-qualification-capsule>","exec"),{"__name__":"__main__"})
+readiness=sys.stdin.buffer.readline(8193)
+if len(readiness)>8192 or not readiness.endswith(b"\n"):raise SystemExit(42)
+exec(compile(blob,"<fixed-qualification-capsule>","exec"),
+     {"__name__":"__main__","invocation_readiness":json.loads(readiness)})
 '@
 $encoded = [Convert]::ToBase64String($utf8.GetBytes($loader))
 $image = Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'
@@ -76,7 +80,7 @@ try {
     $started = $process.Start()
     if (!$started) { throw 'Windows qualification launcher unavailable' }
     $errors = $process.StandardError.ReadToEndAsync()
-    $inputBytes = $utf8.GetBytes([Convert]::ToBase64String($capsule) + "`n")
+    $inputBytes = $utf8.GetBytes([Convert]::ToBase64String($capsule) + "`n" + $readinessJson + "`n")
     $write = $process.StandardInput.BaseStream.WriteAsync($inputBytes,0,$inputBytes.Length)
     if (!$write.Wait(15000)) { throw 'Qualification capsule transfer timed out' }
     $process.StandardInput.BaseStream.Flush()

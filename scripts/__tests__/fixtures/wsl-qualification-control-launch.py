@@ -9,11 +9,52 @@ import os
 import resource
 import shutil
 import signal
+import subprocess
+import time
 import stat
 import tempfile
 from contextlib import ExitStack, contextmanager
 from functools import partial
 from pathlib import Path
+
+
+def require_invocation_readiness(trusted, readiness):
+    binding = trusted["context"]["binding"]
+    path = trusted["stateRoot"]
+    fd = open_canonical_directory(path)
+    try:
+        info = os.fstat(fd)
+        observed = f"{info.st_uid}:{stat.S_IMODE(info.st_mode):o}:directory:{info.st_dev}:{info.st_ino}"
+        filesystem = subprocess.run(
+            ["/usr/bin/findmnt", "--target", path, "--noheadings", "--output", "FSTYPE,UUID,ID"],
+            check=True, timeout=5, capture_output=True, text=True,
+            env={"PATH":"/usr/bin:/bin", "LANG":"C"},
+        ).stdout.strip().split()
+        if (readiness.get("domain") != "insrc-wsl-qualification-readiness-v1"
+                or readiness.get("distro") != binding["distributionName"]
+                or readiness.get("uid") != trusted["uid"] or readiness.get("gid") != trusted["gid"]
+                or readiness.get("stateRoot") != path or binding["stateRoot"] != path
+                or binding["linuxUid"] != trusted["uid"]
+                or readiness.get("stateRootIdentity") != observed
+                or readiness.get("privateMountAndPidNamespace") is not True
+                or filesystem != ["ext4", trusted["filesystemUuid"], str(trusted["fixtureMount"][1])]
+                or readiness.get("filesystemUuid") != trusted["filesystemUuid"]
+                or readiness.get("stateRootMount", "").split() != filesystem
+                or mount_identity(fd) != tuple(trusted["fixtureMount"])):
+            raise ValueError("readiness does not match the admitted invocation")
+    finally:
+        os.close(fd)
+
+
+def wait_for_control_child(child, seconds):
+    deadline = time.monotonic() + seconds
+    while True:
+        reaped, status = os.waitpid(child, os.WNOHANG)
+        if reaped == child:
+            return status
+        if time.monotonic() >= deadline:
+            raise TimeoutError("qualification control child did not close")
+        time.sleep(0.01)
 
 
 def require_protected_launch_file(path, expected_digest):
@@ -111,7 +152,9 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                 os.chdir("/")
                 resource.setrlimit(resource.RLIMIT_FSIZE,(256*1024,256*1024))
                 node = trusted["controlNode"]
-                os.execve(node,[node,trusted["controlEntry"]],trusted["controlEnvironment"])
+                environment = {**trusted["controlEnvironment"],
+                               "WSL_INTEROP":os.environ.get("WSL_INTEROP", "")}
+                os.execve(node,[node,trusted["controlEntry"]],environment)
             finally:
                 os._exit(125)
         peer.close()
@@ -135,7 +178,7 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                             "stateRootInode": info.st_ino}
             state = serve_qualification(controller,(child,trusted["uid"],trusted["gid"]),
                 partial(open_qualification_scope,trusted=isolated,export_to_host=export_to_host))
-            _, status=os.waitpid(child,0)
+            status=wait_for_control_child(child, 5)
             reaped=True
             if state!="settled" or status!=0:
                 raise ValueError("qualification did not settle or its control worker failed")
@@ -147,4 +190,4 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                     os.kill(child,signal.SIGKILL)
                 except ProcessLookupError:
                     pass
-                os.waitpid(child,0)
+                wait_for_control_child(child, 5)

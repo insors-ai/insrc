@@ -1,0 +1,24 @@
+TAP version 13
+# (node:60668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native provider qualification harness enforces serial owned runs and complete evidence
+ok 1 - native provider qualification harness enforces serial owned runs and complete evidence
+  ---
+  duration_ms: 30643.505898
+  type: 'test'
+  ...
+# Subtest: native qualification timeouts retain actual process ownership until verified closure
+ok 2 - native qualification timeouts retain actual process ownership until verified closure
+  ---
+  duration_ms: 1409.170092
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32543.260071

@@ -288,3 +288,37 @@ registered bugfix build route, add meaningful regression coverage, validate and
 rebuild a NEW clean source candidate in WSL. T17 still requires all native cases,
 isolated Secret Service CRUD/deletion and complete closure plus registered
 validation. Story BUILD approval remains after all 17 tasks pass.
+
+
+### Model-check defect approved and implemented; Windows locked (2026-12-12)
+
+User approved ISSUE-72dd981922705b78. Registered approval and standalone build
+admission succeeded. Source fix committed at 7ca3a7c0f, generated admission records
+at 0a0b953bb; both pushed on work/wsl-s1. The structural build checker now selects
+the existing path-free logging context before importing the catalog validator.
+WSL application-path admission remains unchanged. No new production authority.
+
+Local and actual macOS coordinator runs each passed both model-check tests, no
+skips/failures, complete builds and confirmed actor closure. Local full no-emit
+typecheck also passed. Retained evidence is
+S001/evidence/s1-t17-model-check-fix-2026-12-12; standalone S001/IMPLEMENTATION.md
+records source impact and limitations. Mac candidate is now exact commit
+0a0b953bbca397a9108ae550663ac56d9c3eca1e and has no active test coordinator.
+
+Fresh WSL build intended for 0a0b953bb was dispatched as job
+ae445a55-bb50-4cc0-9af2-5a2ebb31b9e3; read-only progress job
+1637bb9d-8b1b-4f17-9234-81e682542d32 also has no receipt. VM display is locked;
+user sign-in was requested. Do not assume a build ran, kill/restart the VM or
+change lock/security settings. After sign-in inspect native progress and receipts
+before another build. Re-dispatching a new loader changes the shared loader body,
+so old delayed loaders may correctly refuse their old hash. The interrupted first
+r2 helper bb597207-1fd5-4424-8668-3df532715427 was stopped during console startup
+when the clean-source check caught newly generated admission records; it is not
+native build evidence. The actual source build failure from the preceding attempt
+is retained separately. No fresh native inventory has been verified.
+
+Bugfix registered validation and human BUILD approval remain pending the actual
+fresh WSL build. T17 complete native matrix and isolated Secret Service CRUD /
+deletion / actor closure remain required; all Story tasks must pass before S1
+BUILD approval. Test issuer floors remain installer124 and qualification3; any new
+issuer must include T15 plus both T16 state files and original T9/T11 floors.

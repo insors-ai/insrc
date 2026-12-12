@@ -1,0 +1,45 @@
+{
+  "runId": "55542b9c-5b96-413f-af2b-605615c2b12a",
+  "runtime": {
+    "executable": "/Users/subho/.local/insrc-node/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "src/config/__tests__/check-model-definitions.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "src/config/__tests__/check-model-definitions.test.ts",
+      "childId": "195c5b70-d342-4afe-b902-7a40ef26a73a",
+      "log": ".insrc/tmp/test-harness/runs/55542b9c-5b96-413f-af2b-605615c2b12a/0-src_config___tests___check-model-definitions.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/55542b9c-5b96-413f-af2b-605615c2b12a/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/55542b9c-5b96-413f-af2b-605615c2b12a/cleanup.json",
+  "incomplete": false
+}

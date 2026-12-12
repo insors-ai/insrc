@@ -1,0 +1,45 @@
+{
+  "kind": "s1-model-check-fix-compatibility-v1",
+  "sourceCommit": "0a0b953bbca397a9108ae550663ac56d9c3eca1e",
+  "macos": {
+    "runId": "55542b9c-5b96-413f-af2b-605615c2b12a",
+    "system": "macOS-15.8.3-x86_64-i386-64bit",
+    "counts": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "confirmedClosed": true,
+    "guestActorExitCode": 0,
+    "dependencyInstall": "Existing private T15 dependency installation; full coordinator build rerun. Not a fresh dependency qualification."
+  },
+  "sourceHashes": {
+    "scripts/check-model-definitions.mjs": "ae9e4356b74328ae7c1a96956c431c81019a23a8c0af664e726b3dff694fb260",
+    "src/config/__tests__/check-model-definitions.test.ts": "50e477abf26395a2956ca71dec38378ab0ba8bbd0bee0e68a6be20ca72ed00f1",
+    "src/shared/paths.ts": "7b22ecc3b2d6ee767840f75f9f2424e033aa641d2d934e534f74f2d108f55776",
+    "src/shared/logger.ts": "4d37ca182c80dbec718286e3eb32c500997697df566d9fff1936a854ca8ce5e5"
+  },
+  "wsl": "fresh rebuild dispatched; no receipt; Windows lock screen requires sign-in",
+  "qualification": "Not T17 or Story completion; no production activation/S8 receipt",
+  "linux": {
+    "runId": "a1ad6dcf-a152-456d-816f-adc47a4ef8d7",
+    "counts": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "confirmedClosed": true,
+    "sourceHashesMatchCommittedFix": true,
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "node": "22.22.1",
+      "exitCode": 0
+    }
+  }
+}

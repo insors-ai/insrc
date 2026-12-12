@@ -29,7 +29,7 @@ def export_to_windows(stage, run_id, payload):
     return digest
 
 try:
-    require_invocation_readiness(trusted, invocation_readiness)
+    trusted["stateRootInode"] = require_invocation_readiness(trusted, invocation_readiness)
     with stage_qualification_control(trusted) as staged:
         receipt = run_qualification_control(staged,request,export_to_windows)
     print(json.dumps(receipt,separators=(",",":")),flush=True)

@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(dir=".insrc/tmp") as folder:
         "stateRootIdentity": f"{info.st_uid}:{stat.S_IMODE(info.st_mode):o}:directory:{info.st_dev}:{info.st_ino}",
         "stateRootMount": filesystem, "privateMountAndPidNamespace": True,
     }
-    helpers["require_invocation_readiness"](trusted, ready)
+    trusted["stateRootInode"] = helpers["require_invocation_readiness"](trusted, ready)
     for field, offered in (("uid", info.st_uid+1), ("stateRootIdentity", "replaced"),
                            ("filesystemUuid", "wrong"), ("privateMountAndPidNamespace", False)):
         try:
@@ -50,6 +50,24 @@ with tempfile.TemporaryDirectory(dir=".insrc/tmp") as folder:
             assert str(error) == "readiness does not match the admitted invocation"
         else:
             raise AssertionError(f"mismatched {field} was accepted")
+    original = Path(state, "original")
+    replacement = Path(state, "replacement")
+    original.mkdir(mode=0o700)
+    replacement.mkdir(mode=0o700)
+    original_fd = os.open(original, os.O_DIRECTORY)
+    replacement_fd = os.open(replacement, os.O_DIRECTORY)
+    try:
+        trusted["stateRootInode"] = os.fstat(original_fd).st_ino
+        helpers["verify_ready_state_root"](original_fd, trusted)
+        try:
+            helpers["verify_ready_state_root"](replacement_fd, trusted)
+        except ValueError as error:
+            assert "changed after readiness" in str(error)
+        else:
+            raise AssertionError("a same-owner same-mount directory replaced readiness")
+    finally:
+        os.close(replacement_fd)
+        os.close(original_fd)
 
 child = os.fork()
 if child == 0:

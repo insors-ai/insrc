@@ -42,8 +42,18 @@ def require_invocation_readiness(trusted, readiness):
                 or readiness.get("stateRootMount", "").split() != filesystem
                 or mount_identity(fd) != tuple(trusted["fixtureMount"])):
             raise ValueError("readiness does not match the admitted invocation")
+        return info.st_ino
     finally:
         os.close(fd)
+
+
+def verify_ready_state_root(fd, trusted):
+    info = os.fstat(fd)
+    if (mount_identity(fd) != tuple(trusted["fixtureMount"])
+            or info.st_ino != trusted["stateRootInode"]
+            or info.st_uid != trusted["uid"] or stat.S_IMODE(info.st_mode) != 0o700):
+        raise ValueError("admitted state root changed after readiness")
+    return info
 
 
 def wait_for_control_child(child, seconds):
@@ -114,6 +124,11 @@ def run_qualification_control(trusted, admission_request, export_to_host):
     """Launch the single frozen enrolled control worker, then own its channel."""
     if os.getresuid() != (0,0,0) or trusted["uid"] <= 0 or trusted["gid"] <= 0:
         raise PermissionError("expected fixed privileged WSL controller")
+    binding = open_canonical_directory(trusted["stateRoot"])
+    try:
+        verify_ready_state_root(binding, trusted)
+    finally:
+        os.close(binding)
     require_protected_launch_file(trusted["controlNode"], trusted["controlNodeSha256"])
     require_protected_launch_file(trusted["controlEntry"], trusted["controlEntrySha256"])
     if set(admission_request) != {"operation","envelope"} or admission_request["operation"] != "run":
@@ -163,10 +178,7 @@ def run_qualification_control(trusted, admission_request, export_to_host):
             with ExitStack() as stack:
                 binding = open_canonical_directory(trusted["stateRoot"])
                 stack.callback(os.close, binding)
-                info = os.fstat(binding)
-                if (mount_identity(binding) != tuple(trusted["fixtureMount"])
-                        or info.st_uid != trusted["uid"] or stat.S_IMODE(info.st_mode) != 0o700):
-                    raise ValueError("admitted state root changed before isolation")
+                info = verify_ready_state_root(binding, trusted)
                 libc = ctypes.CDLL(None, use_errno=True)
                 if libc.unshare(CLONE_NEWNS) or libc.mount(None, b"/", None, MS_REC | MS_PRIVATE, None):
                     raise OSError(ctypes.get_errno(), "private qualification mount namespace unavailable")

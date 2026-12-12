@@ -236,7 +236,7 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
     client.close()
     assert os.waitpid(child,0) == (child,0)
 
-capsule = runpy.run_path(sys.argv[2])["EPILOGUE"].split("\ntry:\n    require_invocation_readiness", 1)[0]
+capsule = runpy.run_path(sys.argv[2])["EPILOGUE"].split('\ntry:\n    trusted["stateRootInode"]', 1)[0]
 exports = {}
 exec(capsule, exports)
 payload = b'{"fixtureDisposition":"retained-for-export"}'

@@ -463,7 +463,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       publishQaTransferSelection();
       return;
     }
-    if (message.expectedRevision !== view.record.revision) { refreshQaSession(target.sessionId); return; }
+    if (message.expectedRevision !== view.record.revision) {
+      // A native write may already be durable while its acknowledgement still
+      // owns the controller's serial tail. Reconcile through that same tail;
+      // restoring the whole pane here would discard local overlays and focus.
+      if (qaController && qaBoundTarget && sameQaTarget(qaBoundTarget, target)) await qaController.show();
+      else refreshQaSession(target.sessionId);
+      return;
+    }
     post(message);
   };
   const disposeQaView = (): void => {

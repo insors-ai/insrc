@@ -75,8 +75,13 @@ export async function qaBrowserFixture(opts:{external?:QaBrowserExternal; persis
   ...(opts.native?{qaRepoKey:repoKey}:opts.enabled===false?{}:{qaMemoryBinding(view:{sessionId:string;viewGeneration:number}){if(view.sessionId!==chat.id)return undefined;generation=view.viewGeneration;return {store:boundStore,initialRecord:activated.record};}})});
  let chrome:ReturnType<typeof spawn>|undefined,ws:WebSocket|undefined;let closed=false;
  const pending=new Map<number,{resolve:(v:any)=>void;reject:(e:Error)=>void;timer:ReturnType<typeof setTimeout>}>();let seq=0;
- async function close(){if(closed)return;closed=true;connected=false;host.dispose();for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error('Browser closed'));}pending.clear();ws?.close();
-  if(chrome?.pid&&chrome.exitCode===null&&chrome.signalCode===null){const done=once(chrome,'close');let deadline:ReturnType<typeof setTimeout>|undefined;chrome.kill('SIGTERM');try{await Promise.race([done,new Promise(resolve=>{deadline=setTimeout(resolve,3000);})]);if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGKILL');await done;}}finally{if(deadline)clearTimeout(deadline);}}
+ async function close(){if(closed)return;closed=true;connected=false;host.dispose();for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error('Browser closed'));}pending.clear();
+  // Ask the owned browser to close its profile/children before native fixture
+  // cleanup. SIGTERM of only its launcher can race profile writes.
+  if(chrome?.pid&&chrome.exitCode===null&&chrome.signalCode===null&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({id:++seq,method:'Browser.close'}));
+  ws?.close();
+  if(chrome?.pid&&chrome.exitCode===null&&chrome.signalCode===null){const done=once(chrome,'close');let deadline:ReturnType<typeof setTimeout>|undefined;try{await Promise.race([done,new Promise(resolve=>{deadline=setTimeout(resolve,3000);})]);if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGTERM');await Promise.race([done,pause(3000)]);if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGKILL');await done;}}}finally{if(deadline)clearTimeout(deadline);}}
+  await rm(join(dir,'profile'),{recursive:true,force:true,maxRetries:10,retryDelay:100});
   await opts.external?.close();
   await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});
  }

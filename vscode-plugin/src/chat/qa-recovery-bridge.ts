@@ -78,7 +78,10 @@ export function createQaRecoveryBridge(deps: {
     // Only restart initialization has the separate, durable interrupt protocol.
     const canInterrupt = active?.action.action === 'restart-session' && store.qaRecovery?.hasRestartReservation(active.token) && !store.qaRecovery.preparedBinding(active.token) && !store.qaRecovery.initializationCancelled(active.token);
     if (active ? canInterrupt : processState === 'live' || processState === 'unknown') actions.push('stop-and-recover');
-    if (!active && record.phase === 'pending') actions.push('cancel-request');
+    // Pending Cancel is data-only. Stalled canonical requests also support
+    // cancellation, but require the native closure proof used by recovery.
+    if (!active && !record.terminal && (record.phase === 'pending' ||
+        ['preparing','blocked'].includes(record.phase) && ['departed','no-child'].includes(processState))) actions.push('cancel-request');
     const complete = record.delivery?.state === 'completed' || record.delivery?.state === 'skipped';
     if (!active && record.terminal && !complete && ['departed','no-child'].includes(processState)) {
       actions.push('retry-delivery', 'skip-delivery'); if (deps.initializeRestart) actions.push('restart-session');

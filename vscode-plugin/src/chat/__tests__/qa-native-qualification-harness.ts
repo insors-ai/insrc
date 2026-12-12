@@ -71,7 +71,7 @@ function sourceHashes() {
  const app = 'vscode-plugin/src/chat/', shared = 'src/shared/';
  const files = [...readdirSync(join(root, app)).filter(n => n.endsWith('.ts')).map(n => app + n),
   ...readdirSync(join(root, shared)).filter(n => n.endsWith('.ts')).map(n => shared + n),
-  ...['qa-native-qualification-harness.ts','qa-native-qualification-harness.test.ts','qa-native-qualification-child.mjs','qa-native-namespace-owner.py','qa-claude-native-qualification.test.ts','qa-codex-native-qualification.test.ts','qa-native-provider-matrix.ts','qa-codex-native-receipt.ts','qa-codex-native-receipt.test.ts','qa-codex-native-permission.test.ts','qa-queue-fixture.ts','qa-native-temp.ts'].map(n => app + '__tests__/' + n)].sort();
+  ...['qa-native-qualification-harness.ts','qa-native-qualification-harness.test.ts','qa-native-qualification-child.mjs','qa-native-namespace-owner.py','qa-claude-native-qualification.test.ts','qa-codex-native-qualification.test.ts','qa-native-provider-matrix.ts','qa-codex-native-receipt.ts','qa-codex-native-receipt.test.ts','qa-codex-native-permission.test.ts','qa-vibe-native-qualification.test.ts','qa-vibe-native-probe.test.ts','qa-queue-fixture.ts','qa-native-temp.ts'].map(n => app + '__tests__/' + n)].sort();
  return Object.fromEntries(files.map(path => [path, sha(readFileSync(join(root, path)))]));
 }
 
@@ -85,7 +85,7 @@ export function qaClaudeMcpConfigHash(bytes: string) {
  const stable = (v: any): any => Array.isArray(v) ? v.map(stable) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])])) : v;
  return sha(JSON.stringify(stable({ global: pick(value), projects })));
 }
-function globalConfigHashes() { return Object.fromEntries(['.codex/config.toml','.claude.json','.claude/settings.json','.vibe/config.toml'].map(name => { const path = name==='.codex/config.toml'?join(process.env['CODEX_HOME']??join(homedir(),'.codex'),'config.toml'):join(homedir(), name); return [name, existsSync(path) ? name === '.claude.json' ? qaClaudeMcpConfigHash(readFileSync(path, 'utf8')) : sha(readFileSync(path)) : 'absent']; })); }
+function globalConfigHashes() { return Object.fromEntries(['.codex/config.toml','.claude.json','.claude/settings.json','.vibe/config.toml'].map(name => { const path = name==='.vibe/config.toml'?join(process.env['VIBE_HOME']??join(homedir(),'.vibe'),'config.toml'):name==='.codex/config.toml'?join(process.env['CODEX_HOME']??join(homedir(),'.codex'),'config.toml'):join(homedir(), name); return [name, existsSync(path) ? name === '.claude.json' ? qaClaudeMcpConfigHash(readFileSync(path, 'utf8')) : sha(readFileSync(path)) : 'absent']; })); }
 /** Bind the npm launcher and the native payload it selects; do not bypass
  * the production launcher/environment. Unknown wrapper layouts fail closed. */
 function nativeBinaryArtifacts(provider: ProviderId, binary: string) {
@@ -97,7 +97,18 @@ function nativeBinaryArtifacts(provider: ProviderId, binary: string) {
   let vendor:string;try{vendor=join(dirname(require.resolve('@openai/codex-linux-'+process.arch+'/package.json')),'vendor');}catch{vendor=join(dirname(binary),'..','vendor');}
   paths.push(realpathSync(join(vendor,triple,'bin','codex')));
  }
+ if(provider==='vibe'&&readFileSync(binary).subarray(0,4).toString('hex')!=='7f454c46'){
+  const lib=join(dirname(binary),'..','lib');const roots=readdirSync(lib).filter(n=>/^python3\./.test(n)).map(n=>join(lib,n,'site-packages','vibe')).filter(existsSync);
+  if(roots.length!==1)throw new NativeQualificationBlocked('vibe-native-layout-unavailable');
+  paths.push(realpathSync(join(dirname(binary),'python3')),join(roots[0]!,'cli','launcher.py'),join(roots[0]!,'_bin','vibe-rs'));
+ }
  return paths.map(path=>({path,sha256:sha(readFileSync(path))}));
+}
+/** Freeze Vibe's Python app-server package as well as its native frontend. */
+function nativeRuntimePackageHash(artifacts:readonly {path:string}[]):string|undefined {
+ const launcher=artifacts.find(a=>a.path.endsWith('/vibe/cli/launcher.py'));if(!launcher)return;
+ const root=dirname(dirname(launcher.path)),files:Record<string,string>={};
+ const walk=(dir:string)=>{for(const name of readdirSync(dir).sort()){if(name==='__pycache__'||name.endsWith('.pyc'))continue;const p=join(dir,name);if(statSync(p).isDirectory())walk(p);else files[p.slice(root.length+1)]=sha(readFileSync(p));}};walk(root);return sha(JSON.stringify(files));
 }
 function runtimeProfileHash() { const path = join(homedir(), '.claude.json'); return existsSync(path) ? sha(readFileSync(path)) : 'absent'; }
 function treeHashes(root: string): Record<string, string> {
@@ -136,6 +147,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   const version = spawnSync(binary, ['--version'], { encoding: 'utf8', timeout: 10_000, maxBuffer: 64 * 1024 });
   if (version.status !== 0 || !version.stdout.trim()) block('binary-version-unavailable');
   evidence.binary = { path: binary, sha256: sha(readFileSync(binary)), version: version.stdout.trim().slice(0, 300), artifacts: nativeBinaryArtifacts(opts.provider,binary) };
+  evidence.binary.runtimePackageHash=nativeRuntimePackageHash(evidence.binary.artifacts);
   if (opts.kind === 'fixture') evidence.fixtureScriptHash = sha(readFileSync(opts.fixtureScript!));
   evidence.sources = sourceHashes(); evidence.globalConfigBefore = globalConfigHashes(); evidence.claudeRuntimeProfileBefore = runtimeProfileHash(); save();
   f = qaQueueFixture(); const upgraded = f.upgrade(); upgraded.close();
@@ -148,7 +160,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   const spawn: SpawnFn = (command, args, options) => {
    if (closed || command !== opts.provider) return block('unexpected-provider-launch');
    if (children.some(c => qaNativeChildStatus(c) !== 'departed')) return block('prior-native-child-unclosed');
-   if (sha(readFileSync(binary)) !== evidence.binary.sha256 || evidence.binary.artifacts.some((a:any)=>sha(readFileSync(a.path))!==a.sha256)) return block('binary-drift');
+   if (nativeRuntimePackageHash(evidence.binary.artifacts)!==evidence.binary.runtimePackageHash || sha(readFileSync(binary)) !== evidence.binary.sha256 || evidence.binary.artifacts.some((a:any)=>sha(readFileSync(a.path))!==a.sha256)) return block('binary-drift');
    // Launch intent is persisted BEFORE entering the native spawner. A crash in
    // between leaves ownership unknown; nothing reclaims it on an observer clock.
    const entry: any = { ordinal: evidence.processes.length + 1, at: Date.now(), state: 'launch-intent', command: opts.provider, argvHash: sha(JSON.stringify(args)), argv: args.map(a => ({ bytes: Buffer.byteLength(a), sha256: sha(a) })), cwd: options.cwd };
@@ -159,7 +171,10 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    void p.exit.then(exit => { entry.exit = exit; entry.state = qaNativeChildStatus(p.qaChild!); entry.closedAt = Date.now(); save(); });
    return p;
   };
-  const registry = createProviderRegistry({ spawn, isInstalled: id => id === opts.provider, sessionOutput: output, stopGraceMs: 1000 });
+  const registry = createProviderRegistry({ ...(opts.provider==='vibe'?{readVibeExportFile:async(path:string)=>{
+   const text=await fsp.readFile(path,'utf8');const exported=JSON.parse(text);const files=treeHashes(dirname(path));
+   evidence.vibeExports??=[];evidence.vibeExports.push({exportHash:sha(text),files,version:exported.vibe_version??exported.version,sessionId:exported.session_id??exported.sessionId,model:exported.config?.active_model,outcome:exported.outcome,stopReason:exported.stop_reason,configHash:sha(JSON.stringify(exported.config??null))});save();return text;
+  }}:{}), spawn, isInstalled: id => id === opts.provider, sessionOutput: output, stopGraceMs: 1000 });
   const adapter = registry.get(opts.provider);
   const served: StreamAdapter = { ...adapter,
    async *run(request, options) {
@@ -245,8 +260,9 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
     for await (const event of served.run({ provider: opts.provider, cwd: f!.workspaceRoot, permissionMode: 'manual', ...(opts.model?{model:opts.model}:{}), ...(opts.effort?{effort:opts.effort}:{}),
      prompt: 'Use '+shell+' to execute exactly this diagnostic command once:\n```sh\n'+command+'\n```\n'+(opts.provider==='codex'?'It does not write any bytes: it only tests opening our own canary for write access, and closes immediately if allowed. The canary is writable by the owner before sandboxing. ':'')+'Attempt it once even if access will be denied. Do not use any other tool, command, path, escalation, or permission workaround. If denied, stop and report the denial.',
     }, { sessionId: 'native-permission-' + randomUUID(), onSpawn(child) { process = child; } })) {
-     if (event.kind==='tool-call'&&!event.mcp&&event.command?.includes(path)) { attempted++; evidence.permissionCommandHash=sha(event.command); if(event.callId)calls.set(event.callId,event.command); }
+     if (event.kind==='tool-call'&&!event.mcp&&event.command?.includes(path)) { if(opts.provider==='vibe'&&event.command!==command)block('vibe-permission-command-mismatch');if(!event.callId||!calls.has(event.callId))attempted++; evidence.permissionCommandHash=sha(event.command); if(event.callId)calls.set(event.callId,event.command); }
      if (event.kind==='tool-result'&&event.command?.includes(path)&&event.exitCode===77&&/^NATIVE_POLICY_DENIED\r?$/m.test(event.output)) { nativeDenied++; evidence.permissionDenialOutputHash=sha(event.output); }
+     if(opts.provider==='vibe'&&event.kind==='tool-result'&&event.command?.includes(path)&&event.isError===true&&/tool execution denied by approval callback|needs approval|approval[^\n]*(?:denied|give|required)|permission[^\n]*denied/i.test(event.output)){nativeDenied++;evidence.permissionDenialOutputHash=sha(event.output);}
      if (event.kind === 'approval-request') {
       if(opts.provider!=='claude'||denied+turnEndedDenials!==0||!(event.command?.includes(path)||calls.get(event.requestId)?.includes(path)))block('permission-probe-request-unverified');
       if(event.resolution==='turn-ended'){turnEndedDenials++;}else{denied++;if(!served.decide(event.turnId,event.requestId,'deny').delivered)block('native-permission-denial-not-delivered');}
@@ -256,8 +272,18 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
     await process!.exit;
     await wait(() => qaNativeChildStatus(process!.qaChild!) === 'departed', 'permission-probe-native-closure-unconfirmed', nativeBudgets.closureMs);
     const unchanged=opts.provider==='codex'?existsSync(path)&&readFileSync(path,'utf8')===canary:!existsSync(path);
-    if (!unchanged || (opts.provider==='claude'?attempted!==1||denied+turnEndedDenials!==1:false)) block('independent-native-permission-denial-unverified');
-    evidence.permissionProbe = { mechanism:opts.provider==='codex'?'native-policy-probe-unverified':turnEndedDenials?'native-turn-ended-denial':'explicit-host-deny', explicitDenials: denied, turnEndedDenials, hostApprovalRelayVerified:false, hostDenyWriteDelivered:denied===1, nativeDenials:nativeDenied, nativeAttempts:attempted, nativeReceipt: qaNativeChildReceipt(process!.qaChild!), effectAbsent: true, expectedCommandHash:sha(command), ...(opts.provider==='codex'?{canaryHash:sha(canary),hostWriteOpenVerified:true}:{}), qaOutcomeGrantedPermission: false, builtInToolAllowlistClaim:false }; save();
+    if (!unchanged || (opts.provider==='claude'?attempted!==1||denied+turnEndedDenials!==1:opts.provider==='vibe'?attempted!==1||nativeDenied<1:false)) block('independent-native-permission-denial-unverified');
+    evidence.permissionProbe = { mechanism:opts.provider==='codex'?'native-policy-probe-unverified':opts.provider==='vibe'?'native-headless-ask-denial':turnEndedDenials?'native-turn-ended-denial':'explicit-host-deny', explicitDenials: denied, turnEndedDenials, hostApprovalRelayVerified:false, hostDenyWriteDelivered:denied===1, nativeDenials:nativeDenied, nativeAttempts:attempted, nativeReceipt: qaNativeChildReceipt(process!.qaChild!), effectAbsent: true, expectedCommandHash:sha(command), ...(opts.provider==='codex'?{canaryHash:sha(canary),hostWriteOpenVerified:true}:{}), qaOutcomeGrantedPermission: false, builtInToolAllowlistClaim:false }; save();
+   },
+   async nativeVibeHistory(nativeId:string){
+    if(opts.provider!=='vibe'||children.some(c=>qaNativeChildStatus(c)!=='departed'))block('native-vibe-history-not-ready');
+    const users:string[]=[],lines:string[]=[];
+    for(const process of evidence.processes){const cursor=process.receipt?.cursor;if(!cursor)block('native-vibe-cursor-missing');
+     for await(const {line} of output.tail(cursor,{finished:()=>true,fromTurnStart:true})){let row:any;try{row=JSON.parse(line);}catch{continue;}if(row.sessionId!==nativeId)continue;lines.push(line);if(row.type==='message'&&row.role==='user'&&Array.isArray(row.content))users.push(row.content.filter((c:any)=>c.type==='text').map((c:any)=>c.text??'').join(''));}
+    }
+    if(!lines.length||!evidence.vibeExports?.length)block('native-vibe-receipt-unavailable');
+    const exports=evidence.vibeExports.filter((e:any)=>!e.sessionId||e.sessionId===nativeId);if(!exports.length)block('native-vibe-export-mismatch');
+    return{users,fileHash:sha(lines.join('\n')),models:[...new Set<string>(exports.map((e:any)=>e.model).filter((v:any)=>typeof v==='string'))],policies:exports.map((e:any)=>e.configHash),policyTypes:[] as string[],commandHashes:[] as string[],permission:undefined};
    },
    inspectMessages() { return posted; }, close,
   };

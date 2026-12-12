@@ -1,0 +1,15 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-L6WbOb/closure.json",
+  "sha256": "3e373091f2ea88dc15794639038a5efd93ee7ac56dbeeb00c623a2bc26fc70b8",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 31,
+        "exitCode": -15
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

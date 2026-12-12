@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "runId": "b8a8b7ac-2689-4549-a54e-98ba0632eca6",
+  "evidenceClass": "native",
+  "provider": "codex",
+  "status": "blocked",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000
+  },
+  "domain": "{\"namespace\":\"pid:[4026533880]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+  "node": "v22.22.1",
+  "startedAt": "2026-12-12T18:51:34.049Z",
+  "events": [],
+  "requests": [],
+  "processes": [],
+  "actions": [],
+  "decisions": [],
+  "globalConfigMutation": false,
+  "blockedReason": "explicit-native-opt-in-required"
+}

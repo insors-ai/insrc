@@ -1,3 +1,4 @@
+import { withQaTransferReservationFence } from './qa-transfer-retention.js';
 /** Atomic selected-row recovery. Preparation does native IO outside SQLite;
  * the final short transaction rechecks every source and records one receipt. */
 import { qaCanonicalJson } from '../../../src/shared/chat-qa-validation.js';
@@ -62,6 +63,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
   now: () => number, write: <T>(work: () => T) => T): QaTransferLedger {
   path = resolve(path);
   const nativePaths = nativeQaStoragePaths(registration, path), registeredRoots = new Set(readQaStorageCoverage(db, path).roots);
+  const birthEpoch = (JSON.parse(String(db.prepare("SELECT value FROM meta WHERE key='qa_storage_birth'").get()?.['value'])) as { epoch: string }).epoch;
   const row = (id: string) => db.prepare('SELECT * FROM qa_transfers WHERE recovery_id=?').get(id);
   const source = (seq: number) => db.prepare('SELECT * FROM messages WHERE seq=?').get(seq);
   const native = (owner: LeaseClaim) => {
@@ -111,7 +113,8 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
       const canonical = qaCanonicalJson(unsafe, true); if (!canonical.ok) return undefined;
       const input = JSON.parse(canonical.value) as QaTransferCommand;
       if (!input || Object.keys(input).sort().join(',') !== 'intent,recoveryId,selected,sourceSessionId') return undefined;
-      return write(() => {
+      if (!native(owner)) return undefined;
+      return withQaTransferReservationFence(path, birthEpoch, () => write(() => {
       const intent = readQaProducerIntent(input.intent);
       if (!native(owner) || !intent || intent.resumeSessionId !== undefined || !qaGateId(input.sourceSessionId) || !qaGateId(input.recoveryId) || input.recoveryId.length > 256 || !Array.isArray(input.selected) || input.selected.length > QUEUE_RECORD_BOUND || input.selected.some(s => !Number.isSafeInteger(s.seq) || s.seq <= 0 || !qaGateHash(s.hash)) || new Set(input.selected.map(s => s.seq)).size !== input.selected.length) return undefined;
       const selected = input.selected.map(s => ({ seq: s.seq, hash: s.hash })).sort((a,b) => a.seq - b.seq);
@@ -143,7 +146,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
       db.prepare("INSERT INTO qa_transfers(recovery_id,from_session_id,to_session_id,selection_json,preparation_json,state) VALUES (?,?,?,?,?,'prepared')")
         .run(input.recoveryId, input.sourceSessionId, 'recovery-' + randomUUID(), JSON.stringify(rows), JSON.stringify(preparation));
       return issue(row(input.recoveryId)!);
-    }); },
+    })); },
     commit(reservation: QaTransferReservation, preparation: QaTransferPreparation) {
       // Native file revalidation and fsync finish before BEGIN IMMEDIATE.
       const proof = readQaTransferPreparation(preparation);

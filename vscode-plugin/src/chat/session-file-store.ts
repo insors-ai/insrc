@@ -1,3 +1,4 @@
+import { qaTransferEvictionSnapshot, withQaTransferHeadRemoval } from './qa-transfer-retention.js';
 /**
  * Story E20261012c96a97a2:S001 (ISSUE-c96a97a2) — the file-backed chat session store.
  *
@@ -479,7 +480,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
    * evictable; the list may stay over the cap meanwhile).
    */
   const evictableHeads = (keepId: string): SessionHead[] => {
-    const heads: SessionHead[] = [];
+    const heads: SessionHead[] = [], mayEvictTransfer = qaTransferEvictionSnapshot(deps.lockRoot);
     for (const name of fs.list(qaRoot)) {
       if (!name.endsWith(HEAD_SUFFIX)) continue;
       const text = fs.readText(`${qaRoot}/${name}`);
@@ -494,7 +495,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
     }
     return heads
-      .filter((h) => h.id !== keepId)
+      .filter((h) => h.id !== keepId && mayEvictTransfer(h.id))
       .filter((h) => (h.status === undefined || h.status === 'done') && !(h.pendingRequests ?? []).some((r) => !r.resolved))
       .filter(h => qaMayEvict(h, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: h.id }, deps.qaRetentionGuard?.(h.id)))
       .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id < b.id ? -1 : 1));
@@ -523,7 +524,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     }
   };
 
-  const evict = (head: SessionHead): void => {
+  const evict = (head: SessionHead): void => withQaTransferHeadRemoval(deps.lockRoot, head.id, () => evictOwned(head));
+  const evictOwned = (head: SessionHead): void => {
     if (!qaMayEvict(head, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id }, deps.qaRetentionGuard?.(head.id))) throw new QaSessionWriteRefused();
     const p = paths(head.id);
     if (hasQaState(head)) {

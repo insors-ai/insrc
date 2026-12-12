@@ -1,3 +1,4 @@
+import { withQaTransferAssetRemoval } from './qa-transfer-retention.js';
 /**
  * Story E2026101259da3204:S001 — the files a chat message carries.
  *
@@ -179,13 +180,12 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
     async remove(sessionId, attachmentId): Promise<void> {
       // Only a name this store could have issued; never a path built from a caller's string.
       if (typeof attachmentId !== 'string' || !ID_SHAPE.test(attachmentId)) return;
-      await fs.rm(join(dirOf(sessionId), attachmentId));
+      await withQaTransferAssetRemoval(deps.root, sessionId, () => fs.rm(join(dirOf(sessionId), attachmentId)));
     },
 
     async removeSession(sessionId): Promise<void> {
       const dir = dirOf(sessionId);
-      issued.delete(dir);
-      await fs.rm(dir);
+      if (await withQaTransferAssetRemoval(deps.root, sessionId, () => fs.rm(dir))) issued.delete(dir);
     },
 
     async sweep(opts): Promise<void> {
@@ -206,8 +206,7 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
         const times: number[] = [self.mtimeMs];
         for (const f of await fs.readdir(dir)) times.push((await fs.stat(join(dir, f)))?.mtimeMs ?? 0);
         if (times.some((t) => t > cutoff)) continue; // written recently: maybe another window's chat
-        issued.delete(dir);
-        await fs.rm(dir);
+        if (await withQaTransferAssetRemoval(deps.root, name, () => fs.rm(dir))) issued.delete(dir);
       }
     },
   };

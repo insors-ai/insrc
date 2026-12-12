@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { mkdirSync, readFileSync, writeFileSync, copyFileSync, symlinkSync, unlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, copyFileSync, symlinkSync, unlinkSync, existsSync, renameSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { qaQueueFixture } from './qa-queue-fixture.js';
 import { createChatQueueStore, sessionQueueWait } from '../chat-queue-store.js';
@@ -16,6 +17,7 @@ import type { QaTransferPreparation } from '../qa-transfer-preparation.js';
 import type { QaTransferReservation } from '../qa-transfer-ledger.js';
 import type { QaProducerIntent } from '../qa-origin-binding.js';
 import { sessionFileName } from '../session-output.js';
+import { createAttachmentStore, nodeAttachmentFs } from '../attachment-store.js';
 import type { AttachmentRef } from '../attachment-store.js';
 const titles = ['recovery transfer transactions move selected unstarted rows once in original order', 'concurrent source claims and changed selections refuse recovery transfer atomically'];
 if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
@@ -55,6 +57,64 @@ function fixture(attachment = false) {
   };
   return { ...f, a, b, raw, owner, intent, rows, command, reserved, prepare, closeAll() { raw.close(); a.close(); b.close(); f.close(); } };
 }
+async function nativeRetentionAcrossDeath() {
+  const f = qaQueueFixture(), store = f.upgrade();
+  let child: ReturnType<typeof spawn> | undefined, closed: Promise<unknown> | undefined;
+  try {
+    const actual = observeProcess(process.pid); assert.equal(actual.kind, 'present'); if (actual.kind !== 'present') throw Error('native owner');
+    const owner = { windowKey: 'A', pid: process.pid, pidStartedAt: actual.startedAt }; store.presence(owner);
+    const root = join(f.home, 'chat-attachments'), assets = createAttachmentStore({ root, now: () => Date.now() + 10000 });
+    const picked = join(f.dir, 'picked.txt'); writeFileSync(picked, 'retained staged bytes');
+    const source = await assets.addFile('source', picked);
+    const sourceStore = createFileChatSessionStore({ root: f.fallbackRoot, lockRoot: join(f.home, 'chat-file-locks'), genId: () => 'source' }); sourceStore.create('codex');
+    const sent = store.enqueue({ key: 'source::retained', sessionId: 'source', turnId: 'retained', windowKey: 'A', origin: 'typed', text: 'recover this only', attachments: [source] }); assert.ok(sent.ok);
+    child = spawn(process.execPath, ['--import','tsx',fileURLToPath(new URL('./qa-transfer-owner-child.ts', import.meta.url)),JSON.stringify({ home: f.home, workspaceRoot: f.workspaceRoot, globalStorageRoot: f.globalStorageRoot, path: f.path })], { stdio: ['ignore','pipe','pipe'] });
+    closed = once(child, 'close'); let errors = ''; child.stderr!.on('data', data => { errors += String(data); });
+    const ready = await Promise.race([once(child.stdout!, 'data').then(([data]) => JSON.parse(String(data)) as { destinationSessionId: string }), closed.then(() => { throw Error('Native preparer ended before readiness: ' + errors); }), new Promise<never>((_, reject) => { const timeout = setTimeout(() => reject(Error('Native preparer readiness deadline: ' + errors)), 10000); timeout.unref(); })]);
+    const destination = ready.destinationSessionId, copied = join(root, sessionFileName(destination), source.id);
+    const pressure = createFileChatSessionStore({ root: f.fallbackRoot, lockRoot: join(f.home, 'chat-file-locks'), maxSessions: 1, genId: (() => { let n = 0; return () => 'pressure-' + n++; })() });
+    pressure.create('codex');
+    assert.ok(existsSync(sessionPaths(f.fallbackRoot, 'source').head)); assert.ok(existsSync(sessionPaths(f.fallbackRoot, destination).head), 'normal native cap eviction honors staged destination pins');
+    await assets.remove('source', source.id); await assets.removeSession('source'); await assets.removeSession(destination); await assets.sweep({ keep: new Set(), olderThanMs: 0 });
+    assert.ok(existsSync(source.path)); assert.ok(existsSync(copied), 'normal attachment removal and sweep honor durable transfer pins');
+    assert.equal(child.kill('SIGKILL'), true); await closed;
+    pressure.create('codex'); await assets.removeSession(destination);
+    assert.ok(existsSync(sessionPaths(f.fallbackRoot, destination).head)); assert.ok(existsSync(copied), 'preparer death cannot expire staged custody');
+    const status = store.qaTransfers!.status('source', 'preparer-death'); assert.equal(status?.kind, 'prepared'); if (status?.kind !== 'prepared') throw Error('missing durable selection');
+    const resumed = store.qaTransfers!.reserve(status.command, owner); assert.equal(resumed?.kind, 'reserved'); if (resumed?.kind !== 'reserved') throw Error('native handoff refused');
+    assert.equal(resumed.destinationSessionId, destination, 'native owner replacement keeps the original destination');
+    const mapping = Object.fromEntries(resumed.selected.map(selected => [selected.key, selected.attachments.map(ref => ({ ...ref, path: join(root, sessionFileName(destination), ref.id) }))]));
+    assert.ok(withQaTransferPreparation(resumed, mapping, proof => store.qaTransfers!.commit(resumed, proof)));
+    pressure.create('codex'); await assets.removeSession(destination); assert.ok(existsSync(copied), 'published destination queue ownership replaces staging pins without a deletion gap');
+    let entered!: () => void, unblock!: () => void;
+    const started = new Promise<void>(resolve => { entered = resolve; }), drain = new Promise<void>(resolve => { unblock = resolve; });
+    const paused = createAttachmentStore({ root, fs: { ...nodeAttachmentFs, async rm(path) { entered(); await drain; await nodeAttachmentFs.rm(path); } } });
+    await paused.addFile('race-only', picked);
+    const removing = paused.removeSession('race-only');
+    try {
+      await started;
+      const row = store.enqueue({ key: 'source2::new', sessionId: 'source2', turnId: 'new', windowKey: 'A', origin: 'typed', text: 'never started', attachments: [] }); assert.ok(row.ok);
+      const command = { sourceSessionId: 'source2', recoveryId: 'removal-fence', selected: store.qaTransfers!.select('source2'), intent: status.command.intent };
+      await Promise.race([removing, Promise.resolve('observer deadline')]);
+      assert.equal(store.qaTransfers!.reserve(command, owner), undefined, 'an observer deadline cannot release an actual in-flight removal fence');
+      assert.equal(store.qaTransfers!.status('source2', 'removal-fence'), undefined, 'no destination is allocated across active destructive work');
+      unblock(); await removing;
+      assert.equal(store.qaTransfers!.reserve(command, owner)?.kind, 'reserved', 'explicit retry succeeds after actual removal settles');
+    } finally { unblock(); await removing; }
+    const extra = await assets.addFile('unrelated', picked), catalog = join(f.home, 'chat-transfer-queues.json');
+    const validCatalog = readFileSync(catalog, 'utf8'); writeFileSync(catalog, '{torn');
+    await assets.removeSession('unrelated'); assert.ok(existsSync(extra.path), 'corrupt catalog data cannot stand in for empty ownership');
+    writeFileSync(catalog, validCatalog);
+
+    renameSync(catalog, catalog + '.held');
+    await assets.removeSession('unrelated'); assert.ok(existsSync(extra.path), 'missing retention catalog is unknown, never an empty pin set');
+    renameSync(catalog + '.held', catalog);
+    renameSync(f.path, f.path + '.held');
+    await assets.removeSession('unrelated'); assert.ok(existsSync(extra.path), 'a missing expected queue cannot authorize deletion');
+    renameSync(f.path + '.held', f.path);
+    await assets.removeSession('unrelated'); assert.equal(existsSync(extra.path), false, 'unrelated assets remain removable under a verified clear inventory');
+  } finally { if (child?.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); await closed; store.close(); f.close(); }
+}
 test(titles[0]!, () => {
   const f = fixture(true);
   try {
@@ -92,7 +152,7 @@ test(titles[0]!, () => {
     const reopened = createChatQueueStore({ ...f.deps, qa: {} }); try { assert.deepEqual(reopened.qaTransfers!.reserve(f.command, f.owner), receipt); assert.equal(reopened.list().length, 4); } finally { reopened.close(); }
   } finally { f.closeAll(); }
 });
-test(titles[1]!, () => {
+test(titles[1]!, async () => {
   for (const fault of ['claim','changed','cancel','aba','destination','head','symlink','changed-file','prior-retry','corrupt-selection','sql-insert','sql-receipt'] as const) {
     const f = fixture(fault === 'symlink' || fault === 'changed-file');
     try {
@@ -120,5 +180,6 @@ test(titles[1]!, () => {
       if (fault !== 'cancel') assert.ok(before.every(key => remaining.some(row => row.key === key)));
     } finally { f.closeAll(); }
   }
+  await nativeRetentionAcrossDeath();
 });
 }

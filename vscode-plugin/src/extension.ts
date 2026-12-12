@@ -1016,6 +1016,14 @@ export function activate(context: vscode.ExtensionContext): void {
     });
     const chatHost = createChatPanelHost({
       qaRepoKey: chatRepoKey,
+      recoveryText: {
+        copy: async text => { await vscode.env.clipboard.writeText(text); },
+        export: async text => {
+          const destination = await vscode.window.showSaveDialog({ title: 'Export chat recovery text', saveLabel: 'Export', filters: { Text: ['txt'] } });
+          if (!destination) return false;
+          await vscode.workspace.fs.writeFile(destination, Buffer.from(text, 'utf8')); return true;
+        },
+      },
       links: linkOpener,
       sessionOutput: chatOutput, // E202611031bd72813:S001 t5: the detached-session observer's store
       attachments: {

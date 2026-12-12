@@ -21,7 +21,7 @@ export interface QaRecoverAction {
   readonly expectedRecovery?: { readonly recoveryId: string; readonly controlEpoch: string } | undefined;
 }
 export interface QaRecoveryStateMessage {
-  readonly type: 'qa-recovery-state'; readonly target: QaViewTarget;
+  readonly type: 'qa-recovery-state'; readonly publication?: number | undefined; readonly target: QaViewTarget;
   readonly expectedRevision: number; readonly expectedAttemptId?: string | undefined; readonly recovery: QaRecoveryView;
 }
 /** Independent recovery is scoped to the source chat view, including when a
@@ -31,9 +31,11 @@ export interface QaTransferAction {
   readonly recoveryId: string; readonly selected: readonly { readonly seq: number; readonly hash: string }[];
 }
 export interface QaTransferStateMessage {
-  readonly type: 'qa-transfer-state'; readonly target: QaTransferAction['target'];
+  readonly type: 'qa-transfer-state'; readonly publication?: number | undefined; readonly target: QaTransferAction['target'];
   readonly stage: 'available' | 'selecting' | 'preparing' | 'retained' | 'committed' | 'unavailable';
   readonly candidates: readonly { readonly seq: number; readonly hash: string }[];
+  readonly canResume?: boolean | undefined;
+  readonly selection?: readonly { readonly seq: number; readonly hash: string }[] | undefined;
   readonly message: string; readonly recoveryId?: string | undefined; readonly destinationSessionId?: string | undefined;
 }
 export interface QaSourceRecoverAction {
@@ -42,7 +44,7 @@ export interface QaSourceRecoverAction {
   readonly recoveryId: string; readonly action: 'check-status' | 'stop-and-recover' | 'cancel-request';
 }
 export interface QaSourceRecoveryStateMessage {
-  readonly type: 'qa-source-recovery-state'; readonly target: QaTransferAction['target']; readonly sourceEpoch: string;
+  readonly type: 'qa-source-recovery-state'; readonly publication?: number | undefined; readonly target: QaTransferAction['target']; readonly sourceEpoch: string;
   readonly recovery: QaRecoveryView;
 }
 
@@ -53,15 +55,15 @@ const revision = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1
 const transferTarget = object({ repoKey: id(), sessionId: id(), viewGeneration: revision });
 const transferSelection = Type.Array(object({ seq: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }), hash: Type.String({ pattern: '^[a-f0-9]{64}$' }) }), { maxItems: 500 });
 const transferAction = object({ type: Type.Literal('qa-transfer'), target: transferTarget, recoveryId: id(256), selected: transferSelection });
-const transferState = object({ type: Type.Literal('qa-transfer-state'), target: transferTarget,
+const transferState = object({ type: Type.Literal('qa-transfer-state'), publication: optional(revision), target: transferTarget,
   stage: Type.Union((['available','selecting','preparing','retained','committed','unavailable'] as const).map(v => Type.Literal(v))),
-  candidates: transferSelection, message: Type.String({ maxLength: 8192 }), recoveryId: optional(id(256)), destinationSessionId: optional(id()) });
+  candidates: transferSelection, canResume: optional(Type.Boolean()), selection: optional(transferSelection), message: Type.String({ maxLength: 8192 }), recoveryId: optional(id(256)), destinationSessionId: optional(id()) });
 const sourceAction = object({ type: Type.Literal('qa-source-recover'), target: transferTarget, sourceEpoch: id(), recoveryId: id(256), expectedControlEpoch: optional(id()),
   action: Type.Union((['check-status','stop-and-recover','cancel-request'] as const).map(value => Type.Literal(value))) });
 const control = Type.Union((['retry-delivery', 'skip-delivery', 'restart-session', 'cancel-request', 'check-status', 'stop-and-recover', 'recover-new-chat'] as const).map(v => Type.Literal(v)));
 export const QA_RECOVER_ACTION_SCHEMA = object({ type: Type.Literal('qa-recover'), target: QA_VIEW_TARGET_SCHEMA,
   expectedRevision: revision, recoveryId: id(256), action: control, resolutionId: optional(id(256)), expectedAttemptId: optional(id()), expectedRecovery: optional(object({ recoveryId: id(256), controlEpoch: id() })) });
-export const QA_RECOVERY_STATE_SCHEMA = object({ type: Type.Literal('qa-recovery-state'), target: QA_VIEW_TARGET_SCHEMA,
+export const QA_RECOVERY_STATE_SCHEMA = object({ type: Type.Literal('qa-recovery-state'), publication: optional(revision), target: QA_VIEW_TARGET_SCHEMA,
   expectedRevision: revision, expectedAttemptId: optional(id()), recovery: object({ status: Type.Union((['available', 'checking', 'stopping', 'saving', 'failed'] as const).map(v => Type.Literal(v))),
     actions: Type.Array(control, { maxItems: 7, uniqueItems: true }), message: Type.String({ maxLength: 8192 }), recoveryId: optional(id(256)), controlEpoch: optional(id()) }) });
 const ajv = new Ajv({ strict: true, allErrors: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
@@ -69,11 +71,11 @@ const actionShape = ajv.compile<QaRecoverAction>(QA_RECOVER_ACTION_SCHEMA);
 const stateShape = ajv.compile<QaRecoveryStateMessage>(QA_RECOVERY_STATE_SCHEMA);
 const transferActionShape = ajv.compile<QaTransferAction>(transferAction), transferStateShape = ajv.compile<QaTransferStateMessage>(transferState);
 const sourceActionShape = ajv.compile<QaSourceRecoverAction>(sourceAction);
-const sourceStateShape = ajv.compile<QaSourceRecoveryStateMessage>(object({ type: Type.Literal('qa-source-recovery-state'), target: transferTarget, sourceEpoch: id(), recovery: QA_RECOVERY_STATE_SCHEMA.properties.recovery }));
+const sourceStateShape = ajv.compile<QaSourceRecoveryStateMessage>(object({ type: Type.Literal('qa-source-recovery-state'), publication: optional(revision), target: transferTarget, sourceEpoch: id(), recovery: QA_RECOVERY_STATE_SCHEMA.properties.recovery }));
 export const QA_RECOVERY_CONTROL_BYTES = 32768;
 function wire(input: unknown, limit = QA_RECOVERY_CONTROL_BYTES): unknown {
-  const value = copyQaWire(input, limit);
-  const json = qaCanonicalJson(value, true);
+  const value = copyQaWire(input, limit, limit);
+  const json = qaCanonicalJson(value, true, limit);
   return json.ok && new TextEncoder().encode(json.value).byteLength <= limit ? value : undefined;
 }
 export function parseQaTransferAction(input: unknown): QaTransferAction | undefined {
@@ -120,4 +122,32 @@ export function parseQaRecoveryState(input: unknown, current?: QaRecoveryCurrent
       !sameQaTarget(state.target, { ...current.record.identity, viewGeneration: current.target.viewGeneration }))) return undefined;
   if (current?.recovery && (state.recovery.recoveryId !== current.recovery.recoveryId || current.recovery.controlEpoch !== undefined && state.recovery.controlEpoch !== current.recovery.controlEpoch)) return undefined;
   return state;
+}
+
+/** Observation and user-requested text preservation carry no canonical authority. */
+export interface QaTransferQuery {
+  readonly type: 'qa-transfer-query'; readonly target: QaTransferAction['target']; readonly recoveryId?: string | undefined; readonly afterCursor?: number | undefined;
+}
+export interface QaRecoveryTextAction {
+  readonly type: 'qa-preserve-text'; readonly target: QaTransferAction['target']; readonly operationId: string;
+  readonly kind: 'copy' | 'export'; readonly text: string;
+}
+export interface QaRecoveryTextState {
+  readonly type: 'qa-preserve-text-state'; readonly target: QaTransferAction['target']; readonly operationId: string;
+  readonly status: 'copied' | 'exported' | 'cancelled' | 'unavailable'; readonly message: string;
+}
+export const QA_RECOVERY_TEXT_BYTES = 4 * 1024 * 1024;
+const transferQueryShape = ajv.compile<QaTransferQuery>(object({ type: Type.Literal('qa-transfer-query'), target: transferTarget, recoveryId: optional(id(256)), afterCursor: optional(revision) }));
+const recoveryTextShape = ajv.compile<QaRecoveryTextAction>(object({ type: Type.Literal('qa-preserve-text'), target: transferTarget, operationId: id(256), kind: Type.Union([Type.Literal('copy'),Type.Literal('export')]), text: Type.String({ maxLength: QA_RECOVERY_TEXT_BYTES }) }));
+export function parseQaTransferQuery(input: unknown): QaTransferQuery | undefined {
+  const value = wire(input); return transferQueryShape(value) && !(value.recoveryId !== undefined && value.afterCursor !== undefined) ? value : undefined;
+}
+export function parseQaRecoveryTextAction(input: unknown): QaRecoveryTextAction | undefined {
+  const value = wire(input, 6 * QA_RECOVERY_TEXT_BYTES + 32768);
+  return recoveryTextShape(value) && new TextEncoder().encode(value.text).length <= QA_RECOVERY_TEXT_BYTES ? value : undefined;
+}
+export interface QaTransferOperationsState {
+  readonly type: 'qa-transfer-operations'; readonly target: QaTransferAction['target']; readonly publication?: number | undefined;
+  readonly operations: readonly { readonly recoveryId: string; readonly destinationSessionId: string }[];
+  readonly nextCursor?: number | undefined;
 }

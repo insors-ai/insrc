@@ -199,6 +199,7 @@ declare module 'vscode' {
       options?: { placeHolder?: string | undefined },
     ): PromiseLike<T | undefined>;
     /** The native open-file dialog; resolves the chosen files, or undefined when dismissed (chat attachments). */
+    export function showSaveDialog(options?: { title?: string | undefined; saveLabel?: string | undefined; filters?: Record<string, string[]> | undefined }): PromiseLike<Uri | undefined>;
     export function showOpenDialog(options?: { canSelectMany?: boolean | undefined; openLabel?: string | undefined }): PromiseLike<readonly Uri[] | undefined>;
     /** S001 (bugfix): register a serializer so a restored webview panel of `viewType` is handed back to the extension. */
     export function registerWebviewPanelSerializer(viewType: string, serializer: WebviewPanelSerializer): Disposable;
@@ -216,6 +217,7 @@ declare module 'vscode' {
   }
 
   export namespace env {
+    export const clipboard: { writeText(value: string): PromiseLike<void> };
     /** The running editor's product name (e.g. 'Visual Studio Code', 'Cursor'). */
     export const appName: string;
     /** The running editor's uri scheme (e.g. 'vscode', 'cursor'). */
@@ -259,6 +261,7 @@ declare module 'vscode' {
   }
 
   export namespace workspace {
+    export const fs: { writeFile(uri: Uri, content: Uint8Array): PromiseLike<void> };
     export const textDocuments: readonly TextDocument[];
     export function applyEdit(edit: WorkspaceEdit): Thenable<boolean>;
     export function onDidChangeTextDocument(listener: (event: TextDocumentChangeEvent) => unknown): Disposable;

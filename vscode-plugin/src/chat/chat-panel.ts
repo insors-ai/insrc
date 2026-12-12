@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto';
 import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
-import { qaMetadataJson } from './qa-origin-binding.js';
+import { qaMetadataJson, qaMetadataHash } from './qa-origin-binding.js';
 import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
 import type { QaTransferCommand } from './qa-transfer-ledger.js';
 import { initializeQaRestart } from './qa-restart-initializer.js';
-import { parseQaRecoverAction, parseQaRecoveryState, parseQaTransferAction, parseQaTransferState, parseQaSourceRecoverAction, parseQaSourceRecoveryState } from './qa-recovery-protocol.js';
+import { parseQaTransferQuery, parseQaRecoveryTextAction, parseQaRecoverAction, parseQaRecoveryState, parseQaTransferAction, parseQaTransferState, parseQaSourceRecoverAction, parseQaSourceRecoveryState } from './qa-recovery-protocol.js';
 import type { QaSourceRecoveryObservation } from './qa-source-recovery.js';
 import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
 import { sameQaTarget } from './qa-widget-protocol.js';
@@ -26,6 +27,7 @@ import type { DiffSection } from './diff-sections.js';
 import { createQaWidgetController, type QaWidgetController } from './qa-widget-controller.js';
 import { parseQaEnvelope, parseQaTarget, type QaViewTarget } from './qa-widget-protocol.js';
 import { qaHistoryRows, qaHistoryProjections, qaHistoryNotice, unavailableQaHistory } from './qa-session-history.js';
+import { QA_RECOVERY_STYLE, qaRecoveryTextSource } from './qa-recovery-ui.js';
 import { QA_WIDGET_STYLE } from './qa-widget-renderer.js';
 import type { QaIdentity, QaRecord, QaStore } from '../../../src/shared/chat-qa.js';
 import { renderRegistryWebviewSource, RENDER_REGISTRY_STYLE } from './render-registry.js';
@@ -229,6 +231,8 @@ export function latestAssistantPin(transcript: readonly TranscriptEntry[]): Assi
 }
 
 export interface ChatPanelHostDeps {
+  /** Explicit user text preservation; no provider/workflow authority. */
+  readonly recoveryText?: { copy(text: string): Promise<void>; export(text: string): Promise<boolean> } | undefined;
   /** Canonical queue/store repository scope; does not enable admission or delivery. */
   readonly qaRepoKey?: string | undefined;
   /** S002 private development/test seam. Production constructors never supply it.
@@ -406,7 +410,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   let qaDeferredIdentity: QaIdentity | undefined;
   let qaRestoring: Promise<void> = Promise.resolve();
   let qaRecoveryPort: QaRecoveryHostPort | undefined;
-  let qaTransferViewOperation = 0;
+  let qaTransferViewOperation = 0, qaStatusPublication = 0;
+  const qaTextOperations = new Map<string, { fingerprint: string; settled: boolean; work: Promise<{ status: 'copied' | 'exported' | 'cancelled' | 'unavailable'; message: string }> }>();
   let qaSourceView: { epoch: string; generation: number; operation: number } | undefined;
   const publishQaSource = (observed?: QaSourceRecoveryObservation): void => {
     if (!session || !deps.qaRepoKey || !channel || disposed) return;
@@ -421,13 +426,30 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         ...(value.recoveryId ? { recoveryId: value.recoveryId } : {}), ...(value.controlEpoch ? { controlEpoch: value.controlEpoch } : {}) } });
     if (message) post(message);
   };
+  const publishQaTransferOperations = (afterCursor?: number): void => {
+    if (!session || !deps.qaRepoKey || !channel || disposed) return;
+    try { const result = worker?.recoveryOperations?.(deps.qaRepoKey, session.id, afterCursor); if (result) post({ type: 'qa-transfer-operations', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, ...result }); }
+    catch { /* independent escape and text preservation do not depend on catalog availability */ }
+  };
   const publishQaTransferSelection = (recoveryId?: string): void => {
     if (!session || !deps.qaRepoKey || !channel || disposed) return;
-    const candidates = worker?.recoverySelection?.(deps.qaRepoKey, session.id);
-    const message = parseQaTransferState({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration },
-      stage: candidates ? recoveryId ? 'selecting' : 'available' : 'unavailable', candidates: candidates ?? [], ...(recoveryId ? { recoveryId } : {}),
-      message: candidates ? 'Choose which never-started queued messages to move. Submit an explicit empty selection to keep all messages here.' : 'Recovery storage is unavailable. Your text is retained; you can copy it or open an independent chat.' });
-    if (message) post(message);
+    try {
+      const prior = recoveryId ? worker?.recoveryTransferStatus?.(deps.qaRepoKey, session.id, recoveryId) : undefined;
+      if (prior) {
+        const message = parseQaTransferState({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, recoveryId,
+          stage: prior.kind === 'committed' ? 'committed' : 'retained', candidates: [], destinationSessionId: prior.destinationSessionId,
+          ...(prior.kind === 'prepared' ? { selection: prior.command.selected, canResume: prior.canResume === true } : {}),
+          message: prior.kind === 'committed' ? 'The transfer committed. Open the independently recovered chat to continue.' : prior.canResume ? 'An existing recovery is retained with its captured configuration. Resume its exact selection, or open an independent chat without moving messages.' : 'Another live host owns this recovery. Check status or open an independent chat without moving messages.' });
+        if (message) post(message); return;
+      }
+      const candidates = worker?.recoverySelection?.(deps.qaRepoKey, session.id);
+      const message = parseQaTransferState({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration },
+        stage: candidates ? recoveryId ? 'selecting' : 'available' : 'unavailable', candidates: candidates ?? [], ...(recoveryId ? { recoveryId } : {}),
+        message: candidates ? 'Choose which never-started queued messages to move. Submit an explicit empty selection to keep all messages here.' : 'Recovery storage is unavailable. Your text is retained; you can copy it or open an independent chat.' });
+      if (message) post(message);
+    } catch {
+      post({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, stage: 'unavailable', candidates: [], ...(recoveryId ? { recoveryId } : {}), message: 'Recovery storage is unavailable. Copy/export your retained text or open an independent chat without moving messages.' });
+    }
   };
   const qaRecoveryViews = new Map<string, { target: QaViewTarget; record: QaRecord; publication: number }>();
   const publishQaRecovery = async (target: QaViewTarget): Promise<void> => {
@@ -628,6 +650,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const readyWaiters: Array<() => void> = [];
 
   const post = (msg: HostToWebview): void => {
+    if (msg.type === 'qa-recovery-state' || msg.type === 'qa-source-recovery-state' || msg.type === 'qa-transfer-state' || msg.type === 'qa-transfer-operations') msg = { ...msg, publication: ++qaStatusPublication };
     if (msg.type === 'qa-state' && msg.projection.target.repoKey === deps.qaRepoKey && msg.projection.target.sessionId === session?.id && msg.projection.target.viewGeneration === viewGeneration) {
       const target = msg.projection.target, key = qaMetadataJson(target), prior = qaRecoveryViews.get(key);
       const complete = msg.projection.record.delivery?.state === 'completed' || msg.projection.record.delivery?.state === 'skipped';
@@ -1329,6 +1352,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     postOutbox(); // Epic E20261014613abdb3 Story S002: each chat shows its own outbox
     try { publishQaSource(); } catch { publishQaTransferSelection(); }
+    publishQaTransferOperations();
   };
 
   /** Echo the session's run config to the bottom-right buttons ('' = CLI default). */
@@ -2702,7 +2726,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // The ground and text are set here too: the shared sheet's `.insrc-term-diff` rule would paint them.
       `.insrc-term-diff{border:1px solid var(--border-lit);border-radius:6px;margin:6px 0;overflow:hidden;background:var(--panel);color:var(--fg);}` +
       // S001 sc1: the shared collapse/chevron primitive styles (icon-only chevron + 3-line clamp, k6 a/b).
-      RENDER_REGISTRY_STYLE + (qaEnabled ? QA_WIDGET_STYLE : '') +
+      RENDER_REGISTRY_STYLE + (qaEnabled ? QA_WIDGET_STYLE + QA_RECOVERY_STYLE : '') +
       // S001 (bugfix) — full mock parity (k5, docs/epics/…/mocks.html): the .msg card system.
       // A message is a column of a `.insrc-who` role label above a bordered `.insrc-bubble`
       // (user = right-aligned blue card; assistant = magenta-left-border card). Reuses the sc1
@@ -2914,7 +2938,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // line() is pre-registered as the 'fallback' renderer; t4/S003/S004 register the concrete row renderers.
       `const reg=(${renderRegistryWebviewSource({qa:qaEnabled})})(document,line);` +
       `pager.attach(reg);` +
-      (qaEnabled ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(m.type==='qa-history-notice'&&m.sessionId===cur&&m.viewGeneration===viewGen)reg.qaNotice(m.text);var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
+      (qaEnabled ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(['qa-recovery-state','qa-source-recovery-state','qa-transfer-state','qa-transfer-operations','qa-preserve-text-state'].indexOf(m.type)>=0&&m.target&&m.target.sessionId===cur&&m.target.viewGeneration===viewGen)reg.qaRecoveryMessage(m,function(a){vs.postMessage({v:1,payload:a});});if(m.type==='qa-history-notice'&&m.sessionId===cur&&m.viewGeneration===viewGen)reg.qaNotice(m.text);var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
       // S004 ac2: the approval card's approve/deny buttons post a permission-decision the host
       // relays to the live turn's CLI (adapter.decide). Wired once via the sc1 decision sink.
       `reg.onApprovalDecision(function(requestId,decision,target){vs.postMessage({v:1,payload:{type:'permission-decision',requestId:requestId,decision:decision,target:target}});});` +
@@ -3145,6 +3169,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // positioning — the band takes layout space, so the pager's bottom anchor must account for it.
       `setRunning(false);setIdle();pendingTurn=m.pendingTurnId||null;if(m.progress){projectProgress(m.progress);}else if(pendingTurn){setRunning(true);setProgress('starting…',null);}pinEvent(m,null);pager.reset(cur,_first,_total);` +
       `_rows.forEach(function(x,i){pager.track(_first+i,function(){reg.appendKeyed(reg.toViewModel(x),'r'+(_first+i));});});reconcile();` +
+      (qaEnabled ? `reg.qaRestoreSource({repoKey:${JSON.stringify(deps.qaRepoKey??'').replace(/</g,'\\u003c')},sessionId:cur,viewGeneration:viewGen},function(a){vs.postMessage({v:1,payload:a});});` : '') +
       // S001 (bugfix): reflect the session's persisted mode in the mode control (follows the session).
       `if(m.mode&&pm){pmode=m.mode;pm.value=m.mode;updatePermSeg();}` +
       `}` +
@@ -3178,6 +3203,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `box.focus();histPos=promptHist.length;}` : '') +
       `});` +
       `const box=document.getElementById('insrc-input');` +
+      (qaEnabled ? `var qaOutbox=[],qaRetained={},qaTextFormatter=(${qaRecoveryTextSource()});try{qaRetained=vs.getState&&vs.getState()||{};}catch{}reg.qaOptions({current:function(target){return target.sessionId===cur&&target.viewGeneration===viewGen;},snapshot:function(){return qaTextFormatter({composer:box.value,questions:reg.qaSnapshot(),queue:qaOutbox});},preview:function(seq){var row=qaOutbox.find(function(r){return r.seq===seq;});return row?row.text+(row.attachments?' ('+row.attachments+' attachments)':''):'';},retain:function(value){var copies=Array.isArray(qaRetained.copies)?qaRetained.copies.slice():qaRetained.text?[qaRetained.text]:[];if(typeof value.text==='string'&&copies.indexOf(value.text)<0)copies.push(value.text);var transfers=Object.assign({},qaRetained.transfers||{});if(value.transfer)transfers[value.transfer.recoveryId]=value.transfer;var combined=copies.length===1?copies[0]:copies.map(function(s,i){return 'Recovery copy '+(i+1)+'\\n\\n'+s;}).join('\\n\\n---\\n\\n');qaRetained={text:combined,copies:copies,transfers:transfers};try{if(vs.setState)vs.setState(qaRetained);}catch{reg.qaNotice('Local recovery storage could not be confirmed. Export your text before closing this pane.');}return combined;},retained:function(){return qaRetained;},freshChat:function(){vs.postMessage({v:1,payload:{type:'new-chat',provider:curProv||''}});}});window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(m&&m.type==='session-restored')qaOutbox=[];if(m&&m.type==='outbox'&&m.view&&m.view.sessionId===cur)qaOutbox=m.view.rows;});` : '') +
+
       // S002 ac2: submit converges on ONE path (Enter and the leading '>' prompt control); it
       // posts submit-turn + marks running. The '>' prompt posts cancel-turn while running.
       // Guard on non-empty (matches the host runTurn no-op) so an empty submit never marks running
@@ -3739,6 +3766,36 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const msg = env.payload as WebviewToHost;
     const rt = selected();
     switch (msg.type) {
+      case 'qa-transfer-query': {
+        const action = parseQaTransferQuery(msg);
+        if (!action || disposed || !channel || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        publishQaTransferOperations(action.afterCursor);
+        if (action.afterCursor === undefined) publishQaTransferSelection(action.recoveryId); return;
+      }
+      case 'qa-preserve-text': {
+        const action = parseQaRecoveryTextAction(msg);
+        if (!action || disposed || !channel || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        const fingerprint = qaMetadataHash({ scope: { repoKey: action.target.repoKey, sessionId: action.target.sessionId }, kind: action.kind, textHash: createHash('sha256').update(action.text).digest('hex') });
+        let entry = qaTextOperations.get(action.operationId);
+        const unavailable = { status: 'unavailable' as const, message: 'Text preservation could not be confirmed. Your recovery copy remains available for manual copying.' };
+        if (entry?.fingerprint !== undefined && entry.fingerprint !== fingerprint) { post({ type: 'qa-preserve-text-state', target: action.target, operationId: action.operationId, ...unavailable }); return; }
+        if (!entry) {
+          if (qaTextOperations.size >= 16) for (const [id, prior] of qaTextOperations) if (prior.settled) { qaTextOperations.delete(id); break; }
+          if (qaTextOperations.size >= 16) { post({ type: 'qa-preserve-text-state', target: action.target, operationId: action.operationId, ...unavailable }); return; }
+          const work = (async () => {
+            try {
+              if (!deps.recoveryText) return unavailable;
+              if (action.kind === 'copy') { await deps.recoveryText.copy(action.text); return { status: 'copied' as const, message: 'Recovery text copied.' }; }
+              const saved = await deps.recoveryText.export(action.text);
+              return saved ? { status: 'exported' as const, message: 'Recovery text exported.' } : { status: 'cancelled' as const, message: 'Export cancelled. Your recovery copy is retained.' };
+            } catch { return unavailable; }
+          })();
+          entry = { fingerprint, work, settled: false }; qaTextOperations.set(action.operationId, entry);
+          const retained = entry; void work.finally(() => { retained.settled = true; }).catch(() => {});
+        }
+        void entry.work.then(result => { if (!disposed && channel && session?.id === action.target.sessionId && viewGeneration === action.target.viewGeneration) post({ type: 'qa-preserve-text-state', target: action.target, operationId: action.operationId, ...result }); });
+        return;
+      }
       case 'qa-recover': {
         const action = parseQaRecoverAction(msg), view = action ? qaRecoveryViews.get(qaMetadataJson(action.target)) : undefined;
         if (!action || !view || action.expectedRevision !== view.record.revision || !qaRecoveryPort || !channel || disposed || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
@@ -4364,6 +4421,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     postOutbox();
     for (const view of qaRecoveryViews.values()) void publishQaRecovery(view.target).catch(() => {});
     try { publishQaSource(); } catch { publishQaTransferSelection(); }
+    publishQaTransferOperations();
   });
 
   /** Story S002: an outbox action on one of the shown chat's rows; a refusal is said in the outbox. */

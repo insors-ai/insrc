@@ -68,3 +68,12 @@ export const contractTurnEvents: readonly TurnEvent[] = [
   { kind: 'selection-request', turnId: 't', requestId: 'r', prompt: 'p', options: [{ id: 'o', label: 'l' }] },
   { kind: 'selection-outcome', turnId: 't', chosen: ['o'] },
 ];
+
+const recoveryTextTarget = { repoKey: 'repo', sessionId: 'chat', viewGeneration: 1 };
+export const contractRecoveryText: WebviewToHost = { type: 'qa-preserve-text', target: recoveryTextTarget, operationId: 'copy', kind: 'copy', text: 'retained user text' };
+export const contractRecoveryTextResult: HostToWebview = { type: 'qa-preserve-text-state', target: recoveryTextTarget, operationId: 'copy', status: 'cancelled', message: 'Local copy retained.' };
+export const contractTransferQuery: WebviewToHost = { type: 'qa-transfer-query', target: recoveryTextTarget, recoveryId: 'transfer' };
+// @ts-expect-error — a text preservation action never chooses a filesystem path
+export const contractRecoveryTextPath: WebviewToHost = { type: 'qa-preserve-text', target: recoveryTextTarget, operationId: 'copy', kind: 'export', text: 'x', path: '/arbitrary' };
+// @ts-expect-error — a recovery query has no native process or permission authority
+export const contractTransferQueryGrant: WebviewToHost = { type: 'qa-transfer-query', target: recoveryTextTarget, grant: true };

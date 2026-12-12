@@ -25,6 +25,7 @@
 import type { TranscriptEntry } from './session-store.js';
 import type { TurnEvent } from './stream-events.js';
 import { qaHistoryKey, qaHistoryKeySource } from './qa-history-key.js';
+import { qaRecoveryUiSource } from './qa-recovery-ui.js';
 import { qaWidgetClientSource } from './qa-widget-client.js';
 import { MARKER_CLASS } from './markers.js';
 import { COLLAPSED_LINES } from './diff-sections.js';
@@ -351,15 +352,20 @@ export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): str
   return (
     `function(document,line){` +
     `var qaKey=(${qaHistoryKeySource()});` +
-    (options.qa ? `var qaEntries=new Map(),qaNoticeNode=null;var qaFactory=(${qaWidgetClientSource()});
-function qaAnchor(key){var e=qaEntries.get(key);if(e)return e;var node=line('Question history is not available in this view.','insrc-qa-anchor');e={node:node,client:null,revision:-1};qaEntries.set(key,e);return e;}
-function qaReset(){qaEntries.forEach(function(e){if(e.client)e.client.dispose();e.node.remove();});qaEntries.clear();if(qaNoticeNode)qaNoticeNode.remove();qaNoticeNode=null;}
+    (options.qa ? `var qaEntries=new Map(),qaNoticeNode=null,qaSource=null,qaSourceNode=null,qaUiOptions={};var qaFactory=(${qaWidgetClientSource()}),qaRecoveryFactory=(${qaRecoveryUiSource()});
+function qaAnchor(key){var e=qaEntries.get(key);if(e)return e;var node=line('Question history is not available in this view.','insrc-qa-anchor');e={node:node,client:null,recovery:null,revision:-1};qaEntries.set(key,e);return e;}
+function qaReset(){qaEntries.forEach(function(e){if(e.client)e.client.dispose();if(e.recovery)e.recovery.dispose();e.node.remove();});qaEntries.clear();if(qaNoticeNode)qaNoticeNode.remove();qaNoticeNode=null;if(qaSource)qaSource.dispose();qaSource=null;if(qaSourceNode)qaSourceNode.remove();qaSourceNode=null;}
+function qaOptions(value){qaUiOptions=value||{};}
+function qaRestoreSource(target,post){var saved=typeof qaUiOptions.retained==='function'?qaUiOptions.retained():qaUiOptions.retained;if(saved&&saved.text&&target.repoKey)qaSourceMessage({target:target},post);}
+function qaSnapshot(){return Array.from(qaEntries.values()).map(function(e){return e.client&&e.client.snapshot();}).filter(Boolean);}
+function qaSourceMessage(message,post){if(message.type==='qa-transfer-operations'&&!message.operations.length&&!qaSource)return;if(!qaSource){qaSourceNode=line('','insrc-qa-source');qaSourceNode.__qaPending=true;qaSource=qaRecoveryFactory(document,qaSourceNode,{target:message.target},post,qaUiOptions);}qaSource.receive(message);}
 function qaNotice(text){if(typeof text!=='string'||!text||text.length>512)return;if(!qaNoticeNode)qaNoticeNode=line('','insrc-qa-notice');qaNoticeNode.textContent=text;}
 function qaMessage(message,post){var target=message.type==='qa-state'?message.projection.target:message.target,key=qaKey(target),e=key&&qaEntries.get(key);if(!key)return;
-if(message.type==='qa-state'){var p=message.projection;if(e&&p.record.revision<e.revision)return;e=e||qaAnchor(key);e.revision=p.record.revision;e.node.__qaPending=p.record.phase==='pending'||p.record.phase==='preparing';
-if(!e.client){e.node.textContent='';e.client=qaFactory(document,e.node,p,post);}else e.client.receive(message);
-}else if(e&&e.client)e.client.receive(message);}
-function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.node)>=0){if(e.client)e.client.dispose();qaEntries.delete(key);}});}` : '') +
+if(message.type==='qa-state'){var p=message.projection;if(e&&p.record.revision<e.revision)return;e=e||qaAnchor(key);e.revision=p.record.revision;e.node.__qaPending=p.record.phase==='pending'||p.record.phase==='preparing'||!!(p.record.delivery&&['completed','skipped'].indexOf(p.record.delivery.state)<0);
+if(!e.client){e.node.textContent='';e.client=qaFactory(document,e.node,p,post);e.recovery=qaRecoveryFactory(document,e.node,p,post,Object.assign({},qaUiOptions,{openTransfer:function(){qaSourceMessage({target:p.target},post);qaSource.startTransfer();}}));var retained=typeof qaUiOptions.retained==='function'?qaUiOptions.retained():qaUiOptions.retained;if(retained&&retained.text&&!qaSource)qaSourceMessage({target:p.target},post);}else{e.client.receive(message);if(e.recovery)e.recovery.receive(message);}
+}else if(e&&e.client){e.client.receive(message);if(e.recovery)e.recovery.receive(message);}}
+function qaRecoveryMessage(message,post){if(message.type==='qa-recovery-state'){var e=qaEntries.get(qaKey(message.target));if(e&&e.recovery){if(message.recovery.status!=='available')e.node.__qaPending=true;e.recovery.receive(message);}}else if(message.type==='qa-preserve-text-state'){qaEntries.forEach(function(e){if(e.recovery)e.recovery.receive(message);});if(qaSource)qaSource.receive(message);}else qaSourceMessage(message,post);}
+function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.node)>=0){if(e.client)e.client.dispose();if(e.recovery)e.recovery.dispose();qaEntries.delete(key);}});}` : '') +
     `var REG={};` +
     `function register(kind,fn){REG[kind]={render:fn};}` +
     `function collapsible(el,opts){` +
@@ -798,6 +804,6 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
     `function withIsolatedPending(fn){var live=PEND;PEND=[];try{return fn();}finally{PEND=live;}}` +
     `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
-    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice' : '') + `};}`
+    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
   );
 }

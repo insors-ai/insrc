@@ -11,6 +11,7 @@
  * Type-only; vscode-free.
  */
 import type { OutboxAction, OutboxView } from './chat-outbox.js';
+import type { QaTransferOperationsState, QaTransferQuery, QaRecoveryTextAction, QaRecoveryTextState } from './qa-recovery-protocol.js';
 import type { QaClientAction, QaHostMessage } from './qa-widget-protocol.js';
 import type { QaRecoverAction, QaRecoveryStateMessage, QaTransferAction, QaTransferStateMessage, QaSourceRecoverAction, QaSourceRecoveryStateMessage } from './qa-recovery-protocol.js';
 import type { TurnEvent } from './stream-events.js';
@@ -107,6 +108,8 @@ export interface PendingDecisionTarget extends SessionActionTarget {
 }
 
 export type HostToWebview =
+  | QaRecoveryTextState
+  | QaTransferOperationsState
   | QaRecoveryStateMessage
   | QaTransferStateMessage
   | QaSourceRecoveryStateMessage
@@ -319,6 +322,8 @@ export type HostToWebview =
 
 /** Webview -> host: user intents. */
 export type WebviewToHost =
+  | QaTransferQuery
+  | QaRecoveryTextAction
   | QaRecoverAction
   | QaTransferAction
   | QaSourceRecoverAction
@@ -410,6 +415,8 @@ export interface PendingAttachmentView {
 
 /** The discriminant values of each direction (exported so consumers/tests can assert exhaustiveness). */
 export const HOST_TO_WEBVIEW_TYPES = [
+  'qa-preserve-text-state',
+  'qa-transfer-operations',
   'qa-recovery-state',
   'qa-transfer-state',
   'qa-source-recovery-state',
@@ -441,6 +448,8 @@ export const HOST_TO_WEBVIEW_TYPES = [
 ] as const;
 
 export const WEBVIEW_TO_HOST_TYPES = [
+  'qa-transfer-query',
+  'qa-preserve-text',
   'qa-recover',
   'qa-transfer',
   'qa-source-recover',

@@ -49,6 +49,7 @@ const rowHash = (row: Record<string, unknown>) => digest(Object.keys(row).sort()
 export const qaMessageClaimKey = (seq: number, _key: string) => 'qa_message_claim/' + seq;
 export interface QaTransferLedger {
   readonly repoKey: string;
+  operations(sourceSessionId: string, afterCursor?: number): { readonly operations: readonly { readonly recoveryId: string; readonly destinationSessionId: string }[]; readonly nextCursor?: number | undefined };
   select(sourceSessionId: string): readonly QaTransferSelection[];
   reserve(command: QaTransferCommand, owner: LeaseClaim): QaTransferReservation | QaTransferReceipt | undefined;
   status(sourceSessionId: string, recoveryId: string): { readonly kind: 'prepared'; readonly command: QaTransferCommand; readonly destinationSessionId: string; readonly owner: LeaseClaim } | QaTransferReceipt | undefined;
@@ -92,6 +93,12 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
   };
   return Object.freeze({
     repoKey,
+    operations(sourceSessionId: string, afterCursor = 0) {
+      if (!qaGateId(sourceSessionId) || !Number.isSafeInteger(afterCursor) || afterCursor < 0) return { operations: [] };
+      const rows = db.prepare("SELECT rowid,recovery_id,to_session_id FROM qa_transfers WHERE from_session_id=? AND state='prepared' AND rowid>? ORDER BY rowid LIMIT 21").all(sourceSessionId, afterCursor);
+      const page = rows.slice(0, 20);
+      return { operations: page.map(row => ({ recoveryId: String(row['recovery_id']), destinationSessionId: String(row['to_session_id']) })), ...(rows.length > 20 ? { nextCursor: Number(page.at(-1)!['rowid']) } : {}) };
+    },
     select(sourceSessionId: string) {
       if (!qaGateId(sourceSessionId)) return [];
       return db.prepare('SELECT * FROM messages WHERE session_id=? ORDER BY seq').all(sourceSessionId).filter(unstarted).map(r => ({ seq: Number(r['seq']), key: String(r['key']), hash: rowHash(r) }));

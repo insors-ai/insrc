@@ -8,7 +8,7 @@ import type { QaProducerIntent } from './qa-origin-binding.js';
 import type { QaSessionCapability } from './qa-session-routing.js';
 import { createQaTransferPreparer } from './qa-transfer-destination.js';
 import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
-import type { QaTransferCommand } from './qa-transfer-ledger.js';
+import type { QaTransferCommand, QaTransferLedger } from './qa-transfer-ledger.js';
 import { createQaRecoveryBridge } from './qa-recovery-bridge.js';
 import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
 import type { QaViewTarget } from './qa-widget-protocol.js';
@@ -108,12 +108,15 @@ export interface ChatQueueSubmission {
   readonly attachments: readonly AttachmentRef[];
 }
 
+type QaUiTransferStatus = NonNullable<ReturnType<QaTransferLedger['status']>> & { readonly canResume?: boolean | undefined };
 export interface ChatQueueWorker {
   hasUnsettledQaRecovery?(identity: QaIdentity): boolean;
   bindQaRecovery?(current: (identity: QaIdentity) => QaViewTarget | undefined): QaRecoveryHostPort;
   /** Private host path; present only on qualified protected Q&A workers. */
   recoverNewChat?(repoKey: string, command: QaTransferCommand): Promise<QaTransferDestinationResult | undefined>;
   canShowRecovery?(destinationSessionId: string, origin: { repoKey: string; sessionId: string; recoveryId: string }): boolean;
+  recoveryOperations?(repoKey: string, sessionId: string, afterCursor?: number): ReturnType<QaTransferLedger['operations']> | undefined;
+  recoveryTransferStatus?(repoKey: string, sessionId: string, recoveryId: string): QaUiTransferStatus | undefined;
   recoverySelection?(repoKey: string, sessionId: string): QaTransferCommand['selected'] | undefined;
   sourceRecoveryStatus?(repoKey: string, sessionId: string, sourceEpoch?: string): QaSourceRecoveryObservation | undefined;
   recoverSource?(action: QaSourceRecoverAction): QaSourceRecoveryObservation | undefined;
@@ -734,6 +737,12 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     ...(transferPreparer ? { async recoverNewChat(repoKey: string, command: QaTransferCommand) {
       if (disposed || repoKey !== store.qaTransfers!.repoKey) return undefined;
       store.presence(claim);
+      const prior = store.qaTransfers!.status(command.sourceSessionId, command.recoveryId);
+      if (prior?.kind === 'prepared') {
+        const sorted = (values: QaTransferCommand['selected']) => values.map(({ seq, hash }) => ({ seq, hash })).sort((a, b) => a.seq - b.seq);
+        if (qaMetadataHash(sorted(command.selected)) !== qaMetadataHash(sorted(prior.command.selected))) return undefined;
+        command = prior.command; // Resume the exact captured destination intent.
+      }
       const reservation = store.qaTransfers!.reserve(command, claim); if (!reservation) return undefined;
       if (reservation.kind === 'committed') return reservation;
       const result = await transferPreparer.run(reservation);
@@ -744,6 +753,11 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         const receipt = store.qaTransfers?.receipt(origin.recoveryId);
         return receipt?.repoKey === origin.repoKey && receipt.sourceSessionId === origin.sessionId && receipt.destinationSessionId === destinationSessionId;
       } catch { return false; }
+    },
+    recoveryOperations(repoKey, sessionId, afterCursor) { return repoKey === store.qaTransfers?.repoKey ? store.qaTransfers.operations(sessionId, afterCursor) : undefined; },
+    recoveryTransferStatus(repoKey, sessionId, recoveryId) {
+      const state = repoKey === store.qaTransfers?.repoKey ? store.qaTransfers.status(sessionId, recoveryId) : undefined;
+      return state?.kind === 'prepared' ? { ...state, canResume: state.owner.windowKey === claim.windowKey && state.owner.pid === claim.pid && state.owner.pidStartedAt === claim.pidStartedAt || processDeparted(observeProcess(state.owner.pid), state.owner.pidStartedAt) } : state;
     },
     recoverySelection(repoKey, sessionId) {
       try { return repoKey === store.qaTransfers?.repoKey ? store.qaTransfers.select(sessionId).map(({ seq, hash }) => ({ seq, hash })) : undefined; }

@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import runpy
+import stat
 import sys
 import tempfile
 import time
@@ -148,6 +149,7 @@ namespace = runpy.run_path(str(scope_path), init_globals={
     "DIRECTORY": os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
     "components": lambda path: path.split("/"),
     "mount_identity": disposal_helpers["mount_identity"],
+    "stat": stat,
 })
 with tempfile.TemporaryDirectory() as temporary:
     parent = os.open(temporary, os.O_RDONLY | os.O_DIRECTORY)
@@ -180,7 +182,7 @@ with tempfile.TemporaryDirectory() as temporary:
             (base / "replacement").rename(run.parent)
         return hashlib.sha256(payload).hexdigest()
     scope = namespace["QualificationScope"](str(run), {"cases":[]}, owner, "", "", None, None,
-        {"stateRoot":str(base)}, export, lambda:None, "", [])
+        {"stateRoot":str(base),"uid":os.geteuid()}, export, lambda:None, "", [])
     try:
         scope.close_actors({"root":str(run)})
         try:
@@ -195,6 +197,8 @@ with tempfile.TemporaryDirectory() as temporary:
         scope.record_interruption(owner.parent)
         retained = json.loads((base / "retained" / "interrupted-disposition.json").read_text())
         assert retained["removedEntries"] == 2 and retained["deletionConfirmed"] is False
+        pending = json.loads((base / "retained" / "settlement-pending.json").read_text())
+        assert pending == retained
         assert not list(run.parent.iterdir())
     finally:
         owner.close()

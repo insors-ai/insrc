@@ -274,6 +274,10 @@ class QualificationScope:
 
         receipt = self.original.dispose(evidence, acknowledge, recheck)
         self.disposal = receipt
+        # Keep the last physical outcome available if teardown or the outer
+        # controller fails after the worker has received a provisional result.
+        record_interrupted_disposition(self.original.parent, self.run_id, receipt,
+                                      filename="settlement-pending.json")
         if receipt["deletionConfirmed"]:
             recheck()
         provisional = {**receipt, "deletionConfirmed":False,
@@ -301,14 +305,17 @@ class QualificationScope:
         self.original.require_original_parent()
         live = open_canonical_directory(self.trusted["stateRoot"])
         try:
-            if (not os.path.samestat(os.fstat(live),os.fstat(self.original.binding))
-                    or mount_identity(live) != self.original.mount):
+            current = os.fstat(live)
+            if (not os.path.samestat(current,os.fstat(self.original.binding))
+                    or mount_identity(live) != self.original.mount
+                    or current.st_uid != self.trusted["uid"]
+                    or stat.S_IMODE(current.st_mode) != 0o700):
                 raise ValueError("admitted qualification state root was replaced")
         finally:
             os.close(live)
 
 
-def record_interrupted_disposition(parent, run_id, disposal):
+def record_interrupted_disposition(parent, run_id, disposal, *, filename="interrupted-disposition.json"):
     if disposal is None:
         receipt = {"disposition":"retained","removedEntries":0}
     elif disposal["deletionConfirmed"]:
@@ -316,7 +323,7 @@ def record_interrupted_disposition(parent, run_id, disposal):
                    "removedEntries":disposal["removedEntries"]}
     else:
         receipt = disposal
-    fd = os.open("interrupted-disposition.json", WRITE_NEW, 0o600, dir_fd=parent)
+    fd = os.open(filename, WRITE_NEW, 0o600, dir_fd=parent)
     with os.fdopen(fd, "wb") as sink:
         sink.write(json.dumps({**receipt,"run":run_id,"deletionConfirmed":False},
                               separators=(",",":")).encode())

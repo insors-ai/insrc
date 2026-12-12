@@ -1,0 +1,55 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-HYlb51/closure.json",
+  "sha256": "4f6439f6edd1a45fa7c50ca6a1d378e233d8ab5fb4d3280f473cc44efd827b51",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 54,
+        "exitCode": -13
+      },
+      {
+        "pid": 313,
+        "exitCode": -13
+      },
+      {
+        "pid": 429,
+        "exitCode": 0
+      },
+      {
+        "pid": 828,
+        "exitCode": -13
+      },
+      {
+        "pid": 952,
+        "exitCode": -13
+      },
+      {
+        "pid": 1065,
+        "exitCode": -13
+      },
+      {
+        "pid": 1178,
+        "exitCode": -13
+      },
+      {
+        "pid": 1439,
+        "exitCode": -13
+      },
+      {
+        "pid": 1557,
+        "exitCode": -13
+      },
+      {
+        "pid": 1672,
+        "exitCode": -13
+      },
+      {
+        "pid": 1784,
+        "exitCode": -13
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

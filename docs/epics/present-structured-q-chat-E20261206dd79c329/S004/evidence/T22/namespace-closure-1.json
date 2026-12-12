@@ -1,0 +1,51 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-7RlibN/closure.json",
+  "sha256": "c7eb9979d89215fed39a546a13c222c04fb44d17f9ceff3c427b9f9bab02aa62",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 644,
+        "exitCode": -13
+      },
+      {
+        "pid": 658,
+        "exitCode": 1
+      },
+      {
+        "pid": 657,
+        "exitCode": 1
+      },
+      {
+        "pid": 691,
+        "exitCode": 1
+      },
+      {
+        "pid": 2501,
+        "exitCode": 0
+      },
+      {
+        "pid": 2456,
+        "exitCode": 0
+      },
+      {
+        "pid": 2455,
+        "exitCode": 1
+      },
+      {
+        "pid": 3843,
+        "exitCode": 0
+      },
+      {
+        "pid": 3877,
+        "exitCode": 0
+      },
+      {
+        "pid": 3844,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

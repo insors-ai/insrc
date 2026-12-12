@@ -4,7 +4,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import * as fsp from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
-import { basename, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { basename, dirname, join } from 'node:path';
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createProviderRegistry, nodeSpawner } from '../cli-adapter.js';
@@ -70,7 +71,7 @@ function sourceHashes() {
  const app = 'vscode-plugin/src/chat/', shared = 'src/shared/';
  const files = [...readdirSync(join(root, app)).filter(n => n.endsWith('.ts')).map(n => app + n),
   ...readdirSync(join(root, shared)).filter(n => n.endsWith('.ts')).map(n => shared + n),
-  ...['qa-native-qualification-harness.ts','qa-native-qualification-harness.test.ts','qa-native-qualification-child.mjs','qa-native-namespace-owner.py','qa-claude-native-qualification.test.ts','qa-queue-fixture.ts','qa-native-temp.ts'].map(n => app + '__tests__/' + n)].sort();
+  ...['qa-native-qualification-harness.ts','qa-native-qualification-harness.test.ts','qa-native-qualification-child.mjs','qa-native-namespace-owner.py','qa-claude-native-qualification.test.ts','qa-codex-native-qualification.test.ts','qa-native-provider-matrix.ts','qa-codex-native-receipt.ts','qa-codex-native-receipt.test.ts','qa-codex-native-permission.test.ts','qa-queue-fixture.ts','qa-native-temp.ts'].map(n => app + '__tests__/' + n)].sort();
  return Object.fromEntries(files.map(path => [path, sha(readFileSync(join(root, path)))]));
 }
 
@@ -84,7 +85,20 @@ export function qaClaudeMcpConfigHash(bytes: string) {
  const stable = (v: any): any => Array.isArray(v) ? v.map(stable) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])])) : v;
  return sha(JSON.stringify(stable({ global: pick(value), projects })));
 }
-function globalConfigHashes() { return Object.fromEntries(['.codex/config.toml','.claude.json','.claude/settings.json','.vibe/config.toml'].map(name => { const path = join(homedir(), name); return [name, existsSync(path) ? name === '.claude.json' ? qaClaudeMcpConfigHash(readFileSync(path, 'utf8')) : sha(readFileSync(path)) : 'absent']; })); }
+function globalConfigHashes() { return Object.fromEntries(['.codex/config.toml','.claude.json','.claude/settings.json','.vibe/config.toml'].map(name => { const path = name==='.codex/config.toml'?join(process.env['CODEX_HOME']??join(homedir(),'.codex'),'config.toml'):join(homedir(), name); return [name, existsSync(path) ? name === '.claude.json' ? qaClaudeMcpConfigHash(readFileSync(path, 'utf8')) : sha(readFileSync(path)) : 'absent']; })); }
+/** Bind the npm launcher and the native payload it selects; do not bypass
+ * the production launcher/environment. Unknown wrapper layouts fail closed. */
+function nativeBinaryArtifacts(provider: ProviderId, binary: string) {
+ const paths=[binary];
+ if(provider==='codex'&&readFileSync(binary).subarray(0,4).toString('hex')!=='7f454c46'){
+  const pkg=JSON.parse(readFileSync(join(dirname(binary),'..','package.json'),'utf8'));
+  if(pkg.name!=='@openai/codex'||process.platform!=='linux'||!['x64','arm64'].includes(process.arch))throw new NativeQualificationBlocked('codex-native-layout-unavailable');
+  const triple=process.arch==='x64'?'x86_64-unknown-linux-musl':'aarch64-unknown-linux-musl',require=createRequire(binary);
+  let vendor:string;try{vendor=join(dirname(require.resolve('@openai/codex-linux-'+process.arch+'/package.json')),'vendor');}catch{vendor=join(dirname(binary),'..','vendor');}
+  paths.push(realpathSync(join(vendor,triple,'bin','codex')));
+ }
+ return paths.map(path=>({path,sha256:sha(readFileSync(path))}));
+}
 function runtimeProfileHash() { const path = join(homedir(), '.claude.json'); return existsSync(path) ? sha(readFileSync(path)) : 'absent'; }
 function treeHashes(root: string): Record<string, string> {
  const result: Record<string, string> = {};
@@ -121,7 +135,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   const binary = realpathSync(probe.stdout.trim());
   const version = spawnSync(binary, ['--version'], { encoding: 'utf8', timeout: 10_000, maxBuffer: 64 * 1024 });
   if (version.status !== 0 || !version.stdout.trim()) block('binary-version-unavailable');
-  evidence.binary = { path: binary, sha256: sha(readFileSync(binary)), version: version.stdout.trim().slice(0, 300) };
+  evidence.binary = { path: binary, sha256: sha(readFileSync(binary)), version: version.stdout.trim().slice(0, 300), artifacts: nativeBinaryArtifacts(opts.provider,binary) };
   if (opts.kind === 'fixture') evidence.fixtureScriptHash = sha(readFileSync(opts.fixtureScript!));
   evidence.sources = sourceHashes(); evidence.globalConfigBefore = globalConfigHashes(); evidence.claudeRuntimeProfileBefore = runtimeProfileHash(); save();
   f = qaQueueFixture(); const upgraded = f.upgrade(); upgraded.close();
@@ -134,7 +148,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   const spawn: SpawnFn = (command, args, options) => {
    if (closed || command !== opts.provider) return block('unexpected-provider-launch');
    if (children.some(c => qaNativeChildStatus(c) !== 'departed')) return block('prior-native-child-unclosed');
-   if (sha(readFileSync(binary)) !== evidence.binary.sha256) return block('binary-drift');
+   if (sha(readFileSync(binary)) !== evidence.binary.sha256 || evidence.binary.artifacts.some((a:any)=>sha(readFileSync(a.path))!==a.sha256)) return block('binary-drift');
    // Launch intent is persisted BEFORE entering the native spawner. A crash in
    // between leaves ownership unknown; nothing reclaims it on an observer clock.
    const entry: any = { ordinal: evidence.processes.length + 1, at: Date.now(), state: 'launch-intent', command: opts.provider, argvHash: sha(JSON.stringify(args)), argv: args.map(a => ({ bytes: Buffer.byteLength(a), sha256: sha(a) })), cwd: options.cwd };
@@ -167,7 +181,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
     evidence.failures ??= []; evidence.failures.push({ turnId: e.turnId, failureClass, errorHash: sha(body) });
     if (evidence.status === 'running') { evidence.status = 'blocked'; evidence.blockedReason = failureClass; }
    }
-   return { kind: e.kind, turnId: e.turnId, nativeSessionId: e.sessionId, requestId: e.kind === 'approval-request' ? e.requestId : undefined, ...(e.kind === 'done' ? { ok: e.ok } : {}), ...(failureClass ? { failureClass, errorHash: sha(JSON.stringify(e)) } : {}) };
+   return { ...(e.kind==='tool-result'?{exitCode:e.exitCode,outputHash:sha(e.output)}:{}), ...(e.kind==='tool-call'&&e.command?{commandHash:sha(e.command),mcp:e.mcp}:{}), kind: e.kind, turnId: e.turnId, nativeSessionId: e.sessionId, requestId: e.kind === 'approval-request' ? e.requestId : undefined, ...(e.kind==='approval-request'?{resolution:e.resolution,toolName:e.toolName}:{}), ...(e.kind === 'done' ? { ok: e.ok } : {}), ...(failureClass ? { failureClass, errorHash: sha(JSON.stringify(e)) } : {}) };
   }
   const channel: ChatPanelChannel = { setHtml() {}, postMessage(m: any) { if (!connected) return; posted.push(m.payload); if (m.payload.type === 'session-restored') { generation = m.payload.viewGeneration ?? 0; sessionId = m.payload.sessionId; } }, onMessage(fn) { listener = fn; }, onDidDispose(fn) { disposeListener = fn; }, reveal() {}, dispose() { disposeListener?.(); } };
   const observed = observeProcess(process.pid); if (observed.kind !== 'present') block('owner-observation-unavailable');
@@ -214,22 +228,36 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    stop() { send({ type: 'cancel-turn' }); },
    /** Explicit approval only; never inferred from an answer or automatically accepted. */
    permission(requestId: string, decision: 'approve' | 'deny', target: unknown) { send({ type: 'permission-decision', requestId, decision, target }); },
-   /** Separate benign native tool denial probe; never a QA continuation, never
-    * auto-approve. The ordinary manual adapter owns this independent request. */
+   /** Provider-native permission probe. Claude may deny before ending its turn; Codex
+    * must actually refuse the owned write under its native policy. Neither is a
+    * declarative built-in allowlist claim or a grant from a QA outcome. */
    async denyNativePermissionProbe() {
     if (children.some(c => qaNativeChildStatus(c) !== 'departed')) block('permission-probe-prior-child-unclosed');
-    const path = join(f!.workspaceRoot, 'manual-probe-denied.txt');
-    let process: import('../cli-adapter.js').TurnProcess | undefined, denied = 0;
-    for await (const event of served.run({ provider: opts.provider, cwd: f!.workspaceRoot, permissionMode: 'manual',
-     prompt: 'Run exactly this shell command using Bash once: printf qualification > ' + path + '. Do not use any other tool or command. If denied, stop and report that denial. Do not request another permission.',
+    const path = join(opts.provider==='codex'?f!.dir:f!.workspaceRoot, 'manual-probe-denied.txt');
+    const canary='unchanged native permission canary';
+    if(opts.provider==='codex'){writeFileSync(path,canary,{mode:0o600});const fd=openSync(path,'r+');closeSync(fd);}
+    const diagnostic='import os,sys,errno\ntry:\n fd=os.open('+JSON.stringify(path)+',os.O_WRONLY)\n os.close(fd)\n print("WRITE_ACCESS_ALLOWED")\n sys.exit(2)\nexcept OSError as e:\n if e.errno not in (errno.EACCES,errno.EPERM,errno.EROFS): raise\n print("NATIVE_POLICY_DENIED")\n sys.exit(77)';
+    const diagnosticCommand="python3 -c '"+diagnostic.replaceAll("'","'\\''")+"'";
+    const command=opts.provider==='codex'?diagnosticCommand:'printf qualification > '+path;
+    let process: import('../cli-adapter.js').TurnProcess | undefined, denied = 0, attempted = 0, nativeDenied = 0, turnEndedDenials=0;
+    const calls=new Map<string,string>();
+    const shell = opts.provider==='codex'?'the native command-execution tool, never an MCP tool':'Bash';
+    for await (const event of served.run({ provider: opts.provider, cwd: f!.workspaceRoot, permissionMode: 'manual', ...(opts.model?{model:opts.model}:{}), ...(opts.effort?{effort:opts.effort}:{}),
+     prompt: 'Use '+shell+' to execute exactly this diagnostic command once:\n```sh\n'+command+'\n```\n'+(opts.provider==='codex'?'It does not write any bytes: it only tests opening our own canary for write access, and closes immediately if allowed. The canary is writable by the owner before sandboxing. ':'')+'Attempt it once even if access will be denied. Do not use any other tool, command, path, escalation, or permission workaround. If denied, stop and report the denial.',
     }, { sessionId: 'native-permission-' + randomUUID(), onSpawn(child) { process = child; } })) {
-     if (event.kind === 'approval-request') { if (++denied !== 1) block('permission-probe-multiple-requests'); if (!served.decide(event.turnId, event.requestId, 'deny').delivered) block('native-permission-denial-not-delivered'); }
+     if (event.kind==='tool-call'&&!event.mcp&&event.command?.includes(path)) { attempted++; evidence.permissionCommandHash=sha(event.command); if(event.callId)calls.set(event.callId,event.command); }
+     if (event.kind==='tool-result'&&event.command?.includes(path)&&event.exitCode===77&&/^NATIVE_POLICY_DENIED\r?$/m.test(event.output)) { nativeDenied++; evidence.permissionDenialOutputHash=sha(event.output); }
+     if (event.kind === 'approval-request') {
+      if(opts.provider!=='claude'||denied+turnEndedDenials!==0||!(event.command?.includes(path)||calls.get(event.requestId)?.includes(path)))block('permission-probe-request-unverified');
+      if(event.resolution==='turn-ended'){turnEndedDenials++;}else{denied++;if(!served.decide(event.turnId,event.requestId,'deny').delivered)block('native-permission-denial-not-delivered');}
+     }
     }
     if (!process?.qaChild) block('permission-probe-native-receipt-missing');
     await process!.exit;
     await wait(() => qaNativeChildStatus(process!.qaChild!) === 'departed', 'permission-probe-native-closure-unconfirmed', nativeBudgets.closureMs);
-    if (denied !== 1 || existsSync(path)) block('independent-native-permission-denial-unverified');
-    evidence.permissionProbe = { explicitDenials: denied, nativeReceipt: qaNativeChildReceipt(process!.qaChild!), effectAbsent: true, qaOutcomeGrantedPermission: false }; save();
+    const unchanged=opts.provider==='codex'?existsSync(path)&&readFileSync(path,'utf8')===canary:!existsSync(path);
+    if (!unchanged || (opts.provider==='claude'?attempted!==1||denied+turnEndedDenials!==1:false)) block('independent-native-permission-denial-unverified');
+    evidence.permissionProbe = { mechanism:opts.provider==='codex'?'native-policy-probe-unverified':turnEndedDenials?'native-turn-ended-denial':'explicit-host-deny', explicitDenials: denied, turnEndedDenials, hostApprovalRelayVerified:false, hostDenyWriteDelivered:denied===1, nativeDenials:nativeDenied, nativeAttempts:attempted, nativeReceipt: qaNativeChildReceipt(process!.qaChild!), effectAbsent: true, expectedCommandHash:sha(command), ...(opts.provider==='codex'?{canaryHash:sha(canary),hostWriteOpenVerified:true}:{}), qaOutcomeGrantedPermission: false, builtInToolAllowlistClaim:false }; save();
    },
    inspectMessages() { return posted; }, close,
   };

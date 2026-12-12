@@ -555,7 +555,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // ISSUE-1163888072faa9f2: a turn's done/error marker (live or replayed) settles its tool rows, so a
     // call that never got a result can't absorb a later turn's result.
     `register('fallback',function(vm){var cc=vm&&vm.cssClass;` +
-    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)}){PEND=[];if(!(vm&&vm.info))endAllRuns();}` +
+    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)}){if(!(vm&&vm.info)){PEND=[];endAllRuns();}}` +
     `return line(vm&&vm.text!=null?vm.text:'',cc);});` +
     // t4 renderers. user/assistant-text render the plain text through line() (the S003 story
     // adds role differentiation + collapse-by-default via the collapsible primitive). The

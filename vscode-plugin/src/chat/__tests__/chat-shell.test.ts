@@ -1933,7 +1933,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 234796, bytes: 234907, sha256: '21fa9e5bf4b15361b8eb97afc3944d16c011f63807dee428976bfffcd129c21c' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
+const CHAT_SHELL_PIN = { chars: 234798, bytes: 234909, sha256: '6b4f21fb9ffa8258794bf7741e9ca06bb194bc2e210e246870ced0f44ae28d20' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});
@@ -2015,4 +2015,6 @@ test('ISSUE-516707441b5dc636 t6: an informational notice during a turn does not 
   clock.t += 4_000;
   v.tickIntervals();
   assert.equal(textOf(statusChips(v)[0]!), '● running · 0:04', 'the notice leaves the live row running');
+  v.msg({ type: 'turn-event', event: { kind: 'tool-result', turnId: 't1', callId: 'toolu_1', command: 'sleep 600', output: 'ok' }, rowIndex: 2 });
+  assert.equal(textOf(statusChips(v)[0]!), '✓ took 0:04', 'and its result still pairs with it after the notice');
 });

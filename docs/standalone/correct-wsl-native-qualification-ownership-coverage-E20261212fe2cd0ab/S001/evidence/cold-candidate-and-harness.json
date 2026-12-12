@@ -10,6 +10,7 @@
   "actorsClosed": true,
   "harnessSourceCommit": "e4749718c",
   "harnessFingerprint": "9dd569646070d396e72877bdc9875610c2d3a18fca563ccb5cf1138018fb81c1",
-  "platformBaselineSha256": "c7f5660976a9d700ad2b45133c7b09070efc64d865834d87daa0ee174f0a66d0",
-  "scope": "cold owned development build and frozen harness"
+  "scope": "cold owned development build and frozen harness",
+  "measuredPlatformBaselineRawSha256": "c7f5660976a9d700ad2b45133c7b09070efc64d865834d87daa0ee174f0a66d0",
+  "frozenPlatformBaselineManifestSha256": "7fa90ddacbd9c9386c4c00dc4eea329174c02724a8114e28b5ddc05ea5367be9"
 }

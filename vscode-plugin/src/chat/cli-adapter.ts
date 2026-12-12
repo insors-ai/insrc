@@ -826,6 +826,14 @@ function claudeTaskEnd(status: unknown): 'completed' | 'failed' | 'stopped' | un
   return undefined;
 }
 
+/** ISSUE-516707441b5dc636: whether a codex item's start already drew its row; forgets the id once its completion is mapped. */
+function takeStarted(state: TurnState, callId: string): boolean {
+  const i = state.startedCalls?.indexOf(callId) ?? -1;
+  if (i < 0) return false;
+  state.startedCalls!.splice(i, 1);
+  return true;
+}
+
 const nonEmpty = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
 
 /**
@@ -1144,10 +1152,15 @@ const codexMapper: ProviderMapper = {
       if (state.qa && !(type === 'agent_message_delta' || type === 'agent_message.delta' || type === 'response.output_text.delta' || (type === 'item.delta' && approvalItemType === 'agent_message'))) return [];
       return emitAssistantText(turnId, text, state, assistantItem('codex', obj['item_id'] ?? approvalItem?.['id'] ?? obj['id']));
     }
-    if (type === 'item.completed' || type === 'agent_message') {
+    // ISSUE-516707441b5dc636: a tool item's row is drawn when it STARTS (item.started), so a long
+    // command is visible while it runs; its item.completed then adds only the result. An item whose
+    // start was not seen (older codex, or no id to pair by) keeps the completion-time mapping.
+    if (type === 'item.completed' || type === 'agent_message' || type === 'item.started') {
+      const starting = type === 'item.started';
       const item = (obj['item'] as Record<string, unknown> | undefined) ?? obj;
       const itemType = item['type'];
       if (itemType === 'file_change' || itemType === 'patch') {
+        if (starting) return [];
         // Story E20261013b2e8109f:S001: a patch item lists every file it changed (`changes`); an
         // older shape names one `path`. The change is on disk unless the item failed.
         const changes = Array.isArray(item['changes']) ? (item['changes'] as Array<Record<string, unknown> | null>) : [];
@@ -1159,8 +1172,9 @@ const codexMapper: ProviderMapper = {
       if (itemType === 'mcp_tool_call' && typeof item['tool'] === 'string' && item['tool'] !== '') {
         // Story E20261015067b05b6:S001: a codex MCP call (codex-cli 0.162.1: server, a bare tool name
         // and an `arguments` object, reported on item.started AND item.completed, even when the call
-        // failed). Only the completed item is read here, so a call declares once. The declaration is
-        // the call's own arguments, never its result.
+        // failed). The started item draws the row and declares; its completion then adds nothing
+        // (ISSUE-516707441b5dc636), so a call declares once. The declaration is the call's own
+        // arguments, never its result.
         const name = item['tool'] as string;
         const server = typeof item['server'] === 'string' && item['server'] !== '' ? (item['server'] as string) : undefined;
         const args = item['arguments'];
@@ -1169,6 +1183,12 @@ const codexMapper: ProviderMapper = {
             ? declaredDocuments((args as Record<string, unknown>)['documents'])
             : undefined;
         const callId = typeof item['id'] === 'string' && item['id'] !== '' ? (item['id'] as string) : undefined;
+        if (starting) {
+          if (callId === undefined) return [];
+          (state.startedCalls ??= []).push(callId);
+        } else if (callId !== undefined && takeStarted(state, callId)) {
+          return []; // declared once, when it started
+        }
         return [
           {
             kind: 'tool-call',
@@ -1187,9 +1207,13 @@ const codexMapper: ProviderMapper = {
         const tool = typeof item['tool'] === 'string' ? (item['tool'] as string) : command ?? 'tool';
         // ISSUE-1163888072faa9f2: the item id pairs this call's result onto its row (live-only).
         const callId = typeof item['id'] === 'string' && item['id'] !== '' ? (item['id'] as string) : undefined;
-        const events: TurnEvent[] = [
-          { kind: 'tool-call', turnId, tool, ...(command !== undefined ? { command } : {}), ...(callId !== undefined ? { callId } : {}) },
-        ];
+        const call: TurnEvent = { kind: 'tool-call', turnId, tool, ...(command !== undefined ? { command } : {}), ...(callId !== undefined ? { callId } : {}) };
+        if (starting) {
+          if (callId === undefined) return [];
+          (state.startedCalls ??= []).push(callId);
+          return [call];
+        }
+        const events: TurnEvent[] = callId !== undefined && takeStarted(state, callId) ? [] : [call];
         // S001 (dev-chat ux polish): a completed codex command/tool item also carries its OUTPUT
         // (aggregated_output / output / stdout) — surface it as a ToolResultEvent so the transcript
         // shows the collapsed result. An output-less completion is byte-identical to today (k2).
@@ -1207,6 +1231,7 @@ const codexMapper: ProviderMapper = {
         }
         return events;
       }
+      if (starting) return [];
       const text = typeof item['text'] === 'string' ? (item['text'] as string) : '';
       // S004: a completed assistant message item may also carry an `insrc:select` marker.
       if (state.qa && itemType !== 'agent_message' && !(itemType === 'message' && item['role'] === 'assistant')) return [];

@@ -107,3 +107,43 @@ test('ISSUE-516707441b5dc636 t3: claude permission_denied and other system subty
   assert.equal(card.command, 'rm -rf build');
   assert.equal(progressOf(events).length, 0);
 });
+
+// Item shapes as docs/standalone/show-running-tool-progress-chat-panel-E2026121251670744/evidence/codex-stream-sample.md
+const cmdStarted = (id: string) => ({ type: 'item.started', item: { id, type: 'command_execution', command: 'sleep 600', aggregated_output: '', exit_code: null, status: 'in_progress' } });
+const cmdCompleted = (id: string) => ({ type: 'item.completed', item: { id, type: 'command_execution', command: 'sleep 600', aggregated_output: 'done', exit_code: 0, status: 'completed' } });
+const rowsOf = (events: TurnEvent[]) => events.filter((e) => e.kind === 'tool-call' || e.kind === 'tool-result').map((e) => `${e.kind}:${(e as { callId?: string }).callId ?? '-'}`);
+
+test('ISSUE-516707441b5dc636 t4: codex item.started draws the tool-call and the matching item.completed yields only the result', async () => {
+  const { events, state } = await replay('codex', [cmdStarted('item_1'), { type: 'item.started', item: { id: 'item_2', type: 'tool_call', tool: 'web_search' } }, cmdCompleted('item_1')]);
+  assert.deepEqual(rowsOf(events), ['tool-call:item_1', 'tool-call:item_2', 'tool-result:item_1'], 'one row per call, drawn at start; the completion adds only its result');
+  const call = events.find((e) => e.kind === 'tool-call') as Extract<TurnEvent, { kind: 'tool-call' }>;
+  assert.equal(call.command, 'sleep 600');
+  const result = events.find((e) => e.kind === 'tool-result') as Extract<TurnEvent, { kind: 'tool-result' }>;
+  assert.deepEqual([result.output, result.exitCode, result.command], ['done', 0, 'sleep 600'], 'the result keeps its shape');
+  assert.deepEqual(state?.startedCalls, ['item_2'], 'a completed item is forgotten; a running one stays tracked');
+});
+
+test('ISSUE-516707441b5dc636 t4: codex item.completed without a start, file_change and mcp present declaration keep their mapping', async () => {
+  const unstarted = await replay('codex', [cmdCompleted('item_9'), { type: 'item.started', item: { type: 'command_execution', command: 'no id' } }, { type: 'item.completed', item: { type: 'command_execution', command: 'no id', aggregated_output: 'x' } }]);
+  assert.deepEqual(rowsOf(unstarted.events), ['tool-call:item_9', 'tool-result:item_9', 'tool-call:-', 'tool-result:-'], 'without a start (or an id to pair) the completion draws the row as before');
+  const patch = await replay('codex', [{ type: 'item.started', item: { id: 'p1', type: 'file_change', changes: [{ path: 'a.ts' }] } }, { type: 'item.completed', item: { id: 'p1', type: 'file_change', changes: [{ path: 'a.ts' }], status: 'completed' } }]);
+  assert.deepEqual(patch.events.filter((e) => e.kind === 'file-edit').map((e) => (e as { path: string }).path), ['a.ts'], 'file_change still maps once, at completion');
+  const mcpItem = { id: 'm1', type: 'mcp_tool_call', server: 'insrc', tool: 'insrc_present', arguments: { documents: ['LLD-1-s1'] } };
+  const mcp = await replay('codex', [{ type: 'item.started', item: mcpItem }, { type: 'item.completed', item: { ...mcpItem, status: 'completed' } }]);
+  const declared = mcp.events.filter((e) => e.kind === 'tool-call') as Extract<TurnEvent, { kind: 'tool-call' }>[];
+  assert.equal(declared.length, 1, 'the MCP call is drawn once');
+  assert.deepEqual(declared[0]!.present, ['LLD-1-s1'], 'and declares its documents once');
+});
+
+test('ISSUE-516707441b5dc636 t4: codex decoder restored with startedCalls emits no duplicate row', async () => {
+  const resumed = await replay('codex', [cmdCompleted('item_1')], { selectionSeq: 0, startedCalls: ['item_1'] });
+  assert.deepEqual(rowsOf(resumed.events), ['tool-result:item_1'], 'the restored decoder knows the row was drawn before the re-attach');
+  assert.equal(resumed.state === undefined || resumed.state.startedCalls === undefined || resumed.state.startedCalls.length === 0, true, 'and forgets the id after its completion');
+});
+
+test('ISSUE-516707441b5dc636 t4: vibe completed effect still maps to tool-call plus tool-result', async () => {
+  // shaped as docs/standalone/show-running-tool-progress-chat-panel-E2026121251670744/evidence/vibe-streaming-capture.md
+  const { events } = await replay('vibe', [{ type: 'effect', toolCallId: 'bGIgTygkK', title: 'file_system.bash', createdAt: 1797070028103, updatedAt: 1797070103192, detail: { toolName: 'file_system.bash', input: { command: 'sleep 75; echo done' } }, state: { status: 'completed', outputText: 'done', output: 'done', durationMs: 0 } }]);
+  assert.deepEqual(rowsOf(events), ['tool-call:bGIgTygkK', 'tool-result:bGIgTygkK']);
+  assert.equal(events.some((e) => e.kind === 'tool-progress'), false, 'vibe streams no progress, so none is invented');
+});

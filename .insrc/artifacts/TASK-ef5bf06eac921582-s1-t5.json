@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-216c2c87-d9d8-424b-b893-ca19a21ba0dc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:47:09.789Z",
+    "epicCreatedAt": "2026-12-11T15:30:21.463Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ef5bf06eac921582",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Observer gate by identity, bounded legacy fallback, Stop verified",
+      "parent": {
+        "entityId": "STORY-ef5bf06eac921582-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ef5bf06eac921582-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "67785aa8c6441ea243e5310328f6115ad416df56f0531dfcaba11010c20255e1",
+        "at": "2026-12-11T15:47:09.793Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:47:09.795Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Observer gate by identity, bounded legacy fallback, Stop verified",
+    "summary": "In the detached-chat observer (vscode-plugin/src/chat/chat-panel.ts:864) pass the recorded owner identity to isAlive; for token-less records, treat the owner as departed only when the CLI is verifiably departed (liveTurn.pid with startedAt) and the session has been idle for at least 2 x the configured observer interval (observerTimerMs, default 60 s). Add hostStartedAt to ChatPanelHostDeps and pass it to the lifecycle. Same-window and recoverCli pid comparisons stay unchanged. Verify the Stop path (vscode-plugin/src/chat/chat-panel.ts:3728-3733) end to end; if Stop needs its own change beyond the follow gate, record it as a deviation.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Observer finalizes a detached turn whose owner pid is held by a different identity (status done, liveTurn cleared, checkpoint advanced) (ac1).",
+      "Observer leaves a turn alone while the owner identity matches (ac1).",
+      "Legacy record with a dead CLI finalizes only after 2 x observerTimerMs of inactivity, not before; the test uses a shortened observerTimerMs (ac4).",
+      "Stop on a detached turn whose owner identity is departed and whose CLI is dead ends the turn (status leaves 'working') without the 'Could not confirm that the process stopped' loop (ac2)."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "chat-panel observer: finalizes a detached turn whose owner pid is held by a different live identity (status done, liveTurn cleared, checkpoint advanced)"
+      },
+      {
+        "level": "integration",
+        "name": "chat-panel observer: leaves a detached turn alone while its owner identity still matches"
+      },
+      {
+        "level": "integration",
+        "name": "chat-panel observer: a legacy liveTurn (no ownerHostStartedAt) with a verifiably dead CLI is finalized only after the grace period, not before"
+      },
+      {
+        "level": "integration",
+        "name": "chat-panel Stop: a detached turn with a departed owner identity and dead CLI ends without the 'Could not confirm' loop"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

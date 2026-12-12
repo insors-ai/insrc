@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 8,
+        "contentHash": "db5591fda8eeaf3eeaef75f7a19c251d0506b2f3d0638f3dbd0b9507d8417e87",
+        "at": "2026-12-11T16:14:29.741Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-2135d259-47ab-4102-bd3c-b9d94262dd6b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:48:53.263Z",
+    "epicCreatedAt": "2026-12-11T15:30:21.463Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ef5bf06eac921582",
+    "storyId": "s1",
+    "revision": 8,
+    "updatedAt": "2026-12-11T16:13:48.634Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "lld-approved-bugfix-issue-056392991699e275-recover"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": false
+      }
+    ],
+    "summary": "extension.ts captures this window's pid-bound identity once (one warning when unreadable) and passes it with process.pid, plus the identity-aware isAlive, to createChatPanelHost and createFileSessionLocks; the chat queue's liveness check is unchanged. Smoke evidence: `npm run build` (sync-assets, manifest check, tsc -p tsconfig.json, tsc -p tsconfig.webview.json) and `npm run bundle` succeed (\"bundled -> out/extension.js and out/uninstall.js (CJS)\"); the bundled out/extension.js loads under Node with a stubbed vscode module, exports activate/deactivate, and contains captureOwnerIdentity, chatHostStartedAt, chatOwnerIsAlive and readProcessIdentity with the /proc boot_id read. Not exercised: activate() inside a real VS Code extension host. The build's asset sync regenerated vscode-plugin/assets/insrc-daemon-install.sh from unrelated uncommitted src/ edits; it was restored and is not part of this story. Three extension-chat-wiring tests fail on the committed extension.ts independent of this story (regex predates the repoKey argument).",
+    "testRecord": {
+      "md": "docs/standalone/lld-approved-bugfix-issue-056392991699e275-recover-E20261211ef5bf06e/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-queue-setup.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-lock.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/turn-lifecycle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/turn-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/extension.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-11T16:13:48.634Z"
+      }
+    ],
+    "commit": "b31637e18"
+  },
+  "citations": []
+}

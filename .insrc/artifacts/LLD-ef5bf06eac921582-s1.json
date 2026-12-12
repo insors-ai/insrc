@@ -28,7 +28,7 @@
     "standalone": true,
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 1,
         "contentHash": "f78869208a748c11a788e3ee98a67db35fcb38840afc87a3340cdfcec17e54b8",
@@ -39,7 +39,16 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:38:11.490Z"
+      }
     },
     "revision": 1,
     "questionResolutions": {
@@ -57,7 +66,13 @@
         "rationale": "User accepted ac1-ac5 as derived from the approved ISSUE fix intent; ac6 (pid-bound identity) added by the resolution of q555d27ca.",
         "resolvedAt": "2026-12-11T15:36:38.953Z"
       }
-    }
+    },
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "6ee69e9dd6b7fbad0a19e181591215ea363e070e"
   },
   "body": {
     "hldContextSlice": {

@@ -48,7 +48,7 @@ const schema = [
     UNIQUE(session_id,resolution_id))`,
   `CREATE TABLE qa_attempts (outcome_key TEXT NOT NULL, attempt_id TEXT NOT NULL, recovery_id TEXT,
     binding_hash TEXT NOT NULL, binding_json TEXT, closure_proof_json TEXT, state TEXT NOT NULL CHECK(state IN ('reserved','spawned','completed','failed','unknown','skipped')),
-    dispatch_receipt_json TEXT, process_receipt_json TEXT, result_receipt_json TEXT, PRIMARY KEY(outcome_key,attempt_id), UNIQUE(outcome_key,recovery_id))`,
+    dispatch_receipt_json TEXT, native_receipts_json TEXT, next_candidate_json TEXT, chain_terminal_json TEXT, process_receipt_json TEXT, result_receipt_json TEXT, PRIMARY KEY(outcome_key,attempt_id), UNIQUE(outcome_key,recovery_id))`,
   `CREATE TABLE qa_controls (session_id TEXT NOT NULL, current_session_id TEXT UNIQUE, recovery_id TEXT PRIMARY KEY, owner_epoch TEXT NOT NULL,
     command_json TEXT NOT NULL, owner_json TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('claimed','checking','stopping','saving','settled','failed','unknown')), process_proof_json TEXT, operation_json TEXT, binding_json TEXT, restart_selection_json TEXT, restart_preparation_json TEXT, result_json TEXT, CHECK(current_session_id IS NULL OR current_session_id=session_id))`,
   `CREATE TABLE qa_transfers (recovery_id TEXT PRIMARY KEY, from_session_id TEXT NOT NULL, to_session_id TEXT NOT NULL UNIQUE,

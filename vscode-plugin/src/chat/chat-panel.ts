@@ -1,3 +1,5 @@
+import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
+import { qaMetadataJson } from './qa-origin-binding.js';
 import type { QaProducerHooks } from './qa-producer-coordinator.js';
 /**
  * Story E20260925edb76e2e:S003 / t3 — the terminal chat panel host.
@@ -510,7 +512,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // Epic E20261014613abdb3 Story S001: the queued message this window is running, and what its
   // turns (the message's own and its continuations) have reported so far.
   interface QueuedRun {
-    readonly message: QueuedMessage;
+    readonly message: QueuedMessage | { readonly kind: 'qa-continuation'; readonly key: string; readonly sessionId: string; readonly turnId: string; readonly attempts: 0; readonly seq?: undefined };
     readonly session: ChatSession;
     readonly onSpawn: (cli: QueuedCliIdentity) => void;
     readonly producer?: QaProducerHooks | undefined;
@@ -3301,13 +3303,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const s = opts?.session ?? session; // t6: a follow-up fallback may target a non-selected chat
     if ((typed === '' && files.length === 0) || s === undefined) return; // empty submit is a no-op
     const rt = runtimeOf(s);
-    if (!runCatalogReady && (s.model || s.effort)) {
+    const source = rt.queued?.producer?.intent;
+    if (!source && !runCatalogReady && (s.model || s.effort)) {
       const message = 'Model catalog unavailable. Reopen the model picker to retry or choose the default model.';
       if (rt.queued !== undefined) rt.queued.error = message;
       postLive(s, { kind: 'error', turnId: pendingTurnId, message }, undefined, false);
       return;
     }
-    const runCfg = reconcileSessionConfig(s);
+    const runCfg = source?.runConfig ?? reconcileSessionConfig(s);
     if (s === session) postRunConfig(s);
     const governor = rt.governor;
     // The stored row keeps the user's own words; the paths are named only in what the CLI is sent.
@@ -3376,12 +3379,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         q.waitTimer = undefined;
       }
     }
-    const source = q?.producer?.intent;
     if (source && source.provider !== s.provider) throw Error('Q&A producer provider changed before native launch');
     const sourceResume = q?.spawned ? s.nativeSessionId : source?.resumeSessionId;
     const req = source ? { provider: source.provider, prompt, cwd: source.cwd, permissionMode: source.permissionMode, ...source.runConfig, ...grant, ...readable,
       ...(sourceResume ? { resume: { provider: source.provider, nativeSessionId: sourceResume } } : {}),
-      ...(!q?.spawned ? { qa: { version: 1 as const, originTurnId: q!.producer!.originTurnId } } : {}) }
+      ...(!q?.spawned ? { qa: { version: 1 as const, originTurnId: q!.producer!.originTurnId, ...('kind' in q!.message ? { stdin: true as const } : {}) } } : q && 'kind' in q.message ? { qa: { version: 1 as const, stdin: true as const } } : {}) }
       : s.nativeSessionId !== undefined
       ? { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable, resume: { provider: s.provider, nativeSessionId: s.nativeSessionId } }
       : { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable };
@@ -3392,6 +3394,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     let spawned = false;
     const releaseWriter = (): void => { if (rt.writer === writer) rt.writer = undefined; };
     const sink: TurnSink = {
+      ...(q?.producer ? { waitOnly: true } : {}),
       // MR3: checked by the lifecycle immediately before the CLI spawns; false ends the turn without spawning
       ...((opts?.shouldSpawn || q?.producer) ? { shouldSpawn: (turnId?: string) => (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
       onSpawn: (cli) => {
@@ -4155,12 +4158,53 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * click), and starts the turn as a typed message would; it resolves once that turn and its
    * continuations have ended.
    */
+  const refreshQaSession = (sessionId: string): void => {
+    const rt = runtimes.get(sessionId); if (!rt || disposed) return;
+    const fresh = deps.store.get(sessionId); if (fresh) rt.session.transcript = [...fresh.transcript];
+    if (session === rt.session) postRestored(rt.session);
+  };
   const queueRunner: QueuedTurnRunner = {
+    qaCanonicalChanged: refreshQaSession,
+    qaProducerFinished(sessionId, turnId) { const rt = runtimes.get(sessionId); if (rt?.producer?.originTurnId === turnId) rt.producer = undefined; },
+    runQa(packet, hooks) {
+      const grant = takeQaDispatchGrant(packet);
+      if (!grant?.current()) return Promise.resolve({ kind: 'failed', error: 'Q&A outcome has no current native dispatch grant', acted: true });
+      const { data } = grant, { binding, token, item, record } = data;
+      const intent = { ...binding.intent, resumeSessionId: binding.nativeSessionId };
+      if (hooks.originTurnId !== token.turnId || qaMetadataJson(hooks.intent) !== qaMetadataJson(intent)) return Promise.resolve({ kind: 'failed', error: 'Q&A source binding conflict', acted: true });
+      const producer: QaProducerHooks = Object.freeze({ ...hooks, intent: Object.freeze({ ...intent, runConfig: Object.freeze({ ...intent.runConfig }) }), shouldSpawn: (turnId?: string) => grant.current() && hooks.shouldSpawn(turnId) });
+      return new Promise<TurnOutcome>(resolve => {
+        let rt: SessionRuntime | undefined;
+        void (async () => {
+          if (channel === undefined) hostOpen(); await whenReady();
+          if (!grant.current()) return resolve({ kind: 'stopped', reason: 'Q&A execution ownership changed' });
+          const saved = runtimes.get(token.sessionId)?.session ?? deps.store.get(token.sessionId);
+          if (!saved) return resolve({ kind: 'failed', error: 'The Q&A chat is unavailable', acted: true });
+          rt = runtimeOf(saved);
+          if (rt.queued || rt.turns.busy()) return resolve({ kind: 'failed', error: 'This chat already owns execution work', acted: true });
+          // Replacement-family bindings can only come from the separately verified
+          // explicit restart receipt. Browser model controls cannot provide one.
+          if (rt.session.provider !== intent.provider) {
+            const prior = rt;
+            const replacement: ChatSession = { ...prior.session, provider: intent.provider, model: intent.runConfig.model, effort: intent.runConfig.effort, nativeSessionId: binding.nativeSessionId };
+            deps.store.save(replacement); prior.turns.invalidate(); runtimes.delete(token.sessionId); rt = runtimeOf(replacement);
+            if (session === prior.session) { session = rt.session; postRunConfig(rt.session); }
+          }
+          if (rt.approvals.head() || rt.pendingSelections.size) return resolve({ kind: 'failed', error: 'A prior permission interaction still needs attention', acted: true });
+          rt.approvals.clear(); persistQueueSnapshot(rt); // no per-turn grant chain crosses into a Q&A response
+          rt.session.nativeSessionId = binding.nativeSessionId;
+          rt.producer = producer;
+          rt.queued = { message: { kind: 'qa-continuation', key: item.key, sessionId: token.sessionId, turnId: token.turnId, attempts: 0 }, session: rt.session, producer,
+            onSpawn: cli => producer.spawn(cli), onWaiting: undefined, waiting: undefined, turns: 0, spawned: false, lastCli: undefined, terminal: undefined, error: undefined, acted: false, stopped: false, viewLost: false, waitTimer: undefined, resolve };
+          const prompt = 'User response to the structured question group (data, not a tool permission or artifact approval):\n' + qaMetadataJson({ version: 1, kind: 'insrc:qa-response', request: record.request, response: item.response });
+          await runTurn(prompt, undefined, { session: rt.session, suppressEcho: true, skipUserRow: true });
+          if (rt.queued?.message.turnId === token.turnId && rt.queued.turns === 0 && !rt.queued.spawned && rt.queued.terminal === undefined) settleQueued(rt);
+        })().catch(error => { if (rt?.queued?.message.turnId === token.turnId) rt.queued = undefined; resolve({ kind: 'failed', error: error instanceof Error ? error.message : String(error), acted: true }); });
+      });
+    },
     qaFinished(message) { const rt = runtimes.get(message.sessionId); if (rt?.producer?.originTurnId === message.turnId) rt.producer = undefined; },
     qaPending(message) {
-      const rt = runtimes.get(message.sessionId); if (!rt || disposed) return;
-      const fresh = deps.store.get(message.sessionId); if (fresh) rt.session.transcript = [...fresh.transcript];
-      if (session === rt.session) postRestored(rt.session);
+      refreshQaSession(message.sessionId);
     },
     recoverCli(lease) {
       const live = deps.store.get(lease.sessionId)?.liveTurn;

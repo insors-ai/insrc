@@ -2,10 +2,11 @@
  * renderer request, establish source identity. Canonical IO lives outside SQLite. */
 import type { QaIdentity, QaRequestV1 } from '../../../src/shared/chat-qa.js';
 import { validateQaRequest } from '../../../src/shared/chat-qa-validation.js';
-import type { LeaseToken, SqliteDatabase } from './chat-queue-store.js';
+import type { SqliteDatabase } from './chat-queue-store.js';
 import { qaMetadataHash, qaMetadataJson, readQaProducerIntent, readQaOriginBinding } from './qa-origin-binding.js';
 import { qaNativeChildReceipt } from './qa-native-child.js';
 import type { QaChildReceipt, QaNativeChild } from './qa-native-child.js';
+import type { QaProducerToken } from './qa-queue-gates.js';
 import { qaGateId } from './qa-queue-gates.js';
 import { observeProcess } from './session-lock.js';
 import type { TurnEvent } from './stream-events.js';
@@ -13,27 +14,28 @@ import type { QaScopeState } from './qa-execution-scope.js';
 export interface QaStagedCandidate { readonly identity: QaIdentity; readonly request: QaRequestV1; readonly source: QaChildReceipt }
 export interface QaProducerState { readonly candidate?: QaStagedCandidate; readonly issue?: string; readonly terminal?: Extract<TurnEvent, { kind: 'done' }>; readonly source?: QaChildReceipt }
 export interface QaProducerLedger {
-  current(token: LeaseToken): boolean;
-  stage(token: LeaseToken, event: Extract<TurnEvent, { kind: 'qa-request-candidate' }>, child: QaNativeChild): boolean;
-  admitted(token: LeaseToken, identity: QaIdentity): boolean;
-  terminal(token: LeaseToken, event: Extract<TurnEvent, { kind: 'done' }>, child: QaNativeChild): boolean;
-  attention(token: LeaseToken, code: string): void;
-  read(token: LeaseToken): QaProducerState | undefined;
+  current(token: QaProducerToken): boolean;
+  stage(token: QaProducerToken, event: Extract<TurnEvent, { kind: 'qa-request-candidate' }>, child: QaNativeChild): boolean;
+  admitted(token: QaProducerToken, identity: QaIdentity): boolean;
+  terminal(token: QaProducerToken, event: Extract<TurnEvent, { kind: 'done' }>, child: QaNativeChild): boolean;
+  attention(token: QaProducerToken, code: string): void;
+  read(token: QaProducerToken): QaProducerState | undefined;
 }
 export function createQaProducerLedger(db: SqliteDatabase, repoKey: string, write: <T>(work: () => T) => T): QaProducerLedger {
-  const row = (token: LeaseToken) => db.prepare('SELECT * FROM qa_gates WHERE session_id=? AND producer_epoch=?').get(token.sessionId, token.epoch);
-  const current = (token: LeaseToken): boolean => {
+  const row = (token: QaProducerToken) => db.prepare('SELECT * FROM qa_gates WHERE session_id=? AND producer_epoch=?').get(token.sessionId, token.epoch);
+  const current = (token: QaProducerToken): boolean => {
     const lease = db.prepare('SELECT * FROM session_leases WHERE session_id=?').get(token.sessionId), gate = row(token), native = observeProcess(process.pid);
-    return native.kind === 'present' && lease?.['pid'] === process.pid && lease['pid_started_at'] === native.startedAt && lease['epoch'] === token.epoch && lease['seq'] === token.seq &&
+    return native.kind === 'present' && lease?.['pid'] === process.pid && lease['pid_started_at'] === native.startedAt && lease['epoch'] === token.epoch && ('seq' in token ? lease['seq'] === token.seq : lease['continuation_key'] === token.continuationKey && gate?.['origin_turn_id'] === token.originTurnId &&
+      !!db.prepare("SELECT key FROM qa_continuations WHERE key=? AND claim_epoch=? AND launch_stage='completed'").get(token.continuationKey, token.epoch)) &&
       gate?.['control_epoch'] == null && gate?.['origin_intent_json'] != null && ['producer','pending','needs-attention'].includes(String(gate['stage']));
   };
-  const source = (token: LeaseToken, child: QaNativeChild): QaChildReceipt | undefined => {
+  const source = (token: QaProducerToken, child: QaNativeChild): QaChildReceipt | undefined => {
     const receipt = qaNativeChildReceipt(child), gate = row(token), lease = db.prepare('SELECT process_scope_json FROM session_leases WHERE session_id=?').get(token.sessionId);
     if (!receipt?.cursor || receipt.cursor.sessionId !== token.sessionId || receipt.cursor.turnId !== gate?.['origin_turn_id'] || !lease?.['process_scope_json']) return undefined;
     const scope = JSON.parse(String(lease['process_scope_json'])) as QaScopeState;
     return scope.epoch === token.epoch && scope.children.some(r => qaMetadataJson(r) === qaMetadataJson(receipt)) ? receipt : undefined;
   };
-  const attention = (token: LeaseToken, code: string): void => {
+  const attention = (token: QaProducerToken, code: string): void => {
     if (!current(token)) return;
     db.prepare("UPDATE qa_gates SET producer_issue=COALESCE(producer_issue,?),stage='needs-attention' WHERE session_id=? AND producer_epoch=?")
       .run(/^[a-z-]{1,64}$/.test(code) ? code : 'invalid-source', token.sessionId, token.epoch);

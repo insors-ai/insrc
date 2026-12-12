@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { basename, join } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import type { QaMutationResult, QaOutcome, QaRecord, QaRecoveryAuthorization, QaRecoveryCommit } from '../../../../src/shared/chat-qa.js';
+import type { QaMutationResult, QaOutcome, QaRequestV1, QaRecord, QaRecoveryAuthorization, QaRecoveryCommit } from '../../../../src/shared/chat-qa.js';
 import { qaQueueFixture } from './qa-queue-fixture.js';
 import { qaPending } from './qa-session-fixture.js';
 import { createChatQueueStore, QUEUE_RECORD_BOUND, sessionQueueWait } from '../chat-queue-store.js';
@@ -26,11 +26,11 @@ export async function runningChild() {
   const observation = observeProcess(child.pid); assert.equal(observation.kind, 'present'); if (observation.kind !== 'present') throw Error('native child unavailable');
   return { pid: child.pid, startedAt: observation.startedAt, async exit() { if (child.exitCode === null) child.stdin!.end('exit'); await closed; } };
 }
-export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: boolean; outcome?: QaOutcome } = {}) {
+export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: boolean; outcome?: QaOutcome; request?: QaRequestV1 } = {}) {
   const f = qaQueueFixture(), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
   const observed = observeProcess(process.pid); assert.equal(observed.kind, 'present'); if (observed.kind !== 'present') throw Error('native owner unavailable');
   const claim = { windowKey: 'A', pid: process.pid, pidStartedAt: observed.startedAt }; a.presence(claim);
-  const pending = qaPending({ repoKey: basename(f.path, '.sqlite'), sessionId: 'chat' }), identity = pending.identity;
+  const pending = qaPending({ repoKey: basename(f.path, '.sqlite'), sessionId: 'chat' }), identity = { ...pending.identity, ...(options.request ? { requestId: options.request.id, requestHash: qaMetadataHash(options.request) } : {}) };
   const intent: QaProducerIntent = { provider: 'codex', cwd: f.workspaceRoot, runConfig: { model: 'original', effort: 'high' }, permissionMode: 'manual' }, hash = qaMetadataHash(intent);
   const row = a.enqueue({ key: 'chat::origin', sessionId: 'chat', turnId: 'origin', windowKey: 'A', origin: 'typed', text: 'ask', attachments: [] }); assert.ok(row.ok);
   const token = a.acknowledge(row.message.seq, claim, hash); assert.ok(token);
@@ -50,14 +50,15 @@ export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: 
   producerScope.seal(); const nativeProducerProof = producerScope.status().proof; assert.ok(nativeProducerProof);
   assert.equal(a.qaRecovery!.producerProof(token, nativeProducerProof), true);
   const root = f.localRoot, lockRoot = join(f.home, 'chat-file-locks');
-  const sessions = createFileChatSessionStore({ root, lockRoot, repoKey: identity.repoKey, genId: () => identity.sessionId }); sessions.create('codex');
+  let created = 0;
+  const sessions = createFileChatSessionStore({ root, lockRoot, repoKey: identity.repoKey, genId: () => created++ === 0 ? identity.sessionId : 'draft-' + created }); sessions.create('codex');
   const paths = sessionPaths(root, identity.sessionId), auth = new Map<string, QaRecoveryAuthorization>(), commands = new Map<string, QaRecoveryCommit>();
   const bind = createQaV2FileBinding({ root, lockRoot, paths, fs: nodeSessionFilesFs, context: {
     identity, qaVersion: 2, currentViewGeneration: () => 1, owns: t => t === 'owner', verifiesProducer: () => true,
     authorizeRecovery: r => auth.get(r.recoveryId),
   }, recoveryHistory: () => ({ commands, attemptIds: a.qaOutcomes!.read(qaOutcomeKey(identity, 'decision'))?.attempts.map(x => x.attemptId) ?? [] }) });
   const proof = { originTurnId: 'origin', nativeSessionId: 'actual-native', terminalObserved: true, processExitVerified: true };
-  let record = saved(await bind.commitHost({ kind: 'admit', identity, request: pending.request, proof }));
+  let record = saved(await bind.commitHost({ kind: 'admit', identity, request: options.request ?? pending.request, proof }));
   if (options.activate !== false) record = saved(await bind.commitHost({ kind: 'activate', identity, expectedRevision: 0, proof }));
   const terminal = { kind: 'done' as const, turnId: 'origin', sessionId: 'actual-native', ok: true };
   assert.equal(a.qa!.settleProducer(token, hash, { kind: 'pending', identity, proof, terminal }), false, 'a captured origin requires its actual source cursor');

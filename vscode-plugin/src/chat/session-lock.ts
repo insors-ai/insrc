@@ -47,6 +47,8 @@ export interface SessionLease {
 export interface AcquireOptions {
   /** How long to wait for the holder before stopping it. */
   readonly timeoutMs: number;
+  /** Q&A dispatch may wait, but never stop/replace an existing holder or fall back to a weaker lock. */
+  readonly waitOnly?: boolean | undefined;
   /** Called once when the acquire has to wait. */
   readonly onWaiting?: (() => void) | undefined;
   /** Aborting it drops the wait (rejects with LockWaitAborted) without stopping anything. */
@@ -222,6 +224,7 @@ export function createMemorySessionLocks(deps: MemorySessionLocksDeps = {}): Ses
         const onAbort = (): void => waiter.reject(new LockWaitAborted(sessionId));
         const onTimeout = (): void => {
           if (waiters.get(sessionId) !== waiter) return;
+          if (opts.waitOnly) return waiter.reject(new LockWaitAborted(sessionId));
           const holder = holders.get(sessionId);
           if (holder === undefined) return waiter.grant();
           const takeOver = (): void => {
@@ -522,6 +525,14 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
       const dropSidecar = async (): Promise<void> => {
         if (parsed !== undefined && parsed.token !== '') await deps.fs.unlink(sidecarOf(file, parsed.token)).catch(() => {});
       };
+      if (opts.waitOnly) {
+        // Even a malformed/stale-looking file is not authority to steal a Q&A
+        // execution lifetime. Its verified owner/recovery must remove it.
+        onWaiting();
+        if (now() >= deadline) throw new LockWaitAborted(sessionId);
+        await sleep(Math.min(pollMs, Math.max(0, deadline - now())), opts.signal);
+        continue;
+      }
       if (rec === undefined || !holderAlive(rec)) {
         log.warn(`[chat-lock] session ${sessionId}: replacing a stale lock file`);
         await unlinkIfUnchanged(file, text);
@@ -601,7 +612,7 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
       try {
         await claimFile(sessionId, token, deadline, opts, onWaiting);
       } catch (e) {
-        if (e instanceof LockWaitAborted) {
+        if (opts.waitOnly || e instanceof LockWaitAborted) {
           inner.release();
           throw e;
         }

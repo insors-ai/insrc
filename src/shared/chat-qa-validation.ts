@@ -23,16 +23,18 @@ const wellFormed = (s: string): boolean => {
 };
 
 /** Bound work before schema traversal; never invoke getters/toJSON or serialize a cycle. */
-export function qaCanonicalJson(input: unknown, rejectUndefined = false): QaValidation<string> {
+/** Wire callers use the fixed default. Trusted host aggregates can carry several
+ * independently validated components without imposing a second wire envelope. */
+export function qaCanonicalJson(input: unknown, rejectUndefined = false, maximumBytes: number = QA_LIMITS.payloadBytes): QaValidation<string> {
   const chunks: string[] = [], ancestors = new Set<object>();
   let length = 0;
   const append = (s: string): void => {
     length += bytes(s);
-    if (length > QA_LIMITS.payloadBytes) throw 'size-limit';
+    if (length > maximumBytes) throw 'size-limit';
     chunks.push(s);
   };
   const string = (s: string): void => {
-    if (s.length > QA_LIMITS.payloadBytes) throw 'size-limit';
+    if (s.length > maximumBytes) throw 'size-limit';
     if (!wellFormed(s)) throw 'invalid-configuration';
     append(JSON.stringify(s));
   };

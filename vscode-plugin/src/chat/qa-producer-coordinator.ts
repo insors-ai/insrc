@@ -1,7 +1,8 @@
 /** Host-owned producer lifetime. Native work is retained across view/observer
  * deadlines; publishing a candidate never grants a renderer write capability. */
 import type { QaMemoryContext, QaProducerProof } from '../../../src/shared/chat-qa.js';
-import type { LeaseToken, SessionQueueStore, TurnOutcome } from './chat-queue-store.js';
+import type { SessionQueueStore, TurnOutcome } from './chat-queue-store.js';
+import type { QaProducerToken } from './qa-queue-gates.js';
 import type { QaProducerIntent } from './qa-origin-binding.js';
 import { qaMetadataHash, qaMetadataJson } from './qa-origin-binding.js';
 import { qaNativeChildReceipt } from './qa-native-child.js';
@@ -24,12 +25,13 @@ export interface QaProducerCoordinator {
   settle(outcome: TurnOutcome): Promise<'waiting' | 'pending' | 'cleared' | 'attention'>;
 }
 export function createQaProducerCoordinator(input: {
-  readonly store: SessionQueueStore; readonly token: LeaseToken; readonly intent: QaProducerIntent;
-  readonly capability: QaSessionCapability; readonly originTurnId: string; readonly changed?: (() => void) | undefined;
+  readonly store: SessionQueueStore; readonly token: QaProducerToken; readonly intent: QaProducerIntent;
+  readonly capability: QaSessionCapability; readonly originTurnId: string; readonly scope?: QaExecutionScope | undefined;
+  readonly observed?: { child: QaNativeChild; candidate: Extract<TurnEvent,{kind:'qa-request-candidate'}>; terminal: Extract<TurnEvent,{kind:'done'}> } | undefined; readonly changed?: (() => void) | undefined;
 }): QaProducerCoordinator {
   const { store, token, originTurnId, capability } = input, producer = store.qaProducer, gates = store.qa;
-  if (!producer || !gates || !store.qaControls || !store.qaRecovery || !gates.captureOrigin(token, input.intent)) throw Error('Producer reservation has no captured native origin');
-  const scope: QaExecutionScope | undefined = store.qaControls.openExecution(token); if (!scope) throw Error('Producer has no native execution scope');
+  if (!producer || !gates || !store.qaControls || !store.qaRecovery || ('seq' in token ? !gates.captureOrigin(token, input.intent) : !producer.current(token) || gates.read(token.sessionId)?.providerBindingHash !== qaMetadataHash(input.intent))) throw Error('Producer reservation has no captured native origin');
+  const scope: QaExecutionScope | undefined = input.scope ?? store.qaControls.openExecution(token); if (!scope) throw Error('Producer has no native execution scope');
   const intent = Object.freeze({ ...input.intent, runConfig: Object.freeze({ ...input.intent.runConfig }) }), bindingHash = qaMetadataHash(intent);
   const tickets = new Map<string, string>(), children = new Map<string, QaNativeChild>();
   let flight: Promise<'waiting' | 'pending' | 'cleared' | 'attention'> | undefined;
@@ -62,6 +64,13 @@ export function createQaProducerCoordinator(input: {
       input.changed?.();
     },
   });
+  if (input.observed) {
+    const receipt = qaNativeChildReceipt(input.observed.child);
+    if (!receipt || !scope.snapshot().children.some(child => qaMetadataJson(child) === qaMetadataJson(receipt))) throw Error('Transferred producer has no actual owned native source');
+    children.set(originTurnId, input.observed.child);
+    producer.stage(token, input.observed.candidate, input.observed.child);
+    producer.terminal(token, input.observed.terminal, input.observed.child);
+  }
   const reconcile = async (outcome: TurnOutcome): Promise<'waiting' | 'pending' | 'cleared' | 'attention'> => {
     scope.seal(); const processProof = scope.status().proof; if (!processProof) return 'waiting';
     // Retain closure even for malformed/failed producer work, enabling safe discard.
@@ -76,6 +85,7 @@ export function createQaProducerCoordinator(input: {
     if (terminal.turnId !== originTurnId || !terminal.ok || terminal.replayUnsafe || !terminal.sessionId || cursor.sessionId !== token.sessionId || cursor.turnId !== originTurnId) return 'attention';
     const proof: QaProducerProof = { originTurnId, nativeSessionId: terminal.sessionId, terminalObserved: true, processExitVerified: true };
     if (!state.candidate) {
+      if (!('seq' in token)) return 'attention';
       return gates.settleProducer(token, bindingHash, { kind: 'no-request', proof, terminal }) ? 'cleared' : 'attention';
     }
     const { identity, request, source } = state.candidate;

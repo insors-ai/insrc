@@ -17,8 +17,9 @@ export interface QaOriginBinding {
   readonly producerEpoch: string;
   readonly cursor: SegmentCursor;
 }
+/** Bounded host aggregate; request/draft/response validation retains its own 256KiB limit. */
 export function qaMetadataJson(value: unknown): string {
-  const result = qaCanonicalJson(value, true);
+  const result = qaCanonicalJson(value, true, 4 * 1024 * 1024);
   if (!result.ok) throw Error('Invalid Q&A metadata');
   return result.value;
 }

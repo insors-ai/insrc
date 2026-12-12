@@ -587,3 +587,39 @@ test('the lock file is never rewritten after it is created; holder details live 
   assert.deepEqual(readdirSync(dir), [], 'no lock file or sidecar left');
   assert.deepEqual(l.error, [], 'no false error');
 });
+
+test('Q&A wait-only acquisition never stops or steals a holder on deadline', async () => {
+  const memory = createMemorySessionLocks(), holder = await memory.acquire('qa', { timeoutMs: 60000 }), process = fakeLiveProc(8800, 'never');
+  holder.attach(process);
+  await assert.rejects(memory.acquire('qa', { timeoutMs: 10, waitOnly: true }), LockWaitAborted);
+  assert.deepEqual(process.signals, []);
+  const waiting = track(memory.acquire('qa', { timeoutMs: 1000, waitOnly: true }));
+  await tick(15); assert.equal(waiting.state(), 'pending');
+  process.exitNow(); await waitFor(() => waiting.state() === 'granted'); waiting.value()!.release();
+
+  const dir = lockDir(), table = procTable();
+  const locks = createFileSessionLocks({ fs: fsp, lockDir: dir, hostPid: 2, pollMs: 2, ...table.deps });
+  try {
+    for (const record of ['damaged', JSON.stringify({ sessionId: 'qa', cliPid: 9911, hostPid: 9922, startedAt: 1 })]) {
+      const file = join(dir, 'qa.lock'); writeFileSync(file, record);
+      await assert.rejects(locks.acquire('qa', { timeoutMs: 10, waitOnly: true }), LockWaitAborted);
+      assert.equal(readFileSync(file, 'utf8'), record, 'absence from a process table is not authority to erase lock evidence');
+      assert.deepEqual(table.signals, []);
+      await fsp.unlink(file);
+    }
+    const free = await locks.acquire('qa', { timeoutMs: 100, waitOnly: true }); free.release();
+    await waitFor(() => !existsSync(join(dir, 'qa.lock')));
+  } finally { await fsp.rm(dir, { recursive: true, force: true }); }
+});
+
+test('Q&A wait-only file locking fails closed instead of falling back to memory', async () => {
+  const dir = lockDir(), blocker = join(dir, 'blocked'); writeFileSync(blocker, '');
+  try {
+    const locks = createFileSessionLocks({ fs: fsp, lockDir: join(blocker, 'locks'), hostPid: 2 });
+    await assert.rejects(locks.acquire('qa', { timeoutMs: 10, waitOnly: true }));
+    // A failed strict attempt must also retire its unissued local reservation.
+    await fsp.unlink(blocker); await fsp.mkdir(blocker);
+    const admitted = await locks.acquire('qa', { timeoutMs: 100, waitOnly: true }); admitted.release();
+    await waitFor(() => !existsSync(join(blocker, 'locks', 'qa.lock')));
+  } finally { await fsp.rm(dir, { recursive: true, force: true }); }
+});

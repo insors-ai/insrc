@@ -97,6 +97,8 @@ export interface SpawnedCli {
 
 /** The panel's side of a live turn. Called only while the turn is current. */
 export interface TurnSink {
+  /** Qualified Q&A work never uses lock timeout takeover or weaker file-lock fallback. */
+  readonly waitOnly?: boolean | undefined;
   /**
    * MR3 (manual code review of E202611031bd72813:S001): checked immediately BEFORE the CLI
    * spawns; when it returns false the turn ends without spawning (the lease is released), so a
@@ -354,6 +356,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     try {
       lease = await deps.locks.acquire(s.id, {
         timeoutMs: deps.lockTimeoutMs(),
+        ...(sink.waitOnly ? { waitOnly: true } : {}),
         signal: ctl.signal,
         onWaiting: () => {
           log.warn(`[chat] session ${s.id}: waiting for the previous turn's process to exit`);

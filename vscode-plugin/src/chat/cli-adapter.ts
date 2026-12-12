@@ -98,7 +98,7 @@ export interface TurnRequest {
   readonly model?: string | undefined;
   readonly effort?: string | undefined;
   /** S001 development/test opt-in only. Production callers leave this absent until S004. */
-  readonly qa?: { readonly version: 1; readonly originTurnId?: string } | undefined;
+  readonly qa?: { readonly version: 1; readonly originTurnId?: string; readonly stdin?: true } | undefined;
 }
 
 /** The started CLI process of a turn, handed to the caller so it can tie a session lease to it. */
@@ -1043,8 +1043,9 @@ const codexMapper: ProviderMapper = {
       ...(req.model !== undefined && req.model !== '' ? ['-m', req.model] : []),
       ...(req.effort !== undefined && req.effort !== '' ? ['-c', `model_reasoning_effort=${req.effort}`] : []),
     ];
-    if (req.resume) return ['exec', 'resume', req.resume.nativeSessionId, '--json', ...auto, ...runCfg, '--', req.prompt];
-    return ['exec', '--json', ...auto, ...runCfg, '--', req.prompt];
+    const prompt = req.qa?.stdin ? '-' : req.prompt;
+    if (req.resume) return ['exec', 'resume', req.resume.nativeSessionId, '--json', ...auto, ...runCfg, '--', prompt];
+    return ['exec', '--json', ...auto, ...runCfg, '--', prompt];
   },
   mapLine(line: string, turnId: string, state: TurnState): TurnEvent[] {
     const trimmed = line.trim();
@@ -1486,12 +1487,13 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     // properly fixed by t10's re-decode-on-reattach, not this Task's own scope).
     let resolveDecodeSettled!: () => void;
     const decodeSettled = new Promise<void>((res) => { resolveDecodeSettled = res; });
+    const isCodexQaStdin = mapper.id === 'codex' && effectiveReq.qa?.stdin === true;
     let proc: SpawnedProcess;
     try {
       proc = deps.spawn(BINARY[mapper.id], mapper.buildArgs(effectiveReq, vibeOutputDir), {
         cwd: effectiveReq.cwd,
         ...(output !== undefined ? { output } : {}),
-        ...(mapper.inputIsPrompt === true ? { closeInput: true } : {}),
+        ...(mapper.inputIsPrompt === true && !isCodexQaStdin ? { closeInput: true } : {}),
         ...(ollama !== undefined
           ? { env: ollamaClaudeEnv(process.env, ollama.host) }
           : mapper.envFor !== undefined ? (() => { const env = mapper.envFor!(effectiveReq); return env !== undefined ? { env } : {}; })() : {}),
@@ -1599,6 +1601,17 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         yield { kind: 'error', turnId, message: spawnErr.code === 'ENOENT' ? `${BINARY[mapper.id]} CLI not found — install it or check your PATH` : failureMessage(mapper.id, spawnErr) };
         return;
       }
+      const reportNativeSpawn = (): void => { opts?.onSpawn?.({
+        ...(proc.qaChild ? { qaChild: proc.qaChild } : {}),
+        pid: proc.pid,
+        exit: proc.exit,
+        kill: (signal) => proc.kill(signal),
+        stop: () => stopTurnProcess(proc).then(() => {}),
+        stopVerified: () => stopTurnProcess(proc),
+        ...(segment !== undefined ? { cursor: segment.cursor, outPath: segment.outPath } : {}),
+      }); };
+      // Retain the actual Q&A child before any input write can fail.
+      if (effectiveReq.qa?.version === 1) reportNativeSpawn();
       // s3/t3: the vibe direct-spawn route reads its prompt from stdin (bare -p, no --prompt=)
       // -- one write, then end input immediately (vibe's bare -p reads stdin to EOF as the whole
       // prompt; it cannot start before that, unlike claude/codex's formatInput path, which stays
@@ -1606,9 +1619,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // falls through to the same generic 'CLI stdin is closed' handling claude/codex already
       // use -- and never reverts vibeDispatchState (s3/t5), classified by dispatchState in the
       // stdin-write gate (s3/t6).
-      if ((mapper.formatInput !== undefined && requestUuid !== undefined) || isVibeDirectSpawn) {
+      if ((mapper.formatInput !== undefined && requestUuid !== undefined) || isVibeDirectSpawn || isCodexQaStdin) {
         if (proc.write === undefined) throw new Error('CLI stdin unavailable for correlated input');
-        const input = isVibeDirectSpawn ? effectiveReq.prompt : mapper.formatInput!(effectiveReq, requestUuid!);
+        const input = isVibeDirectSpawn || isCodexQaStdin ? effectiveReq.prompt : mapper.formatInput!(effectiveReq, requestUuid!);
         // The turn's one user message goes through the same seam as the approval decisions: false is a
         // dead or absent stdin, and an asynchronous failure arrives on onError. Either one fails the turn.
         let accepted = false;
@@ -1619,17 +1632,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
           });
         } catch { /* a seam that throws is a seam that did not deliver */ }
         if (!accepted) throw new Error('CLI stdin is closed');
-        if (isVibeDirectSpawn) proc.endInput?.();
+        if (isVibeDirectSpawn || isCodexQaStdin) proc.endInput?.();
       }
-      opts?.onSpawn?.({
-        ...(proc.qaChild ? { qaChild: proc.qaChild } : {}),
-        pid: proc.pid,
-        exit: proc.exit,
-        kill: (signal) => proc.kill(signal),
-        stop: () => stopTurnProcess(proc).then(() => {}),
-        stopVerified: () => stopTurnProcess(proc),
-        ...(segment !== undefined ? { cursor: segment.cursor, outPath: segment.outPath } : {}),
-      });
+      if (effectiveReq.qa?.version !== 1) reportNativeSpawn();
       for (;;) {
         const next = await stdout.next();
         if (inputFailure !== undefined) throw inputFailure;

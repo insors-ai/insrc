@@ -12,6 +12,7 @@ import { qaMetadataHash, qaMetadataJson, readQaOriginBinding, readQaProducerInte
 import type { QaProducerIntent, QaOriginBinding } from './qa-origin-binding.js';
 import { readQaHeadObservation, qaOutcomeKey } from './qa-queue-outcomes.js';
 import type { QaHeadObservation, QaQueueOutcomePort } from './qa-queue-outcomes.js';
+import type { QaProducerToken } from './qa-queue-gates.js';
 import type { QaRecoverAction } from './qa-recovery-protocol.js';
 import { qaControlFingerprint } from './qa-queue-controls.js';
 import { sameQaGateIdentity } from './qa-queue-gates.js';
@@ -29,7 +30,7 @@ export interface QaRecoveryLedger {
   initializationTicket(token: QaControlToken): string | undefined;
   retireInitialization(token: QaControlToken, proof: QaProcessProof): boolean;
   read(token: QaControlToken): QaPreparedRecovery | undefined;
-  producerProof(token: LeaseToken, proof: QaProcessProof): boolean;
+  producerProof(token: QaProducerToken, proof: QaProcessProof): boolean;
   prepare(token: QaControlToken, head: QaHeadObservation, proof?: QaProcessProof, fresh?: QaFreshBinding): QaPreparedRecovery | undefined;
   restart(token: QaControlToken, head: QaHeadObservation, intent: QaProducerIntent, proof?: QaProcessProof): QaRestartPermit | undefined;
   selection(sessionId: string, recoveryId: string): QaProducerIntent | undefined;
@@ -81,7 +82,7 @@ export function createQaRecoveryLedger(db: SqliteDatabase, controls: QaQueueCont
     const gate = db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(token.sessionId);
     if (gate?.['producer_proof_json'] != null && (record.delivery === undefined || record.delivery.state === 'ready') && root?.['attempt_id'] == null) {
       const saved = JSON.parse(String(gate['producer_proof_json'])) as Fact;
-      if (saved.state.epoch === gate['producer_epoch'] && saved.state.sessionId === token.sessionId && saved.state.turnId === record.identity.originTurnId && saved.state.sealed && saved.state.pending.length === 0) return saved;
+      if (saved.state.epoch === gate['producer_epoch'] && saved.state.sessionId === token.sessionId && (saved.state.turnId === record.identity.originTurnId || saved.state.children.some(child => child.cursor?.turnId === record.identity.originTurnId && child.cursor?.sessionId === token.sessionId)) && saved.state.sealed && saved.state.pending.length === 0) return saved;
     }
     return undefined;
   };
@@ -132,10 +133,10 @@ export function createQaRecoveryLedger(db: SqliteDatabase, controls: QaQueueCont
     }); },
     producerProof(token, proof) { return write(() => {
       const fact = readQaProcessProof(proof), lease = db.prepare('SELECT * FROM session_leases WHERE session_id=?').get(token.sessionId);
-      const gate = db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(token.sessionId), message = db.prepare('SELECT turn_id FROM messages WHERE seq=?').get(token.seq);
+      const gate = db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(token.sessionId), originTurn = 'seq' in token ? db.prepare('SELECT turn_id FROM messages WHERE seq=?').get(token.seq)?.['turn_id'] : token.originTurnId;
       const owner = observeProcess(process.pid);
-      if (!fact || owner.kind !== 'present' || lease?.['pid'] !== process.pid || lease['pid_started_at'] !== owner.startedAt || lease?.['epoch'] !== token.epoch || lease['seq'] !== token.seq || gate?.['producer_epoch'] !== token.epoch ||
-          fact.state.sessionId !== token.sessionId || fact.state.turnId !== message?.['turn_id'] || lease['process_scope_json'] !== qaMetadataJson(fact.state)) return false;
+      if (!fact || owner.kind !== 'present' || lease?.['pid'] !== process.pid || lease['pid_started_at'] !== owner.startedAt || lease?.['epoch'] !== token.epoch || ('seq' in token ? lease['seq'] !== token.seq : lease['continuation_key'] !== token.continuationKey || gate?.['origin_turn_id'] !== token.originTurnId) || gate?.['producer_epoch'] !== token.epoch ||
+          fact.state.sessionId !== token.sessionId || !(fact.state.turnId === originTurn || !('seq' in token) && fact.state.children.some(child => child.cursor?.turnId === originTurn && child.cursor?.sessionId === token.sessionId)) || lease['process_scope_json'] !== qaMetadataJson(fact.state)) return false;
       const json = qaMetadataJson(fact); if (gate['producer_proof_json'] != null) return gate['producer_proof_json'] === json;
       db.prepare('UPDATE qa_gates SET producer_proof_json=? WHERE session_id=? AND producer_epoch=?').run(json, token.sessionId, token.epoch); return true;
     }); },

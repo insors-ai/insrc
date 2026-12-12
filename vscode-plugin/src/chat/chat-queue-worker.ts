@@ -1,3 +1,5 @@
+import { createQaDispatcher } from './qa-dispatch-coordinator.js';
+import type { QaDispatchReservation } from './qa-dispatch-ledger.js';
 import { createQaProducerCoordinator } from './qa-producer-coordinator.js';
 import type { QaProducerCoordinator, QaProducerHooks } from './qa-producer-coordinator.js';
 import { qaMetadataHash, readQaProducerIntent } from './qa-origin-binding.js';
@@ -57,6 +59,10 @@ export interface QueuedTurnRunner {
     onWaiting?: (on: WaitingOn) => void,
     producer?: QaProducerHooks,
   ): Promise<TurnOutcome>;
+  /** Private broker-issued outcome work; never an ordinary row or resend action. */
+  runQa?(reservation: QaDispatchReservation, hooks: QaProducerHooks): Promise<TurnOutcome>;
+  qaCanonicalChanged?(sessionId: string): void;
+  qaProducerFinished?(sessionId: string, turnId: string): void;
   /** Story S004: says a line in the message's chat (the worker's give-up note for a busy outcome write). */
   note?(message: QueuedMessage, text: string): void;
   /** A durable pending gate is installed; refresh the existing canonical widget. */
@@ -511,6 +517,8 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   let lastBeat = Number.NEGATIVE_INFINITY;
   let stamp = '';
 
+  const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, changed: () => schedule(0) }) : undefined;
+
   const proofFor = (pid: number, startedAt?: number): ProcessExitProof =>
     ({ pid, recordedStartedAt: startedAt, observation: observe(pid) });
   const departed = (child: QueuedCliIdentity): boolean =>
@@ -635,6 +643,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   function tick(): void {
     poll = undefined;
     if (disposed) return;
+    if (dispatcher) void dispatcher.pump().catch(error => log?.warn(`[chat-queue] Q&A reconciliation retained its barrier: ${errText(error)}`));
     let hasRows = true;
     try {
       const at = now();
@@ -679,7 +688,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     } catch (err) {
       log?.warn(`[chat-queue] check failed, retrying on the next poll: ${errText(err)}`);
     }
-    if (poll === undefined) schedule(hasRows ? ACTIVE_POLL_MS : IDLE_POLL_MS);
+    if (poll === undefined) schedule(hasRows || dispatcher?.running() ? ACTIVE_POLL_MS : IDLE_POLL_MS);
   }
 
   function schedule(delay = 0): void {
@@ -691,10 +700,12 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   schedule();
   return {
     ...queueCommands(store, claim, deps.newTurnId ?? randomUUID, listeners, () => disposed, schedule, log),
-    running: () => active.size > 0 || recovered.size > 0,
+    liveSessionIds: () => new Set([...store.list().map(row => row.sessionId), ...(dispatcher?.liveSessionIds() ?? [])]),
+    running: () => active.size > 0 || recovered.size > 0 || (dispatcher?.running() ?? false),
     eligibility: () => store.snapshot(now()),
     dispose() {
       disposed = true;
+      dispatcher?.dispose();
       if (poll !== undefined) timers.clearTimeout(poll);
       listeners.clear();
     },

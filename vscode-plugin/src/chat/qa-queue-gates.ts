@@ -18,6 +18,7 @@ export interface QaSessionGate extends QaGateStatus {
   readonly identity?: QaIdentity | undefined;
   readonly hasCandidate: boolean;
 }
+export type QaProducerToken = LeaseToken | { readonly sessionId: string; readonly epoch: string; readonly continuationKey: string; readonly originTurnId: string };
 export type QaProducerSettlement = (
   | { readonly kind: 'no-request' }
   | { readonly kind: 'pending'; readonly identity: QaIdentity; readonly cursor?: SegmentCursor }
@@ -29,7 +30,7 @@ export interface QaQueueGatePort {
   /** Host reconciler only: canonical admission/file fsync occurs outside SQLite
    * before a pending handoff. The terminal must correlate with that native origin.
    * This metadata port cannot construct or approve a canonical Q&A request. */
-  settleProducer(token: LeaseToken, providerBindingHash: string, settlement: QaProducerSettlement): boolean;
+  settleProducer(token: QaProducerToken, providerBindingHash: string, settlement: QaProducerSettlement): boolean;
 }
 export const qaGateId = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 1024 && /\S/.test(value);
 export const qaGateHash = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);

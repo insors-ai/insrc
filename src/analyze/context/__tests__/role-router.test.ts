@@ -47,7 +47,7 @@ test('empty tiering → peripheral (mid) role resolves to the shipped mid defaul
 	const r = resolveRole(PERIPH, loaded(), undefined);
 	assert.equal(r.tier, 'mid'); // synthesize defaultTier
 	assert.equal(r.runner, 'cli-claude');
-	assert.equal(r.model, 'claude-sonnet-5');
+	assert.equal(r.model, 'claude-sonnet-5-5');
 	assert.equal(r.clampedByFloor, false);
 });
 
@@ -79,9 +79,9 @@ test('a configured cheap tier wins over the shipped cheap default', () => {
 	assert.equal(builtIn.tier, 'cheap');
 	assert.equal(builtIn.runner, 'cli-claude');
 	assert.equal(builtIn.model, 'claude-haiku-5-5');
-	const configured = resolveRole(NARROW, loaded({ tiers: { cheap: { runner: 'ollama', model: 'qwen3.6:27b' } } }), undefined);
+	const configured = resolveRole(NARROW, loaded({ tiers: { cheap: { runner: 'ollama', model: 'qwen3.8:27b' } } }), undefined);
 	assert.equal(configured.runner, 'ollama');
-	assert.equal(configured.model, 'qwen3.6:27b');
+	assert.equal(configured.model, 'qwen3.8:27b');
 });
 
 // ── resolveRole: role→tier assignment + tier model ──────────────────────────

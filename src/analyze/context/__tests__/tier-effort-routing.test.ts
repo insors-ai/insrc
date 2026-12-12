@@ -22,8 +22,8 @@ const HOME = mkdtempSync(join(tmpdir(), 'insrc-effort-'));
 process.env['HOME'] = HOME;
 mkdirSync(join(HOME, '.insrc'), { recursive: true });
 writeFileSync(join(HOME, '.insrc', 'config.json'), JSON.stringify({ models: { tiers: {
-	core:  { runner: 'cli-codex', model: 'gpt-6.1-sol', effort: 'high' },
-	mid:   { runner: 'cli-codex', model: 'gpt-6.1-sol' },
+	core:  { runner: 'cli-codex', model: 'gpt-6.2-sol', effort: 'high' },
+	mid:   { runner: 'cli-codex', model: 'gpt-6.2-sol' },
 	cheap: { runner: 'cli-claude', model: 'haiku', effort: 'low' },
 } } }));
 
@@ -46,9 +46,9 @@ const NARROW   = 'analyze.narrow';         // cheap
 test('the role router takes the effort of the global tier the role resolves to, also for a repo with byRepo tiers (not read: tiers are global), and buildShaperProvider hands it to CliProvider; the Ollama branch ignores it', () => {
 	const cfg = config({
 		tiers: {
-			core: { runner: 'cli-codex', model: 'gpt-6.1-sol', effort: 'high' },
-			mid:  { runner: 'cli-codex', model: 'gpt-6.1-sol', effort: 'medium' },
-			cheap: { runner: 'ollama', model: 'qwen3.6:27b', effort: 'low' },
+			core: { runner: 'cli-codex', model: 'gpt-6.2-sol', effort: 'high' },
+			mid:  { runner: 'cli-codex', model: 'gpt-6.2-sol', effort: 'medium' },
+			cheap: { runner: 'ollama', model: 'qwen3.8:27b', effort: 'low' },
 		},
 		byRepo: { '/r': { tiers: { core: { runner: 'cli-claude', model: 'opus', effort: 'low' } } } },
 	});
@@ -60,7 +60,7 @@ test('the role router takes the effort of the global tier the role resolves to, 
 
 	// A repo's tiers are not read: runner, model and effort are the global core tier's.
 	const repo = router.resolveProviderForRole(CRITICAL, cfg, '/r');
-	assert.deepEqual([repo.resolution.runner, repo.resolution.model, repo.resolution.effort], ['cli-codex', 'gpt-6.1-sol', 'high']);
+	assert.deepEqual([repo.resolution.runner, repo.resolution.model, repo.resolution.effort], ['cli-codex', 'gpt-6.2-sol', 'high']);
 	assert.equal(effortOf(repo.provider), 'high');
 
 	// The cheap tier runs on Ollama: no effort reaches it.
@@ -71,7 +71,7 @@ test('the role router takes the effort of the global tier the role resolves to, 
 
 test("buildShaperProvider without roleEffort uses cfg.shaperEffort (code-review-rpc, workflow-rpc and docgen callers), also with a client default; buildSummariserProvider and resolveSummariser use cfg.summariserEffort; resolveValidateProvider passes the build tier's effort", () => {
 	const cfg = config({ tiers: {
-		core:  { runner: 'cli-codex', model: 'gpt-6.1-sol', effort: 'high' },
+		core:  { runner: 'cli-codex', model: 'gpt-6.2-sol', effort: 'high' },
 		cheap: { runner: 'cli-claude', model: 'haiku', effort: 'low' },
 	} });
 	// The non-router callers: no overrides (docgen), a repo override and a client default (code-review-rpc, workflow-rpc).
@@ -88,13 +88,13 @@ test("buildShaperProvider without roleEffort uses cfg.shaperEffort (code-review-
 
 test("with the core tier's effort set and the mid tier's unset, a routed mid role's provider gets no effort flag (roleEffort null), while a non-router caller gets the core effort", () => {
 	const cfg = config({ tiers: {
-		core: { runner: 'cli-codex', model: 'gpt-6.1-sol', effort: 'max' },
-		mid:  { runner: 'cli-codex', model: 'gpt-6.1-sol' },
+		core: { runner: 'cli-codex', model: 'gpt-6.2-sol', effort: 'max' },
+		mid:  { runner: 'cli-codex', model: 'gpt-6.2-sol' },
 	} });
 	const mid = createRoleRouter({}).resolveProviderForRole(PERIPH, cfg);
 	assert.equal(mid.resolution.tier, 'mid');
 	assert.equal(mid.resolution.effort, undefined);
 	assert.equal(effortOf(mid.provider), undefined, 'the mid role does not inherit core max');
-	assert.equal(effortOf(buildShaperProvider(cfg, { roleRunner: 'cli-codex', roleModel: 'gpt-6.1-sol', roleEffort: null })), undefined);
+	assert.equal(effortOf(buildShaperProvider(cfg, { roleRunner: 'cli-codex', roleModel: 'gpt-6.2-sol', roleEffort: null })), undefined);
 	assert.equal(effortOf(buildShaperProvider(cfg)), 'max', 'a non-router caller runs at the core effort');
 });

@@ -56,7 +56,7 @@ test('src/config/__tests__/tier-defaults.test.ts: the summariser follows the che
   assert.ok(provider instanceof CliProvider, 'the default summariser is a CLI provider');
   assert.equal(pinnedModel(provider), 'claude-haiku-5-5', 'the model is pinned, not the CLI default');
   // A cheap tier on ollama keeps the summariser local, as before.
-  const local = assembleConfig({ tiers: { core: shippedTier('core'), mid: shippedTier('mid'), cheap: { runner: 'ollama', model: 'qwen3.6:27b' } } }, SHAPER, DEPTH);
+  const local = assembleConfig({ tiers: { core: shippedTier('core'), mid: shippedTier('mid'), cheap: { runner: 'ollama', model: 'qwen3.8:27b' } } }, SHAPER, DEPTH);
   assert.ok(buildSummariserProvider(local) instanceof OllamaProvider);
 });
 
@@ -86,7 +86,7 @@ test("a global tier dropped for an empty or invalid model keeps its configured e
   const kept = assembleConfig(parseTiering({ tiers: { cheap: { runner: 'cli-claude', model: 'haiku', effort: 'medium' } } }), SHAPER, DEPTH);
   assert.equal(kept.summariserEffort, 'medium');
   // An Ollama model accepts no effort: the registry drops it.
-  const local = assembleConfig(parseTiering({ tiers: { cheap: { runner: 'ollama', model: 'qwen3.6:27b', effort: 'medium' } } }), SHAPER, DEPTH);
+  const local = assembleConfig(parseTiering({ tiers: { cheap: { runner: 'ollama', model: 'qwen3.8:27b', effort: 'medium' } } }), SHAPER, DEPTH);
   assert.equal(local.summariserEffort, undefined);
   assert.equal(local.tierResolutions.cheap.droppedEffort, 'medium');
   assert.equal(kept.shaperEffort, undefined);

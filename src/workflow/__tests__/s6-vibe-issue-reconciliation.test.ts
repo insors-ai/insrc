@@ -54,10 +54,10 @@ test("ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage clo
 
 test("The catalog's mistral-large-4 entry and this Epic's own live-dispatch evidence are present before ISSUE-738d62b848fd173f's catalog-coverage sub-point is closed", () => {
 	const catalogPath = join(REPO_ROOT, 'src/assets/models/cloud-model-catalog.json');
-	const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as { families: Array<{ id: string; models: Array<{ id: string; efforts: string[] }> }> };
+	const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as { families: Array<{ id: string; models: Array<{ id: string; aliases?: string[]; efforts: string[] }> }> };
 	const vibe = catalog.families.find(f => f.id === 'cli-vibe');
 	assert.ok(vibe, 'cli-vibe family missing from the shipped catalog');
-	const entry = vibe!.models.find(m => m.id === 'mistral-large-4');
+	const entry = vibe!.models.find(m => m.id === 'mistral-large-4' || m.aliases?.includes('mistral-large-4'));
 	assert.ok(entry, 'mistral-large-4 entry missing from the shipped catalog');
 	assert.deepEqual(entry!.efforts, ['low', 'medium', 'high']);
 

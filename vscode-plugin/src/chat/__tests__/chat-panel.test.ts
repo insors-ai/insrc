@@ -9576,3 +9576,46 @@ test('ISSUE-516707441b5dc636: a tool-progress event is live-only — rowForEvent
   assert.equal(JSON.stringify(transcript).includes('Load the model'), false, 'no transcript row carries the progress');
   assert.deepEqual(transcript.filter((r) => r.role !== 'user').map((r) => r.role), ['marker', 'tool-result', 'marker'], 'only the tool-call marker, the result and the done marker are persisted');
 });
+
+test('ISSUE-516707441b5dc636 t2: the detached observer checkpoint carries startedCalls and taskCalls across a resumed pass like toolCommands', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-obs-progress-'));
+  try {
+    const out = createSessionOutput({ root, pollMs: 5 });
+    const fc = fakeChannel();
+    const store = createInMemoryChatSessionStore();
+    const adapter = createProviderRegistry({ spawn: (() => { throw new Error('no spawn in this test'); }) as never, isInstalled: () => true, sessionOutput: out, livenessPollMs: 5, isAlive: () => false }).get('claude');
+    const host = createChatPanelHost({
+      createPanel: () => fc.channel,
+      providers: registry({ claude: adapter }, ['claude']),
+      store,
+      cwd: () => '/repo',
+      sessionOutput: out,
+      observerTimerMs: 20,
+      hostPid: 1,
+      isAlive: () => false,
+    });
+    host.open();
+    const s = store.create('claude' as never);
+    const seg = await out.beginTurn(s.id, 't-pg');
+    const textLine = JSON.stringify({ type: 'assistant', message: { id: 'm1', content: [{ type: 'text', text: 'working' }] } }) + '\n';
+    const doneLine = JSON.stringify({ type: 'result', subtype: 'success', is_error: false, session_id: 's-pg' }) + '\n';
+    appendFileSync(seg.outPath, textLine + doneLine);
+    await out.endTurn(s.id, 't-pg', { code: 0, signal: null });
+    store.append(s.id, { role: 'user', text: 'go', at: '2026-01-01T00:00:00.000Z' });
+    store.setStatus(s.id, 'working');
+    const cur = store.get(s.id)!;
+    cur.liveTurn = { cursor: { turnId: 't-pg', generation: seg.cursor.generation, offset: 0 }, ownerHostPid: 999, pid: 1234, startedAt: 1 };
+    // a previous pass persisted the started-row and task correlations with the checkpoint
+    cur.observerCheckpoint = { turnId: 't-pg', generation: seg.cursor.generation, offset: seg.cursor.offset, selectionSeq: 0, toolCommands: { 'call-1': 'make x' }, startedCalls: ['item_7'], taskCalls: { bu1: 'call-1' } };
+    store.save(cur);
+    fc.send(env('open-chat', { chatId: s.id }));
+    await waitFor(() => store.get(s.id)?.liveTurn === undefined, 5000, 'the pass caught up through the terminal');
+    const cpAfter = store.get(s.id)?.observerCheckpoint;
+    assert.deepEqual(cpAfter?.toolCommands, { 'call-1': 'make x' }, 'toolCommands still carried (unchanged behaviour)');
+    assert.deepEqual(cpAfter?.startedCalls, ['item_7'], 'startedCalls carried across the resumed pass');
+    assert.deepEqual(cpAfter?.taskCalls, { bu1: 'call-1' }, 'taskCalls carried across the resumed pass');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});

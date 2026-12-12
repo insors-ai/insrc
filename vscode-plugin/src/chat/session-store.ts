@@ -273,6 +273,9 @@ export interface ObserverCheckpoint {
   /** tool_use id -> command / edit path, so a pass boundary between tool_use and tool_result keeps the correlation. */
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+  readonly startedCalls?: readonly string[] | undefined;
+  readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   /** Optional bounded parser transport; never a Q&A draft/head. */
   readonly qa?: QaAdapterCheckpoint | undefined;
   /** A refusal survives observer recovery; only a new producing turn may enable Q&A again. */
@@ -305,6 +308,9 @@ export interface LiveTurn {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     /** Optional bounded parser transport; never a Q&A draft/head. */
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;

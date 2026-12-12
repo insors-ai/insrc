@@ -149,6 +149,9 @@ export interface ResumeRequest {
     /** tool_use id -> command, and -> edit file path: without them a budget boundary between tool_use and tool_result loses the correlation. */
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
   } | undefined;
@@ -171,6 +174,9 @@ export interface ResumeOptions {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
@@ -204,6 +210,9 @@ export interface RunOptions {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
@@ -418,6 +427,13 @@ interface TurnState {
    * answers.
    */
   editPaths?: Record<string, string>;
+  /**
+   * ISSUE-516707441b5dc636: Codex item ids whose `item.started` already drew the tool row, so the
+   * matching `item.completed` adds only the result (a re-attached decoder gets them from decoderState).
+   */
+  startedCalls?: string[];
+  /** ISSUE-516707441b5dc636: Claude background task_id -> the tool_use id whose row shows it (task_updated carries no tool_use_id). */
+  taskCalls?: Record<string, string>;
   /**
    * S004 (dev-chat ux polish): a partially-streamed `insrc:select` marker — the text from an
    * OPENED fence whose closing fence has not yet arrived in this turn's stream. Buffered here so
@@ -1968,6 +1984,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     // tool_use and tool_result cannot drop them
     if (req.decoderState?.toolCommands !== undefined) state.toolCommands = { ...req.decoderState.toolCommands };
     if (req.decoderState?.editPaths !== undefined) state.editPaths = { ...req.decoderState.editPaths };
+    // ISSUE-516707441b5dc636: and the started-row / task correlations, so a re-attach never draws a duplicate row
+    if (req.decoderState?.startedCalls !== undefined) state.startedCalls = [...req.decoderState.startedCalls];
+    if (req.decoderState?.taskCalls !== undefined) state.taskCalls = { ...req.decoderState.taskCalls };
     const doneEvent = (ok: boolean, message?: string, replayUnsafe?: true): TurnEvent => ({
       kind: 'done',
       turnId,
@@ -2136,6 +2155,9 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
   readonly sessionId?: string | undefined;
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+  readonly startedCalls?: readonly string[] | undefined;
+  readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   readonly qa?: QaAdapterCheckpoint | undefined;
   readonly qaMode?: 1 | 'blocked' | undefined;
 } {
@@ -2146,7 +2168,7 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
     selectionBuffer: state.selectionBuffer ?? '',
     ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),
     ...(state.toolCommands !== undefined ? { toolCommands: { ...state.toolCommands } } : {}),
-    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}),
+    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}), ...(state.startedCalls !== undefined ? { startedCalls: [...state.startedCalls] } : {}), ...(state.taskCalls !== undefined ? { taskCalls: { ...state.taskCalls } } : {}),
   };
 }
 

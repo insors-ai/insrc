@@ -41,7 +41,8 @@ def move_without_replacement(source, name, target, quarantine_name):
 
 
 class LiveFixtureDisposal:
-    def __init__(self, binding, parent_name, run_name, quarantine):
+    def __init__(self, binding, parent_name, run_name, quarantine, *,
+                 original_parent=None, original_run=None):
         self._stack = ExitStack()
         self.parent_name, self.run_name = component(parent_name), component(run_name)
         self._used = False
@@ -49,8 +50,12 @@ class LiveFixtureDisposal:
                          "disposition":"retained","quarantineName":None}
         try:
             self.binding = self._retain(os.dup(binding))
-            self.parent = self._retain(os.open(self.parent_name, OPEN_DIRECTORY, dir_fd=self.binding))
-            self.run = self._retain(os.open(self.run_name, OPEN_DIRECTORY, dir_fd=self.parent))
+            self.parent = self._retain(os.dup(original_parent) if original_parent is not None
+                                       else os.open(self.parent_name, OPEN_DIRECTORY, dir_fd=self.binding))
+            self.require_original_parent()
+            self.run = self._retain(os.dup(original_run) if original_run is not None
+                                    else os.open(self.run_name, OPEN_DIRECTORY, dir_fd=self.parent))
+            self._check_entry(self.parent, self.run_name, self.run)
             self.quarantine = self._retain(os.dup(quarantine))
             quarantine_info = os.fstat(self.quarantine)
             if (quarantine_info.st_uid != os.geteuid() or quarantine_info.st_mode & 0o077

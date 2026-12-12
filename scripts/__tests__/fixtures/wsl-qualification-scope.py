@@ -2,6 +2,7 @@
 """Privileged composition for one authenticated WSL qualification invocation."""
 
 import base64
+import errno
 import gzip
 import hashlib
 import json
@@ -60,11 +61,14 @@ def open_qualification_scope(request, trusted, export_to_host):
                 raise ValueError("admitted ext4 fixture identity changed")
             parent = None
             instance = None
+            published = False
             startup = retain(open_canonical_directory(staged))
+            if mount_identity(startup) != mount_identity(binding):
+                raise ValueError("qualification scratch must use the admitted ext4 mount")
 
             def record_disposition():
                 nonlocal safe_to_remove_stage
-                if parent is None:
+                if not published:
                     safe_to_remove_stage = False
                     record_interrupted_disposition(startup, scope_name, None)
                 elif instance is None:
@@ -72,31 +76,40 @@ def open_qualification_scope(request, trusted, export_to_host):
                 else:
                     instance.record_interruption(parent)
 
-            # Register before creating the original name. A setup interruption
-            # while acquiring its descriptor leaves evidence in private scratch.
-            def record_failed_acquisition():
-                if parent is None:
-                    record_disposition()
-
-            handles.callback(record_failed_acquisition)
-            os.mkdir(scope_name, 0o700, dir_fd=binding)
-            parent = os.open(scope_name, DIRECTORY, dir_fd=binding)
-
+            # Establish the original handle under protected scratch before
+            # publishing any name in the enrolled user's state directory.
             def close_setup():
                 try:
                     record_disposition()
                 finally:
-                    os.close(parent)
+                    if parent is not None:
+                        os.close(parent)
 
-            # Keep the parent alive until the recorder writes. Disarm the startup
-            # recorder logically once ownership has transferred to this handle.
             handles.callback(close_setup)
+            os.mkdir("original", 0o700, dir_fd=startup)
+            parent = os.open("original", DIRECTORY, dir_fd=startup)
             os.mkdir("run", 0o700, dir_fd=parent)
-            os.mkdir("quarantine", 0o700, dir_fd=parent)
             data = retain(os.open("run", DIRECTORY, dir_fd=parent))
-            quarantine = retain(os.open("quarantine", DIRECTORY, dir_fd=parent))
             os.fchown(data, trusted["uid"], trusted["gid"])
-            original = LiveFixtureDisposal(binding, scope_name, "run", quarantine)
+            move_without_replacement(startup, "original", binding, scope_name)
+            published = True
+
+            quarantine_path = tempfile.mkdtemp(prefix="insrc-qf-quarantine-", dir=trusted["scratchParent"])
+
+            def remove_empty_quarantine():
+                try:
+                    os.rmdir(quarantine_path)
+                except OSError as error:
+                    if error.errno != errno.ENOTEMPTY:
+                        raise
+
+            # Leave any retained original or substituted object untouched in
+            # independently owned quarantine, even if the enrolled path moves.
+            handles.callback(remove_empty_quarantine)
+            quarantine = retain(open_canonical_directory(quarantine_path))
+            original = LiveFixtureDisposal(binding, scope_name, "run", quarantine,
+                                           original_parent=parent, original_run=data)
+            original.progress["quarantineDirectory"] = quarantine_path
             handles.callback(original.close)
 
             stage = Path(staged)

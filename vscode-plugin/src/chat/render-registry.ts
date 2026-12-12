@@ -586,7 +586,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `r.chip.textContent=(how==='done'?'\\u2713 took ':'\\u25cb no result \\u00b7 ')+fmtDur(Date.now()-r.t0);if(LIVE_RUNS.length===0)stopTick();}` +
     `function endAllRuns(){var all=LIVE_RUNS.slice();for(var i=0;i<all.length;i++)endRun(all[i],'ended');}` +
     `function startRun(wrap,box){var chip=document.createElement('span');chip.className='insrc-toolrow__status insrc-toolrow__status--running';box.appendChild(chip);` +
-    `var r={wrap:wrap,chip:chip,t0:Date.now(),desc:''};LIVE_RUNS.push(r);if(LIVE_RUNS.length>32)LIVE_RUNS.shift();paintRun(r);if(LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);return r;}` +
+    `var r={wrap:wrap,chip:chip,t0:Date.now(),desc:''};LIVE_RUNS.push(r);if(LIVE_RUNS.length>32)endRun(LIVE_RUNS[0],'ended');paintRun(r);if(LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);return r;}` +
     `function toolCmd(raw,host){` +
     `var cmd=document.createElement('span');cmd.className='insrc-toolrow__cmd';` +
     `var p=document.createElement('span');p.className='insrc-toolrow__prompt';p.textContent='$';cmd.appendChild(p);` +
@@ -809,7 +809,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // session-restored, so the fresh replay re-keys from an empty map.
     `var KEYS={};` +
     `function appendKeyed(vm,key){if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
-    `function resetKeys(){KEYS={};PEND=[];APOS={};DIFFS={};}` +
+    `function resetKeys(){KEYS={};PEND=[];APOS={};DIFFS={};LIVE_RUNS=[];stopTick();}` +
     // Story E20261012ddc4ede1:S001: the registry's part in paging the transcript. A row trimmed
     // from the view must render again when its page is reloaded, so its key is forgotten; an older
     // page renders with its own (empty) pending-tool list, so it never captures or loses a live

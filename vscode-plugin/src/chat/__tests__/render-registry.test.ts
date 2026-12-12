@@ -1443,3 +1443,30 @@ test("s1: the webview source no longer contains the literal 'claude' who-label a
   assert.match(src, /function setRunIdentity\(/);
   assert.match(src, /setRunIdentity:setRunIdentity/);
 });
+
+test('ISSUE-516707441b5dc636 t6: the running ticker is cleared when no live row runs, a row evicted past the 32-row bound is ended, and a session restore ends every run', () => {
+  const realSet = globalThis.setInterval, realClear = globalThis.clearInterval;
+  const live = new Set<number>();
+  let next = 1;
+  (globalThis as unknown as { setInterval: unknown }).setInterval = (() => { const id = next++; live.add(id); return id; }) as unknown;
+  (globalThis as unknown as { clearInterval: unknown }).clearInterval = ((id: number) => { live.delete(id); }) as unknown;
+  try {
+    const { reg } = makeRegistry();
+    const call = (i: number) => { const vm = reg.toViewModel({ kind: 'tool-call', turnId: 't', tool: 'Bash', command: `c${i}`, callId: `id${i}` } as TurnEvent); (vm as { meta?: Record<string, unknown> }).meta = { ...(vm as { meta?: Record<string, unknown> }).meta, live: true }; return reg.renderRow(vm)!; };
+    const chipOf = (row: FakeNode) => findByClass(row, 'insrc-toolrow__status')!;
+    const rows = Array.from({ length: 33 }, (_, i) => call(i));
+    assert.equal(live.size, 1, 'one shared interval while rows run');
+    assert.match(chipOf(rows[0]!).textContent, /no result/, 'the row evicted past the bound is ended, not left frozen as running');
+    assert.match(chipOf(rows[32]!).textContent, /running/);
+    reg.resetKeys(); // session-restored
+    assert.equal(live.size, 0, 'a restore stops the ticker');
+    const row = call(99);
+    assert.equal(live.size, 1);
+    reg.renderRow(reg.toViewModel({ kind: 'tool-result', turnId: 't', callId: 'id99', command: 'c99', output: 'ok' } as TurnEvent));
+    assert.match(chipOf(row).textContent, /took/);
+    assert.equal(live.size, 0, 'the interval is cleared once no row runs');
+  } finally {
+    globalThis.setInterval = realSet;
+    globalThis.clearInterval = realClear;
+  }
+});

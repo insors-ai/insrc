@@ -1933,7 +1933,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 234553, bytes: 234664, sha256: 'b70984fb57cd440dc46c1ac25f4397a51a25707c56274e789d61b67e8671638b' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
+const CHAT_SHELL_PIN = { chars: 234588, bytes: 234699, sha256: '6a01317cf908783e82e49cd08c7620d603cb1311fcbce758750ccebc9175fa64' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

@@ -1,0 +1,15 @@
+{
+  "buildJob": "d544076c-6e75-40da-b417-fc9ddba0e35a",
+  "sourceCommit": "f63828c8e30cbceb294efac6b012bc2b881073bc",
+  "gitTree": "e1546a56988177a168a206b4afdddf4159f1304b",
+  "inventorySha256": "c980a55a738e3f7b0d0e6c33f962f0bd1d93b5fbdc38490ff1a0dda973b61a84",
+  "runtimeInventorySha256": "a4fecb3167e14bb85854d5ba730237ea049acf7863dd7d6ee079162b4583ffee",
+  "officialNodeArchiveSha256": "07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e",
+  "packageCount": 682,
+  "nativeCount": 185,
+  "actorsClosed": true,
+  "harnessSourceCommit": "e4749718c",
+  "harnessFingerprint": "9dd569646070d396e72877bdc9875610c2d3a18fca563ccb5cf1138018fb81c1",
+  "platformBaselineSha256": "c7f5660976a9d700ad2b45133c7b09070efc64d865834d87daa0ee174f0a66d0",
+  "scope": "cold owned development build and frozen harness"
+}

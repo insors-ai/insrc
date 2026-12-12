@@ -1,0 +1,98 @@
+# Copyright (c) Procix Software India. Licensed under the MIT License.
+"""Fixed bridge from the verified Windows controller to the WSL run owner."""
+
+import ctypes
+import errno
+import hashlib
+import json
+import os
+import resource
+import signal
+import stat
+import tempfile
+from functools import partial
+
+
+def require_protected_launch_file(path, expected_digest):
+    # The attested launcher stages these fixed paths in its protected setup
+    # area before any enrolled-user control process starts.
+    root = open_canonical_directory(os.path.dirname(path))
+    try:
+        fd = os.open(os.path.basename(path), READ_FILE, dir_fd=root)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0
+                    or info.st_mode & 0o222 or not os.fstatvfs(fd).f_flag & os.ST_RDONLY):
+                raise ValueError("qualification control executable is not protected")
+            with os.fdopen(os.dup(fd),"rb") as source:
+                if hashlib.file_digest(source,"sha256").hexdigest() != expected_digest:
+                    raise ValueError("qualification control executable bytes differ")
+        finally:
+            os.close(fd)
+    finally:
+        os.close(root)
+
+
+def run_qualification_control(trusted, admission_request, export_to_host):
+    """Launch the single frozen enrolled control worker, then own its channel."""
+    if os.getresuid() != (0,0,0) or trusted["uid"] <= 0 or trusted["gid"] <= 0:
+        raise PermissionError("expected fixed privileged WSL controller")
+    require_protected_launch_file(trusted["controlNode"], trusted["controlNodeSha256"])
+    require_protected_launch_file(trusted["controlEntry"], trusted["controlEntrySha256"])
+    if set(admission_request) != {"operation","envelope"} or admission_request["operation"] != "run":
+        raise ValueError("fixed supervisor only accepts a qualification run envelope")
+    payload=json.dumps(admission_request,separators=(",",":")).encode()
+    if len(payload)>65536:
+        raise ValueError("qualification control request too large")
+    controller, peer = qualification_socketpair()
+    with controller,peer,tempfile.TemporaryFile() as input_file,tempfile.TemporaryFile() as output:
+        input_file.write(payload)
+        input_file.seek(0)
+        parent = os.getpid()
+        child = os.fork()
+        if child == 0:
+            try:
+                controller.close()
+                libc = ctypes.CDLL(None,use_errno=True)
+                # Duplicate the inputs before changing fd 3, which could
+                # otherwise replace one of the original inherited handles.
+                inherited = [os.dup(fd) for fd in (
+                    input_file.fileno(),output.fileno(),output.fileno(),peer.fileno())]
+                for target,source in enumerate(inherited):
+                    os.dup2(source,target,inheritable=True)
+                if libc.close_range(ctypes.c_uint(4),ctypes.c_uint(-1),ctypes.c_uint(0)):
+                    raise OSError(ctypes.get_errno(),"control descriptor closure failed")
+                if libc.prctl(38,1,0,0,0):
+                    raise OSError(ctypes.get_errno(),"control no_new_privs failed")
+                for capability in range(64):
+                    if libc.prctl(24,capability,0,0,0) and ctypes.get_errno()!=errno.EINVAL:
+                        raise OSError(ctypes.get_errno(),"control capability drop failed")
+                os.setgroups([])
+                os.setresgid(trusted["gid"],trusted["gid"],trusted["gid"])
+                os.setresuid(trusted["uid"],trusted["uid"],trusted["uid"])
+                if libc.prctl(1,signal.SIGKILL,0,0,0) or os.getppid()!=parent:
+                    raise RuntimeError("qualification controller parent unavailable")
+                os.chdir("/")
+                resource.setrlimit(resource.RLIMIT_FSIZE,(256*1024,256*1024))
+                node = trusted["controlNode"]
+                os.execve(node,[node,trusted["controlEntry"]],trusted["controlEnvironment"])
+            finally:
+                os._exit(125)
+        peer.close()
+        reaped = False
+        try:
+            state = serve_qualification(controller,(child,trusted["uid"],trusted["gid"]),
+                partial(open_qualification_scope,trusted=trusted,export_to_host=export_to_host))
+            _, status=os.waitpid(child,0)
+            reaped=True
+            if state!="settled" or status!=0:
+                raise ValueError("qualification did not settle or its control worker failed")
+            output.seek(0)
+            return json.loads(output.read(256*1024+1))
+        finally:
+            if not reaped:
+                try:
+                    os.kill(child,signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                os.waitpid(child,0)

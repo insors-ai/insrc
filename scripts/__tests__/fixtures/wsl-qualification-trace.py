@@ -49,7 +49,7 @@ def event_message(pid):
     return value.value
 
 
-def trace_forked_case(enter_and_execute, images, timeout=30):
+def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=False):
     """Private subprocess entry. The trusted callback enters the closed root and execs."""
     root = os.fork()
     if root == 0:
@@ -91,7 +91,8 @@ def trace_forked_case(enter_and_execute, images, timeout=30):
             except ChildProcessError:
                 if known != reaped or early_stops or pending or transition is not None:
                     raise ValueError("owned trace ended without complete closure")
-                if dispositions.get(root) != 0 or root not in observed:
+                if (dispositions.get(root) != 0 or not observed
+                        or (root not in observed and not has_setup_parent)):
                     raise ValueError("owned entry did not exec and complete")
                 return {"kernelNoChildren": True, "actors": [
                     {"pid": actor, "exitCode": dispositions[actor],

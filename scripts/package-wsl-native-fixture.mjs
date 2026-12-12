@@ -30,7 +30,13 @@ export async function packageWslNativeFixture({sourceRoot,output,bootstrapPayloa
  });
  assert.equal(bundled.outputFiles.length,1);assert.ok(bundled.outputFiles[0].contents.length<=8388608);
  writeFileSync(join(destination,'scripts/entry.mjs'),bundled.outputFiles[0].contents,{flag:'wx',mode:0o600});
- for(const name of ['wsl-native-case-owner.py','wsl-native-case-worker.mjs'])cpSync(join(source,'scripts/__tests__/fixtures',name),join(destination,'scripts/__tests__/fixtures',name),{errorOnExist:true,force:false});
+ const fixedFixtures=[
+  'wsl-native-case-owner.py','wsl-native-case-worker.mjs','wsl-qualification-supervisor.py',
+  'wsl-qualification-projection.py','wsl-qualification-images.py','wsl-qualification-trace.py',
+  'wsl-qualification-disposal.py','wsl-qualification-channel.py',
+  'wsl-qualification-case-launch.py','wsl-qualification-scope.py','wsl-qualification-control-launch.py',
+ ];
+ for(const name of fixedFixtures)cpSync(join(source,'scripts/__tests__/fixtures',name),join(destination,'scripts/__tests__/fixtures',name),{errorOnExist:true,force:false});
  cpSync(join(source,'scripts/wsl-native-operations.mjs'),join(destination,'scripts/wsl-native-operations.mjs'),{errorOnExist:true,force:false});
  cpSync(join(bootstrapPayload,'node_modules/fs-ext'),join(destination,'node_modules/fs-ext'),{recursive:true,errorOnExist:true,force:false});
  mkdirSync(join(destination,'src/assets'),{recursive:true,mode:0o700});

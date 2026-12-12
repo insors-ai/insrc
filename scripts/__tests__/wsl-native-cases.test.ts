@@ -261,7 +261,7 @@ test('Recorded WSL native suite binds genuine isolated authority every required 
  assert.equal(proof.qualification,false);
  for(const [path,expected] of Object.entries(proof.sourceHashes)){
   const retained=['scripts/wsl-native-operations.mjs','scripts/__tests__/fixtures/wsl-native-case-owner.py','scripts/__tests__/fixtures/wsl-native-case-worker.mjs',
-   'scripts/__tests__/fixtures/wsl-native-suite-entry.mjs','scripts/wsl-native-suite.mjs'].includes(path)
+   'scripts/__tests__/fixtures/wsl-native-suite-entry.mjs','scripts/wsl-native-suite.mjs','scripts/package-wsl-native-fixture.mjs'].includes(path)
    ?join(directory,'s1-t11-frozen-source',path.split('/').at(-1)!):path;
   assert.equal(digest(readFileSync(retained)),expected,retained);
  }

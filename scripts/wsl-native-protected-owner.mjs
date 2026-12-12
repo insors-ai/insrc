@@ -13,6 +13,7 @@ export function createWslProtectedOwner({verifyHarness,verifyAuthority,verifiedP
  const supervisor=connectWslQualificationSupervisor();
  let active;
  return {
+  protectedExecution:true,
   verifyHarness,
   async open(root,plan,admitted){
    assert.equal(active,undefined);

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const helper = fileURLToPath(new URL('./fixtures/wsl-qualification-disposal.py', import.meta.url));
+const channel = fileURLToPath(new URL('./fixtures/wsl-qualification-channel.py', import.meta.url));
 
 test('Live fixture disposal requires the original identity and exact export acknowledgement', {
 	skip: process.platform !== 'linux',
@@ -76,6 +77,70 @@ for scenario in ("complete", "wrong-export", "changed-parent", "closure-unavaila
             owner.close()
 `;
 	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, helper], {
+		encoding: 'utf8', timeout: 10_000, maxBuffer: 8192,
+	});
+	assert.ifError(result.error);
+	assert.equal(result.status, 0, result.stderr);
+});
+
+test('Qualification channel binds kernel peer identity and enforces the settlement order', {
+	skip: process.platform !== 'linux',
+}, () => {
+	const probe = String.raw`
+import json
+import os
+import runpy
+import sys
+from contextlib import contextmanager
+
+module = runpy.run_path(sys.argv[1])
+for scenario in ("success", "wrong-peer", "premature-settle"):
+    server, client = module["qualification_socketpair"]()
+    child = os.fork()
+    if child == 0:
+        server.close()
+        try:
+            commands = (["open", "case", "close-actors", "settle"]
+                        if scenario == "success" else ["settle"])
+            for sequence, command in enumerate(commands, 1):
+                client.sendall(json.dumps({
+                    "version":1,"sequence":sequence,"command":command,"value":{}
+                }).encode() + b"\n")
+                if scenario == "wrong-peer":
+                    break
+                response = json.loads(client.makefile("rb").readline())
+                assert response["sequence"] == sequence
+                assert response["status"] == ("ok" if scenario=="success" else "unavailable")
+        except BaseException:
+            os._exit(1)
+        finally:
+            client.close()
+        os._exit(0)
+
+    client.close()
+    events = []
+    class Scope:
+        def observation(self):events.append("open")
+        def run_case(self,value):events.append("case")
+        def close_actors(self,value):events.append("actors-closed")
+        def settle(self,value):events.append("settle")
+    @contextmanager
+    def open_scope(value):
+        try:
+            yield Scope()
+        finally:
+            events.append("released")
+    with server:
+        try:
+            expected = child if scenario != "wrong-peer" else os.getpid()
+            state = module["serve_qualification"](server, (expected,os.getuid(),os.getgid()),open_scope)
+            assert scenario == "success" and state == "settled"
+            assert events == ["open","case","actors-closed","settle","released"]
+        except ValueError:
+            assert scenario != "success" and not events
+    assert os.waitpid(child,0) == (child,0)
+`;
+	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, channel], {
 		encoding: 'utf8', timeout: 10_000, maxBuffer: 8192,
 	});
 	assert.ifError(result.error);

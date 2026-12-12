@@ -33,7 +33,10 @@ export async function runWslNativeSuite({verifier,request,record,owner}) {
  if(canonicalJson(expected)!==canonicalJson(request.subject))throw new Error('candidate subject mismatch');
  await owner.verifyHarness(plan);
  const admitted=await verifier.verify(request);
- const root=join(admitted.context.binding.stateRoot,'native-fixtures',randomUUID());
+ const runId=randomUUID();
+ const root=owner.protectedExecution===true
+  ?join(admitted.context.binding.stateRoot,'protected-native-'+runId,'run')
+  :join(admitted.context.binding.stateRoot,'native-fixtures',runId);
  const results=[];let scope,closure,error;
  try{
   scope=await owner.open(root,plan,admitted);

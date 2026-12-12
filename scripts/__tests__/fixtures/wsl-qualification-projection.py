@@ -5,6 +5,8 @@ The supervisor supplies descriptors from the authenticated run and closes all
 writers before sealing its execution mount. This module does not grant authority.
 """
 
+import ctypes
+import errno
 import hashlib
 import os
 import posixpath
@@ -271,3 +273,36 @@ def mount_protected_projection(backing_root, mountpoint, fixture_root):
     finally:
         for path in reversed(mounted):
             mount_command("/usr/bin/umount", path)
+
+
+def enter_protected_projection(view_path, uid, gid):
+    """Enter the sealed root in a dedicated forked actor before any case code."""
+    if os.getresuid() != (0, 0, 0) or uid <= 0 or gid <= 0:
+        raise PermissionError("expected trusted privileged setup and enrolled identity")
+    libc = ctypes.CDLL(None, use_errno=True)
+    fd = os.open(view_path, DIRECTORY)
+    try:
+        required = os.ST_RDONLY | os.ST_NODEV | os.ST_NOSUID
+        if os.fstatvfs(fd).f_flag & required != required:
+            raise ValueError("execution root mount is not protected")
+        os.fchdir(fd)
+        os.chroot(".")
+        os.chdir("/")
+    finally:
+        os.close(fd)
+
+    # Even descriptors opened by ancestors cannot refer outside the new root.
+    # close_range covers the entire descriptor table, including inherited
+    # descriptors above the current resource limit.
+    if libc.close_range(ctypes.c_uint(3), ctypes.c_uint(-1), ctypes.c_uint(0)):
+        raise OSError(ctypes.get_errno(), "could not close inherited host descriptors")
+    if libc.prctl(38, 1, 0, 0, 0):
+        raise OSError(ctypes.get_errno(), "could not set no_new_privs")
+    # This implementation is confined to the measured Linux-x64 qualification
+    # profile, whose ABI supports capability indices 0 through 63.
+    for capability in range(64):
+        if libc.prctl(24, capability, 0, 0, 0) and ctypes.get_errno() != errno.EINVAL:
+            raise OSError(ctypes.get_errno(), "could not drop capability bounding set")
+    os.setgroups([])
+    os.setresgid(gid, gid, gid)
+    os.setresuid(uid, uid, uid)

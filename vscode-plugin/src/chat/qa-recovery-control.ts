@@ -10,7 +10,7 @@ import type { QaHeadObservation } from './qa-queue-outcomes.js';
 import { observeQaOutcome, readQaHeadObservation, qaOutcomeKey } from './qa-queue-outcomes.js';
 import type { QaProducerIntent } from './qa-origin-binding.js';
 import type { QaControlToken } from './qa-queue-controls.js';
-import { qaControlFingerprint } from './qa-queue-controls.js';
+import { qaControlFingerprint, qaObservedRecoveryMatches } from './qa-queue-controls.js';
 import type { QaControlRecord } from './qa-queue-controls.js';
 export interface QaRecoveryControlResult {
   readonly status: 'settled' | 'unknown' | 'refresh' | 'forward' | 'busy';
@@ -39,12 +39,14 @@ export function createQaRecoveryControl(deps: {
     const queueAttempt = record.terminal ? deps.store.qaOutcomes?.read(qaOutcomeKey(identity, record.terminal.resolutionId))?.attemptId : undefined;
     const current: QaRecoveryCurrent = { target: view, record, blockedAttemptId: canonicalAttempt ?? queueAttempt };
     if (!parseQaRecoverAction(action, current)) return result('refresh');
+    if (!qaObservedRecoveryMatches(action, controls.read(identity.sessionId))) return result('refresh');
     if (action.action === 'check-status') {
       const state = controls.inspectSession(identity), active = controls.read(identity.sessionId);
       return result(state === 'unknown' ? 'unknown' : 'settled', { processState: state, ...(active ? { current: active } : {}) });
     }
     const active = controls.read(identity.sessionId);
     if (action.action === 'stop-and-recover' && active?.action.action === 'restart-session' && !['settled', 'failed'].includes(active.phase) && deps.actions?.interrupt) {
+      if (!action.expectedRecovery) return result('refresh');
       return deps.actions.interrupt(action, active.token, head, deps.owner, claimed);
     }
     const claim = controls.claim(action, current, head, deps.owner, selection);

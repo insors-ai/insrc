@@ -18,6 +18,7 @@ export interface QaRecoverAction {
   readonly type: 'qa-recover'; readonly target: QaViewTarget; readonly expectedRevision: number;
   readonly recoveryId: string; readonly action: QaRecoveryControl;
   readonly resolutionId?: string | undefined; readonly expectedAttemptId?: string | undefined;
+  readonly expectedRecovery?: { readonly recoveryId: string; readonly controlEpoch: string } | undefined;
 }
 export interface QaRecoveryStateMessage {
   readonly type: 'qa-recovery-state'; readonly target: QaViewTarget;
@@ -37,6 +38,7 @@ export interface QaTransferStateMessage {
 }
 export interface QaSourceRecoverAction {
   readonly type: 'qa-source-recover'; readonly target: QaTransferAction['target']; readonly sourceEpoch: string;
+  readonly expectedControlEpoch?: string | undefined;
   readonly recoveryId: string; readonly action: 'check-status' | 'stop-and-recover' | 'cancel-request';
 }
 export interface QaSourceRecoveryStateMessage {
@@ -54,11 +56,11 @@ const transferAction = object({ type: Type.Literal('qa-transfer'), target: trans
 const transferState = object({ type: Type.Literal('qa-transfer-state'), target: transferTarget,
   stage: Type.Union((['available','selecting','preparing','retained','committed','unavailable'] as const).map(v => Type.Literal(v))),
   candidates: transferSelection, message: Type.String({ maxLength: 8192 }), recoveryId: optional(id(256)), destinationSessionId: optional(id()) });
-const sourceAction = object({ type: Type.Literal('qa-source-recover'), target: transferTarget, sourceEpoch: id(), recoveryId: id(256),
+const sourceAction = object({ type: Type.Literal('qa-source-recover'), target: transferTarget, sourceEpoch: id(), recoveryId: id(256), expectedControlEpoch: optional(id()),
   action: Type.Union((['check-status','stop-and-recover','cancel-request'] as const).map(value => Type.Literal(value))) });
 const control = Type.Union((['retry-delivery', 'skip-delivery', 'restart-session', 'cancel-request', 'check-status', 'stop-and-recover', 'recover-new-chat'] as const).map(v => Type.Literal(v)));
 export const QA_RECOVER_ACTION_SCHEMA = object({ type: Type.Literal('qa-recover'), target: QA_VIEW_TARGET_SCHEMA,
-  expectedRevision: revision, recoveryId: id(256), action: control, resolutionId: optional(id(256)), expectedAttemptId: optional(id()) });
+  expectedRevision: revision, recoveryId: id(256), action: control, resolutionId: optional(id(256)), expectedAttemptId: optional(id()), expectedRecovery: optional(object({ recoveryId: id(256), controlEpoch: id() })) });
 export const QA_RECOVERY_STATE_SCHEMA = object({ type: Type.Literal('qa-recovery-state'), target: QA_VIEW_TARGET_SCHEMA,
   expectedRevision: revision, expectedAttemptId: optional(id()), recovery: object({ status: Type.Union((['available', 'checking', 'stopping', 'saving', 'failed'] as const).map(v => Type.Literal(v))),
     actions: Type.Array(control, { maxItems: 7, uniqueItems: true }), message: Type.String({ maxLength: 8192 }), recoveryId: optional(id(256)), controlEpoch: optional(id()) }) });

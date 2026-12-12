@@ -58,6 +58,7 @@ async function fixture(options: { activate?: boolean; resolve?: boolean } = {}) 
     const r = await record(), delivery = r.delivery;
     const attempt = delivery && 'attemptId' in delivery ? delivery.attemptId : r.terminal ? f.a.qaOutcomes!.read(qaOutcomeKey(f.identity, r.terminal.resolutionId))?.attemptId : undefined;
     return { type: 'qa-recover', target: view, expectedRevision: r.revision, recoveryId, action,
+      ...(action === 'stop-and-recover' && f.a.qaControls!.read('chat') ? { expectedRecovery: { recoveryId: f.a.qaControls!.read('chat')!.token.recoveryId, controlEpoch: f.a.qaControls!.read('chat')!.token.epoch } } : {}),
       ...(action === 'cancel-request' ? {} : { resolutionId: r.terminal!.resolutionId, ...(attempt ? { expectedAttemptId: attempt } : {}) }) };
   };
   const reserveEmpty = async (id: string) => {

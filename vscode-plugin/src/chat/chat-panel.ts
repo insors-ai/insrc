@@ -411,13 +411,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const publishQaSource = (observed?: QaSourceRecoveryObservation): void => {
     if (!session || !deps.qaRepoKey || !channel || disposed) return;
     const state = worker?.sourceRecoveryStatus?.(deps.qaRepoKey, session.id, qaSourceView?.epoch);
-    const value = observed && (!state || state.sourceEpoch === observed.sourceEpoch) ? observed : state;
-    if (!value || value.kind === 'stale') return;
+    const value = observed?.kind === 'stale' ? state ?? observed : observed && (!state || state.sourceEpoch === observed.sourceEpoch) ? observed : state;
+    if (!value) return;
     if (qaSourceView?.epoch !== value.sourceEpoch || qaSourceView.generation !== viewGeneration) qaSourceView = { epoch: value.sourceEpoch, generation: viewGeneration, operation: 0 };
     const message = parseQaSourceRecoveryState({ type: 'qa-source-recovery-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, sourceEpoch: value.sourceEpoch,
-      recovery: { status: value.kind === 'settled' ? 'available' : ['unknown','canonical'].includes(value.kind) ? 'failed' : ['stopping','forward'].includes(value.kind) ? 'stopping' : 'available',
-        actions: value.cleared || value.kind === 'canonical' ? ['check-status','recover-new-chat'] : ['check-status','stop-and-recover','cancel-request','recover-new-chat'],
-        message: value.kind === 'canonical' ? 'Saved question data needs attention. It is retained; recover queued text in an independent chat to continue.' : value.cleared ? 'The invalid request was discarded. Your queued text is retained.' : value.kind === 'settled' ? 'Owned work is closed. You can discard the invalid request or recover text in an independent chat.' : value.kind === 'forward' ? 'The recovery request is queued for the original host. Your text is retained.' : value.kind === 'unknown' ? 'Request recovery is unconfirmed. Retain your text, check status, or recover in an independent chat.' : 'The question request could not be verified. Check status, stop owned work, discard the request after verified closure, or recover in an independent chat.',
+      recovery: { status: value.kind === 'settled' ? 'available' : ['unknown','canonical','stale'].includes(value.kind) ? 'failed' : ['stopping','forward'].includes(value.kind) ? 'stopping' : 'available',
+        actions: value.cleared || ['canonical','stale'].includes(value.kind) ? ['check-status','recover-new-chat'] : ['check-status','stop-and-recover','cancel-request','recover-new-chat'],
+        message: value.kind === 'stale' ? 'This request is no longer current. Saved data is retained. Check status or recover queued text in an independent chat.' : value.kind === 'canonical' ? 'Saved question data needs attention. It is retained; recover queued text in an independent chat to continue.' : value.cleared ? 'The invalid request was discarded. Your queued text is retained.' : value.kind === 'settled' ? 'Owned work is closed. You can discard the invalid request or recover text in an independent chat.' : value.kind === 'forward' ? 'The recovery request is queued for the original host. Your text is retained.' : value.kind === 'unknown' ? 'Request recovery is unconfirmed. Retain your text, check status, or recover in an independent chat.' : 'The question request could not be verified. Check status, stop owned work, discard the request after verified closure, or recover in an independent chat.',
         ...(value.recoveryId ? { recoveryId: value.recoveryId } : {}), ...(value.controlEpoch ? { controlEpoch: value.controlEpoch } : {}) } });
     if (message) post(message);
   };

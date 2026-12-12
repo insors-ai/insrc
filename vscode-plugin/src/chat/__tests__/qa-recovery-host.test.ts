@@ -38,7 +38,7 @@ async function fixture(native?: 'success' | 'stop' | 'permission') {
   const posted: any[] = [];
   const channel: ChatPanelChannel = { setHtml() {}, postMessage(m) { posted.push(m.payload); if (m.payload.type === 'session-restored') generation = m.payload.viewGeneration ?? 0; }, onMessage(fn) { listener = fn; }, onDidDispose(fn) { disposal = fn; }, reveal() {}, dispose() { disposal?.(); } };
   const providers: ProviderRegistry = { available: ['codex'], get: () => ({ async *run() { runs++; }, async *resume() { runs++; }, cancel() {}, decide() { decisions++; return { delivered: true }; }, capabilities: { resume: true } }) };
-  let initializationError = '', initializations = 0;
+  let initializationError = '', initializations = 0, initialized = false, initializationPause: Promise<void> | undefined;
   let starts = 0, worker: ReturnType<typeof createSessionQueueWorker> | undefined;
   const release = join(f.dir, 'release-init'), input = join(f.dir, 'init-input'), exits: Promise<unknown>[] = [], requests: TurnRequest[] = [];
   const registry = native ? createProviderRegistry({ isInstalled: id => id === 'codex', sessionOutput: createSessionOutput({ root: join(f.dir, 'output'), pollMs: 5 }), spawn(_bin, args, options) {
@@ -57,15 +57,15 @@ async function fixture(native?: 'success' | 'stop' | 'permission') {
       // Keep automatic outcome dispatch disabled in this initializer-focused
       // harness; actual native outcome dispatch is independently qualified T11.
       const { runQa: _dispatch, ...rest } = runner;
-      const recoveryRunner = { ...rest, async initializeQaRestart(permit: QaRestartPermit) { initializations++; try { return await runner.initializeQaRestart!(permit); } catch (error) { initializationError = String(error); throw error; } } };
+      const recoveryRunner = { ...rest, async initializeQaRestart(permit: QaRestartPermit) { initializations++; try { const value = await runner.initializeQaRestart!(permit); initialized = true; await initializationPause; return value; } catch (error) { initializationError = String(error); throw error; } } };
       worker = createSessionQueueWorker({ store: f.a, claim: f.claim, runner: native ? recoveryRunner : runner, now: () => Date.now(), timers: { setTimeout(fn) { const id = ++timerSeq; timers.set(id, fn); return id; }, clearTimeout(id) { timers.delete(id as number); } }, qaAdmission: { intent: () => undefined, capability: f.sessions.qa! } }); return worker;
     },
   });
   const send = (payload: unknown) => listener?.({ v: 1, payload });
   host.open(); send({ type: 'open-chat', chatId: 'chat' });
   await qaWait(() => posted.some(m => m.type === 'qa-recovery-state' && m.target.viewGeneration === generation), 'initial targeted recovery state');
-  const command = async (action: string, recoveryId: string) => { const record = (await f.bind.read(f.identity))!; return { type: 'qa-recover', target: { ...f.identity, viewGeneration: generation }, expectedRevision: record.revision, recoveryId, action, resolutionId: record.terminal!.resolutionId }; };
-  return { ...f, host, posted, providers: served, command, send, requests, input, setCwd(value: string) { cwd = value; }, get worker() { return worker!; }, get starts() { return starts; }, diagnostic() { const row = f.raw.prepare('SELECT restart_selection_json,restart_preparation_json,result_json FROM qa_controls WHERE current_session_id=?').get('chat'); return JSON.stringify({ starts, initializations, requests: requests.length, initializationError, control: f.a.qaControls!.read('chat')?.phase, row }); }, release() { writeFileSync(release, 'exit'); }, flushTimers() { const pending = [...timers.values()]; timers.clear(); for (const run of pending) run(); }, get generation() { return generation; }, get runs() { return runs; }, get decisions() { return decisions; }, async closeAll() { writeFileSync(release, 'cleanup'); await Promise.all(exits); host.dispose(); timers.clear(); await new Promise(resolve => setTimeout(resolve, 20)); f.close(); } };
+  const command = async (action: string, recoveryId: string) => { const record = (await f.bind.read(f.identity))!, control = f.a.qaControls!.read('chat'); return { type: 'qa-recover', target: { ...f.identity, viewGeneration: generation }, expectedRevision: record.revision, recoveryId, action, resolutionId: record.terminal!.resolutionId, ...(action === 'stop-and-recover' && control && !['settled','failed'].includes(control.phase) ? { expectedRecovery: { recoveryId: control.token.recoveryId, controlEpoch: control.token.epoch } } : {}) }; };
+  return { ...f, host, posted, providers: served, command, send, requests, input, get initialized() { return initialized; }, holdInitialization(value: Promise<void>) { initializationPause = value; }, setCwd(value: string) { cwd = value; }, get worker() { return worker!; }, get starts() { return starts; }, diagnostic() { const row = f.raw.prepare('SELECT restart_selection_json,restart_preparation_json,result_json FROM qa_controls WHERE current_session_id=?').get('chat'); return JSON.stringify({ starts, initializations, requests: requests.length, initializationError, control: f.a.qaControls!.read('chat')?.phase, row }); }, release() { writeFileSync(release, 'exit'); }, flushTimers() { const pending = [...timers.values()]; timers.clear(); for (const run of pending) run(); }, get generation() { return generation; }, get runs() { return runs; }, get decisions() { return decisions; }, async closeAll() { writeFileSync(release, 'cleanup'); await Promise.all(exits); host.dispose(); timers.clear(); await new Promise(resolve => setTimeout(resolve, 20)); f.close(); } };
 }
 async function overlappingTransfers() {
   const f = await qaProducerFixture(); let releaseFirst!: () => void, releaseSecond!: () => void;
@@ -101,6 +101,24 @@ async function overlappingTransfers() {
     assert.notEqual(current, f.a.qaTransfers!.receipt('older-transfer')!.destinationSessionId); assert.equal(calls, 0);
   } finally { releaseFirst(); releaseSecond(); host?.dispose(); await f.close(); }
 }
+async function sourceCommandGenerations() {
+  const f = await qaProducerFixture();
+  const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v4_writer', () => 1); raw.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(raw as unknown as SqliteDatabase, f.path, f.storageRegistration);
+  try {
+    f.coordinator.hooks.event({ ...f.candidate, canonical: '{}' }); f.coordinator.hooks.event(f.terminal); await f.exit(); assert.equal(await f.coordinator.settle({ kind: 'done' }), 'attention');
+    const a = { type: 'qa-source-recover' as const, target: { ...f.scope, viewGeneration: 1 }, sourceEpoch: f.token.epoch, recoveryId: 'source-A', action: 'stop-and-recover' as const };
+    const acceptedA = f.a.qaSourceRecovery!.request(a, f.owner); assert.equal(acceptedA.kind, 'stopping');
+    // Persisted operation uncertainty, without inventing process closure or handles.
+    const row = raw.prepare("SELECT key,value FROM meta WHERE key GLOB 'qa_source_control/*'").get()!;
+    raw.prepare('UPDATE meta SET value=? WHERE key=?').run(qaMetadataJson({ ...JSON.parse(String(row['value'])), phase: 'unknown' }), row['key']);
+    const b = { ...a, recoveryId: 'source-B', action: 'cancel-request' as const, expectedControlEpoch: acceptedA.controlEpoch };
+    const acceptedB = f.a.qaSourceRecovery!.request(b, f.owner); assert.equal(acceptedB.kind, 'stopping'); assert.notEqual(acceptedB.controlEpoch, acceptedA.controlEpoch);
+    assert.equal(f.a.qaSourceRecovery!.request(a, f.owner).kind, 'stale', 'old source A cannot reclaim B by replaying its recovery ID');
+    assert.equal(f.a.qaSourceRecovery!.request({ ...a, recoveryId: 'source-C' }, f.owner).kind, 'stale', 'new command must observe an unsettled control');
+    assert.equal(f.a.qaSourceRecovery!.request(b, f.owner).controlEpoch, acceptedB.controlEpoch, 'accepted B retries retain their original command and nonce');
+    assert.equal(raw.prepare('SELECT control_epoch FROM qa_gates WHERE session_id=?').get('chat')!['control_epoch'], acceptedB.controlEpoch);
+  } finally { raw.close(); await f.close(); }
+}
 async function supersededSourceDiscard() {
   const f = await qaProducerFixture();
   const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v4_writer', () => 1); raw.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(raw as unknown as SqliteDatabase, f.path, f.storageRegistration);
@@ -118,6 +136,7 @@ async function supersededSourceDiscard() {
     raw.prepare('UPDATE qa_gates SET control_epoch=? WHERE session_id=?').run('newer-control', 'chat');
     release(); await new Promise(resolve => setTimeout(resolve, 30));
     assert.equal(raw.prepare('SELECT control_epoch FROM qa_gates WHERE session_id=?').get('chat')!['control_epoch'], 'newer-control');
+    assert.equal(f.a.qaSourceRecovery!.request(action, f.owner).kind, 'stale', 'old source request cannot revive a superseded nonce');
     assert.ok(f.a.lease('chat')); assert.equal((await f.a.qaDiscard!.discard(f.token, f.sessions.qa!, undefined, accepted.controlEpoch)).kind, 'stale');
     assert.equal(raw.prepare('SELECT control_epoch FROM qa_gates WHERE session_id=?').get('chat')!['control_epoch'], 'newer-control');
     // Even an attention-stage canonical group must never be fenced by source discard.
@@ -168,7 +187,7 @@ test(titles[0]!, async () => {
     const shown = f.posted.filter(m => m.type === 'qa-state').at(-1); assert.equal(shown.projection.editable, false);
     const revision = after.revision; f.send(skip); await new Promise(resolve => setTimeout(resolve, 30)); assert.equal((await f.bind.read(f.identity))!.revision, revision, 'stale generation cannot repeat the action');
   } finally { await f.closeAll(); }
-  const native = await fixture('success');
+  const native = await fixture('success'); let finishInitialization!: () => void; native.holdInitialization(new Promise<void>(resolve => { finishInitialization = resolve; }));
   try {
     const before = (await native.bind.read(native.identity))!; native.setCwd('/different-workspace');
     const action = await native.command('restart-session', 'native-restart');
@@ -176,11 +195,42 @@ test(titles[0]!, async () => {
     assert.match(readFileSync(native.input, 'utf8'), /fresh empty conversation/); assert.equal(native.requests[0]!.resume, undefined); assert.equal(native.requests[0]!.cwd, native.workspaceRoot, 'workspace changes cannot redirect the source context');
     assert.deepEqual(await native.bind.read(native.identity), before, 'native terminal before actual exit cannot publish a fresh binding');
     native.send(action); await new Promise(resolve => setTimeout(resolve, 10)); assert.equal(native.starts, 1, 'observer retry shares actual initialization');
-    native.release(); await qaWait(async () => (await native.bind.read(native.identity))!.delivery?.state === 'launch-intent', 'verified new native binding');
+    native.release(); await qaWait(() => native.initialized, 'actual fresh binding completed before canonical publication');
+    native.send(await native.command('check-status', 'after-initialization'));
+    await qaWait(() => native.posted.some(m => m.type === 'qa-recovery-state' && m.recovery.recoveryId === 'native-restart' && !m.recovery.actions.includes('stop-and-recover')), 'completed initialization cannot advertise an unsupported interruption');
+    const completed = native.a.qaControls!.read('chat')!;
+    assert.equal(native.a.qaRecovery!.requestInitializationStop(completed.token, await native.command('stop-and-recover', 'too-late-stop'), await native.observe(), native.claim), false);
+    finishInitialization(); await qaWait(async () => (await native.bind.read(native.identity))!.delivery?.state === 'launch-intent', 'verified new native binding');
     assert.equal(qaMetadataJson((await native.bind.read(native.identity))!.terminal), qaMetadataJson(before.terminal));
     await qaWait(() => native.a.qaControls!.read('chat')?.phase === 'settled', 'restart reconciliation finished');
     assert.equal(native.a.qaOutcomes!.binding(native.key)!.nativeSessionId, 'fresh-native'); assert.equal(native.starts, 1); assert.equal(native.decisions, 0);
-  } finally { await native.closeAll(); }
+  } finally { finishInitialization(); await native.closeAll(); }
+  const generations = await fixture('stop');
+  try {
+    const before = (await generations.bind.read(generations.identity))!;
+    generations.send(await generations.command('restart-session', 'restart-A'));
+    await qaWait(() => generations.starts === 1, 'restart A native launch');
+    const delayed = await generations.command('stop-and-recover', 'delayed-stop-A');
+    generations.send(await generations.command('stop-and-recover', 'stop-A'));
+    await qaWait(() => generations.a.qaControls!.read('chat')?.phase === 'failed', 'restart A actual closure');
+    generations.send(await generations.command('restart-session', 'restart-B'));
+    await qaWait(() => generations.starts === 2 && generations.a.qaControls!.read('chat')?.token.recoveryId === 'restart-B', 'restart B same record and view');
+    const current = generations.a.qaControls!.read('chat')!;
+    await qaWait(() => generations.a.qaControls!.initialization(current.token)?.status().state === 'live', 'restart B actual native scope');
+    const valid = await generations.command('stop-and-recover', 'valid-stop-B');
+    const { expectedRecovery: _observed, ...unscoped } = valid;
+    for (const invalid of [{ ...delayed, target: valid.target }, { ...unscoped, recoveryId: 'missing-operation' }, { ...valid, recoveryId: 'wrong-operation-id', expectedRecovery: { ...valid.expectedRecovery!, recoveryId: 'restart-A' } }, { ...valid, recoveryId: 'wrong-operation-epoch', expectedRecovery: { ...valid.expectedRecovery!, controlEpoch: 'old' } }]) {
+      const count = generations.posted.filter(m => m.type === 'qa-recovery-state').length; generations.send(invalid);
+      await qaWait(() => generations.posted.filter(m => m.type === 'qa-recovery-state').length > count, 'stale Stop refreshed without interrupting B');
+      assert.equal(generations.a.qaRecovery!.initializationCancelled(current.token), false);
+      assert.equal(generations.a.qaControls!.initialization(current.token)!.status().state, 'live');
+      assert.equal(generations.a.qaControls!.read('chat')!.token.epoch, current.token.epoch);
+    }
+    assert.equal(generations.a.qaRecovery!.requestInitializationStop(current.token, { ...delayed, target: valid.target }, await generations.observe(), generations.claim), false, 'native SQL interruption independently rejects the stale observed operation');
+    assert.deepEqual(await generations.bind.read(generations.identity), before); assert.equal(generations.starts, 2); assert.equal(generations.decisions, 0);
+    generations.send(valid); await qaWait(() => generations.a.qaControls!.read('chat')?.phase === 'failed', 'current observed Stop closes B');
+    assert.equal(generations.a.snapshot(Date.now()).internalLeases?.length, 0);
+  } finally { await generations.closeAll(); }
   const denied = await fixture('permission');
   try {
     const before = (await denied.bind.read(denied.identity))!, action = await denied.command('restart-session', 'denied-initialization');
@@ -195,6 +245,7 @@ test(titles[0]!, async () => {
 test(titles[1]!, async () => {
   await detachedCancellation();
   await supersededSourceDiscard();
+  await sourceCommandGenerations();
   const f = await fixture();
   try {
     const before = (await f.bind.read(f.identity))!, action = await f.command('skip-delivery', 'forged');
@@ -278,7 +329,7 @@ test(titles[1]!, async () => {
     native.send(action); try { await qaWait(() => native.starts === 1 && existsSync(native.input), 'native initialization before detach'); } catch { throw Error(native.diagnostic()); }
     native.host.dispose();
     const target = { ...native.identity, viewGeneration: 9 };
-    const child = spawn(process.execPath, ['--import','tsx',fileURLToPath(new URL('./qa-recovery-forward-child.ts', import.meta.url)), JSON.stringify({ home: native.home, workspaceRoot: native.workspaceRoot, globalStorageRoot: native.globalStorageRoot, path: native.path, root: dirname(native.paths.head), lockRoot: join(native.home, 'chat-file-locks'), action: { ...action, target, recoveryId: 'forwarded-stop', action: 'stop-and-recover' } })], { stdio: ['ignore','pipe','pipe'] });
+    const child = spawn(process.execPath, ['--import','tsx',fileURLToPath(new URL('./qa-recovery-forward-child.ts', import.meta.url)), JSON.stringify({ home: native.home, workspaceRoot: native.workspaceRoot, globalStorageRoot: native.globalStorageRoot, path: native.path, root: dirname(native.paths.head), lockRoot: join(native.home, 'chat-file-locks'), action: { ...await native.command('stop-and-recover', 'forwarded-stop'), target } })], { stdio: ['ignore','pipe','pipe'] });
     const closed = once(child, 'close'); let output = '', errors = ''; child.stdout!.on('data', data => { output += String(data); }); child.stderr!.on('data', data => { errors += String(data); });
     try {
       const [code] = await closed; assert.equal(code, 0, errors); const result = JSON.parse(output);

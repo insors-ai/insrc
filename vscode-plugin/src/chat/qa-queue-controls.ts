@@ -38,6 +38,11 @@ export interface QaQueueControlPort {
   inspectSession(identity: QaIdentity): 'live' | 'departed' | 'no-child' | 'unknown';
   inspectExecution(token: QaControlToken): 'live' | 'departed' | 'no-child' | 'unknown';
 }
+export function qaObservedRecoveryMatches(action: QaRecoverAction, current: QaControlRecord | undefined): boolean {
+  const expected = action.expectedRecovery;
+  return expected === undefined || !!current && !['settled','failed'].includes(current.phase) &&
+    current.token.recoveryId === expected.recoveryId && current.token.epoch === expected.controlEpoch;
+}
 export function qaControlFingerprint(action: QaRecoverAction): string {
   const { viewGeneration: _view, ...identity } = action.target;
   return qaMetadataJson({ ...action, target: identity });
@@ -78,6 +83,7 @@ export function createQaQueueControls(db: SqliteDatabase, repoKey: string, write
     claim(action, current, head, owner, restartSelection) { return write(() => {
       const checked = parseQaRecoverAction(action); if (!checked || checked.target.repoKey !== repoKey || !nativeOwner(owner)) return { kind: 'refresh' };
       action = checked;
+      if (!qaObservedRecoveryMatches(action, read(action.target.sessionId))) return { kind: 'refresh' };
       const raw = db.prepare('SELECT * FROM qa_controls WHERE recovery_id=?').get(action.recoveryId);
       if (raw) {
         const prior = decode(raw), active = read(action.target.sessionId);

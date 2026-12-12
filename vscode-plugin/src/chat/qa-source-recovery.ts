@@ -85,16 +85,20 @@ export function createQaSourceRecovery(db: SqliteDatabase, repoKey: string, writ
       if (action.action === 'check-status') return port.observe(action.target.sessionId, action.sourceEpoch);
       const accepted = write(() => {
         const key = controlKey(action), prior = read(key);
+        const activeKey = db.prepare('SELECT value FROM meta WHERE key=?').get(pointerKey(action.target.sessionId, action.sourceEpoch))?.['value'], active = typeof activeKey === 'string' ? read(activeKey) : undefined;
+        if (prior && activeKey !== key || !prior && action.expectedControlEpoch !== undefined && active?.epoch !== action.expectedControlEpoch ||
+            !prior && active && ['claimed','stopping','unknown'].includes(active.phase) && action.expectedControlEpoch === undefined) return observation('stale', action.target.sessionId, action.sourceEpoch, active, false);
+
         // View generations fence notifications, not an already accepted effect.
         const fingerprint = (command: QaSourceRecoverAction) => qaMetadataJson({ ...command, target: { ...command.target, viewGeneration: 0 } });
         if (prior && fingerprint(prior.command) !== fingerprint(action)) return observation('stale', action.target.sessionId, action.sourceEpoch);
-        if (prior?.phase === 'canonical') return observation('canonical', action.target.sessionId, action.sourceEpoch, prior, false);
-        if (prior?.phase === 'settled') return observation('settled', action.target.sessionId, action.sourceEpoch, prior, false);
+        if (prior?.phase === 'canonical' || prior?.phase === 'settled') return port.observe(action.target.sessionId, action.sourceEpoch);
         const raw = db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(action.target.sessionId), lease = db.prepare('SELECT * FROM session_leases WHERE session_id=? AND epoch=?').get(action.target.sessionId, action.sourceEpoch);
         if (!raw || !lease) return observation('stale', action.target.sessionId, action.sourceEpoch);
         const gate = readQaSessionGate(raw);
         if (gate.producerEpoch !== action.sourceEpoch || gate.identity || !['producer','needs-attention'].includes(gate.stage)) return observation('canonical', action.target.sessionId, action.sourceEpoch);
-        const activeKey = db.prepare('SELECT value FROM meta WHERE key=?').get(pointerKey(action.target.sessionId, action.sourceEpoch))?.['value'], active = typeof activeKey === 'string' ? read(activeKey) : undefined;
+        if (prior && raw['control_epoch'] !== prior.epoch || !prior && active && action.expectedControlEpoch !== undefined && raw['control_epoch'] !== action.expectedControlEpoch) return observation('stale', action.target.sessionId, action.sourceEpoch, active, false);
+
         if (active && activeKey !== key && ['claimed','stopping'].includes(active.phase)) return observation('stopping', action.target.sessionId, action.sourceEpoch, active, false);
         let owner: LeaseClaim = prior?.owner ?? { windowKey: String(lease['window_key']), pid: Number(lease['pid']), pidStartedAt: Number(lease['pid_started_at']) };
         if (!sameOwner(owner, requester) && processDeparted(observeProcess(owner.pid), owner.pidStartedAt)) owner = requester;

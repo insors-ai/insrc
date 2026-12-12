@@ -114,10 +114,11 @@ export function createQaRecoveryLedger(db: SqliteDatabase, controls: QaQueueCont
       const control = controls.read(token.sessionId), observed = readQaHeadObservation(head), native = observeProcess(process.pid);
       const presence = db.prepare('SELECT pid,pid_started_at FROM presence WHERE window_key=?').get(requester.windowKey), row = controlRow(token);
       if (!control || control.token.epoch !== token.epoch || control.token.recoveryId !== token.recoveryId || control.action.action !== 'restart-session' || ['settled','failed'].includes(control.phase) ||
-          action.action !== 'stop-and-recover' || !sameQaGateIdentity(action.target, control.action.target) || observed?.record?.revision !== action.expectedRevision ||
+          action.action !== 'stop-and-recover' || action.expectedRecovery?.recoveryId !== token.recoveryId || action.expectedRecovery.controlEpoch !== token.epoch || !sameQaGateIdentity(action.target, control.action.target) || observed?.record?.revision !== action.expectedRevision ||
           !sameQaGateIdentity(observed.identity, action.target) || observed.status !== 'verified' || native.kind !== 'present' || requester.pid !== process.pid || requester.pidStartedAt !== native.startedAt ||
           presence?.['pid'] !== requester.pid || presence['pid_started_at'] !== requester.pidStartedAt || !row?.['restart_preparation_json']) return false;
       const prep = JSON.parse(String(row['restart_preparation_json'])) as Record<string, unknown>;
+      if (prep['stage'] === 'completed') return false;
       if (prep['stopRequest']) return qaControlFingerprint((prep['stopRequest'] as { action: QaRecoverAction }).action) === qaControlFingerprint(action);
       db.prepare('UPDATE qa_controls SET restart_preparation_json=? WHERE recovery_id=? AND owner_epoch=?')
         .run(qaMetadataJson({ ...prep, stopRequest: { action, requester } }), token.recoveryId, token.epoch); return true;
@@ -131,6 +132,7 @@ export function createQaRecoveryLedger(db: SqliteDatabase, controls: QaQueueCont
       if (!row?.['restart_preparation_json'] || !control || !controls.owns(token)) return undefined;
       const prep = JSON.parse(String(row['restart_preparation_json'])) as Record<string, unknown>;
       if (!prep['stopRequest']) return undefined;
+      if (prep['cancelled'] === true && prep['stage'] === 'cancelled') return token;
       const handed = controls.handoff(token, control.owner); if (!('current' in handed) || !handed.current) return undefined;
       const next = handed.current.token;
       write(() => { if (!controls.owns(next)) throw Error('Initialization Stop owner changed');

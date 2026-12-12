@@ -1,9 +1,13 @@
 // Owned Node stand-in speaking actual Codex JSON wire. Never native vendor evidence.
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, unlinkSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 let prompt = args.at(-1);
 if (prompt === '-') { prompt = ''; process.stdin.setEncoding('utf8'); for await (const part of process.stdin) prompt += part; }
+// Deliberate orphan: retain real group occupancy until the namespace reaps it.
+spawn(process.execPath, ['-e','setTimeout(()=>{},120)'], {stdio:'ignore'}).unref();
+writeFileSync('fixture-orphan-spawned','ready');
 if (prompt.includes('HOLD_NATIVE_FIXTURE')) { setInterval(() => {}, 1000); }
 else {
  const out = value => process.stdout.write(JSON.stringify(value) + '\n');

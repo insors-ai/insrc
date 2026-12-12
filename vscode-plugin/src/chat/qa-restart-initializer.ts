@@ -4,7 +4,7 @@ import type { ProviderRegistry, TurnProcess } from './cli-adapter.js';
 import type { QaRestartPermit, QaFreshBinding } from './qa-restart-binding.js';
 import { readQaRestartPermit, registerQaRestartChild, completeQaRestartBinding } from './qa-restart-binding.js';
 import type { TurnEvent } from './stream-events.js';
-import { stopQaNativeChild } from './qa-native-child.js';
+import { qaNativeChildStatus, stopQaNativeChild } from './qa-native-child.js';
 
 export async function initializeQaRestart(providers: ProviderRegistry, permit: QaRestartPermit): Promise<QaFreshBinding> {
   const grant = readQaRestartPermit(permit); if (!grant) throw Error('Fresh initialization requires a native permit');
@@ -24,6 +24,13 @@ export async function initializeQaRestart(providers: ProviderRegistry, permit: Q
     }
     if (!process?.qaChild || !terminal) throw Error('Fresh initialization is unconfirmed');
     await process.exit;
+    // The leader's close event can precede teardown/reaping of its descendants.
+    // Keep ownership while observing the actual group; exit alone is no proof.
+    const closureDeadline = Date.now() + 15_000;
+    while (grant.current() && qaNativeChildStatus(process.qaChild) !== 'departed' && Date.now() < closureDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    if (!grant.current() || qaNativeChildStatus(process.qaChild) !== 'departed') throw Error('Fresh initialization native closure is unconfirmed');
     return completeQaRestartBinding(permit, process.qaChild, terminal);
   } catch (error) {
     // Retain/stop the actual capability; an observer or numeric PID supplies no

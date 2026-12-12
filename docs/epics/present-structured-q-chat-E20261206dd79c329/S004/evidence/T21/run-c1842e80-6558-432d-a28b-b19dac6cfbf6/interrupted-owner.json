@@ -1,0 +1,18 @@
+{
+  "runId": "ef067b6c-0f3d-49f0-9145-1e6af5209014",
+  "domain": "{\"namespace\":\"pid:[4026533884]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+  "evidencePath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-c1842e80-6558-432d-a28b-b19dac6cfbf6/retry-delivery.json",
+  "pid": 8,
+  "diagnosis": {
+    "coordinatorRun": "a4197817-56b2-4e22-972c-16b723555e71",
+    "confirmedOuterDisposal": {
+      "confirmedClosed": true,
+      "interrupted": true,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "qualification": "incomplete",
+    "reason": "test incorrectly required Stop to change delivery label; actual native group closure and settled Stop were verified, no resend occurred"
+  }
+}

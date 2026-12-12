@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { nativeQualificationHarness, nativePrompt, NativeQualificationBlocked, nativeBudgets, runNativeQualificationFile } from './qa-native-qualification-harness.js';
+import { nativeQualificationHarness, nativePrompt, NativeQualificationBlocked, nativeBudgets, runNativeQualificationFile, qaClaudeMcpConfigHash } from './qa-native-qualification-harness.js';
 const titles = ['native provider qualification harness enforces serial owned runs and complete evidence', 'native qualification timeouts retain actual process ownership until verified closure'];
 if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
  for (const title of titles) test(title, () => {
-  const {result:run,budgets}=runNativeQualificationFile(fileURLToPath(import.meta.url),title);
+  const {result:run,budgets,closure}=runNativeQualificationFile(fileURLToPath(import.meta.url),title);
   assert.equal(budgets.effectiveFileMs,nativeBudgets.fileMs);assert.ok(budgets.remainingRunMs>nativeBudgets.fileMs);
-  assert.equal(run.status, 0, run.stdout + run.stderr); assert.match(run.stdout, /# fail 0/);
+  assert.equal(run.status, 0, run.stdout + run.stderr); assert.equal(closure?.waitpidECHILD,true); assert.equal(closure?.rootExitCode,0); assert.ok(closure.adopted.length>0,'real orphan descendants are reaped while the native scope waits for group departure'); assert.match(run.stdout, /# fail 0/);
  });
 } else {
  const root = join(process.env['INSRC_QA_T20_EVIDENCE_DIR'] ?? 'docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20', 'run-' + randomUUID());
@@ -18,6 +18,11 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
  const fixtureScript = fileURLToPath(new URL('./qa-native-qualification-child.mjs', import.meta.url));
  const options = (name: string) => ({ kind:'fixture' as const, provider:'codex' as const, fixtureScript, evidencePath:join(root,name+'.json') });
  test(titles[0]!, async () => {
+  const config={numStartups:1,mcpServers:{owned:{command:'node',args:['server.js']}},projects:{'/fixture':{mcpServers:{},enabledMcpjsonServers:[],disabledMcpjsonServers:[]}}};
+  const original=qaClaudeMcpConfigHash(JSON.stringify(config));assert.equal(qaClaudeMcpConfigHash(JSON.stringify({...config,numStartups:2,projects:{...config.projects,'/new':{mcpServers:{},disabledMcpjsonServers:[]}}})),original);
+  assert.notEqual(qaClaudeMcpConfigHash(JSON.stringify({...config,mcpServers:{owned:{command:'false'}}})),original);
+  assert.notEqual(qaClaudeMcpConfigHash(JSON.stringify({...config,disabledMcpjsonServers:['owned']})),original);
+  assert.notEqual(qaClaudeMcpConfigHash(JSON.stringify({...config,enableAllProjectMcpServers:false})),original);
   const old = process.env['INSRC_QA_NATIVE_QUALIFY']; delete process.env['INSRC_QA_NATIVE_QUALIFY'];
   try { await assert.rejects(nativeQualificationHarness({ provider:'codex', kind:'native', evidencePath:join(root,'opt-in-blocked.json') }), (e: unknown) => e instanceof NativeQualificationBlocked && e.reason === 'explicit-native-opt-in-required'); }
   finally { if (old !== undefined) process.env['INSRC_QA_NATIVE_QUALIFY'] = old; }
@@ -77,7 +82,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
  test(titles[1]!, async () => {
   const opts = options('observer-timeout'), h = await nativeQualificationHarness(opts);
   try {
-   h.submit('HOLD_NATIVE_FIXTURE'); await h.wait(()=>h.evidence.processes.length===1,'fixture-spawn-unavailable',10_000);
+   h.submit('HOLD_NATIVE_FIXTURE'); await h.wait(()=>h.evidence.processes.length===1&&existsSync(join(h.evidence.requests[0].cwd,'fixture-orphan-spawned')),'fixture-spawn-unavailable',10_000);
    await assert.rejects(h.wait(()=>false,'deliberate-observer-timeout',50),/deliberate-observer-timeout/);
    assert.equal(h.evidence.observerTimeout.nativeStates[0],'live'); assert.ok(h.queue.snapshot(Date.now()).leases.some(l=>l.sessionId===h.sessionId));
    await assert.rejects(nativeQualificationHarness(options('timeout-concurrent')),/serial-owner-retained/);

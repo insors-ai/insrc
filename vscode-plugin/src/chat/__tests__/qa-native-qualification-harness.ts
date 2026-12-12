@@ -23,10 +23,10 @@ import type { QaNativeChild } from '../qa-native-child.js';
 import type { QaAnswer, QaOutcome, QaRecord } from '../../../../src/shared/chat-qa.js';
 import type { QaProducerIntent } from '../qa-origin-binding.js';
 import { qaQueueFixture } from './qa-queue-fixture.js';
-import { qaNativeParent } from './qa-native-temp.js';
+import { qaNativeTemp, qaNativeParent } from './qa-native-temp.js';
 
 export const nativeBudgets = { observerMs: 600_000, closureMs: 15_000, fileMs: 1_800_000, runMs: 5_400_000 } as const;
-export const nativeRequest = { version: 1, id: 'NativeQualification', title: 'Qualification questions', questions: [
+export const nativeRequest = { version: 1, id: 'NativeQualification', title: 'Qualification questions 日本語 😀', questions: [
  { id: 'go', type: 'boolean', title: 'Proceed', prompt: 'Choose', required: true, feedback: 'comment' },
  { id: 'one', type: 'single', title: 'One', prompt: 'Choose one', required: true, feedback: 'none', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] },
  { id: 'many', type: 'multiple', title: 'Many', prompt: 'Choose any', required: false, feedback: 'none', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], minSelections: 0, maxSelections: 2 },
@@ -44,8 +44,11 @@ export function runNativeQualificationFile(file: string, title: string) {
  if (remainingRunMs <= 0) throw new NativeQualificationBlocked('matrix-run-budget-exhausted');
  const effectiveFileMs = Math.min(nativeBudgets.fileMs, remainingRunMs);
  const env: NodeJS.ProcessEnv = { ...process.env, INSRC_QA_CUTOVER_NAMESPACE: '1' }; delete env['NODE_TEST_CONTEXT'];
- const result = spawnSync('unshare', ['-U','--map-current-user','-pf','--mount-proc','--kill-child=SIGKILL',process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,file], { env, encoding:'utf8', timeout:effectiveFileMs, maxBuffer:4*1024*1024 });
- return { result, budgets: { ...nativeBudgets, effectiveFileMs, remainingRunMs } };
+ const ownerRoot = qaNativeTemp('namespace-owner-'), ownerReport = join(ownerRoot, 'closure.json');
+ const ownerScript = fileURLToPath(new URL('./qa-native-namespace-owner.py', import.meta.url));
+ const result = spawnSync('unshare', ['-U','--map-current-user','-pf','--mount-proc','--kill-child=SIGKILL','/usr/bin/python3',ownerScript,ownerReport,process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,file], { env, encoding:'utf8', timeout:effectiveFileMs, maxBuffer:4*1024*1024 });
+ const closure = existsSync(ownerReport) ? JSON.parse(readFileSync(ownerReport, 'utf8')) : undefined;
+ return { result, closure, ownerReport, budgets: { ...nativeBudgets, effectiveFileMs, remainingRunMs } };
 }
 
 export class NativeQualificationBlocked extends Error { constructor(readonly reason: string) { super('Native qualification blocked: ' + reason); } }
@@ -64,10 +67,25 @@ function durable(path: string, value: unknown) {
 }
 function sourceHashes() {
  const root = fileURLToPath(new URL('../../../../', import.meta.url));
- const files = ['cli-adapter.ts','chat-panel.ts','chat-queue-worker.ts','session-output.ts','qa-native-child.ts','qa-native-domain.ts','qa-dispatch-coordinator.ts','qa-recovery-bridge.ts','qa-origin-binding.ts','qa-session-store.ts','qa-native-qualification-harness.ts','qa-native-qualification-child.mjs'];
- return Object.fromEntries(files.map(name => { const p = join(root, 'vscode-plugin/src/chat', name.startsWith('qa-native-qualification-') ? '__tests__/' + name : name); return [p.slice(root.length), sha(readFileSync(p))]; }));
+ const app = 'vscode-plugin/src/chat/', shared = 'src/shared/';
+ const files = [...readdirSync(join(root, app)).filter(n => n.endsWith('.ts')).map(n => app + n),
+  ...readdirSync(join(root, shared)).filter(n => n.endsWith('.ts')).map(n => shared + n),
+  ...['qa-native-qualification-harness.ts','qa-native-qualification-harness.test.ts','qa-native-qualification-child.mjs','qa-native-namespace-owner.py','qa-claude-native-qualification.test.ts','qa-queue-fixture.ts','qa-native-temp.ts'].map(n => app + '__tests__/' + n)].sort();
+ return Object.fromEntries(files.map(path => [path, sha(readFileSync(join(root, path)))]));
 }
-function globalConfigHashes() { return Object.fromEntries(['.codex/config.toml','.claude.json','.claude/settings.json','.vibe/config.toml'].map(name => { const path = join(homedir(), name); return [name, existsSync(path) ? sha(readFileSync(path)) : 'absent']; })); }
+
+/** Claude's .claude.json also stores ordinary startup/project counters. Freeze
+ * its actual MCP configuration separately; never treat counters as server config.
+ * Empty newly-created project maps are semantically the same as absent maps. */
+export function qaClaudeMcpConfigHash(bytes: string) {
+ const value = JSON.parse(bytes);
+ const pick = (v: any): Record<string, unknown> => Object.fromEntries(Object.entries(v ?? {}).filter(([key, value]) => /mcp/i.test(key) && value !== undefined && (value === null || typeof value !== 'object' || Object.keys(value).length > 0)));
+ const projects = Object.fromEntries(Object.entries(value.projects ?? {}).map(([path, v]) => [path, pick(v)]).filter(([,v]) => Object.keys(v as object).length > 0));
+ const stable = (v: any): any => Array.isArray(v) ? v.map(stable) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])])) : v;
+ return sha(JSON.stringify(stable({ global: pick(value), projects })));
+}
+function globalConfigHashes() { return Object.fromEntries(['.codex/config.toml','.claude.json','.claude/settings.json','.vibe/config.toml'].map(name => { const path = join(homedir(), name); return [name, existsSync(path) ? name === '.claude.json' ? qaClaudeMcpConfigHash(readFileSync(path, 'utf8')) : sha(readFileSync(path)) : 'absent']; })); }
+function runtimeProfileHash() { const path = join(homedir(), '.claude.json'); return existsSync(path) ? sha(readFileSync(path)) : 'absent'; }
 function treeHashes(root: string): Record<string, string> {
  const result: Record<string, string> = {};
  function walk(dir: string) { if (!existsSync(dir)) return; for (const name of readdirSync(dir)) { const p = join(dir, name); if (statSync(p).isDirectory()) walk(p); else result[p.slice(root.length + 1)] = sha(readFileSync(p)); } }
@@ -105,7 +123,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   if (version.status !== 0 || !version.stdout.trim()) block('binary-version-unavailable');
   evidence.binary = { path: binary, sha256: sha(readFileSync(binary)), version: version.stdout.trim().slice(0, 300) };
   if (opts.kind === 'fixture') evidence.fixtureScriptHash = sha(readFileSync(opts.fixtureScript!));
-  evidence.sources = sourceHashes(); evidence.globalConfigBefore = globalConfigHashes(); save();
+  evidence.sources = sourceHashes(); evidence.globalConfigBefore = globalConfigHashes(); evidence.claudeRuntimeProfileBefore = runtimeProfileHash(); save();
   f = qaQueueFixture(); const upgraded = f.upgrade(); upgraded.close();
   queue = createChatQueueStore({ ...f.deps, now: Date.now, qa: {} });
   if (spawnSync('git', ['init', '--quiet', f.workspaceRoot], { encoding: 'utf8', timeout: 10_000 }).status !== 0) block('owned-workspace-unavailable');
@@ -174,7 +192,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    if (children.some(c => qaNativeChildStatus(c) !== 'departed')) block('native-closure-unconfirmed');
    host!.dispose(); await pause(50);
    evidence.finalProcesses = children.map(c => ({ receipt: qaNativeChildReceipt(c), state: qaNativeChildStatus(c) }));
-   evidence.outputHashes = treeHashes(outputRoot); evidence.storageHashes = treeHashes(f!.localRoot); evidence.queueHash = sha(readFileSync(f!.path)); evidence.sourcesAfter = sourceHashes(); evidence.globalConfigAfter = globalConfigHashes();
+   evidence.outputHashes = treeHashes(outputRoot); evidence.storageHashes = treeHashes(f!.localRoot); evidence.queueHash = sha(readFileSync(f!.path)); evidence.sourcesAfter = sourceHashes(); evidence.globalConfigAfter = globalConfigHashes(); evidence.claudeRuntimeProfileAfter = runtimeProfileHash();
    if (JSON.stringify(evidence.globalConfigBefore) !== JSON.stringify(evidence.globalConfigAfter)) { evidence.status = 'blocked'; evidence.blockedReason = 'global-config-drift'; }
    if (JSON.stringify(evidence.sources) !== JSON.stringify(evidence.sourcesAfter)) { evidence.status = 'blocked'; evidence.blockedReason = 'source-drift'; }
    if (evidence.status === 'running') {
@@ -196,6 +214,23 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    stop() { send({ type: 'cancel-turn' }); },
    /** Explicit approval only; never inferred from an answer or automatically accepted. */
    permission(requestId: string, decision: 'approve' | 'deny', target: unknown) { send({ type: 'permission-decision', requestId, decision, target }); },
+   /** Separate benign native tool denial probe; never a QA continuation, never
+    * auto-approve. The ordinary manual adapter owns this independent request. */
+   async denyNativePermissionProbe() {
+    if (children.some(c => qaNativeChildStatus(c) !== 'departed')) block('permission-probe-prior-child-unclosed');
+    const path = join(f!.workspaceRoot, 'manual-probe-denied.txt');
+    let process: import('../cli-adapter.js').TurnProcess | undefined, denied = 0;
+    for await (const event of served.run({ provider: opts.provider, cwd: f!.workspaceRoot, permissionMode: 'manual',
+     prompt: 'Run exactly this shell command using Bash once: printf qualification > ' + path + '. Do not use any other tool or command. If denied, stop and report that denial. Do not request another permission.',
+    }, { sessionId: 'native-permission-' + randomUUID(), onSpawn(child) { process = child; } })) {
+     if (event.kind === 'approval-request') { if (++denied !== 1) block('permission-probe-multiple-requests'); if (!served.decide(event.turnId, event.requestId, 'deny').delivered) block('native-permission-denial-not-delivered'); }
+    }
+    if (!process?.qaChild) block('permission-probe-native-receipt-missing');
+    await process!.exit;
+    await wait(() => qaNativeChildStatus(process!.qaChild!) === 'departed', 'permission-probe-native-closure-unconfirmed', nativeBudgets.closureMs);
+    if (denied !== 1 || existsSync(path)) block('independent-native-permission-denial-unverified');
+    evidence.permissionProbe = { explicitDenials: denied, nativeReceipt: qaNativeChildReceipt(process!.qaChild!), effectAbsent: true, qaOutcomeGrantedPermission: false }; save();
+   },
    inspectMessages() { return posted; }, close,
   };
  } catch (error) {

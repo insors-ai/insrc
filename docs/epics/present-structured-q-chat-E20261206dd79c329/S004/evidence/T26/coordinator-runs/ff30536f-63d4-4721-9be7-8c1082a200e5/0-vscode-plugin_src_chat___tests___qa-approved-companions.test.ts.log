@@ -1,0 +1,161 @@
+TAP version 13
+# (node:471832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: S004 canonical builds browser boundaries and approved companion sources pass
+not ok 1 - S004 canonical builds browser boundaries and approved companion sources pass
+  ---
+  duration_ms: 1615.259556
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-approved-companions.test.ts:1:1278'
+  failureType: 'testCodeFailure'
+  error: |-
+    TAP version 13
+    # (node:8) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+    # (Use `node --trace-warnings ...` to show where the warning was created)
+    # Subtest: S004 canonical builds browser boundaries and approved companion sources pass
+    not ok 1 - S004 canonical builds browser boundaries and approved companion sources pass
+      ---
+      duration_ms: 1064.088052
+      type: 'test'
+      location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-approved-companions.test.ts:1:1719'
+      failureType: 'testCodeFailure'
+      error: |-
+        rendered source equals approved structured definition
+        + actual - expected
+        
+        + ''
+        - 'erDiagram\n' +
+        -   '  ChatSession {\n' +
+        -   '    string sessionId PK\n' +
+        -   '  }\n' +
+        -   '  QaRecord {\n' +
+        -   '    string identity PK\n' +
+        -   '  }\n' +
+        -   '  QaGate {\n' +
+        -   '    string sessionId PK\n' +
+        -   '    string originTurnId\n' +
+        -   '  }\n' +
+        -   '  QaContinuation {\n' +
+        -   '    string key PK\n' +
+        -   '    string resolutionId\n' +
+        -   '  }\n' +
+        -   '  SessionLease {\n' +
+        -   '    string epoch PK\n' +
+        -   '  }\n' +
+        -   '  QaRecoveryEvent {\n' +
+        -   '    string recoveryId PK\n' +
+        -   '  }\n' +
+        -   '  DeliveryAttempt {\n' +
+        -   '    string attemptId PK\n' +
+        -   '  }\n' +
+        -   '  RecoveryControl {\n' +
+        -   '    string controlEpoch PK\n' +
+        -   '  }\n' +
+        -   '  RecoveryTransfer {\n' +
+        -   '    string recoveryId PK\n' +
+        -   '    string destinationSessionId\n' +
+        -   '    string_list attachmentCopies\n' +
+        -   '  }\n' +
+        -   '  ChatSession }o--o{ QaRecord : "records"\n' +
+        -   '  ChatSession }o--o| QaGate : "gate"\n' +
+        -   '  ChatSession }o--o| SessionLease : "lease"\n' +
+        -   '  ChatSession }o--o{ QaRecoveryEvent : "recoveryEvents"\n' +
+        -   '  ChatSession }o--o| RecoveryControl : "recoveryControl"\n' +
+        -   '  ChatSession }o--o{ RecoveryTransfer : "transfers"\n' +
+        -   '  QaRecord }o--o| QaContinuation : "continuation"\n' +
+        -   '  QaContinuation }o--o| SessionLease : "owner"\n' +
+        -   '  QaContinuation }o--o{ DeliveryAttempt : "attempts"\n' +
+        -   '  QaRecoveryEvent }o--o| DeliveryAttempt : "attempt"\n' +
+        -   '  DeliveryAttempt }o--o| SessionLease : "executionOwner"\n' +
+        -   '  RecoveryControl }o--o| SessionLease : "priorExecution"\n' +
+        -   '  RecoveryControl }o--o| QaRecoveryEvent : "event"'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: |-
+        erDiagram
+          ChatSession {
+            string sessionId PK
+          }
+          QaRecord {
+            string identity PK
+          }
+          QaGate {
+            string sessionId PK
+            string originTurnId
+          }
+          QaContinuation {
+            string key PK
+            string resolutionId
+          }
+          SessionLease {
+            string epoch PK
+          }
+          QaRecoveryEvent {
+            string recoveryId PK
+          }
+          DeliveryAttempt {
+            string attemptId PK
+          }
+          RecoveryControl {
+            string controlEpoch PK
+          }
+          RecoveryTransfer {
+            string recoveryId PK
+            string destinationSessionId
+            string_list attachmentCopies
+          }
+          ChatSession }o--o{ QaRecord : "records"
+          ChatSession }o--o| QaGate : "gate"
+          ChatSession }o--o| SessionLease : "lease"
+          ChatSession }o--o{ QaRecoveryEvent : "recoveryEvents"
+          ChatSession }o--o| RecoveryControl : "recoveryControl"
+          ChatSession }o--o{ RecoveryTransfer : "transfers"
+          QaRecord }o--o| QaContinuation : "continuation"
+          QaContinuation }o--o| SessionLease : "owner"
+          QaContinuation }o--o{ DeliveryAttempt : "attempts"
+          QaRecoveryEvent }o--o| DeliveryAttempt : "attempt"
+          DeliveryAttempt }o--o| SessionLease : "executionOwner"
+          RecoveryControl }o--o| SessionLease : "priorExecution"
+          RecoveryControl }o--o| QaRecoveryEvent : "event"
+      actual: ''
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-approved-companions.test.ts:42:13)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..1
+    # tests 1
+    # suites 0
+    # pass 0
+    # fail 1
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 1568.123836
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-approved-companions.test.ts:20:125)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2122.844311

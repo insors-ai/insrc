@@ -1,0 +1,300 @@
+{
+  "at": "2026-12-12T21:27:52.447Z",
+  "node": "v22.22.1",
+  "reference": {
+    "os": "linux",
+    "release": "7.0.0-48-generic",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+    "logicalCpus": 32,
+    "ramBytes": 65501913088,
+    "vscode": "1.149.0\nfd90a6deb021003d28f232fd2199a70348aa3d28\nx64"
+  },
+  "sources": {
+    "src/shared/chat-qa.ts": "66c066b8048a03a61db6b05ee2c22909ff4e529357da2aba660c2d86b70c1cfa",
+    "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+    "src/shared/chat-qa-state.ts": "8f4e7f68483ee0a64fabddc28cb6844c58ba4880f14a6d1c4421d55231ec7579",
+    "src/shared/chat-qa-validation.ts": "78ffbfc945632664436376b473ef7e19e08b10613c2e46d62b24f8a9d3510ba2",
+    "vscode-plugin/src/chat/qa-widget-protocol.ts": "c1538a3b51ec5303c92a3c6540d2091ba95e6ad04478fff942b3a533315b2514",
+    "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+    "vscode-plugin/src/chat/qa-widget-renderer.ts": "c717b2608a54cace7651945667a4249739882f391b630b15b0c45abc8ae65ca3",
+    "vscode-plugin/src/chat/qa-widget-client.ts": "6b5a6636954c684a99e394fcc9e0f337023199f55b3227ebc7ebc96f1d39de4e",
+    "vscode-plugin/src/chat/chat-panel.ts": "028c981674a36b2a91d3a0e147ebbebd076405fd0c487f8f7495b2e8d8ce7696",
+    "vscode-plugin/src/chat/render-registry.ts": "d284180443a6cac8dd4237e8c880f438265165edeadaca407f0807a972679ace",
+    "vscode-plugin/src/chat/protocol.ts": "b2ae7b9c31b32b539f82108b892be79d04bd5c1ff3f5367a0863ca7a6b4dfe5e",
+    "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+    "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+    "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+    "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+    "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "0d556f712d67a1204b8014e83b4c2be2e2f17861b2202be9f706b80fed05488a",
+    "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "1a83c86a4260aa997f1ea22f4c89d1eee3e5ace27ea2a31bbac30b08215a1ac1",
+    "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c21a9473dc88dafb82c80610a641b4c3fb7b399ce31ac6364d3d8cb8479fed02"
+  },
+  "result": "pass",
+  "browser": "Google Chrome 158.0.8127.107",
+  "requestBytes": 262144,
+  "definition": "Trusted native input capture to second real rAF; actual injected store held until after typing, then a separately throwing store. No synthetic acknowledgements.",
+  "p95Ms": {
+    "heldInputPaint": 31.80000001192093,
+    "failedInputPaint": 31.900000035762787
+  },
+  "raw": {
+    "delayedInputs": [
+      {
+        "ms": 21.5,
+        "frame1": 106.466,
+        "frame2": 123,
+        "trusted": true
+      },
+      {
+        "ms": 31.200000047683716,
+        "frame1": 139.8,
+        "frame2": 156.4,
+        "trusted": true
+      },
+      {
+        "ms": 21.30000001192093,
+        "frame1": 173.1,
+        "frame2": 189.7,
+        "trusted": true
+      },
+      {
+        "ms": 31,
+        "frame1": 206.4,
+        "frame2": 223.1,
+        "trusted": true
+      },
+      {
+        "ms": 20.599999964237213,
+        "frame1": 239.766,
+        "frame2": 256.4,
+        "trusted": true
+      },
+      {
+        "ms": 31,
+        "frame1": 273.1,
+        "frame2": 289.7,
+        "trusted": true
+      },
+      {
+        "ms": 21.19999998807907,
+        "frame1": 306.366,
+        "frame2": 323.1,
+        "trusted": true
+      },
+      {
+        "ms": 32,
+        "frame1": 339.766,
+        "frame2": 356.4,
+        "trusted": true
+      },
+      {
+        "ms": 22.299999952316284,
+        "frame1": 373.066,
+        "frame2": 389.7,
+        "trusted": true
+      },
+      {
+        "ms": 29,
+        "frame1": 423.1,
+        "frame2": 439.7,
+        "trusted": true
+      },
+      {
+        "ms": 19.5,
+        "frame1": 456.4,
+        "frame2": 473.1,
+        "trusted": true
+      },
+      {
+        "ms": 30.200000047683716,
+        "frame1": 489.766,
+        "frame2": 506.4,
+        "trusted": true
+      },
+      {
+        "ms": 20.399999976158142,
+        "frame1": 523.1,
+        "frame2": 539.8,
+        "trusted": true
+      },
+      {
+        "ms": 30.900000035762787,
+        "frame1": 556.4,
+        "frame2": 573,
+        "trusted": true
+      },
+      {
+        "ms": 20.900000035762787,
+        "frame1": 589.7,
+        "frame2": 606.4,
+        "trusted": true
+      },
+      {
+        "ms": 31.399999976158142,
+        "frame1": 623.1,
+        "frame2": 639.7,
+        "trusted": true
+      },
+      {
+        "ms": 21,
+        "frame1": 656.4,
+        "frame2": 673,
+        "trusted": true
+      },
+      {
+        "ms": 31.80000001192093,
+        "frame1": 689.7,
+        "frame2": 706.4,
+        "trusted": true
+      },
+      {
+        "ms": 22.19999998807907,
+        "frame1": 723.1,
+        "frame2": 739.7,
+        "trusted": true
+      },
+      {
+        "ms": 28.899999976158142,
+        "frame1": 773.032,
+        "frame2": 789.7,
+        "trusted": true
+      }
+    ],
+    "failedInputs": [
+      {
+        "ms": 29,
+        "frame1": 110.2,
+        "frame2": 126.8,
+        "trusted": true
+      },
+      {
+        "ms": 22.30000001192093,
+        "frame1": 160.2,
+        "frame2": 176.9,
+        "trusted": true
+      },
+      {
+        "ms": 31,
+        "frame1": 193.566,
+        "frame2": 210.2,
+        "trusted": true
+      },
+      {
+        "ms": 20.900000035762787,
+        "frame1": 226.9,
+        "frame2": 243.5,
+        "trusted": true
+      },
+      {
+        "ms": 31.69999998807907,
+        "frame1": 260.2,
+        "frame2": 276.9,
+        "trusted": true
+      },
+      {
+        "ms": 21.899999976158142,
+        "frame1": 293.566,
+        "frame2": 310.2,
+        "trusted": true
+      },
+      {
+        "ms": 28.80000001192093,
+        "frame1": 343.532,
+        "frame2": 360.2,
+        "trusted": true
+      },
+      {
+        "ms": 19.100000023841858,
+        "frame1": 376.866,
+        "frame2": 393.5,
+        "trusted": true
+      },
+      {
+        "ms": 30,
+        "frame1": 410.166,
+        "frame2": 426.8,
+        "trusted": true
+      },
+      {
+        "ms": 19.19999998807907,
+        "frame1": 443.5,
+        "frame2": 460.2,
+        "trusted": true
+      },
+      {
+        "ms": 25.899999976158142,
+        "frame1": 476.866,
+        "frame2": 493.5,
+        "trusted": true
+      },
+      {
+        "ms": 31.900000035762787,
+        "frame1": 526.9,
+        "frame2": 543.4,
+        "trusted": true
+      },
+      {
+        "ms": 21.69999998807907,
+        "frame1": 560.1,
+        "frame2": 576.8,
+        "trusted": true
+      },
+      {
+        "ms": 31.900000035762787,
+        "frame1": 593.5,
+        "frame2": 610.1,
+        "trusted": true
+      },
+      {
+        "ms": 21.30000001192093,
+        "frame1": 626.9,
+        "frame2": 643.5,
+        "trusted": true
+      },
+      {
+        "ms": 31.899999976158142,
+        "frame1": 660.2,
+        "frame2": 676.8,
+        "trusted": true
+      },
+      {
+        "ms": 21.19999998807907,
+        "frame1": 693.5,
+        "frame2": 710.2,
+        "trusted": true
+      },
+      {
+        "ms": 31.700000047683716,
+        "frame1": 726.866,
+        "frame2": 743.5,
+        "trusted": true
+      },
+      {
+        "ms": 21.399999976158142,
+        "frame1": 760.166,
+        "frame2": 776.8,
+        "trusted": true
+      },
+      {
+        "ms": 31.599999964237213,
+        "frame1": 793.5,
+        "frame2": 810.2,
+        "trusted": true
+      }
+    ]
+  },
+  "checks": {
+    "noPrematureSaved": true,
+    "retainedText": true,
+    "recoveredAfterRelease": true,
+    "noFailedWriteAcknowledgement": true,
+    "noPrivateExceptionBody": true
+  },
+  "limits": [
+    "Intentional delayed/failed writes are not included in the healthy <=500ms memory acknowledgement budget.",
+    "No filesystem or provider qualification."
+  ]
+}

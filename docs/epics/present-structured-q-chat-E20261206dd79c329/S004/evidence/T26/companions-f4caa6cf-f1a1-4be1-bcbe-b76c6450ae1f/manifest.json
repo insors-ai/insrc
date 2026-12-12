@@ -1,0 +1,115 @@
+{
+  "runId": "f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f",
+  "prepared": {
+    "runId": "f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f",
+    "canonicalRoot": "/home/subho/work/dev/insors/insrc",
+    "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "buildExitCode": 0,
+    "completedAt": "2026-12-12T20:47:00.904Z",
+    "inputFingerprint": "45c052a3836c16623efa680b0ac7a73855f07598b2a43892bf07f44c0b5d0f54",
+    "outputFingerprint": "3b157d03a7e9548b46119b1b10f2228f8be6978155a92009a427821e9d97c9df",
+    "requiredArtifacts": [
+      "out/daemon/index.js",
+      "out/bin/insrc-process-broker",
+      "out/bin/insrc-shutdown-watchdog.js",
+      "out/daemon/shutdown.js",
+      "out/daemon/shutdown-watchdog.js",
+      "out/shared/daemon-run-files.js",
+      "out/cli/services/daemon.js",
+      "out/cli/services/maintenance.js",
+      "out/daemon/server.js",
+      "out/shared/daemon-process.js",
+      "out/daemon/run-file-ownership.js"
+    ]
+  },
+  "extensionBuildRun": "b05d92d1-d387-4489-81ae-aaf4ccbfd78a",
+  "approvedContentHash": "8af03dc326eb38deed894b1f1fa08d1f288b924b4e782d515f09219f021b5f28",
+  "browser": "Google Chrome 158.0.8127.107",
+  "evidence": [
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/er-model.html",
+      "mode": "light",
+      "htmlHash": "a80f553d1d5009c2cc3abf5ba8ccdf430b2af015fcfee20e049c5ef4f20021bf",
+      "definitionHash": "018ff2ae812e77400c462b3e3cf75b71f11fcd768bcd7c2403514f96f15c2f0f",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f/0-light.png",
+      "screenshotHash": "8103e46fe53d8ca5e7af4d07eae837bae42f220b7c236de9843f94698f9ce8cd",
+      "stage": {
+        "width": 1144.734375,
+        "height": 734.6875,
+        "text": "#mermaid-1797108423127{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-1797108423127 .error-icon{fill:#552222;}#mermaid-1797108423127 .error-text{fill:#552222;st",
+        "svg": 1
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/er-model.html",
+      "mode": "dark",
+      "htmlHash": "a80f553d1d5009c2cc3abf5ba8ccdf430b2af015fcfee20e049c5ef4f20021bf",
+      "definitionHash": "018ff2ae812e77400c462b3e3cf75b71f11fcd768bcd7c2403514f96f15c2f0f",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f/0-dark.png",
+      "screenshotHash": "fa455e3a5df5a4160af88a071306c81f36eb69a351a1cff4e1e9db835ebfaefc",
+      "stage": {
+        "width": 1144.734375,
+        "height": 734.6875,
+        "text": "#mermaid-1797108423127{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-1797108423127 .error-icon{fill:#552222;}#mermaid-1797108423127 .error-text{fill:#552222;st",
+        "svg": 1
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/ux-mock.html",
+      "mode": "light",
+      "htmlHash": "6bc6aa88996cb6b3a97089c8abe0d2fbd591e72152d6ad805aafa82d27955306",
+      "definitionHash": "3af5a9965b9939a555f8fcbae9c6cc0fc53f3ab0f8f9d15fd30d2db0c9950b0a",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f/1-light.png",
+      "screenshotHash": "bcb1546ca16064ce186e0a19029115bfeecc1215f07d1107b8b4574130c76c91",
+      "stage": {
+        "width": 550.4000244140625,
+        "height": 644.28759765625,
+        "text": "1S004 — delivery recovery inside existing chat2State E — recorded answer, delivery needs attention34Submitted — delivery not confirmed5Your recorded answers are unchanged. Retry safely, stop the old a",
+        "svg": 0
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/ux-mock.html",
+      "mode": "dark",
+      "htmlHash": "6bc6aa88996cb6b3a97089c8abe0d2fbd591e72152d6ad805aafa82d27955306",
+      "definitionHash": "3af5a9965b9939a555f8fcbae9c6cc0fc53f3ab0f8f9d15fd30d2db0c9950b0a",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f/1-dark.png",
+      "screenshotHash": "91c0ae1b7aa65f55cc767685310800fd531d22301127380bbc3cc107f5fe78d5",
+      "stage": {
+        "width": 550.4000244140625,
+        "height": 644.28759765625,
+        "text": "1S004 — delivery recovery inside existing chat2State E — recorded answer, delivery needs attention34Submitted — delivery not confirmed5Your recorded answers are unchanged. Retry safely, stop the old a",
+        "svg": 0
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/sequence-diagram.html",
+      "mode": "light",
+      "htmlHash": "9f80d415e45e1a8511fffd499914dfc2d29aff284edb31b16c163de11e21c062",
+      "definitionHash": "7fde9af065b3c703548c43cac2597a8916afe52a131d7b188f3de948786d230e",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f/2-light.png",
+      "screenshotHash": "098c9b0c7a9925de1dacb73403f6b9cc7669ed4541dbdb7d4b24481b5c885bf3",
+      "stage": {
+        "width": 2331.5,
+        "height": 1521.6875,
+        "text": "Attachment storageScoped native CLI processCanonical session filesProtected schema4 queueHost coordinatorExisting widget / composerAttachment storageScoped native CLI processCanonical session filesPro",
+        "svg": 1
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/sequence-diagram.html",
+      "mode": "dark",
+      "htmlHash": "9f80d415e45e1a8511fffd499914dfc2d29aff284edb31b16c163de11e21c062",
+      "definitionHash": "7fde9af065b3c703548c43cac2597a8916afe52a131d7b188f3de948786d230e",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-f4caa6cf-f1a1-4be1-bcbe-b76c6450ae1f/2-dark.png",
+      "screenshotHash": "eec3853b91113685036faf5e73b43651488db86d59dd9513efa8a7020a870ee1",
+      "stage": {
+        "width": 2331.5,
+        "height": 1521.6875,
+        "text": "Attachment storageScoped native CLI processCanonical session filesProtected schema4 queueHost coordinatorExisting widget / composerAttachment storageScoped native CLI processCanonical session filesPro",
+        "svg": 1
+      }
+    }
+  ],
+  "closed": true
+}

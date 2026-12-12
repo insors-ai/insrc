@@ -1,0 +1,152 @@
+TAP version 13
+# (node:694570) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two connections enforce session FIFO, the per-repository slot limit and immutable lease fencing
+ok 1 - two connections enforce session FIFO, the per-repository slot limit and immutable lease fencing
+  ---
+  duration_ms: 6.67002
+  type: 'test'
+  ...
+# Subtest: initial claim preserves attempts and all three retry delays
+ok 2 - initial claim preserves attempts and all three retry delays
+  ---
+  duration_ms: 2.457124
+  type: 'test'
+  ...
+# Subtest: chat queue store: enqueue, head, acknowledge and finish keep seq order, acknowledge a message at most once and only with the lease free, delete a done message, turn a stopped one into failed with a resend, and refuse an enqueue with a note at 500 live rows
+ok 3 - chat queue store: enqueue, head, acknowledge and finish keep seq order, acknowledge a message at most once and only with the lease free, delete a done message, turn a stopped one into failed with a resend, and refuse an enqueue with a note at 500 live rows
+  ---
+  duration_ms: 30.686219
+  type: 'test'
+  ...
+# (node:694583) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694584) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694609) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694633) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694632) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694658) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694659) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694683) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:694682) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: chat queue store: two processes on one database file acknowledging the same head at the same moment: exactly one succeeds and the message is processing once
+ok 4 - chat queue store: two processes on one database file acknowledging the same head at the same moment: exactly one succeeds and the message is processing once
+  ---
+  duration_ms: 2086.571984
+  type: 'test'
+  ...
+# Subtest: schema 2: a fresh queue file is created with the waiting_on column at version 2, and a processing row can be marked waiting
+ok 5 - schema 2: a fresh queue file is created with the waiting_on column at version 2, and a processing row can be marked waiting
+  ---
+  duration_ms: 1.632833
+  type: 'test'
+  ...
+# Subtest: schema upgrade: a version-1 queue file opens as version 2 with its rows kept and waitingOn empty, and a newer file is still refused
+ok 6 - schema upgrade: a version-1 queue file opens as version 2 with its rows kept and waitingOn empty, and a newer file is still refused
+  ---
+  duration_ms: 1.979136
+  type: 'test'
+  ...
+# Subtest: markWaiting sets and clears waitingOn on a processing row only
+ok 7 - markWaiting sets and clears waitingOn on a processing row only
+  ---
+  duration_ms: 1.21679
+  type: 'test'
+  ...
+# Subtest: resendFrom: a failed or not-delivered message joins the back with its text and attachments under the given window key; any other state is refused
+ok 8 - resendFrom: a failed or not-delivered message joins the back with its text and attachments under the given window key; any other state is refused
+  ---
+  duration_ms: 1.401423
+  type: 'test'
+  ...
+# Subtest: presenceOf returns the row, and undefined when there is none
+ok 9 - presenceOf returns the row, and undefined when there is none
+  ---
+  duration_ms: 0.936369
+  type: 'test'
+  ...
+# Subtest: markNotDeliveredIfHead marks the head, the next row becomes the head, and a row acknowledged first by another connection is not marked
+ok 10 - markNotDeliveredIfHead marks the head, the next row becomes the head, and a row acknowledged first by another connection is not marked
+  ---
+  duration_ms: 1.699437
+  type: 'test'
+  ...
+# Subtest: markNotDeliveredIfHead marks a retrying head whose window closed and the next row becomes the head
+ok 11 - markNotDeliveredIfHead marks a retrying head whose window closed and the next row becomes the head
+  ---
+  duration_ms: 1.081279
+  type: 'test'
+  ...
+# Subtest: takeOver takes a stale lease of another windowKey only after LEASE_TAKEOVER_MS and fails its message, and refuses when holderGone is false, absent or the heartbeat is fresh
+ok 12 - takeOver takes a stale lease of another windowKey only after LEASE_TAKEOVER_MS and fails its message, and refuses when holderGone is false, absent or the heartbeat is fresh
+  ---
+  duration_ms: 1.21667
+  type: 'test'
+  ...
+# Subtest: takeOver takes a lease of the claim's own windowKey at once when holderGone is true
+ok 13 - takeOver takes a lease of the claim's own windowKey at once when holderGone is true
+  ---
+  duration_ms: 1.28131
+  type: 'test'
+  ...
+# Subtest: two connections racing takeOver on one stale lease, exactly one returns true
+ok 14 - two connections racing takeOver on one stale lease, exactly one returns true
+  ---
+  duration_ms: 1.058957
+  type: 'test'
+  ...
+# Subtest: reclaim rewrites pid and keeps seq and cliPid for the same windowKey, and refuses another windowKey
+ok 15 - reclaim rewrites pid and keeps seq and cliPid for the same windowKey, and refuses another windowKey
+  ---
+  duration_ms: 1.010517
+  type: 'test'
+  ...
+# Subtest: at QUEUE_RECORD_BOUND enqueue is refused with FULL_NOTE, a resend replaces its own old row, and no row is lost
+ok 16 - at QUEUE_RECORD_BOUND enqueue is refused with FULL_NOTE, a resend replaces its own old row, and no row is lost
+  ---
+  duration_ms: 29.319079
+  type: 'test'
+  ...
+# Subtest: an infrastructure failure before acting becomes retrying with attempts 1 and nextAttemptAt now plus 10 s, keeps its seq and error, and releases the lease
+ok 17 - an infrastructure failure before acting becomes retrying with attempts 1 and nextAttemptAt now plus 10 s, keeps its seq and error, and releases the lease
+  ---
+  duration_ms: 1.449993
+  type: 'test'
+  ...
+# Subtest: attempts 1 and 2 use 1 min and 5 min, and a failure at attempts 3 becomes failed with the error
+ok 18 - attempts 1 and 2 use 1 min and 5 min, and a failure at attempts 3 becomes failed with the error
+  ---
+  duration_ms: 1.333868
+  type: 'test'
+  ...
+# Subtest: acted true, cause auth, cause other or a missing cause becomes failed with the error and is never retrying
+ok 19 - acted true, cause auth, cause other or a missing cause becomes failed with the error and is never retrying
+  ---
+  duration_ms: 3.028937
+  type: 'test'
+  ...
+# Subtest: retryNow makes a retrying row due at once with attempts unchanged and returns false for any other row
+ok 20 - retryNow makes a retrying row due at once with attempts unchanged and returns false for any other row
+  ---
+  duration_ms: 1.083353
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2595.360229

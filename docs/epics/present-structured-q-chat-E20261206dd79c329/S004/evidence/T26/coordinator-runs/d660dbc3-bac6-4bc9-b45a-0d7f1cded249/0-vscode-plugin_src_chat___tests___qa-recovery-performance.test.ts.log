@@ -1,0 +1,24 @@
+TAP version 13
+# (node:587112) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native v2 Q&A input tabs and durable acknowledgement meet reference budgets
+ok 1 - native v2 Q&A input tabs and durable acknowledgement meet reference budgets
+  ---
+  duration_ms: 97939.077535
+  type: 'test'
+  ...
+# Subtest: recovery activity preserves immediate typing with retained raw latency evidence
+ok 2 - recovery activity preserves immediate typing with retained raw latency evidence
+  ---
+  duration_ms: 44261.070842
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142703.312752

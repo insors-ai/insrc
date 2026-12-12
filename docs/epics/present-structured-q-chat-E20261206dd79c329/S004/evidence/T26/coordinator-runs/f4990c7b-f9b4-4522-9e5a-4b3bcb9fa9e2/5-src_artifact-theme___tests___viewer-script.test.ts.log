@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: viewer-script.test.ts: the generated boot script parses (node --check)
+ok 1 - viewer-script.test.ts: the generated boot script parses (node --check)
+  ---
+  duration_ms: 16.968497
+  type: 'test'
+  ...
+# Subtest: viewer-script.test.ts: the shipped panzoom runtime parses and exposes the readable-fit floor + transform accessors
+ok 2 - viewer-script.test.ts: the shipped panzoom runtime parses and exposes the readable-fit floor + transform accessors
+  ---
+  duration_ms: 15.850692
+  type: 'test'
+  ...
+# Subtest: viewer-script.test.ts: boot keeps the diagram source verbatim and the readable clamp, and re-runs the same source on theme switch
+ok 3 - viewer-script.test.ts: boot keeps the diagram source verbatim and the readable clamp, and re-runs the same source on theme switch
+  ---
+  duration_ms: 0.211994
+  type: 'test'
+  ...
+# Subtest: viewer-script.test.ts: structural preservation — a rendered companion page carries the mermaid source byte-identical (NFR4)
+ok 4 - viewer-script.test.ts: structural preservation — a rendered companion page carries the mermaid source byte-identical (NFR4)
+  ---
+  duration_ms: 99.804078
+  type: 'test'
+  ...
+# Subtest: viewer-script.test.ts: the boot script defaults to light and does not consult prefers-color-scheme, and a stored mode still wins
+ok 5 - viewer-script.test.ts: the boot script defaults to light and does not consult prefers-color-scheme, and a stored mode still wins
+  ---
+  duration_ms: 1.992471
+  type: 'test'
+  ...
+# Subtest: viewer-script.test.ts: run in a stub DOM, a throwing localStorage read and a throwing write fall back without error, an invalid stored value is ignored, and a missing \#iv-theme is tolerated
+ok 6 - viewer-script.test.ts: run in a stub DOM, a throwing localStorage read and a throwing write fall back without error, an invalid stored value is ignored, and a missing \#iv-theme is tolerated
+  ---
+  duration_ms: 1.367861
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 352.336595

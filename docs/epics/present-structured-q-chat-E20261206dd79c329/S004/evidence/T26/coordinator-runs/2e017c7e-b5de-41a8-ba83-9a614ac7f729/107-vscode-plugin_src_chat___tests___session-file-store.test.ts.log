@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: session progress persists and a stale checkpoint cannot overwrite a newer turn
+ok 1 - session progress persists and a stale checkpoint cannot overwrite a newer turn
+  ---
+  duration_ms: 4.224397
+  type: 'test'
+  ...
+# Subtest: a save of a session with new rows appends exactly those rows to the rows file and replaces the head; the bytes written do not grow with the rows already stored (1,000 stored rows, one new row)
+ok 2 - a save of a session with new rows appends exactly those rows to the rows file and replaces the head; the bytes written do not grow with the rows already stored (1,000 stored rows, one new row)
+  ---
+  duration_ms: 5.823888
+  type: 'test'
+  ...
+# Subtest: a save with no new rows writes the head only
+ok 3 - a save with no new rows writes the head only
+  ---
+  duration_ms: 0.410232
+  type: 'test'
+  ...
+# Subtest: a draft writes nothing until its first save, which writes its rows and then its head; create() saves at once
+ok 4 - a draft writes nothing until its first save, which writes its rows and then its head; create() saves at once
+  ---
+  duration_ms: 0.518604
+  type: 'test'
+  ...
+# Subtest: get returns the saved session with every row variant, editMode, mode, nativeSessionId and liveTurn unchanged, and the same object on a second call without reading the files again
+ok 5 - get returns the saved session with every row variant, editMode, mode, nativeSessionId and liveTurn unchanged, and the same object on a second call without reading the files again
+  ---
+  duration_ms: 0.964131
+  type: 'test'
+  ...
+# Subtest: ISSUE-0d3939248a956860: hasMessages is true only for a stored session with a row, never reads a file, and counts an unreadable rows file as having messages
+ok 6 - ISSUE-0d3939248a956860: hasMessages is true only for a stored session with a row, never reads a file, and counts an unreadable rows file as having messages
+  ---
+  duration_ms: 0.36083
+  type: 'test'
+  ...
+# Subtest: list reads head files only, never a rows file, and returns id, provider, title and updatedAt sorted by updatedAt descending
+ok 7 - list reads head files only, never a rows file, and returns id, provider, title and updatedAt sorted by updatedAt descending
+  ---
+  duration_ms: 0.556613
+  type: 'test'
+  ...
+# Subtest: a damaged head reads as no session and is left out of list; a rows file with a torn last line is read without it and cut back before the next append; a bad line in the middle is skipped
+ok 8 - a damaged head reads as no session and is left out of list; a rows file with a torn last line is read without it and cut back before the next append; a bad line in the middle is skipped
+  ---
+  duration_ms: 1.213254
+  type: 'test'
+  ...
+# Subtest: repairOnRead false (a root that failed git verification): a torn last line is left out of the rows but the file is NOT cut back
+ok 9 - repairOnRead false (a root that failed git verification): a torn last line is left out of the rows but the file is NOT cut back
+  ---
+  duration_ms: 0.637454
+  type: 'test'
+  ...
+# Subtest: writeGuard false (a root that failed git verification): every write is refused and logged, the files are untouched
+ok 10 - writeGuard false (a root that failed git verification): every write is refused and logged, the files are untouched
+  ---
+  duration_ms: 0.975522
+  type: 'test'
+  ...
+# Subtest: cap eviction refused for a guarded victim throws BEFORE any file is touched
+ok 11 - cap eviction refused for a guarded victim throws BEFORE any file is touched
+  ---
+  duration_ms: 0.838497
+  type: 'test'
+  ...
+# Subtest: a stale tracked object saving a row another writer already persisted does not duplicate it
+ok 12 - a stale tracked object saving a row another writer already persisted does not duplicate it
+  ---
+  duration_ms: 0.439987
+  type: 'test'
+  ...
+# Subtest: a repeated identical row persists as TWO rows (multiplicity is part of the transcript), head.rows matches disk, and re-saving the same object adds nothing
+ok 13 - a repeated identical row persists as TWO rows (multiplicity is part of the transcript), head.rows matches disk, and re-saving the same object adds nothing
+  ---
+  duration_ms: 0.400755
+  type: 'test'
+  ...
+# Subtest: onEvict fires only when the eviction actually removed the files
+ok 14 - onEvict fires only when the eviction actually removed the files
+  ---
+  duration_ms: 0.751416
+  type: 'test'
+  ...
+# Subtest: a whole-file save of an untracked object carrying identical rows persists them VERBATIM (two rows), head.rows matches disk
+ok 15 - a whole-file save of an untracked object carrying identical rows persists them VERBATIM (two rows), head.rows matches disk
+  ---
+  duration_ms: 0.586389
+  type: 'test'
+  ...
+# Subtest: an untracked first save (append branch, no files yet) persists its batch verbatim — identical rows included
+ok 16 - an untracked first save (append branch, no files yet) persists its batch verbatim — identical rows included
+  ---
+  duration_ms: 0.228083
+  type: 'test'
+  ...
+# Subtest: reads preserve multiplicity: a fresh [r, r] save reads back as two rows, and an intact legacy duplicate file reads its two rows (not damaged)
+ok 17 - reads preserve multiplicity: a fresh [r, r] save reads back as two rows, and an intact legacy duplicate file reads its two rows (not damaged)
+  ---
+  duration_ms: 0.397759
+  type: 'test'
+  ...
+# Subtest: identical stream chunks (same turnId + millisecond timestamp) persist as SEPARATE rows and read back joined — fresh save and existing file
+ok 18 - identical stream chunks (same turnId + millisecond timestamp) persist as SEPARATE rows and read back joined — fresh save and existing file
+  ---
+  duration_ms: 0.409641
+  type: 'test'
+  ...
+# Subtest: incremental saves of a tracked object do NOT re-read the rows file (fast path): 80 saves read the transcript zero times
+ok 19 - incremental saves of a tracked object do NOT re-read the rows file (fast path): 80 saves read the transcript zero times
+  ---
+  duration_ms: 4.399792
+  type: 'test'
+  ...
+# Subtest: evictGuard aborts a deletion whose eviction was not durably recorded (write-ahead, REAL registry)
+ok 20 - evictGuard aborts a deletion whose eviction was not durably recorded (write-ahead, REAL registry)
+  ---
+  duration_ms: 1.30805
+  type: 'test'
+  ...
+# Subtest: an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id
+ok 21 - an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id
+  ---
+  duration_ms: 0.455686
+  type: 'test'
+  ...
+# Subtest: after another writer has appended to the rows file, the same held session object is saved three times (with a new row, with only a head change, and after a get of its id): every save only appends, the rows file is never replaced, it holds both writers' rows in save order, and the get returns a fresh object with all of them (mutation: untrack the object when the cached copy is dropped)
+ok 22 - after another writer has appended to the rows file, the same held session object is saved three times (with a new row, with only a head change, and after a get of its id): every save only appends, the rows file is never replaced, it holds both writers' rows in save order, and the get returns a fresh object with all of them (mutation: untrack the object when the cached copy is dropped)
+  ---
+  duration_ms: 0.702815
+  type: 'test'
+  ...
+# Subtest: an object the store has never tracked, saved for an id whose files exist, replaces the rows file whole through a temporary file and a rename; so does a tracked object whose transcript is shorter than its count
+ok 23 - an object the store has never tracked, saved for an id whose files exist, replaces the rows file whole through a temporary file and a rename; so does a tracked object whose transcript is shorter than its count
+  ---
+  duration_ms: 0.674823
+  type: 'test'
+  ...
+# Subtest: a failing append or head write makes save throw and leaves the object's count where the rows on disk are, so the next save writes the missing rows once and none twice
+ok 24 - a failing append or head write makes save throw and leaves the object's count where the rows on disk are, so the next save writes the missing rows once and none twice
+  ---
+  duration_ms: 0.608921
+  type: 'test'
+  ...
+# Subtest: with maxSessions set, a save that creates a new session removes the sessions with the oldest savedAt and their rows files and calls onEvict for each, never the session being saved; a failing remove is logged and the save succeeds; a cap of 0 or less is no cap
+ok 25 - with maxSessions set, a save that creates a new session removes the sessions with the oldest savedAt and their rows files and calls onEvict for each, never the session being saved; a failing remove is logged and the save succeeds; a cap of 0 or less is no cap
+  ---
+  duration_ms: 2.938578
+  type: 'test'
+  ...
+# Subtest: a held session object saved after its files were removed is written whole with its head, get then returns every row, and the cap is applied without removing it (mutation: append only the rows beyond its count)
+ok 26 - a held session object saved after its files were removed is written whole with its head, get then returns every row, and the cap is applied without removing it (mutation: append only the rows beyond its count)
+  ---
+  duration_ms: 1.09264
+  type: 'test'
+  ...
+# Subtest: a save after the store cut back a torn last line appends and does not replace the rows file
+ok 27 - a save after the store cut back a torn last line appends and does not replace the rows file
+  ---
+  duration_ms: 0.44695
+  type: 'test'
+  ...
+# Subtest: the migration writes each indexed session's files, reads them back equal, then removes its memento key and the index; the store then lists and returns every session as the memento store did
+ok 28 - the migration writes each indexed session's files, reads them back equal, then removes its memento key and the index; the store then lists and returns every session as the memento store did
+  ---
+  duration_ms: 1.52323
+  type: 'test'
+  ...
+# Subtest: a session whose write or read-back fails is left in the memento untouched, stays in the index and is returned in kept, and the others are still migrated
+ok 29 - a session whose write or read-back fails is left in the memento untouched, stays in the index and is returned in kept, and the others are still migrated
+  ---
+  duration_ms: 0.837736
+  type: 'test'
+  ...
+# Subtest: a session whose files already hold a prefix of the memento's rows gets the missing rows appended and its memento key removed; one whose files hold more rows than the memento is left as it is on disk and its key removed; one that disagrees is changed in neither place and returned in kept
+ok 30 - a session whose files already hold a prefix of the memento's rows gets the missing rows appended and its memento key removed; one whose files hold more rows than the memento is left as it is on disk and its key removed; one that disagrees is changed in neither place and returned in kept
+  ---
+  duration_ms: 0.894712
+  type: 'test'
+  ...
+# Subtest: the migration with no index, or run a second time, reads no session, writes nothing and returns no kept id; an entry isSession rejects is kept and logged
+ok 31 - the migration with no index, or run a second time, reads no session, writes nothing and returns no kept id; an entry isSession rejects is kept and logged
+  ---
+  duration_ms: 0.502994
+  type: 'test'
+  ...
+# Subtest: a failed whole-file write leaves no temporary file behind, and a field the store does not know is carried through a save, a read and the migration
+ok 32 - a failed whole-file write leaves no temporary file behind, and a field the store does not know is carried through a save, a read and the migration
+  ---
+  duration_ms: 0.7591
+  type: 'test'
+  ...
+# Subtest: session file store: a user row with attachments round-trips unchanged
+ok 33 - session file store: a user row with attachments round-trips unchanged
+  ---
+  duration_ms: 0.65652
+  type: 'test'
+  ...
+# Subtest: session file store: a diff row, a row that replaces it and a withdrawing row are appended by separate saves, with another writer's rows appended between them, and a new store over the same files reads them back so that pageBefore gives the latest version at the first row's place
+ok 34 - session file store: a diff row, a row that replaces it and a withdrawing row are appended by separate saves, with another writer's rows appended between them, and a new store over the same files reads them back so that pageBefore gives the latest version at the first row's place
+  ---
+  duration_ms: 0.914399
+  type: 'test'
+  ...
+# Subtest: run config persists in the session head file and reads back (old heads without the fields read as absent)
+ok 35 - run config persists in the session head file and reads back (old heads without the fields read as absent)
+  ---
+  duration_ms: 0.428476
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t1: file store setStatus persists status+lastActivityAt into the head; pendingRequests survive a fresh-store reload; stale save does not regress them
+ok 36 - E202611031bd72813:S001 t1: file store setStatus persists status+lastActivityAt into the head; pendingRequests survive a fresh-store reload; stale save does not regress them
+  ---
+  duration_ms: 0.485302
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t3: file store activeChats applies the 30-min purge and skips old heads; evictBeyondCap never evicts active/unresolved sessions
+ok 37 - E202611031bd72813:S001 t3: file store activeChats applies the 30-min purge and skips old heads; evictBeyondCap never evicts active/unresolved sessions
+  ---
+  duration_ms: 0.906604
+  type: 'test'
+  ...
+# Subtest: file store: a stale object is un-staled only when it matches disk row-for-row in order
+ok 38 - file store: a stale object is un-staled only when it matches disk row-for-row in order
+  ---
+  duration_ms: 0.501983
+  type: 'test'
+  ...
+# Subtest: file store: an equal-byte external replacement is detected via mtime and never cached stale
+ok 39 - file store: an equal-byte external replacement is detected via mtime and never cached stale
+  ---
+  duration_ms: 0.53877
+  type: 'test'
+  ...
+# Subtest: file store: a persisted replayFrom marker on the head is authoritative over a marker-less copy — discarded rows are not resurrected by the surplus append
+ok 40 - file store: a persisted replayFrom marker on the head is authoritative over a marker-less copy — discarded rows are not resurrected by the surplus append
+  ---
+  duration_ms: 0.724936
+  type: 'test'
+  ...
+# Subtest: file store: a marker-less copy cut at the persisted marker with nothing new keeps the other writer's post-marker rows intact
+ok 41 - file store: a marker-less copy cut at the persisted marker with nothing new keeps the other writer's post-marker rows intact
+  ---
+  duration_ms: 0.580879
+  type: 'test'
+  ...
+# Subtest: file store: after a stale reconcile left the object shorter than disk, an unchanged save keeps head.rows at the PHYSICAL line count
+ok 42 - file store: after a stale reconcile left the object shorter than disk, an unchanged save keeps head.rows at the PHYSICAL line count
+  ---
+  duration_ms: 0.505038
+  type: 'test'
+  ...
+# Subtest: file store: an already-marked stale copy does not resurrect discarded rows either (legacy direct-save path)
+ok 43 - file store: an already-marked stale copy does not resurrect discarded rows either (legacy direct-save path)
+  ---
+  duration_ms: 0.67277
+  type: 'test'
+  ...
+# Subtest: file store: the marker OWNER keeps multiplicity on an identical append and later saves stay incremental (no re-read, no clone)
+ok 44 - file store: the marker OWNER keeps multiplicity on an identical append and later saves stay incremental (no re-read, no clone)
+  ---
+  duration_ms: 0.504497
+  type: 'test'
+  ...
+# Subtest: file store: marker ownership lapses after an external writer replaces the post-marker rows — the stale owner is cut too
+ok 45 - file store: marker ownership lapses after an external writer replaces the post-marker rows — the stale owner is cut too
+  ---
+  duration_ms: 0.606016
+  type: 'test'
+  ...
+# Subtest: file store: successive replays — an unchanged retained object does not resurrect rows a later replay discarded
+ok 46 - file store: successive replays — an unchanged retained object does not resurrect rows a later replay discarded
+  ---
+  duration_ms: 0.695672
+  type: 'test'
+  ...
+# Subtest: file store: a legacy save whose incoming checkpoint lacks replayFrom does not erase the persisted marker, and repeated retained saves stay incremental
+ok 47 - file store: a legacy save whose incoming checkpoint lacks replayFrom does not erase the persisted marker, and repeated retained saves stay incremental
+  ---
+  duration_ms: 0.589976
+  type: 'test'
+  ...
+# Subtest: file store: an incoming LATER replayFrom never regresses the persisted earlier marker (equal activity timestamps)
+ok 48 - file store: an incoming LATER replayFrom never regresses the persisted earlier marker (equal activity timestamps)
+  ---
+  duration_ms: 0.547146
+  type: 'test'
+  ...
+# Subtest: an interrupted replay leaves the previous transcript and cursor readable until the head commits
+ok 49 - an interrupted replay leaves the previous transcript and cursor readable until the head commits
+  ---
+  duration_ms: 0.691705
+  type: 'test'
+  ...
+# Subtest: a process holding the file lock prevents another writer from changing the session
+ok 50 - a process holding the file lock prevents another writer from changing the session
+  ---
+  duration_ms: 253.263421
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 709.984479

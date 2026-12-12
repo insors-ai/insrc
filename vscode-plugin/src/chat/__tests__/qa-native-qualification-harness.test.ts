@@ -29,9 +29,12 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
   const savedEnv={path:process.env['PATH'],live:process.env['INSRC_LIVE_TESTS'],native:process.env['INSRC_QA_NATIVE_QUALIFY']};
   try { process.env['PATH']='';process.env['INSRC_LIVE_TESTS']='1';process.env['INSRC_QA_NATIVE_QUALIFY']='1';await assert.rejects(nativeQualificationHarness({provider:'claude',kind:'native',evidencePath:join(root,'missing-binary.json')}),/binary-unavailable/); }
   finally {for(const [key,value]of [['PATH',savedEnv.path],['INSRC_LIVE_TESTS',savedEnv.live],['INSRC_QA_NATIVE_QUALIFY',savedEnv.native]] as const){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
-  for(const [suffix,reason]of [['AUTH','authentication-unavailable'],['QUOTA','quota-unavailable'],['CAPABILITY','capability-unavailable'],['DONE_FALSE','provider-failed'],['NO_QA','qa-capability-unavailable']]as const){
+  for(const [suffix,reason]of [['AUTH','authentication-unavailable'],['QUOTA','quota-unavailable'],['CAPABILITY','capability-unavailable'],['DONE_FALSE','provider-failed'],['NO_QA','native-terminal-without-qa']]as const){
    const opts=options('negative-'+suffix),h=await nativeQualificationHarness(opts);
-   try{h.submit('NATIVE_FAILURE_'+suffix);await h.wait(()=>h.evidence.processes.length===1&&h.evidence.processes[0].state==='departed'&&h.evidence.events.some((e:any)=>e.kind==='done'||e.kind==='error'),'negative-child-not-closed',10_000);}finally{await h.close();}
+   try{h.submit('NATIVE_FAILURE_'+suffix);
+    if(suffix==='NO_QA'){await assert.rejects(h.pending(),/native-terminal-without-qa/);assert.equal(h.evidence.observerTimeout,undefined,'actual settled closure fails without consuming the observer deadline');}
+    else await h.wait(()=>h.evidence.processes.length===1&&h.evidence.processes[0].state==='departed'&&h.evidence.events.some((e:any)=>e.kind==='done'||e.kind==='error'),'negative-child-not-closed',10_000);
+   }finally{await h.close();}
    const e=JSON.parse(readFileSync(opts.evidencePath,'utf8'));assert.equal(e.status,'blocked');assert.equal(e.blockedReason,reason);assert.equal(e.finalProcesses[0].state,'departed');
    if(suffix==='DONE_FALSE')assert.ok(e.events.some((v:any)=>v.kind==='done'&&v.ok===false));
   }
@@ -57,6 +60,15 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
    } finally { await h.close(); }
    const e = JSON.parse(readFileSync(opts.evidencePath,'utf8')); assert.equal(e.status,'complete'); assert.equal(e.evidenceClass,'fixture'); assert.equal(e.binary.path,process.execPath); assert.equal(e.binary.version,process.version); assert.equal(e.finalProcesses.length,3); assert.ok(e.finalProcesses.every((p:any)=>p.state==='departed'&&p.receipt.startedAt)); assert.ok(Object.keys(e.outputHashes).length>0); assert.deepEqual(e.sources,e.sourcesAfter); assert.ok(e.processes.every((p:any)=>p.argvHash.length===64&&p.argv.every((a:any)=>a.sha256.length===64))); assert.ok(!JSON.stringify(e).includes('Native fixed qualification')); assert.equal(e.globalConfigMutation,false);
   }
+  const endedOptions=options('completed-then-no-qa'),ended=await nativeQualificationHarness(endedOptions);
+  try{
+   ended.submit();await ended.pending();await ended.resolve({kind:'cancelled'});
+   await ended.wait(async()=>(await ended.record())?.delivery?.state==='completed'&&ended.evidence.processes.every((p:any)=>p.state==='departed'),'initial decision settles before a later no-QA turn',10_000);
+   const original=JSON.stringify((await ended.record())!.terminal);
+   ended.submit('NATIVE_FAILURE_NO_QA');await assert.rejects(ended.pending(),/native-terminal-without-qa/);
+   assert.equal(ended.evidence.observerTimeout,undefined);assert.equal(JSON.stringify((await ended.record())!.terminal),original);
+  }finally{await ended.close();}
+  assert.equal(JSON.parse(readFileSync(endedOptions.evidencePath,'utf8')).blockedReason,'native-terminal-without-qa');
   for (const action of ['retry-delivery','skip-delivery','restart-session','cancel-request'] as const) {
    const opts=options(action),h=await nativeQualificationHarness(opts);
    try {

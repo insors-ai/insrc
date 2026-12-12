@@ -1,0 +1,45 @@
+{
+  "runId": "35d8bbc0-4458-42c7-bb0c-696d22888c57",
+  "workspace": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35d8bbc0-4458-42c7-bb0c-696d22888c57",
+  "inputFingerprint": "e0f321778ddd7fa8b79a9d5c89b86524e6e7a05b046778824c09b8e136b4b0fb",
+  "runtime": "v22.22.1",
+  "stages": [
+    {
+      "name": "extension-host-webview",
+      "command": [
+        "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+        "/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "build",
+        "--prefix",
+        "vscode-plugin"
+      ],
+      "log": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/extension-host-webview.log",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "name": "extension-bundle",
+      "command": [
+        "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+        "/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "bundle",
+        "--prefix",
+        "vscode-plugin"
+      ],
+      "log": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/extension-bundle.log",
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "installed": false,
+  "authoringEnabled": false
+}

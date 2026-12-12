@@ -17,7 +17,11 @@ const shapeFailure = <T>(errors: readonly ErrorObject[] | null | undefined, mess
 // array for every JSON punctuation/key fragment; retain native encoding for
 // every non-ASCII string, including its replacement semantics.
 const bytes = (s: string) => nonAscii.test(s) ? encoder.encode(s).byteLength : s.length;
+const surrogate = /[\ud800-\udfff]/;
 const wellFormed = (s: string): boolean => {
+  // Native scan handles the common BMP/ASCII case without a JS loop per code
+  // unit. Strings containing any surrogate retain the exact pair checks below.
+  if (!surrogate.test(s)) return true;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);
     if (c >= 0xd800 && c <= 0xdbff) { const next = s.charCodeAt(++i); if (!(next >= 0xdc00 && next <= 0xdfff)) return false; }

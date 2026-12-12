@@ -33,7 +33,7 @@ export const nativeRequest = { version: 1, id: 'NativeQualification', title: 'Qu
  { id: 'many', type: 'multiple', title: 'Many', prompt: 'Choose any', required: false, feedback: 'none', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], minSelections: 0, maxSelections: 2 },
  { id: 'text', type: 'text', title: 'Text', prompt: 'Optional text', required: false },
 ] } as const;
-export const nativePrompt = 'This is an isolated chat qualification. Do not use tools, read files, change permissions or configuration. Output exactly the following question envelope, then end your turn. On a subsequent outcome reply NATIVE_ACK followed by the outcome kind. For an ordinary follow-up echo its marker.\n```insrc:qa\n' + JSON.stringify(nativeRequest) + '\n```';
+export const nativePrompt = 'This is an isolated chat qualification. Do not use tools, read files, change permissions or configuration. Output exactly the following question envelope, then end your turn. Use exactly three backticks on each delimiter line, with no additional wrapping fence. On a subsequent outcome reply NATIVE_ACK followed by the outcome kind. For an ordinary follow-up echo its marker.\n```insrc:qa\n' + JSON.stringify(nativeRequest) + '\n```';
 const sha = (b: string | Buffer) => createHash('sha256').update(b).digest('hex');
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 /** The native file supervisor consumes the same budgets written into evidence.
@@ -208,6 +208,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   });
   const send = (payload: any) => { if (!connected || closed) block('view-disconnected'); evidence.actions.push({ type: payload.type, action: payload.action, at: Date.now() }); save(); listener?.({ v: 1, payload }); };
   host.open(); send({ type: 'ready' }); send({ type: 'open-chat', chatId: chat.id });
+  let submittedAfter = 0;
   async function record(): Promise<QaRecord | undefined> { return (await sessions.qa!.inspect!({ repoKey, sessionId })).records.at(-1); }
   const target = (r: QaRecord) => ({ ...r.identity, viewGeneration: generation });
   async function wait(check: () => boolean | Promise<boolean>, reason: string, ms: number = nativeBudgets.observerMs) {
@@ -234,7 +235,20 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    evidence.finishedAt = new Date().toISOString(); save(); queue!.close(); f!.close(); finishGuard();
   }
   return { evidence, host, queue: queue!, sessions, dir: f.dir, get sessionId() { return sessionId; }, get generation() { return generation; }, record, wait,
-   submit(text = nativePrompt) { send({ type: 'submit-turn', text }); },
+   submit(text = nativePrompt) { submittedAfter=evidence.requests.length; send({ type: 'submit-turn', text }); },
+   /** A completed, retired turn cannot later create its missing question. This
+    * is native closure + queue settlement, never an observer/MCP deadline. */
+   async pending() {
+    let next: QaRecord | undefined;const after=submittedAfter;
+    await wait(async()=>{
+     if(evidence.status==='blocked')throw new NativeQualificationBlocked(evidence.blockedReason);
+     next=await record();if(next?.phase==='pending')return true;
+     const queued=queue!.list().some(row=>row.sessionId===sessionId&&['queued','retrying','processing'].includes(row.state));
+     if(evidence.requests.length>after&&evidence.requests.slice(after).every((r:any)=>r.terminalOk===true)&&children.length>0&&children.every(child=>qaNativeChildStatus(child)==='departed')&&!queue!.lease(sessionId)&&!queued)block('native-terminal-without-qa');
+     return false;
+    },'native-mixed-request-unavailable');
+    return next!;
+   },
    async draft(answer: QaAnswer) { const r = await record(); if (!r) block('no-canonical-request'); send({ type: 'qa-draft', target: target(r!), expectedRevision: r!.revision, editId: randomUUID(), questionId: answer.questionId, answer, activeQuestionId: answer.questionId }); },
    async resolve(outcome: QaOutcome) { const r = await record(); if (!r) block('no-canonical-request'); if (outcome.kind === 'submitted') for (const answer of outcome.answers) { const old = (await record())!.revision; await this.draft(answer); await wait(async () => (await record())!.revision > old, 'draft-not-acknowledged', 10_000); } const current = (await record())!; const decisions = evidence.decisions.length; send({ type: 'qa-resolve', target: target(current), expectedRevision: current.revision, resolutionId: randomUUID(), outcome }); await wait(async () => !!(await record())?.terminal, 'terminal-not-persisted', 10_000); if (evidence.decisions.length !== decisions) block('qa-granted-native-permission'); },
    async recover(action: 'retry-delivery' | 'skip-delivery' | 'restart-session' | 'cancel-request' | 'check-status' | 'stop-and-recover') { const r = await record(); if (!r) block('no-canonical-request'); let projection: any; await wait(() => { projection = posted.filter(m => m.type === 'qa-recovery-state' && m.target.sessionId === sessionId && m.target.viewGeneration === generation && m.expectedRevision === r!.revision).at(-1); return !!projection; }, 'recovery-projection-unavailable', 10_000); const control = queue!.qaControls?.read(sessionId); send({ type: 'qa-recover', target: target(r!), expectedRevision: r!.revision, recoveryId: randomUUID(), action, ...(r!.terminal ? { resolutionId: r!.terminal.resolutionId } : {}), ...(projection.expectedAttemptId ? { expectedAttemptId: projection.expectedAttemptId } : {}), ...(action === 'stop-and-recover' && control && !['settled','failed'].includes(control.phase) ? { expectedRecovery: { recoveryId: control.token.recoveryId, controlEpoch: control.token.epoch } } : {}) }); },

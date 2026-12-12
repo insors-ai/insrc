@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: persisted Q&A validation preserves exact shared semantics and component bounds
+ok 1 - persisted Q&A validation preserves exact shared semantics and component bounds
+  ---
+  duration_ms: 224.127197
+  type: 'test'
+  ...
+# Subtest: legacy absent and unsupported corrupt future Q&A states remain distinct and immutable
+ok 2 - legacy absent and unsupported corrupt future Q&A states remain distinct and immutable
+  ---
+  duration_ms: 9.947988
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 832.362863

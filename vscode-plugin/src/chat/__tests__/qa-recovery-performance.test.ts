@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cpus, totalmem, release, arch } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { Session } from 'node:inspector';
 import { QaRequestV1 } from '../../../../src/shared/chat-qa.js';
 import type { QaAnswer, QaStore } from '../../../../src/shared/chat-qa.js';
 import type { SqliteDatabase } from '../chat-queue-store.js';
@@ -52,11 +53,20 @@ async function fixture(hold?:Promise<void>){
  return{f,n,io,sql,sources,head,copy,get entered(){return entered;},setPhase(s:string){phase=s;},fault(){phase='fault';fault=true;renamed=false;},finish(){assert.deepEqual(manifest(),sources);assert.equal(f.runs,0);assert.equal(f.decisions,0);assert.deepEqual(f.errors,[]);},metadata(){return{browser:f.version,setupMs,sources,filesystem:{type:statfsSync(n.dir).type,name:spawnSync('findmnt',['-n','-o','FSTYPE','-T',n.dir],{encoding:'utf8'}).stdout.trim()},schema:4,qaVersion:2,history:100,recoveryEvents:100,questions:32,optionsPerChoice:32,components:{requestBytes:262144,historicResponseBytes:262144,initialDraftBytes:262034},headBefore:{bytes:head.length,sha256:sha256(head)},gitGuardChecks:n.gitGuardChecks};}};
  }catch(error){await f.close();throw error;}
 }
+/** Diagnostic-only CPU trace; profiled latency is never release evidence. */
+async function startHostProfile():Promise<()=>Promise<void>>{
+ if(process.env['INSRC_QA_PROFILE_HOST']!=='1')return async()=>{};
+ const session=new Session();session.connect();
+ const post=(method:string)=>new Promise<any>((resolve,reject)=>session.post(method,(error,result)=>error?reject(error):resolve(result)));
+ try{await post('Profiler.enable');await post('Profiler.start');}catch(error){session.disconnect();throw error;}
+ return async()=>{try{const {profile}=await post('Profiler.stop');retain('host.cpu-profile.json',{diagnosticOnly:true,profile});}finally{session.disconnect();}};
+}
 async function status(f:Awaited<ReturnType<typeof qaBrowserFixture>>){await click(f,recovery+'button[title="Check recovery status"]');await click(f,selector+' [role=tabpanel]:nth-child(1) textarea');}
 
 test(titles[0]!,async()=>{
- const x=await fixture(),{f}=x;
+ const x=await fixture(),{f}=x;let stopProfile=async()=>{};
  try{
+  stopProfile=await startHostProfile();
   x.setPhase('warmup');await observe(f);await click(f,selector+' [role=tabpanel]:nth-child(1) textarea');
   for(let i=1;i<=10;i++){await typeKey(f,i);await saved(f,selector);}
   await click(f,selector+' [role=tab]:nth-child(2)');await saved(f,selector);await click(f,selector+' [role=tab]:nth-child(1)');await saved(f,selector);await until(async()=>await f.evaluate('qaTiming.tabs.length')>=2,'warm tab frames');await click(f,selector+' [role=tabpanel]:nth-child(1) textarea');
@@ -68,9 +78,9 @@ test(titles[0]!,async()=>{
   const disk=x.io.filter(s=>s.phase==='measure'),queue=x.sql.filter(s=>s.phase==='measure');assert.ok(disk.filter(s=>s.kind==='write-and-fsync').length>=140);assert.ok(disk.filter(s=>s.kind==='fsync-directory').length>=140);assert.ok(queue.some(s=>s.tables.includes('qa_gates')));assert.ok(queue.some(s=>s.tables.includes('qa_controls')));assert.ok(f.actions.filter(a=>a.type==='qa-recover'&&a.action==='check-status').length>=20);
   const record=await f.record(),after=readFileSync(x.n.paths.head),head=JSON.parse(after.toString());assert.equal(Buffer.byteLength(JSON.stringify(record.draft.answers)),262144);assert.equal(head.qaState.recoveryEvents.length,100);x.finish();
   const p95Ms={inputPaint:p95(raw.inputs.map((s:any)=>s.ms)),tabPaint:p95(raw.tabs.map((s:any)=>s.ms)),durableMutationToAck:p95(ack.map(s=>s.ms)),fullHostToAck:p95(ack.map(s=>s.hostToAckMs))},pass=p95Ms.inputPaint<=100&&p95Ms.tabPaint<=150&&p95Ms.durableMutationToAck<=500&&p95Ms.fullHostToAck<=500;
-  retain('healthy.json',{...x.metadata(),result:pass?'pass':'fail',headAfter:{bytes:after.length,sha256:sha256(after)},finalDraftBytes:262144,warmup:{edits:10,tabs:2},budgetsMs:{inputPaint:100,tabPaint:150,durableAck:500},p95Ms,raw:{...raw,ack,disk,queue},definition:'Trusted native CDP event to second real rAF; actual file mutation and complete host arrival to matched browser ack. Atomic head rewrite/fsync/directory-sync, actual protected SQLite queue/control lookups and20status gestures included; no samples excluded. Nearest-rank p95.',limits:['Reference local ext4 machine, not universal hardware or installed VSCode GUI.','No vendor provider time or physical power-loss claim; delayed faults are separate.']});
+  retain('healthy.json',{...x.metadata(),diagnosticProfile:process.env['INSRC_QA_PROFILE_HOST']==='1',result:pass?'pass':'fail',headAfter:{bytes:after.length,sha256:sha256(after)},finalDraftBytes:262144,warmup:{edits:10,tabs:2},budgetsMs:{inputPaint:100,tabPaint:150,durableAck:500},p95Ms,raw:{...raw,ack,disk,queue},definition:'Trusted native CDP event to second real rAF; actual file mutation and complete host arrival to matched browser ack. Atomic head rewrite/fsync/directory-sync, actual protected SQLite queue/control lookups and20status gestures included; no samples excluded. Nearest-rank p95.',limits:['Reference local ext4 machine, not universal hardware or installed VSCode GUI.','No vendor provider time or physical power-loss claim; delayed faults are separate.']});
   validateFrames(raw.inputs,100,100);validateFrames(raw.tabs,40,150);assert.ok(pass,JSON.stringify(p95Ms));
- }finally{await f.close();}
+ }finally{try{await stopProfile();}finally{await f.close();}}
 });
 test(titles[1]!,async()=>{
  let releaseHold!:()=>void;const hold=new Promise<void>(r=>{releaseHold=r;});const x=await fixture(hold),{f}=x;

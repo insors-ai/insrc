@@ -1,0 +1,187 @@
+{
+  "node": "v22.22.1",
+  "cases": [
+    {
+      "race": "claim",
+      "ownerClosed": true,
+      "atomicRefusal": true,
+      "sourceHashes": [
+        "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b",
+        "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+      ],
+      "raw": [
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/code/User/globalStorage/insors.insrc-vscode/chat-sessions/feed43ed8d455998/source.head.json",
+          "bytes": 296,
+          "sha256": "c24c7a26a732d6b638f6de35f307ec0c8bd2b682fa92aff51772dd0dbe2053e2"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/home/chat-queue/e49cade17d555e50.sqlite",
+          "bytes": 147456,
+          "sha256": "1ab1b4e4bac7be7f41ced076894db8e22dd787b397cfc25fba5b1b261e097fc8"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/home/chat-queue/e49cade17d555e50.sqlite-wal",
+          "absent": true
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/home/chat-queue/e49cade17d555e50.sqlite-shm",
+          "absent": true
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/home/chat-attachments/source/1-picked-0.txt",
+          "bytes": 524319,
+          "sha256": "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/home/chat-attachments/source/2-picked-1.txt",
+          "bytes": 524320,
+          "sha256": "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/code/User/globalStorage/insors.insrc-vscode/chat-sessions/feed43ed8d455998/recovery-dbc48ca6-70c8-4dce-951f-b4c6e3d1830c.head.json",
+          "bytes": 393,
+          "sha256": "8edf3a6b6a62bd7750bf4955b0776d2838afdde10b91a945c22298e1445a32c8"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/code/User/globalStorage/insors.insrc-vscode/chat-sessions/feed43ed8d455998/recovery-dbc48ca6-70c8-4dce-951f-b4c6e3d1830c.recovery.json",
+          "bytes": 1624,
+          "sha256": "84c97f3df1dbbfa31e7abd7b8da51e1a580f4ba3b4e89a94d9dec9de048a6ac6"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/home/chat-attachments/recovery-dbc48ca6-70c8-4dce-951f-b4c6e3d1830c/1-picked-0.txt",
+          "bytes": 524319,
+          "sha256": "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-qenNc2/home/chat-attachments/recovery-dbc48ca6-70c8-4dce-951f-b4c6e3d1830c/2-picked-1.txt",
+          "bytes": 524320,
+          "sha256": "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+        }
+      ]
+    },
+    {
+      "race": "change",
+      "ownerClosed": true,
+      "atomicRefusal": true,
+      "sourceHashes": [
+        "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b",
+        "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+      ],
+      "raw": [
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/code/User/globalStorage/insors.insrc-vscode/chat-sessions/1290a11961dee847/source.head.json",
+          "bytes": 296,
+          "sha256": "ae434d523d9d6ae9d1a10098def260a382e81eb3b4344aada6a6feafe31a3ae7"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/home/chat-queue/e49cade17d555e50.sqlite",
+          "bytes": 147456,
+          "sha256": "0ff4d944dc34bf90426d04f0b2dd0993e9e87888dee135d8e7001c15eb98281e"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/home/chat-queue/e49cade17d555e50.sqlite-wal",
+          "absent": true
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/home/chat-queue/e49cade17d555e50.sqlite-shm",
+          "absent": true
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/home/chat-attachments/source/1-picked-0.txt",
+          "bytes": 524319,
+          "sha256": "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/home/chat-attachments/source/2-picked-1.txt",
+          "bytes": 524320,
+          "sha256": "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/code/User/globalStorage/insors.insrc-vscode/chat-sessions/1290a11961dee847/recovery-88494da4-d1ba-4c7d-8f44-dedf879bbc9b.head.json",
+          "bytes": 393,
+          "sha256": "766f257045e7c9ae9a198781f8e619c926e675586e6fdd55b6a284476c98b8ef"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/code/User/globalStorage/insors.insrc-vscode/chat-sessions/1290a11961dee847/recovery-88494da4-d1ba-4c7d-8f44-dedf879bbc9b.recovery.json",
+          "bytes": 1624,
+          "sha256": "c24a548e06a1d076e33a6bb12b4056ab0b3412558be3b3ac11efb17fc5136d7c"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/home/chat-attachments/recovery-88494da4-d1ba-4c7d-8f44-dedf879bbc9b/1-picked-0.txt",
+          "bytes": 524319,
+          "sha256": "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-1GvEAK/home/chat-attachments/recovery-88494da4-d1ba-4c7d-8f44-dedf879bbc9b/2-picked-1.txt",
+          "bytes": 524320,
+          "sha256": "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+        }
+      ]
+    },
+    {
+      "race": "retain",
+      "ownerClosed": true,
+      "pinsAfterDeath": [
+        "source",
+        "recovery-0cfa8d99-a970-4920-9eff-dcdadd01b9b6"
+      ],
+      "retainedFilesBeforeDeath": [
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/code/User/globalStorage/insors.insrc-vscode/chat-sessions/1fb8cad7c0cc0ccb/source.head.json",
+          "hash": "05f5b604dd19008fcc4d77660b156754f4bed2635b9668f63626c6c0368afbef"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/home/chat-attachments/source/1-picked-0.txt",
+          "hash": "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/home/chat-attachments/source/2-picked-1.txt",
+          "hash": "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/code/User/globalStorage/insors.insrc-vscode/chat-sessions/1fb8cad7c0cc0ccb/recovery-0cfa8d99-a970-4920-9eff-dcdadd01b9b6.head.json",
+          "hash": "e1d901d94c91c4b442c83ce99577c730e85d54f47e23d6168af6fac170e2beb2"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/home/chat-attachments/recovery-0cfa8d99-a970-4920-9eff-dcdadd01b9b6/1-picked-0.txt",
+          "hash": "196d2ce0493dac212c195f50682070d1ea171e4e0b3d339e3b68fc8637136349"
+        }
+      ],
+      "retainedFilesAfterDeath": [
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/code/User/globalStorage/insors.insrc-vscode/chat-sessions/1fb8cad7c0cc0ccb/source.head.json",
+          "hash": "05f5b604dd19008fcc4d77660b156754f4bed2635b9668f63626c6c0368afbef"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/home/chat-attachments/source/1-picked-0.txt",
+          "hash": "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/home/chat-attachments/source/2-picked-1.txt",
+          "hash": "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/code/User/globalStorage/insors.insrc-vscode/chat-sessions/1fb8cad7c0cc0ccb/recovery-0cfa8d99-a970-4920-9eff-dcdadd01b9b6.head.json",
+          "hash": "e1d901d94c91c4b442c83ce99577c730e85d54f47e23d6168af6fac170e2beb2"
+        },
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-HavAvM/home/chat-attachments/recovery-0cfa8d99-a970-4920-9eff-dcdadd01b9b6/1-picked-0.txt",
+          "hash": "196d2ce0493dac212c195f50682070d1ea171e4e0b3d339e3b68fc8637136349"
+        }
+      ],
+      "destinationHashes": [
+        "ba213e936892ae58174d692469cd267819bdb9c9b117536027bb5695b461329b",
+        "f9aa117a72735dadf48bd55aca1e0e667a71a289d25c3dbdb3383d33db7c484b"
+      ],
+      "sourceDeleted": true
+    },
+    {
+      "race": "new-view",
+      "destination": "recovery-0f8374ab-d61f-4b88-baa1-0286b5dba842",
+      "current": "other-3",
+      "lateReceiptDidNotSwitch": true,
+      "ownerClosed": true
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: d9f85b3c t5 — the visual is a Mermaid erDiagram, never a classDiagram, and the fixture is a valid definition
+ok 1 - d9f85b3c t5 — the visual is a Mermaid erDiagram, never a classDiagram, and the fixture is a valid definition
+  ---
+  duration_ms: 7.944286
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t5 — entity boxes carry typed scalar columns, list types for multi-valued, PK for identifiers, and no class-ranged slots
+ok 2 - d9f85b3c t5 — entity boxes carry typed scalar columns, list types for multi-valued, PK for identifiers, and no class-ranged slots
+  ---
+  duration_ms: 0.083435
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t5 — relationship lines carry the slot name and the cardinality: many, required one, optional one, and a self-loop
+ok 3 - d9f85b3c t5 — relationship lines carry the slot name and the cardinality: many, required one, optional one, and a self-loop
+  ---
+  duration_ms: 0.152924
+  type: 'test'
+  ...
+# Subtest: 9a303867 — the far end says what the slot states, at least one of many included, and the near end limits nothing
+ok 4 - 9a303867 — the far end says what the slot states, at least one of many included, and the near end limits nothing
+  ---
+  duration_ms: 0.325715
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t5 — the entities table lists each entity with its description, key and relationships
+ok 5 - d9f85b3c t5 — the entities table lists each entity with its description, key and relationships
+  ---
+  duration_ms: 0.174464
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t5 — one columns table per entity, with keys tagged and missing descriptions as null cells
+ok 6 - d9f85b3c t5 — one columns table per entity, with keys tagged and missing descriptions as null cells
+  ---
+  duration_ms: 0.089206
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t5 — an attribute-less entity's columns table has a single 'No columns' row
+ok 7 - d9f85b3c t5 — an attribute-less entity's columns table has a single 'No columns' row
+  ---
+  duration_ms: 0.09187
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t5 — names with quotes, angle brackets, colons or non-ASCII give safe erDiagram source and escaped tables
+ok 8 - d9f85b3c t5 — names with quotes, angle brackets, colons or non-ASCII give safe erDiagram source and escaped tables
+  ---
+  duration_ms: 1.127224
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 299.899207

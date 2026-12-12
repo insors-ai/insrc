@@ -75,6 +75,34 @@ const identityShape = ajv.compile<QaIdentity>(identitySchema);
 const mutationShape = ajv.compile<QaMutation>(mutationSchema);
 const hostShape = ajv.compile<QaHostMutation>(hostSchema);
 const clone = <T>(value: T): T => structuredClone(value);
+/** Pure schema facts only: never retain a binding, ownership callback or IO proof.
+ * Context-bound ports are short lived, so publication can share its already
+ * validated bytes with a later inspector. Each load still reads the real head;
+ * envelope parsing, committed rows, root/owner and durability checks stay local.
+ * Bounds apply only to this optional cache, never to accepted session size. */
+const validatedHeads = new Map<string, { text: string; inspection: QaInspection; bytes: number }>();
+let validatedHeadBytes = 0;
+const MAX_VALIDATED_HEAD_BYTES = 2 * 1024 * 1024;
+const MAX_VALIDATED_HEAD_TOTAL_BYTES = 8 * 1024 * 1024;
+function recallHead(key: string, text: string): QaInspection | undefined {
+  const entry = validatedHeads.get(key);
+  if (!entry || entry.text !== text) return undefined;
+  validatedHeads.delete(key); validatedHeads.set(key, entry);
+  return clone(entry.inspection);
+}
+function rememberHead(key: string, text: string, inspection: QaInspection): void {
+  const previous = validatedHeads.get(key);
+  if (previous) { validatedHeadBytes -= previous.bytes; validatedHeads.delete(key); }
+  const bytes = Buffer.byteLength(text);
+  if (inspection.kind === 'unsupported' || bytes > MAX_VALIDATED_HEAD_BYTES) return;
+  validatedHeads.set(key, { text, inspection: clone(inspection), bytes }); validatedHeadBytes += bytes;
+  while (validatedHeads.size > 4 || validatedHeadBytes > MAX_VALIDATED_HEAD_TOTAL_BYTES) {
+    const first = validatedHeads.keys().next().value;
+    if (first === undefined) break;
+    validatedHeadBytes -= validatedHeads.get(first)!.bytes; validatedHeads.delete(first);
+  }
+}
+
 const sameIdentity = (a: QaIdentity, b: QaIdentity) => qaIdentityKey(a) === qaIdentityKey(b) && a.requestHash === b.requestHash;
 const success = (record: QaRecord): QaMutationResult => ({ ok: true, record: clone(record), savedRevision: record.revision });
 const refuse = (code: Extract<QaMutationResult, { ok: false }>['code'], current?: QaRecord, issues?: readonly QaValidationIssue[]): QaMutationResult =>
@@ -121,6 +149,7 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
   recoveryHistory?: QaV2FileBindingDeps['recoveryHistory'], admissionVersion: 1 | 2 = reader): QaV2FileBinding {
   if (!identityShape(deps.context.identity)) throw new Error('Invalid Q&A file scope.');
   const scope: QaSessionScope = { repoKey: deps.context.identity.repoKey, sessionId: deps.context.identity.sessionId };
+  const factsKey = JSON.stringify([deps.paths.head, scope.repoKey, scope.sessionId, reader]);
   let tail: Promise<void> = Promise.resolve(), pending = 0, cached: Loaded | undefined;
   const sameSession = (i: QaIdentity) => i.repoKey === scope.repoKey && i.sessionId === scope.sessionId;
   const owned = (i: QaIdentity, generation: number) => sameSession(i) && sameIdentity(i, deps.context.identity) && generation === deps.context.currentViewGeneration();
@@ -150,7 +179,10 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
       if (!head || head['v'] !== 1 || head['id'] !== scope.sessionId || !isSession({ ...head, transcript: [] }) ||
           typeof head['rows'] !== 'number' || !Number.isSafeInteger(head['rows']) || head['rows'] < 0) throw new Error('invalid');
     } catch { throw new QaStorageRefused('unsupported'); }
-    cached = { text, head, inspection: inspectQaSession(head, scope, reader) };
+    const recalled = recallHead(factsKey, text);
+    const inspection = recalled ?? inspectQaSession(head, scope, reader);
+    if (!recalled) rememberHead(factsKey, text, inspection);
+    cached = { text, head, inspection };
     return cached;
   };
   const checkRows = (loaded: Loaded): void => {
@@ -196,6 +228,7 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
     publishQaHead(deps.fs, deps.paths.head, loaded.text, after, {
       rows: deps.fs.stat(deps.paths.rows) === undefined ? [] : [deps.paths.rows], owns,
     });
+    rememberHead(factsKey, after, inspection);
     cached = { text: after, head, inspection };
   };
   const withRecords = (loaded: Loaded, records: readonly QaRecord[], newAdmission = false): QaState => {

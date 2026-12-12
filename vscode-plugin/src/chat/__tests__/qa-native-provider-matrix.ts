@@ -30,13 +30,9 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
  const root=join(process.env['INSRC_QA_'+task+'_EVIDENCE_DIR']??('docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/'+task),'run-'+randomUUID());mkdirSync(root,{recursive:true});
  type H=Awaited<ReturnType<typeof nativeQualificationHarness>>;
  const options=(name:string)=>({provider,kind:'native' as const,...(provider==='codex'?{model:'gpt-6.1-sol',effort:'high'}:{}),evidencePath:join(root,name+'.json')});
- const prompt=(id:string=nativeRequest.id)=>'This is an isolated chat qualification. Do not use tools, read files, or change permissions/configuration. Output exactly this envelope, then end your turn. On receiving a structured Q&A response, reply with exactly NATIVE_ACK:<kind>:<resolutionId> where <kind> is response.outcome.kind and <resolutionId> is response.resolutionId from the received envelope. No quotes, code fence or additional text. An ordinary correction says what marker to echo.\n```insrc:qa\n'+JSON.stringify({...nativeRequest,id})+'\n```';
+ const prompt=(id:string=nativeRequest.id)=>'This is an isolated chat qualification. Do not use tools, read files, or change permissions/configuration. Output exactly this question envelope, then end your turn. The opening and closing delimiter must each contain exactly three backticks; do not wrap it in another fence. On receiving a structured Q&A response, reply with exactly NATIVE_ACK:<kind>:<resolutionId> where <kind> is response.outcome.kind and <resolutionId> is response.resolutionId from the received envelope. For that subsequent acknowledgement only, use no quotes, Markdown fence or additional text. An ordinary correction says what marker to echo.\n```insrc:qa\n'+JSON.stringify({...nativeRequest,id})+'\n```';
  async function pending(h:H,id:string=nativeRequest.id){
-  await h.wait(async()=>{
-   if(h.evidence.status==='blocked')throw new NativeQualificationBlocked(h.evidence.blockedReason);
-   const r=await h.record();return r?.phase==='pending'&&r.request.id===id;
-  },'native-mixed-request-unavailable');
-  const r=(await h.record())!;assert.deepEqual(r.request,{...nativeRequest,id});return r;
+  const r=await h.pending();assert.deepEqual(r.request,{...nativeRequest,id});return r;
  }
  async function closed(h:H,count:number){await h.wait(()=>h.evidence.processes.length===count&&h.evidence.processes.every((p:any)=>p.state==='departed')&&h.evidence.requests.every((r:any)=>r.terminalOk===true),'native-terminals-or-closure-unavailable');}
  /** Inspect only the newly captured native session's own CLI transcript. Never

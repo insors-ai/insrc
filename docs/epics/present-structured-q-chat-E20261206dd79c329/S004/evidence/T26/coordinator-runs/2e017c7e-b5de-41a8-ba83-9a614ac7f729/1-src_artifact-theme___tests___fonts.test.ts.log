@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: fonts.test.ts: Poppins 400/600/700 woff2 exist with the OFL license note and valid wOF2 magic
+ok 1 - fonts.test.ts: Poppins 400/600/700 woff2 exist with the OFL license note and valid wOF2 magic
+  ---
+  duration_ms: 0.610184
+  type: 'test'
+  ...
+# Subtest: fonts.test.ts: copy-assets ships the fonts to out/assets/fonts (checked against the repo-root out/ tree)
+ok 2 - fonts.test.ts: copy-assets ships the fonts to out/assets/fonts (checked against the repo-root out/ tree)
+  ---
+  duration_ms: 0.146593
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111.790397

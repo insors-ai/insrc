@@ -2,6 +2,11 @@
   "version": 1,
   "files": [
     {
+      "path": "approval-order-block.json",
+      "size": 755,
+      "sha256": "4ee907f0eb69aae0e29bbc5dc845997f839316b165ad5e371cb5260959400b92"
+    },
+    {
       "path": "attempt02-interrupted-observation.json",
       "size": 1883,
       "sha256": "dd2e81e30a88fb1fbb6c399763c5b4b2646d0e930df6527ee7a315ea31ac1395"
@@ -352,6 +357,11 @@
       "sha256": "c0295edcef14b47fc6d4606b1694df932a197b291e746328ec8adc8864ca79e5"
     },
     {
+      "path": "independent-checks.json",
+      "size": 410,
+      "sha256": "b8d93ce07c0071782ab316063a727f52e8c7c095008f34d4babe6e4ad86ff322"
+    },
+    {
       "path": "issuer-state.json",
       "size": 98,
       "sha256": "50d62c47b9b05667f71ab2e308dc3cfbf1410e2af18b6cbd5cfb0969c4183c9a"
@@ -427,6 +437,11 @@
       "sha256": "edc12099e7f7de3f748f6d2896a2382254744af4545fc3c2472d79799dc66eab"
     },
     {
+      "path": "registered-verdict.json",
+      "size": 7234,
+      "sha256": "b770c540a0b8c764a9eb8ba1377f85e30fe32fcc79ad954f52496d2c72894bdb"
+    },
+    {
       "path": "request.json",
       "size": 2106,
       "sha256": "dbd4f2f03b477b95553b32c0bdbc4e14bf092c91fe7a3fc4803bd6b50b839433"
@@ -443,8 +458,8 @@
     },
     {
       "path": "summary.json",
-      "size": 2865,
-      "sha256": "72804e8a36d03c401d01a530006a249aae43c994decf12f83cf019ddd70dc937"
+      "size": 3182,
+      "sha256": "08aff5223fd9da65ac1a8f7c8ef9b430a8557033bd5a14b900baacc04e3e4f81"
     },
     {
       "path": "windows-fresh-build.json",

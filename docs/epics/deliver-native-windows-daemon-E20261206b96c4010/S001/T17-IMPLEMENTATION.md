@@ -104,3 +104,22 @@ boundaries remain intact. S2–S8 workloads, gateway/lifetime behavior, installe
 upgrade/remove flows and final release-owner publication are not established by
 these native smoke results. Human Story BUILD approval remains after all17 tasks
 pass registered validation.
+
+
+## Registered validation and blocked approval ordering
+
+Registered validation retained in evidence/s1-t17-native-2026-12-12/registered-verdict.json
+accepted all four native/execution/compatibility/scope checks. Full typecheck passed
+in10668ms. Both live subjects are correctly recorded as builder-reported passes;
+the gate did not rerun the VM cases. It withheld task completion ONLY because the
+last acceptance check requires separate human Story BUILD approval, still pending.
+
+The required insrc_present call then returned notPending for both
+BUILD-b96c401021db48d8-s1 and its exact S001/BUILD.md path. Accordingly no S1 approval
+was requested or executed. All implementation/native test work is built, but T17's
+governed passed flag remains false and the Story must not be called approved or
+complete. Do not rewrite lifecycle records or rerun hoping for a different judge.
+The normal validate-then-present-then-human-approve ordering needs a governed
+resolution. The separate model-check defect BUILD is presentable and awaits its
+own explicit approval. Independent public-key signature/subject/binding checks also
+passed; those do not substitute for human approval or live/production authority.

@@ -354,3 +354,29 @@ T17 still needs registered validation with its two exact live names. Then retain
 governed verdict/BUILD/TESTS/task records, present the complete S1 BUILD after all17
 pass and obtain human approval. This remains partial S1 evidence, no S8 receipt or
 production activation. Original v2 worktree remains owned by the other chat.
+
+
+### T17 validation accepted native work; circular approval gate blocks (2026-12-12)
+
+Registered T17 verdict accepted all four execution/profile/compatibility/scope
+checks; typecheck clean in10668ms and both live subjects retained as builder-reported
+passes (the gate did not rerun VM cases). It marked passed=false ONLY because the
+last task acceptance asks for separate human Story BUILD approval. S1 tasks t1–t16
+remain passed; t17 remains governed false on that approval criterion. Complete
+implementation/native work must not be mislabeled as governed Story completion.
+
+Both required insrc_present forms were tried: BUILD-b96c401021db48d8-s1 and
+`docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/BUILD.md`; both returned
+notPending. Do not ask for or execute S1 approval without successful presentation,
+edit lifecycle JSON/MD, fake validation, or rerun hoping for a different judge.
+The validate/present/approve ordering needs a governed resolution/user input.
+No native code failure remains in that verdict. The independent historical root
+trust/qualification signatures, exact binding, subject, harness and bootstrap
+digest checks all passed; retained in independent-checks.json.
+
+Model-check BUILD-72dd981922705b78-s1 has passing registered validation and was
+successfully presented. Its approval question remains pending; user has not yet
+said yes to that BUILD. It is distinct from S1. Preserve exact human gate discipline.
+Native worker/controller are stopped, source/runtime/enrollment state retained,
+only passed synthetic case data was disposed after external export. All current
+changes are records/evidence; measured executable candidate remains a2ffa94b9.

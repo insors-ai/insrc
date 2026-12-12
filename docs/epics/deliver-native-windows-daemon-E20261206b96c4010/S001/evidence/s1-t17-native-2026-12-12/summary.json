@@ -1,7 +1,7 @@
 {
   "version": 1,
   "domain": "wsl-s1-t17-native-qualification-evidence-v1",
-  "status": "native checks passed; registered T17 validation pending",
+  "status": "Native evidence passed; registered T17 completion withheld solely for pending human Story BUILD approval",
   "qualification": false,
   "sourceCommit": "a2ffa94b9e1d56783408ee6681d2906f3aac93e6",
   "candidateInventorySha256": "9d319ba0de5a25d6da0f7342749e5a08ce30e7b75705c25e68a1c4f490ecdde5",
@@ -59,5 +59,12 @@
   "runtimeNodeSha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
   "bootstrapRuntimeReused": "Authenticated cached22.22.1 for metadata harness only; native case workers used freshly provisioned candidate runtime",
   "stateDisposition": "Only this passed run synthetic case-data root was deleted after external export. Source, owned runtimes, enrollment anchors and interrupted/failed evidence remain. No S8 release authority or production activation.",
-  "compatibilityEvidence": "s1-t15-macos-final-2026-12-12 plus s1-t17-model-check-fix-2026-12-12 Linux/macOS2/2 and registered model-check fix verdict. Source behavior unchanged after candidate build; later commits retain records only."
+  "compatibilityEvidence": "s1-t15-macos-final-2026-12-12 plus s1-t17-model-check-fix-2026-12-12 Linux/macOS2/2 and registered model-check fix verdict. Source behavior unchanged after candidate build; later commits retain records only.",
+  "registeredValidation": {
+    "passed": false,
+    "nativeAcceptanceChecksSatisfied": 4,
+    "typecheckClean": true,
+    "liveTestsBuilderReportedPass": true,
+    "outstandingCheck": "Human Story BUILD approval; insrc_present returns notPending by ID and path"
+  }
 }

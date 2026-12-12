@@ -1,0 +1,20 @@
+{
+  "kind": "s1-t17-governance-order-block-v1",
+  "nativeChecksSatisfied": 4,
+  "typecheckClean": true,
+  "nativeCasesPassed": 70,
+  "registeredPassed": false,
+  "registeredReason": "Separate human Story BUILD approval remains outstanding.",
+  "presentationAttempts": [
+    {
+      "document": "BUILD-b96c401021db48d8-s1",
+      "result": "notPending"
+    },
+    {
+      "document": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/BUILD.md",
+      "result": "notPending"
+    }
+  ],
+  "action": "Stopped S1 approval work; no lifecycle edits, raw IPC approval, auto-approval or validation bypass.",
+  "separateModelFixBuild": "BUILD-72dd981922705b78-s1 has passing validation and was presented; explicit human approval remains required."
+}

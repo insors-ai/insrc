@@ -58,17 +58,39 @@ def open_qualification_scope(request, trusted, export_to_host):
             if (mount_identity(binding) != tuple(trusted["fixtureMount"])
                     or os.fstat(binding).st_ino != trusted["stateRootInode"]):
                 raise ValueError("admitted ext4 fixture identity changed")
-            os.mkdir(scope_name, 0o700, dir_fd=binding)
-            parent = retain(os.open(scope_name, DIRECTORY, dir_fd=binding))
+            parent = None
             instance = None
+            startup = retain(open_canonical_directory(staged))
 
             def record_disposition():
-                if instance is None:
+                nonlocal safe_to_remove_stage
+                if parent is None:
+                    safe_to_remove_stage = False
+                    record_interrupted_disposition(startup, scope_name, None)
+                elif instance is None:
                     record_interrupted_disposition(parent, scope_name, None)
                 else:
                     instance.record_interruption(parent)
 
-            handles.callback(record_disposition)
+            # Register before creating the original name. A setup interruption
+            # while acquiring its descriptor leaves evidence in private scratch.
+            def record_failed_acquisition():
+                if parent is None:
+                    record_disposition()
+
+            handles.callback(record_failed_acquisition)
+            os.mkdir(scope_name, 0o700, dir_fd=binding)
+            parent = os.open(scope_name, DIRECTORY, dir_fd=binding)
+
+            def close_setup():
+                try:
+                    record_disposition()
+                finally:
+                    os.close(parent)
+
+            # Keep the parent alive until the recorder writes. Disarm the startup
+            # recorder logically once ownership has transferred to this handle.
+            handles.callback(close_setup)
             os.mkdir("run", 0o700, dir_fd=parent)
             os.mkdir("quarantine", 0o700, dir_fd=parent)
             data = retain(os.open("run", DIRECTORY, dir_fd=parent))
@@ -236,6 +258,8 @@ class QualificationScope:
         terminal_sha = hashlib.sha256(terminal).hexdigest()
         if self.exporter("terminal",self.run_id,terminal) != terminal_sha:
             raise ValueError("terminal disposition export failed acknowledgement")
+        if receipt["deletionConfirmed"]:
+            recheck()
         self.settled = True
         return {**receipt,"preDisposalEvidenceSha256":value["digest"],
                 "terminalExportVerified":True,"actorsClosed":True}
@@ -247,6 +271,7 @@ class QualificationScope:
     def confirm_closed(self):
         if not self.actors_closed:
             raise ValueError("qualification actor closure is unavailable")
+        self.original.require_original_parent()
         live = open_canonical_directory(self.trusted["stateRoot"])
         try:
             if (not os.path.samestat(os.fstat(live),os.fstat(self.original.binding))

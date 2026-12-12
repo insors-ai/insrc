@@ -98,7 +98,7 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
             assert unrelated.read_text() == "preserve"
             if scenario == "complete":
                 assert receipt == {"deletionConfirmed": True, "removedEntries": 2}
-                assert events == ["recheck", "export", "recheck", "recheck", "recheck", "recheck"]
+                assert events == ["recheck", "export", "recheck", "recheck", "recheck", "recheck", "recheck"]
                 assert not run.exists() and not list(quarantine.iterdir())
             elif scenario == "late-peer-loss":
                 assert receipt["deletionConfirmed"] is False and receipt["removedEntries"] == 2

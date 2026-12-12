@@ -79,6 +79,9 @@ class LiveFixtureDisposal:
         if not os.path.samestat(current, os.fstat(held)) or not stat.S_ISDIR(current.st_mode):
             raise ValueError("original fixture entry replaced")
 
+    def require_original_parent(self):
+        self._check_entry(self.binding, self.parent_name, self.parent)
+
     def _scan(self, root, stack):
         entries = []
 
@@ -136,7 +139,7 @@ class LiveFixtureDisposal:
 
         def recheck_quarantine():
             recheck_closed_authority()
-            self._check_entry(self.binding, self.parent_name, self.parent)
+            self.require_original_parent()
             self._check_entry(self.quarantine, quarantine_name, self.run)
 
         try:
@@ -145,7 +148,7 @@ class LiveFixtureDisposal:
             if not isinstance(actual, str) or not hmac.compare_digest(actual, expected):
                 raise ValueError("pre-disposal export acknowledgement mismatch")
             recheck_closed_authority()
-            self._check_entry(self.binding, self.parent_name, self.parent)
+            self.require_original_parent()
             self._check_entry(self.parent, self.run_name, self.run)
             collision = False
             try:
@@ -174,12 +177,13 @@ class LiveFixtureDisposal:
                     if not os.path.samestat(expected_info, os.stat(name, dir_fd=parent, follow_symlinks=False)):
                         raise ValueError("fixture changed during disposal")
                     remove(parent, name, stat.S_ISDIR(expected_info.st_mode))
+                    recheck_quarantine()
                 recheck_quarantine()
                 remove(self.quarantine, quarantine_name, True)
                 os.fsync(self.quarantine)
                 os.fsync(self.parent)
             recheck_closed_authority()
-            self._check_entry(self.binding, self.parent_name, self.parent)
+            self.require_original_parent()
             return {"deletionConfirmed":True,"removedEntries":self.progress["removedEntries"]}
         except (OSError, ValueError, KeyboardInterrupt) as error:
             return {**self.progress,"reason":str(error) or type(error).__name__}

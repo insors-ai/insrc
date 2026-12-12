@@ -11,12 +11,15 @@ import { canonicalJson } from '../out/design/corpus/canonical.js';
  * output/owned runtime before launch. Request data cannot select a key, image,
  * namespace or command in the bundled worker. Its only effectful stages require
  * genuine installer/qualification grants against these measured bytes. */
-export async function packageWslNativeFixture({sourceRoot,output,bootstrapPayload,config}){
+export async function packageWslNativeFixture({sourceRoot,output,bootstrapPayload,platformBaseline,config}){
  assert.equal(config.intent.installationPurpose,'qualification');assert.ok(!Object.hasOwn(config.intent,'bootstrapArtifactDigest'));
  assert.equal(config.bootstrapPolicy.lane,'source');
  const source=resolve(sourceRoot),destination=resolve(output),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+ const baseline=JSON.parse(readFileSync(platformBaseline,'utf8'));
+ assert.ok(Array.isArray(baseline)&&baseline.length>0&&baseline.length<=25000);
  // Create-only staging makes every correction a new frozen package.
  mkdirSync(destination,{mode:0o700});mkdirSync(join(destination,'scripts/__tests__/fixtures'),{recursive:true,mode:0o700});
+ writeFileSync(join(destination,'platform-baseline.v1.json'),canonicalJson(baseline,4194304),{flag:'wx',mode:0o600});
  const bundled=await build({absWorkingDir:source,entryPoints:['scripts/__tests__/fixtures/wsl-native-suite-entry.mjs'],bundle:true,
   platform:'node',format:'esm',target:'node22',write:false,metafile:true,logLevel:'silent',
   banner:{js:'import { createRequire as __createRequire } from "node:module";const require=__createRequire(import.meta.url);'},

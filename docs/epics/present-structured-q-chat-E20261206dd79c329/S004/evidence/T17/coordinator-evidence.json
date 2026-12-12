@@ -1,0 +1,439 @@
+{
+  "strict": {
+    "runId": "953226f8-4f1e-4b13-8789-a6056bc4fa51",
+    "results": {
+      "runId": "953226f8-4f1e-4b13-8789-a6056bc4fa51",
+      "runtime": {
+        "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+        "version": "v22.22.1"
+      },
+      "budgets": {
+        "buildMs": 600000,
+        "fileMs": 600000,
+        "runMs": 5400000,
+        "cleanupMs": 5000
+      },
+      "selectedFiles": [
+        "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts"
+      ],
+      "requestedConcurrency": 1,
+      "effectiveConcurrency": 1,
+      "diagnosticFlags": [],
+      "liveTests": "unset",
+      "results": [
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
+          "childId": "facde6c1-82dc-4a23-b560-1ec949650f13",
+          "log": ".insrc/tmp/test-harness/runs/953226f8-4f1e-4b13-8789-a6056bc4fa51/0-vscode-plugin_src_chat___tests___qa-execution-crash.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/953226f8-4f1e-4b13-8789-a6056bc4fa51/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "cleanupPath": ".insrc/tmp/test-harness/runs/953226f8-4f1e-4b13-8789-a6056bc4fa51/cleanup.json",
+      "incomplete": false
+    },
+    "files": [
+      {
+        "path": ".insrc/tmp/test-harness/runs/953226f8-4f1e-4b13-8789-a6056bc4fa51/results.json",
+        "bytes": 1380,
+        "sha256": "d4725d7392a52e3965d38580c40f14120e9baa9c8623f735ba812d128c9d4d5e"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/953226f8-4f1e-4b13-8789-a6056bc4fa51/cleanup.json",
+        "bytes": 131,
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/953226f8-4f1e-4b13-8789-a6056bc4fa51/child-results.jsonl",
+        "bytes": 3049,
+        "sha256": "5f103232664009113fdb5223cdf548a93e91913655a17a0d05c1664b1ac29927"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/953226f8-4f1e-4b13-8789-a6056bc4fa51/0-vscode-plugin_src_chat___tests___qa-execution-crash.test.ts.log",
+        "bytes": 773,
+        "sha256": "c23e3cca8556ebce34bbc1f332c3ccd43594d1bf94614db20df920d323d3a53a"
+      }
+    ]
+  },
+  "shared": {
+    "runId": "35e4cef2-f64e-4281-8ab2-8b04ac8eec68",
+    "results": {
+      "runId": "35e4cef2-f64e-4281-8ab2-8b04ac8eec68",
+      "runtime": {
+        "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+        "version": "v22.22.1"
+      },
+      "budgets": {
+        "buildMs": 600000,
+        "fileMs": 600000,
+        "runMs": 5400000,
+        "cleanupMs": 5000
+      },
+      "selectedFiles": [
+        "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-dispatch-ledger.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-recovery-browser.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
+        "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts"
+      ],
+      "requestedConcurrency": 1,
+      "effectiveConcurrency": 1,
+      "diagnosticFlags": [],
+      "liveTests": "unset",
+      "results": [
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
+          "childId": "5eba0872-94d9-46ae-9aaa-26ad99bed604",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/0-vscode-plugin_src_chat___tests___qa-cross-story.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+          "childId": "7a7b0f30-d5fd-4555-9829-ba50338c7631",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/1-vscode-plugin_src_chat___tests___qa-dispatch-coordinator.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-ledger.test.ts",
+          "childId": "d9ec55ba-437f-46ba-95b5-dc6091f51f61",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/2-vscode-plugin_src_chat___tests___qa-dispatch-ledger.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 3,
+              "pass": 3,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
+          "childId": "25b55181-1969-44bd-9fe0-fe41c71fbee2",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/3-vscode-plugin_src_chat___tests___qa-producer-coordinator.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
+          "childId": "282c3183-e065-47af-850c-e8604750c6f1",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/4-vscode-plugin_src_chat___tests___qa-queue-outcomes.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+          "childId": "57e7642f-b1d1-46a7-a8c5-9370087421d3",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/5-vscode-plugin_src_chat___tests___qa-queue-schema.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 5,
+              "pass": 5,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
+          "childId": "064ffffb-243c-4d94-b300-a61405579930",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/6-vscode-plugin_src_chat___tests___qa-recovery-actions.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-recovery-browser.test.ts",
+          "childId": "4f64261d-7883-47cd-8890-849efae97b4f",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/7-vscode-plugin_src_chat___tests___qa-recovery-browser.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
+          "childId": "5ae32e49-71f0-4c25-b867-84a62d9c5bd4",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/8-vscode-plugin_src_chat___tests___qa-recovery-control.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+          "childId": "acdb917e-a515-453f-b78c-1f909a727b35",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/9-vscode-plugin_src_chat___tests___qa-recovery-host.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
+          "childId": "83b532df-366e-4110-b492-7c81b1059000",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/10-vscode-plugin_src_chat___tests___qa-transfer-destination.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
+          "childId": "0fa3a2b6-dceb-49a7-acb4-a9bc10d21fb8",
+          "log": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/11-vscode-plugin_src_chat___tests___qa-transfer-ledger.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "cleanupPath": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/cleanup.json",
+      "incomplete": false
+    },
+    "files": [
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/results.json",
+        "bytes": 10514,
+        "sha256": "0aea4b0b5f2af3e77b267020fc07b30e2fd05cacd1d0fb444f52b9eb4a406cad"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/cleanup.json",
+        "bytes": 131,
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/child-results.jsonl",
+        "bytes": 6601,
+        "sha256": "4a090cfa412eb75ab0f71793fd92aeb78075bcff609bf5f32db94e88dd3bcac1"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/0-vscode-plugin_src_chat___tests___qa-cross-story.test.ts.log",
+        "bytes": 789,
+        "sha256": "e1fea65938bb81c7e43974232c4750bfcb8d8019a44b592d7081c34e227bfe04"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/1-vscode-plugin_src_chat___tests___qa-dispatch-coordinator.test.ts.log",
+        "bytes": 785,
+        "sha256": "34cd24d6f1e277a3251b5f7c9edd4ee5ed450a5cb6dd64fa5c06a5d8432e23e5"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/2-vscode-plugin_src_chat___tests___qa-dispatch-ledger.test.ts.log",
+        "bytes": 1044,
+        "sha256": "1a6d0caace8870513dfa76d957421233abebee029e4bba3da1be7731b30f5cf8"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/3-vscode-plugin_src_chat___tests___qa-producer-coordinator.test.ts.log",
+        "bytes": 729,
+        "sha256": "269fd62aeeeac03e17c87552b0bf99526be202b489d2f8bf936a4b86c492d7c5"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/4-vscode-plugin_src_chat___tests___qa-queue-outcomes.test.ts.log",
+        "bytes": 776,
+        "sha256": "d04eba22dad0ccaafeabab4217264e44b25a81979e6af6ed6180eeb4b2d10f0e"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/5-vscode-plugin_src_chat___tests___qa-queue-schema.test.ts.log",
+        "bytes": 1412,
+        "sha256": "25a34e61a28ff18fd429e99f9763f28446002d20d66ddad3a852c25312996381"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/6-vscode-plugin_src_chat___tests___qa-recovery-actions.test.ts.log",
+        "bytes": 757,
+        "sha256": "d35b23ee1231238f923ad8f2ac2c580ec3ac98b7c3ee5a3b27acb4b57fa10df0"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/7-vscode-plugin_src_chat___tests___qa-recovery-browser.test.ts.log",
+        "bytes": 555,
+        "sha256": "8674c909f2fa5723a48b35ad98f74db68fa01820ae6e2f4cafca32c19e59024e"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/8-vscode-plugin_src_chat___tests___qa-recovery-control.test.ts.log",
+        "bytes": 749,
+        "sha256": "d464085efa41fb8c74a3437fba395bc35be9cf94e216a8f18b3747591707910a"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/9-vscode-plugin_src_chat___tests___qa-recovery-host.test.ts.log",
+        "bytes": 774,
+        "sha256": "d25af1b60ad2ec82ef06ff585738a170f5418ea72b2828a1e73a3a8dae57ba69"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/10-vscode-plugin_src_chat___tests___qa-transfer-destination.test.ts.log",
+        "bytes": 720,
+        "sha256": "89d8d026247f26456636508480be912651d17c4cf079c054a31f8d7c94bed2fa"
+      },
+      {
+        "path": ".insrc/tmp/test-harness/runs/35e4cef2-f64e-4281-8ab2-8b04ac8eec68/11-vscode-plugin_src_chat___tests___qa-transfer-ledger.test.ts.log",
+        "bytes": 772,
+        "sha256": "9cd320a15c26d5893fb843c0280cffa72659125a56d98271e09b79c8b690c15a"
+      }
+    ]
+  }
+}

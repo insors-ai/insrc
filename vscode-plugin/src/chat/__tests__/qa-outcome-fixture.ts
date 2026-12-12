@@ -10,6 +10,7 @@ import { qaQueueFixture } from './qa-queue-fixture.js';
 import { qaPending } from './qa-session-fixture.js';
 import { createChatQueueStore, QUEUE_RECORD_BOUND, sessionQueueWait } from '../chat-queue-store.js';
 import type { SqliteDatabase } from '../chat-queue-store.js';
+import type { SessionFilesFs } from '../session-file-store.js';
 import { createFileChatSessionStore, nodeSessionFilesFs, sessionPaths } from '../session-file-store.js';
 import { createQaV2FileBinding } from '../qa-session-store.js';
 import { captureQaNativeChild } from '../qa-native-child.js';
@@ -26,8 +27,8 @@ export async function runningChild() {
   const observation = observeProcess(child.pid); assert.equal(observation.kind, 'present'); if (observation.kind !== 'present') throw Error('native child unavailable');
   return { pid: child.pid, startedAt: observation.startedAt, async exit() { if (child.exitCode === null) child.stdin!.end('exit'); await closed; } };
 }
-export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: boolean; outcome?: QaOutcome; request?: QaRequestV1 } = {}) {
-  const f = qaQueueFixture(), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
+export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: boolean; outcome?: QaOutcome; request?: QaRequestV1; retainProducerLease?: boolean | undefined; files?: SessionFilesFs | undefined; database?: ((db: SqliteDatabase) => SqliteDatabase) | undefined } = {}) {
+  const f = qaQueueFixture(true, options.database), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
   const observed = observeProcess(process.pid); assert.equal(observed.kind, 'present'); if (observed.kind !== 'present') throw Error('native owner unavailable');
   const claim = { windowKey: 'A', pid: process.pid, pidStartedAt: observed.startedAt }; a.presence(claim);
   const pending = qaPending({ repoKey: basename(f.path, '.sqlite'), sessionId: 'chat' }), identity = { ...pending.identity, ...(options.request ? { requestId: options.request.id, requestHash: qaMetadataHash(options.request) } : {}) };
@@ -51,9 +52,9 @@ export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: 
   assert.equal(a.qaRecovery!.producerProof(token, nativeProducerProof), true);
   const root = f.localRoot, lockRoot = join(f.home, 'chat-file-locks');
   let created = 0;
-  const sessions = createFileChatSessionStore({ root, lockRoot, repoKey: identity.repoKey, genId: () => created++ === 0 ? identity.sessionId : 'draft-' + created }); sessions.create('codex');
+  const sessions = createFileChatSessionStore({ root, lockRoot, repoKey: identity.repoKey, ...(options.files ? { fs: options.files } : {}), genId: () => created++ === 0 ? identity.sessionId : 'draft-' + created }); sessions.create('codex');
   const paths = sessionPaths(root, identity.sessionId), auth = new Map<string, QaRecoveryAuthorization>(), commands = new Map<string, QaRecoveryCommit>();
-  const bind = createQaV2FileBinding({ root, lockRoot, paths, fs: nodeSessionFilesFs, context: {
+  const bind = createQaV2FileBinding({ root, lockRoot, paths, fs: options.files ?? nodeSessionFilesFs, context: {
     identity, qaVersion: 2, currentViewGeneration: () => 1, owns: t => t === 'owner', verifiesProducer: () => true,
     authorizeRecovery: r => auth.get(r.recoveryId),
   }, recoveryHistory: () => ({ commands, attemptIds: a.qaOutcomes!.read(qaOutcomeKey(identity, 'decision'))?.attempts.map(x => x.attemptId) ?? [] }) });
@@ -63,7 +64,7 @@ export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: 
   const terminal = { kind: 'done' as const, turnId: 'origin', sessionId: 'actual-native', ok: true };
   assert.equal(a.qa!.settleProducer(token, hash, { kind: 'pending', identity, proof, terminal }), false, 'a captured origin requires its actual source cursor');
   assert.equal(a.qa!.settleProducer(token, hash, { kind: 'pending', identity, proof, terminal, cursor: { sessionId: 'chat', turnId: 'origin', generation: 1, offset: 42 } }), true);
-  assert.equal(a.finish(token, { kind: 'done' }).kind, 'applied');
+  if (!options.retainProducerLease) assert.equal(a.finish(token, { kind: 'done' }).kind, 'applied');
   if (options.resolve !== false && options.activate !== false) {
     if (options.outcome?.kind === 'submitted') for (const answer of options.outcome.answers) record = saved(await bind.mutate({ kind: 'patch-draft', target: { identity, expectedRevision: record.revision, viewGeneration: 1 }, questionId: answer.questionId, answer, activeQuestionId: answer.questionId }));
     record = saved(await bind.mutate({ kind: 'resolve', target: { identity, expectedRevision: record.revision, viewGeneration: 1 }, resolutionId: 'decision', outcome: options.outcome ?? { kind: 'cancelled' } }));

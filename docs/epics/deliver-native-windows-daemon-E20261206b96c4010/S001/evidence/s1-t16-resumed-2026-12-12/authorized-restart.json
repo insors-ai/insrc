@@ -1,0 +1,7 @@
+{
+  "operation": "user-authorized Windows VM reset",
+  "priorStatus": "VM status: running\r\n(qemu)",
+  "guestDisk": "recovery-20261208/disk.qcow2",
+  "requestedAtUtc": "2026-12-12T04:49:05Z",
+  "afterResetStatus": "VM status: running\r\n(qemu)"
+}

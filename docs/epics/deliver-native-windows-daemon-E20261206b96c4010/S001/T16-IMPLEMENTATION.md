@@ -1,69 +1,90 @@
 # T16 — native Windows/WSL preflight and enrollment
 
-In progress. T1–T15 passed their registered validation; T16 is admitted and has
-four retained live enrollment passes. T16 validation, T17 qualification and the
-complete Story BUILD approval remain outstanding.
+Native execution is complete; registered T16 validation is next. T1–T15 already
+passed their registered validation. T17 and the complete Story BUILD approval
+remain outstanding.
 
-Evidence is in [s1-t16-native-2026-12-12](evidence/s1-t16-native-2026-12-12/retention.json).
-It records development fixtures and installer-only authority, without production
-support, application admission or a selected daemon payload.
+The [final native evidence](evidence/s1-t16-resumed-2026-12-12/summary.json) records
+all 101 main enrollment steps across 50 cases, nine supplemental steps across six
+cases, 13 preflight/capability cases, 20 actual shell32 argv cases, 217 native
+Windows profile/ACL/reparse cases, and two wrong-selection cases. There are no
+failed, missing or skipped required cases. The stopped queue's final receipt
+confirms all 109 queued jobs completed and its owned work closed. Across the 110
+enrollment steps, 7,067 native Windows calls report confirmed job closure; every
+accepted Linux result has subreaper/ECHILD and metadata-descriptor closure.
 
-The fresh packaged bootstrap verification passed with confirmed actor closure.
-Its Node 22.22.1 inventory is
+This is partial S1 development evidence. It does not provide an S8 receipt,
+production activation, application admission or a selected daemon payload.
+Historical T9/T11 and the [initial T16 proof](evidence/s1-t16-native-2026-12-12/retention.json)
+remain unchanged. Initial and resumed harnesses, input hashes, case/step IDs,
+expected actions, observed outcomes and bounded logs are retained separately.
+
+## Actual context and authority
+
+The tuple is Windows 26300.9974, WSL 3.0.5.0, system `wsl.exe`
+10.0.26100.8737, Ubuntu 24.04.5 LTS, WSL2 kernel
+6.18.58.1-microsoft-standard-WSL2 and glibc 2.39. Observations bind the current
+Windows SID, explicit distro registration/backing identities, canonical non-root
+Linux UID/user/home, ext4 UUID and eleven working capabilities. The fixture uses
+host→Linux→host observation and the real version-qualified native APIs.
+
+The authenticated Node 22.22.1 inventory is
 `405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5`.
-Actual observation records Windows 26300.9974, WSL 3.0.5.0, Ubuntu 24.04.5 LTS,
-WSL2 kernel 6.18.58.1, glibc 2.39, the current Windows SID and selected non-root
-user, registration/backing identities, ext4 UUID and eleven working capabilities.
-The new boot is observed independently; generation is not advanced for a boot.
+The measured enrollment entry uses the real Windows profile store, Linux anchor
+store, coordinator and admission verifier. It remeasures both native images,
+its harness and the complete owned runtime during genuine installer admission.
+Only private qualification namespaces are writable; no application/store
+implementations enter the bundle. No production key or provider credential was
+copied. Installer sequence is now **124**; later issuers must preserve that floor.
 
-The measured enrollment fixture uses the real Windows profile implementation,
-Linux anchor store, enrollment coordinator and admission verifier. It remeasures
-its fixed host images, harness and complete owned runtime during admission.
-Its bundle excludes application/store implementations. The existing Python
-pidfd/subreaper owner proves ECHILD; the Windows fixture reports the native job's
-empty/closed state before a result is accepted.
+A user-authorized VM restart recovered the stalled Windows login UI. The resumed
+Linux boot is `2a16468a-8d86-4e18-a6fe-8acd143cf821`; it was independently observed,
+without reusing boot handles or advancing profile generation. Existing profile A
+reached generation two, while profile B generation one shared the same
+installation. Stale A generation one was refused. Source/managed authority and
+public platform policies were not changed.
 
-| Executed case | Observed result |
+## Enrollment and failure coverage
+
+| Boundary | Observed outcome |
 | --- | --- |
-| `fresh-empty/enroll` | One private empty anchor; no payload or release pins; both owners agree. |
-| `fresh-empty/retry` | Same intent returns the original installation. |
-| `independent-profiles/a1` | Profile A generation one committed. |
-| `independent-profiles/a2` | Profile A generation two committed using the same installation. |
+| Fresh selection and healthy empty anchor | Enrollment succeeds without daemon/payload; zero release pins; both owners agree. |
+| Same-intent retry | Original installation returned. |
+| Independent profile generations and shared installation | A generation2 and B generation1 coexist; stale A generation1 is refused. |
+| Concurrent intents | One completes; contender refused; one anchor remains. |
+| Lost replies after host prepare/commit | Binding withheld; retry reconciles the original installation. |
+| Before/after reserve, prepare, both read-backs and both commits | Injected failure withholds binding; retained state reconciles or remains fenced. |
+| Cancellation after reserve/prepare/Linux commit/host commit | No binding returned; same-intent retry verified. |
+| Linux intent/anchor/reservation/profile-commit publication | Actual flush, staging, rename and read-back checkpoints exercised. |
+| Filesystem create/write/read/sync/rename failures | Actual owned ext4 metadata retained; partial state remains fenced. |
+| Native Windows writes/flush/read-back failures | Native callback actually hit; Windows job closed; intent retained. |
+| Legacy/nonempty, existing-empty and partial metadata | Refused without adoption/overwrite. |
+| Denied metadata or missing known operation | Refused without treating inaccessible/missing known state as safe absence; fixture metadata preserved. |
 
-All four retained steps confirm Windows/Linux child closure and closed enrollment
-metadata descriptors. Profile B, stale-generation refusal, contention and the
-publication/cancellation/filesystem fault cases still require execution. The
-frozen initial plan contains 50 cases and 101 individual steps; no missing step
-is counted as a pass.
+The aggregate outcomes are nine completed enrollments, 54 binding-withheld
+refusals, 36 same-intent reconciliations and 11 retained/fenced retries. Every
+step has an exact evidence receipt and Linux report digest in the final summary.
+The private native host wrapper also retains its earlier normal initialization,
+stream-write refusal and bounded owned-timeout proof.
 
-The private native Windows fault wrapper separately passed normal profile
-initialization, an injected stream-write refusal and an owned timeout. Its
-bootstrap retains the authenticated asset checks, startup handshake, Windows job
-and deadline. Only its compiled private profile root/fault callback differ.
+Wrong distro/user, substituted registration/Windows owner, missing interop,
+wrong home/filesystem/symlink/image/kernel, and unavailable capabilities all
+exercise actual native paths. Missing `pidfd_open` is induced only in an owned
+helper child using seccomp, followed by the real authenticated source actor.
+Both actual helper refusal3 and the filter-installation diagnostic are required;
+fixture setup failure125 cannot count as a capability refusal. Real probes
+preserve and delete their disposable capability fixtures, with actual child
+closure. No WSL defaults, machine policy, clocks or user-store data were changed.
 
-The additional native preflight matrix prepares wrong-user/home/Windows-owner,
-registration substitution, missing interop, wrong filesystem/symlink/image/kernel
-and missing-capability checks. The capability test applies seccomp only in an
-owned child before executing the real authenticated source actor. It does not
-change WSL or machine policy. Fresh shell32 quoting and native ACL/reparse tests
-are prepared. **These new native checks have not run yet.**
+## Self-check and design alignment
 
-Supplemental metadata sentinels cover legacy/nonempty, existing-empty, partial,
-denied and missing-operation state. The stale-profile assertion now compares the
-retained anchor inventory instead of imposing a global cardinality limit. The
-supplemental bundle packages successfully; JavaScript/Python syntax checks and
-`npm run typecheck:tools` passed. A host-only C sanity check also confirmed the
-real source actor succeeds normally and returns3 with `pidfd_open` denied only in
-its owned child. These checks do not replace native execution.
+New files are private qualification fixtures and packaging/data helpers. Production
+entities, relationships, IPC payloads and product flows did not change, so existing
+S1 structured design artifacts remain applicable. Frozen initial source and exact
+bundle/input inventories preserve reproducibility after fixture assertion changes.
 
-The Windows display returned to its wallpaper without an available console, and
-the next native job produced no receipt. That dispatch is retained as unavailable,
-not passed. The host dispatcher has stopped; no VM/WSL termination, default,
-clock or security-policy change was made. User unlock was requested. A private,
-hash-pinned, current-user fixed test queue is prepared so subsequent jobs can
-continue when the display locks. Its allowed jobs are the prepared enrollment,
-preflight and supplemental fixtures; it has not launched yet.
-
-Keep all installer/root-trust counters monotonic: T16 currently reached installer
-sequence **18**. Original T9/T11 and T15 proofs remain historical. Existing fixture
-metadata and uncertain state remain private retained evidence.
+JavaScript/Python syntax and wrapper compilation were checked. Host-only seccomp
+sanity and `npm run typecheck:tools` passed before native execution; these were not
+used to qualify Windows/WSL. Fresh native execution now supplies the target proof.
+Automated design/code review endpoints were not called; the registered build gate
+and full-story human BUILD approval still apply.

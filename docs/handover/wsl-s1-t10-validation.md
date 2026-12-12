@@ -226,3 +226,30 @@ cases still need execution; supplemental harness is prepared in isolated
 Do not validate T16 from partial evidence, begin T17 before T16 passes, or present
 partial Story BUILD approval. T17 still requires a fresh exact WSL source/native
 build and the complete native component inventory.
+
+### T16 native execution complete; registered validation next (2026-12-12)
+
+User authorized a Windows VM restart after the login UI stopped responding even
+to direct hypervisor keyboard/graphics-reset input. The recovered VM returned to
+PIN sign-in; user signed in. A fixed current-user test queue then ran without
+further display input and stopped cleanly after109 jobs. Its receipt is retained.
+No new VM/default/clock/security changes were made during the test queue.
+
+All101 main enrollment steps (50cases), nine supplemental steps (sixcases),
+preflight13, shell32argv20, native Windows profile217 and wrong-selection2 passed.
+Final evidence: S001/evidence/s1-t16-resumed-2026-12-12/summary.json. Across enrollment,
+7,067 native Windows calls have confirmed closure; Linux subreaper/ECHILD and
+metadata-descriptor closure are verified. Every required case is present, with no
+failures/skips. Partial/denied/missing/legacy state is retained/fenced, not adopted.
+Initial T16/T9/T11 evidence remains historical and unchanged. Installer maximum is
+now124 (supplemental issuer); future issuers must include both T16 state files.
+Fresh Linux boot is2a16468a-8d86-4e18-a6fe-8acd143cf821; stable tuple remains Windows
+26300.9974/WSL3.0.5.0/Ubuntu24.04.5/glibc2.39/kernel6.18.58.1. Native worker/controller
+are stopped; no active native job or test coordinator remains.
+
+Commit the final native evidence/task note, run registered T16 validation using its
+three exact live test names, retain the governed verdict, then admit T17. T17 still
+needs a fresh exact source/runtime/npm/native build on WSL ext4 and every required
+native component/credential cleanup proof. No partial BUILD approval. Neither this
+S1 evidence nor the private test queue enables production support or creates an S8
+receipt. Original v2 worktree remains owned by the other chat.

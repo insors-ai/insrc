@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const helper = fileURLToPath(new URL('./fixtures/wsl-qualification-images.py', import.meta.url));
+const tracer = fileURLToPath(new URL('./fixtures/wsl-qualification-trace.py', import.meta.url));
 
 test('Executable image observations bind actual mapping identities to retained material', {
 	skip: process.platform !== 'linux',
@@ -50,6 +51,47 @@ with tempfile.TemporaryDirectory() as directory:
 `;
 	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, helper], {
 		encoding: 'utf8', timeout: 10_000, maxBuffer: 8192,
+	});
+	assert.ifError(result.error);
+	assert.equal(result.status, 0, result.stderr);
+});
+
+test('Owned trace observes an executable before a short-lived child exits', {
+	skip: process.platform !== 'linux' || process.arch !== 'x64',
+}, () => {
+	const probe = String.raw`
+import hashlib
+import os
+import runpy
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+image_set = runpy.run_path(sys.argv[1])["ProtectedImageSet"]
+trace = runpy.run_path(sys.argv[2])["trace_forked_case"]
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    binary = root / "exit"
+    assembly = root / "exit.s"
+    assembly.write_text(".global _start\n.text\n_start:\n mov $60,%rax\n xor %rdi,%rdi\n syscall\n")
+    subprocess.run(("/usr/bin/as", "-o", str(root / "exit.o"), str(assembly)), check=True)
+    subprocess.run(("/usr/bin/ld", "-o", str(binary), str(root / "exit.o")), check=True)
+    binary.chmod(0o555)
+    digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+    with binary.open("rb") as blob:
+        images = image_set([(blob.fileno(), "fixture/exit", digest)])
+    try:
+        receipt = trace(lambda: os.execv(binary, [binary]), images, timeout=5)
+        assert receipt["kernelNoChildren"]
+        actor, = receipt["actors"]
+        assert actor["exitCode"] == 0
+        assert actor["images"] == [{"path":"fixture/exit","sha256":digest}]
+    finally:
+        images.close()
+`;
+	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, helper, tracer], {
+		encoding: 'utf8', timeout: 12_000, maxBuffer: 8192,
 	});
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, result.stderr);

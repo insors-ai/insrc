@@ -8,6 +8,13 @@ import type { QaSessionCapability } from './qa-session-routing.js';
 import { createQaTransferPreparer } from './qa-transfer-destination.js';
 import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
 import type { QaTransferCommand } from './qa-transfer-ledger.js';
+import { createQaRecoveryBridge } from './qa-recovery-bridge.js';
+import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
+import type { QaViewTarget } from './qa-widget-protocol.js';
+import type { QaIdentity } from '../../../src/shared/chat-qa.js';
+import type { QaRestartPermit, QaFreshBinding } from './qa-restart-binding.js';
+import type { QaSourceRecoverAction } from './qa-recovery-protocol.js';
+import type { QaSourceRecoveryObservation } from './qa-source-recovery.js';
 /**
  * Epic E20261014613abdb3 Story S001 — a window's chat queue worker (HLD sc4).
  *
@@ -52,6 +59,7 @@ export interface QueuedCliIdentity {
 
 /** Runs one acknowledged message in this window (the chat host's runQueued, HLD sc3). */
 export interface QueuedTurnRunner {
+  initializeQaRestart?(permit: QaRestartPermit): Promise<QaFreshBinding>;
   /**
    * Story S002 (AMD-8): `onWaiting` is called when the message's first approval or selection card
    * appears, and with undefined once none of its cards waits; the worker records it on the message.
@@ -100,9 +108,13 @@ export interface ChatQueueSubmission {
 }
 
 export interface ChatQueueWorker {
+  bindQaRecovery?(current: (identity: QaIdentity) => QaViewTarget | undefined): QaRecoveryHostPort;
   /** Private host path; present only on qualified protected Q&A workers. */
   recoverNewChat?(repoKey: string, command: QaTransferCommand): Promise<QaTransferDestinationResult | undefined>;
   canShowRecovery?(destinationSessionId: string, origin: { repoKey: string; sessionId: string; recoveryId: string }): boolean;
+  recoverySelection?(repoKey: string, sessionId: string): QaTransferCommand['selected'] | undefined;
+  sourceRecoveryStatus?(repoKey: string, sessionId: string, sourceEpoch?: string): QaSourceRecoveryObservation | undefined;
+  recoverSource?(action: QaSourceRecoverAction): QaSourceRecoveryObservation | undefined;
   submit(m: ChatQueueSubmission): EnqueueResult;
   /** After any commit, this window's or another's: the live rows in queue order. */
   onChange(listener: (rows: readonly QueuedMessage[]) => void): { dispose(): void };
@@ -525,6 +537,8 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
 
   const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, changed: () => schedule(0) }) : undefined;
   const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
+  const recoveryBridge = deps.qaAdmission && store.qaControls ? createQaRecoveryBridge({ store, capability: deps.qaAdmission.capability, owner: claim,
+    initializeRestart: runner.initializeQaRestart?.bind(runner), changed: (sessionId, canonical) => { if (canonical) runner.qaCanonicalChanged?.(sessionId); schedule(0); } }) : undefined;
 
   const proofFor = (pid: number, startedAt?: number): ProcessExitProof =>
     ({ pid, recordedStartedAt: startedAt, observation: observe(pid) });
@@ -651,6 +665,8 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     poll = undefined;
     if (disposed) return;
     if (dispatcher) void dispatcher.pump().catch(error => log?.warn(`[chat-queue] Q&A reconciliation retained its barrier: ${errText(error)}`));
+    if (recoveryBridge) void recoveryBridge.pump().catch(error => log?.warn(`[chat-queue] Recovery status is unavailable: ${errText(error)}`));
+    if (deps.qaAdmission && store.qaSourceRecovery) void store.qaSourceRecovery.pump(claim, deps.qaAdmission.capability).catch(error => log?.warn(`[chat-queue] Source recovery remains unconfirmed: ${errText(error)}`));
     let hasRows = true;
     try {
       const at = now();
@@ -707,6 +723,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   schedule();
   return {
     ...queueCommands(store, claim, deps.newTurnId ?? randomUUID, listeners, () => disposed, schedule, log),
+    ...(recoveryBridge ? { bindQaRecovery: recoveryBridge.bindHost } : {}),
     ...(transferPreparer ? { async recoverNewChat(repoKey: string, command: QaTransferCommand) {
       if (disposed || repoKey !== store.qaTransfers!.repoKey) return undefined;
       store.presence(claim);
@@ -721,14 +738,43 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         return receipt?.repoKey === origin.repoKey && receipt.sourceSessionId === origin.sessionId && receipt.destinationSessionId === destinationSessionId;
       } catch { return false; }
     },
+    recoverySelection(repoKey, sessionId) {
+      try { return repoKey === store.qaTransfers?.repoKey ? store.qaTransfers.select(sessionId).map(({ seq, hash }) => ({ seq, hash })) : undefined; }
+      catch { return undefined; }
+    },
+    sourceRecoveryStatus(repoKey, sessionId, sourceEpoch) {
+      if (!deps.qaAdmission || repoKey !== store.qaTransfers?.repoKey) return undefined;
+      const gate = store.qa?.read(sessionId);
+      return gate?.stage === 'needs-attention' && !gate.identity ? store.qaSourceRecovery?.observe(sessionId, gate.producerEpoch)
+        : !gate && sourceEpoch ? store.qaSourceRecovery?.observe(sessionId, sourceEpoch) : undefined;
+    },
+    recoverSource(action) {
+      if (disposed || !deps.qaAdmission || action.target.repoKey !== store.qaTransfers?.repoKey) return undefined;
+      store.presence(claim);
+      const result = store.qaSourceRecovery?.request(action, claim); schedule(0); return result;
+    },
     liveSessionIds: () => new Set([...store.list().map(row => row.sessionId), ...(dispatcher?.liveSessionIds() ?? []), ...(store.qaTransfers?.pinnedSessionIds() ?? [])]),
     running: () => active.size > 0 || recovered.size > 0 || (dispatcher?.running() ?? false),
     eligibility: () => store.snapshot(now()),
     dispose() {
+      if (disposed) return;
       disposed = true;
       dispatcher?.dispose();
       if (poll !== undefined) timers.clearTimeout(poll);
       listeners.clear();
+      // Closing a host drops its observer, not accepted native recovery work.
+      // Keep only the recovery lane alive so a forwarded Stop can still reach
+      // the actual owner; ordinary queue admission stays disposed.
+      const drain = () => {
+        try {
+          if (!recoveryBridge?.running() && !store.qaSourceRecovery?.running(claim)) return;
+          void (async () => {
+            await recoveryBridge?.pump();
+            if (deps.qaAdmission) await store.qaSourceRecovery?.pump(claim, deps.qaAdmission.capability);
+          })().catch(() => {}).finally(() => { try { if (recoveryBridge?.running() || store.qaSourceRecovery?.running(claim)) timers.setTimeout(drain, ACTIVE_POLL_MS); } catch { /* persisted occupancy is retained */ } });
+        } catch { /* unavailable storage does not release any persisted work */ }
+      };
+      drain();
     },
   };
 }

@@ -31,8 +31,21 @@ export function createQaRecoveryActions(deps: {
     if (!controls || !ledger || !deps.capability.bind) return { ok: false, code: 'unsupported' };
     const action = controls.read(token.sessionId)?.action; if (!action) return { ok: false, code: 'not-owner' };
     const { viewGeneration: _view, ...identity } = action.target;
+    // A native owner may finish an already accepted data-only Cancel after its
+    // pane closes. Revalidate the durable command and operation at every CAS;
+    // this does not supply a process proof or retire uncertain occupancy.
+    const generation = () => {
+      if (!controls.owns(token) || ledger.initializationCancelled(token)) return -1;
+      const current = controls.read(token.sessionId);
+      if (!current || qaMetadataJson(current.action) !== qaMetadataJson(action) || qaMetadataJson(ledger.read(token)) !== qaMetadataJson(op)) return -1;
+      const view = deps.currentView();
+      if (view && sameQaTarget(view, { ...identity, viewGeneration: view.viewGeneration })) return view.viewGeneration;
+      return op.kind === 'cancel-pending' && action.action === 'cancel-request' &&
+        qaMetadataJson(op.mutation.target.identity) === qaMetadataJson(identity) && op.mutation.target.expectedRevision === action.expectedRevision
+        ? action.target.viewGeneration : -1;
+    };
     const context: QaMemoryContext = { identity, qaVersion: 2,
-      currentViewGeneration: () => { const view = deps.currentView(); return controls.owns(token) && view && sameQaTarget(view, { ...identity, viewGeneration: view.viewGeneration }) ? view.viewGeneration : -1; },
+      currentViewGeneration: generation,
       owns: proof => controls.owns(token) && !ledger.initializationCancelled(token) && op.kind === 'recover' && proof === op.commit.proof.ownershipToken,
       verifiesProducer: () => false,
       authorizeRecovery: (request, proof) => ledger.authorization(token, request, proof),
@@ -40,8 +53,8 @@ export function createQaRecoveryActions(deps: {
     };
     const binding = await deps.capability.bind(context);
     if (op.kind === 'recover') return binding.commitHost(op.commit);
-    const view = deps.currentView(); if (!view || !sameQaTarget(view, { ...identity, viewGeneration: view.viewGeneration })) return { ok: false, code: 'stale' };
-    return binding.mutate({ ...op.mutation, target: { ...op.mutation.target, viewGeneration: view.viewGeneration } });
+    const viewGeneration = generation(); if (viewGeneration < 0) return { ok: false, code: 'stale' };
+    return binding.mutate({ ...op.mutation, target: { ...op.mutation.target, viewGeneration } });
   };
   const finish = async (token: QaControlToken, head: QaHeadObservation): Promise<QaRecoveryControlResult> => {
     if (!controls || !ledger || !outcomes || !controls.owns(token) || ledger.initializationCancelled(token)) return response('refresh');

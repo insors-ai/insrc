@@ -2,6 +2,11 @@ import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
 import { qaMetadataJson } from './qa-origin-binding.js';
 import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
 import type { QaTransferCommand } from './qa-transfer-ledger.js';
+import { initializeQaRestart } from './qa-restart-initializer.js';
+import { parseQaRecoverAction, parseQaTransferAction, parseQaTransferState, parseQaSourceRecoverAction, parseQaSourceRecoveryState } from './qa-recovery-protocol.js';
+import type { QaSourceRecoveryObservation } from './qa-source-recovery.js';
+import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
+import { sameQaTarget } from './qa-widget-protocol.js';
 import type { QaProducerHooks } from './qa-producer-coordinator.js';
 /**
  * Story E20260925edb76e2e:S003 / t3 — the terminal chat panel host.
@@ -400,10 +405,46 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   let qaBoundTarget: QaViewTarget | undefined;
   let qaDeferredIdentity: QaIdentity | undefined;
   let qaRestoring: Promise<void> = Promise.resolve();
+  let qaRecoveryPort: QaRecoveryHostPort | undefined;
+  let qaTransferViewOperation = 0;
+  let qaSourceView: { epoch: string; generation: number; operation: number } | undefined;
+  const publishQaSource = (observed?: QaSourceRecoveryObservation): void => {
+    if (!session || !deps.qaRepoKey || !channel || disposed) return;
+    const state = worker?.sourceRecoveryStatus?.(deps.qaRepoKey, session.id, qaSourceView?.epoch);
+    const value = observed && (!state || state.sourceEpoch === observed.sourceEpoch) ? observed : state;
+    if (!value || value.kind === 'stale') return;
+    if (qaSourceView?.epoch !== value.sourceEpoch || qaSourceView.generation !== viewGeneration) qaSourceView = { epoch: value.sourceEpoch, generation: viewGeneration, operation: 0 };
+    const message = parseQaSourceRecoveryState({ type: 'qa-source-recovery-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, sourceEpoch: value.sourceEpoch,
+      recovery: { status: value.kind === 'settled' ? 'available' : ['unknown','canonical'].includes(value.kind) ? 'failed' : ['stopping','forward'].includes(value.kind) ? 'stopping' : 'available',
+        actions: value.cleared || value.kind === 'canonical' ? ['check-status','recover-new-chat'] : ['check-status','stop-and-recover','cancel-request','recover-new-chat'],
+        message: value.kind === 'canonical' ? 'Saved question data needs attention. It is retained; recover queued text in an independent chat to continue.' : value.cleared ? 'The invalid request was discarded. Your queued text is retained.' : value.kind === 'settled' ? 'Owned work is closed. You can discard the invalid request or recover text in an independent chat.' : value.kind === 'forward' ? 'The recovery request is queued for the original host. Your text is retained.' : value.kind === 'unknown' ? 'Request recovery is unconfirmed. Retain your text, check status, or recover in an independent chat.' : 'The question request could not be verified. Check status, stop owned work, discard the request after verified closure, or recover in an independent chat.',
+        ...(value.recoveryId ? { recoveryId: value.recoveryId } : {}), ...(value.controlEpoch ? { controlEpoch: value.controlEpoch } : {}) } });
+    if (message) post(message);
+  };
+  const publishQaTransferSelection = (recoveryId?: string): void => {
+    if (!session || !deps.qaRepoKey || !channel || disposed) return;
+    const candidates = worker?.recoverySelection?.(deps.qaRepoKey, session.id);
+    const message = parseQaTransferState({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration },
+      stage: candidates ? recoveryId ? 'selecting' : 'available' : 'unavailable', candidates: candidates ?? [], ...(recoveryId ? { recoveryId } : {}),
+      message: candidates ? 'Choose which never-started queued messages to move. Submit an explicit empty selection to keep all messages here.' : 'Recovery storage is unavailable. Your text is retained; you can copy it or open an independent chat.' });
+    if (message) post(message);
+  };
+  const qaRecoveryViews = new Map<string, { target: QaViewTarget; record: QaRecord; publication: number }>();
+  const publishQaRecovery = async (target: QaViewTarget): Promise<void> => {
+    const key = qaMetadataJson(target), view = qaRecoveryViews.get(key); if (!view || !qaRecoveryPort) return;
+    const publication = ++view.publication;
+    const message = await qaRecoveryPort.project(target);
+    if (!message || disposed || !channel || session?.id !== target.sessionId || viewGeneration !== target.viewGeneration || qaRecoveryViews.get(key) !== view || view.publication !== publication) return;
+    if (message.expectedRevision !== view.record.revision) { refreshQaSession(target.sessionId); return; }
+    post(message);
+  };
   const disposeQaView = (): void => {
     qaController?.dispose(); qaController = undefined;
     qaBoundTarget = undefined; qaDeferredIdentity = undefined;
     qaRestoring = Promise.resolve();
+    qaRecoveryViews.clear();
+    ++qaTransferViewOperation;
+    qaSourceView = undefined;
   };
   const needsQaRestore = (s: ChatSession): boolean => {
     if(s.transcript.some(row=>row.role==='qa'))return true;
@@ -581,6 +622,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const readyWaiters: Array<() => void> = [];
 
   const post = (msg: HostToWebview): void => {
+    if (msg.type === 'qa-state' && msg.projection.target.repoKey === deps.qaRepoKey && msg.projection.target.sessionId === session?.id && msg.projection.target.viewGeneration === viewGeneration) {
+      const target = msg.projection.target, key = qaMetadataJson(target), prior = qaRecoveryViews.get(key);
+      const complete = msg.projection.record.delivery?.state === 'completed' || msg.projection.record.delivery?.state === 'skipped';
+      if (complete) qaRecoveryViews.delete(key);
+      else {
+        qaRecoveryViews.set(key, { target: { ...target }, record: structuredClone(msg.projection.record), publication: (prior?.publication ?? 0) + 1 });
+        void publishQaRecovery(target).catch(() => {});
+      }
+    }
     if (disposed || channel === undefined) return;
     channel.postMessage(envelope(msg));
   };
@@ -1266,12 +1316,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           }
         }
         if(!current())return;
-        const notice=qaHistoryNotice(inspection);if(notice)post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:notice});
+        const notice=qaHistoryNotice(inspection);if(notice){post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:notice});publishQaTransferSelection();}
         for(const projection of qaHistoryProjections(window.rows,scope,inspection,generation,{includeUnresolved:true,deferIdentity:qaDeferredIdentity}))post({type:'qa-state',projection});
         await qaController?.show();
-      })().catch(()=>{if(current())post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:'Question state is unavailable. The saved data has been left unchanged.'});});
+      })().catch(()=>{if(current()){post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:'Question state is unavailable. The saved data has been left unchanged.'});publishQaTransferSelection();}});
     }
     postOutbox(); // Epic E20261014613abdb3 Story S002: each chat shows its own outbox
+    try { publishQaSource(); } catch { publishQaTransferSelection(); }
   };
 
   /** Echo the session's run config to the bottom-right buttons ('' = CLI default). */
@@ -3682,6 +3733,38 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const msg = env.payload as WebviewToHost;
     const rt = selected();
     switch (msg.type) {
+      case 'qa-recover': {
+        const action = parseQaRecoverAction(msg), view = action ? qaRecoveryViews.get(qaMetadataJson(action.target)) : undefined;
+        if (!action || !view || !qaRecoveryPort || !channel || disposed || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        ++view.publication;
+        const source = session;
+        const selection = source ? { provider: source.provider, cwd: deps.cwd(), permissionMode: source.mode ?? 'manual', runConfig: { ...(source.model !== undefined ? { model: source.model } : {}), ...(source.effort !== undefined ? { effort: source.effort } : {}) } } : undefined;
+        void qaRecoveryPort.request(action, selection).then(result => {
+          if (result.status === 'settled' && action.action === 'recover-new-chat' && session === source && viewGeneration === action.target.viewGeneration) publishQaTransferSelection(action.recoveryId);
+          return publishQaRecovery(action.target);
+        }).catch(() => { void publishQaRecovery(action.target).catch(() => {}); });
+        return;
+      }
+      case 'qa-source-recover': {
+        const action = parseQaSourceRecoverAction(msg);
+        if (!action || !channel || disposed || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration || action.sourceEpoch !== qaSourceView?.epoch) return;
+        const view = qaSourceView; ++view.operation;
+        try { publishQaSource(worker?.recoverSource?.(action)); } catch { publishQaTransferSelection(); }
+        return;
+      }
+      case 'qa-transfer': {
+        const action = parseQaTransferAction(msg);
+        if (!action || !channel || disposed || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        const operation = ++qaTransferViewOperation, generation = viewGeneration;
+        const current = () => operation === qaTransferViewOperation && !disposed && channel && session?.id === action.target.sessionId && viewGeneration === generation;
+        post({ type: 'qa-transfer-state', target: action.target, recoveryId: action.recoveryId, stage: 'preparing', candidates: [], message: 'Preparing an independent chat. Source messages and files remain retained.' });
+        void recoverQueuedChat({ ...action.target, recoveryId: action.recoveryId, selected: action.selected }).then(result => {
+          if (!current()) return;
+          post({ type: 'qa-transfer-state', target: action.target, recoveryId: action.recoveryId, stage: result?.kind === 'committed' ? 'committed' : result ? 'retained' : 'unavailable', candidates: [],
+            ...(result ? { destinationSessionId: result.destinationSessionId } : {}), message: result?.kind === 'committed' ? 'Recovery transfer committed.' : 'Recovery is unconfirmed. Source messages and staged files are retained. Retry this operation or open an independent chat.' });
+        }).catch(() => { if (current()) post({ type: 'qa-transfer-state', target: action.target, recoveryId: action.recoveryId, stage: 'unavailable', candidates: [], message: 'Recovery storage is unavailable. Your text is retained; copy it or open an independent chat.' }); });
+        return;
+      }
       case 'qa-draft':
       case 'qa-resolve': {
         const action=parseQaEnvelope(message);
@@ -4143,7 +4226,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   /** Shows a stored chat in the panel, as opening it from the history does. */
   const showSession = (candidate: ChatSession): void => {
-    if (candidate.recoveryOrigin && !worker?.canShowRecovery?.(candidate.id, candidate.recoveryOrigin)) return;
+    if (candidate.recoveryOrigin && (candidate.recoveryOrigin.repoKey !== deps.qaRepoKey || !worker?.canShowRecovery?.(candidate.id, candidate.recoveryOrigin))) return;
     const s = runtimeOf(candidate).session;
     session = s;
     permissionMode = modeOf(s);
@@ -4170,6 +4253,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {
+    initializeQaRestart: permit => initializeQaRestart(deps.providers, permit),
     qaCanonicalChanged: refreshQaSession,
     qaProducerFinished(sessionId, turnId) { const rt = runtimes.get(sessionId); if (rt?.producer?.originTurnId === turnId) rt.producer = undefined; },
     runQa(packet, hooks) {
@@ -4262,10 +4346,17 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   // Epic E20261014613abdb3 Story S001: this window's queue worker, when the queue is available.
   const worker = deps.queue?.(queueRunner);
+  qaRecoveryPort = worker?.bindQaRecovery?.(identity => {
+    if (disposed || !channel || session?.id !== identity.sessionId || identity.repoKey !== deps.qaRepoKey) return undefined;
+    for (const view of qaRecoveryViews.values()) if (sameQaTarget(view.target, { ...identity, viewGeneration })) return view.target;
+    return undefined;
+  });
   // Story S002: the outbox follows every change to the queue, in this window or another.
   worker?.onChange((rows) => {
     outboxRows = rows;
     postOutbox();
+    for (const view of qaRecoveryViews.values()) void publishQaRecovery(view.target).catch(() => {});
+    try { publishQaSource(); } catch { publishQaTransferSelection(); }
   });
 
   /** Story S002: an outbox action on one of the shown chat's rows; a refusal is said in the outbox. */
@@ -4347,12 +4438,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     void runObserverPass(); // one immediate pass on attach
   };
 
-  return {
-    async recoverQueuedChat(input) {
+  const recoverQueuedChat: ChatPanelHost['recoverQueuedChat'] = async input => {
       if (disposed || !channel || !session || !deps.qaRepoKey || input.repoKey !== deps.qaRepoKey || input.sessionId !== session.id || input.viewGeneration !== viewGeneration || !worker?.recoverNewChat) return undefined;
       const source = session, generation = viewGeneration;
       const result = await worker.recoverNewChat(deps.qaRepoKey, { sourceSessionId: source.id, recoveryId: input.recoveryId, selected: input.selected,
-        intent: { provider: source.provider, cwd: deps.cwd(), permissionMode: modeOf(source), runConfig: {
+        intent: { provider: source.provider, cwd: deps.cwd(), permissionMode: source.mode ?? 'manual', runConfig: {
           ...(source.model !== undefined ? { model: source.model } : {}), ...(source.effort !== undefined ? { effort: source.effort } : {}),
         } } });
       if (result?.kind === 'committed' && result.repoKey === deps.qaRepoKey && result.sourceSessionId === source.id && result.recoveryId === input.recoveryId && !disposed && channel && session === source && viewGeneration === generation) {
@@ -4360,7 +4450,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         if (destination && origin?.repoKey === result.repoKey && origin.sessionId === source.id && origin.recoveryId === result.recoveryId) showSession(destination);
       }
       return result;
-    },
+  };
+
+  return {
+    recoverQueuedChat,
     open(): void {
       hostOpen();
     },
@@ -4393,6 +4486,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       return res.ok ? 'queued' : { kind: 'unavailable', note: res.note };
     },
     dispose(): void {
+      qaRecoveryPort?.dispose();
       worker?.dispose();
       detachRuntimes();
       markViewGone();

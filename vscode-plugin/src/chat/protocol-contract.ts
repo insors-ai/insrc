@@ -36,6 +36,17 @@ const qaTarget = { repoKey: 'repo', sessionId: 's', originTurnId: 't', requestId
 export const contractQaDraft = { type: 'qa-draft', target: qaTarget, expectedRevision: 1, editId: 'e', questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean', value: false } }, activeQuestionId: 'q' } satisfies WebviewToHost;
 export const contractQaResolve = { type: 'qa-resolve', target: qaTarget, expectedRevision: 1, resolutionId: 'resolve', outcome: { kind: 'cancelled' } } satisfies WebviewToHost;
 export const contractQaAck = { type: 'qa-ack', target: qaTarget, editId: 'e', savedRevision: 2 } satisfies HostToWebview;
+export const contractQaRecovery = { type: 'qa-recover', target: qaTarget, expectedRevision: 1, recoveryId: 'check', action: 'check-status' } satisfies WebviewToHost;
+export const contractQaRecoveryState = { type: 'qa-recovery-state', target: qaTarget, expectedRevision: 1, recovery: { status: 'available', actions: ['recover-new-chat'], message: 'Saved text is retained.' } } satisfies HostToWebview;
+const qaSourceTarget = { repoKey: 'repo', sessionId: 's', viewGeneration: 1 };
+export const contractQaTransfer = { type: 'qa-transfer', target: qaSourceTarget, recoveryId: 'move', selected: [] } satisfies WebviewToHost;
+export const contractQaSourceRecovery = { type: 'qa-source-recover', target: qaSourceTarget, sourceEpoch: 'producer', recoveryId: 'stop', action: 'stop-and-recover' } satisfies WebviewToHost;
+// @ts-expect-error — recovery never carries a tool grant.
+export const contractQaRecoveryGrant = { ...contractQaRecovery, allowedTools: ['Bash'] } satisfies WebviewToHost;
+// @ts-expect-error — transfer selection cannot supply native handles or process ids.
+export const contractQaTransferNative = { ...contractQaTransfer, nativeSessionId: 'forged' } satisfies WebviewToHost;
+// @ts-expect-error — source controls do not manufacture a canonical resolution.
+export const contractQaSourceDecision = { ...contractQaSourceRecovery, resolutionId: 'forged' } satisfies WebviewToHost;
 // @ts-expect-error — Q&A never carries a permission grant.
 export const contractQaGrant = { ...contractQaResolve, grant: true } satisfies WebviewToHost;
 // @ts-expect-error — the targeted action requires the view generation.

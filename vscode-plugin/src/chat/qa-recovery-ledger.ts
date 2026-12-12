@@ -24,6 +24,9 @@ export type QaPreparedRecovery = { readonly kind: 'recover'; readonly terminalHa
   | { readonly kind: 'cancel-pending'; readonly mutation: Extract<QaMutation, { kind: 'resolve' }> };
 export class QaRecoveryCapacity extends Error {}
 export interface QaRecoveryLedger {
+  /** Observation only; saved closure never supplies native signaling authority. */
+  inspectClosure(head: QaHeadObservation): 'departed' | 'no-child' | 'unknown';
+  originIntent(head: QaHeadObservation): QaProducerIntent | undefined;
   initializationCancelled(token: QaControlToken): boolean;
   requestInitializationStop(token: QaControlToken, action: QaRecoverAction, head: QaHeadObservation, requester: LeaseClaim): boolean;
   interruptInitialization(token: QaControlToken): QaControlToken | undefined;
@@ -52,17 +55,17 @@ export function createQaRecoveryLedger(db: SqliteDatabase, controls: QaQueueCont
     } catch { return undefined; }
   };
   const currentBinding = (identity: QaIdentity, resolution?: string): QaOriginBinding | undefined => resolution ? outcomes.binding(qaOutcomeKey(identity, resolution)) ?? origin(identity) : origin(identity);
-  const activeFact = (token: QaControlToken, head: QaHeadObservation, supplied?: QaProcessProof): Fact | undefined => {
-    const observation = readQaHeadObservation(head), control = controls.read(token.sessionId);
-    if (!controls.owns(token) || !observation?.record || observation.status !== 'verified' || !control || !sameQaGateIdentity(observation.identity, control.action.target)) return undefined;
+  const activeFact = (token: QaControlToken | undefined, head: QaHeadObservation, supplied?: QaProcessProof): Fact | undefined => {
+    const observation = readQaHeadObservation(head), control = token ? controls.read(token.sessionId) : undefined;
+    if (!observation?.record || observation.status !== 'verified' || token && (!controls.owns(token) || !control || !sameQaGateIdentity(observation.identity, control.action.target))) return undefined;
     const record = observation.record, resolution = record.terminal?.resolutionId;
     const key = resolution ? qaOutcomeKey(record.identity, resolution) : undefined;
     const root = key ? db.prepare('SELECT * FROM qa_continuations WHERE key=?').get(key) : undefined;
     const canonicalAttempt = record.delivery && 'attemptId' in record.delivery ? record.delivery.attemptId :
       observation.events.filter(e => sameQaGateIdentity(e.identity, record.identity) && e.nextAttemptId).at(-1)?.nextAttemptId ?? (root?.['attempt_id'] == null ? undefined : String(root['attempt_id']));
     if (root && Number(root['head_revision']) > record.revision) return undefined;
-    const lease = db.prepare('SELECT * FROM session_leases WHERE session_id=?').get(token.sessionId);
-    const savedProof = controlRow(token)?.['process_proof_json'];
+    const lease = db.prepare('SELECT * FROM session_leases WHERE session_id=?').get(record.identity.sessionId);
+    const savedProof = token ? controlRow(token)?.['process_proof_json'] : undefined;
     const fact = supplied ? readQaProcessProof(supplied) : savedProof ? JSON.parse(String(savedProof)) as Fact : undefined;
     if (fact && lease && lease['epoch'] === fact.state.epoch && lease['process_scope_json'] === qaMetadataJson(fact.state)) {
       if (canonicalAttempt !== undefined) {
@@ -79,14 +82,30 @@ export function createQaRecoveryLedger(db: SqliteDatabase, controls: QaQueueCont
     }
     // Before any canonical launch intent, the saved, sealed producing lifetime
     // covers the old context. No missing receipt/lease is used as no-child proof.
-    const gate = db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(token.sessionId);
-    if (gate?.['producer_proof_json'] != null && (record.delivery === undefined || record.delivery.state === 'ready') && root?.['attempt_id'] == null) {
+    const gate = db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(record.identity.sessionId);
+    if (gate?.['producer_proof_json'] != null && sameQaGateIdentity(JSON.parse(String(gate['identity_json'])), record.identity) && (record.delivery === undefined || record.delivery.state === 'ready') && root?.['attempt_id'] == null) {
       const saved = JSON.parse(String(gate['producer_proof_json'])) as Fact;
-      if (saved.state.epoch === gate['producer_epoch'] && saved.state.sessionId === token.sessionId && (saved.state.turnId === record.identity.originTurnId || saved.state.children.some(child => child.cursor?.turnId === record.identity.originTurnId && child.cursor?.sessionId === token.sessionId)) && saved.state.sealed && saved.state.pending.length === 0) return saved;
+      if (saved.state.epoch === gate['producer_epoch'] && saved.state.sessionId === record.identity.sessionId && (saved.state.turnId === record.identity.originTurnId || saved.state.children.some(child => child.cursor?.turnId === record.identity.originTurnId && child.cursor?.sessionId === record.identity.sessionId)) && saved.state.sealed && saved.state.pending.length === 0) return saved;
     }
     return undefined;
   };
   const port: QaRecoveryLedger = {
+    originIntent(head) {
+      const observed = readQaHeadObservation(head);
+      if (observed?.status !== 'verified' || !observed.record?.terminal) return undefined;
+      const binding = currentBinding(observed.record.identity, observed.record.terminal.resolutionId);
+      return binding ? structuredClone(binding.intent) : undefined;
+    },
+    inspectClosure(head) {
+      try {
+        const fact = activeFact(undefined, head);
+        if (!fact) return 'unknown';
+        const lease = db.prepare('SELECT epoch,process_scope_json FROM session_leases WHERE session_id=?').get(fact.state.sessionId);
+        if (lease && (lease['epoch'] !== fact.state.epoch || lease['process_scope_json'] !== qaMetadataJson(fact.state))) return 'unknown';
+        return fact?.disposition === 'exit-proven' && fact.state.children.length > 0 ? 'departed'
+          : fact?.disposition === 'no-child-proven' && fact.state.children.length === 0 ? 'no-child' : 'unknown';
+      } catch { return 'unknown'; }
+    },
     read,
     initializationCancelled(token) {
       try { const row = controlRow(token), prep = row?.['restart_preparation_json'] ? JSON.parse(String(row['restart_preparation_json'])) as Record<string, unknown> : undefined; return !!prep?.['cancelled'] || !!prep?.['stopRequest']; } catch { return true; }

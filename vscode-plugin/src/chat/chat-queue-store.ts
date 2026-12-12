@@ -1,4 +1,6 @@
 import { createQaTransferLedger, qaMessageClaimKey } from './qa-transfer-ledger.js';
+import { createQaSourceRecovery } from './qa-source-recovery.js';
+import type { QaSourceRecoveryPort } from './qa-source-recovery.js';
 import type { QaTransferLedger } from './qa-transfer-ledger.js';
 import { createQaDispatchLedger } from './qa-dispatch-ledger.js';
 import type { QaDispatchLedger } from './qa-dispatch-ledger.js';
@@ -250,6 +252,7 @@ export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknow
   readonly qaProducer?: QaProducerLedger | undefined;
   readonly qaRecovery?: QaRecoveryLedger | undefined;
   readonly qaDiscard?: QaProducerDiscardPort | undefined;
+  readonly qaSourceRecovery?: QaSourceRecoveryPort | undefined;
   snapshot(at: number): SessionQueueSnapshot;
   head(windowKey: string, at: number): QueuedMessage | undefined;
   acknowledge(seq: number, claim: LeaseClaim, producerBindingHash?: string): LeaseToken | undefined;
@@ -1017,13 +1020,15 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   const qaControls = qaConfig ? createQaQueueControls(db, basename(deps.path, '.sqlite'), write, key => legacy.presenceOf(key)) : undefined;
   const qaOutcomes = qaConfig ? createQaQueueOutcomes(db, basename(deps.path, '.sqlite'), now, write) : undefined;
   const qaRecovery = qaControls && qaOutcomes ? createQaRecoveryLedger(db, qaControls, qaOutcomes, now, write) : undefined;
+  const qaDiscard = qa ? createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
+    if ('seq' in token) { finishMessage(token.seq, { kind: 'stopped', reason: 'Invalid Q&A staging discarded after verified producer closure' }); release(token); }
+    else db.prepare('DELETE FROM session_leases WHERE session_id=? AND epoch=? AND continuation_key=?').run(token.sessionId, token.epoch, token.continuationKey);
+  }) : undefined;
+  const qaSourceRecovery = qaControls && qaRecovery && qaDiscard ? createQaSourceRecovery(db, basename(deps.path, '.sqlite'), write, qaControls, qaRecovery, qaDiscard) : undefined;
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
-    ...(qa ? { qa, ...(sessionConfig?.storageRegistration ? { qaTransfers: createQaTransferLedger(db, deps.path, basename(deps.path, '.sqlite'), sessionConfig.storageRegistration, now, write) } : {}), qaDispatch: createQaDispatchLedger(db, basename(deps.path, '.sqlite'), now, write), qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard: createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
-      if ('seq' in token) { finishMessage(token.seq, { kind: 'stopped', reason: 'Invalid Q&A staging discarded after verified producer closure' }); release(token); }
-      else db.prepare('DELETE FROM session_leases WHERE session_id=? AND epoch=? AND continuation_key=?').run(token.sessionId, token.epoch, token.continuationKey);
-    }) } : {}),
+    ...(qa ? { qa, ...(sessionConfig?.storageRegistration ? { qaTransfers: createQaTransferLedger(db, deps.path, basename(deps.path, '.sqlite'), sessionConfig.storageRegistration, now, write) } : {}), qaDispatch: createQaDispatchLedger(db, basename(deps.path, '.sqlite'), now, write), qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard, qaSourceRecovery } : {}),
     snapshot(at) {
       db.exec('BEGIN');
       try {

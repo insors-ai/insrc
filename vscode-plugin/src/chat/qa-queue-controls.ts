@@ -23,6 +23,7 @@ export interface QaControlRecord {
 export type QaControlClaim = { readonly kind: 'owned'; readonly token: QaControlToken }
   | { readonly kind: 'observe' | 'forward' | 'refresh'; readonly current?: QaControlRecord | undefined };
 export interface QaQueueControlPort {
+  peekExecution(token: QaExecutionToken): QaExecutionScope | undefined;
   read(sessionId: string): QaControlRecord | undefined;
   claim(action: QaRecoverAction, current: QaRecoveryCurrent, head: QaHeadObservation, owner: LeaseClaim, restartSelection?: QaProducerIntent): QaControlClaim;
   owns(token: QaControlToken): boolean;
@@ -69,6 +70,10 @@ export function createQaQueueControls(db: SqliteDatabase, repoKey: string, write
   const executionRow = (sessionId: string) => db.prepare('SELECT * FROM session_leases WHERE session_id=?').get(sessionId);
   const fence = (sessionId: string, epoch: string) => db.prepare('UPDATE qa_gates SET control_epoch=? WHERE session_id=?').run(epoch, sessionId);
   const port: QaQueueControlPort = {
+    peekExecution(token) {
+      const scope = scopes.get(token.epoch), lease = executionRow(token.sessionId), actual = observeProcess(process.pid);
+      return scope && actual.kind === 'present' && lease?.['epoch'] === token.epoch && lease['pid'] === process.pid && lease['pid_started_at'] === actual.startedAt && lease['process_scope_json'] === qaMetadataJson(scope.snapshot()) ? scope : undefined;
+    },
     read,
     claim(action, current, head, owner, restartSelection) { return write(() => {
       const checked = parseQaRecoverAction(action); if (!checked || checked.target.repoKey !== repoKey || !nativeOwner(owner)) return { kind: 'refresh' };

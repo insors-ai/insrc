@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { Static } from '@sinclair/typebox';
 import type { QaRecoveryCommit, QaRecoveryEvent, QaRecoveryRequest } from '../../../../src/shared/chat-qa.js';
 import { QA_RECOVERY_COMMIT_SCHEMA, QA_RECOVERY_EVENT_SCHEMA, QA_RECOVERY_REQUEST_SCHEMA } from '../../../../src/shared/chat-qa-recovery.js';
-import { parseQaRecoverAction, parseQaRecoveryState, QA_RECOVER_ACTION_SCHEMA, QA_RECOVERY_STATE_SCHEMA } from '../qa-recovery-protocol.js';
+import { parseQaRecoverAction, parseQaRecoveryState, parseQaTransferAction, parseQaTransferState, parseQaSourceRecoverAction, parseQaSourceRecoveryState, QA_RECOVER_ACTION_SCHEMA, QA_RECOVERY_STATE_SCHEMA } from '../qa-recovery-protocol.js';
 import type { QaRecoverAction, QaRecoveryStateMessage } from '../qa-recovery-protocol.js';
 import { qaResolved } from './qa-session-fixture.js';
 
@@ -70,4 +70,28 @@ test('recovery wire schemas retain independent public type parity', () => {
     '--noEmit', '--strict', '--exactOptionalPropertyTypes', '--noUncheckedIndexedAccess', '--module', 'nodenext',
     '--target', 'es2022', '--skipLibCheck', '--verbatimModuleSyntax', fileURLToPath(import.meta.url)], { encoding: 'utf8', timeout: 60000 });
   assert.equal(compiler.status, 0, compiler.stdout + compiler.stderr);
+});
+
+test('source recovery and transfer selectors preserve closed authority and full queue capacity', () => {
+  const target = { repoKey: 'repo', sessionId: 'chat', viewGeneration: 4 };
+  const selected = Array.from({ length: 500 }, (_, i) => ({ seq: i + 1, hash: 'a'.repeat(64) }));
+  const transfer = { type: 'qa-transfer', target, recoveryId: 'move', selected };
+  assert.ok(Buffer.byteLength(JSON.stringify(transfer)) > 32768);
+  assert.deepEqual(parseQaTransferAction(transfer), transfer, '500 explicit hashes fit the dedicated transfer metadata budget');
+  for (const value of [{ ...transfer, selected: [...selected, selected[0]] }, { ...transfer, selected: [selected[0], selected[0]] }, { ...transfer, intent: {} }, { ...transfer, nativeSessionId: 'forged' }, { ...transfer, selected: [{ seq: 1, hash: 'wrong' }] }]) assert.equal(parseQaTransferAction(value), undefined);
+  assert.ok(parseQaTransferAction({ ...transfer, selected: [] }), 'moving no source rows is explicit');
+  assert.ok(parseQaTransferState({ type: 'qa-transfer-state', target, stage: 'available', candidates: selected, message: 'Choose rows.' }));
+  const source = { type: 'qa-source-recover', target, sourceEpoch: 'producer', recoveryId: 'stop', action: 'stop-and-recover' };
+  assert.deepEqual(parseQaSourceRecoverAction(source), source);
+  for (const extra of [{ grant: true }, { resolutionId: 'forged' }, { nativePid: process.pid }, { ownershipToken: 'forged' }, { proof: {} }]) assert.equal(parseQaSourceRecoverAction({ ...source, ...extra }), undefined);
+  const state = { type: 'qa-source-recovery-state', target, sourceEpoch: 'producer', recovery: { status: 'stopping', actions: ['check-status','recover-new-chat'], message: 'Stopping owned work.', recoveryId: 'stop', controlEpoch: 'current' } };
+  const current = { target, sourceEpoch: 'producer', recoveryId: 'stop', controlEpoch: 'current' };
+  assert.ok(parseQaSourceRecoveryState(state, current));
+  assert.equal(parseQaSourceRecoveryState({ ...state, sourceEpoch: 'old' }, current), undefined);
+  assert.equal(parseQaSourceRecoveryState({ ...state, recovery: { ...state.recovery, controlEpoch: 'old' } }, current), undefined);
+  const record = qaResolved(), qaTarget = { ...record.identity, viewGeneration: 4 };
+  const canonicalState = { type: 'qa-recovery-state', target: qaTarget, expectedRevision: record.revision, recovery: state.recovery };
+  assert.ok(parseQaRecoveryState(canonicalState, { target: qaTarget, record, recovery: current }));
+  assert.equal(parseQaRecoveryState({ ...canonicalState, recovery: { ...state.recovery, recoveryId: 'old' } }, { target: qaTarget, record, recovery: current }), undefined);
+  assert.equal(parseQaRecoveryState({ ...canonicalState, recovery: { ...state.recovery, controlEpoch: 'old' } }, { target: qaTarget, record, recovery: current }), undefined);
 });

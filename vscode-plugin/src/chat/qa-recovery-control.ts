@@ -55,11 +55,17 @@ export function createQaRecoveryControl(deps: {
   const runOwned = async (action: QaRecoverAction, token: QaControlToken, head: QaHeadObservation): Promise<QaRecoveryControlResult> => {
     if (!controls) return result('refresh');
     if (action.action === 'check-status') { const { viewGeneration: _view, ...identity } = action.target; const state = controls.inspectSession(identity); return result(state === 'unknown' ? 'unknown' : 'settled', { processState: state }); }
-    if (!controls.begin(token, action.action === 'stop-and-recover' ? 'stopping' : 'checking')) return result('refresh');
+    const continuingStop = action.action === 'stop-and-recover' && ['unknown','stopping'].includes(controls.read(token.sessionId)?.phase ?? '');
+    if (!continuingStop && !controls.begin(token, action.action === 'stop-and-recover' ? 'stopping' : 'checking')) return result('refresh');
     if (action.action !== 'stop-and-recover') return deps.actions ? deps.actions.perform(action, token, head) : result('refresh');
     try {
       const scope = controls.execution(token);
       if (!scope) {
+        const closure = deps.store.qaRecovery?.inspectClosure(head);
+        if (closure === 'departed' || closure === 'no-child') {
+          const response = result('settled', { processState: closure });
+          return controls.phase(token, 'settled', response) ? response : result('refresh');
+        }
         const observed = controls.inspectExecution(token);
         const response = result('unknown', { processState: observed });
         controls.phase(token, 'unknown', response); return response;
@@ -79,7 +85,7 @@ export function createQaRecoveryControl(deps: {
       const current = controls.read(token.sessionId); if (!current || current.token.recoveryId !== token.recoveryId) return Promise.resolve(result('refresh'));
       const prior = flights.get(token.recoveryId);
       if (prior && !prior.settled && prior.token?.epoch === token.epoch) return prior.done;
-      if (current.phase !== 'claimed') return Promise.resolve(result('refresh', { current }));
+      if (current.phase !== 'claimed' && !(current.action.action === 'stop-and-recover' && ['unknown','stopping'].includes(current.phase))) return Promise.resolve(result('refresh', { current }));
       const action = current.action;
       const entry = { fingerprint: qaControlFingerprint(action), token, settled: false, done: (async () => {
         const { viewGeneration: _view, ...identity } = action.target;

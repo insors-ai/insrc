@@ -15,6 +15,11 @@ interface Permit {
   owns(): boolean; register(receipt: QaChildReceipt, child: QaNativeChild): void; complete(binding: QaOriginBinding): void; child?: QaNativeChild;
 }
 const permits = new WeakMap<QaRestartPermit, Permit>(), bindings = new WeakMap<QaFreshBinding, QaOriginBinding>();
+/** Inspect before launching: a structural permit cannot even start a CLI. */
+export function readQaRestartPermit(token: QaRestartPermit) {
+  const p = permits.get(token);
+  return p && p.owns() ? { intent: structuredClone(p.intent), sessionId: p.sessionId, turnId: p.turnId, current: p.owns } : undefined;
+}
 const rank = { manual: 0, 'edit-auto': 1, auto: 2 } as const;
 export function qaWithinPermissionCeiling(intent: QaProducerIntent, original: QaProducerIntent): boolean {
   return rank[intent.permissionMode] <= rank[original.permissionMode];

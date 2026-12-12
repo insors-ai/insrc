@@ -6,7 +6,7 @@
   "testCoordinatorExitCode": 0,
   "tests": [
     {
-      "file": "macos-native-runtime-tap/0-scripts___tests___native-direct-entry.test.ts.log",
+      "file": "macos-native-runtime-tap/0-scripts___tests___native-direct-entry.test.ts.tap",
       "sha256": "aa20823b3600f43b9ebe5ed8ade72fb4c2d7600e0f6dde9c7c51cc07ac459f27",
       "tests": 2,
       "pass": 2,
@@ -14,7 +14,7 @@
       "skipped": 0
     },
     {
-      "file": "macos-native-runtime-tap/1-scripts___tests___node-runtime-policy.test.ts.log",
+      "file": "macos-native-runtime-tap/1-scripts___tests___node-runtime-policy.test.ts.tap",
       "sha256": "d784917c5a8bf4a8d98cdcfc4d1da188f5382e10f836cd42a7f177ea9e3179a3",
       "tests": 4,
       "pass": 4,
@@ -22,7 +22,7 @@
       "skipped": 0
     },
     {
-      "file": "macos-native-runtime-tap/0-scripts___tests___node-runtime-packaging.test.ts.log",
+      "file": "macos-native-runtime-tap/0-scripts___tests___node-runtime-packaging.test.ts.tap",
       "sha256": "18b87408795fe5b1473c6f8252fc1023874a705c9b6ab28cd79c7fbb02c3f22d",
       "tests": 5,
       "pass": 5,
@@ -30,7 +30,7 @@
       "skipped": 0
     },
     {
-      "file": "macos-native-runtime-tap/2-scripts___tests___node-runtime-store.test.ts.log",
+      "file": "macos-native-runtime-tap/2-scripts___tests___node-runtime-store.test.ts.tap",
       "sha256": "daee77e90ee71ec4e0fda9f018a042d4ebb9e40f17577640e23ef40153ea3069",
       "tests": 9,
       "pass": 9,

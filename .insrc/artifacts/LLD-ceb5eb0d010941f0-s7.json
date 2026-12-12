@@ -62,6 +62,13 @@
         "choice": "Yes: the review report names the advisory sources asked and their addresses (decision 69). S7's results carry them; S9 passes them on and S5 prints them.",
         "rationale": "An address pointed somewhere else could make every package look clean; naming sources and addresses in the report makes that visible.",
         "resolvedAt": "2026-12-12T16:33:20.264Z"
+      },
+      "qff1c0e32": {
+        "question": "An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.",
+        "status": "resolved",
+        "choice": "Refuse a bad private name pattern on save (S6), with the reason. Private name patterns are gitignore-style like every other list (decision 70); an already stored bad pattern still makes would-be lookups unavailable.",
+        "rationale": "Gitignore syntax is already familiar; neither git nor the ignore package rejects a broken pattern, so the check is our own and belongs where the pattern is typed.",
+        "resolvedAt": "2026-12-12T16:46:58.410Z"
       }
     }
   },

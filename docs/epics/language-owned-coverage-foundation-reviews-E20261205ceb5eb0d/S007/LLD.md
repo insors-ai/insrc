@@ -509,6 +509,8 @@ Each registered source declares its endpoints, batching and paging fields and a 
 
 - `qf71afa81` — Should the review report name the sources asked and their addresses? Each result now carries them; printing them belongs to Stories s9 and s5. Recommended: yes, since an address setting pointed somewhere else would otherwise be invisible.
   - **resolved**: Yes: the review report names the advisory sources asked and their addresses (decision 69). S7's results carry them; S9 passes them on and S5 prints them. — An address pointed somewhere else could make every package look clean; naming sources and addresses in the report makes that visible. _(2026-12-12T16:33:20.264Z)_
+- `qff1c0e32` — An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.
+  - **resolved**: Refuse a bad private name pattern on save (S6), with the reason. Private name patterns are gitignore-style like every other list (decision 70); an already stored bad pattern still makes would-be lookups unavailable. — Gitignore syntax is already familiar; neither git nor the ignore package rejects a broken pattern, so the check is our own and belongs where the pattern is typed. _(2026-12-12T16:46:58.410Z)_
 
 ## Citations
 

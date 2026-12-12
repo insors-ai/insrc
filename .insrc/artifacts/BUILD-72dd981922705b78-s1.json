@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "fb489536ef13860ed3b25622d88964099869f49f37ca59ee88f1005000f6d813",
+        "at": "2026-12-12T08:35:29.094Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-981fb88d-e1e0-4f1d-b9fe-a14a522ae992",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T08:35:28.243Z",
+    "epicCreatedAt": "2026-12-12T07:13:26.402Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "72dd981922705b78",
+    "storyId": "s1",
+    "revision": 1,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "Small bugfix approved ISSUE-72dd981922705b78; localized build entry and existing regression coverage, reuse existing path-free logging mode.",
+    "epicSlug": "keep-model-definition-build-validation-independent"
+  },
+  "body": {
+    "focus": "Make the structural build check independent of runtime application paths, configuration and logging. Preserve shipped-catalog pinning, invalid-entry failure and WSL application admission. Add regression coverage for valid/invalid catalog checks with unusable application paths and inherited logging modes; verify no application state is created. Validate with the repository coordinator, typecheck and a new fresh WSL owned-runtime source build. T17 remains incomplete until the entire native matrix and closure checks pass. No production activation or S8 receipt.",
+    "producesLld": false,
+    "commit": "c99bedc2f"
+  },
+  "citations": []
+}

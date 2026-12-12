@@ -61,6 +61,7 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
             os._exit(125)
     known = {root}
     reaped = set()
+    awaiting_exit = set()
     ready = set()
     dispositions = {}
     observed = {}
@@ -80,7 +81,14 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
         )
 
     def resume(pid, delivered=0):
-        ptrace(SYSCALL, pid, data=delivered)
+        try:
+            ptrace(SYSCALL, pid, data=delivered)
+        except ProcessLookupError:
+            # A process-wide signal can end a stopped thread before ptrace
+            # resumes it. Its final wait status still owns the closure proof.
+            awaiting_exit.add(pid)
+            return False
+        return True
 
     try:
         for _ in range(MAX_EVENTS):
@@ -89,7 +97,7 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
             try:
                 pid, status = os.waitpid(-1, WAIT_ALL | os.WNOHANG)
             except ChildProcessError:
-                if known != reaped or early_stops or pending or transition is not None:
+                if known != reaped or awaiting_exit or early_stops or pending or transition is not None:
                     raise ValueError("owned trace ended without complete closure")
                 if (dispositions.get(root) != 0 or not observed
                         or (root not in observed and not has_setup_parent)):
@@ -110,11 +118,16 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
                 continue
             if os.WIFEXITED(status) or os.WIFSIGNALED(status):
                 reaped.add(pid)
+                awaiting_exit.discard(pid)
+                if pid in pending:
+                    pending.remove(pid)
                 dispositions[pid] = os.waitstatus_to_exitcode(status)
                 if transition == pid:
                     transition = None
             elif os.WIFSTOPPED(status):
                 stop, event = os.WSTOPSIG(status), status >> 16
+                if pid in awaiting_exit and event != EXIT_EVENT:
+                    raise ValueError("lost trace stop was not followed by exit")
                 if pid == root and pid not in ready:
                     if stop != signal.SIGSTOP:
                         raise ValueError("owned launcher missed its initial trace stop")
@@ -142,11 +155,17 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
                 elif event == EXIT_EVENT:
                     resume(pid)
                 elif stop == SYS_STOP:
-                    phase, number = syscall(pid)
+                    try:
+                        phase, number = syscall(pid)
+                    except ProcessLookupError:
+                        if transition == pid:
+                            raise ValueError("owned actor exited during an unverified mapping change")
+                        awaiting_exit.add(pid)
+                        continue
                     if phase == 1 and number in ADDRESS_SPACE_CHANGES:
                         if transition is None:
-                            transition = pid
-                            resume(pid)
+                            if resume(pid):
+                                transition = pid
                         else:
                             pending.append(pid)
                     else:
@@ -164,9 +183,10 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
                     resume(pid, stop)
             else:
                 raise ValueError("unexpected owned trace wait status")
-            if transition is None and pending:
-                transition = pending.popleft()
-                resume(transition)
+            while transition is None and pending:
+                waiting = pending.popleft()
+                if resume(waiting):
+                    transition = waiting
         raise ValueError("owned trace event budget exceeded")
     finally:
         # Any still-traced task belongs to this dedicated fork tree. EXITKILL

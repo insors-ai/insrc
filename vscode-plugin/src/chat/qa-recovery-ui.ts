@@ -92,6 +92,7 @@ export function qaRecoveryUiSource(): string { return String.raw`function(docume
   }
   var saved=typeof options.retained==='function'?options.retained():options.retained;
   if(!record&&saved&&typeof saved.text==='string'){retained=saved.text;copyArea.value=retained;copyArea.hidden=true;say(local,'A copy of earlier local text is retained. View, copy or export it; this does not change saved answers.');}
+  if(!record&&saved&&saved.transfers){var restoreId=Object.keys(saved.transfers).reverse().find(function(id){var command=saved.transfers[id];return command&&command.target&&command.target.repoKey===target.repoKey&&command.target.sessionId===target.sessionId&&command.recoveryId===id;});if(restoreId)query(restoreId);}
   paint();return {receive:receive,startTransfer:function(){if(live())query(uuid());},dispose:function(){if(disposed)return;disposed=true;clearClock();if(textClock!==null)clearTimeout(textClock);textClock=null;confirmation=null;section.remove();}};
 }`; }
 /** User-facing text only. Snapshots are never read back as canonical state. */

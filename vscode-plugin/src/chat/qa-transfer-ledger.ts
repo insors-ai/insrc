@@ -95,7 +95,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
     repoKey,
     operations(sourceSessionId: string, afterCursor = 0) {
       if (!qaGateId(sourceSessionId) || !Number.isSafeInteger(afterCursor) || afterCursor < 0) return { operations: [] };
-      const rows = db.prepare("SELECT rowid,recovery_id,to_session_id FROM qa_transfers WHERE from_session_id=? AND state='prepared' AND rowid>? ORDER BY rowid LIMIT 21").all(sourceSessionId, afterCursor);
+      const rows = db.prepare("SELECT rowid,recovery_id,to_session_id FROM qa_transfers WHERE from_session_id=? AND state IN ('prepared','committed') AND rowid>? ORDER BY rowid LIMIT 21").all(sourceSessionId, afterCursor);
       const page = rows.slice(0, 20);
       return { operations: page.map(row => ({ recoveryId: String(row['recovery_id']), destinationSessionId: String(row['to_session_id']) })), ...(rows.length > 20 ? { nextCursor: Number(page.at(-1)!['rowid']) } : {}) };
     },

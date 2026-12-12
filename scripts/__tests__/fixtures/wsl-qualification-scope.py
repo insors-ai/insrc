@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
@@ -59,6 +60,15 @@ def open_qualification_scope(request, trusted, export_to_host):
                 raise ValueError("admitted ext4 fixture identity changed")
             os.mkdir(scope_name, 0o700, dir_fd=binding)
             parent = retain(os.open(scope_name, DIRECTORY, dir_fd=binding))
+            instance = None
+
+            def record_disposition():
+                if instance is None:
+                    record_interrupted_disposition(parent, scope_name, None)
+                else:
+                    instance.record_interruption(parent)
+
+            handles.callback(record_disposition)
             os.mkdir("run", 0o700, dir_fd=parent)
             os.mkdir("quarantine", 0o700, dir_fd=parent)
             data = retain(os.open("run", DIRECTORY, dir_fd=parent))
@@ -145,10 +155,7 @@ def open_qualification_scope(request, trusted, export_to_host):
                 instance = QualificationScope(root, request["plan"], original, view, view_digest,
                                               data, images, trusted, export_to_host, mounts.close,
                                               packed, watches)
-                try:
-                    yield instance
-                finally:
-                    instance.record_interruption()
+                yield instance
             safe_to_remove_stage = True
     finally:
         # If a mount did not settle, retain staging instead of walking into it.
@@ -198,7 +205,7 @@ class QualificationScope:
         return {"actorsClosed":True,"kernelNoChildren":True,
                 "sealedCorrespondenceGzipBase64":self.correspondence}
 
-    def settle(self, value, require_live_peer):
+    def settle(self, value, require_live_peer, confirm_export_authority):
         if (set(value) != {"root","evidence","digest"} or value["root"] != self.root
                 or not self.actors_closed or self.next_case != len(self.cases)):
             raise ValueError("qualification settlement requires complete case closure")
@@ -207,12 +214,21 @@ class QualificationScope:
         evidence = value["evidence"].encode()
         if hashlib.sha256(evidence).hexdigest() != value["digest"]:
             raise ValueError("qualification evidence digest differs")
+        valid_until = None
+
         def recheck():
             require_live_peer()
             self.confirm_closed()
+            if valid_until is not None and time.time_ns() // 1_000_000 >= valid_until:
+                raise ValueError("post-export qualification authority expired")
 
-        receipt = self.original.dispose(evidence,
-            lambda payload: self.exporter("pre-disposal",self.run_id,payload), recheck)
+        def acknowledge(payload):
+            nonlocal valid_until
+            digest = self.exporter("pre-disposal", self.run_id, payload)
+            valid_until = confirm_export_authority()
+            return digest
+
+        receipt = self.original.dispose(evidence, acknowledge, recheck)
         self.disposal = receipt
         terminal = json.dumps(receipt,sort_keys=True,separators=(",",":")).encode()
         terminal_sha = hashlib.sha256(terminal).hexdigest()
@@ -222,23 +238,9 @@ class QualificationScope:
         return {**receipt,"preDisposalEvidenceSha256":value["digest"],
                 "terminalExportVerified":True,"actorsClosed":True}
 
-    def record_interruption(self):
-        if self.settled:
-            return
-        if self.disposal is None:
-            receipt = {"disposition":"retained","removedEntries":0}
-        elif self.disposal["deletionConfirmed"]:
-            receipt = {"disposition":"disposed-unconfirmed-export",
-                       "removedEntries":self.disposal["removedEntries"]}
-        else:
-            receipt = self.disposal
-        fd = os.open("interrupted-disposition.json", WRITE_NEW, 0o600, dir_fd=self.original.parent)
-        with os.fdopen(fd, "wb") as sink:
-            sink.write(json.dumps({**receipt,"run":self.run_id,"deletionConfirmed":False},
-                                  separators=(",",":")).encode())
-            sink.flush()
-            os.fsync(sink.fileno())
-        os.fsync(self.original.parent)
+    def record_interruption(self, parent):
+        if not self.settled:
+            record_interrupted_disposition(parent, self.run_id, self.disposal)
 
     def confirm_closed(self):
         if not self.actors_closed:
@@ -250,3 +252,20 @@ class QualificationScope:
                 raise ValueError("admitted qualification state root was replaced")
         finally:
             os.close(live)
+
+
+def record_interrupted_disposition(parent, run_id, disposal):
+    if disposal is None:
+        receipt = {"disposition":"retained","removedEntries":0}
+    elif disposal["deletionConfirmed"]:
+        receipt = {"disposition":"disposed-unconfirmed-export",
+                   "removedEntries":disposal["removedEntries"]}
+    else:
+        receipt = disposal
+    fd = os.open("interrupted-disposition.json", WRITE_NEW, 0o600, dir_fd=parent)
+    with os.fdopen(fd, "wb") as sink:
+        sink.write(json.dumps({**receipt,"run":run_id,"deletionConfirmed":False},
+                              separators=(",",":")).encode())
+        sink.flush()
+        os.fsync(sink.fileno())
+    os.fsync(parent)

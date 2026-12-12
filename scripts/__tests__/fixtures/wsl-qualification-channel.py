@@ -59,6 +59,21 @@ def serve_qualification(connection, expected_peer, open_scope):
         if poller.poll(0):
             raise ValueError("qualification control peer disconnected")
 
+    def confirm_export_authority():
+        require_live_peer()
+        connection.sendall(json.dumps(
+            {"version":1,"sequence":sequence,"status":"confirm-export-authority"}
+        ).encode()+b"\n")
+        confirmed = receive_request(connection, expected_peer)
+        if (not isinstance(confirmed,dict)
+                or set(confirmed) != {"version","sequence","command","value"}
+                or confirmed["version"] != 1 or confirmed["sequence"] != sequence
+                or confirmed["command"] != "confirm-export-authority"
+                or type(confirmed["value"]) is not int):
+            raise ValueError("post-export qualification authority unavailable")
+        require_live_peer()
+        return confirmed["value"]
+
     sequence = 0
     state = "initial"
     scope = None
@@ -92,7 +107,7 @@ def serve_qualification(connection, expected_peer, open_scope):
                     state = "actors-closed"
                 elif command == "settle" and state == "actors-closed":
                     state = "settling"
-                    result = scope.settle(value, require_live_peer)
+                    result = scope.settle(value, require_live_peer, confirm_export_authority)
                     closing = lifetime
                     lifetime = None
                     closing.__exit__(None, None, None)

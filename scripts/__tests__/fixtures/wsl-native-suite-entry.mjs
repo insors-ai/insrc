@@ -131,6 +131,7 @@ try{
  }else{
   const request={role:'qualification',operation:'control',context,policy:admissionPolicy,envelope:input.envelope,subject};
   const owner=createWslProtectedOwner({verifiedProjection:()=>verifiedProjection,verifyHarness,
+   verifySettlement:async()=> (await verifier.verify(request)).validUntil,
    verifyAuthority:async decision=>{
     assert.ok(Date.now()<decision.validUntil);floors.recheck();
     // Keep the actual committed host context live between bounded cases. The

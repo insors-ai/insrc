@@ -12,6 +12,7 @@ test('Live fixture disposal requires the original identity and exact export ackn
 }, () => {
 	const probe = String.raw`
 import hashlib
+import json
 import os
 import runpy
 import sys
@@ -21,7 +22,7 @@ from pathlib import Path
 
 authority = runpy.run_path(sys.argv[1])["LiveFixtureDisposal"]
 for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "changed-run-after-ack",
-                 "closure-unavailable", "unexpected-link", "partial", "signal-after-unlink", "parent-after-move"):
+                 "closure-unavailable", "unexpected-link", "partial", "signal-after-unlink", "parent-after-move", "signal-after-rename"):
     with tempfile.TemporaryDirectory() as temporary:
         base = Path(temporary)
         binding, quarantine = base / "binding", base / "quarantine"
@@ -76,6 +77,14 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                         (binding / "runs" / "replacement").write_text("preserve")
                 with patch.object(os, "unlink", interrupted):
                     receipt = owner.dispose(b'{"run":"original"}', export, verify)
+            elif scenario == "signal-after-rename":
+                globals = owner.dispose.__func__.__globals__
+                rename = globals["move_without_replacement"]
+                def interrupted_rename(*args):
+                    rename(*args)
+                    raise KeyboardInterrupt()
+                with patch.dict(globals, {"move_without_replacement": interrupted_rename}):
+                    receipt = owner.dispose(b'{"run":"original"}', export, verify)
             else:
                 receipt = owner.dispose(b'{"run":"original"}', export, verify)
             assert events[0] == "recheck"
@@ -100,6 +109,9 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                 elif scenario == "changed-parent":
                     assert (run / "replacement").read_text() == "preserve"
                     assert (binding / "original-parent" / "original" / "fixture").exists()
+                elif scenario == "signal-after-rename":
+                    assert not run.exists()
+                    assert (quarantine / receipt["quarantineName"] / "fixture").exists()
                 elif scenario == "unexpected-link":
                     retained = quarantine / receipt["quarantineName"]
                     assert (retained / "fixture").exists() and (retained / "outside").is_symlink()
@@ -113,6 +125,20 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                 raise AssertionError("terminal capability reused")
         finally:
             owner.close()
+
+scope_path = Path(sys.argv[1]).with_name("wsl-qualification-scope.py")
+namespace = runpy.run_path(str(scope_path), init_globals={
+    "WRITE_NEW": os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+})
+with tempfile.TemporaryDirectory() as temporary:
+    parent = os.open(temporary, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        namespace["record_interrupted_disposition"](parent, "setup", None)
+        assert json.loads((Path(temporary) / "interrupted-disposition.json").read_text()) == {
+            "run":"setup", "disposition":"retained", "removedEntries":0, "deletionConfirmed":False,
+        }
+    finally:
+        os.close(parent)
 `;
 	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, helper], {
 		encoding: 'utf8', timeout: 10_000, maxBuffer: 8192,
@@ -149,6 +175,11 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
                 if scenario == "wrong-peer" or (scenario in ("lost-peer", "held-peer-reference") and command == "settle"):
                     break
                 response = json.loads(client.makefile("rb").readline())
+                if response["status"] == "confirm-export-authority":
+                    assert scenario == "success" and command == "settle"
+                    client.sendall(json.dumps({"version":1,"sequence":sequence,
+                        "command":"confirm-export-authority","value":10}).encode()+b"\n")
+                    response = json.loads(client.makefile("rb").readline())
                 assert response["sequence"] == sequence
                 assert response["status"] == ("ok" if scenario in ("success", "lost-peer", "held-peer-reference") else "unavailable")
         except BaseException:
@@ -164,11 +195,12 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
         def observation(self):events.append("open")
         def run_case(self,value):events.append("case")
         def close_actors(self,value):events.append("actors-closed")
-        def settle(self,value,require_live_peer):
+        def settle(self,value,require_live_peer,confirm_export_authority):
             if scenario in ("lost-peer", "held-peer-reference"):
                 import time
                 time.sleep(0.05)
             require_live_peer()
+            assert confirm_export_authority() == 10
             events.append("settle")
     @contextmanager
     def open_scope(value):

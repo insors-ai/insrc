@@ -9,7 +9,7 @@ const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 /** The frozen suite entry owns the grant and bound controller. The supervisor
  * owns projection, execution, original filesystem handles and evidence export. */
-export function createWslProtectedOwner({verifyHarness,verifyAuthority,verifiedProjection}){
+export function createWslProtectedOwner({verifyHarness,verifyAuthority,verifySettlement,verifiedProjection}){
  const supervisor=connectWslQualificationSupervisor();
  let active;
  return {
@@ -62,7 +62,7 @@ export function createWslProtectedOwner({verifyHarness,verifyAuthority,verifiedP
    const bytes=canonicalJson(evidence,EVIDENCE_LIMIT);
    const digest=sha256(bytes);
    scope.state='settling';
-   const receipt=await supervisor.request('settle',{root:scope.root,digest,evidence:bytes},90000);
+   const receipt=await supervisor.request('settle',{root:scope.root,digest,evidence:bytes},150000,verifySettlement);
    assert.equal(receipt?.preDisposalEvidenceSha256,digest);
    assert.equal(receipt.terminalExportVerified,true);
    assert.equal(receipt.deletionConfirmed,true);

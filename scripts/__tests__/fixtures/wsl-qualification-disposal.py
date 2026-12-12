@@ -144,8 +144,17 @@ class LiveFixtureDisposal:
             recheck_closed_authority()
             self._check_entry(self.binding, self.parent_name, self.parent)
             self._check_entry(self.parent, self.run_name, self.run)
-            move_without_replacement(self.parent, self.run_name, self.quarantine, quarantine_name)
-            moved = True
+            try:
+                move_without_replacement(self.parent, self.run_name, self.quarantine, quarantine_name)
+            finally:
+                try:
+                    moved = os.path.samestat(
+                        os.stat(quarantine_name, dir_fd=self.quarantine, follow_symlinks=False),
+                        os.fstat(self.run))
+                except FileNotFoundError:
+                    pass
+            if not moved:
+                raise ValueError("original fixture was not quarantined")
             with ExitStack() as stack:
                 root = os.open(quarantine_name, OPEN_DIRECTORY, dir_fd=self.quarantine)
                 stack.callback(os.close, root)

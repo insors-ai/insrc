@@ -55,6 +55,21 @@ export function connectWslQualificationSupervisor() {
    fail(new Error('qualification supervisor response correlation failed'));
    return;
   }
+  if(response.status==='confirm-export-authority'){
+   if(!operation.confirmExportAuthority){
+    fail(new Error('unexpected post-export qualification authority request'));
+    return;
+   }
+   const confirm=operation.confirmExportAuthority;
+   operation.confirmExportAuthority=undefined;
+   buffered=0;
+   void Promise.resolve().then(confirm).then(validUntil=>{
+    if(closed||pending!==operation)return;
+    if(!Number.isSafeInteger(validUntil)||validUntil<=Date.now())throw new Error('qualification authority expired');
+    socket.write(JSON.stringify({version:1,sequence:operation.sequence,command:response.status,value:validUntil})+'\n');
+   }).catch(error=>fail(error));
+   return;
+  }
   pending=null;
   buffered=0;
   clearTimeout(operation.timer);
@@ -62,14 +77,14 @@ export function connectWslQualificationSupervisor() {
   else operation.reject(new Error('qualification supervisor refused '+operation.command));
  });
  return {
-  async request(command,value,timeout=40000){
+  async request(command,value,timeout=40000,confirmExportAuthority){
    if(closed||pending)throw new Error('qualification supervisor channel unavailable');
    const sequence=++nextSequence;
    const message=JSON.stringify({version:1,sequence,command,value})+'\n';
    if(Buffer.byteLength(message)>MAX_REQUEST)throw new Error('qualification supervisor request exceeds budget');
    return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>fail(new Error('qualification supervisor deadline')),timeout);
-    pending={timer,sequence,command,resolve,reject};
+    pending={timer,sequence,command,resolve,reject,confirmExportAuthority};
     socket.write(message);
    });
   },

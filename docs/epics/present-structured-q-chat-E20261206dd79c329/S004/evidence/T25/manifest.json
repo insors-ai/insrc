@@ -1,0 +1,66 @@
+{
+  "task": "dd79c32976299859/s4/t25",
+  "at": "2026-12-12T20:35:28.310635+00:00",
+  "canonicalRun": "11e0a2af-e4df-42a4-a31f-1a8b7ab7ced9",
+  "counts": {
+    "tests": 109,
+    "pass": 109,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sourceHashes": {
+    "vscode-plugin/src/extension.ts": "e7683de56cb15c864ac0ee56e8d2a248297f708ac1b3c67b405b7d4dd32c1c31",
+    "vscode-plugin/src/chat/qa-authoring-readiness.ts": "5728510bce8a13c415e7d7e3bd31e646fac1f6edeb40e123e8e178adfe76dd85",
+    "vscode-plugin/src/chat/chat-queue-setup.ts": "6906a1bde9d85f06869e0a15d0b995a16937e8e29ff68904a336067054aec9d0",
+    "vscode-plugin/src/chat/chat-queue-store.ts": "75f28e3010fdda1fedeffe89678c9ae34f8098b41d02511f3e938c66172969cf",
+    "vscode-plugin/src/chat/chat-queue-worker.ts": "0d5de453e2a8584908d0c170f2d3512aa476b3d9fccda5be104783488d8ddef4",
+    "vscode-plugin/src/chat/qa-producer-coordinator.ts": "0b1b2b938deaff7db5a26d4cb44ba34f42836b785822f1f94740f7cd9ac4aea0",
+    "vscode-plugin/src/chat/qa-session-routing.ts": "de2846dca1ad56897d4e08f0141e6c5772fdb9a2f3dd53d8973bd3d204f0fac0",
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "301ee833db9f943f65c9c740e91f028f2af9414d75462a5e6f961b1cdbc1ac36",
+    "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts": "10b433ea8d005ce708f4b518fcbc20030e4e59d4d2b285e07f2b0feacaeb969b",
+    "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts": "4cd09ab86e454968619abcc6f4d85e72e64f1d44d32ff22b9487efea6501dfd4",
+    "docs/structured-qa-recovery.md": "b164439ac8a3cc17d88bf58bd08602b46c0f4e7db2a09378052df17f9da6bd38"
+  },
+  "files": {
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/0-vscode-plugin_src_chat___tests___chat-queue-setup.test.ts.log": "25f1fd5f279c6bf20a7692a3b8582bd3aadb03e0b06ca471f81421645e22ff61",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/1-vscode-plugin_src_chat___tests___extension-chat-wiring.test.ts.log": "49d2750d14f8242f0176fa7f52c6a1ad7bbe4b43f992a4b2e11905c885931070",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/2-vscode-plugin_src_chat___tests___qa-authoring-readiness.test.ts.log": "bbf13a1ecb16c6d905046598eef48f452fe8cfacfe5fc7386878aa71119b80d5",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/3-vscode-plugin_src_chat___tests___qa-dispatch-coordinator.test.ts.log": "28478a7067d061bdb19b435bd296cb1cde2ce71b645561043789891dd542e272",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/4-vscode-plugin_src_chat___tests___qa-producer-coordinator.test.ts.log": "d1e4155e81603684bd39c5f121dfe000bc72516b5ef51426233715affc97ddec",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/5-vscode-plugin_src_chat___tests___qa-session-routing.test.ts.log": "ca6c84a561e578c7dfe0de15be93d47926b47c4f87da93d8f33b507c8b4b90f9",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/child-results.jsonl": "c2c6a6db54167d3523e78879fd7f7201ce2bc06a4b0fae2eb26b9a8d6a8b0377",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/cleanup.json": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/prepared.json": "dfc6dc49ea4a3ae9c25d390bc334ec8194b5d729e756ae14b6404bf86e7172e4",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T25/results.json": "a218e4954a0c505f3ef9bfbb0e648e0bb4299917428a9251b8cefa0e1b9d836c"
+  },
+  "diagnosticRuns": [
+    {
+      "runId": "f3f3f600-c10d-4a71-9278-ca12c45c034c",
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": true,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "promotion": "incomplete, never qualified",
+      "reason": "test removed storage with a retained unqualified producer lease; diagnostic native inspector observed the intentional recovery drain; final test explicitly cancels source after positive no-child proof"
+    },
+    {
+      "runId": "bebbf531-a500-4440-9f35-3658f5945250",
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": true,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      },
+      "promotion": "incomplete, never qualified",
+      "reason": "test removed storage with a retained unqualified producer lease; diagnostic native inspector observed the intentional recovery drain; final test explicitly cancels source after positive no-child proof"
+    }
+  ],
+  "productionAuthoringEnabled": false,
+  "installedOrRestarted": false
+}

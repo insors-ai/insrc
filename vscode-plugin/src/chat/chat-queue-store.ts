@@ -241,6 +241,16 @@ export function sessionQueueWait(row: QueuedMessage, snapshot: SessionQueueSnaps
   return undefined;
 }
 
+const nativeQaQueues = new WeakMap<SessionQueueStore, () => { generation: string; repoKey: string }>();
+/** Fresh protected-generation proof from the native constructor, never caller metadata. */
+export function nativeQaQueueGeneration(store: SessionQueueStore): string | undefined {
+  try { return nativeQaQueues.get(store)?.().generation; } catch { return undefined; }
+}
+
+export function nativeQaQueueRepoKey(store: SessionQueueStore): string | undefined {
+  try { return nativeQaQueues.get(store)?.().repoKey; } catch { return undefined; }
+}
+
 export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknowledge' | 'finish' | 'markWaiting' | 'markNotDeliveredIfHead'>,
   Pick<ChatQueueLeases, 'presence' | 'leave' | 'windowAlive' | 'presenceOf'> {
   readonly mode: 'session-leases';
@@ -1140,5 +1150,9 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       });
     },
   };
+  if (qaConfig) nativeQaQueues.set(store, () => {
+    verifyQaQueueV4(db, deps.path);
+    return { generation: String(db.prepare("SELECT value FROM meta WHERE key='qa_generation'").get()?.['value']), repoKey: basename(deps.path, '.sqlite') };
+  });
   return store;
 }

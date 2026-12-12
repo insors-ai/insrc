@@ -1,6 +1,7 @@
 import { sameQaGateIdentity } from './qa-queue-gates.js';
 import { createQaDispatcher } from './qa-dispatch-coordinator.js';
 import type { QaDispatchReservation } from './qa-dispatch-ledger.js';
+import type { QaProducerToken } from './qa-queue-gates.js';
 import { createQaProducerCoordinator } from './qa-producer-coordinator.js';
 import type { QaProducerCoordinator, QaProducerHooks } from './qa-producer-coordinator.js';
 import { qaMetadataHash, readQaProducerIntent } from './qa-origin-binding.js';
@@ -158,7 +159,11 @@ export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store
   /** Opt-in native origin digest. Its producer gate is committed before runner.run. */
   readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
   /** Private staged admission seam. Production setup leaves this absent until qualification. */
-  readonly qaAdmission?: { readonly intent: (message: QueuedMessage) => QaProducerIntent | undefined; readonly capability: QaSessionCapability } | undefined;
+  readonly qaAdmission?: { readonly intent: (message: QueuedMessage) => QaProducerIntent | undefined; readonly capability: QaSessionCapability;
+    /** Host readiness affects only new producers, never restoration/recovery. */
+    readonly ready?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
+    readonly canSpawn?: ((token: QaProducerToken, intent: QaProducerIntent) => boolean) | undefined;
+  } | undefined;
 }
 
 const errText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -540,7 +545,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   let lastBeat = Number.NEGATIVE_INFINITY;
   let stamp = '';
 
-  const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, changed: () => schedule(0) }) : undefined;
+  const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, authoringReady: deps.qaAdmission.ready, changed: () => schedule(0) }) : undefined;
   const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
   const recoveryBridge = deps.qaAdmission && store.qaControls ? createQaRecoveryBridge({ store, capability: deps.qaAdmission.capability, owner: claim,
     initializeRestart: runner.initializeQaRestart?.bind(runner), changed: (sessionId, canonical) => { if (canonical) runner.qaCanonicalChanged?.(sessionId); schedule(0); } }) : undefined;
@@ -595,7 +600,11 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     active.set(token.sessionId, run);
     const isCurrent = () => !disposed && active.get(token.sessionId) === run;
     try {
-      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId, changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); } });
+      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId, changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); }, canSpawn: () => deps.qaAdmission?.canSpawn?.(token, intent) ?? true });
+      if (intent && deps.qaAdmission?.ready && !await deps.qaAdmission.ready(token, intent)) {
+        store.qaProducer?.attention(token, 'authoring-unavailable');
+        throw Error('New Q&A authoring is unavailable; saved questions and recovery remain available.');
+      }
       run.outcome = await runner.run(message, (identity) => {
         run.producer?.hooks.spawn(identity);
         if (!isCurrent()) return;

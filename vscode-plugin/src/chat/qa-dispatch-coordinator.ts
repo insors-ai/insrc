@@ -10,6 +10,7 @@ import type { QaProducerHooks, QaProducerCoordinator } from './qa-producer-coord
 import { createQaProducerCoordinator } from './qa-producer-coordinator.js';
 import type { QaSessionCapability } from './qa-session-routing.js';
 import { observeQaOutcome, readQaHeadObservation, qaOutcomeKey } from './qa-queue-outcomes.js';
+import type { QaProducerIntent } from './qa-origin-binding.js';
 import { qaMetadataJson } from './qa-origin-binding.js';
 import { qaNativeChildReceipt, stopQaNativeChild } from './qa-native-child.js';
 import type { QaNativeChild } from './qa-native-child.js';
@@ -25,6 +26,8 @@ export function createQaDispatcher(deps: {
   readonly store: SessionQueueStore; readonly capability: QaSessionCapability;
   readonly owner: LeaseClaim; readonly runner: QueuedTurnRunner;
   readonly changed: () => void;
+  /** New chained groups are authoring; delivery of an existing decision remains independent. */
+  readonly authoringReady?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
 }): QaDispatcher {
   const { store, capability, runner } = deps, ledger = store.qaDispatch!, outcomes = store.qaOutcomes!;
   interface Actor {
@@ -149,6 +152,11 @@ export function createQaDispatcher(deps: {
     const completed = await current(actor);
     if (evidence.candidate || evidence.source) {
       const next = ledger.reserveNext(token, completed); if (!next) return; actor.next = next;
+      const nextIntent = { ...binding.intent, resumeSessionId: binding.nativeSessionId };
+      if (deps.authoringReady && !await deps.authoringReady(next, nextIntent)) {
+        store.qaProducer?.attention(next, 'authoring-unavailable');
+        notify(token.sessionId); deps.changed(); return;
+      }
       const candidate = evidence.candidate, source = candidate?.source ?? evidence.source;
       const child = source?.cursor ? actor.children.get(source.cursor.turnId) : undefined, terminal = terminals.find(entry => qaMetadataJson(entry.source) === qaMetadataJson(source));
       if (!evidence.issue && candidate && child && terminal) actor.producer = createQaProducerCoordinator({ store, token: next, intent: { ...binding.intent, resumeSessionId: binding.nativeSessionId }, capability, originTurnId: candidate.identity.originTurnId,

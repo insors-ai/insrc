@@ -39,11 +39,11 @@ async function nativeChild(hooks: QaProducerHooks, turnId: string) {
   hooks.spawn({ qaChild: capability, pid: receipt.pid, startedAt: receipt.startedAt, exited: closed.then(() => {}) });
   return { capability, receipt, async exit() { if (child.exitCode === null && child.signalCode === null) child.stdin!.end('exit'); await closed; }, async kill() { if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); await closed; } };
 }
-async function fixture() {
+async function fixture(allowNew = true) {
   const f = await qaOutcomeFixture(), children: Awaited<ReturnType<typeof nativeChild>>[] = [];
   let hooks: QaProducerHooks | undefined, packet: QaDispatchReservation | undefined, calls = 0, finish!: (outcome: TurnOutcome) => void;
   const result = new Promise<TurnOutcome>(resolve => { finish = resolve; });
-  const dispatcher = createQaDispatcher({ store: f.a, capability: f.sessions.qa!, owner: f.claim, changed() {}, runner: {
+  const dispatcher = createQaDispatcher({ store: f.a, capability: f.sessions.qa!, owner: f.claim, authoringReady: async () => allowNew, changed() {}, runner: {
     async run() { throw Error('internal response must not use an ordinary row'); },
     runQa(reservation, source) { calls++; packet = reservation; hooks = source; return result; },
   } });
@@ -177,8 +177,9 @@ test(titles[1]!, async () => {
       if (kind === 'eof') { terminal(f.hooks); await f.dispatcher.pump(); assert.equal((await head(f)).delivery?.state, 'completed', 'the paired observer may catch up without another send'); }
     } finally { await f.closeAll(); }
   }
-  for (const invalid of [false, true]) {
-    const f = await fixture();
+  for (const mode of ['valid', 'invalid', 'disabled'] as const) {
+    const invalid = mode === 'invalid', disabled = mode === 'disabled';
+    const f = await fixture(!disabled);
     try {
       await start(f); const child = await f.start();
       const request = { ...qaPending().request, id: 'next-request' }, turnId = f.packet.token.turnId;
@@ -192,14 +193,14 @@ test(titles[1]!, async () => {
       } }; };
       for (let i = 0; i < 4; i++) await f.dispatcher.pump(); cap.bind = bind;
       assert.equal((await head(f)).delivery?.state, 'completed'); assert.equal(f.b.acknowledge(f.next.seq, f.claim), undefined); assert.equal(f.calls, 1);
-      if (!invalid) {
+      if (!invalid && !disabled) {
         const gate = f.a.qa!.read('chat'); assert.equal(gate?.stage, 'pending'); assert.equal(gate?.identity?.originTurnId, turnId);
         assert.equal(f.a.snapshot(1000).internalLeases?.length, 0);
         f.hooks.event({ kind: 'done', turnId, ok: true, sessionId: 'actual-native' }); await f.dispatcher.pump();
         assert.deepEqual(f.a.qa!.read('chat')?.identity, gate.identity, 'late old completion cannot clear the next group');
       } else {
         assert.equal(f.a.qa!.read('chat')?.stage, 'needs-attention');
-        assert.equal((await f.sessions.qa!.inspect!({ repoKey: f.identity.repoKey, sessionId: 'chat' })).records.length, 1, 'invalid staging fabricates no second canonical question');
+        assert.equal((await f.sessions.qa!.inspect!({ repoKey: f.identity.repoKey, sessionId: 'chat' })).records.length, 1, 'invalid or disabled authoring retains staging without a second canonical question');
         const discarded = await f.a.qaDiscard!.discard({ sessionId: 'chat', epoch: f.packet.token.epoch, continuationKey: f.key, originTurnId: turnId }, cap);
         assert.equal(discarded.kind, 'discarded'); await f.dispatcher.pump(); assert.ok(f.b.acknowledge(f.next.seq, f.claim));
       }

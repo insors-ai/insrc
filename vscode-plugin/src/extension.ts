@@ -72,6 +72,7 @@ import { ScratchLockPreference } from './panels/scratch-editor-lock.js';
 import type { HostToWebview, WebviewToHost } from './chat/protocol.js';
 import { makeNonce } from './panels/html.js';
 import { createFileSessionLocks, defaultIsAlive, defaultProcessStartTime } from './chat/session-lock.js';
+import { QA_AUTHORING_DISABLED } from './chat/qa-authoring-readiness.js';
 import { chatIsOffered, createQueueFactory, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
 import { createQaStorageRegistration } from './chat/qa-storage-inventory.js';
 import type { SqliteDatabase } from './chat/chat-queue-store.js';
@@ -969,6 +970,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // no direct path; everything below that turns the chat on is gated on the queue existing.
     const chatQueue = createQueueFactory({
       mode: 'session-leases',
+      qaAuthoring: QA_AUTHORING_DISABLED,
       storageRegistration: createQaStorageRegistration({ insrcHome: PATHS.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context.globalStorageUri.fsPath }),
       path: queuePathOf(PATHS.insrc, repoKeyOf(chatCwd(), {
         gitTopLevel: (cwd) => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),

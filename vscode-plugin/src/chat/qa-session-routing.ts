@@ -15,6 +15,12 @@ import { hasQaDurability, syncQaHead, QaStorageRefused } from './qa-session-file
 import { acquireSessionFileLock, waitForSessionFileLock } from './session-file-lock.js';
 import { qaHostWritesAllowed } from './qa-host-admission.js';
 
+const nativeWriteChecks = new WeakMap<QaSessionCapability, (scope: QaSessionScope) => boolean>();
+/** Current native root/write guards for the immediate pre-spawn hook. Full prefix inspection remains in readiness and writes. */
+export function nativeQaWritable(capability: QaSessionCapability, scope: QaSessionScope): boolean {
+  try { return nativeWriteChecks.get(capability)?.(scope) === true; } catch { return false; }
+}
+
 const nativeInspectors = new WeakMap<QaSessionCapability, (scope: QaSessionScope) => Promise<QaSessionInspection>>();
 /** Captured factory reader; an arbitrary callback or patched public inspect grants no authority. */
 export async function inspectNativeQaCapability(capability: QaSessionCapability, scope: QaSessionScope): Promise<QaSessionInspection | undefined> {
@@ -178,6 +184,7 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
   const capability = createQaRouter([source], () => source.key);
   const result: QaSessionCapability = { ...capability, canEvict: id => retentionAllowed([...retentionPeers], id), canWrite: peerWriteAllowed };
   nativeInspectors.set(result, nativeInspectors.get(capability)!);
+  nativeWriteChecks.set(result, nativeWriteChecks.get(capability)!);
   return result;
 }
 
@@ -328,6 +335,10 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
       if (route) withQaRouteSync(route.lockRoot, route.scope, run); else run();
     },
   };
+  nativeWriteChecks.set(router, scope => {
+    const source = select(scope, true, true), snapshot = source.snapshot(scope);
+    return snapshot.kind !== 'unsupported' && snapshot.capability.supportedVersion === 2 && snapshot.capability.safeToMutate;
+  });
   nativeInspectors.set(router, inspect);
   return router;
 }

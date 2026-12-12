@@ -1,0 +1,22 @@
+{
+  "main": {
+    "asset": "t17-fixed-main.ps1",
+    "sha256": "f4bc4956f55158f85f364b879004619cadbc8028b489d03572201e61ee605e82"
+  },
+  "changed-native": {
+    "asset": "t17-fixed-changed-native.ps1",
+    "sha256": "b9c13149fa74b9da06a8909ae11385aaed93cda804b954755884bdd235ea40a5"
+  },
+  "missing-required": {
+    "asset": "t17-fixed-missing-required.ps1",
+    "sha256": "5073ca33bcfcb750436883c4d36e14e6f4b78f8d102f2244ca9f8ab239d600f5"
+  },
+  "export": {
+    "asset": "t17-fixed-export.ps1",
+    "sha256": "bac37ef6f1a4e4dcacd8c4e54326a80faa7e86d9e2a53780c72699f9792d32e9"
+  },
+  "dispose-fixtures": {
+    "asset": "t17-fixed-dispose-fixtures.ps1",
+    "sha256": "0ed36575050362e25bee38fd9804c38da5f7b550a73c0a92c6786cb329a9b243"
+  }
+}

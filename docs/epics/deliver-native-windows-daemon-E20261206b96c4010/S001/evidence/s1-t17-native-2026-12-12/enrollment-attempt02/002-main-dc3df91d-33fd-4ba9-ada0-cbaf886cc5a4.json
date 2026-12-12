@@ -1,0 +1,37 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "stage": "t17-queue-main",
+  "execution": {
+    "exitCode": 0,
+    "elapsedMs": 35632,
+    "stdout": "{\"result\": {\"qualification\": false, \"phase\": \"enrolled\", \"binding\": {\"distributionName\": \"Ubuntu-24.04\", \"filesystemPolicy\": \"wsl-linux\", \"generation\": 1, \"installationId\": \"2a7cfd16-f0ca-4980-90a2-fbffb5bee6e4\", \"linuxHome\": \"/home/subhoghosh\", \"linuxUid\": 1000, \"linuxUser\": \"subhoghosh\", \"profileId\": \"t17-d58848e5-070\", \"registrationIdentity\": \"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\", \"stateRoot\": \"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/state/anchors/2a7cfd16-f0ca-4980-90a2-fbffb5bee6e4\", \"version\": 1, \"windowsOwnerSid\": \"S-1-12-1-3302533383-1171789821-879116178-1803696224\"}, \"harnessFingerprint\": \"2a18b033a4cb1e7b4d4961d986612588b04692ea57bef15a4d66a22f9b3ce4b1\", \"fixtureNamespaceDigest\": \"b4672b6a251d458284300d8b363cca5193268c64455da101a2d50ea131edfe77\"}, \"actorsClosed\": true, \"kernelNoChildren\": true, \"adoptedClosed\": []}\n",
+    "stderr": ""
+  },
+  "windowsUtcMs": 1797069886809,
+  "jobId": "dc3df91d-33fd-4ba9-ada0-cbaf886cc5a4",
+  "queueOrdinal": 2,
+  "fixedKind": "main",
+  "fixedScriptSha256": "f4bc4956f55158f85f364b879004619cadbc8028b489d03572201e61ee605e82",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

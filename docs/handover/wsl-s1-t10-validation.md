@@ -322,3 +322,35 @@ fresh WSL build. T17 complete native matrix and isolated Secret Service CRUD /
 deletion / actor closure remain required; all Story tasks must pass before S1
 BUILD approval. Test issuer floors remain installer124 and qualification3; any new
 issuer must include T15 plus both T16 state files and original T9/T11 floors.
+
+
+### T17 native work complete; registered validation next (2026-12-12)
+
+Fresh exact a2ffa94b9 WSL ext4 source build passed in289347ms with owned authenticated
+Node22.22.1/npm/pinned headers,682 packages/185 native artifacts, no unavailable
+component. Full inventory and eighteen original build/controller files are retained;
+both coordinators and the outer adopted child report confirmed closure.
+
+All70 native cases passed without skip/failure, both actual candidate-byte/missing
+keytar refusal tests passed before fixture creation and restored the candidate.
+The complete result was exported by SHA before descriptor-relative deletion of
+only the closed synthetic case-data root. Synthetic credential deletion and all
+case/metadata handles/kernel-child closure are confirmed. Source/runtime/enrollment
+state remains. Final Windows worker349d153c-5850-4d94-9ea7-8c9363efae7d stopped after
+seven jobs. No active queue/controller remains. T17 issuer floors are now installer127,
+qualification7, latest epoch in isolated .insrc/tmp/t17-wsl/issuer-state.json; future
+issuers must include that file and earlier T9/T11/T15/both T16 states.
+
+Evidence: S001/evidence/s1-t17-native-2026-12-12/summary.json and retention.json;
+T17-IMPLEMENTATION.md explains the exact source/runtime, full matrix, actual refusal
+checks, exported receipts, private synthetic-data disposal, failed attempts and
+scope. First enrollment stopped at floor125, same-intent126 reconciled; first
+negative test wrapper expected a hidden internal message and failed. Retain those
+attempts; only the corrected final run passes. No state/floor/clock reset occurred.
+
+Model-check defect BUILD-72dd981922705b78-s1 passed registered validation and was
+presented; an explicit approval question is pending in chat. Do not auto-approve.
+T17 still needs registered validation with its two exact live names. Then retain the
+governed verdict/BUILD/TESTS/task records, present the complete S1 BUILD after all17
+pass and obtain human approval. This remains partial S1 evidence, no S8 receipt or
+production activation. Original v2 worktree remains owned by the other chat.

@@ -1,0 +1,3577 @@
+{
+  "manifest": [
+    {
+      "path": "node_modules/fs-ext/LICENSE.txt",
+      "sha256": "cb5aedb296c5246d1f22e9099f925a65146f9f0d6b4eebba97fd27a6cdbbab2d"
+    },
+    {
+      "path": "node_modules/fs-ext/build/Release/fs_ext.node",
+      "sha256": "d4b8de6563863374de9947097b9ddd01e674233b3edc1a36145175e44b7124f0"
+    },
+    {
+      "path": "node_modules/fs-ext/fs-ext.js",
+      "sha256": "04372a7399c9abb187abc43ccb29ccae1a0692b7177cfff226f45acbda59dda3"
+    },
+    {
+      "path": "node_modules/fs-ext/package.json",
+      "sha256": "adf78ce46360a6b78f89c7dfbd898cfcbb2524cbd36076df091a2f85249adc6a"
+    },
+    {
+      "path": "scripts/__tests__/fixtures/wsl-native-case-owner.py",
+      "sha256": "22828d248a2e0cbed6cf2f55b65c932e33aecfdb5d7e5265115eda9e0ac4d6a7"
+    },
+    {
+      "path": "scripts/__tests__/fixtures/wsl-native-case-worker.mjs",
+      "sha256": "6939e264788e2e0da3c699dc4c07f03bf0c7a4e7fa56e3c6cc02b59ab226c277"
+    },
+    {
+      "path": "scripts/entry.mjs",
+      "sha256": "1f26d069f873960a671b663a2cafaa095cd89edc0388e65cbbeeca49dbb65317"
+    },
+    {
+      "path": "scripts/wsl-native-operations.mjs",
+      "sha256": "e6bafa861fa277f8b1c8a3412d68a1206da0b8697ad4e3710dd9399d409ff4b2"
+    },
+    {
+      "path": "src/assets/node-runtime-policy.json",
+      "sha256": "c0295edcef14b47fc6d4606b1694df932a197b291e746328ec8adc8864ca79e5"
+    }
+  ],
+  "harnessFingerprint": "2a18b033a4cb1e7b4d4961d986612588b04692ea57bef15a4d66a22f9b3ce4b1",
+  "fixtureNamespaceDigest": "b4672b6a251d458284300d8b363cca5193268c64455da101a2d50ea131edfe77",
+  "bootstrapArtifactDigest": "37e8b7af3b454b206ce9499826ada47ec473ade69ef7350ba48bfea8dbefb48d",
+  "intent": {
+    "version": 1,
+    "enrollmentId": "d58848e5-0704-4dfe-b218-d15976feb57a",
+    "selection": {
+      "distributionName": "Ubuntu-24.04",
+      "filesystemPolicy": "wsl-linux",
+      "generation": 1,
+      "linuxHome": "/home/subhoghosh",
+      "linuxUid": 1000,
+      "linuxUser": "subhoghosh",
+      "profileId": "t17-d58848e5-070",
+      "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+      "version": 1,
+      "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+    },
+    "installationPurpose": "qualification",
+    "bootstrapArtifactDigest": "37e8b7af3b454b206ce9499826ada47ec473ade69ef7350ba48bfea8dbefb48d"
+  },
+  "entrySha256": "1f26d069f873960a671b663a2cafaa095cd89edc0388e65cbbeeca49dbb65317",
+  "manifestSha256": "2a18b033a4cb1e7b4d4961d986612588b04692ea57bef15a4d66a22f9b3ce4b1",
+  "buildInputs": {
+    "inputs": {
+      "<define:__INSRC_WSL_NATIVE_POLICY__>": {
+        "bytes": 4161,
+        "imports": []
+      },
+      "out/design/corpus/canonical.js": {
+        "bytes": 6827,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/managed-release-trust.js": {
+        "bytes": 9237,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:util",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "node_modules/ajv/dist/compile/codegen/code.js": {
+        "bytes": 4676,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/codegen/scope.js": {
+        "bytes": 5198,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/code.js",
+            "kind": "require-call",
+            "original": "./code"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/codegen/index.js": {
+        "bytes": 23127,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/code.js",
+            "kind": "require-call",
+            "original": "./code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/scope.js",
+            "kind": "require-call",
+            "original": "./scope"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/code.js",
+            "kind": "require-call",
+            "original": "./code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/scope.js",
+            "kind": "require-call",
+            "original": "./scope"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/util.js": {
+        "bytes": 7103,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "./codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/code.js",
+            "kind": "require-call",
+            "original": "./codegen/code"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/names.js": {
+        "bytes": 1440,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "./codegen"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/errors.js": {
+        "bytes": 5771,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "./codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "./util"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "./names"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/validate/boolSchema.js": {
+        "bytes": 1531,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/errors.js",
+            "kind": "require-call",
+            "original": "../errors"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "../names"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/rules.js": {
+        "bytes": 918,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/validate/applicability.js": {
+        "bytes": 853,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/validate/dataType.js": {
+        "bytes": 8409,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/rules.js",
+            "kind": "require-call",
+            "original": "../rules"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/applicability.js",
+            "kind": "require-call",
+            "original": "./applicability"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/errors.js",
+            "kind": "require-call",
+            "original": "../errors"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/validate/defaults.js": {
+        "bytes": 1448,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/code.js": {
+        "bytes": 6216,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "../compile/names"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/validate/keyword.js": {
+        "bytes": 5695,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "../names"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../../vocabularies/code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/errors.js",
+            "kind": "require-call",
+            "original": "../errors"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/validate/subschema.js": {
+        "bytes": 3858,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/fast-deep-equal/index.js": {
+        "bytes": 1177,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/json-schema-traverse/index.js": {
+        "bytes": 2428,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/resolve.js": {
+        "bytes": 5006,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "./util"
+          },
+          {
+            "path": "node_modules/fast-deep-equal/index.js",
+            "kind": "require-call",
+            "original": "fast-deep-equal"
+          },
+          {
+            "path": "node_modules/json-schema-traverse/index.js",
+            "kind": "require-call",
+            "original": "json-schema-traverse"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/validate/index.js": {
+        "bytes": 20552,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/boolSchema.js",
+            "kind": "require-call",
+            "original": "./boolSchema"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/dataType.js",
+            "kind": "require-call",
+            "original": "./dataType"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/applicability.js",
+            "kind": "require-call",
+            "original": "./applicability"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/dataType.js",
+            "kind": "require-call",
+            "original": "./dataType"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/defaults.js",
+            "kind": "require-call",
+            "original": "./defaults"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/keyword.js",
+            "kind": "require-call",
+            "original": "./keyword"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/subschema.js",
+            "kind": "require-call",
+            "original": "./subschema"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "../names"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/resolve.js",
+            "kind": "require-call",
+            "original": "../resolve"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../util"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/errors.js",
+            "kind": "require-call",
+            "original": "../errors"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/runtime/validation_error.js": {
+        "bytes": 337,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/ref_error.js": {
+        "bytes": 543,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/resolve.js",
+            "kind": "require-call",
+            "original": "./resolve"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/compile/index.js": {
+        "bytes": 10046,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "./codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/validation_error.js",
+            "kind": "require-call",
+            "original": "../runtime/validation_error"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "./names"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/resolve.js",
+            "kind": "require-call",
+            "original": "./resolve"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "./util"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/index.js",
+            "kind": "require-call",
+            "original": "./validate"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/refs/data.json": {
+        "bytes": 409,
+        "imports": []
+      },
+      "node_modules/fast-uri/lib/utils.js": {
+        "bytes": 22505,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/fast-uri/lib/schemes.js": {
+        "bytes": 7367,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/fast-uri/lib/utils.js",
+            "kind": "require-call",
+            "original": "./utils"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/fast-uri/index.js": {
+        "bytes": 25881,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/fast-uri/lib/utils.js",
+            "kind": "require-call",
+            "original": "./lib/utils"
+          },
+          {
+            "path": "node_modules/fast-uri/lib/schemes.js",
+            "kind": "require-call",
+            "original": "./lib/schemes"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/runtime/uri.js": {
+        "bytes": 218,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/fast-uri/index.js",
+            "kind": "require-call",
+            "original": "fast-uri"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/core.js": {
+        "bytes": 25202,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/index.js",
+            "kind": "require-call",
+            "original": "./compile/validate"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "./compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/validation_error.js",
+            "kind": "require-call",
+            "original": "./runtime/validation_error"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/ref_error.js",
+            "kind": "require-call",
+            "original": "./compile/ref_error"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/rules.js",
+            "kind": "require-call",
+            "original": "./compile/rules"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/index.js",
+            "kind": "require-call",
+            "original": "./compile"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "./compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/resolve.js",
+            "kind": "require-call",
+            "original": "./compile/resolve"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/dataType.js",
+            "kind": "require-call",
+            "original": "./compile/validate/dataType"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "./compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/refs/data.json",
+            "kind": "require-call",
+            "original": "./refs/data.json"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/uri.js",
+            "kind": "require-call",
+            "original": "./runtime/uri"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/core/id.js": {
+        "bytes": 267,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/core/ref.js": {
+        "bytes": 5234,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/ref_error.js",
+            "kind": "require-call",
+            "original": "../../compile/ref_error"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "../../compile/names"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/index.js",
+            "kind": "require-call",
+            "original": "../../compile"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/core/index.js": {
+        "bytes": 357,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/core/id.js",
+            "kind": "require-call",
+            "original": "./id"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/core/ref.js",
+            "kind": "require-call",
+            "original": "./ref"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/limitNumber.js": {
+        "bytes": 1036,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/multipleOf.js": {
+        "bytes": 1023,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/runtime/ucs2length.js": {
+        "bytes": 808,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/limitLength.js": {
+        "bytes": 1130,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/ucs2length.js",
+            "kind": "require-call",
+            "original": "../../runtime/ucs2length"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/pattern.js": {
+        "bytes": 1323,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/limitProperties.js": {
+        "bytes": 896,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/required.js": {
+        "bytes": 3188,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/limitItems.js": {
+        "bytes": 852,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/runtime/equal.js": {
+        "bytes": 286,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/fast-deep-equal/index.js",
+            "kind": "require-call",
+            "original": "fast-deep-equal"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/uniqueItems.js": {
+        "bytes": 3037,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/dataType.js",
+            "kind": "require-call",
+            "original": "../../compile/validate/dataType"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/equal.js",
+            "kind": "require-call",
+            "original": "../../runtime/equal"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/const.js": {
+        "bytes": 852,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/equal.js",
+            "kind": "require-call",
+            "original": "../../runtime/equal"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/enum.js": {
+        "bytes": 1901,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/equal.js",
+            "kind": "require-call",
+            "original": "../../runtime/equal"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/validation/index.js": {
+        "bytes": 1036,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/limitNumber.js",
+            "kind": "require-call",
+            "original": "./limitNumber"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/multipleOf.js",
+            "kind": "require-call",
+            "original": "./multipleOf"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/limitLength.js",
+            "kind": "require-call",
+            "original": "./limitLength"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/pattern.js",
+            "kind": "require-call",
+            "original": "./pattern"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/limitProperties.js",
+            "kind": "require-call",
+            "original": "./limitProperties"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/required.js",
+            "kind": "require-call",
+            "original": "./required"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/limitItems.js",
+            "kind": "require-call",
+            "original": "./limitItems"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/uniqueItems.js",
+            "kind": "require-call",
+            "original": "./uniqueItems"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/const.js",
+            "kind": "require-call",
+            "original": "./const"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/enum.js",
+            "kind": "require-call",
+            "original": "./enum"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js": {
+        "bytes": 1931,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/items.js": {
+        "bytes": 1993,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/prefixItems.js": {
+        "bytes": 354,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/items.js",
+            "kind": "require-call",
+            "original": "./items"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/items2020.js": {
+        "bytes": 1037,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js",
+            "kind": "require-call",
+            "original": "./additionalItems"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/contains.js": {
+        "bytes": 3680,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/dependencies.js": {
+        "bytes": 3198,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/propertyNames.js": {
+        "bytes": 1221,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js": {
+        "bytes": 4309,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/names.js",
+            "kind": "require-call",
+            "original": "../../compile/names"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/properties.js": {
+        "bytes": 2153,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/index.js",
+            "kind": "require-call",
+            "original": "../../compile/validate"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js",
+            "kind": "require-call",
+            "original": "./additionalProperties"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/patternProperties.js": {
+        "bytes": 3236,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/not.js": {
+        "bytes": 773,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/anyOf.js": {
+        "bytes": 343,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/code.js",
+            "kind": "require-call",
+            "original": "../code"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/oneOf.js": {
+        "bytes": 2257,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/allOf.js": {
+        "bytes": 756,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/if.js": {
+        "bytes": 2438,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/thenElse.js": {
+        "bytes": 446,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/applicator/index.js": {
+        "bytes": 1529,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js",
+            "kind": "require-call",
+            "original": "./additionalItems"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/prefixItems.js",
+            "kind": "require-call",
+            "original": "./prefixItems"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/items.js",
+            "kind": "require-call",
+            "original": "./items"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/items2020.js",
+            "kind": "require-call",
+            "original": "./items2020"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/contains.js",
+            "kind": "require-call",
+            "original": "./contains"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/dependencies.js",
+            "kind": "require-call",
+            "original": "./dependencies"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/propertyNames.js",
+            "kind": "require-call",
+            "original": "./propertyNames"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js",
+            "kind": "require-call",
+            "original": "./additionalProperties"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/properties.js",
+            "kind": "require-call",
+            "original": "./properties"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/patternProperties.js",
+            "kind": "require-call",
+            "original": "./patternProperties"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/not.js",
+            "kind": "require-call",
+            "original": "./not"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/anyOf.js",
+            "kind": "require-call",
+            "original": "./anyOf"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/oneOf.js",
+            "kind": "require-call",
+            "original": "./oneOf"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/allOf.js",
+            "kind": "require-call",
+            "original": "./allOf"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/if.js",
+            "kind": "require-call",
+            "original": "./if"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/thenElse.js",
+            "kind": "require-call",
+            "original": "./thenElse"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/format/format.js": {
+        "bytes": 4317,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/format/index.js": {
+        "bytes": 209,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/format/format.js",
+            "kind": "require-call",
+            "original": "./format"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/metadata.js": {
+        "bytes": 427,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/draft7.js": {
+        "bytes": 557,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/core/index.js",
+            "kind": "require-call",
+            "original": "./core"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/validation/index.js",
+            "kind": "require-call",
+            "original": "./validation"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/applicator/index.js",
+            "kind": "require-call",
+            "original": "./applicator"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/format/index.js",
+            "kind": "require-call",
+            "original": "./format"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/metadata.js",
+            "kind": "require-call",
+            "original": "./metadata"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/discriminator/types.js": {
+        "bytes": 308,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/vocabularies/discriminator/index.js": {
+        "bytes": 4845,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "../../compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/discriminator/types.js",
+            "kind": "require-call",
+            "original": "../discriminator/types"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/index.js",
+            "kind": "require-call",
+            "original": "../../compile"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/ref_error.js",
+            "kind": "require-call",
+            "original": "../../compile/ref_error"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/util.js",
+            "kind": "require-call",
+            "original": "../../compile/util"
+          }
+        ],
+        "format": "cjs"
+      },
+      "node_modules/ajv/dist/refs/json-schema-draft-07.json": {
+        "bytes": 3811,
+        "imports": []
+      },
+      "node_modules/ajv/dist/ajv.js": {
+        "bytes": 2841,
+        "imports": [
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/core.js",
+            "kind": "require-call",
+            "original": "./core"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/draft7.js",
+            "kind": "require-call",
+            "original": "./vocabularies/draft7"
+          },
+          {
+            "path": "node_modules/ajv/dist/vocabularies/discriminator/index.js",
+            "kind": "require-call",
+            "original": "./vocabularies/discriminator"
+          },
+          {
+            "path": "node_modules/ajv/dist/refs/json-schema-draft-07.json",
+            "kind": "require-call",
+            "original": "./refs/json-schema-draft-07.json"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/validate/index.js",
+            "kind": "require-call",
+            "original": "./compile/validate"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/codegen/index.js",
+            "kind": "require-call",
+            "original": "./compile/codegen"
+          },
+          {
+            "path": "node_modules/ajv/dist/runtime/validation_error.js",
+            "kind": "require-call",
+            "original": "./runtime/validation_error"
+          },
+          {
+            "path": "node_modules/ajv/dist/compile/ref_error.js",
+            "kind": "require-call",
+            "original": "./compile/ref_error"
+          }
+        ],
+        "format": "cjs"
+      },
+      "out/assets/wsl/wsl-v1.schema.json": {
+        "bytes": 16917,
+        "imports": [],
+        "format": "esm",
+        "with": {
+          "type": "json"
+        }
+      },
+      "out/shared/wsl-codec.js": {
+        "bytes": 5904,
+        "imports": [
+          {
+            "path": "node_modules/ajv/dist/ajv.js",
+            "kind": "import-statement",
+            "original": "ajv"
+          },
+          {
+            "path": "out/assets/wsl/wsl-v1.schema.json",
+            "kind": "import-statement",
+            "original": "../assets/wsl/wsl-v1.schema.json",
+            "with": {
+              "type": "json"
+            }
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/assets/wsl/wsl-fingerprint-v1.schema.json": {
+        "bytes": 9990,
+        "imports": [],
+        "format": "esm",
+        "with": {
+          "type": "json"
+        }
+      },
+      "out/shared/wsl-evidence.js": {
+        "bytes": 5549,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/ajv.js",
+            "kind": "import-statement",
+            "original": "ajv"
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/assets/wsl/wsl-fingerprint-v1.schema.json",
+            "kind": "import-statement",
+            "original": "../assets/wsl/wsl-fingerprint-v1.schema.json",
+            "with": {
+              "type": "json"
+            }
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/daemon-process.js": {
+        "bytes": 4081,
+        "imports": [
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-environment.js": {
+        "bytes": 7461,
+        "imports": [
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node_modules/ajv/dist/ajv.js",
+            "kind": "import-statement",
+            "original": "ajv"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-entry-context.js": {
+        "bytes": 1145,
+        "imports": [
+          {
+            "path": "node:async_hooks",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/paths.js": {
+        "bytes": 9755,
+        "imports": [
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/shared/wsl-environment.js",
+            "kind": "import-statement",
+            "original": "./wsl-environment.js"
+          },
+          {
+            "path": "out/shared/wsl-entry-context.js",
+            "kind": "import-statement",
+            "original": "./wsl-entry-context.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/daemon-run-files.js": {
+        "bytes": 23010,
+        "imports": [
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/shared/daemon-process.js",
+            "kind": "import-statement",
+            "original": "./daemon-process.js"
+          },
+          {
+            "path": "out/shared/paths.js",
+            "kind": "import-statement",
+            "original": "./paths.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-floor-store.js": {
+        "bytes": 10157,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/shared/daemon-run-files.js",
+            "kind": "import-statement",
+            "original": "./daemon-run-files.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-runtime-admission.js": {
+        "bytes": 16794,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/managed-release-trust.js",
+            "kind": "import-statement",
+            "original": "./managed-release-trust.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/shared/wsl-evidence.js",
+            "kind": "import-statement",
+            "original": "./wsl-evidence.js"
+          },
+          {
+            "path": "out/shared/wsl-floor-store.js",
+            "kind": "import-statement",
+            "original": "./wsl-floor-store.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-host-profiles.js": {
+        "bytes": 8926,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-enrollment-files.js": {
+        "bytes": 12370,
+        "imports": [
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-enrollment.js": {
+        "bytes": 25198,
+        "imports": [
+          {
+            "path": "out/shared/wsl-host-profiles.js",
+            "kind": "import-statement",
+            "original": "./wsl-host-profiles.js"
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/shared/wsl-enrollment-files.js",
+            "kind": "import-statement",
+            "original": "./wsl-enrollment-files.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-enrollment-coordinator.js": {
+        "bytes": 8037,
+        "imports": [
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/shared/wsl-host-profiles.js",
+            "kind": "import-statement",
+            "original": "./wsl-host-profiles.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-bootstrap-floors.js": {
+        "bytes": 2419,
+        "imports": [
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/shared/wsl-enrollment-files.js",
+            "kind": "import-statement",
+            "original": "./wsl-enrollment-files.js"
+          },
+          {
+            "path": "out/shared/wsl-floor-store.js",
+            "kind": "import-statement",
+            "original": "./wsl-floor-store.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-host-observation.js": {
+        "bytes": 8413,
+        "imports": [
+          {
+            "path": "node_modules/ajv/dist/ajv.js",
+            "kind": "import-statement",
+            "original": "ajv"
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/shared/wsl-runtime-admission.js",
+            "kind": "import-statement",
+            "original": "./wsl-runtime-admission.js"
+          },
+          {
+            "path": "out/shared/wsl-environment.js",
+            "kind": "import-statement",
+            "original": "./wsl-environment.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/assets/node-runtime-policy.json": {
+        "bytes": 1645,
+        "imports": [],
+        "format": "esm",
+        "with": {
+          "type": "json"
+        }
+      },
+      "out/shared/wsl-bootstrap-protocol.js": {
+        "bytes": 5640,
+        "imports": [
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "out/shared/wsl-bootstrap-policy.js": {
+        "bytes": 6352,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../design/corpus/canonical.js"
+          },
+          {
+            "path": "out/assets/node-runtime-policy.json",
+            "kind": "import-statement",
+            "original": "../assets/node-runtime-policy.json",
+            "with": {
+              "type": "json"
+            }
+          },
+          {
+            "path": "out/shared/wsl-codec.js",
+            "kind": "import-statement",
+            "original": "./wsl-codec.js"
+          },
+          {
+            "path": "out/shared/wsl-floor-store.js",
+            "kind": "import-statement",
+            "original": "./wsl-floor-store.js"
+          },
+          {
+            "path": "out/shared/wsl-bootstrap-protocol.js",
+            "kind": "import-statement",
+            "original": "./wsl-bootstrap-protocol.js"
+          },
+          {
+            "path": "out/shared/wsl-enrollment-files.js",
+            "kind": "import-statement",
+            "original": "./wsl-enrollment-files.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/node-runtime-policy.mjs": {
+        "bytes": 3942,
+        "imports": [
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/node-runtime-assets.mjs": {
+        "bytes": 4567,
+        "imports": [
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "scripts/node-runtime-policy.mjs",
+            "kind": "import-statement",
+            "original": "./node-runtime-policy.mjs"
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/package-daemon-candidate.mjs": {
+        "bytes": 8893,
+        "imports": [
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs/promises",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "scripts/node-runtime-assets.mjs",
+            "kind": "import-statement",
+            "original": "./node-runtime-assets.mjs"
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/stage-daemon-bundle.mjs": {
+        "bytes": 9031,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs/promises",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:stream/promises",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:zlib",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/daemon-bundle-metadata.mjs": {
+        "bytes": 7728,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/linux-daemon-metadata.mjs": {
+        "bytes": 7253,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "scripts/daemon-bundle-metadata.mjs",
+            "kind": "import-statement",
+            "original": "./daemon-bundle-metadata.mjs"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/verify-daemon-bundle.mjs": {
+        "bytes": 3360,
+        "imports": [
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs/promises",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "scripts/daemon-bundle-metadata.mjs",
+            "kind": "import-statement",
+            "original": "./daemon-bundle-metadata.mjs"
+          },
+          {
+            "path": "scripts/stage-daemon-bundle.mjs",
+            "kind": "import-statement",
+            "original": "./stage-daemon-bundle.mjs"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/package-linux-daemon-candidate.mjs": {
+        "bytes": 10199,
+        "imports": [
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs/promises",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "scripts/package-daemon-candidate.mjs",
+            "kind": "import-statement",
+            "original": "./package-daemon-candidate.mjs"
+          },
+          {
+            "path": "scripts/stage-daemon-bundle.mjs",
+            "kind": "import-statement",
+            "original": "./stage-daemon-bundle.mjs"
+          },
+          {
+            "path": "scripts/linux-daemon-metadata.mjs",
+            "kind": "import-statement",
+            "original": "./linux-daemon-metadata.mjs"
+          },
+          {
+            "path": "scripts/daemon-bundle-metadata.mjs",
+            "kind": "import-statement",
+            "original": "./daemon-bundle-metadata.mjs"
+          },
+          {
+            "path": "scripts/verify-daemon-bundle.mjs",
+            "kind": "import-statement",
+            "original": "./verify-daemon-bundle.mjs"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/node-runtime-store.mjs": {
+        "bytes": 8654,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "scripts/node-runtime-policy.mjs",
+            "kind": "import-statement",
+            "original": "./node-runtime-policy.mjs"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/wsl-native-inventory.mjs": {
+        "bytes": 16221,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:module",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "scripts/package-linux-daemon-candidate.mjs",
+            "kind": "import-statement",
+            "original": "./package-linux-daemon-candidate.mjs"
+          },
+          {
+            "path": "scripts/node-runtime-store.mjs",
+            "kind": "import-statement",
+            "original": "./node-runtime-store.mjs"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/wsl-native-case-plan.mjs": {
+        "bytes": 6573,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/wsl-native-suite.mjs": {
+        "bytes": 3910,
+        "imports": [
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/shared/wsl-runtime-admission.js",
+            "kind": "import-statement",
+            "original": "../out/shared/wsl-runtime-admission.js"
+          },
+          {
+            "path": "scripts/wsl-native-case-plan.mjs",
+            "kind": "import-statement",
+            "original": "./wsl-native-case-plan.mjs"
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../out/design/corpus/canonical.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/wsl-native-owner.mjs": {
+        "bytes": 5219,
+        "imports": [
+          {
+            "path": "node:assert/strict",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/shared/wsl-enrollment-files.js",
+            "kind": "import-statement",
+            "original": "../out/shared/wsl-enrollment-files.js"
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../out/design/corpus/canonical.js"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      },
+      "scripts/__tests__/fixtures/wsl-native-suite-entry.mjs": {
+        "bytes": 10975,
+        "imports": [
+          {
+            "path": "node:assert/strict",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "out/design/corpus/canonical.js",
+            "kind": "import-statement",
+            "original": "../../../out/design/corpus/canonical.js"
+          },
+          {
+            "path": "out/shared/wsl-runtime-admission.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-runtime-admission.js"
+          },
+          {
+            "path": "out/shared/wsl-enrollment.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-enrollment.js"
+          },
+          {
+            "path": "out/shared/wsl-host-profiles.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-host-profiles.js"
+          },
+          {
+            "path": "out/shared/wsl-enrollment-coordinator.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-enrollment-coordinator.js"
+          },
+          {
+            "path": "out/shared/wsl-bootstrap-floors.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-bootstrap-floors.js"
+          },
+          {
+            "path": "out/shared/wsl-host-observation.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-host-observation.js"
+          },
+          {
+            "path": "out/shared/wsl-bootstrap-policy.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-bootstrap-policy.js"
+          },
+          {
+            "path": "out/shared/wsl-evidence.js",
+            "kind": "import-statement",
+            "original": "../../../out/shared/wsl-evidence.js"
+          },
+          {
+            "path": "scripts/wsl-native-inventory.mjs",
+            "kind": "import-statement",
+            "original": "../../wsl-native-inventory.mjs"
+          },
+          {
+            "path": "scripts/wsl-native-suite.mjs",
+            "kind": "import-statement",
+            "original": "../../wsl-native-suite.mjs"
+          },
+          {
+            "path": "scripts/wsl-native-owner.mjs",
+            "kind": "import-statement",
+            "original": "../../wsl-native-owner.mjs"
+          },
+          {
+            "path": "scripts/node-runtime-store.mjs",
+            "kind": "import-statement",
+            "original": "../../node-runtime-store.mjs"
+          },
+          {
+            "path": "scripts/wsl-native-case-plan.mjs",
+            "kind": "import-statement",
+            "original": "../../wsl-native-case-plan.mjs"
+          },
+          {
+            "path": "<define:__INSRC_WSL_NATIVE_POLICY__>",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "format": "esm"
+      }
+    },
+    "outputs": {
+      "wsl-native-suite-entry.js": {
+        "imports": [
+          {
+            "path": "node:assert/strict",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:async_hooks",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:module",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:os",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:assert/strict",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:child_process",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:crypto",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:fs",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:path",
+            "kind": "import-statement",
+            "external": true
+          },
+          {
+            "path": "node:url",
+            "kind": "import-statement",
+            "external": true
+          }
+        ],
+        "exports": [],
+        "entryPoint": "scripts/__tests__/fixtures/wsl-native-suite-entry.mjs",
+        "inputs": {
+          "<define:__INSRC_WSL_NATIVE_POLICY__>": {
+            "bytesInOutput": 4360
+          },
+          "node_modules/ajv/dist/compile/codegen/code.js": {
+            "bytesInOutput": 4871
+          },
+          "node_modules/ajv/dist/compile/codegen/scope.js": {
+            "bytesInOutput": 5355
+          },
+          "node_modules/ajv/dist/compile/codegen/index.js": {
+            "bytesInOutput": 24001
+          },
+          "node_modules/ajv/dist/compile/util.js": {
+            "bytesInOutput": 7194
+          },
+          "node_modules/ajv/dist/compile/names.js": {
+            "bytesInOutput": 1639
+          },
+          "node_modules/ajv/dist/compile/errors.js": {
+            "bytesInOutput": 6022
+          },
+          "node_modules/ajv/dist/compile/validate/boolSchema.js": {
+            "bytesInOutput": 1589
+          },
+          "node_modules/ajv/dist/compile/rules.js": {
+            "bytesInOutput": 1071
+          },
+          "node_modules/ajv/dist/compile/validate/applicability.js": {
+            "bytesInOutput": 1017
+          },
+          "node_modules/ajv/dist/compile/validate/dataType.js": {
+            "bytesInOutput": 8177
+          },
+          "node_modules/ajv/dist/compile/validate/defaults.js": {
+            "bytesInOutput": 1472
+          },
+          "node_modules/ajv/dist/vocabularies/code.js": {
+            "bytesInOutput": 6270
+          },
+          "node_modules/ajv/dist/compile/validate/keyword.js": {
+            "bytesInOutput": 5749
+          },
+          "node_modules/ajv/dist/compile/validate/subschema.js": {
+            "bytesInOutput": 3765
+          },
+          "node_modules/fast-deep-equal/index.js": {
+            "bytesInOutput": 1349
+          },
+          "node_modules/json-schema-traverse/index.js": {
+            "bytesInOutput": 2870
+          },
+          "node_modules/ajv/dist/compile/resolve.js": {
+            "bytesInOutput": 5132
+          },
+          "node_modules/ajv/dist/compile/validate/index.js": {
+            "bytesInOutput": 20369
+          },
+          "node_modules/ajv/dist/runtime/validation_error.js": {
+            "bytesInOutput": 484
+          },
+          "node_modules/ajv/dist/compile/ref_error.js": {
+            "bytesInOutput": 682
+          },
+          "node_modules/ajv/dist/compile/index.js": {
+            "bytesInOutput": 9190
+          },
+          "node_modules/ajv/dist/refs/data.json": {
+            "bytesInOutput": 561
+          },
+          "node_modules/fast-uri/lib/utils.js": {
+            "bytesInOutput": 19002
+          },
+          "node_modules/fast-uri/lib/schemes.js": {
+            "bytesInOutput": 6625
+          },
+          "node_modules/fast-uri/index.js": {
+            "bytesInOutput": 19191
+          },
+          "node_modules/ajv/dist/runtime/uri.js": {
+            "bytesInOutput": 338
+          },
+          "node_modules/ajv/dist/core.js": {
+            "bytesInOutput": 24111
+          },
+          "node_modules/ajv/dist/vocabularies/core/id.js": {
+            "bytesInOutput": 402
+          },
+          "node_modules/ajv/dist/vocabularies/core/ref.js": {
+            "bytesInOutput": 5082
+          },
+          "node_modules/ajv/dist/vocabularies/core/index.js": {
+            "bytesInOutput": 503
+          },
+          "node_modules/ajv/dist/vocabularies/validation/limitNumber.js": {
+            "bytesInOutput": 1202
+          },
+          "node_modules/ajv/dist/vocabularies/validation/multipleOf.js": {
+            "bytesInOutput": 1068
+          },
+          "node_modules/ajv/dist/runtime/ucs2length.js": {
+            "bytesInOutput": 746
+          },
+          "node_modules/ajv/dist/vocabularies/validation/limitLength.js": {
+            "bytesInOutput": 1255
+          },
+          "node_modules/ajv/dist/vocabularies/validation/pattern.js": {
+            "bytesInOutput": 1431
+          },
+          "node_modules/ajv/dist/vocabularies/validation/limitProperties.js": {
+            "bytesInOutput": 1053
+          },
+          "node_modules/ajv/dist/vocabularies/validation/required.js": {
+            "bytesInOutput": 3158
+          },
+          "node_modules/ajv/dist/vocabularies/validation/limitItems.js": {
+            "bytesInOutput": 1004
+          },
+          "node_modules/ajv/dist/runtime/equal.js": {
+            "bytesInOutput": 360
+          },
+          "node_modules/ajv/dist/vocabularies/validation/uniqueItems.js": {
+            "bytesInOutput": 3000
+          },
+          "node_modules/ajv/dist/vocabularies/validation/const.js": {
+            "bytesInOutput": 953
+          },
+          "node_modules/ajv/dist/vocabularies/validation/enum.js": {
+            "bytesInOutput": 1911
+          },
+          "node_modules/ajv/dist/vocabularies/validation/index.js": {
+            "bytesInOutput": 1203
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js": {
+            "bytesInOutput": 2075
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/items.js": {
+            "bytesInOutput": 2133
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/prefixItems.js": {
+            "bytesInOutput": 507
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/items2020.js": {
+            "bytesInOutput": 1166
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/contains.js": {
+            "bytesInOutput": 3604
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/dependencies.js": {
+            "bytesInOutput": 3406
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/propertyNames.js": {
+            "bytesInOutput": 1314
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js": {
+            "bytesInOutput": 4074
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/properties.js": {
+            "bytesInOutput": 2197
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/patternProperties.js": {
+            "bytesInOutput": 2892
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/not.js": {
+            "bytesInOutput": 895
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/anyOf.js": {
+            "bytesInOutput": 490
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/oneOf.js": {
+            "bytesInOutput": 2007
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/allOf.js": {
+            "bytesInOutput": 842
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/if.js": {
+            "bytesInOutput": 2479
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/thenElse.js": {
+            "bytesInOutput": 577
+          },
+          "node_modules/ajv/dist/vocabularies/applicator/index.js": {
+            "bytesInOutput": 1657
+          },
+          "node_modules/ajv/dist/vocabularies/format/format.js": {
+            "bytesInOutput": 4086
+          },
+          "node_modules/ajv/dist/vocabularies/format/index.js": {
+            "bytesInOutput": 341
+          },
+          "node_modules/ajv/dist/vocabularies/metadata.js": {
+            "bytesInOutput": 586
+          },
+          "node_modules/ajv/dist/vocabularies/draft7.js": {
+            "bytesInOutput": 694
+          },
+          "node_modules/ajv/dist/vocabularies/discriminator/types.js": {
+            "bytesInOutput": 462
+          },
+          "node_modules/ajv/dist/vocabularies/discriminator/index.js": {
+            "bytesInOutput": 4682
+          },
+          "node_modules/ajv/dist/refs/json-schema-draft-07.json": {
+            "bytesInOutput": 4335
+          },
+          "node_modules/ajv/dist/ajv.js": {
+            "bytesInOutput": 3016
+          },
+          "scripts/__tests__/fixtures/wsl-native-suite-entry.mjs": {
+            "bytesInOutput": 10796
+          },
+          "out/design/corpus/canonical.js": {
+            "bytesInOutput": 4452
+          },
+          "out/shared/wsl-runtime-admission.js": {
+            "bytesInOutput": 14335
+          },
+          "out/shared/managed-release-trust.js": {
+            "bytesInOutput": 333
+          },
+          "out/shared/wsl-codec.js": {
+            "bytesInOutput": 4416
+          },
+          "out/assets/wsl/wsl-v1.schema.json": {
+            "bytesInOutput": 16228
+          },
+          "out/shared/wsl-evidence.js": {
+            "bytesInOutput": 2399
+          },
+          "out/assets/wsl/wsl-fingerprint-v1.schema.json": {
+            "bytesInOutput": 9571
+          },
+          "out/shared/wsl-floor-store.js": {
+            "bytesInOutput": 8389
+          },
+          "out/shared/daemon-run-files.js": {
+            "bytesInOutput": 8496
+          },
+          "out/shared/daemon-process.js": {
+            "bytesInOutput": 3150
+          },
+          "out/shared/paths.js": {
+            "bytesInOutput": 8960
+          },
+          "out/shared/wsl-environment.js": {
+            "bytesInOutput": 6700
+          },
+          "out/shared/wsl-entry-context.js": {
+            "bytesInOutput": 267
+          },
+          "out/shared/wsl-enrollment.js": {
+            "bytesInOutput": 22785
+          },
+          "out/shared/wsl-host-profiles.js": {
+            "bytesInOutput": 8058
+          },
+          "out/shared/wsl-enrollment-files.js": {
+            "bytesInOutput": 10988
+          },
+          "out/shared/wsl-enrollment-coordinator.js": {
+            "bytesInOutput": 6556
+          },
+          "out/shared/wsl-bootstrap-floors.js": {
+            "bytesInOutput": 1540
+          },
+          "out/shared/wsl-host-observation.js": {
+            "bytesInOutput": 5328
+          },
+          "out/shared/wsl-bootstrap-policy.js": {
+            "bytesInOutput": 2429
+          },
+          "out/assets/node-runtime-policy.json": {
+            "bytesInOutput": 1626
+          },
+          "out/shared/wsl-bootstrap-protocol.js": {
+            "bytesInOutput": 213
+          },
+          "scripts/wsl-native-inventory.mjs": {
+            "bytesInOutput": 17878
+          },
+          "scripts/package-linux-daemon-candidate.mjs": {
+            "bytesInOutput": 1889
+          },
+          "scripts/package-daemon-candidate.mjs": {
+            "bytesInOutput": 86
+          },
+          "scripts/node-runtime-assets.mjs": {
+            "bytesInOutput": 2682
+          },
+          "scripts/node-runtime-policy.mjs": {
+            "bytesInOutput": 3299
+          },
+          "scripts/stage-daemon-bundle.mjs": {
+            "bytesInOutput": 287
+          },
+          "scripts/linux-daemon-metadata.mjs": {
+            "bytesInOutput": 112
+          },
+          "scripts/daemon-bundle-metadata.mjs": {
+            "bytesInOutput": 158
+          },
+          "scripts/verify-daemon-bundle.mjs": {
+            "bytesInOutput": 86
+          },
+          "scripts/node-runtime-store.mjs": {
+            "bytesInOutput": 2673
+          },
+          "scripts/wsl-native-suite.mjs": {
+            "bytesInOutput": 3483
+          },
+          "scripts/wsl-native-case-plan.mjs": {
+            "bytesInOutput": 6626
+          },
+          "scripts/wsl-native-owner.mjs": {
+            "bytesInOutput": 5909
+          }
+        },
+        "bytes": 477854
+      }
+    }
+  }
+}

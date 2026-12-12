@@ -1,0 +1,22 @@
+{
+  "runId": "9964ae82-b7f2-4cae-a316-789cc9e247b1",
+  "canonicalRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-941fd4bc-f3eb-417e-b231-9fce7c27664a/candidate",
+  "runtimeExecutable": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-12T09:47:00.763Z",
+  "inputFingerprint": "73a62af0163373cbb1fffdf161b94c41aecc02735559f41b832938a504711d10",
+  "outputFingerprint": "0a659e14abc6ee3c4bc45254193dc4fd340fb5dcbd1d1c2d515c82802c6a8a33",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js"
+  ]
+}

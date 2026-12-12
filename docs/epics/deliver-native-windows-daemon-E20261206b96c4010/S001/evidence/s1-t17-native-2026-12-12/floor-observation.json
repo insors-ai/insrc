@@ -1,0 +1,34 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "stage": "t17-readonly-floor",
+  "inspection": {
+    "exitCode": 0,
+    "elapsedMs": 6113,
+    "stdout": "{\"floor\": {\"authorityId\": \"03988eb0e16343dd1e91e4a44f98210f4e23e4bcb9f460aa5faaaa588df7dc19\", \"domain\": \"wsl-admission-floor-v1\", \"lane\": \"source\", \"observedAt\": 1797069528238, \"revokedKeyIds\": [], \"roles\": {\"installer\": {\"envelopeDigest\": \"cc663372945f670a111722792dc8370e5c69c592f6732ee05b5fb796b248a1e6\", \"minimumSequence\": 1, \"sequence\": 125}, \"production\": {\"envelopeDigest\": null, \"minimumSequence\": 1, \"sequence\": 0}, \"qualification\": {\"envelopeDigest\": \"5262b53ba4395c901f5c039f5e7673fb9dd3ec5c6de7d23e2a860356ec60628e\", \"minimumSequence\": 1, \"sequence\": 3}}, \"trustDigest\": \"46ff4ab50c7623bc84171cef05abd3a704d7a0d2109a117586e39168c7948e0c\", \"trustEpoch\": 1797069506536, \"version\": 1}, \"trustEpoch\": 1797069506536, \"trustSha256\": \"46ff4ab50c7623bc84171cef05abd3a704d7a0d2109a117586e39168c7948e0c\", \"samples\": [1797069718633, 1797069718659, 1797069718684, 1797069718709, 1797069718734, 1797069718760, 1797069718785, 1797069718810, 1797069718835, 1797069718860, 1797069718885, 1797069718910, 1797069718936, 1797069718961, 1797069718986, 1797069719011, 1797069719036, 1797069719061, 1797069719087, 1797069719112, 1797069719137, 1797069719162, 1797069719187, 1797069719212, 1797069719238, 1797069719263, 1797069719288, 1797069719313, 1797069719338, 1797069719363, 1797069719388, 1797069719414, 1797069719439, 1797069719464, 1797069719489, 1797069719514, 1797069719540, 1797069719565, 1797069719590, 1797069719615], \"bootId\": \"797a24dd-8295-4275-ba1a-071d94865291\"}\n",
+    "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000"
+  },
+  "windowsUtcMs": 1797069718078,
+  "jobId": "5b3bc053-fe5e-4ae7-9aea-b22c5158fe29",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

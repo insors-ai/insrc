@@ -4,7 +4,8 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_.-]*$')][string]$Distro,
     [Parameter(Mandatory)][ValidatePattern('^[a-z_][a-z0-9_-]*$')][string]$EnrolledUser,
-    [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$')][string]$FilesystemUuid
+    [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}\z')][string]$FilesystemUuid,
+    [Parameter(Mandatory)][ValidatePattern('\A(/[A-Za-z0-9_.-]+)+\z')][string]$StateRoot
 )
 $ErrorActionPreference = 'Stop'
 $wsl = Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'
@@ -49,9 +50,19 @@ $gid = Invoke-Probe $EnrolledUser '/usr/bin/id -g'
 if ($uid -cnotmatch '^[1-9][0-9]{0,9}$' -or $gid -cnotmatch '^[1-9][0-9]{0,9}$') {
     throw 'Expected a non-root enrolled UID and GID'
 }
-$filesystem = Invoke-Probe $EnrolledUser "/usr/bin/findmnt --target /home/$EnrolledUser --noheadings --output FSTYPE,UUID"
-if ($filesystem -cnotmatch ('^ext4\s+' + [regex]::Escape($FilesystemUuid) + '$')) {
-    throw 'The enrolled home is outside the expected ext4 filesystem'
+if (!$StateRoot.StartsWith("/home/$EnrolledUser/", [StringComparison]::Ordinal) -or
+    $StateRoot -match '(^|/)\.{1,2}(/|$)') {
+    throw 'Expected an absolute qualification state root under the enrolled home'
+}
+$resolved = Invoke-Probe $EnrolledUser "/usr/bin/realpath -e -- $StateRoot"
+if ($resolved -cne $StateRoot) { throw 'Qualification state root resolves through an alias' }
+$identity = Invoke-Probe $EnrolledUser "/usr/bin/stat -c %u:%a:%F:%d:%i -- $StateRoot"
+if ($identity -cnotmatch ("^" + $uid + ":700:directory:[0-9]+:[0-9]+$")) {
+    throw 'Expected an enrolled-user private state directory'
+}
+$filesystem = Invoke-Probe $EnrolledUser "/usr/bin/findmnt --target $StateRoot --noheadings --output FSTYPE,UUID,ID"
+if ($filesystem -cnotmatch ('^ext4\s+' + [regex]::Escape($FilesystemUuid) + '\s+[0-9]+$')) {
+    throw 'The qualification state root is outside the expected ext4 filesystem'
 }
 $kernel = Invoke-Probe $EnrolledUser '/usr/bin/uname -r'
 if ($kernel -notmatch 'microsoft.*WSL2') { throw 'A WSL2 kernel is required' }
@@ -73,6 +84,9 @@ foreach ($pattern in @('^Groups:[ \t]*\r?$', '^NSpid:[ \t]+1\r?$', '^CapPrm:[ \t
     uid = [long]$uid
     gid = [long]$gid
     filesystemUuid = $FilesystemUuid
+    stateRoot = $StateRoot
+    stateRootIdentity = $identity
+    stateRootMount = $filesystem
     kernel = $kernel
     privateMountAndPidNamespace = $true
     privilegeDropStatus = $status

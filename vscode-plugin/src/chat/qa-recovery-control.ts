@@ -7,6 +7,7 @@ import { sameQaTarget } from './qa-widget-protocol.js';
 import type { QaViewTarget } from './qa-widget-protocol.js';
 import type { LeaseClaim, SessionQueueStore } from './chat-queue-store.js';
 import { observeQaOutcome, readQaHeadObservation, qaOutcomeKey } from './qa-queue-outcomes.js';
+import type { QaControlToken } from './qa-queue-controls.js';
 import { qaControlFingerprint } from './qa-queue-controls.js';
 import type { QaControlRecord } from './qa-queue-controls.js';
 export interface QaRecoveryControlResult {
@@ -21,9 +22,9 @@ export function createQaRecoveryControl(deps: {
   readonly store: SessionQueueStore; readonly capability: QaSessionCapability; readonly owner: LeaseClaim;
   readonly currentView: () => QaViewTarget | undefined;
 }) {
-  const flights = new Map<string, { fingerprint: string; done: Promise<QaRecoveryControlResult>; settled: boolean }>();
+  const flights = new Map<string, { fingerprint: string; done: Promise<QaRecoveryControlResult>; settled: boolean; token: QaControlToken | undefined }>();
   const controls = deps.store.qaControls;
-  const execute = async (input: unknown): Promise<QaRecoveryControlResult> => {
+  const execute = async (input: unknown, claimed: (token: QaControlToken) => void): Promise<QaRecoveryControlResult> => {
     const action = parseQaRecoverAction(input); if (!action || !controls || !['check-status', 'stop-and-recover'].includes(action.action)) return result('refresh');
     const view = deps.currentView(); if (!view) return result('refresh');
     const { viewGeneration: _generation, ...identity } = action.target;
@@ -41,7 +42,7 @@ export function createQaRecoveryControl(deps: {
     }
     const claim = controls.claim(action, current, head, deps.owner);
     if (claim.kind !== 'owned') return result(claim.kind === 'forward' ? 'forward' : 'refresh', claim.current ? { current: claim.current } : {});
-    const { token } = claim;
+    const { token } = claim; claimed(token);
     if (!controls.phase(token, 'stopping')) return result('refresh');
     try {
       const scope = controls.execution(token);
@@ -62,11 +63,23 @@ export function createQaRecoveryControl(deps: {
   return Object.freeze({
     request(input: unknown): Promise<QaRecoveryControlResult> {
       const action = parseQaRecoverAction(input); if (!action) return Promise.resolve(result('refresh'));
+      const view = deps.currentView();
+      if (!view || !sameQaTarget(action.target, view)) return Promise.resolve(result('refresh'));
+      const refresh = (): Promise<QaRecoveryControlResult> => {
+        try { const current = controls?.read(action.target.sessionId); return Promise.resolve(result('refresh', current ? { current } : {})); }
+        catch { return Promise.resolve(result('unknown')); }
+      };
       const fingerprint = qaControlFingerprint(action), prior = flights.get(action.recoveryId);
-      if (prior) return prior.fingerprint === fingerprint ? prior.done : Promise.resolve(result('refresh'));
+      if (prior) {
+        // Deduplication preserves actual work, never stale presentation/authority.
+        // Finished work follows the durable receipt path, just like a cold caller.
+        if (prior.fingerprint !== fingerprint || prior.settled) return refresh();
+        try { if (prior.token && !controls?.owns(prior.token)) return refresh(); } catch { return refresh(); }
+        return prior.done;
+      }
       if (flights.size >= 64) for (const [id, entry] of flights) if (entry.settled) { flights.delete(id); break; }
       if (flights.size >= 64) return Promise.resolve(result('busy'));
-      const entry = { fingerprint, done: execute(action).catch(() => result('unknown')), settled: false }; flights.set(action.recoveryId, entry);
+      const entry = { fingerprint, done: execute(action, token => { entry.token = token; }).catch(() => result('unknown')), settled: false, token: undefined as QaControlToken | undefined }; flights.set(action.recoveryId, entry);
       void entry.done.then(() => { entry.settled = true; }, () => { entry.settled = true; });
       return entry.done;
     },

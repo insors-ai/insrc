@@ -72,6 +72,9 @@ test(titles[0]!, async () => {
     assert.equal(stopped.escape, 'independent-chat'); assert.equal(stopped.composer, 'preserve'); assert.deepEqual(composer, before);
     assert.equal(f.b.snapshot(1000).internalLeases?.length, 1, 'Stop does not refund the original execution slot');
     assert.ok(f.b.qaControls!.read('chat')?.processProof);
+    f.setView(2);
+    assert.equal((await f.control.request(command)).status, 'refresh', 'a completed recoveryId cannot bypass the current view check');
+    assert.equal((await f.control.request(f.action('stop-once'))).status, 'refresh', 'a valid new view refreshes the durable completion instead of receiving cached presentation state');
     assert.equal(f.scope.reserveLaunch(), undefined); assert.equal(f.scope.shouldSpawn(ticket), false);
     assert.equal(f.a.qaControls!.phase({ sessionId: 'chat', recoveryId: 'stop-once', epoch: 'old' }, 'settled'), false);
     const stale = { ...f.action('stale-view', 'check-status'), target: { ...command.target, viewGeneration: 99 } };
@@ -80,6 +83,21 @@ test(titles[0]!, async () => {
     assert.equal(f.a.qaOutcomes!.reconcile(await f.observe(), 'attempt').kind, 'applied');
     assert.equal(f.a.snapshot(1000).internalLeases?.length, 1);
   } finally { await child.dispose(); f.close(); }
+  const handed = await fixture(), handTicket = handed.scope.reserveLaunch(); assert.ok(handTicket);
+  const handChild = await nativeChild('continue', 500);
+  try {
+    assert.equal(handed.scope.attach(handTicket, handChild.native), true);
+    const command = handed.action('handoff-during-stop'), actual = handed.control.request(command);
+    await waitFor(() => handed.b.qaControls!.read('chat')?.phase === 'stopping', 5000);
+    const owner = { ...handed.claim, windowKey: 'B' }; handed.b.presence(owner);
+    const original = handed.a.qaControls!.read('chat')!.token;
+    assert.equal(handed.a.qaControls!.handoff(original, owner).kind, 'observe');
+    assert.equal((await handed.control.request(command)).status, 'refresh', 'cached work cannot bypass a changed control epoch');
+    assert.equal(handed.b.qaControls!.read('chat')?.phase, 'unknown');
+    await actual;
+    assert.equal(handed.b.snapshot(1000).internalLeases?.length, 1);
+    assert.equal(handed.b.qaControls!.read('chat')?.phase, 'unknown', 'late old-owner completion cannot settle the new generation');
+  } finally { await handChild.dispose(); handed.close(); }
   const g = await fixture();
   try {
     const command = g.action('owner-death');
@@ -111,7 +129,7 @@ test(titles[1]!, async () => {
   try {
     assert.equal(f.scope.attach(ticket, unrelated.native), false, 'another turn cannot be attached as a scoped process');
     assert.equal(f.scope.attach(ticket, owned.native), true);
-    assert.equal((await f.control.request({ ...f.action('wrong-hash'), target: { ...f.identity, requestHash: 'f'.repeat(64), viewGeneration: 1 } })).status, 'unknown');
+    assert.equal((await f.control.request({ ...f.action('wrong-hash'), target: { ...f.identity, requestHash: 'f'.repeat(64), viewGeneration: 1 } })).status, 'refresh');
     assert.equal(observeProcess(unrelated.child.pid).kind, 'present');
     const kill = process.kill;
     try {

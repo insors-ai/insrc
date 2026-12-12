@@ -69,7 +69,10 @@ export function createQaRecoveryBridge(deps: {
     const matchingControl = control && keyOf(control.action.target) === keyOf(target) ? control : undefined;
     const active = matchingControl && !['settled', 'failed'].includes(matchingControl.phase) ? matchingControl : undefined;
     const actions: QaRecoveryControl[] = ['check-status', 'recover-new-chat'];
-    if (active || processState === 'live' || processState === 'unknown') actions.push('stop-and-recover');
+    // A storage-only recovery cannot be interrupted by replacing its owner.
+    // An existing Stop already retains its native work; status observes it.
+    // Only restart initialization has the separate, durable interrupt protocol.
+    if (active ? active.action.action === 'restart-session' : processState === 'live' || processState === 'unknown') actions.push('stop-and-recover');
     if (!active && record.phase === 'pending') actions.push('cancel-request');
     const complete = record.delivery?.state === 'completed' || record.delivery?.state === 'skipped';
     if (!active && record.terminal && !complete && ['departed','no-child'].includes(processState)) {
@@ -77,7 +80,7 @@ export function createQaRecoveryBridge(deps: {
     }
     const status = active?.phase === 'stopping' ? 'stopping' : active?.phase === 'saving' ? 'saving'
       : active ? active.phase === 'unknown' ? 'failed' : 'checking' : matchingControl?.phase === 'failed' ? 'failed' : 'available';
-    const message = active ? active.phase === 'unknown' ? 'Recovery is unconfirmed. Saved decisions and queued messages are retained. Check status, stop owned work, or recover in an independent chat.'
+    const message = active ? active.phase === 'unknown' ? 'Recovery is unconfirmed. Saved decisions and queued messages are retained. Check status' + (active.action.action === 'restart-session' ? ', stop initialization,' : '') + ' or recover in an independent chat.'
       : 'Recovery is ' + status + '. The composer and queued messages remain available.'
       : complete ? record.delivery?.state === 'skipped' ? 'Delivery was skipped. The original decision is retained.' : 'Delivery completed.'
       : record.phase === 'pending' ? 'Your answers are waiting. You can cancel this request or recover in an independent chat.'

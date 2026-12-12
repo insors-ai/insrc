@@ -174,6 +174,25 @@ test(titles[1]!, async () => {
     assert.equal(f.a.qaTransfers!.status('chat', 'foreign'), undefined);
     assert.equal(f.runs, 0); assert.equal(f.decisions, 0);
   } finally { await f.closeAll(); }
+  const uncertain = await fixture();
+  try {
+    const action = await uncertain.command('skip-delivery', 'uncertain-storage');
+    const claim = uncertain.a.qaControls!.claim(action, { target: action.target, record: (await uncertain.bind.read(uncertain.identity))! }, await uncertain.observe(), uncertain.claim);
+    assert.equal(claim.kind, 'owned'); if (claim.kind !== 'owned') throw Error('native recovery owner');
+    assert.equal(uncertain.a.qaControls!.phase(claim.token, 'unknown'), true);
+    uncertain.send(await uncertain.command('check-status', 'observe-uncertain'));
+    await qaWait(() => uncertain.posted.some(m => m.type === 'qa-recovery-state' && m.recovery.recoveryId === action.recoveryId), 'uncertain operation projection');
+    const status = uncertain.posted.filter(m => m.type === 'qa-recovery-state').at(-1);
+    assert.deepEqual(status.recovery.actions, ['check-status', 'recover-new-chat'], 'storage-only uncertainty offers working observation and independent escape, never an unsupported Stop');
+    assert.doesNotMatch(status.recovery.message, /stop/i);
+    const before = (await uncertain.bind.read(uncertain.identity))!;
+    uncertain.send(await uncertain.command('recover-new-chat', 'escape-uncertain'));
+    await qaWait(() => uncertain.posted.some(m => m.type === 'qa-transfer-state' && m.recoveryId === 'escape-uncertain'), 'available independent escape still works');
+    uncertain.send(await uncertain.command('stop-and-recover', 'forged-unsupported-stop'));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(uncertain.a.qaControls!.read('chat')!.token.epoch, claim.token.epoch);
+    assert.deepEqual(await uncertain.bind.read(uncertain.identity), before); assert.equal(uncertain.runs, 0); assert.equal(uncertain.decisions, 0);
+  } finally { await uncertain.closeAll(); }
   const native = await fixture('stop');
   try {
     const before = (await native.bind.read(native.identity))!, action = await native.command('restart-session', 'interrupted-native');

@@ -50,6 +50,12 @@ export async function runWslNativeSuite({verifier,request,record,owner}) {
  if(!scope || !closure || closure.actorsClosed!==true || closure.fixtureClosed!==true)throw new Error('native fixture closure unavailable');
  await owner.verifyHarness(plan);await verifier.verify(request);
  const passed=!error && results.length===plan.cases.length && results.every(r=>r.result==='pass');
- return {version:1,domain:'wsl-s1-native-suite-result-v1',qualification:false,phase:passed?'passed':'unavailable',
+ const evidence={version:1,domain:'wsl-s1-native-suite-result-v1',qualification:false,phase:passed?'passed':'unavailable',
   sourceCommit:plan.sourceCommit,plan,results,closure,...(error?{reason:error}:{})};
+ if(!owner.settle)return evidence;
+ const pending={...evidence,version:2,domain:'wsl-s1-native-suite-result-v2',
+  phase:'pre-disposal',fixtureDisposition:'retained-for-export'};
+ if(!passed)return {...pending,phase:'unavailable'};
+ const settlement=await owner.settle(scope,pending);
+ return {...pending,phase:'passed',fixtureDisposition:'verified-disposed',settlement};
 }

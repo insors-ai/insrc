@@ -16,9 +16,9 @@ import { openWslBootstrapFloors } from '../../../out/shared/wsl-bootstrap-floors
 import { decodeWslHostProbeData } from '../../../out/shared/wsl-host-observation.js';
 import { wslBootstrapAdmissionPolicy,wslBootstrapEnvironmentInput } from '../../../out/shared/wsl-bootstrap-policy.js';
 import { fingerprintWslEnvironmentV1,fingerprintWslExecutionV1 } from '../../../out/shared/wsl-evidence.js';
-import { inventoryWslCandidate,inventoryWslTools,requireSameWslNativeInventory } from '../../wsl-native-inventory.mjs';
+import { inventoryWslTools,verifyWslCandidateProjection } from '../../wsl-native-inventory.mjs';
 import { wslNativeExecutionSubject,runWslNativeSuite } from '../../wsl-native-suite.mjs';
-import { createWslNativeOwner } from '../../wsl-native-owner.mjs';
+import { createWslProtectedOwner } from '../../wsl-native-protected-owner.mjs';
 import { runtimeInventory } from '../../node-runtime-store.mjs';
 import { planWslNativeCases } from '../../wsl-native-case-plan.mjs';
 
@@ -89,13 +89,11 @@ if(input.operation==='run'){
 }
 const context=enrolled?{kind:'enrolled',binding:enrolled}:selectionContext;
 const floors=await openWslBootstrapFloors(config.cache,scope(),'source',hash(Buffer.from(config.bootstrapPolicy.rootPublicKey,'base64')));
+let verifiedProjection;
 const verifyCandidate=async()=>{
- const actual=inventoryWslCandidate(record.checkout,{runtimeRoot:record.inventory.runtime.root,archiveSha256:record.inventory.runtime.archiveSha256,filesystem:record.inventory.filesystem,
+ verifiedProjection=undefined;
+ verifiedProjection=verifyWslCandidateProjection(record.inventory,record.checkout,{runtimeRoot:record.inventory.runtime.root,archiveSha256:record.inventory.runtime.archiveSha256,filesystem:record.inventory.filesystem,
   tools:inventoryWslTools(['/usr/bin','/bin','/usr/sbin','/sbin'])});
- if(canonicalJson(actual,1048576)!==canonicalJson(record.inventory,1048576)){
-  process.stderr.write('native inventory changed fields: '+Object.keys(actual).filter(k=>canonicalJson(actual[k],1048576)!==canonicalJson(record.inventory[k],1048576)).join(',')+'\n');
- }
- requireSameWslNativeInventory(record.inventory,actual);
 };
 const verifier=new WslAdmissionVerifier({lane:'source',rootKey:createPublicKey({key:Buffer.from(config.bootstrapPolicy.rootPublicKey,'base64'),format:'der',type:'spki'}),floors:floors.store,
  readCurrentTrust:async()=>readFileSync(config.trustPath,'utf8'),now:Date.now,
@@ -124,14 +122,15 @@ try{
   result={phase:'enrolled',binding,harnessFingerprint,fixtureNamespaceDigest};
  }else{
   const request={role:'qualification',operation:'control',context,policy:admissionPolicy,envelope:input.envelope,subject};
-  const owner=createWslNativeOwner({candidate:record.checkout,runtimeRoot:record.inventory.runtime.root,record,observeScope:async()=>scope(),verifyHarness,
+  const owner=createWslProtectedOwner({verifiedProjection:()=>verifiedProjection,verifyHarness,
    verifyAuthority:async decision=>{
     assert.ok(Date.now()<decision.validUntil);floors.recheck();
     // Keep the actual committed host context live between bounded cases. The
     // full verifier remeasures both owners and the candidate before/after suite.
     const current=await inspectHost();assert.ok(!current.recoveryRequired);equal(current.active,enrolled);
    }});
-  result=await runWslNativeSuite({verifier,request,record,owner});
+  try{result=await runWslNativeSuite({verifier,request,record,owner});}
+  finally{await owner.abort();}
  }
  if(input.operation==='run'){
   const output=join(config.work,'native-result-'+randomUUID()+'.json'),bytes=JSON.stringify(result);

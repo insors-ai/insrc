@@ -194,6 +194,9 @@ test('Private Secret Service confirms real credential overwrite and service clos
    await sdk.setPassword(service,account,value);
    process.stderr.write('Error: credential fixture failed at create; cleanup confirmed\\n'+value+'\\n');
    process.exit(19);
+  },async deletePassword(service,account){
+   await sdk.deletePassword(service,account);
+   throw new Error('synthetic rejection after deletion');
   }};
  `);
  const interrupted=mkdtempSync(join(directory,'interrupted-'));chmodSync(interrupted,0o700);
@@ -230,7 +233,8 @@ test('Recorded WSL native suite binds genuine isolated authority every required 
  const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
  assert.equal(proof.qualification,false);
  for(const [path,expected] of Object.entries(proof.sourceHashes)){
-  const retained=['scripts/wsl-native-operations.mjs','scripts/__tests__/fixtures/wsl-native-case-owner.py','scripts/__tests__/fixtures/wsl-native-case-worker.mjs'].includes(path)
+  const retained=['scripts/wsl-native-operations.mjs','scripts/__tests__/fixtures/wsl-native-case-owner.py','scripts/__tests__/fixtures/wsl-native-case-worker.mjs',
+   'scripts/__tests__/fixtures/wsl-native-suite-entry.mjs','scripts/wsl-native-suite.mjs'].includes(path)
    ?join(directory,'s1-t11-frozen-source',path.split('/').at(-1)!):path;
   assert.equal(digest(readFileSync(retained)),expected,retained);
  }

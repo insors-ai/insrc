@@ -112,7 +112,7 @@ export async function runWslNativeOperation(definition,context){
     try{
      await context.recheckCredentialSession();
      const sdk=load();
-     await sdk.deletePassword(context.credentialService,'fixture');
+     try{await sdk.deletePassword(context.credentialService,'fixture');}catch{/* Check absence independently. */}
      if(await sdk.getPassword(context.credentialService,'fixture')!==null)throw new Error();
      await context.recheckCredentialSession();
      result.credential='synthetic-recovery-absence-confirmed';

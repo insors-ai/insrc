@@ -1,5 +1,6 @@
 /** Host/worker recovery bridge. Public projections are observations; every
  * mutation remains in the existing native control/action brokers. */
+import { sameQaGateIdentity } from './qa-queue-gates.js';
 import type { QaIdentity, QaRecoveryControl } from '../../../src/shared/chat-qa.js';
 import type { SessionQueueStore, LeaseClaim } from './chat-queue-store.js';
 import type { QaSessionCapability } from './qa-session-routing.js';
@@ -63,6 +64,9 @@ export function createQaRecoveryBridge(deps: {
   async function project(target: QaViewTarget): Promise<QaRecoveryStateMessage | undefined> {
     const observed = await read(target), record = observed?.record;
     if (!record) return undefined;
+    const gate = store.qa?.read(target.sessionId);
+    if (!sameQaGateIdentity(gate?.identity, record.identity)) return parseQaRecoveryState({ type: 'qa-recovery-state', target, expectedRevision: record.revision,
+      recovery: { status: 'failed', actions: ['check-status','recover-new-chat'], message: 'This saved question does not own the current execution gate. Saved answers are retained. Check status or recover queued text in an independent chat.' } });
     const control = store.qaControls?.read(target.sessionId), nativeState = store.qaControls?.inspectSession(record.identity) ?? 'unknown';
     const savedState = store.qaRecovery?.inspectClosure(observed.head) ?? 'unknown';
     const processState = nativeState === 'live' || savedState === 'unknown' ? nativeState : savedState;
@@ -86,7 +90,12 @@ export function createQaRecoveryBridge(deps: {
       : record.phase === 'pending' ? 'Your answers are waiting. You can cancel this request or recover in an independent chat.'
       : processState === 'unknown' ? 'Agent closure is unconfirmed. No resend is authorized. Check status, stop owned work, or recover in an independent chat.'
       : processState === 'live' ? 'Agent work is still running. Stop does not authorize resending the decision.' : 'The saved decision is retained. Recovery requires an explicit action.';
+    const queueAttempt = record.terminal ? store.qaOutcomes?.read(qaOutcomeKey(record.identity, record.terminal.resolutionId))?.attemptId : undefined;
+    const savedAttempt = observed.events.filter(e => e.nextAttemptId !== undefined && e.resolutionId === record.terminal?.resolutionId).at(-1)?.nextAttemptId;
+    const expectedAttemptId = record.delivery?.state === 'running' || record.delivery?.state === 'launch-intent' ? record.delivery.attemptId
+      : record.delivery?.state === 'blocked' ? savedAttempt ?? queueAttempt : undefined;
     return parseQaRecoveryState({ type: 'qa-recovery-state', target, expectedRevision: record.revision,
+      ...(expectedAttemptId !== undefined ? { expectedAttemptId } : {}),
       recovery: { status, actions, message, ...(active ? { recoveryId: active.token.recoveryId, controlEpoch: active.token.epoch } : {}) } });
   }
   return Object.freeze({
@@ -100,9 +109,12 @@ export function createQaRecoveryBridge(deps: {
           if (!current || !sameQaTarget(current, action.target)) return refused();
           // Fresh head/revision validation occurs again inside the broker. This
           // precheck protects host-provided configuration and observational paths.
-          const observed = await read(action.target), record = observed?.record;
+          const observed = await read(action.target).catch(() => undefined), record = observed?.record;
           const latest = observer.current(action.target);
-          if (!latest || !sameQaTarget(latest, action.target) || !record) return refused();
+          if (!latest || !sameQaTarget(latest, action.target)) return refused();
+          // Opening an independent selector has no canonical/provider effect.
+          // A damaged head must not block the current source-view escape.
+          if (!record || !observed) return action.action === 'recover-new-chat' ? { ...refused(), status: 'settled' as const } : refused();
           const attempt = record.terminal ? store.qaOutcomes?.read(qaOutcomeKey(record.identity, record.terminal.resolutionId))?.attemptId : undefined;
           const savedAttempt = observed.events.filter(e => e.nextAttemptId !== undefined && e.resolutionId === record.terminal?.resolutionId).at(-1)?.nextAttemptId;
           if (!parseQaRecoverAction(action, { target: latest, record, blockedAttemptId: savedAttempt ?? attempt })) return refused();

@@ -67,6 +67,40 @@ async function fixture(native?: 'success' | 'stop' | 'permission') {
   const command = async (action: string, recoveryId: string) => { const record = (await f.bind.read(f.identity))!; return { type: 'qa-recover', target: { ...f.identity, viewGeneration: generation }, expectedRevision: record.revision, recoveryId, action, resolutionId: record.terminal!.resolutionId }; };
   return { ...f, host, posted, providers: served, command, send, requests, input, setCwd(value: string) { cwd = value; }, get worker() { return worker!; }, get starts() { return starts; }, diagnostic() { const row = f.raw.prepare('SELECT restart_selection_json,restart_preparation_json,result_json FROM qa_controls WHERE current_session_id=?').get('chat'); return JSON.stringify({ starts, initializations, requests: requests.length, initializationError, control: f.a.qaControls!.read('chat')?.phase, row }); }, release() { writeFileSync(release, 'exit'); }, flushTimers() { const pending = [...timers.values()]; timers.clear(); for (const run of pending) run(); }, get generation() { return generation; }, get runs() { return runs; }, get decisions() { return decisions; }, async closeAll() { writeFileSync(release, 'cleanup'); await Promise.all(exits); host.dispose(); timers.clear(); await new Promise(resolve => setTimeout(resolve, 20)); f.close(); } };
 }
+async function overlappingTransfers() {
+  const f = await qaProducerFixture(); let releaseFirst!: () => void, releaseSecond!: () => void;
+  const firstWait = new Promise<void>(resolve => { releaseFirst = resolve; }), secondWait = new Promise<void>(resolve => { releaseSecond = resolve; });
+  let firstReady = false, secondReady = false, firstReturned = false, current = '', generation = 0, receive: ((m: unknown) => void) | undefined, calls = 0;
+  let host: ReturnType<typeof createChatPanelHost> | undefined;
+  try {
+    f.coordinator.hooks.event({ ...f.candidate, canonical: '{}' }); f.coordinator.hooks.event(f.terminal); await f.exit(); assert.equal(await f.coordinator.settle({ kind: 'done' }), 'attention');
+    assert.ok(f.a.enqueue({ key: 'chat::third', sessionId: 'chat', turnId: 'third', windowKey: 'A', origin: 'typed', text: 'second selected text', attachments: [] }).ok);
+    const fallback = createFileChatSessionStore({ root: f.fallbackRoot, lockRoot: join(f.home, 'chat-file-locks'), repoKey: f.scope.repoKey });
+    const channel: ChatPanelChannel = { setHtml() {}, postMessage(m) { if (m.payload.type === 'session-restored') { current = m.payload.sessionId; generation = m.payload.viewGeneration ?? 0; } }, onMessage(fn) { receive = fn; }, onDidDispose() {}, reveal() {}, dispose() {} };
+    host = createChatPanelHost({ createPanel: () => channel, store: createMergedChatSessionStore(f.sessions, fallback), qaRepoKey: f.scope.repoKey, cwd: () => f.workspaceRoot,
+      providers: { available: ['codex'], get: () => ({ async *run() { calls++; }, async *resume() { calls++; }, cancel() {}, decide() { calls++; return { delivered: false }; }, capabilities: { resume: true } }) },
+      queue: runner => {
+        const worker = createSessionQueueWorker({ store: f.a, claim: f.owner, runner, now: () => Date.now(), timers: { setTimeout: () => 0, clearTimeout() {} }, qaAdmission: { intent: () => undefined, capability: f.sessions.qa! } });
+        return { ...worker, async recoverNewChat(repo, command) {
+          const result = await worker.recoverNewChat!(repo, command); assert.equal(result?.kind, 'committed');
+          if (command.recoveryId === 'older-transfer') { firstReady = true; await firstWait; firstReturned = true; }
+          else { secondReady = true; await secondWait; }
+          return result;
+        } };
+      },
+    });
+    host.open(); receive?.({ v: 1, payload: { type: 'open-chat', chatId: 'chat' } });
+    const selected = f.a.qaTransfers!.select('chat').map(({ seq, hash }) => ({ seq, hash })); assert.equal(selected.length, 2);
+    const command = { type: 'qa-transfer', target: { ...f.scope, viewGeneration: generation } };
+    receive?.({ v: 1, payload: { ...command, recoveryId: 'older-transfer', selected: [selected[0]] } }); await qaWait(() => firstReady, 'first exact transfer receipt held before view switch');
+    receive?.({ v: 1, payload: { ...command, recoveryId: 'newer-transfer', selected: [selected[1]] } }); await qaWait(() => secondReady, 'second disjoint exact transfer receipt held');
+    releaseFirst(); await qaWait(() => firstReturned, 'older receipt returned'); await new Promise(resolve => setImmediate(resolve));
+    assert.equal(current, 'chat', 'older completion cannot switch away from the newer accepted operation');
+    releaseSecond(); const receipt = f.a.qaTransfers!.receipt('newer-transfer')!;
+    await qaWait(() => current === receipt.destinationSessionId, 'latest operation switches only its exact receipt');
+    assert.notEqual(current, f.a.qaTransfers!.receipt('older-transfer')!.destinationSessionId); assert.equal(calls, 0);
+  } finally { releaseFirst(); releaseSecond(); host?.dispose(); await f.close(); }
+}
 async function supersededSourceDiscard() {
   const f = await qaProducerFixture();
   const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v4_writer', () => 1); raw.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(raw as unknown as SqliteDatabase, f.path, f.storageRegistration);
@@ -116,6 +150,7 @@ async function detachedCancellation() {
   } finally { raw.close(); await f.close(); }
 }
 test(titles[0]!, async () => {
+  await overlappingTransfers();
   const f = await fixture();
   try {
     const before = (await f.bind.read(f.identity))!, terminal = qaMetadataJson(before.terminal);
@@ -174,6 +209,44 @@ test(titles[1]!, async () => {
     assert.equal(f.a.qaTransfers!.status('chat', 'foreign'), undefined);
     assert.equal(f.runs, 0); assert.equal(f.decisions, 0);
   } finally { await f.closeAll(); }
+  const blocked = await fixture();
+  try {
+    assert.equal(blocked.a.qaOutcomes!.reconcile(await blocked.observe(), null).kind, 'applied');
+    const reservation = blocked.a.qaDispatch!.claim(await blocked.observe(), blocked.claim); assert.ok(reservation);
+    const attemptId = reservation.token.attemptId;
+    await blocked.transition({ state: 'launch-intent', resolutionId: 'decision', attemptId });
+    assert.equal(blocked.a.qaOutcomes!.reconcile(await blocked.observe(), attemptId).kind, 'applied');
+    assert.equal(blocked.a.qaDispatch!.launch(reservation.token, await blocked.observe()), true);
+    const scope = blocked.a.qaControls!.openExecution({ sessionId: 'chat', epoch: reservation.token.epoch, continuationKey: reservation.token.key }); assert.ok(scope); scope.seal();
+    const proof = scope.status().proof; assert.ok(proof); assert.equal(blocked.a.qaDispatch!.closure(reservation.token, proof), true);
+    await blocked.transition({ state: 'blocked', resolutionId: 'decision', reason: 'failed', message: 'failed before native launch' });
+    assert.equal(blocked.a.qaOutcomes!.reconcile(await blocked.observe(), attemptId).kind, 'applied');
+    blocked.send({ type: 'open-chat', chatId: 'chat' });
+    await qaWait(() => blocked.posted.some(m => m.type === 'qa-recovery-state' && m.target.viewGeneration === blocked.generation && m.expectedAttemptId === attemptId), 'blocked attempt is available as bounded command metadata');
+    const status = blocked.posted.filter(m => m.type === 'qa-recovery-state').at(-1);
+    blocked.send({ ...await blocked.command('skip-delivery', 'skip-visible-attempt'), expectedAttemptId: status.expectedAttemptId });
+    await qaWait(async () => (await blocked.bind.read(blocked.identity))?.delivery?.state === 'skipped', 'advertised blocked action executes with projected attempt');
+    assert.equal(blocked.runs, 0); assert.equal(blocked.decisions, 0);
+  } finally { await blocked.closeAll(); }
+  const displaced = await fixture();
+  try {
+    displaced.raw.prepare('UPDATE qa_gates SET identity_json=? WHERE session_id=?').run(qaMetadataJson({ ...displaced.identity, requestId: 'newer-question' }), 'chat');
+    displaced.send(await displaced.command('check-status', 'displaced-gate'));
+    await qaWait(() => displaced.posted.some(m => m.type === 'qa-recovery-state' && /does not own/.test(m.recovery.message)), 'displaced question offers only executable escape actions');
+    assert.deepEqual(displaced.posted.filter(m => m.type === 'qa-recovery-state').at(-1).recovery.actions, ['check-status','recover-new-chat']);
+    assert.equal(displaced.runs, 0); assert.equal(displaced.decisions, 0);
+  } finally { await displaced.closeAll(); }
+  const damaged = await fixture();
+  try {
+    const check = await damaged.command('check-status', 'unreadable-check'), escape = await damaged.command('recover-new-chat', 'unreadable-escape'), skip = await damaged.command('skip-delivery', 'unreadable-skip');
+    writeFileSync(damaged.paths.head, '{became unreadable after display'); damaged.send(check);
+    await qaWait(() => damaged.posted.some(m => m.type === 'qa-recovery-state' && m.recovery.status === 'failed' && /no longer be verified/.test(m.recovery.message)), 'displayed canonical head failure is actionable');
+    const status = damaged.posted.filter(m => m.type === 'qa-recovery-state').at(-1);
+    assert.deepEqual(status.recovery.actions, ['check-status', 'recover-new-chat']);
+    damaged.send(escape); await qaWait(() => damaged.posted.some(m => m.type === 'qa-transfer-state' && m.recoveryId === 'unreadable-escape'), 'unreadable displayed head still opens the independent selector');
+    damaged.send(skip); await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(readFileSync(damaged.paths.head, 'utf8'), '{became unreadable after display'); assert.equal(damaged.runs, 0); assert.equal(damaged.decisions, 0);
+  } finally { await damaged.closeAll(); }
   const uncertain = await fixture();
   try {
     const action = await uncertain.command('skip-delivery', 'uncertain-storage');
@@ -192,6 +265,12 @@ test(titles[1]!, async () => {
     await new Promise(resolve => setTimeout(resolve, 20));
     assert.equal(uncertain.a.qaControls!.read('chat')!.token.epoch, claim.token.epoch);
     assert.deepEqual(await uncertain.bind.read(uncertain.identity), before); assert.equal(uncertain.runs, 0); assert.equal(uncertain.decisions, 0);
+    // Canonical publication can finish before queue/control reconciliation.
+    await uncertain.recover('skip-delivery', action.recoveryId);
+    uncertain.send({ type: 'open-chat', chatId: 'chat' });
+    await qaWait(() => uncertain.posted.some(m => m.type === 'qa-recovery-state' && m.target.viewGeneration === uncertain.generation && m.recovery.recoveryId === action.recoveryId), 'completed canonical group retains its unsettled recovery row');
+    uncertain.send(await uncertain.command('recover-new-chat', 'escape-after-partial-publication'));
+    await qaWait(() => uncertain.posted.some(m => m.type === 'qa-transfer-state' && m.recoveryId === 'escape-after-partial-publication'), 'partial publication retains working independent escape');
   } finally { await uncertain.closeAll(); }
   const native = await fixture('stop');
   try {

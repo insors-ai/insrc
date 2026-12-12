@@ -1,3 +1,4 @@
+import { sameQaGateIdentity } from './qa-queue-gates.js';
 import { createQaDispatcher } from './qa-dispatch-coordinator.js';
 import type { QaDispatchReservation } from './qa-dispatch-ledger.js';
 import { createQaProducerCoordinator } from './qa-producer-coordinator.js';
@@ -108,6 +109,7 @@ export interface ChatQueueSubmission {
 }
 
 export interface ChatQueueWorker {
+  hasUnsettledQaRecovery?(identity: QaIdentity): boolean;
   bindQaRecovery?(current: (identity: QaIdentity) => QaViewTarget | undefined): QaRecoveryHostPort;
   /** Private host path; present only on qualified protected Q&A workers. */
   recoverNewChat?(repoKey: string, command: QaTransferCommand): Promise<QaTransferDestinationResult | undefined>;
@@ -723,7 +725,12 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   schedule();
   return {
     ...queueCommands(store, claim, deps.newTurnId ?? randomUUID, listeners, () => disposed, schedule, log),
-    ...(recoveryBridge ? { bindQaRecovery: recoveryBridge.bindHost } : {}),
+    ...(recoveryBridge ? { bindQaRecovery: recoveryBridge.bindHost, hasUnsettledQaRecovery(identity: QaIdentity) {
+      try {
+        const control = store.qaControls?.read(identity.sessionId);
+        return !!control && sameQaGateIdentity(control.action.target, identity) && !['settled','failed'].includes(control.phase);
+      } catch { return true; } // Unknown custody keeps the recovery escape visible.
+    } } : {}),
     ...(transferPreparer ? { async recoverNewChat(repoKey: string, command: QaTransferCommand) {
       if (disposed || repoKey !== store.qaTransfers!.repoKey) return undefined;
       store.presence(claim);

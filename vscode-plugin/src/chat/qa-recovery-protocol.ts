@@ -21,7 +21,7 @@ export interface QaRecoverAction {
 }
 export interface QaRecoveryStateMessage {
   readonly type: 'qa-recovery-state'; readonly target: QaViewTarget;
-  readonly expectedRevision: number; readonly recovery: QaRecoveryView;
+  readonly expectedRevision: number; readonly expectedAttemptId?: string | undefined; readonly recovery: QaRecoveryView;
 }
 /** Independent recovery is scoped to the source chat view, including when a
  * corrupt head cannot supply a canonical question identity. Selection is explicit. */
@@ -60,7 +60,7 @@ const control = Type.Union((['retry-delivery', 'skip-delivery', 'restart-session
 export const QA_RECOVER_ACTION_SCHEMA = object({ type: Type.Literal('qa-recover'), target: QA_VIEW_TARGET_SCHEMA,
   expectedRevision: revision, recoveryId: id(256), action: control, resolutionId: optional(id(256)), expectedAttemptId: optional(id()) });
 export const QA_RECOVERY_STATE_SCHEMA = object({ type: Type.Literal('qa-recovery-state'), target: QA_VIEW_TARGET_SCHEMA,
-  expectedRevision: revision, recovery: object({ status: Type.Union((['available', 'checking', 'stopping', 'saving', 'failed'] as const).map(v => Type.Literal(v))),
+  expectedRevision: revision, expectedAttemptId: optional(id()), recovery: object({ status: Type.Union((['available', 'checking', 'stopping', 'saving', 'failed'] as const).map(v => Type.Literal(v))),
     actions: Type.Array(control, { maxItems: 7, uniqueItems: true }), message: Type.String({ maxLength: 8192 }), recoveryId: optional(id(256)), controlEpoch: optional(id()) }) });
 const ajv = new Ajv({ strict: true, allErrors: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
 const actionShape = ajv.compile<QaRecoverAction>(QA_RECOVER_ACTION_SCHEMA);

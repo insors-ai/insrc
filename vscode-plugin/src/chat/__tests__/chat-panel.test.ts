@@ -9619,3 +9619,78 @@ test('ISSUE-516707441b5dc636 t2: the detached observer checkpoint carries starte
     await rmrf(root);
   }
 });
+
+/** ISSUE-516707441b5dc636: an adapter the test feeds one event at a time. */
+function pushAdapter(): { adapter: StreamAdapter; push: (ev: TurnEvent) => void } {
+  const queue: TurnEvent[] = [];
+  let wake: (() => void) | undefined;
+  return {
+    push: (ev) => { queue.push(ev); wake?.(); },
+    adapter: {
+      async *run(): AsyncIterable<TurnEvent> {
+        for (;;) {
+          while (queue.length === 0) await new Promise<void>((r) => { wake = r; });
+          const ev = queue.shift()!;
+          yield ev;
+          if (ev.kind === 'done') return;
+        }
+      },
+      cancel: () => {},
+      decide: () => ({ delivered: true }),
+      capabilities: { resume: true },
+    },
+  };
+}
+
+function progressPosts(fc: ReturnType<typeof fakeChannel>): { label?: string }[] {
+  return fc.posted.filter((m) => m.payload.type === 'turn-progress').map((m) => ((m.payload as { progress?: { label?: string } | null }).progress ?? {}));
+}
+
+test('ISSUE-516707441b5dc636 t5: chat-panel tool-progress adds no transcript row and same-description heartbeats save once', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  let saves = 0;
+  const save = store.save.bind(store);
+  store.save = (s, opts) => { saves++; save(s, opts); };
+  const fed = pushAdapter();
+  const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: fed.adapter }, ['claude']), store, cwd: () => '/repo' });
+  host.open();
+  fc.send(env('submit-turn', { text: 'x' }));
+  const tp = (elapsedMs: number): TurnEvent => ({ kind: 'tool-progress', turnId: 't1', callId: 'toolu_1', state: 'running', elapsedMs, description: 'Load the model' });
+  fed.push({ kind: 'tool-call', turnId: 't1', tool: 'Bash', command: 'sleep 600', callId: 'toolu_1' });
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'tool-call'));
+  fed.push(tp(30_000));
+  await waitFor(() => progressPosts(fc).some((p) => p.label === 'Load the model'));
+  const id = store.list()[0]!.id;
+  const rowsBefore = store.get(id)!.transcript.length;
+  const savesAfterFirst = saves;
+  fed.push(tp(60_000));
+  fed.push(tp(90_000));
+  await waitFor(() => turnEvents(fc).filter((e) => e.kind === 'tool-progress').length === 3);
+  assert.equal(saves, savesAfterFirst, 'a heartbeat repeating the description saves nothing');
+  assert.equal(progressPosts(fc).filter((p) => p.label === 'Load the model').length, 1, 'and posts no further turn-progress');
+  assert.equal(store.get(id)!.transcript.length, rowsBefore, 'no transcript row is added for progress');
+  assert.equal(JSON.stringify(store.get(id)!.progress).includes('90000'), false, 'elapsed time never enters SessionProgress');
+  fed.push({ kind: 'done', turnId: 't1', ok: true });
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+});
+
+test('ISSUE-516707441b5dc636 t5: chat-panel new tool description updates the turn progress label', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  const fed = pushAdapter();
+  const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: fed.adapter }, ['claude']), store, cwd: () => '/repo' });
+  host.open();
+  fc.send(env('submit-turn', { text: 'x' }));
+  fed.push({ kind: 'tool-progress', turnId: 't1', callId: 'a', state: 'running', description: 'Download the model' });
+  await waitFor(() => progressPosts(fc).some((p) => p.label === 'Download the model'));
+  fed.push({ kind: 'tool-progress', turnId: 't1', callId: 'b', state: 'running', description: 'Measure memory use' });
+  await waitFor(() => progressPosts(fc).some((p) => p.label === 'Measure memory use'));
+  const id = store.list()[0]!.id;
+  assert.equal(readTurnProgress(store.get(id)!)?.label, 'Measure memory use', 'the saved turn label follows the latest description');
+  assert.equal(readTurnProgress(store.get(id)!)?.phase, 'working');
+  fed.push({ kind: 'tool-progress', turnId: 't1', callId: 'b', state: 'completed' });
+  fed.push({ kind: 'done', turnId: 't1', ok: true });
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  assert.equal(progressPosts(fc).filter((p) => p.label === 'Measure memory use').length, 1, 'a completed progress does not change the label');
+});

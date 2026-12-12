@@ -3659,6 +3659,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   function appendEvent(s: ChatSession, ev: TurnEvent, info = false): number | undefined {
     const progress = readTurnProgress(s);
+    // ISSUE-516707441b5dc636: a running tool's description becomes the turn label. setTurnProgress
+    // reports no change for a repeated description, so a heartbeat neither saves nor posts again;
+    // its elapsed time never enters SessionProgress (the webview times each row itself).
+    if (progress?.turnId === ev.turnId && ev.kind === 'tool-progress' && ev.state === 'running' && ev.description !== undefined && ev.description !== '') {
+      if (setTurnProgress(s, { ...progress, phase: 'working', label: ev.description, turnEpoch: s.progressTurnEpoch ?? 0 })) {
+        trySave(s);
+        if (s === session) post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: ev.turnId }, progress: readTurnProgress(s) ?? null });
+      }
+    }
     if (progress?.turnId === ev.turnId && (ev.kind === 'status' || ev.kind === 'approval-request' || ev.kind === 'selection-request')) {
       const phase = ev.kind === 'status' ? 'working' : ev.kind === 'approval-request' ? 'waiting-approval' : 'waiting-choice';
       const label = ev.kind === 'status' ? markerFor(ev)?.label : undefined;

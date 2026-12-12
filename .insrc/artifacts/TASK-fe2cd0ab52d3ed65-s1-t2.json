@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0b41c994-ffa1-414f-9bcf-ad0cb1d9427f",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.218Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Create and verify the protected execution view",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2b636105a2efb518ed634dba44707c8af7966cd9474a9de1595c1ea0c09b65e6",
+        "at": "2026-12-12T15:06:02.218Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.219Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Create and verify the protected execution view",
+    "summary": "Project independent candidate, official runtime, harness and declared platform baseline files into the closed read-only view. Record exact byte correspondence, link topology, safe metadata and protected identities.",
+    "size": "L",
+    "order": 2,
+    "acceptanceChecks": [
+      "The immutable copy matches the admitted logical inventory and revised harness fingerprint.",
+      "Cases receive only the protected view and owned noexec ext4 fixture. Source drift and unexplained images make the run unavailable.",
+      "Independent backing inodes have no writable alias or source hardlink. Verify protections from the enrolled execution identity."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Protected view byte correspondence, write rejection and dependency resolution"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

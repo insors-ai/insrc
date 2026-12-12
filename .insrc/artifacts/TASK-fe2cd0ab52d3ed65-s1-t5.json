@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8f6d9ed1-7efc-4ef3-b092-4591ac1b9c85",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.227Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Retain original fixture authority through export and disposal",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "73f89bd247690b93dedcef9983b6722ac15a73d5bbd45c5594ffd5ed533a2ce9",
+        "at": "2026-12-12T15:06:02.227Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.229Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Retain original fixture authority through export and disposal",
+    "summary": "Keep the original parent and run handles live across actor closure, durable evidence export, original-run disposal and terminal settlement. Bind acknowledgements to the current run and exact evidence bytes.",
+    "size": "L",
+    "order": 5,
+    "acceptanceChecks": [
+      "Disposal follows actor closure, genuine context recheck and durable export acknowledgement.",
+      "Replacement, lost ownership or mismatched acknowledgement refuses disposal. Unrelated data stays intact and actual partial progress is reported.",
+      "Identity mismatch preserves unrelated data and yields no success receipt. Interruption records retained or partial disposition."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Original fixture identity, export acknowledgement and confined disposal"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-00727a87-a532-4f7c-991c-63d2a0dd615e",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.224Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify credential overwrite and failure cleanup",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e7aaebafb57d38bf28a291aceb3f5f789fc7b64bbe26711271fa58c94d6d4e1b",
+        "at": "2026-12-12T15:06:02.224Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.225Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify credential overwrite and failure cleanup",
+    "summary": "Exercise a distinct second synthetic value on the same service and account, verify read-back, then delete and confirm absence within the isolated service session.",
+    "size": "S",
+    "order": 4,
+    "acceptanceChecks": [
+      "Real Secret Service evidence confirms creation, overwrite, read-back, deletion and absence.",
+      "Failed mutation paths attempt cleanup and accurately report its outcome. Evidence contains no secret values."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Isolated credential overwrite, absence verification and failure cleanup"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

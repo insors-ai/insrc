@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-74ec5c7d-56f9-4140-a15c-1a4c11b8978c",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.220Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Integrate native actor and image accounting",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "7f3deb62db0002f91bc5da2785b0483cfdb67fa1ee686e470677be271466279c",
+        "at": "2026-12-12T15:06:02.220Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.222Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integrate native actor and image accounting",
+    "summary": "Run the fixed case plan through the protected view as the enrolled user. Account for actual executable images across addons, shared libraries, helper processes and services, including short-lived actors, and prove process closure.",
+    "size": "L",
+    "order": 3,
+    "acceptanceChecks": [
+      "All expected protected identities correlate to their owned actors. Unknown identities or incomplete accounting fail qualification.",
+      "Every required case has an outcome, and kernel observations prove service and descendant closure."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Owned process image accounting and kernel closure"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

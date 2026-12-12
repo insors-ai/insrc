@@ -1,0 +1,35 @@
+{
+  "jobId": "72c7c1a2-f9e2-4b03-a68d-cea81f73ce91",
+  "stage": "qualification-supervisor-readiness",
+  "distro": "Ubuntu-24.04",
+  "enrolledUid": {
+    "exitCode": 0,
+    "elapsedMs": 3040,
+    "stdout": "1000\n",
+    "stderr": ""
+  },
+  "homeFilesystem": {
+    "exitCode": 0,
+    "elapsedMs": 136,
+    "stdout": "ext4   25ef17cb-dec0-4300-8963-3125d0105379\n",
+    "stderr": ""
+  },
+  "kernel": {
+    "exitCode": 0,
+    "elapsedMs": 124,
+    "stdout": "6.18.58.1-microsoft-standard-WSL2\n",
+    "stderr": ""
+  },
+  "privateNamespace": {
+    "exitCode": 0,
+    "elapsedMs": 434,
+    "stdout": "Uid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nGroups:\t \nNSpid:\t1\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nNoNewPrivs:\t1\n",
+    "stderr": ""
+  },
+  "privilegedCapabilities": {
+    "exitCode": 0,
+    "elapsedMs": 158,
+    "stdout": "Uid:\t0\t0\t0\t0\nCapEff:\t000001ffffffffff\n",
+    "stderr": ""
+  }
+}

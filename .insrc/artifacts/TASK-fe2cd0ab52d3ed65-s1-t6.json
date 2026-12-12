@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ebeb8ab3-ee62-46ca-8cf1-2ed9fa4c605e",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.231Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Validate the corrected harness and versioned evidence",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "054d02cf554b31a23186e9ad98e76171f8c9babb9e7006a483db7ca11cdbe338",
+        "at": "2026-12-12T15:06:02.231Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.234Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Validate the corrected harness and versioned evidence",
+    "summary": "Verify defensive invariants through the owned coordinator, including protected-view identity, persistent execution accounting, live disposal confinement, export order and credential failure handling. Keep historical evidence readable under its original guarantees.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Defensive checks use owned fresh fixtures and require explicit refusal or preservation at the relevant boundary.",
+      "Existing qualification, inventory and evidence checks pass, with applicable Linux and macOS compatibility recorded."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Qualification compatibility, historical evidence and diagram consistency"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

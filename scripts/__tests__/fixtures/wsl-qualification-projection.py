@@ -219,8 +219,21 @@ def mount_command(program, *arguments, pass_fds=()):
     )
 
 
+def prepare_null_device(backing_root):
+    os.mkdir("dev", 0o755, dir_fd=backing_root)
+    with parent_descriptor(backing_root, "dev/null") as (parent, name):
+        os.close(os.open(name, WRITE_NEW, 0o000, dir_fd=parent))
+        os.fchmod(parent, 0o555)
+
+
+def verify_null_device(info):
+    if (not stat.S_ISCHR(info.st_mode) or info.st_uid != 0
+            or (os.major(info.st_rdev), os.minor(info.st_rdev)) != (1, 3)):
+        raise ValueError("expected the Linux null device")
+
+
 @contextmanager
-def mount_protected_projection(backing_root, mountpoint, fixture_root):
+def mount_protected_projection(backing_root, mountpoint, fixture_root, *, null_device=False):
     """Mount the frozen tree and the owned fixture in a private mount namespace.
 
     The caller owns namespace creation and all three directory descriptors.
@@ -262,6 +275,25 @@ def mount_protected_projection(backing_root, mountpoint, fixture_root):
                       f"/proc/self/fd/{fixture_root}", data_mount, pass_fds=(fixture_root,))
         mounted.append(data_mount)
         mount_command("/usr/bin/mount", "-o", "remount,bind,rw,noexec,nosuid,nodev", data_mount)
+        if null_device:
+            # D-Bus opens /dev/null at startup. Expose only this inert device
+            # through its held descriptor and a separate noexec/nosuid mount.
+            null_mount = f"{view_path}/dev/null"
+            source = os.open("/dev/null", os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
+            try:
+                source_info = os.fstat(source)
+                verify_null_device(source_info)
+                mount_command("/usr/bin/mount", "--no-canonicalize", "--bind",
+                              f"/proc/self/fd/{source}", null_mount, pass_fds=(source,))
+                mounted.append(null_mount)
+                mount_command("/usr/bin/mount", "-o", "remount,bind,ro,nosuid,noexec,dev", null_mount)
+                flags = os.statvfs(null_mount).f_flag
+                required = os.ST_RDONLY | os.ST_NOSUID | os.ST_NOEXEC
+                if (flags & required != required or flags & os.ST_NODEV
+                        or not os.path.samestat(os.stat(null_mount, follow_symlinks=False), source_info)):
+                    raise ValueError("protected null-device binding changed")
+            finally:
+                os.close(source)
         view_flags = os.statvfs(view_path).f_flag
         data_flags = os.statvfs(data_mount).f_flag
         view_required = os.ST_RDONLY | os.ST_NOSUID | os.ST_NODEV
@@ -359,6 +391,10 @@ def verify_protected_tree(root, correspondence):
                                 raise ValueError("sealed projection file bytes differ")
                 finally:
                     os.close(image)
+            elif row["kind"] == "null-device":
+                if logical != "dev/null" or row.get("major") != 1 or row.get("minor") != 3:
+                    raise ValueError("sealed null-device declaration differs")
+                verify_null_device(os.stat(name, dir_fd=fd, follow_symlinks=False))
             elif row["kind"] != "owned-mount":
                 raise ValueError("unknown sealed projection entry")
 

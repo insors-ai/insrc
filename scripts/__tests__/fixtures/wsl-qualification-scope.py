@@ -145,10 +145,14 @@ def open_qualification_scope(request, trusted, export_to_host):
             for needed in ("proc", "fixtures"):
                 os.mkdir(needed, 0o755, dir_fd=destination)
 
+            prepare_null_device(destination)
             image_table, image_handles = [], []
             correspondence = [{"path":label,"kind":"directory"} for label in (
-                "candidate","runtime","harness","proc")]
-            correspondence.append({"path":"fixtures","kind":"owned-mount"})
+                "candidate","runtime","harness","proc","dev")]
+            correspondence.extend((
+                {"path":"fixtures","kind":"owned-mount"},
+                {"path":"dev/null","kind":"null-device","major":1,"minor":3},
+            ))
             os.chmod(backing / "proc", 0o555)
             try:
                 for prefix, view_fd, rows in projections:
@@ -179,7 +183,7 @@ def open_qualification_scope(request, trusted, export_to_host):
             packed = base64.b64encode(gzip.compress(wire, compresslevel=4, mtime=0)).decode()
             safe_to_remove_stage = False
             with ExitStack() as mounts:
-                view = mounts.enter_context(mount_protected_projection(destination,target,data))
+                view = mounts.enter_context(mount_protected_projection(destination,target,data,null_device=True))
                 view_handle = os.open(view, DIRECTORY)
                 try:
                     verify_protected_tree(view_handle, correspondence)

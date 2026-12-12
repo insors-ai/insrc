@@ -555,7 +555,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // ISSUE-1163888072faa9f2: a turn's done/error marker (live or replayed) settles its tool rows, so a
     // call that never got a result can't absorb a later turn's result.
     `register('fallback',function(vm){var cc=vm&&vm.cssClass;` +
-    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)}){PEND=[];endAllRuns();}` +
+    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)}){PEND=[];if(!(vm&&vm.info))endAllRuns();}` +
     `return line(vm&&vm.text!=null?vm.text:'',cc);});` +
     // t4 renderers. user/assistant-text render the plain text through line() (the S003 story
     // adds role differentiation + collapse-by-default via the collapsible primitive). The
@@ -816,7 +816,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // tool row; and a pending tool row whose node was trimmed is dropped, so a later result
     // renders as its own row instead of inside a node that is no longer shown.
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
-    `function withIsolatedPending(fn){var live=PEND;PEND=[];try{return fn();}finally{PEND=live;}}` +
+    `function withIsolatedPending(fn){var live=PEND,runs=LIVE_RUNS;PEND=[];LIVE_RUNS=[];try{return fn();}finally{PEND=live;LIVE_RUNS=runs;if(LIVE_RUNS.length>0&&LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);}}` +
     `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});LIVE_RUNS=LIVE_RUNS.filter(function(r){return nodes.indexOf(r.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
     `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice' : '') + `};}`
   );

@@ -1933,7 +1933,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 234588, bytes: 234699, sha256: '6a01317cf908783e82e49cd08c7620d603cb1311fcbce758750ccebc9175fa64' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
+const CHAT_SHELL_PIN = { chars: 234796, bytes: 234907, sha256: '21fa9e5bf4b15361b8eb97afc3944d16c011f63807dee428976bfffcd129c21c' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});
@@ -2004,4 +2004,15 @@ test('ISSUE-516707441b5dc636 t6: turn end stops a still-running row and replayed
   r.msg({ type: 'session-restored', sessionId: 's1', transcript: [{ role: 'user', text: 'go', at: 't' }, { role: 'marker', text: 'sleep 600', cssClass: 'insrc-term__marker--tool', at: 't' }], firstIndex: 0, total: 2, mode: 'manual' });
   assert.ok(allOf(r.term).some((n) => /insrc-toolrow(\s|$)/.test(String(n.className ?? ''))), 'the replayed tool row is drawn');
   assert.equal(statusChips(r).length, 0, 'a replayed row never shows a running chip');
+});
+
+test('ISSUE-516707441b5dc636 t6: an informational notice during a turn does not end a live running row', () => {
+  const clock = { t: 5_000_000 };
+  const v = runShell({ clock });
+  v.msg({ type: 'user-row', text: 'go', key: 'r0', rowIndex: 0 });
+  v.msg(liveCall('toolu_1', 'sleep 600', 1));
+  v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 'note', ok: true }, info: true });
+  clock.t += 4_000;
+  v.tickIntervals();
+  assert.equal(textOf(statusChips(v)[0]!), '● running · 0:04', 'the notice leaves the live row running');
 });

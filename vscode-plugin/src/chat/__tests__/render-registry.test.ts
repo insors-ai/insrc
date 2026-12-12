@@ -1470,3 +1470,18 @@ test('ISSUE-516707441b5dc636 t6: the running ticker is cleared when no live row 
     globalThis.clearInterval = realClear;
   }
 });
+
+test('ISSUE-516707441b5dc636 t6: rendering an older page (its user and done rows) does not end a live running row, which still shows its final duration when its result pairs', () => {
+  const { reg } = makeRegistry();
+  const vm = reg.toViewModel({ kind: 'tool-call', turnId: 't', tool: 'Bash', command: 'sleep 60', callId: 'live1' } as TurnEvent);
+  (vm as { meta?: Record<string, unknown> }).meta = { ...(vm as { meta?: Record<string, unknown> }).meta, live: true };
+  const row = reg.renderRow(vm)!;
+  reg.withIsolatedPending(() => {
+    reg.renderRow(reg.toViewModel({ role: 'user', text: 'an older question', at: 't' } as TranscriptEntry));
+    reg.renderRow({ kind: 'fallback', text: 'done', cssClass: 'insrc-term__marker--done' } as unknown as RowViewModel);
+  });
+  const chip = findByClass(row, 'insrc-toolrow__status')!;
+  assert.match(chip.textContent, /running/, 'the page load leaves the live row running');
+  reg.renderRow(reg.toViewModel({ kind: 'tool-result', turnId: 't', callId: 'live1', command: 'sleep 60', output: 'ok' } as TurnEvent));
+  assert.match(chip.textContent, /took/, 'its result still ends it with the final duration');
+});

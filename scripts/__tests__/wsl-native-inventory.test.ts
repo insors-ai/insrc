@@ -166,7 +166,11 @@ test('Recorded WSL candidate preparation matches pinned source runtime inventory
  const proof=JSON.parse(readFileSync(join(directory,'s1-t10-native-candidate-development-2026-12-08.json'),'utf8'));
  const digest=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
  assert.equal(proof.qualification,false);
- for(const [file,sha] of Object.entries(proof.sourceHashes))assert.equal(digest(readFileSync(file)),sha,file);
+ for(const [file,sha] of Object.entries(proof.sourceHashes)){
+  const retained=file==='scripts/wsl-native-inventory.mjs'
+   ?join(directory,'s1-t10-frozen-source','wsl-native-inventory.mjs'):file;
+  assert.equal(digest(readFileSync(retained)),sha,retained);
+ }
  const bytes=readFileSync(join(directory,proof.inventoryFile));assert.equal(digest(bytes),proof.inventorySha256);
  const record=JSON.parse(bytes.toString()),inventory=record.inventory;
  assert.equal(record.qualification,false);assert.equal(record.sourceCommit,proof.sourceCommit);

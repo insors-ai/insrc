@@ -380,3 +380,25 @@ said yes to that BUILD. It is distinct from S1. Preserve exact human gate discip
 Native worker/controller are stopped, source/runtime/enrollment state retained,
 only passed synthetic case data was disposed after external export. All current
 changes are records/evidence; measured executable candidate remains a2ffa94b9.
+
+
+### Critical self-review found qualification gaps (2026-12-12)
+
+User requested critical self-review before approval. No approval action was taken.
+T17-CRITICAL-SELF-REVIEW.md records two reproduced HIGH defects: native worker
+pre/post pathname hashing can report completed after alternate initializer bytes
+ran; disposal's independent absolute ancestor opens can delete a substituted
+sibling tree and leave the authorized original while reporting deletion confirmed.
+Local deterministic fault injections used only disposable review fixtures; no
+VM/product data changed. Exact code matches retained T17 worker/disposal bytes.
+Owned review run60e1d437-d848-428a-97ea-22323272195c closed cleanly; source/results/logs
+are retained under evidence/s1-t17-critical-self-review-2026-12-12.
+
+MED: credential fixture has only one setPassword, so it tests create/read/delete
+but does not prove the update behavior previously claimed. Model-check build fix
+itself appears sound. The known circular governance gate is separate from these
+new qualification findings. Hold S1 approval; route fixes through tracked defect /
+approval / build / validate and repeat affected exact-candidate qualification.
+The previous70/70 VM smoke result remains historical and does not cover these
+interleavings or credential update. Do not rewrite historical verdicts or treat
+review notes as source fixes, formal CRs or lifecycle approvals.

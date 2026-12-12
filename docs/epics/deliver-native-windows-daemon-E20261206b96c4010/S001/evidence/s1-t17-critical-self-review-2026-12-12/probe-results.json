@@ -1,0 +1,38 @@
+{
+  "kind": "t17-critical-review-probes-v1",
+  "runId": "60e1d437-d848-428a-97ea-22323272195c",
+  "loaderRace": {
+    "workerExitCode": 0,
+    "observed": "completed",
+    "nativeLoads": [
+      "fixture.node"
+    ],
+    "executedInitializer": "BAD",
+    "expectedInitializer": "GOOD",
+    "originalBytesRestored": true,
+    "unmeasuredLibraryRecorded": true,
+    "method": "Deterministic loader-boundary file-swap interposition; not a timed VM race or a production preload path"
+  },
+  "cleanupRace": {
+    "kind": "t17-review-cleanup-ancestor-race-v1",
+    "interposition": "Replace namespace by symlink after namespace fd pin, before opening anchors by absolute path",
+    "raceInjected": true,
+    "controllerReportedDeletion": true,
+    "authorizedOriginalStillExists": true,
+    "unrelatedSiblingDeleted": true,
+    "allPathsInsideDisposableReviewFixture": true,
+    "scope": "Local deterministic race model; no VM or product data touched"
+  },
+  "logs": {
+    "loader": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/60e1d437-d848-428a-97ea-22323272195c/child-4efa49c3-c197-44b3-b7f2-fa46eb4cef9b.log",
+    "cleanup": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/60e1d437-d848-428a-97ea-22323272195c/child-4265d170-336c-4163-8f0f-5477206756c3.log"
+  },
+  "productOrVmDataTouched": false,
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  }
+}

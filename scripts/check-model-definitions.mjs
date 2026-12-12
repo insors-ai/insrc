@@ -28,6 +28,10 @@ const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? pr
 process.env.INSRC_MODEL_CATALOG_DIR = resolve(arg('--dir') ?? resolve(root, 'src', 'assets', 'models'));
 const modulePath = resolve(arg('--module') ?? resolve(root, 'out', 'daemon', 'model-catalog.js'));
 
+// This structural build check runs before application admission/configuration.
+// Reuse the path-free logger so importing the validator cannot open app state.
+// Set, not defaulted: an inherited daemon/CLI mode must not add those effects.
+process.env.INSRC_MODE = 'probe-worker';
 const { validateModelCatalog } = await import(pathToFileURL(modulePath).href);
 try {
 	const file = validateModelCatalog();

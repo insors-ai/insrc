@@ -54,8 +54,9 @@ const tables = ['messages', 'presence', 'meta', 'session_leases'];
 const trigger = (table: string, op: string) => `CREATE TRIGGER queue_roots_${table}_${op.toLowerCase()} BEFORE ${op.toUpperCase()} ON ${table} BEGIN SELECT insrc_queue_inventory_writer(); END`;
 const normalize = (sql: string) => sql.trim().replace(/\s+/g, ' ');
 const immutable = [
+  "CREATE TRIGGER queue_roots_immutable_insert BEFORE INSERT ON meta WHEN (NEW.key='qa_storage_birth' OR NEW.key GLOB 'qa_storage_host/*') AND EXISTS (SELECT 1 FROM meta WHERE key=NEW.key AND value<>NEW.value) BEGIN SELECT RAISE(ABORT,'immutable storage inventory'); END",
   "CREATE TRIGGER queue_roots_immutable_delete BEFORE DELETE ON meta WHEN OLD.key='qa_storage_birth' OR OLD.key GLOB 'qa_storage_host/*' BEGIN SELECT RAISE(ABORT,'immutable storage inventory'); END",
-  "CREATE TRIGGER queue_roots_immutable_update BEFORE UPDATE ON meta WHEN (OLD.key='qa_storage_birth' OR OLD.key GLOB 'qa_storage_host/*') AND (NEW.key<>OLD.key OR NEW.value<>OLD.value) BEGIN SELECT RAISE(ABORT,'immutable storage inventory'); END",
+  "CREATE TRIGGER queue_roots_immutable_update BEFORE UPDATE ON meta WHEN (OLD.key='qa_storage_birth' OR OLD.key GLOB 'qa_storage_host/*' OR NEW.key='qa_storage_birth' OR NEW.key GLOB 'qa_storage_host/*') AND (NEW.key<>OLD.key OR NEW.value<>OLD.value) BEGIN SELECT RAISE(ABORT,'immutable storage inventory'); END",
 ];
 export function installQaStorageFences(db: SqliteDatabase): void {
   for (const table of tables) for (const op of ['INSERT', 'UPDATE', 'DELETE']) {
@@ -67,6 +68,9 @@ export function installQaStorageFences(db: SqliteDatabase): void {
 export function registerQaStorageFunction(db: SqliteDatabase, path: string, token: QaStorageRegistration): void {
   nativeRegistration(token, path);
   if (!db.function) return fail();
+  // Host admission must survive a power loss independently of later fsynced heads.
+  // NORMAL could lose the registration after physical session files survive.
+  db.exec('PRAGMA synchronous=FULL');
   db.function('insrc_queue_inventory_writer', () => { nativeRegistration(token, path); return 1; });
 }
 /** Called inside the queue's creation/write transaction, before any producer can enter it. */

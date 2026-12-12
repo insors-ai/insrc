@@ -60,6 +60,7 @@ test('protected Q&A schema4 migration preserves ordinary rows and fences open v3
   try {
     assert.throws(() => old.prepare('DELETE FROM presence').run(), /insrc_queue_inventory_writer/, 'pre-feature writers cannot enter a queue tracked from birth');
     registerQaStorageFunction(old as unknown as SqliteDatabase, f.path, f.storageRegistration);
+    assert.equal(old.prepare('PRAGMA synchronous').get()!['synchronous'], 2, 'native registration is durable before physical head writes');
     // Neither caller-selected roots nor a hash-only census can authorize cutover.
     // Every updated head writer must honor the same exclusive admission fence.
     const lockRoot = join(f.home, 'chat-file-locks');
@@ -149,6 +150,10 @@ test('Q&A cutover refuses unproven old hosts and native processes', async () => 
     try {
       assert.throws(() => catalogue.exec("DELETE FROM meta WHERE key GLOB 'qa_storage_host/*'"), /immutable storage inventory/);
       assert.throws(() => catalogue.exec("UPDATE meta SET value='{}' WHERE key GLOB 'qa_storage_host/*'"), /immutable storage inventory/);
+      const entry = catalogue.prepare("SELECT key,value FROM meta WHERE key GLOB 'qa_storage_host/*' LIMIT 1").get()!;
+      assert.throws(() => catalogue.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(entry['key'] as string, '{}'), /immutable storage inventory/, 'REPLACE must not bypass deletion protection when recursive triggers are off');
+      assert.throws(() => catalogue.prepare("UPDATE OR REPLACE meta SET key=?,value='{}' WHERE key='created_by'").run(entry['key'] as string), /immutable storage inventory/, 'an unrelated key cannot replace a registered footprint');
+      assert.equal(catalogue.prepare('SELECT value FROM meta WHERE key=?').get(entry['key'] as string)!['value'], entry['value']);
     } finally { catalogue.close(); }
     const roots = [f.localRoot, f.fallbackRoot, projectChatSessionsRoot(sibling), join(secondProfile, 'chat-sessions', createHash('sha256').update(sibling).digest('hex').slice(0, 16))];
     for (const root of roots) {

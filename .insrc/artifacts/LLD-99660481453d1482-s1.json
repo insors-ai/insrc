@@ -1,0 +1,641 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797053813098-cf3s5d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:41:57.928Z",
+    "epicCreatedAt": "2026-12-12T05:41:57.928Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 296381,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "99660481453d1482",
+    "epicSlug": "redesigned-lld-approved-bugfix-issue-056392991699e275",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797053813098-cf3s5d",
+    "hldEffectiveHash": "99660481453d1482afe437486612234edbb14f94c732069acadba320ad8053ff",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Redesigned LLD for approved bugfix ISSUE-056392991699e275 (supersedes LLD-ef5bf06eac921582-s1, whose self-review found gaps): recover chat turns whose owning window pid was reused after a crash. Owner-host identity for liveTurn and chat lock read by a chat-side reader that needs only boot-qualified start ticks (no cmdline, so kernel-thread pid reuse reads departed) and a time-zone-independent macOS marker.",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c44b60a4c6b4c171467bec6ac52a8e43027bc0555b07d21729fe028b6dc8ac58",
+        "at": "2026-12-12T05:42:01.239Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T05:42:39.164Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "ce0196080b3e503980e5fc3ca05fcd727ce2f701",
+    "questionResolutions": {
+      "qe8c93eb4": {
+        "question": "alt1 (partial): alternative a1's text names the reader 'readOwnerStart', while the contract reshapes the existing defaultIdentityOf instead of adding a new name. Confirm the contract (defaultIdentityOf with injectable deps) is authoritative.",
+        "status": "resolved",
+        "choice": "Contract is authoritative",
+        "rationale": "User approved the LLD after being told the recommendation (keep defaultIdentityOf, per the contract) would be applied.",
+        "resolvedAt": "2026-12-12T05:43:07.331Z"
+      }
+    }
+  },
+  "body": {
+    "summary": {
+      "prose": "A VS Code window that crashes can leave a chat turn marked as owned by its old process id; when that id is later reused by any other process, thread or kernel thread, the turn must be recognised as orphaned and recovered. This Story records each owning window's boot-qualified start marker beside its pid on the turn and the chat lock, and reads markers with a chat-side reader that needs only the process start ticks and boot id on Linux (no command line, so kernel threads are covered) and a UTC start time on macOS (unaffected by time-zone changes). The detached observer, the follow-on-reload gate, Stop and the lock all decide by that marker; records without one keep the legacy pid probe with a bounded idle fallback.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Redesigned LLD for approved bugfix ISSUE-056392991699e275 (supersedes LLD-ef5bf06eac921582-s1, whose self-review found gaps): recover chat turns whose owning window pid was reused after a crash. Owner-host identity for liveTurn and chat lock read by a chat-side reader that needs only boot-qualified start ticks (no cmdline, so kernel-thread pid reuse reads departed) and a time-zone-independent macOS marker."
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "defaultIdentityOf",
+          "signature": "function defaultIdentityOf(pid: number, deps?: { readonly platform?: NodeJS.Platform; readonly readFile?: (path: string) => string; readonly runPs?: (pid: number) => string; readonly probe?: (pid: number) => 'present' | 'absent' | 'unknown' }): string | undefined",
+          "parameters": [
+            {
+              "name": "pid",
+              "type": "number",
+              "purpose": "The owner window's process id to read the start marker of",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "object",
+              "purpose": "Test seams: platform, sync file reader, ps runner (darwin, run with TZ=UTC and LC_ALL=C), and a kill(0) presence probe",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "string | undefined",
+            "meaning": "The boot-qualified start marker 'linux:<boot_id>:<ticks>' or 'darwin-utc:<lstart in UTC>'; undefined only when the pid is positively absent or a zombie"
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "pid is not a positive safe integer"
+            },
+            {
+              "type": "Error",
+              "condition": "Linux: /proc/<pid>/stat unreadable for a reason other than ENOENT, unparsable, boot_id empty/unreadable, or the start ticks changed between the two stat reads"
+            },
+            {
+              "type": "Error",
+              "condition": "darwin: ps output unparsable while the presence probe does not report absent"
+            },
+            {
+              "type": "Error",
+              "condition": "any other platform (identity unsupported)"
+            }
+          ],
+          "preconditions": [
+            "Chat-side only: never used to authorise a signal; the daemon's readProcessIdentity in src/shared/daemon-process.ts is not changed or called"
+          ],
+          "postconditions": [
+            "Linux: never reads /proc/<pid>/cmdline, so a kernel thread or a thread id yields a marker (its own start ticks) instead of throwing",
+            "Linux marker format is byte-identical to the one the superseded build recorded, so existing records stay valid",
+            "darwin marker carries the distinct 'darwin-utc:' prefix and is independent of the system time zone"
+          ]
+        },
+        {
+          "name": "parseOwnerIdentity",
+          "signature": "function parseOwnerIdentity(value: string | null | undefined): { readonly pid: number; readonly startedAt: string } | undefined",
+          "parameters": [
+            {
+              "name": "value",
+              "type": "string | null | undefined",
+              "purpose": "A recorded owner identity '<pid>@<startedAt>'",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ pid, startedAt } | undefined",
+            "meaning": "The bound pid and start marker; undefined for a missing or malformed value, or a start marker whose kind this reader never produces (anything other than 'linux:<boot>:<ticks>' or 'darwin-utc:<...>', e.g. a 'darwin:' local-time marker from the superseded build)"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "An unusable identity makes every consumer take the legacy path (bare probe, observer idle fallback), never the identity path"
+          ]
+        },
+        {
+          "name": "captureOwnerIdentity",
+          "signature": "function captureOwnerIdentity(pid: number, warn: (message: string) => void, identityOf?: (pid: number) => string | undefined): string | undefined",
+          "parameters": [
+            {
+              "name": "pid",
+              "type": "number",
+              "purpose": "This window's pid (process.pid)",
+              "optional": false
+            },
+            {
+              "name": "warn",
+              "type": "(message: string) => void",
+              "purpose": "Logs one warning when the identity cannot be read",
+              "optional": false
+            },
+            {
+              "name": "identityOf",
+              "type": "(pid: number) => string | undefined",
+              "purpose": "Reader; defaults to defaultIdentityOf",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "string | undefined",
+            "meaning": "'<pid>@<marker>', or undefined (with one warning) when unreadable"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Unchanged contract; now backed by the chat-side reader"
+          ]
+        },
+        {
+          "name": "processAliveCheck",
+          "signature": "function processAliveCheck(isAlive: (pid: number) => boolean, startTimeOf: (pid: number) => number | undefined, identityOf?: (pid: number) => string | undefined): (pid: number, startedAt?: number, identity?: string) => boolean",
+          "parameters": [
+            {
+              "name": "isAlive",
+              "type": "(pid: number) => boolean",
+              "purpose": "Bare presence probe",
+              "optional": false
+            },
+            {
+              "name": "startTimeOf",
+              "type": "(pid: number) => number | undefined",
+              "purpose": "CLI start-tick reader",
+              "optional": false
+            },
+            {
+              "name": "identityOf",
+              "type": "(pid: number) => string | undefined",
+              "purpose": "Owner marker reader (defaultIdentityOf in production)",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "(pid, startedAt?, identity?) => boolean",
+            "meaning": "With a usable identity bound to the same pid: alive iff the current marker equals the recorded one; departed when absent or different; alive when the read throws. Otherwise exactly the previous behaviour"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Usability of the identity is decided by parseOwnerIdentity, so a superseded 'darwin:' marker takes the legacy path"
+          ]
+        },
+        {
+          "name": "ownerStillLive",
+          "signature": "const ownerStillLive: (isAlive: (pid: number, startedAt?: number, identity?: string) => boolean, s: ChatSession, live: LiveTurn) => boolean",
+          "parameters": [
+            {
+              "name": "isAlive",
+              "type": "identity-aware liveness",
+              "purpose": "processAliveCheck result",
+              "optional": false
+            },
+            {
+              "name": "s",
+              "type": "ChatSession",
+              "purpose": "For lastActivityAt (idle fallback)",
+              "optional": false
+            },
+            {
+              "name": "live",
+              "type": "LiveTurn",
+              "purpose": "The detached turn",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "meaning": "Retained from the built design: identity path when usable; else bare probe, released once the CLI is verifiably gone and the chat idle for 2 x observerTimerMs"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Unchanged"
+          ]
+        },
+        {
+          "name": "withOwner",
+          "signature": "function withOwner(live: LiveTurn, hostPid: number, hostStartedAt: string | undefined): LiveTurn",
+          "parameters": [
+            {
+              "name": "live",
+              "type": "LiveTurn",
+              "purpose": "Turn being claimed",
+              "optional": false
+            },
+            {
+              "name": "hostPid",
+              "type": "number",
+              "purpose": "Claiming window pid",
+              "optional": false
+            },
+            {
+              "name": "hostStartedAt",
+              "type": "string | undefined",
+              "purpose": "Claiming window identity",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "LiveTurn",
+            "meaning": "Retained: owner set, stale identity dropped"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Unchanged"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "LiveTurn",
+        "change": "field-add",
+        "details": "Retained from the built design: optional ownerHostStartedAt '<pid>@<marker>' written and cleared with ownerHostPid. Marker kinds accepted: 'linux:<boot_id>:<ticks>', 'darwin-utc:<lstart UTC>'. A 'darwin:' marker written by the superseded build is treated as absent.",
+        "schemaDiff": "+ ownerHostStartedAt?: string | undefined",
+        "callSites": [
+          "vscode-plugin/src/chat/session-store.ts:313",
+          "vscode-plugin/src/chat/turn-lifecycle.ts:225-233",
+          "vscode-plugin/src/chat/turn-lifecycle.ts:627",
+          "vscode-plugin/src/chat/chat-panel.ts:863-886"
+        ]
+      },
+      {
+        "entity": "LockFileRecord",
+        "change": "field-add",
+        "details": "Retained: optional hostStartedAt '<pid>@<marker>' (null on legacy locks); holderAlive judges a host-only holder by it. Same accepted marker kinds as LiveTurn.",
+        "schemaDiff": "+ hostStartedAt?: string | null | undefined",
+        "callSites": [
+          "vscode-plugin/src/chat/session-lock.ts:440"
+        ]
+      },
+      {
+        "entity": "owner start marker",
+        "change": "invariant-change",
+        "details": "The marker is now produced by the chat-side defaultIdentityOf instead of readProcessIdentity: Linux keeps the same format but no longer requires a command line; darwin changes from 'darwin:<local lstart>' to 'darwin-utc:<UTC lstart>'.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-queue-setup.ts:81-83",
+          "vscode-plugin/src/extension.ts:1020-1021"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Linux /proc/<pid>/stat cannot be read for a reason other than ENOENT (EACCES under a hidepid mount, EIO)",
+          "detection": "defaultIdentityOf's readFile throws an errno other than ENOENT",
+          "response": "defaultIdentityOf rethrows; processAliveCheck catches and answers alive; captureOwnerIdentity warns once and records no identity",
+          "userImpact": "Never steals from a possibly live window; a crashed owner may stay blocked until the legacy fallback (observer) applies",
+          "recoverable": true
+        },
+        {
+          "scenario": "Linux boot_id unreadable or empty",
+          "detection": "readFile of /proc/sys/kernel/random/boot_id throws or returns blank",
+          "response": "throw (unverifiable) -> alive / no identity captured",
+          "userImpact": "Same as above",
+          "recoverable": true
+        },
+        {
+          "scenario": "pid exits or is replaced between the two stat reads",
+          "detection": "second stat read gives ENOENT (-> absent, undefined) or different ticks",
+          "response": "ENOENT -> undefined (departed); different ticks -> throw (unverifiable, alive this pass, re-read next pass)",
+          "userImpact": "At most one observer interval of delay",
+          "recoverable": true
+        },
+        {
+          "scenario": "darwin ps fails or prints nothing",
+          "detection": "runPs throws or its output does not match the lstart/stat pattern",
+          "response": "probe(pid) absent -> undefined; otherwise throw (alive)",
+          "userImpact": "No false departure on macOS",
+          "recoverable": true
+        },
+        {
+          "scenario": "Unsupported platform (Windows) at activation",
+          "detection": "platform is neither linux nor darwin",
+          "response": "defaultIdentityOf throws; captureOwnerIdentity warns once; records stay legacy",
+          "userImpact": "Behaviour as before the fix on that platform",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Owner pid now held by a kernel thread (empty /proc/<pid>/cmdline)",
+          "expected": "Marker is 'linux:<boot>:<kthread ticks>' != recorded -> departed; observer, follow gate, Stop and lock all release"
+        },
+        {
+          "input": "Owner pid now a thread id of another process",
+          "expected": "/proc/<tid>/stat gives the thread's own start ticks -> departed"
+        },
+        {
+          "input": "Owner pid now a zombie",
+          "expected": "undefined -> departed"
+        },
+        {
+          "input": "Recorded marker from a previous boot ('linux:<old boot>:<ticks>')",
+          "expected": "Current boot id differs -> departed even if ticks coincide"
+        },
+        {
+          "input": "Recorded 'darwin:<local lstart>' marker from the superseded build",
+          "expected": "parseOwnerIdentity returns undefined -> legacy path (bare probe + observer idle fallback)"
+        },
+        {
+          "input": "System time zone changes while windows run (macOS)",
+          "expected": "'darwin-utc:' marker unchanged -> live windows stay alive"
+        },
+        {
+          "input": "Identity bound to a different pid than ownerHostPid",
+          "expected": "Ignored (legacy path), as in the built design (ac6)"
+        },
+        {
+          "input": "Process command name contains ')' or spaces",
+          "expected": "Stat parsed from the last ')' (linuxProcessStart), ticks correct"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The daemon's readProcessIdentity and its kill-safe semantics (cmdline required, unverifiable throws) are unchanged; the chat-side reader never authorises a signal",
+          "source": "c2"
+        },
+        {
+          "text": "An unverifiable identity read is treated as alive: the chat never takes over from a window that might be live",
+          "source": "c1"
+        },
+        {
+          "text": "Liveness calls without an identity behave exactly as before (CLI start-tick path, bare probe)",
+          "source": "c1"
+        },
+        {
+          "text": "Linux owner identities already recorded by the current build ('<pid>@linux:<boot>:<ticks>') remain valid and compare equal for the same live window",
+          "source": "c3"
+        },
+        {
+          "text": "Every owner write goes through withOwner/orphaned and keeps no previous owner's identity",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via npx tsx --test (vscode-plugin/src/chat/__tests__/*.test.ts)",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The chat-side marker reader with injected platform, file reader, ps runner and probe",
+          "subjects": [
+            "defaultIdentityOf linux: stat ticks + boot id, no cmdline read; kernel-thread stat (empty cmdline) yields a marker",
+            "defaultIdentityOf linux: ENOENT -> undefined, zombie -> undefined, EACCES/blank boot_id/tick change -> throws",
+            "defaultIdentityOf darwin: ps invoked with TZ=UTC and LC_ALL=C, marker 'darwin-utc:<lstart>', absent -> undefined, unparsable+present -> throws",
+            "defaultIdentityOf: other platform throws",
+            "parseOwnerIdentity accepts linux:/darwin-utc: markers and rejects a 'darwin:' marker",
+            "processAliveCheck with a real-shaped kernel-thread reader: recorded identity departs"
+          ],
+          "fixturesNeeded": [
+            "fake /proc stat lines (incl. kworker with ')' handling)",
+            "fake ps output lines"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Retained gate behaviour (already built) stays green with the new reader",
+          "subjects": [
+            "processAliveCheck identity and legacy paths",
+            "turn-lifecycle follow gate",
+            "session-lock holderAlive",
+            "chat-panel observer, legacy fallback and Stop crash tests",
+            "extension wiring passes the identity-aware isAlive and hostStartedAt"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "On this Linux host, the production reader against a real kernel thread and this process",
+          "subjects": [
+            "defaultIdentityOf(process.pid) equals 'linux:<boot_id>:<stat field 22>'",
+            "defaultIdentityOf(<a kworker pid>) returns a marker (does not throw)"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Installed extension records the identity in a live chat",
+          "subjects": [
+            "plugin build + typecheck passes and a live chat turn and lock carry '<extension host pid>@linux:<boot_id>:<ticks>'"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "chat-panel observer: finalizes a detached turn whose owner pid is held by a different live identity (status done, liveTurn cleared, checkpoint advanced)",
+            "chat-panel observer: leaves a detached turn alone while its owner identity still matches"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "turn-lifecycle: follow takes over a turn whose owner pid now carries a different identity",
+            "turn-lifecycle: follow still skips a turn whose owner identity matches a live window"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "session-lock: a host-only lock (cliPid null) whose hostPid now carries a different identity is replaced as stale",
+            "session-lock: a legacy lock without hostStartedAt keeps the bare-probe behaviour and parses"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "chat-panel observer: a legacy liveTurn (no ownerHostStartedAt) with a verifiably dead CLI is finalized only after the grace period, not before"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "processAliveCheck: calls without an identity argument behave exactly as before (CLI start-tick path and bare path)",
+            "processAliveCheck: an identity reader that throws yields alive"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "processAliveCheck: an identity bound to a different pid is ignored (legacy path) (ac6)"
+          ]
+        },
+        {
+          "criterionId": "ac7",
+          "provingTests": [
+            "owner marker reader: a kernel thread (empty cmdline) yields its own start marker, so a recorded owner identity on that pid reads departed",
+            "owner marker reader live: a real kernel thread pid yields a marker on this host"
+          ]
+        },
+        {
+          "criterionId": "ac8",
+          "provingTests": [
+            "owner marker reader: darwin runs ps with TZ=UTC and LC_ALL=C and returns 'darwin-utc:<lstart>'",
+            "owner identity: parse accepts linux: and darwin-utc: markers and rejects a superseded 'darwin:' marker"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "On v2 (superseded build of LLD-ef5bf06eac921582-s1): owner identities are recorded on LiveTurn and chat locks and read through defaultIdentityOf -> readProcessIdentity (vscode-plugin/src/chat/chat-queue-setup.ts:81-83, src/shared/daemon-process.ts:37-69). Linux markers 'linux:<boot>:<ticks>'; the read throws for kernel threads (empty cmdline), so such a reused pid reads alive. darwin markers 'darwin:<local lstart>' change with the time zone.",
+      "stateAfter": "defaultIdentityOf is a chat-side reader: Linux 'linux:<boot>:<ticks>' from stat + boot_id only (no cmdline); darwin 'darwin-utc:<UTC lstart>'. parseOwnerIdentity accepts only those two marker kinds. All gates, fields, the legacy fallback and the activation wiring are unchanged.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Replace defaultIdentityOf's body with the chat-side reader (injectable deps); stop calling readProcessIdentity from the chat",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Restrict parseOwnerIdentity to 'linux:' and 'darwin-utc:' markers so records carrying a superseded 'darwin:' marker take the legacy path",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "No data rewrite: Linux records already on disk compare equal; darwin records are rewritten naturally the next time a window takes or follows the turn or lock",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Internal plugin surface only. Linux records written by the superseded build remain valid (identical format). darwin 'darwin:' records degrade to the legacy path (bare probe + observer idle fallback), the same behaviour as records written before the fix. Older plugin versions reading new records ignore the optional field as before.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Chat-side owner-start reader",
+        "oneLineSummary": "A new chat-only reader readOwnerStart(pid) replaces defaultIdentityOf: Linux = boot id + stat start ticks (no cmdline), darwin = ps lstart under TZ=UTC with a distinct 'darwin-utc:' prefix; everything else of the built design stays.",
+        "approach": "Add readOwnerStart(pid, deps?) in vscode-plugin/src/chat/chat-queue-setup.ts with injectable file and ps readers. Linux: read /proc/<pid>/stat (ENOENT -> undefined = absent), parse field 22 and state via the existing linuxProcessStart; zombie/dead -> undefined; read boot_id (empty/unreadable -> throw); re-read stat and require equal ticks (else throw); return 'linux:<boot>:<ticks>'. darwin: ps -o lstart=,stat= with env TZ=UTC, LC_ALL=C; ESRCH -> undefined; zombie -> undefined; parse failure -> throw; return 'darwin-utc:<lstart>'. Other platforms throw. defaultIdentityOf delegates to it. processAliveCheck additionally treats a recorded identity whose marker prefix the reader cannot produce (e.g. a 'darwin:' record from the superseded build) as no identity, i.e. the legacy path. LiveTurn/lock fields, gates, legacy fallback and activation wiring are unchanged.",
+        "pros": [
+          "Fixes kernel-thread pid reuse: an empty-cmdline process now yields a readable, different identity -> departed",
+          "Time-zone independent on macOS",
+          "Confined to the chat; the daemon's strict readProcessIdentity and its many callers are untouched",
+          "Linux identity format identical to the built one, so records written by the current build stay valid",
+          "Reuses linuxProcessStart and the existing identityOf seam"
+        ],
+        "cons": [
+          "Second identity reader alongside the shared one (small duplication of /proc parsing)",
+          "darwin records written by the superseded build fall back to the legacy path until rewritten"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Relax the shared readProcessIdentity",
+        "oneLineSummary": "Make readProcessIdentity accept an empty cmdline and run ps under TZ=UTC, keeping defaultIdentityOf as is.",
+        "approach": "Change src/shared/daemon-process.ts so an empty cmdline is returned as '' instead of throwing, and set TZ=UTC for the darwin ps call. The chat keeps calling readProcessIdentity via defaultIdentityOf.",
+        "pros": [
+          "One reader for the whole codebase",
+          "Smallest diff in the chat"
+        ],
+        "cons": [
+          "Changes the kill-safety semantics relied on by release bootstrap, source control, CLI lifecycle, managed-temp and daemon guards (an empty-cmdline identity could then be compared/signalled)",
+          "Changes the darwin marker format for every persisted daemon identity, invalidating existing run-file/guard records",
+          "Out of this Story's scope (shared daemon contract)"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Fixes the chat but violates scope and breaks persisted daemon identities."
+      },
+      {
+        "id": "a3",
+        "name": "Treat unverifiable owners as departed after a grace period",
+        "oneLineSummary": "Keep readProcessIdentity; when the identity read throws for an identity-bound owner, apply the legacy idle-grace fallback instead of 'alive'.",
+        "approach": "In processAliveCheck/ownerStillLive, an identity read that throws no longer returns alive outright; the observer applies the CLI-gone + 2x observer interval idle rule used for legacy records.",
+        "pros": [
+          "No new reader",
+          "Also covers other unverifiable reads"
+        ],
+        "cons": [
+          "Weakens the never-steal-from-a-possibly-live-window rule for every transient /proc or ps failure",
+          "Lock and follow gates have no idle signal, so kernel-thread reuse still blocks them",
+          "Does not fix the macOS time-zone hazard"
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Partial fix and weakens the no-steal rule."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "alt1 (partial): alternative a1's text names the reader 'readOwnerStart', while the contract reshapes the existing defaultIdentityOf instead of adding a new name. Confirm the contract (defaultIdentityOf with injectable deps) is authoritative."
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1 symbol.locate: processAliveCheck treats a throwing identity reader as alive; readProcessIdentity throws for an empty cmdline (kernel thread), verified live on kworker pid 4"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "s1 usage.example: readProcessIdentity callers outside the chat (release bootstrap, source control, CLI lifecycle, managed-temp, daemon guards)"
+    },
+    {
+      "id": "c3",
+      "kind": "analyze-bundle",
+      "ref": "s1 usage.example: chat owner-liveness consumers already built under LLD-ef5bf06eac921582-s1"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/shared/daemon-process.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-queue-setup.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD-ef5bf06eac921582-s1"
+    }
+  ]
+}

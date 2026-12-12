@@ -1,0 +1,53 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "stage": "qualification-invocation-readiness-binding",
+  "badFilesystemRefused": true,
+  "badFilesystemEvidenceCount": 0,
+  "valid": {
+    "exports": {
+      "pre-disposal": "f06ddcd9547ab1178d5454bcd20e0361ec333c1511a720c3a1806c5d6139c145",
+      "terminal": "713e2903ae40023582c8f07f7529a299592fc80c57be860cbbb36ebcb6c2b940"
+    },
+    "resultSha256": "184041c4a65800df81f3d8de598785cdc7ce07fcc5c9e36f68006daaef5a8ebf",
+    "readinessSha256": "f49fa3ebcad10dc32e226635fa64eaf136ce298dc7d1ffa15fd7fc4fdb184020",
+    "supervisorClosed": true
+  },
+  "readiness": {
+    "domain": "insrc-wsl-qualification-readiness-v1",
+    "distro": "Ubuntu-24.04",
+    "uid": 1000,
+    "gid": 1000,
+    "filesystemUuid": "25ef17cb-dec0-4300-8963-3125d0105379",
+    "stateRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/state/anchors/2a7cfd16-f0ca-4980-90a2-fbffb5bee6e4",
+    "stateRootIdentity": "1000:700:directory:2096:855562",
+    "stateRootMount": "ext4   25ef17cb-dec0-4300-8963-3125d0105379 85",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "privateMountAndPidNamespace": true,
+    "privilegeDropStatus": "Uid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nGroups:\t \nNSpid:\t1\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nNoNewPrivs:\t1"
+  },
+  "jobId": "d97c7dc9-0a96-4088-87d2-1d412b402e6c",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ],
+  "capsuleSha256": "ed6806f1df89c1705ab0cc71ffef62cfffe3d1f9fb2181cb960d320cb87c6189",
+  "rehearsal": "Exact Windows launcher and admission-bound readiness with an independent non-qualification capsule. The retained exports require the capsule to refuse a changed UID, time out the owned test child, and prove reaping before export."
+}

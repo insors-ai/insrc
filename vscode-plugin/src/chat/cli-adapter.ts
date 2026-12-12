@@ -818,6 +818,64 @@ function diffFromClaudeEdit(path: string, input: Record<string, unknown>): Unifi
 // richer diff for them is S006's concern).
 const CLAUDE_EDIT_TOOLS = new Set(['Edit', 'Write']);
 
+/** ISSUE-516707441b5dc636: a claude task status -> the tool-progress terminal state; undefined when not terminal. */
+function claudeTaskEnd(status: unknown): 'completed' | 'failed' | 'stopped' | undefined {
+  if (status === 'completed') return 'completed';
+  if (status === 'failed') return 'failed';
+  if (status === 'killed' || status === 'stopped') return 'stopped';
+  return undefined;
+}
+
+const nonEmpty = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
+
+/**
+ * ISSUE-516707441b5dc636: maps claude's tool_progress heartbeat and system task_* lines to
+ * tool-progress events keyed by the call id of the row they belong to. Returns undefined for any
+ * other line (the caller keeps its existing mapping) and [] for a progress line whose call id cannot
+ * be resolved (it shows nothing rather than a generic status).
+ */
+function claudeProgress(obj: Record<string, unknown>, turnId: string, state: TurnState): TurnEvent[] | undefined {
+  const type = obj['type'];
+  if (type === 'tool_progress') {
+    const callId = nonEmpty(obj['parent_tool_use_id']) ?? nonEmpty(obj['tool_use_id'])?.replace(/-heartbeat-\d+$/, '');
+    if (callId === undefined) return [];
+    const secs = obj['elapsed_time_seconds'];
+    const description = nonEmpty(obj['description']);
+    return [{
+      kind: 'tool-progress', turnId, callId, state: 'running',
+      ...(typeof secs === 'number' && Number.isFinite(secs) && secs >= 0 ? { elapsedMs: secs * 1000 } : {}),
+      ...(description !== undefined ? { description } : {}),
+    }];
+  }
+  if (type !== 'system') return undefined;
+  const subtype = obj['subtype'];
+  const taskId = nonEmpty(obj['task_id']);
+  if (subtype === 'task_started') {
+    const callId = nonEmpty(obj['tool_use_id']);
+    if (callId === undefined) return [];
+    if (taskId !== undefined) (state.taskCalls ??= {})[taskId] = callId;
+    const description = nonEmpty(obj['description']);
+    return [{
+      kind: 'tool-progress', turnId, callId, state: 'running',
+      ...(description !== undefined ? { description } : {}),
+      ...(obj['is_backgrounded'] === true ? { background: true as const } : {}),
+    }];
+  }
+  if (subtype === 'task_updated' || subtype === 'task_notification') {
+    const patch = isRecord(obj['patch']) ? obj['patch'] : undefined;
+    const end = claudeTaskEnd(subtype === 'task_updated' ? patch?.['status'] : obj['status']);
+    const callId = nonEmpty(obj['tool_use_id']) ?? (taskId !== undefined ? state.taskCalls?.[taskId] : undefined);
+    if (end === undefined || callId === undefined) return [];
+    if (taskId !== undefined && state.taskCalls?.[taskId] !== undefined) {
+      const { [taskId]: _done, ...rest } = state.taskCalls;
+      state.taskCalls = rest;
+    }
+    const description = nonEmpty(obj['summary']) ?? nonEmpty(obj['description']);
+    return [{ kind: 'tool-progress', turnId, callId, state: end, ...(description !== undefined ? { description } : {}) }];
+  }
+  return undefined;
+}
+
 const claudeMapper: ProviderMapper = {
   id: 'claude',
   resume: true,
@@ -859,6 +917,9 @@ const claudeMapper: ProviderMapper = {
     if (typeof obj['session_id'] === 'string' && state.sessionId === undefined) {
       state.sessionId = obj['session_id'] as string;
     }
+    // ISSUE-516707441b5dc636: heartbeats and task lifecycle lines become per-row tool-progress.
+    const progress = claudeProgress(obj, turnId, state);
+    if (progress !== undefined) return progress;
     if (type === 'system') {
       // S001 (bugfix): claude's REAL review-mode permission signal — a tool that needs permission
       // surfaces as system/permission_denied (verified against the installed CLI; its capabilities

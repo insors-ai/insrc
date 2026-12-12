@@ -52,3 +52,58 @@ test('ISSUE-516707441b5dc636 t2: the decoder checkpoint snapshot carries started
   assert.equal('startedCalls' in fresh.state!, false, 'an unset field is omitted from the snapshot');
   assert.equal('taskCalls' in fresh.state!, false, 'an unset field is omitted from the snapshot');
 });
+
+// Line shapes copied from docs/standalone/show-running-tool-progress-chat-panel-E2026121251670744/evidence/claude-stream-sample.md
+const heartbeat = (n: number) => ({ type: 'tool_progress', tool_name: 'Agent', tool_use_id: `toolu_01F5-heartbeat-${n}`, parent_tool_use_id: 'toolu_01F5', elapsed_time_seconds: 30 * (n + 1), description: 'Verify vendor model pages', heartbeat: true, session_id: 'sid' });
+const progressOf = (events: TurnEvent[]) => events.filter((e): e is Extract<TurnEvent, { kind: 'tool-progress' }> => e.kind === 'tool-progress');
+
+test('ISSUE-516707441b5dc636 t3: claude tool_progress maps to tool-progress keyed by parent_tool_use_id with elapsedMs and description', async () => {
+  const { events } = await replay('claude', [heartbeat(0), heartbeat(1)]);
+  assert.deepEqual(progressOf(events), [
+    { kind: 'tool-progress', turnId: 'turn', callId: 'toolu_01F5', state: 'running', elapsedMs: 30_000, description: 'Verify vendor model pages' },
+    { kind: 'tool-progress', turnId: 'turn', callId: 'toolu_01F5', state: 'running', elapsedMs: 60_000, description: 'Verify vendor model pages' },
+  ]);
+  // without a parent id the heartbeat's own id is used with its '-heartbeat-N' suffix removed
+  const orphan = await replay('claude', [{ type: 'tool_progress', tool_use_id: 'toolu_9-heartbeat-3', elapsed_time_seconds: 'x' }]);
+  assert.deepEqual(progressOf(orphan.events), [{ kind: 'tool-progress', turnId: 'turn', callId: 'toolu_9', state: 'running' }], 'a wrong-typed elapsed time is omitted, not coerced');
+  assert.equal(events.some((e) => e.kind === 'status'), false, 'heartbeats are no longer silent noise nor a generic status');
+});
+
+test('ISSUE-516707441b5dc636 t3: claude task_started / task_updated / task_notification map to background and terminal tool-progress', async () => {
+  const { events, state } = await replay('claude', [
+    { type: 'system', subtype: 'task_started', task_id: 'bu1', tool_use_id: 'toolu_bg', description: 'Run new Ollama server', is_backgrounded: true, task_type: 'local_bash' },
+    { type: 'system', subtype: 'task_started', task_id: 'bu2', tool_use_id: 'toolu_fg', description: 'Locate artifacts', is_backgrounded: false },
+    { type: 'system', subtype: 'task_updated', task_id: 'bu1', patch: { status: 'running' } },
+    { type: 'system', subtype: 'task_updated', task_id: 'bu1', patch: { status: 'killed', end_time: 1 } },
+    { type: 'system', subtype: 'task_notification', task_id: 'bu2', tool_use_id: 'toolu_fg', status: 'completed', summary: 'Locate artifacts', duration_ms: 3199 },
+    { type: 'system', subtype: 'task_started', task_id: 'bu3', tool_use_id: 'toolu_x', description: 'Will fail', is_backgrounded: true },
+  ]);
+  assert.deepEqual(progressOf(events), [
+    { kind: 'tool-progress', turnId: 'turn', callId: 'toolu_bg', state: 'running', description: 'Run new Ollama server', background: true },
+    { kind: 'tool-progress', turnId: 'turn', callId: 'toolu_fg', state: 'running', description: 'Locate artifacts' },
+    { kind: 'tool-progress', turnId: 'turn', callId: 'toolu_bg', state: 'stopped' },
+    { kind: 'tool-progress', turnId: 'turn', callId: 'toolu_fg', state: 'completed', description: 'Locate artifacts' },
+    { kind: 'tool-progress', turnId: 'turn', callId: 'toolu_x', state: 'running', description: 'Will fail', background: true },
+  ], 'a non-terminal task_updated emits nothing; killed maps to stopped');
+  assert.deepEqual(state?.taskCalls, { bu3: 'toolu_x' }, 'taskCalls records running tasks and forgets finished ones');
+  assert.equal(events.some((e) => e.kind === 'status'), false, 'task lines no longer collapse to a thinking status');
+  const failed = await replay('claude', [{ type: 'system', subtype: 'task_updated', task_id: 'bu3', patch: { status: 'failed' } }], { selectionSeq: 0, taskCalls: { bu3: 'toolu_x' } });
+  assert.deepEqual(progressOf(failed.events), [{ kind: 'tool-progress', turnId: 'turn', callId: 'toolu_x', state: 'failed' }], 'task_updated resolves its row through a restored taskCalls');
+});
+
+test('ISSUE-516707441b5dc636 t3: claude permission_denied and other system subtypes are unchanged and id-less lines emit nothing', async () => {
+  const { events } = await replay('claude', [
+    { type: 'system', subtype: 'init', session_id: 'sid' },
+    { type: 'system', subtype: 'background_tasks_changed' },
+    { type: 'system', subtype: 'permission_denied', tool_name: 'Bash', tool_use_id: 'toolu_p', message: 'Bash needs your permission', command: 'rm -rf build' },
+    { type: 'tool_progress', elapsed_time_seconds: 30 },
+    { type: 'system', subtype: 'task_started', task_id: 'bu9', description: 'no tool id' },
+    { type: 'system', subtype: 'task_updated', task_id: 'unknown', patch: { status: 'completed' } },
+    { type: 'rate_limit_event' },
+  ]);
+  assert.deepEqual(events.filter((e) => e.kind !== 'done' && e.kind !== 'error').map((e) => e.kind), ['status', 'status', 'approval-request'], 'init and other subtypes keep the thinking status; permission_denied keeps the approval card; id-less progress lines emit nothing');
+  const card = events.find((e) => e.kind === 'approval-request') as Extract<TurnEvent, { kind: 'approval-request' }>;
+  assert.equal(card.requestId, 'toolu_p');
+  assert.equal(card.command, 'rm -rf build');
+  assert.equal(progressOf(events).length, 0);
+});

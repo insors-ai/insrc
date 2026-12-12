@@ -29,6 +29,12 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
   });
 } else {
 function saved(r: QaMutationResult): QaRecord { assert.ok(r.ok, JSON.stringify(r)); if (!r.ok) throw Error(r.code); return r.record; }
+async function runningChild() {
+  const child = spawn(process.execPath, ['-e', "process.stdout.write('ready');process.stdin.once('data',()=>process.exit(0))"], { stdio: ['pipe', 'pipe', 'pipe'] });
+  const closed = once(child, 'close'); await once(child.stdout!, 'data'); assert.ok(child.pid);
+  const observation = observeProcess(child.pid); assert.equal(observation.kind, 'present'); if (observation.kind !== 'present') throw Error('native child unavailable');
+  return { pid: child.pid, startedAt: observation.startedAt, async exit() { if (child.exitCode === null) child.stdin!.end('exit'); await closed; } };
+}
 async function fixture() {
   const f = qaQueueFixture(), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
   const observed = observeProcess(process.pid); assert.equal(observed.kind, 'present'); if (observed.kind !== 'present') throw Error('native owner unavailable');
@@ -97,6 +103,12 @@ test(titles[0]!, async () => {
     const retry = await f.observe(); assert.equal(f.b.qaOutcomes!.reconcile(retry, 'first').kind, 'applied');
     assert.equal(f.a.qaOutcomes!.reconcile(retry, 'first').kind, 'stale');
     assert.equal(f.a.qaOutcomes!.reconcile(retry, 'attempt-retry').kind, 'applied');
+    const canonical = readFileSync(f.paths.head, 'utf8'), changedLedger = JSON.parse(canonical);
+    changedLedger.qaState.recoveryEvents[0].bindingHash = 'f'.repeat(64);
+    writeFileSync(f.paths.head, JSON.stringify(changedLedger));
+    assert.equal(f.a.qaOutcomes!.reconcile(await f.observe(), 'attempt-retry').kind, 'conflict', 'same revision with changed recovery authority is conflicting evidence');
+    writeFileSync(f.paths.head, canonical);
+    assert.equal(f.a.qaOutcomes!.reconcile(await f.observe(), 'attempt-retry').kind, 'applied');
     const outcome = f.a.qaOutcomes!.read(f.key)!;
     assert.deepEqual(outcome.attempts.map(a => a.attemptId), ['first', 'attempt-retry']);
     assert.equal(outcome.attempts[1]?.recoveryId, 'retry');
@@ -114,13 +126,13 @@ test(titles[0]!, async () => {
   } finally { f.close(); }
 });
 test(titles[1]!, async () => {
-  const f = await fixture();
+  const f = await fixture(), continuation = await runningChild();
   try {
     assert.equal(f.a.qaOutcomes!.reconcile(await f.observe(), null).kind, 'applied');
     const readyBytes = readFileSync(f.paths.head, 'utf8');
     await f.transition({ state: 'launch-intent', resolutionId: 'decision', attemptId: 'first' });
     assert.equal(f.a.qaOutcomes!.reconcile(await f.observe(), null).kind, 'applied');
-    await f.transition({ state: 'running', resolutionId: 'decision', attemptId: 'first', continuationTurnId: 'continue', pid: process.pid, startedAt: 1 });
+    await f.transition({ state: 'running', resolutionId: 'decision', attemptId: 'first', continuationTurnId: 'continue', pid: continuation.pid, startedAt: continuation.startedAt });
     assert.equal(f.a.qaOutcomes!.reconcile(await f.observe(), 'first').kind, 'applied');
     await f.transition({ state: 'completed', resolutionId: 'decision', continuationTurnId: 'continue' });
     const complete = await f.observe();
@@ -141,13 +153,16 @@ test(titles[1]!, async () => {
     assert.equal(f.a.finish({ sessionId: 'chat', seq: 0, epoch: 'internal' }, { kind: 'done' }).kind, 'stale');
     assert.equal(f.a.qaOutcomes!.read(f.key)?.attempts[0]?.state, 'completed');
     f.raw.prepare("DELETE FROM session_leases WHERE session_id='chat'").run();
+    assert.equal(f.b.qaOutcomes!.reconcile(complete, 'first').kind, 'applied');
+    assert.equal(f.a.qa!.read('chat')?.stage, 'needs-attention', 'missing lease is not proof that a retained child exited');
+    await continuation.exit();
     assert.equal(f.b.qaOutcomes!.reconcile(complete, 'first').kind, 'applied'); assert.equal(f.a.qa!.read('chat'), undefined);
     const receipt = f.raw.prepare('SELECT completion_receipt_json FROM qa_continuations').get()?.['completion_receipt_json'];
     assert.ok(receipt);
     writeFileSync(f.paths.head, readyBytes); // older physical snapshot cannot regress accepted completion
     assert.equal(f.a.qaOutcomes!.reconcile(await f.observe(), 'first').kind, 'stale');
     assert.equal(f.a.qaOutcomes!.read(f.key)?.stage, 'completed');
-  } finally { f.close(); }
+  } finally { await continuation.exit(); f.close(); }
   const orphan = await fixture();
   try {
     orphan.raw.prepare("DELETE FROM qa_gates WHERE session_id='chat'").run();
@@ -193,5 +208,39 @@ test(titles[1]!, async () => {
     assert.equal(g.a.qa!.read('chat')?.producerEpoch, newToken.epoch, 'old completion cannot clear a new producer');
     assert.equal(sessionQueueWait(ordinary.message, g.a.snapshot(1000)), 'qa-producer');
   } finally { g.close(); }
+  for (const final of ['blocked', 'completed', 'skipped'] as const) {
+    const missed = await fixture(), priorChild = await runningChild();
+    try {
+      assert.equal(missed.a.qaOutcomes!.reconcile(await missed.observe(), null).kind, 'applied');
+      await missed.transition({ state: 'launch-intent', resolutionId: 'decision', attemptId: 'A' });
+      assert.equal(missed.a.qaOutcomes!.reconcile(await missed.observe(), null).kind, 'applied');
+      await missed.transition({ state: 'running', resolutionId: 'decision', attemptId: 'A', continuationTurnId: 'A-turn', pid: priorChild.pid, startedAt: priorChild.startedAt });
+      assert.equal(missed.a.qaOutcomes!.reconcile(await missed.observe(), 'A').kind, 'applied');
+      await priorChild.exit();
+      await missed.transition({ state: 'blocked', resolutionId: 'decision', reason: 'failed', message: 'A failed' });
+      assert.equal(missed.a.qaOutcomes!.reconcile(await missed.observe(), 'A').kind, 'applied');
+      await missed.recover('retry-delivery', 'B', 'A');
+      // The queue misses BOTH the new attempt and its process state.
+      if (final === 'completed') {
+        await missed.transition({ state: 'running', resolutionId: 'decision', attemptId: 'attempt-B', continuationTurnId: 'B-turn', pid: process.pid, startedAt: missed.claim.pidStartedAt });
+        await missed.transition({ state: 'completed', resolutionId: 'decision', continuationTurnId: 'B-turn' });
+      } else if (final === 'blocked') await missed.transition({ state: 'blocked', resolutionId: 'decision', reason: 'failed', message: 'B failed' });
+      else await missed.recover('skip-delivery', 'skip-B', 'attempt-B');
+      const latest = await missed.observe();
+      assert.equal(missed.b.qaOutcomes!.reconcile(latest, 'A').kind, 'applied', final);
+      assert.equal(missed.a.qaOutcomes!.reconcile(latest, 'A').kind, 'stale');
+      assert.equal(missed.a.qaOutcomes!.reconcile(latest, 'attempt-B').kind, 'applied');
+      const outcome = missed.a.qaOutcomes!.read(missed.key)!;
+      assert.equal(outcome.attemptId, 'attempt-B'); assert.equal(outcome.stage, final);
+      assert.equal(outcome.attempts[0]?.attemptId, 'A'); assert.equal(outcome.attempts[0]?.state, 'failed', 'completion must never be attributed to A');
+      assert.equal(outcome.attempts[1]?.attemptId, 'attempt-B');
+      const root = missed.raw.prepare('SELECT process_receipt_json,continuation_turn_id,claim_epoch FROM qa_continuations WHERE key=?').get(missed.key);
+      assert.equal(root?.['process_receipt_json'], null, 'A process receipt cannot become B process evidence');
+      assert.equal(root?.['continuation_turn_id'], final === 'completed' ? 'B-turn' : null);
+      assert.ok(missed.raw.prepare('SELECT process_receipt_json FROM qa_attempts WHERE attempt_id=?').get('A')?.['process_receipt_json'], 'A process receipt remains in history');
+      assert.equal(outcome.attempts[1]?.state, final === 'completed' ? 'completed' : final === 'blocked' ? 'failed' : 'unknown');
+      assert.equal(missed.a.qa!.read('chat')?.stage, 'needs-attention', 'missing B process receipt cannot prove departure or no child');
+    } finally { await priorChild.exit(); missed.close(); }
+  }
 });
 }

@@ -5,6 +5,7 @@ import type { SqliteDatabase } from './chat-queue-store.js';
 import type { QaSessionCapability } from './qa-session-routing.js';
 import { inspectNativeQaCapability } from './qa-session-routing.js';
 import { qaGateIdentity, qaGateId, sameQaGateIdentity } from './qa-queue-gates.js';
+import { observeProcess, processDeparted } from './session-lock.js';
 import { qaMetadataHash, qaMetadataJson, readQaOriginBinding } from './qa-origin-binding.js';
 import type { QaOriginBinding } from './qa-origin-binding.js';
 
@@ -78,7 +79,8 @@ export function createQaQueueOutcomes(db: SqliteDatabase, repoKey: string, now: 
     if (!record.terminal || !record.delivery) return { kind: 'pending' };
     const resolution = record.terminal.resolutionId, key = qaOutcomeKey(identity, resolution), existing = root(key);
     if ((existing?.['attempt_id'] ?? null) !== expected) return { kind: 'stale' };
-    const headHash = qaMetadataHash(record), responseHash = qaMetadataHash(record.terminal.response);
+    const events = observation.events.filter(e => sameQaGateIdentity(e.identity, identity) && e.resolutionId === resolution);
+    const headHash = qaMetadataHash({ record, events }), responseHash = qaMetadataHash(record.terminal.response);
     if (existing && Number(existing['head_revision']) > record.revision) return { kind: 'stale' };
     if (existing && (existing['identity_json'] !== qaMetadataJson(identity) || existing['response_hash'] !== responseHash ||
         Number(existing['head_revision']) === record.revision && existing['head_hash'] !== headHash)) return quarantine('conflict');
@@ -94,24 +96,46 @@ export function createQaQueueOutcomes(db: SqliteDatabase, repoKey: string, now: 
     if (collision) return quarantine('conflict');
     const delivery = record.delivery;
     let attemptId = existing?.['attempt_id'] == null ? undefined : String(existing['attempt_id']);
-    let recoveryId: string | undefined;
-    if ('attemptId' in delivery && delivery.attemptId !== attemptId) {
-      if (db.prepare('SELECT attempt_id FROM qa_attempts WHERE outcome_key=? AND attempt_id=?').get(key, delivery.attemptId)) return { kind: 'stale' };
-      const event = observation.events.find(e => sameQaGateIdentity(e.identity, identity) && e.resolutionId === resolution && e.nextAttemptId === delivery.attemptId && e.priorAttemptId === attemptId);
-      if (attemptId !== undefined && !event || event && event.bindingHash !== qaMetadataHash(binding)) return quarantine('conflict');
-      // Restart requires a separately verified new binding; never inherit today's controls.
-      if (event?.action === 'restart-session') return quarantine('unbound');
-      recoveryId = event?.recoveryId; attemptId = delivery.attemptId;
+    const latestAttempt = events.filter(e => e.nextAttemptId !== undefined).at(-1)?.nextAttemptId;
+    // Completed/blocked/skipped deliberately omit attemptId. Their current attempt
+    // still comes from the canonical ledger, even if every intermediate head was missed.
+    const canonicalAttempt = 'attemptId' in delivery ? delivery.attemptId : latestAttempt ??
+      (delivery.state === 'skipped' ? events.at(-1)?.priorAttemptId : attemptId);
+    const additions: { id: string; recoveryId?: string; state: 'reserved' | 'unknown' }[] = [];
+    if (canonicalAttempt !== attemptId) {
+      const chain = events.filter(e => e.nextAttemptId !== undefined);
+      if (attemptId === undefined && chain[0]?.priorAttemptId !== undefined) {
+        attemptId = chain[0].priorAttemptId; additions.push({ id: attemptId, state: 'unknown' });
+      }
+      const start = chain.findIndex(e => e.priorAttemptId === attemptId);
+      if (start >= 0) for (const event of chain.slice(start)) {
+        if (event.priorAttemptId !== attemptId || event.bindingHash !== qaMetadataHash(binding)) return quarantine('conflict');
+        // A restart needs separately verified replacement binding from the recovery coordinator.
+        if (event.action === 'restart-session') return quarantine('unbound');
+        attemptId = event.nextAttemptId!;
+        additions.push({ id: attemptId, recoveryId: event.recoveryId, state: 'unknown' });
+        if (attemptId === canonicalAttempt) break;
+      }
+      if (attemptId !== canonicalAttempt) {
+        if (attemptId !== undefined || chain.length || canonicalAttempt === undefined) return quarantine('conflict');
+        attemptId = canonicalAttempt; additions.push({ id: attemptId, state: delivery.state === 'launch-intent' ? 'reserved' : 'unknown' });
+      }
     }
     if (delivery.state === 'ready' && attemptId !== undefined || existing && ['completed', 'skipped'].includes(String(existing['launch_stage'])) && existing['launch_stage'] !== delivery.state) return { kind: 'stale' };
-    if (!existing) db.prepare(`INSERT INTO qa_continuations(key,session_id,resolution_id,identity_json,origin_binding_json,response_hash,head_revision,head_hash,launch_stage)
-      VALUES (?,?,?,?,?,?,?,?,?)`).run(key, identity.sessionId, resolution, qaMetadataJson(identity), qaMetadataJson(binding), responseHash, record.revision, headHash, delivery.state);
-    if (attemptId !== undefined && !db.prepare('SELECT attempt_id FROM qa_attempts WHERE outcome_key=? AND attempt_id=?').get(key, attemptId))
-      db.prepare("INSERT INTO qa_attempts(outcome_key,attempt_id,recovery_id,binding_hash,state) VALUES (?,?,?,?,'reserved')").run(key, attemptId, recoveryId ?? null, qaMetadataHash(binding));
-    if (attemptId !== undefined) {
+    for (const addition of additions) {
+      if (db.prepare('SELECT attempt_id FROM qa_attempts WHERE outcome_key=? AND attempt_id=?').get(key, addition.id) ||
+          addition.recoveryId && db.prepare('SELECT attempt_id FROM qa_attempts WHERE outcome_key=? AND recovery_id=?').get(key, addition.recoveryId)) return quarantine('conflict');
+    }
+    if (attemptId !== undefined && !additions.some(a => a.id === attemptId)) {
       const attempt = db.prepare('SELECT binding_hash FROM qa_attempts WHERE outcome_key=? AND attempt_id=?').get(key, attemptId);
       if (attempt?.['binding_hash'] !== qaMetadataHash(binding)) return quarantine('conflict');
     }
+    if (!existing) db.prepare(`INSERT INTO qa_continuations(key,session_id,resolution_id,identity_json,origin_binding_json,response_hash,head_revision,head_hash,launch_stage)
+      VALUES (?,?,?,?,?,?,?,?,?)`).run(key, identity.sessionId, resolution, qaMetadataJson(identity), qaMetadataJson(binding), responseHash, record.revision, headHash, delivery.state);
+    for (const addition of additions) db.prepare('INSERT INTO qa_attempts(outcome_key,attempt_id,recovery_id,binding_hash,state) VALUES (?,?,?,?,?)')
+      .run(key, addition.id, addition.recoveryId ?? null, qaMetadataHash(binding), addition.state);
+    if ((existing?.['attempt_id'] ?? undefined) !== attemptId) db.prepare(`UPDATE qa_continuations
+      SET process_receipt_json=NULL,completion_receipt_json=NULL,continuation_turn_id=NULL,claim_epoch=NULL WHERE key=?`).run(key);
     const receipt = qaMetadataJson({ headRevision: record.revision, headHash, delivery });
     db.prepare(`UPDATE qa_continuations SET attempt_id=?,head_revision=?,head_hash=?,launch_stage=?,continuation_turn_id=COALESCE(?,continuation_turn_id),
       completion_receipt_json=CASE WHEN ? IN ('completed','skipped') THEN ? ELSE completion_receipt_json END WHERE key=?`)
@@ -125,11 +149,20 @@ export function createQaQueueOutcomes(db: SqliteDatabase, repoKey: string, now: 
     // Skip is a disposition, not evidence that a previously spawned child vanished.
     const settled = delivery.state === 'completed' || delivery.state === 'skipped';
     const lease = db.prepare('SELECT session_id FROM session_leases WHERE session_id=?').get(identity.sessionId);
-    if (settled && !lease && matchingGate) db.prepare('DELETE FROM qa_gates WHERE session_id=?').run(identity.sessionId);
+    const attempts = db.prepare('SELECT process_receipt_json FROM qa_attempts WHERE outcome_key=?').all(key);
+    const childrenDeparted = attempts.every(attempt => {
+      try {
+        const process = JSON.parse(String(attempt['process_receipt_json'])) as { delivery?: { state?: string; pid?: number; startedAt?: number } };
+        const receipt = process.delivery;
+        return receipt?.state === 'running' && Number.isSafeInteger(receipt.pid) && Number.isSafeInteger(receipt.startedAt) &&
+          processDeparted(observeProcess(receipt.pid), receipt.startedAt);
+      } catch { return false; }
+    }) && (delivery.state !== 'completed' || attempts.length > 0);
+    if (settled && !lease && childrenDeparted && matchingGate) db.prepare('DELETE FROM qa_gates WHERE session_id=?').run(identity.sessionId);
     else if (matchingGate) db.prepare("UPDATE qa_gates SET stage=?,resolution_id=?,updated_at=?,producer_epoch=?,provider_binding_hash=?,origin_intent_json=?,origin_binding_json=? WHERE session_id=?")
       .run(settled ? 'needs-attention' : delivery.state === 'blocked' ? 'needs-attention' : 'delivery', resolution, now(), binding.producerEpoch, qaMetadataHash(binding.intent), qaMetadataJson(binding.intent), qaMetadataJson(binding), identity.sessionId);
-    else if (!settled) db.prepare(`INSERT INTO qa_gates(session_id,origin_turn_id,producer_epoch,provider_binding_hash,origin_intent_json,origin_binding_json,stage,identity_json,resolution_id,updated_at)
-      VALUES (?,?,?,?,?,?,'delivery',?,?,?)`).run(identity.sessionId, identity.originTurnId, binding.producerEpoch, qaMetadataHash(binding.intent), qaMetadataJson(binding.intent), qaMetadataJson(binding), qaMetadataJson(identity), resolution, now());
+    else if (!settled || !childrenDeparted || lease) db.prepare(`INSERT INTO qa_gates(session_id,origin_turn_id,producer_epoch,provider_binding_hash,origin_intent_json,origin_binding_json,stage,identity_json,resolution_id,updated_at)
+      VALUES (?,?,?,?,?,?,?, ?,?,?)`).run(identity.sessionId, identity.originTurnId, binding.producerEpoch, qaMetadataHash(binding.intent), qaMetadataJson(binding.intent), qaMetadataJson(binding), settled ? 'needs-attention' : 'delivery', qaMetadataJson(identity), resolution, now());
     return { kind: 'applied', outcome: read(key)! };
   }) });
 }

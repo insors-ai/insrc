@@ -124,6 +124,8 @@ export type TranscriptEntry =
 export type DiffRow = Extract<TranscriptEntry, { role: 'diff' }>;
 
 export interface ChatSession {
+  /** Recovery creates an independent empty chat; this link grants no native or Q&A authority. */
+  recoveryOrigin?: { readonly repoKey: string; readonly sessionId: string; readonly recoveryId: string };
   readonly id: string;
   readonly provider: ProviderId;
   nativeSessionId?: string;

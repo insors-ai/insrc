@@ -1,0 +1,14 @@
+{
+  "candidateCommit": "ae34e6c83b943884a0d1c5b9420aa366d788a84d",
+  "matrixJob": "d1ab2509-91b5-4187-a026-98e97f1537bf",
+  "matrixControllerError": "Qualification export missing or oversized",
+  "terminalClosureVerified": false,
+  "postmortemJob": "2c2bbb32-3c4d-4ed8-8f34-c174c11f8bc5",
+  "postmortemWslError": "Wsl/Service/E_FAIL",
+  "healthProbeJob": "13b62cc3-95d7-4bdb-be1e-992fc08b4cf3",
+  "registeredDistroState": "Ubuntu-24.04 Stopped (WSL2)",
+  "resetJob": "57d5d9bb-5f4a-4391-a70f-b41fb3924551",
+  "wslShutdownExitCode": 0,
+  "minimalCommandExitCodeAfterReset": -1,
+  "minimalCommandWslErrorAfterReset": "Wsl/Service/E_UNEXPECTED"
+}

@@ -182,3 +182,16 @@ test('the declared list is not written into the saved transcript', () => {
   assert.ok(!JSON.stringify(declared).includes('LLD-secret-S001'));
   assert.ok(!JSON.stringify(declared).includes('docs/private'));
 });
+
+test('ISSUE-516707441b5dc636: markerFor returns null for tool-progress in the host mapper and the webview mirror', () => {
+  // eslint-disable-next-line no-eval
+  const webviewMarkerFor = eval(`(${markerWebviewSource()})`) as (e: unknown) => MarkerLine | null;
+  const events: TurnEvent[] = [
+    { kind: 'tool-progress', turnId: 't', callId: 'c1', state: 'running', elapsedMs: 30_000, description: 'Load the model' },
+    { kind: 'tool-progress', turnId: 't', callId: 'c1', state: 'completed', background: true },
+  ];
+  for (const ev of events) {
+    assert.equal(markerFor(ev), null, 'host: never a marker');
+    assert.equal(webviewMarkerFor(ev), null, 'webview: never a fallback marker');
+  }
+});

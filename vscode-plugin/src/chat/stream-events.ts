@@ -202,6 +202,24 @@ export type TurnEvent =
       readonly kind: 'selection-outcome';
       readonly turnId: string;
       readonly chosen: readonly string[];
+    }
+  | {
+      /**
+       * ISSUE-516707441b5dc636 (additive, live-only): progress of one running tool call or of the
+       * background task it started, keyed by the provider's call id (Claude tool_use id, Codex item
+       * id) so the webview updates the matching tool row. Never persisted: markerFor maps it to null
+       * and rowForEvent writes no transcript row for it.
+       */
+      readonly kind: 'tool-progress';
+      readonly turnId: string;
+      readonly callId: string;
+      readonly state: 'running' | 'completed' | 'failed' | 'stopped';
+      /** Provider-reported elapsed time, used to correct the row's own timer. */
+      readonly elapsedMs?: number | undefined;
+      /** The provider's description of what the tool or task is doing. */
+      readonly description?: string | undefined;
+      /** A task that keeps running after its tool call returned. */
+      readonly background?: true | undefined;
     };
 
 /**
@@ -227,6 +245,7 @@ export const TURN_EVENT_KINDS = [
   'permission-outcome',
   'selection-request',
   'selection-outcome',
+  'tool-progress',
 ] as const;
 
 export type TurnEventKind = (typeof TURN_EVENT_KINDS)[number];

@@ -9551,3 +9551,28 @@ test("chat-panel Stop: a detached turn with a departed owner identity and dead C
     await rmrf(root);
   }
 });
+
+test('ISSUE-516707441b5dc636: a tool-progress event is live-only — rowForEvent writes no transcript row for it', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  const evs: TurnEvent[] = [
+    { kind: 'tool-call', turnId: 't1', tool: 'Bash', command: 'sleep 600', callId: 'toolu_1' },
+    { kind: 'tool-progress', turnId: 't1', callId: 'toolu_1', state: 'running', elapsedMs: 30_000, description: 'Load the model' },
+    { kind: 'tool-progress', turnId: 't1', callId: 'toolu_1', state: 'running', elapsedMs: 60_000, description: 'Load the model' },
+    { kind: 'tool-result', turnId: 't1', callId: 'toolu_1', command: 'sleep 600', output: 'ok' },
+    { kind: 'done', turnId: 't1', ok: true },
+  ];
+  const host = createChatPanelHost({
+    createPanel: () => fc.channel,
+    providers: registry({ claude: scriptedAdapter(evs) }, ['claude']),
+    store,
+    cwd: () => '/repo',
+  });
+  host.open();
+  fc.send(env('submit-turn', { text: 'x' }));
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  assert.equal(turnEvents(fc).filter((e) => e.kind === 'tool-progress').length, 2, 'both progress events are posted live');
+  const transcript = store.get(store.list()[0]!.id)!.transcript;
+  assert.equal(JSON.stringify(transcript).includes('Load the model'), false, 'no transcript row carries the progress');
+  assert.deepEqual(transcript.filter((r) => r.role !== 'user').map((r) => r.role), ['marker', 'tool-result', 'marker'], 'only the tool-call marker, the result and the done marker are persisted');
+});

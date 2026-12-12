@@ -135,3 +135,15 @@ test('S001 (ux polish): ToolResultEvent constructs with output + optional comman
   const empty: TurnEvent = { kind: 'tool-result', turnId: 't', output: '' };
   assert.equal(empty.kind === 'tool-result' ? empty.output : 'x', '');
 });
+
+test("ISSUE-516707441b5dc636: 'tool-progress' is in TURN_EVENT_KINDS alongside every prior kind and the contract pins one example per kind", () => {
+  for (const k of ['qa-request-candidate', 'qa-diagnostic', 'assistant-delta', 'tool-call', 'file-edit', 'status', 'done', 'error', 'tool-result', 'approval-request', 'permission-outcome', 'selection-request', 'selection-outcome']) {
+    assert.ok(TURN_EVENT_KINDS.includes(k as TurnEventKind), `prior kind ${k} still present`);
+  }
+  assert.ok(TURN_EVENT_KINDS.includes('tool-progress'));
+  for (const kind of TURN_EVENT_KINDS) {
+    assert.equal(contractTurnEvents.filter((e) => e.kind === kind).length, 1, `exactly one contract example for ${kind}`);
+  }
+  const ev: TurnEvent = { kind: 'tool-progress', turnId: 't', callId: 'toolu_1', state: 'running', elapsedMs: 30_000, description: 'Load the model' };
+  assert.equal(ev.kind, 'tool-progress');
+});

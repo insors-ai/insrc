@@ -56,4 +56,5 @@ export const contractTurnEvents: readonly TurnEvent[] = [
   { kind: 'permission-outcome', turnId: 't', toolName: 'Bash', decision: 'approved' },
   { kind: 'selection-request', turnId: 't', requestId: 'r', prompt: 'p', options: [{ id: 'o', label: 'l' }] },
   { kind: 'selection-outcome', turnId: 't', chosen: ['o'] },
+  { kind: 'tool-progress', turnId: 't', callId: 'c', state: 'running', elapsedMs: 30_000, description: 'd', background: true },
 ];

@@ -73,6 +73,7 @@ import type { HostToWebview, WebviewToHost } from './chat/protocol.js';
 import { makeNonce } from './panels/html.js';
 import { createFileSessionLocks, defaultIsAlive, defaultProcessStartTime } from './chat/session-lock.js';
 import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentityOf, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
+import { createQaStorageRegistration } from './chat/qa-storage-inventory.js';
 import type { SqliteDatabase } from './chat/chat-queue-store.js';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -968,6 +969,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // no direct path; everything below that turns the chat on is gated on the queue existing.
     const chatQueue = createQueueFactory({
       mode: 'session-leases',
+      storageRegistration: createQaStorageRegistration({ insrcHome: PATHS.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context.globalStorageUri.fsPath }),
       path: queuePathOf(PATHS.insrc, repoKeyOf(chatCwd(), {
         gitTopLevel: (cwd) => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
         realpath: (p) => realpathSync(p),

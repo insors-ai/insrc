@@ -13,6 +13,7 @@ import { createQaFileBinding, createQaV2FileBinding } from './qa-session-store.j
 import type { QaFileBinding, QaFileBindingDeps } from './qa-session-store.js';
 import { hasQaDurability, syncQaHead, QaStorageRefused } from './qa-session-files.js';
 import { acquireSessionFileLock, waitForSessionFileLock } from './session-file-lock.js';
+import { qaHostWritesAllowed } from './qa-host-admission.js';
 
 type Presence = 'absent' | 'present' | 'unknown';
 export interface QaSessionCapability {
@@ -131,7 +132,7 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
     presence(id) { return qaCanonicalRoot(deps.root) === canonical ? deps.presence(id) : 'unknown'; },
     exists(id) { try { return qaCanonicalRoot(deps.root) !== canonical || deps.fs.stat(deps.paths(id).head) !== undefined; } catch { return true; } },
     supports(scope) { return deps.repoKey === scope.repoKey && !!deps.lockRoot && hasQaDurability(deps.fs); },
-    allowed(id) { try { return qaCanonicalRoot(deps.root) === canonical && (deps.writeGuard?.(id) ?? true); } catch { return false; } },
+    allowed(id) { try { return qaHostWritesAllowed(deps.lockRoot) && qaCanonicalRoot(deps.root) === canonical && (deps.writeGuard?.(id) ?? true); } catch { return false; } },
     snapshot(scope) {
       try {
         if (qaCanonicalRoot(deps.root) !== canonical) return unavailable('storage');

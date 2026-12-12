@@ -4,34 +4,17 @@ import { lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from
 import { join, resolve } from 'node:path';
 import type { QaCutoverAuthority, QaCutoverInventory, QaLegacyWriter } from './qa-queue-schema.js';
 import { observeProcess } from './session-lock.js';
+import { acquireQaHostAdmission, type QaHostAdmission } from './qa-host-admission.js';
+import { captureQaStorageCoverage } from './qa-storage-inventory.js';
+import { dirname, basename } from 'node:path';
+export { nativeQaDomain, verifyQaCensusDomain } from './qa-native-domain.js';
 
 export interface QaColdStartScope {
   readonly queuePath: string;
-  readonly workspaceRoots: readonly string[];
-  readonly insrcHome: string;
-  /** VS Code's extension globalStorage roots; all fallback workspace keys are enumerated. */
-  readonly globalStorageRoots: readonly string[];
 }
 const authorities = new WeakSet<object>();
 export const isNativeQaCutoverAuthority = (value: unknown): value is QaCutoverAuthority =>
   !!value && typeof value === 'object' && authorities.has(value);
-export function nativeQaDomain(): string {
-  if (process.platform !== 'linux' || !process.getuid) return 'unavailable';
-  try { return JSON.stringify({ namespace: readlinkSync('/proc/self/ns/pid'), boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim(), uid: process.getuid() }); }
-  catch { return 'unavailable'; } // Optional Q&A census cannot break ordinary queue creation.
-}
-/** A nested census cannot qualify a queue created in the containing PID domain. */
-export function verifyQaCensusDomain(recorded: unknown): void {
-  const current = nativeQaDomain();
-  if (current === 'unavailable') return fail('native process domain is unavailable');
-  if (recorded === current && current !== 'unavailable') return;
-  // Pre-feature queues have no domain marker. Only the native initial Linux
-  // user/PID domain may adopt one after the full cold-start census succeeds.
-  const mapping = readFileSync('/proc/self/uid_map', 'utf8').trim().split(/\s+/).map(Number);
-  const init = readFileSync('/proc/1/comm', 'utf8').trim();
-  if (recorded === undefined && mapping[0] === 0 && mapping[1] === 0 && mapping[2] === 4294967295 && ['systemd', 'init'].includes(init)) return;
-  return fail('queue PID domain is unknown or outside the native census; controlled native maintenance is required');
-}
 const hash = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fail = (message: string): never => { throw Error('Q&A cold-start inventory: ' + message); };
 const number = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
@@ -71,7 +54,7 @@ function processes(): NativeProcess[] {
       const stat = readFileSync(join(root, 'stat'), 'utf8'), rest = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
       const pid = Number(name), group = Number(rest[2]), observation = observeProcess(pid);
       if (observation.kind === 'absent') continue;
-      if (observation.kind !== 'present' || !Number.isSafeInteger(group) || group < 0) fail('unknown process identity');
+      if (observation.kind !== 'present' || !Number.isSafeInteger(group) || group < 0) return fail('unknown process identity');
       const command = readFileSync(join(root, 'cmdline'), 'utf8').replace(/\0/g, ' ');
       entries.push({ pid, group, startedAt: observation.startedAt, command });
     } catch (error) {
@@ -83,16 +66,19 @@ function processes(): NativeProcess[] {
 }
 /** No injected "complete" boolean or caller-supplied proof labels are accepted. */
 export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAuthority {
-  if (!input.workspaceRoots.length || !input.globalStorageRoots.length) fail('all workspace and global storage roots are required');
-  const scope = { queuePath: canonical(input.queuePath), workspaceRoots: input.workspaceRoots.map(canonical).sort(),
-    insrcHome: canonical(input.insrcHome), globalStorageRoots: input.globalStorageRoots.map(canonical).sort() };
+  const queuePath = canonical(input.queuePath);
+  if (basename(dirname(queuePath)) !== 'chat-queue') fail('queue must use the native insrc-home layout');
+  const scope = { queuePath, insrcHome: dirname(dirname(queuePath)) };
+  let admission: QaHostAdmission | undefined;
+  let sqlGroups: readonly number[] = [];
   const inspect = (queuePath: string): QaCutoverInventory => {
     if (canonical(queuePath) !== scope.queuePath) return fail('queue scope mismatch');
+    if (!admission?.holds()) return fail('exclusive head-writer admission is not held');
     const census = processes(), locks: FileEntry[] = [], heads: FileEntry[] = [];
     files(join(scope.insrcHome, 'chat-locks'), locks);
     files(join(scope.insrcHome, 'chat-file-locks'), locks);
-    for (const root of [...scope.workspaceRoots.map(root => join(root, '.insrc', 'chat-sessions')), join(scope.insrcHome, 'chat-sessions'),
-      ...scope.globalStorageRoots.map(root => join(root, 'chat-sessions'))]) files(root, heads);
+    const storage = captureQaStorageCoverage(queuePath);
+    for (const root of storage.roots) files(canonical(root), heads);
     const writers: QaLegacyWriter[] = [], groups = new Set<number>();
     const writer = (kind: QaLegacyWriter['kind'], reference: string, pid: unknown, startedAt?: unknown): void => {
       if (!number(pid) || startedAt != null && !number(startedAt)) return fail('damaged process receipt');
@@ -102,7 +88,7 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
     for (const entry of census) {
       // A cold start closes every potential IDE/CLI writer for this user. It never
       // signals unrelated sessions or assumes an unregistered host is harmless.
-      if (entry.pid !== process.pid && /(?:^|[ /])(?:code(?:-insiders)?|codium|electron|claude|codex|vibe)(?:[ /]|$)|--type=extensionHost|extensionHostProcess/i.test(entry.command))
+      if (/(?:^|[ /])(?:code(?:-insiders)?|codium|electron|claude|codex|vibe)(?:[ /]|$)|--type=extensionHost|extensionHostProcess/i.test(entry.command))
         writer('host', 'native-process:' + entry.pid, entry.pid, entry.startedAt);
     }
     for (const [path, kind, text] of locks) {
@@ -133,14 +119,22 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
       if (live['pid'] == null) return fail('live checkpoint has no verified CLI lifetime receipt');
       writer('cli', path, live['pid'], live['startedAt']);
     }
+    // SQL receipts also cover CLI groups whose local/fallback head is elsewhere.
+    for (const pid of sqlGroups) groups.add(pid);
     // Retain group descendants even when their old CLI leader has exited.
     for (const entry of census) if (groups.has(entry.group)) writer('cli', 'native-group:' + entry.pid, entry.pid, entry.startedAt);
     const kernel = { boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim(), namespace: readlinkSync('/proc/self/ns/pid'), uid: process.getuid!() };
-    return { queuePath: scope.queuePath, mode: 'controlled-cold-start', generation: hash({ scope, kernel, census, locks, heads }),
-      hostRegistryProof: hash({ kernel, census }), sessionLockProof: hash(locks), headWriterProof: hash(heads), writers };
+    return { queuePath: scope.queuePath, mode: 'controlled-cold-start', generation: hash({ scope, kernel, census, locks, heads, storage, admission: admission.id }),
+      hostRegistryProof: hash({ kernel, census, storage }), sessionLockProof: hash(locks), headWriterProof: hash({ heads, storage, admission: admission.id, home: scope.insrcHome }), writers };
   };
-  const authority: QaCutoverAuthority = Object.freeze({ capture: inspect,
-    holds(inventory: QaCutoverInventory) { try { return inspect(inventory.queuePath).generation === inventory.generation; } catch { return false; } } });
+  const authority: QaCutoverAuthority = Object.freeze({ capture(queuePath: string, cliGroups: readonly number[] = []) {
+      if (!admission) admission = acquireQaHostAdmission(scope.insrcHome);
+      if (!admission) return fail('exclusive head-writer admission is unavailable');
+      sqlGroups = [...cliGroups];
+      return inspect(queuePath);
+    },
+    holds(inventory: QaCutoverInventory) { try { return admission?.holds() === true && inspect(inventory.queuePath).generation === inventory.generation; } catch { return false; } },
+    release() { admission?.release(); admission = undefined; } });
   authorities.add(authority);
   return authority;
 }

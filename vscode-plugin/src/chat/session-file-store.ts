@@ -31,6 +31,7 @@ import { hasQaDurability, publishQaHead, syncQaHead } from './qa-session-files.j
 import { hasQaState, parseQaProtectedHead, protectedQaState, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
 import { createQaFileCapability, withQaRouteSync, qaCanonicalRoot } from './qa-session-routing.js';
 import { inspectQaSession, readQaTranscriptRef, qaIdentityKey } from './qa-session-state.js';
+import { qaHostWritesAllowed } from './qa-host-admission.js';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
@@ -338,7 +339,17 @@ function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
 }
 
 export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean } {
-  const fs = deps.fs ?? nodeSessionFilesFs;
+  const rawFs = deps.fs ?? nodeSessionFilesFs;
+  const admit = () => { if (!qaHostWritesAllowed(deps.lockRoot)) throw new QaSessionWriteRefused(); };
+  const fs: SessionFilesFs = { ...rawFs,
+    mkdir(path) { admit(); rawFs.mkdir(path); },
+    writeText(path, text) { admit(); rawFs.writeText(path, text); },
+    appendText(path, text) { admit(); rawFs.appendText(path, text); },
+    rename(from, to) { admit(); rawFs.rename(from, to); },
+    remove(path) { admit(); rawFs.remove(path); },
+    truncate(path, length) { admit(); rawFs.truncate(path, length); },
+    ...(rawFs.writeExclusive ? { writeExclusive(path: string, text: string) { admit(); rawFs.writeExclusive!(path, text); } } : {}),
+  };
   const log = deps.logger;
   const now = deps.now ?? (() => new Date().toISOString());
   const genId = deps.genId ?? (() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);

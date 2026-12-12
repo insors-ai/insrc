@@ -38,12 +38,13 @@ const id = (value: unknown): value is string => typeof value === 'string' && val
 const tables = ['messages', 'presence', 'meta', 'session_leases', 'qa_gates', 'qa_continuations', 'qa_attempts', 'qa_controls', 'qa_transfers'] as const;
 
 const schema = [
-  `CREATE TABLE qa_gates (session_id TEXT PRIMARY KEY, origin_turn_id TEXT NOT NULL, producer_epoch TEXT NOT NULL,
-    provider_binding_hash TEXT NOT NULL, stage TEXT NOT NULL CHECK(stage IN ('producer','pending','delivery','needs-attention','recovering')),
-    identity_json TEXT, candidate_json TEXT, candidate_hash TEXT, resolution_id TEXT, updated_at INTEGER NOT NULL)`,
+  `CREATE TABLE qa_gates (session_id TEXT PRIMARY KEY, origin_turn_id TEXT NOT NULL, producer_epoch TEXT,
+    provider_binding_hash TEXT, stage TEXT NOT NULL CHECK(stage IN ('producer','pending','delivery','needs-attention','recovering')),
+    origin_intent_json TEXT, origin_binding_json TEXT, identity_json TEXT, candidate_json TEXT, candidate_hash TEXT, resolution_id TEXT, updated_at INTEGER NOT NULL,
+    CHECK(stage='needs-attention' OR (producer_epoch IS NOT NULL AND provider_binding_hash IS NOT NULL)))`,
   `CREATE TABLE qa_continuations (key TEXT PRIMARY KEY, session_id TEXT NOT NULL, resolution_id TEXT NOT NULL,
     identity_json TEXT NOT NULL, origin_binding_json TEXT NOT NULL, response_hash TEXT NOT NULL, attempt_id TEXT,
-    continuation_turn_id TEXT, claim_epoch TEXT, launch_stage TEXT NOT NULL CHECK(launch_stage IN ('ready','reserved','launch-intent','running','completed','blocked','skipped','unknown')), process_receipt_json TEXT, completion_receipt_json TEXT,
+    continuation_turn_id TEXT, claim_epoch TEXT, head_revision INTEGER NOT NULL, head_hash TEXT NOT NULL, launch_stage TEXT NOT NULL CHECK(launch_stage IN ('ready','reserved','launch-intent','running','completed','blocked','skipped','unknown')), process_receipt_json TEXT, completion_receipt_json TEXT,
     UNIQUE(session_id,resolution_id))`,
   `CREATE TABLE qa_attempts (outcome_key TEXT NOT NULL, attempt_id TEXT NOT NULL, recovery_id TEXT,
     binding_hash TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('reserved','spawned','completed','failed','unknown','skipped')),

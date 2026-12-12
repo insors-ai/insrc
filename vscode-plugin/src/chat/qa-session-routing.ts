@@ -15,6 +15,12 @@ import { hasQaDurability, syncQaHead, QaStorageRefused } from './qa-session-file
 import { acquireSessionFileLock, waitForSessionFileLock } from './session-file-lock.js';
 import { qaHostWritesAllowed } from './qa-host-admission.js';
 
+const nativeInspectors = new WeakMap<QaSessionCapability, (scope: QaSessionScope) => Promise<QaSessionInspection>>();
+/** Captured factory reader; an arbitrary callback or patched public inspect grants no authority. */
+export async function inspectNativeQaCapability(capability: QaSessionCapability, scope: QaSessionScope): Promise<QaSessionInspection | undefined> {
+  return nativeInspectors.get(capability)?.(scope);
+}
+
 type Presence = 'absent' | 'present' | 'unknown';
 export interface QaSessionCapability {
   presence(id: string): Presence;
@@ -170,7 +176,9 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
     },
   };
   const capability = createQaRouter([source], () => source.key);
-  return { ...capability, canEvict: id => retentionAllowed([...retentionPeers], id), canWrite: peerWriteAllowed };
+  const result: QaSessionCapability = { ...capability, canEvict: id => retentionAllowed([...retentionPeers], id), canWrite: peerWriteAllowed };
+  nativeInspectors.set(result, nativeInspectors.get(capability)!);
+  return result;
 }
 
 export interface QaRouter extends QaSessionCapability {
@@ -283,7 +291,7 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
       }
     });
   };
-  return {
+  const router: QaRouter = {
     presence, sources: () => all, home, inspect, canEvict: id => retentionAllowed(all, id),
     async bind(context) {
       const scope = { repoKey: context.identity.repoKey, sessionId: context.identity.sessionId }, bindings = new Map<string, QaFileBinding>();
@@ -320,4 +328,6 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
       if (route) withQaRouteSync(route.lockRoot, route.scope, run); else run();
     },
   };
+  nativeInspectors.set(router, inspect);
+  return router;
 }

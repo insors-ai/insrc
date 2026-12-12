@@ -4,6 +4,8 @@
 import type { QaIdentity, QaProducerProof } from '../../../src/shared/chat-qa.js';
 import { qaCanonicalJson } from '../../../src/shared/chat-qa-validation.js';
 import type { LeaseToken } from './chat-queue-store.js';
+import type { QaProducerIntent } from './qa-origin-binding.js';
+import type { SegmentCursor } from './session-output.js';
 import type { TurnEvent } from './stream-events.js';
 
 export type QaGateStage = 'producer' | 'pending' | 'delivery' | 'needs-attention' | 'recovering';
@@ -18,9 +20,10 @@ export interface QaSessionGate extends QaGateStatus {
 }
 export type QaProducerSettlement = (
   | { readonly kind: 'no-request' }
-  | { readonly kind: 'pending'; readonly identity: QaIdentity }
+  | { readonly kind: 'pending'; readonly identity: QaIdentity; readonly cursor?: SegmentCursor }
 ) & { readonly proof: QaProducerProof; readonly terminal: Extract<TurnEvent, { kind: 'done' }> };
 export interface QaQueueGatePort {
+  captureOrigin(token: LeaseToken, intent: QaProducerIntent): boolean;
   read(sessionId: string): QaSessionGate | undefined;
   reserveProducer(token: LeaseToken, providerBindingHash: string): boolean;
   /** Host reconciler only: canonical admission/file fsync occurs outside SQLite

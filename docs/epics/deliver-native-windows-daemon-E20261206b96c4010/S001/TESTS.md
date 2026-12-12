@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 183 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 183 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -453,3 +453,21 @@ Run at 2026-12-11T19:04:26.471Z on commit `f0de77892`. Tests check: **passed**. 
 | `src/shared/__tests__/wsl-environment.test.ts` | 0 | 3 | 0.6 s |  |
 | `src/shared/__tests__/wsl-evidence.test.ts` | 0 | 5 | 0.6 s |  |
 | `src/shared/__tests__/wsl-runtime-admission.test.ts` | 0 | 12 | 0.9 s |  |
+
+## t16
+
+Run at 2026-12-12T06:42:41.092Z on commit `f3415509c`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**live: live: Windows WSL preflight records the exact supported Linux environment**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t16-resumed-2026-12-12/summary.json and 001-negatives-55ff57df-76f7-486d-af8c-179cbbdb9042.json: actual Windows26300.9974/WSL3.0.5.0/Ubuntu24.04.5/glibc2.39/kernel6.18.58.1, explicit SID/distro registration/backing/ext4 UID context, host-Linux-host bounce and eleven capabilities; owned runtime inventory405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5.
+
+**live: live: Windows WSL selection rejects wrong context and unavailable capabilities**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t16-resumed-2026-12-12/001-negatives-55ff57df-76f7-486d-af8c-179cbbdb9042.json:13 native preflight cases, wrong distro/user, registration/SID substitution, absent interop, actual child-only pidfd_open denial with filter marker and source-actor refusal3 (not setup125), actual fixture deletion and kernel child closure. Native timeout proof: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t16-native-2026-12-12/host-result.json.
+
+**live: Native Windows ACL/reparse/argv and host-Linux enrollment fault matrix retains exact closure**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T16-IMPLEMENTATION.md and evidence/s1-t16-resumed-2026-12-12/summary.json/retention.json:101/101 main and9/9 supplemental enrollment steps, actual native Windows profile217 + shell32argv20, genuine installer admission and exact measured Node/harness/native images, independent profile generations/shared installation, concurrency, lost acknowledgments, before/after publication and physical filesystem/native persistence faults, cancellation, legacy/partial/denied/missing metadata. All7067 native calls closed;110 Linux scopes confirmed closed;109 queued jobs stopped in worker-closed.json. No missing/fail/skip. No S8 receipt/production activation.

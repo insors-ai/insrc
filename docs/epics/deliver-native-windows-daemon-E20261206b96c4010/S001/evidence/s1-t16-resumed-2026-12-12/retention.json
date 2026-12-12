@@ -115,6 +115,7 @@
     "main-matrix-summary.json": "4f686e746b06e910cd665aa746e5f8eef0d511280c44c9d1abf8a7b6c6e6545f",
     "queue-dispatches.jsonl": "8e8e5f8129daf975fe0baa83617e5279745fa7c7874b391393491cea61bb52f0",
     "queue-fixed-hashes.json": "89d5094700c3df68f5137b08242981e95aae3113c516866671ad1ff4999ba905",
+    "registered-verdict.json": "f2f289dd62e3c437b4620b129448f85fbf1173378deafe15090bcd3969746f15",
     "summary.json": "7b60aa90a59504c1f6a7e5d86fa3f60def252e83329cad10fa8e8eea54327db7",
     "supplemental-build-input-hashes.json": "4536995d7ecca4253eccb880663408dd8271273b499a4af4ac9b71567e9be069",
     "supplemental-fixture-config.json": "72698ef3e0316304efbfa1254be20cdc197e70f3b6872559b67d8841bc384beb",

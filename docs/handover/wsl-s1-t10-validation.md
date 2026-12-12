@@ -253,3 +253,11 @@ needs a fresh exact source/runtime/npm/native build on WSL ext4 and every requir
 native component/credential cleanup proof. No partial BUILD approval. Neither this
 S1 evidence nor the private test queue enables production support or creates an S8
 receipt. Original v2 worktree remains owned by the other chat.
+
+T16 registered validation passed on f3415509c: all three checks satisfied, full
+TypeScript check clean, all three live subjects recorded as builder-reported
+passes and independently checked against native fixtures/receipts. The gate
+verified118 resumed and21 initial retention hashes,110 steps and7,067 native
+closures. Registered verdict retained beside the final summary. Commit governed
+BUILD/TESTS records, then admit T17; no partial Story approval. Windows is still
+accessible after waking its display; no additional sign-in was needed.

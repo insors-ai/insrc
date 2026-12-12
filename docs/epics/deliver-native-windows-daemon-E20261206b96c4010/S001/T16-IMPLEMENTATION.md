@@ -1,8 +1,11 @@
 # T16 — native Windows/WSL preflight and enrollment
 
-Native execution is complete; registered T16 validation is next. T1–T15 already
-passed their registered validation. T17 and the complete Story BUILD approval
-remain outstanding.
+T16 passed registered validation on `f3415509c`: all three acceptance checks
+were satisfied and `npx tsc --noEmit` was clean. The three live subjects are
+recorded as builder-reported passes; the gate independently inspected their
+assertions, retention hashes and closure receipts. T1–T16 now pass. T17 and the
+complete Story BUILD approval remain outstanding. See the retained
+[registered verdict](evidence/s1-t16-resumed-2026-12-12/registered-verdict.json).
 
 The [final native evidence](evidence/s1-t16-resumed-2026-12-12/summary.json) records
 all 101 main enrollment steps across 50 cases, nine supplemental steps across six

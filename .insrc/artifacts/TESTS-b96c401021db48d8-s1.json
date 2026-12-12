@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 26,
-        "contentHash": "c564844a693ca6a20c7f5271c624d2a6835bbe95ae94b048d373fb47935ed04d",
-        "at": "2026-12-11T19:04:26.730Z",
+        "number": 27,
+        "contentHash": "4237749f4b1e610dfd58fbe4d314385c6f34096a1bb76328ec0477be45996099",
+        "at": "2026-12-12T06:42:41.483Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-11T19:04:26.471Z",
+    "updatedAt": "2026-12-12T06:42:41.092Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 26
+    "revision": 27
   },
   "body": {
     "tasks": [
@@ -2312,6 +2312,49 @@
             "otherFailures": []
           }
         ]
+      },
+      {
+        "taskId": "t16",
+        "commit": "f3415509c",
+        "ranAt": "2026-12-12T06:42:41.092Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "live: Windows WSL preflight records the exact supported Linux environment",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t16-resumed-2026-12-12/summary.json and 001-negatives-55ff57df-76f7-486d-af8c-179cbbdb9042.json: actual Windows26300.9974/WSL3.0.5.0/Ubuntu24.04.5/glibc2.39/kernel6.18.58.1, explicit SID/distro registration/backing/ext4 UID context, host-Linux-host bounce and eleven capabilities; owned runtime inventory405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5."
+            }
+          },
+          {
+            "name": "live: Windows WSL selection rejects wrong context and unavailable capabilities",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t16-resumed-2026-12-12/001-negatives-55ff57df-76f7-486d-af8c-179cbbdb9042.json:13 native preflight cases, wrong distro/user, registration/SID substitution, absent interop, actual child-only pidfd_open denial with filter marker and source-actor refusal3 (not setup125), actual fixture deletion and kernel child closure. Native timeout proof: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t16-native-2026-12-12/host-result.json."
+            }
+          },
+          {
+            "name": "Native Windows ACL/reparse/argv and host-Linux enrollment fault matrix retains exact closure",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T16-IMPLEMENTATION.md and evidence/s1-t16-resumed-2026-12-12/summary.json/retention.json:101/101 main and9/9 supplemental enrollment steps, actual native Windows profile217 + shell32argv20, genuine installer admission and exact measured Node/harness/native images, independent profile generations/shared installation, concurrency, lost acknowledgments, before/after publication and physical filesystem/native persistence faults, cancellation, legacy/partial/denied/missing metadata. All7067 native calls closed;110 Linux scopes confirmed closed;109 queued jobs stopped in worker-closed.json. No missing/fail/skip. No S8 receipt/production activation."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
       }
     ]
   },

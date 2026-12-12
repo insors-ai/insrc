@@ -1187,7 +1187,9 @@ const codexMapper: ProviderMapper = {
           if (callId === undefined) return [];
           (state.startedCalls ??= []).push(callId);
         } else if (callId !== undefined && takeStarted(state, callId)) {
-          return []; // declared once, when it started
+          // Declared once, when it started. An MCP result is not drawn as a row (as before), so its
+          // live running row is closed by a live-only progress end instead.
+          return [{ kind: 'tool-progress', turnId, callId, state: item['status'] === 'failed' ? 'failed' : 'completed' }];
         }
         return [
           {

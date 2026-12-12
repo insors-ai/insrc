@@ -133,6 +133,9 @@ test('ISSUE-516707441b5dc636 t4: codex item.completed without a start, file_chan
   const declared = mcp.events.filter((e) => e.kind === 'tool-call') as Extract<TurnEvent, { kind: 'tool-call' }>[];
   assert.equal(declared.length, 1, 'the MCP call is drawn once');
   assert.deepEqual(declared[0]!.present, ['LLD-1-s1'], 'and declares its documents once');
+  assert.deepEqual(mcp.events.filter((e) => e.kind === 'tool-progress'), [{ kind: 'tool-progress', turnId: 'turn', callId: 'm1', state: 'completed' }], 'its completion closes the running row live (MCP results are not drawn as rows)');
+  const failed = await replay('codex', [{ type: 'item.started', item: mcpItem }, { type: 'item.completed', item: { ...mcpItem, status: 'failed' } }]);
+  assert.deepEqual(failed.events.filter((e) => e.kind === 'tool-progress').map((e) => (e as { state: string }).state), ['failed']);
 });
 
 test('ISSUE-516707441b5dc636 t4: codex decoder restored with startedCalls emits no duplicate row', async () => {

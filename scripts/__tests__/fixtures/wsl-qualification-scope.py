@@ -1,6 +1,8 @@
 # Copyright (c) Procix Software India. Licensed under the MIT License.
 """Privileged composition for one authenticated WSL qualification invocation."""
 
+import base64
+import gzip
 import hashlib
 import json
 import os
@@ -74,6 +76,8 @@ def open_qualification_scope(request, trusted, export_to_host):
             if mount_identity(destination) != mount_identity(binding):
                 raise ValueError("protected view must use admitted ext4 storage")
             host_root = retain(os.open("/", DIRECTORY))
+            watches = [handles.enter_context(watch_projection_source(
+                host_root, trusted["baselineEntries"], baseline=True))]
             baseline = project_candidate_tree(host_root, destination, trusted["baselineEntries"],
                                                system_baseline=True)
             projections = [("", destination, baseline)]
@@ -85,17 +89,31 @@ def open_qualification_scope(request, trusted, export_to_host):
                 os.mkdir(label, 0o755, dir_fd=destination)
                 output = retain(os.open(label, DIRECTORY, dir_fd=destination))
                 source = retain(open_canonical_directory(root_path))
-                projections.append((label+"/", output, copier(source, output, rows)))
+                if label == "candidate":
+                    watches.append(handles.enter_context(watch_projection_source(source, rows)))
+                    rows = [{**row, "mode": row["mode"] & ~0o111}
+                            if row["kind"] == "file" and row["path"].startswith("docs/") else row
+                            for row in rows]
+                copied = copier(source, output, rows)
+                os.fchmod(output, 0o555)
+                projections.append((label+"/", output, copied))
             for needed in ("proc", "fixtures"):
                 os.mkdir(needed, 0o755, dir_fd=destination)
 
-            image_table, image_handles, correspondence = [], [], []
+            image_table, image_handles = [], []
+            correspondence = [{"path":label,"kind":"directory"} for label in (
+                "candidate","runtime","harness","proc")]
+            correspondence.append({"path":"fixtures","kind":"owned-mount"})
+            os.chmod(backing / "proc", 0o555)
             try:
                 for prefix, view_fd, rows in projections:
                     for row in rows:
                         path = prefix + row["path"]
-                        correspondence.append({**row, "path":path})
-                        if row["kind"] != "file":
+                        recorded = {**row, "path":path}
+                        if "hardlinkTo" in recorded:
+                            recorded["hardlinkTo"] = prefix + row["hardlinkTo"]
+                        correspondence.append(recorded)
+                        if row["kind"] != "file" or path.startswith("candidate/docs/"):
                             continue
                         with parent_descriptor(view_fd, row["path"]) as (directory, name):
                             fd = os.open(name, READ_FILE, dir_fd=directory)
@@ -111,14 +129,22 @@ def open_qualification_scope(request, trusted, export_to_host):
                 for handle in image_handles:
                     os.close(handle)
             handles.callback(images.close)
-            view_digest = hashlib.sha256(json.dumps(
-                correspondence, sort_keys=True, separators=(",", ":")
-            ).encode()).hexdigest()
+            wire = json.dumps(correspondence, sort_keys=True, separators=(",", ":")).encode()
+            view_digest = hashlib.sha256(wire).hexdigest()
+            packed = base64.b64encode(gzip.compress(wire, compresslevel=4, mtime=0)).decode()
             safe_to_remove_stage = False
             with ExitStack() as mounts:
                 view = mounts.enter_context(mount_protected_projection(destination,target,data))
+                view_handle = os.open(view, DIRECTORY)
+                try:
+                    verify_protected_tree(view_handle, correspondence)
+                finally:
+                    os.close(view_handle)
+                for unchanged in watches:
+                    unchanged()
                 instance = QualificationScope(root, request["plan"], original, view, view_digest,
-                                              data, images, trusted, export_to_host, mounts.close)
+                                              data, images, trusted, export_to_host, mounts.close,
+                                              packed, watches)
                 yield instance
             safe_to_remove_stage = True
     finally:
@@ -128,13 +154,15 @@ def open_qualification_scope(request, trusted, export_to_host):
 
 
 class QualificationScope:
-    def __init__(self, root, plan, original, view, view_digest, data, images, trusted, exporter, unmount):
+    def __init__(self, root, plan, original, view, view_digest, data, images, trusted, exporter, unmount,
+                 correspondence, watches):
         self.root, self.original, self.view, self.digest = root, original, view, view_digest
         self.data, self.images, self.trusted, self.exporter = data, images, trusted, exporter
         self.cases = plan["cases"]
         self.next_case = 0
         self.actors_closed = False
         self.unmount = unmount
+        self.correspondence, self.watches = correspondence, watches
 
     def observation(self):
         return {"root":self.root,"viewDigest":self.digest}
@@ -142,6 +170,8 @@ class QualificationScope:
     def recheck(self, value):
         if value != self.observation():
             raise ValueError("qualification view correlation failed")
+        for unchanged in self.watches:
+            unchanged()
         return self.observation()
 
     def run_case(self, value):
@@ -159,12 +189,15 @@ class QualificationScope:
             raise ValueError("actor closure scope mismatch")
         self.unmount()
         self.actors_closed = True
-        return {"actorsClosed":True,"kernelNoChildren":True}
+        return {"actorsClosed":True,"kernelNoChildren":True,
+                "sealedCorrespondenceGzipBase64":self.correspondence}
 
     def settle(self, value):
         if (set(value) != {"root","evidence","digest"} or value["root"] != self.root
                 or not self.actors_closed or self.next_case != len(self.cases)):
             raise ValueError("qualification settlement requires complete case closure")
+        for unchanged in self.watches:
+            unchanged()
         evidence = value["evidence"].encode()
         if hashlib.sha256(evidence).hexdigest() != value["digest"]:
             raise ValueError("qualification evidence digest differs")

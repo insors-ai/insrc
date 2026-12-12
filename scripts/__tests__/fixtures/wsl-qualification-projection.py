@@ -310,3 +310,104 @@ def enter_protected_projection(view_path, uid, gid):
     os.setgroups([])
     os.setresgid(gid, gid, gid)
     os.setresuid(uid, uid, uid)
+
+
+def verify_protected_tree(root, correspondence):
+    """Walk the sealed directory tree, checking each identity and name."""
+    children = {}
+    rows = {row["path"]: row for row in correspondence}
+    if len(rows) != len(correspondence):
+        raise ValueError("duplicate sealed projection path")
+    links = {}
+    for row in correspondence:
+        directory, name = posixpath.split(row["path"])
+        children.setdefault(directory, set()).add(name)
+        if row["kind"] == "file":
+            original = row.get("hardlinkTo", row["path"])
+            links[original] = links.get(original, 0) + 1
+
+    def verify_directory(fd, path):
+        if set(os.listdir(fd)) != children.get(path, set()):
+            raise ValueError("sealed projection directory does not match inventory")
+        for name in sorted(children.get(path, ())):
+            logical = posixpath.join(path, name)
+            row = rows[logical]
+            if row["kind"] == "directory":
+                child = os.open(name, DIRECTORY, dir_fd=fd)
+                try:
+                    info = os.fstat(child)
+                    if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o555:
+                        raise ValueError("sealed projection directory metadata differs")
+                    verify_directory(child, logical)
+                finally:
+                    os.close(child)
+            elif row["kind"] == "link":
+                if os.readlink(name, dir_fd=fd) != row["target"]:
+                    raise ValueError("sealed projection link target differs")
+            elif row["kind"] == "file":
+                primary = row.get("hardlinkTo", logical)
+                image = os.open(name, READ_FILE, dir_fd=fd)
+                try:
+                    info = os.fstat(image)
+                    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+                            or info.st_nlink != links[primary]
+                            or identify(image) != rows[primary]["projectedIdentity"]):
+                        raise ValueError("sealed projection file identity differs")
+                finally:
+                    os.close(image)
+            elif row["kind"] != "owned-mount":
+                raise ValueError("unknown sealed projection entry")
+
+    verify_directory(root, "")
+
+
+@contextmanager
+def watch_projection_source(root, rows, *, baseline=False):
+    """Latch changes to source names and the files needed by the baseline."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    fd = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+    if fd < 0:
+        raise OSError(ctypes.get_errno(), "source continuity observer unavailable")
+    change_metadata = 0x4 | 0x400 | 0x800
+    write_file = 0x2 | 0x8
+    change_children = 0x40 | 0x80 | 0x100 | 0x200
+
+    def watch(handle, mask):
+        location = os.fsencode(f"/proc/self/fd/{handle}")
+        if libc.inotify_add_watch(fd, location, mask) < 0:
+            raise OSError(ctypes.get_errno(), "source continuity watch unavailable")
+
+    changed = False
+
+    def require_unchanged():
+        nonlocal changed
+        if not changed:
+            try:
+                changed = bool(os.read(fd, 65536))
+            except BlockingIOError:
+                return
+        if changed:
+            raise ValueError("measured projection source changed")
+
+    try:
+        if not baseline:
+            watch(root, change_metadata | change_children | write_file)
+        for row in rows:
+            kind = row["kind"]
+            if kind != "directory" and (not baseline or kind != "file"):
+                continue
+            with parent_descriptor(root, row["path"]) as (parent, name):
+                handle = os.open(name, DIRECTORY if kind == "directory" else READ_FILE, dir_fd=parent)
+                try:
+                    mask = change_metadata
+                    if kind == "file" or not baseline:
+                        mask |= write_file
+                    if kind == "directory":
+                        mask |= change_children
+                    watch(handle, mask)
+                finally:
+                    os.close(handle)
+        require_unchanged()
+        yield require_unchanged
+    finally:
+        os.close(fd)

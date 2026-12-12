@@ -21,6 +21,8 @@ helpers = runpy.run_path(sys.argv[1])
 project = helpers["project_regular_file"]
 project_tree = helpers["project_candidate_tree"]
 project_runtime = helpers["project_official_runtime"]
+verify_tree = helpers["verify_protected_tree"]
+watch_source = helpers["watch_projection_source"]
 with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary)
     source = root / "source"
@@ -64,6 +66,26 @@ with tempfile.TemporaryDirectory() as temporary:
         assert (target / "alias").read_bytes() == original.read_bytes()
         assert (target / "hard").stat().st_ino == frozen.stat().st_ino
         assert frozen.stat().st_ino != original.stat().st_ino
+        verify_tree(dst_fd, projected)
+        (target / "alias").unlink()
+        (target / "alias").symlink_to("hard")
+        try:
+            verify_tree(dst_fd, projected)
+        except ValueError as error:
+            assert "link target differs" in str(error)
+        else:
+            raise AssertionError("changed link topology was accepted")
+        with watch_source(src_fd, [row]) as unchanged:
+            unchanged()
+            original.write_bytes(b"changed")
+            original.write_bytes(b"admitted fixture bytes")
+            for _ in range(2):
+                try:
+                    unchanged()
+                except ValueError as error:
+                    assert "source changed" in str(error)
+                else:
+                    raise AssertionError("restored mutation was accepted")
         for item in target.iterdir():
             item.unlink()
         (source / "outside").symlink_to("../sentinel")

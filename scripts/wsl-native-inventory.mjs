@@ -164,6 +164,10 @@ function measureCandidate(candidate,{runtimeRoot,archiveSha256,tools=inventoryWs
  const lockBytes=readFileSync(join(root,'package-lock.json')),closure=candidatePackages(root,JSON.parse(lockBytes));
  const measured=tree(root,filesystem),owners=[...closure.packages].sort((a,b)=>b.realPath.length-a.realPath.length);
  const natives=measured.natives.map(({elf:isElf,...file})=>{
+  if(file.path.startsWith('docs/')){
+   return {...file,package:null,role:'retained-evidence',format:isElf?'elf':'non-elf',candidate:false,
+    compatible:false,needed:[],reason:'retained documentation artifact'};
+  }
   const owner=owners.find(p=>p.realPath && (file.path===p.realPath || file.path.startsWith(p.realPath+'/')));
   const foreign=/\.(?:dll|dylib|exe|a|wasm)$/i.test(file.path)||/(?:^|[/.-])(?:win32|darwin|android|freebsd)(?:[/.-]|$)/.test(file.path)||/(?:^|\/)linux-(?:arm|ia32|riscv|ppc|s390)[^/]*\//.test(file.path);
   const info=isElf?elf(join(root,file.path),tools,root):{format:'non-elf',candidate:!foreign,compatible:false,needed:[],reason:foreign?'foreign or non-ELF artifact; retained, never loaded by inventory':'unrecognized native bytes'};

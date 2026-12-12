@@ -23,7 +23,7 @@ export function createWslProtectedOwner({verifyHarness,verifyAuthority,verifiedP
    assert.ok(projection,'no admission-bound projection');
    const opened=await supervisor.request('open',{
     root,plan,context:admitted.context,projection,
-   },180000);
+   },240000);
    assert.equal(opened?.root,root);
    assert.match(opened?.viewDigest??'',/^[a-f0-9]{64}$/);
    active={root,plan,admitted,viewDigest:opened.viewDigest,state:'running'};
@@ -52,7 +52,9 @@ export function createWslProtectedOwner({verifyHarness,verifyAuthority,verifiedP
    assert.equal(result?.actorsClosed,true);
    assert.equal(result.kernelNoChildren,true);
    scope.state='actors-closed';
-   return {actorsClosed:true,fixtureClosed:true,viewDigest:scope.viewDigest};
+   assert.equal(typeof result.sealedCorrespondenceGzipBase64,'string');
+   return {actorsClosed:true,fixtureClosed:true,viewDigest:scope.viewDigest,
+    sealedCorrespondenceGzipBase64:result.sealedCorrespondenceGzipBase64};
   },
   async settle(scope,evidence){
    assert.equal(scope,active);assert.equal(scope.state,'actors-closed');

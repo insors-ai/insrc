@@ -53,8 +53,10 @@ test('Retained documentation package metadata is measured as source outside the 
  const archived=join(root,'docs','frozen-harness','node_modules','archive-only');
  mkdirSync(archived,{recursive:true,mode:0o700});
  writeFileSync(join(archived,'package.json'),'{"name":"archive-only","version":"1.0.0"}',{mode:0o600});
+ writeFileSync(join(archived,'capture.node'),Buffer.from([0x7f,0x45,0x4c,0x46]),{mode:0o600});
  const after=inventoryWslCandidate(root,{tools:[]});
  assert.deepEqual(after.packages,before.packages);
+ assert.equal(after.natives.find((file: {path:string})=>file.path.endsWith('capture.node'))?.candidate,false);
  assert.notEqual(after.trees.source,before.trees.source);
  assert.equal(after.trees.dependencies,before.trees.dependencies);
  const installed=join(root,'node_modules','archive-only');

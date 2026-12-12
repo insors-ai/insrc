@@ -126,6 +126,33 @@ test('Suite accounting refuses missing failed or unclosed cases without relabeli
  await assert.rejects(runWslNativeSuite({...auth,owner:{...owner,close:async()=>({actorsClosed:false,fixtureClosed:true})}}),/closure unavailable/);
 });
 
+test('Protected suite settles complete evidence only after native actor closure',async t=>{
+ const auth=authority(t),events:string[]=[];
+ const owner={
+  verifyHarness:async()=>{events.push('verify');},
+  open:async()=>({}),recheck:async()=>{},
+  run:async(definition:{id:string;operation:string})=>({id:definition.id,operation:definition.operation}),
+  close:async()=>{events.push('actors-closed');return {actorsClosed:true,fixtureClosed:true};},
+  settle:async(_scope:object,evidence:{version:number;phase:string;fixtureDisposition:string;results:unknown[];plan:{cases:unknown[]}})=>{
+   events.push('settle');
+   assert.equal(evidence.version,2);
+   assert.equal(evidence.phase,'pre-disposal');
+   assert.equal(evidence.fixtureDisposition,'retained-for-export');
+   assert.equal(evidence.results.length,evidence.plan.cases.length);
+   return {deletionConfirmed:true};
+  },
+ };
+ const passed=await runWslNativeSuite({...auth,owner});
+ assert.equal(passed.phase,'passed');
+ assert.equal(passed.fixtureDisposition,'verified-disposed');
+ assert.deepEqual(events,['verify','actors-closed','verify','settle']);
+ events.length=0;
+ const failed=await runWslNativeSuite({...auth,owner:{...owner,run:async()=>{throw new Error('case unavailable');}}});
+ assert.equal(failed.phase,'unavailable');
+ assert.equal(failed.fixtureDisposition,'retained-for-export');
+ assert.deepEqual(events,['verify','actors-closed','verify']);
+});
+
 test('Private native owner performs real parser and flock operations and proves exact child closure',{
  skip:process.platform!=='linux'||process.arch!=='x64',
 },t=>{

@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "a380b1b4eb92dba7628e0f8213a980553c7d45b91eba3b776f398d79fc89af4d",
+        "at": "2026-12-12T13:31:28.231Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "fde1255d81202437",
+    "storyId": "s1",
+    "createdAt": "2026-12-12T10:13:41.490Z",
+    "updatedAt": "2026-12-12T13:31:27.913Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-12T06:35:01.528Z",
+    "epicSlug": "refresh-shipped-model-definitions-latest-version",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "b0d07ddd8",
+        "ranAt": "2026-12-12T13:31:27.913Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "The shipped file validates and lists exactly the agreed models, aliases, efforts and tier defaults",
+            "level": "contract",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "model-catalog-asset.test.ts: shipped asset validates, ships via copy-assets, lists today's models and aliases; its tier defaults equal DEFAULT_TIERS; the installer reads its defaults from the file; the summariser comes from summariserModel",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-verified Mistral models and tier defaults (ISSUE-de3ab23659bc21fd)",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "model-catalog-asset.test.ts: the shipped file validates, lists ollama-claude after the existing families, and every host-family model has hosting 'cloud' with its efforts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "The VS Code coreModel setting default equals the shipped tool-loop model",
+            "level": "contract",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "The VS Code coreModel setting default equals the shipped tool-loop model",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Removed ids are absent from every family",
+            "level": "contract",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "model-catalog-asset.test.ts: shipped asset validates, ships via copy-assets, lists today's models and aliases; its tier defaults equal DEFAULT_TIERS; the installer reads its defaults from the file; the summariser comes from summariserModel",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-verified Mistral models and tier defaults (ISSUE-de3ab23659bc21fd)",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "model-catalog-asset.test.ts: the shipped file validates, lists ollama-claude after the existing families, and every host-family model has hosting 'cloud' with its efforts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "The offered effort values equal the shipped models' efforts",
+            "level": "contract",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/config/__tests__/config-catalog-contract.test.ts",
+                "title": "the catalog declares models.tiers.{core,mid,cheap}.effort as enum ['', 'low','medium','high','xhigh','max','ultra'] (the shipped efforts) with default ''",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "mistral-large-4 resolves to mistral-large-4-0 with no fallback",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "mistral-large-4 resolves to mistral-large-4-0 with no fallback",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A removed vendor id resolves to the tier default as unlisted-model",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "A removed vendor id resolves to the tier default as unlisted-model",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A removed Ollama-hosted id resolves to no model as model-not-supported",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "A removed Ollama-hosted id resolves to no model as model-not-supported",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "gpt-6.3-astra and gpt-6.1-terra with their efforts on Codex",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/refresh-shipped-model-definitions-latest-version-E20261212fde1255d/S001/live/codex.txt"
+            }
+          },
+          {
+            "name": "zai-glm-5-3, and mistral-large-4-0 at medium, on Vibe",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/refresh-shipped-model-definitions-latest-version-E20261212fde1255d/S001/live/vibe.txt"
+            }
+          },
+          {
+            "name": "qwen4:35b-a3b loads on local Ollama and its memory use is measured",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/refresh-shipped-model-definitions-latest-version-E20261212fde1255d/S001/live/qwen4.txt"
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "src/config/__tests__/config-catalog-contract.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 661,
+            "titles": [
+              {
+                "title": "src/config/** contains no import of src/cli (static scan of resolved specifiers)",
+                "result": "pass"
+              },
+              {
+                "title": "src/config/config-catalog.ts is the single definition site of CONFIG_CATALOG and ConfigOption",
+                "result": "pass"
+              },
+              {
+                "title": "the src/cli re-export is reference-identical to the src/config definition (no duplicate literal)",
+                "result": "pass"
+              },
+              {
+                "title": "the real CONFIG_CATALOG has 45 rows (the old review settings codeReview.*, review.chunkTokens and designReview.* are retired with the review engine; models.shaper.ollamaNumCtx and permissions.mode retired; + daemonUpdate.repoUrl, daemonUpdate.branch and tools.commonApproval; flat models.* surface; three models.tiers.*.effort rows; models.local.embeddingKeepAlive; analyzer.dataSourceListingTimeoutMs; daemon.threads.enabled; four daemon.maintenance.* rows; three models.security.* rows; vibe.enabledToolsDenialWording)",
+                "result": "pass"
+              },
+              {
+                "title": "RETIRED_PATHS covers exactly the 7 declared legacy entries and is disjoint from every CONFIG_CATALOG path",
+                "result": "pass"
+              },
+              {
+                "title": "real CONFIG_CATALOG self-consistency: every row in-domain, every default satisfies its predicate",
+                "result": "pass"
+              },
+              {
+                "title": "reconcileConfig({}, CONFIG_CATALOG) is idempotent on the real catalog — second pass changed === false",
+                "result": "pass"
+              },
+              {
+                "title": "ConfigCatalogError is the class thrown for catalog-integrity failures (not a bare Error)",
+                "result": "pass"
+              },
+              {
+                "title": "enrichment (S001): every catalog row has a non-empty group",
+                "result": "pass"
+              },
+              {
+                "title": "enrichment (S001): every enum row carries a non-empty enumValues; every non-enum row omits it",
+                "result": "pass"
+              },
+              {
+                "title": "the old review settings are retired with the review engine: no codeReview.*, review.chunkTokens or designReview.* row",
+                "result": "pass"
+              },
+              {
+                "title": "the catalog declares models.tiers.{core,mid,cheap}.effort as enum ['', 'low','medium','high','xhigh','max','ultra'] (the shipped efforts) with default ''",
+                "result": "pass"
+              },
+              {
+                "title": "the config.catalog payload carries the build commands as repo rows (typecheckCommand, testCommand, resultFormat), and they are no row of the global catalog",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 987,
+            "titles": [
+              {
+                "title": "model-catalog-asset.test.ts: shipped asset validates, ships via copy-assets, lists today's models and aliases; its tier defaults equal DEFAULT_TIERS; the installer reads its defaults from the file; the summariser comes from summariserModel",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: Codex models carry the 1048576-char inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: every shipped Ollama model has memoryMb and the build gate passes",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: the shipped file validates, lists ollama-claude after the existing families, and every host-family model has hosting 'cloud' with its efforts",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-verified Mistral models and tier defaults (ISSUE-de3ab23659bc21fd)",
+                "result": "pass"
+              },
+              {
+                "title": "vibeActiveModelMatches treats a model's id and its aliases as the same model (s5/t4)",
+                "result": "pass"
+              },
+              {
+                "title": "The VS Code coreModel setting default equals the shipped tool-loop model",
+                "result": "pass"
+              },
+              {
+                "title": "mistral-large-4 resolves to mistral-large-4-0 with no fallback",
+                "result": "pass"
+              },
+              {
+                "title": "A removed vendor id resolves to the tier default as unlisted-model",
+                "result": "pass"
+              },
+              {
+                "title": "A removed Ollama-hosted id resolves to no model as model-not-supported",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

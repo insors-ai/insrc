@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "7d131bad2facbccc07cfa696b566e80da4c9cbfe6cdd899fe0b5103ec559faef",
+        "at": "2026-12-12T13:32:49.121Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-11a26aba-9612-4e80-a148-a1995ae621da",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:13:41.490Z",
+    "epicCreatedAt": "2026-12-12T06:35:01.528Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fde1255d81202437",
+    "storyId": "s1",
+    "revision": 2,
+    "updatedAt": "2026-12-12T13:31:27.913Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "sizeClass": "small",
+    "epicSlug": "refresh-shipped-model-definitions-latest-version"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Refreshed the shipped model definitions to one latest usable version per model and moved the tool-loop default to qwen3.8:27b, as the amended design states. Vibe keeps zai-glm-5-3, the two new Ollama cloud ids are untested live, and 'off' left the security effort setting. The full test suite does not finish within the harness limit; 78 related files were run and some fail for reasons that predate this change.",
+    "testRecord": {
+      "md": "docs/standalone/refresh-shipped-model-definitions-latest-version-E20261212fde1255d/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/daemon.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "scripts/insrc-daemon-install.sh"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/analyze/context/__tests__/role-router-global-tiers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/analyze/context/__tests__/role-router.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/analyze/context/__tests__/tier-effort-routing.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/assets/models/cloud-model-catalog.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/config/__tests__/config-catalog-contract.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/config/__tests__/tier-defaults.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/boot-cold-import.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/boot-model-catalog.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/model-catalog-asset.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/build-step/phases/validate.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/__tests__/doc-relations-provider.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/attribution.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/assets/insrc-daemon-install.sh"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/package.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/refresh-shipped-model-definitions-latest-version-E20261212fde1255d/S001/live/codex.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/refresh-shipped-model-definitions-latest-version-E20261212fde1255d/S001/live/qwen4.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/refresh-shipped-model-definitions-latest-version-E20261212fde1255d/S001/live/vibe.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:31:27.913Z"
+      }
+    ],
+    "commit": "69988f5b1"
+  },
+  "citations": []
+}

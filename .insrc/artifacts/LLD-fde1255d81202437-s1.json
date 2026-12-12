@@ -1,0 +1,342 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797081239932-jnzf9s",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T13:15:55.693Z",
+    "epicCreatedAt": "2026-12-12T06:35:01.528Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 105730,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fde1255d81202437",
+    "epicSlug": "refresh-shipped-model-definitions-latest-version",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797081239932-jnzf9s",
+    "hldEffectiveHash": "cd57d2edc44982d7256a60a7e564384d251bdad2778d3ef7a757dacf359a6cc5",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Refresh shipped model definitions to the latest version of each supported model",
+    "standalone": true,
+    "sizeClass": "small",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "8c32ce542103052783a698451e91ec614a1d01fabbbab81d907d00c340a0db07",
+        "at": "2026-12-12T13:15:59.180Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T13:30:21.664Z"
+      }
+    },
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "revision": 2,
+    "rangeBase": "955f45ad77a784065a06049fba5f82c6ce702755"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "The model picker in chat and every shipped default move to the latest usable version of each supported model, one version per model. This amendment records three things found during the build: Vibe keeps GLM 5.3, the two new Ollama cloud ids ship without a live run, and the unused 'off' effort leaves the security setting. Existing config files are not rewritten."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Refresh shipped model definitions to the latest version of each supported model"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": []
+    },
+    "dataModelChanges": [
+      {
+        "entity": "cli-claude family",
+        "change": "field-remove",
+        "details": "Remove claude-sonnet-5 and claude-fable-5-1. Keep claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2 and claude-haiku-5-5. Tier defaults are unchanged.",
+        "callSites": [
+          "src/assets/models/cloud-model-catalog.json"
+        ]
+      },
+      {
+        "entity": "cli-codex family",
+        "change": "field-modify",
+        "details": "Models become gpt-6.3-astra, gpt-6.2-sol, gpt-6.1-terra and gpt-6-luna, each with the 1048576-char input limit; all other codex entries are removed. Tier defaults: core gpt-6.3-astra, mid gpt-6.2-sol, cheap gpt-6-luna. Summariser stays gpt-6-luna. Efforts: low to ultra for astra, sol and terra, low to max for luna. The 'persistent' effort Codex also lists for gpt-6.3-astra is not shipped.",
+        "callSites": [
+          "src/assets/models/cloud-model-catalog.json"
+        ]
+      },
+      {
+        "entity": "cli-vibe family",
+        "change": "field-modify",
+        "details": "Models are mistral-large-4-0 (aliases mistral-large-4-0-3 and mistral-large-4), zai-glm-5-3 (alias glm-5-3, efforts low, high, max) and zai-glm-5-3-flash. The separate mistral-large-4 entry and mistral-medium-latest are removed. zai-glm-5-3 is kept because the account does not offer zai-glm-5-4. Tier defaults: core mistral-large-4-0, mid mistral-large-4-0 with effort medium, cheap zai-glm-5-3-flash.",
+        "callSites": [
+          "src/assets/models/cloud-model-catalog.json"
+        ]
+      },
+      {
+        "entity": "ollama-claude family",
+        "change": "field-modify",
+        "details": "glm-5.3:cloud becomes glm-5.4:cloud and kimi-k3:cloud becomes kimi-k3.1-pro:cloud, each with its predecessor's efforts (low, high, max), shipped without a live run. The other four models are unchanged.",
+        "callSites": [
+          "src/assets/models/cloud-model-catalog.json"
+        ]
+      },
+      {
+        "entity": "ollama family",
+        "change": "field-modify",
+        "details": "Remove qwen3.6:27b. Keep qwen3.8:27b and add qwen4:35b-a3b with no efforts, the 32768-token input limit and a memoryMb from a measured load. toolLoopModel becomes qwen3.8:27b. The embedding model is unchanged. qwen4 needs Ollama 0.40.21 or newer.",
+        "callSites": [
+          "src/assets/models/cloud-model-catalog.json",
+          "docs/daemon.md"
+        ]
+      },
+      {
+        "entity": "defaults and settings outside the definitions file",
+        "change": "field-modify",
+        "details": "The VS Code setting insrc.models.local.coreModel default becomes qwen3.8:27b. The security effort setting no longer offers 'off', which only mistral-medium-latest accepted. Both copies of the installer name qwen3.8:27b instead of qwen3-coder:latest in their closing advice; the two copies differ elsewhere already and that is not changed here.",
+        "callSites": [
+          "vscode-plugin/package.json",
+          "scripts/insrc-daemon-install.sh",
+          "vscode-plugin/assets/insrc-daemon-install.sh"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A setting names a removed vendor model, for example gpt-6.1-sol",
+          "detection": "The registry's lookup finds no listed id or alias in the family",
+          "response": "The family's tier default is used and the fallback is recorded as unlisted-model",
+          "userImpact": "A different model runs",
+          "recoverable": true
+        },
+        {
+          "scenario": "A setting names glm-5.3:cloud or kimi-k3:cloud",
+          "detection": "The lookup fails for a family that has a host",
+          "response": "Nothing is substituted; the reason is model-not-supported",
+          "userImpact": "The run is refused until a listed model is picked",
+          "recoverable": true
+        },
+        {
+          "scenario": "glm-5.4:cloud, kimi-k3.1-pro:cloud or one of their efforts is refused once Ollama is signed in",
+          "detection": "The run or the model check fails on that id or effort",
+          "response": "The existing failure is reported; the entry is corrected in a follow-up change",
+          "userImpact": "Runs on that Ollama-hosted model fail until corrected or another is picked",
+          "recoverable": true
+        },
+        {
+          "scenario": "The installed Codex CLI is too old for gpt-6.3-astra, or Ollama is older than 0.40.21 for qwen4",
+          "detection": "The CLI rejects the model, or the pull is refused",
+          "response": "The existing failure is reported",
+          "userImpact": "That model cannot run until the upgrade",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A setting naming mistral-large-4",
+          "expected": "Resolves to mistral-large-4-0 through the alias"
+        },
+        {
+          "input": "A setting naming mistral-medium-latest or one of its aliases",
+          "expected": "Falls back to the cli-vibe tier default"
+        },
+        {
+          "input": "An existing config whose models.local.coreModel is qwen3.6:27b",
+          "expected": "Kept as written until the user changes it"
+        },
+        {
+          "input": "An existing config whose security effort is off",
+          "expected": "The value is no longer offered in the setting; the user changes it with the model names"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The shipped file passes the structural validator the build gate runs.",
+          "source": "c1"
+        },
+        {
+          "text": "Every codex model carries the 1048576-char input limit.",
+          "source": "c2"
+        },
+        {
+          "text": "An Ollama-hosted family never substitutes a model for one it does not declare.",
+          "source": "c3"
+        },
+        {
+          "text": "The installer takes its tier defaults and tool-loop model from the shipped file.",
+          "source": "c4"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test run through npm test",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Pin the shipped file and every default to the agreed lists.",
+          "subjects": [
+            "The shipped file validates and lists exactly the agreed models, aliases, efforts and tier defaults",
+            "The VS Code coreModel setting default equals the shipped tool-loop model",
+            "Removed ids are absent from every family",
+            "The offered effort values equal the shipped models' efforts"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Check resolution of names that changed.",
+          "subjects": [
+            "mistral-large-4 resolves to mistral-large-4-0 with no fallback",
+            "A removed vendor id resolves to the tier default as unlisted-model",
+            "A removed Ollama-hosted id resolves to no model as model-not-supported"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Prove the new or newly defaulted ids run on the upgraded CLIs, with a saved log for each.",
+          "subjects": [
+            "gpt-6.3-astra and gpt-6.1-terra with their efforts on Codex",
+            "zai-glm-5-3, and mistral-large-4-0 at medium, on Vibe",
+            "qwen4:35b-a3b loads on local Ollama and its memory use is measured"
+          ],
+          "fixturesNeeded": [
+            "Upgraded Codex and Vibe CLIs with signed-in accounts",
+            "Ollama 0.40.21 or newer and the qwen4:35b-a3b download"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "The shipped file validates and lists exactly the agreed models, aliases, efforts and tier defaults",
+            "The VS Code coreModel setting default equals the shipped tool-loop model"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Before this Story the shipped file listed several versions of some models. Codex core was gpt-6.2-astra, vibe mid was mistral-medium-latest, and the local tool-loop model and VS Code coreModel default were qwen3.6:27b.",
+      "stateAfter": "One version per model. Codex core is gpt-6.3-astra, vibe mid is mistral-large-4-0 at medium effort, vibe keeps zai-glm-5-3, and the local tool-loop model and VS Code coreModel default are qwen3.8:27b.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Upgrade the Codex CLI to 0.177.3 and Vibe to 3.2.3 on the build machine (done, with the user's agreement); Ollama to 0.40.21 or newer (done by the user)",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Ship the edited definitions file, defaults, setting values, installer advice, tests and daemon guide",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Run the live checks on Codex, Vibe and local qwen4 and save their logs",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "After deployment the user updates their own existing config, and can check the two cloud ids once Ollama is signed in",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No format or API change. Saved selections of removed vendor models fall back to the tier default; saved selections of the two removed Ollama cloud models are refused until changed. A saved security effort of 'off' is no longer offered. Existing config files are not rewritten.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Ship what the accounts offer, removed ids use existing fallback",
+        "oneLineSummary": "Edit the shipped file and defaults; Vibe keeps GLM 5.3; the two cloud models ship without a live run.",
+        "approach": "Replace entries, tier defaults and toolLoopModel in the definitions file, keep zai-glm-5-3 on Vibe, ship glm-5.4:cloud and kimi-k3.1-pro:cloud with their predecessors' efforts, change the VS Code coreModel default, drop off from the security effort setting and fix the installer advice. No schema or code change.",
+        "pros": [
+          "Every listed Vibe id runs on the user's account",
+          "Small change that is already built"
+        ],
+        "cons": [
+          "The two cloud ids and their efforts are unverified until a signed-in run"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Hold the two cloud models at their predecessors",
+        "oneLineSummary": "Keep glm-5.3:cloud and kimi-k3:cloud until Ollama is signed in.",
+        "approach": "The same edits, but the ollama-claude family is left unchanged so that every shipped id has been run or was shipped before.",
+        "pros": [
+          "Ships no unverified id"
+        ],
+        "cons": [
+          "Leaves two models one version behind, against the request"
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Avoids unverified ids but leaves two models one version behind."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/model-catalog.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/__tests__/model-catalog-asset.test.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/model-registry.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/insrc-daemon-install.sh"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "s1 live-probe: Live checks on the upgraded CLIs, 2026-12-12"
+    }
+  ]
+}

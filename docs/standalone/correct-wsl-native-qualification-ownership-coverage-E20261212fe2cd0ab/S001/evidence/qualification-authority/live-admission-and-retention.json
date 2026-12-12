@@ -1,0 +1,21 @@
+{
+  "jobId": "7cfac623-ca91-4825-8110-282637fe5db3",
+  "observedFloor": {
+    "installer": 129,
+    "production": 0,
+    "qualification": 8
+  },
+  "runs": [
+    {
+      "name": "protected-native-076f4bde-a503-40b0-a30a-d5f050c0a41f",
+      "createdCases": 9,
+      "recent": [
+        "lance-df7be0a874115528009f",
+        "onnx-load-c53d8ae1bceca9b17655",
+        "parser-f86633a4787780f2f08b",
+        "watcher-8a884df83fde296ae101"
+      ],
+      "dispositionRecorded": true
+    }
+  ]
+}

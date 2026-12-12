@@ -1,0 +1,15 @@
+{
+  "current-trust.json": "ce5e2eb9578d95479f74db45b570b7877926d4b2d112182af01d7aa0e17a18d1",
+  "source-transfer.json": "b3a71de96d5caf16a32e572c72e81283df110b5fd9f646ebb3269a345c14e8b4",
+  "live-admission-and-retention.json": "f15c396922c450aa8afad10f0b93678a9c309aa56366f23ace68c95fc4209853",
+  "build-result.json": "bfcab5182ce8f00470ff2e375d0ea97ba8f4d91b9ccb5ba9bbe26d98aa81f0e4",
+  "platform-baseline.v1.json": "7fa90ddacbd9c9386c4c00dc4eea329174c02724a8114e28b5ddc05ea5367be9",
+  "candidate-inventory.json": "c980a55a738e3f7b0d0e6c33f962f0bd1d93b5fbdc38490ff1a0dda973b61a84",
+  "enrolled.json": "8a97fc9da58e54e1d1ad60658bb231f170ef42c2e581f9ed80a6637a2aa66028",
+  "harness-manifest.v1.json": "9dd569646070d396e72877bdc9875610c2d3a18fca563ccb5cf1138018fb81c1",
+  "request.json": "80bfebc2529906c14f23f0ea7a3c699d3d254c863598fd06057fbfd7f8aba9cd",
+  "root-public-key.json": "7e82954c94ce83f3b387b8caec1c4312fb4f8cc8387ace23a0b4b4d13801ee7c",
+  "live-floor-observation.json": "179d49051b56ff275d4ac40abb30809a6c9de8a818da83700ddfbae104626a8c",
+  "source-archive-set.json": "c1871877fbde12b420999ced5ddc8fb5aa44c4f43ae35df1594619e8dce07c9e",
+  "observed.json": "66468f387244754307be76eb988cc4ec74354b150879de44575a72feda52163f"
+}

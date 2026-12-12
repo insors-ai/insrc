@@ -50,6 +50,15 @@ function nativeRegistration(token: QaStorageRegistration, path: string) {
   if (qaCanonicalRoot(f.workspaceRoot) !== f.workspaceRoot || qaCanonicalRoot(f.globalStorageRoot) !== f.globalStorageRoot) return fail();
   return value;
 }
+/** Captured activation paths for recovery preparation; browser-supplied roots
+ * and structural copies of a registration do not grant native path authority. */
+export function nativeQaStoragePaths(token: QaStorageRegistration, path: string) {
+  const { footprint } = nativeRegistration(token, path), home = dirname(dirname(resolve(path)));
+  // Recovery starts in the registered private fallback, including workspaces
+  // where project-local Git-ignore verification cannot hold. Normal merged
+  // session routing can subsequently promote it under its existing guards.
+  return { sessionRoot: qaCanonicalRoot(join(footprint.globalStorageRoot, 'chat-sessions', hash(footprint.workspaceRoot).slice(0, 16))), attachmentRoot: qaCanonicalRoot(join(home, 'chat-attachments')), lockRoot: join(home, 'chat-file-locks') };
+}
 const tables = ['messages', 'presence', 'meta', 'session_leases'];
 const trigger = (table: string, op: string) => `CREATE TRIGGER queue_roots_${table}_${op.toLowerCase()} BEFORE ${op.toUpperCase()} ON ${table} BEGIN SELECT insrc_queue_inventory_writer(); END`;
 const normalize = (sql: string) => sql.trim().replace(/\s+/g, ' ');

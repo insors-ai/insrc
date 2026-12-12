@@ -700,7 +700,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   schedule();
   return {
     ...queueCommands(store, claim, deps.newTurnId ?? randomUUID, listeners, () => disposed, schedule, log),
-    liveSessionIds: () => new Set([...store.list().map(row => row.sessionId), ...(dispatcher?.liveSessionIds() ?? [])]),
+    liveSessionIds: () => new Set([...store.list().map(row => row.sessionId), ...(dispatcher?.liveSessionIds() ?? []), ...(store.qaTransfers?.pinnedSessionIds() ?? [])]),
     running: () => active.size > 0 || recovered.size > 0 || (dispatcher?.running() ?? false),
     eligibility: () => store.snapshot(now()),
     dispose() {

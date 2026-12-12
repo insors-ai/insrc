@@ -1,3 +1,5 @@
+import { createQaTransferLedger, qaMessageClaimKey } from './qa-transfer-ledger.js';
+import type { QaTransferLedger } from './qa-transfer-ledger.js';
 import { createQaDispatchLedger } from './qa-dispatch-ledger.js';
 import type { QaDispatchLedger } from './qa-dispatch-ledger.js';
 import { createQaProducerLedger } from './qa-producer-ledger.js';
@@ -220,10 +222,12 @@ export interface SessionQueueSnapshot {
   readonly leases: readonly SessionLease[];
   readonly presence: readonly WindowPresence[];
   readonly qaGates?: readonly QaGateStatus[] | undefined;
+  readonly stagedDestinations?: readonly string[] | undefined;
   readonly internalLeases?: readonly { readonly sessionId: string }[] | undefined;
 }
 
 export function sessionQueueWait(row: QueuedMessage, snapshot: SessionQueueSnapshot): SessionQueueWait | undefined {
+  if (snapshot.stagedDestinations?.includes(row.sessionId)) return 'qa-recovering';
   const gate = snapshot.qaGates?.find(gate => gate.sessionId === row.sessionId);
   if (gate) return gate.stage === 'needs-attention' || gate.stage === 'unknown' ? 'qa-blocked' : `qa-${gate.stage}`;
   if (snapshot.internalLeases?.some(lease => lease.sessionId === row.sessionId) || snapshot.leases.some((lease) => lease.sessionId === row.sessionId) ||
@@ -242,6 +246,7 @@ export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknow
   readonly qaOutcomes?: QaQueueOutcomePort | undefined;
   readonly qaControls?: QaQueueControlPort | undefined;
   readonly qaDispatch?: QaDispatchLedger | undefined;
+  readonly qaTransfers?: QaTransferLedger | undefined;
   readonly qaProducer?: QaProducerLedger | undefined;
   readonly qaRecovery?: QaRecoveryLedger | undefined;
   readonly qaDiscard?: QaProducerDiscardPort | undefined;
@@ -916,7 +921,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     at,
     rows: legacy.list(),
     leases: db.prepare('SELECT * FROM session_leases WHERE seq IS NOT NULL ORDER BY seq').all().map(rowToSessionLease),
-    ...(qaConfig ? { internalLeases: db.prepare('SELECT session_id FROM session_leases WHERE seq IS NULL').all().map(r => ({ sessionId: String(r['session_id']) })) } : {}),
+    ...(qaConfig ? { stagedDestinations: db.prepare("SELECT to_session_id FROM qa_transfers WHERE state='prepared'").all().map(r => String(r['to_session_id'])), internalLeases: db.prepare('SELECT session_id FROM session_leases WHERE seq IS NULL').all().map(r => ({ sessionId: String(r['session_id']) })) } : {}),
     presence: db.prepare('SELECT window_key, pid, pid_started_at, heartbeat_at FROM presence').all().map((row) => ({
       windowKey: String(row['window_key']),
       pid: num(row['pid']) ?? 0,
@@ -1015,7 +1020,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
-    ...(qa ? { qa, qaDispatch: createQaDispatchLedger(db, basename(deps.path, '.sqlite'), now, write), qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard: createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
+    ...(qa ? { qa, ...(sessionConfig?.storageRegistration ? { qaTransfers: createQaTransferLedger(db, deps.path, basename(deps.path, '.sqlite'), sessionConfig.storageRegistration, now, write) } : {}), qaDispatch: createQaDispatchLedger(db, basename(deps.path, '.sqlite'), now, write), qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard: createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
       if ('seq' in token) { finishMessage(token.seq, { kind: 'stopped', reason: 'Invalid Q&A staging discarded after verified producer closure' }); release(token); }
       else db.prepare('DELETE FROM session_leases WHERE session_id=? AND epoch=? AND continuation_key=?').run(token.sessionId, token.epoch, token.continuationKey);
     }) } : {}),
@@ -1048,6 +1053,10 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
           VALUES (?, ?, ?, ?, ?, ?, ?)`).run(...tokenParams(token), claim.windowKey, claim.pid, claim.pidStartedAt ?? null, at);
         const changed = db.prepare("UPDATE messages SET state = 'processing', updated_at = ? WHERE seq = ? AND state IN ('queued', 'retrying')").run(at, seq);
         if (Number(changed.changes) !== 1) throw new Error(`message ${seq} changed while it was acknowledged`);
+        if (qaConfig) {
+          db.prepare("DELETE FROM meta WHERE key GLOB 'qa_message_claim/*' AND CAST(substr(key,18) AS INTEGER) NOT IN (SELECT seq FROM messages)").run();
+          db.prepare('INSERT OR IGNORE INTO meta(key,value) VALUES (?,?)').run(qaMessageClaimKey(seq, head.key), JSON.stringify({ seq, key: head.key, epoch: token.epoch, at }));
+        }
         if (producerBindingHash !== undefined && !reserveProducer(token, producerBindingHash)) throw Error('Q&A producer reservation was refused');
         return token;
       });

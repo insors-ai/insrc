@@ -353,6 +353,10 @@ def verify_protected_tree(root, correspondence):
                             or info.st_nlink != links[primary]
                             or identify(image) != rows[primary]["projectedIdentity"]):
                         raise ValueError("sealed projection file identity differs")
+                    if primary == logical:
+                        with os.fdopen(os.dup(image), "rb") as content:
+                            if hashlib.file_digest(content, "sha256").hexdigest() != row["sha256"]:
+                                raise ValueError("sealed projection file bytes differ")
                 finally:
                     os.close(image)
             elif row["kind"] != "owned-mount":

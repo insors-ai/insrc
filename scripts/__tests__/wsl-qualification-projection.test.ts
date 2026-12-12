@@ -67,6 +67,18 @@ with tempfile.TemporaryDirectory() as temporary:
         assert (target / "hard").stat().st_ino == frozen.stat().st_ino
         assert frozen.stat().st_ino != original.stat().st_ino
         verify_tree(dst_fd, projected)
+        frozen.chmod(0o755)
+        frozen.write_bytes(b"unexpected fixture bytes")
+        frozen.chmod(0o555)
+        try:
+            verify_tree(dst_fd, projected)
+        except ValueError as error:
+            assert "file bytes differ" in str(error)
+        else:
+            raise AssertionError("changed bytes at the same projected inode were accepted")
+        frozen.chmod(0o755)
+        frozen.write_bytes(b"admitted fixture bytes")
+        frozen.chmod(0o555)
         (target / "alias").unlink()
         (target / "alias").symlink_to("hard")
         try:

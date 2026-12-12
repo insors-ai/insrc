@@ -1,14 +1,14 @@
 // Epic E20261014613abdb3 Story S001 t6 — setting up the repository's chat queue in the extension.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  CHAT_DISABLED_NEWER_PLUGIN_NOTICE, CHAT_DISABLED_NO_SQLITE_NOTICE, chatDisabledOtherNotice, chatIsOffered, classifyOpenFailure, captureOwnerIdentity, createQueueFactory, formatOwnerIdentity, parseOwnerIdentity, processAliveCheck, queuePathOf, repoKeyOf, WINDOW_KEY_STATE, windowKeyOf,
+  CHAT_DISABLED_NEWER_PLUGIN_NOTICE, CHAT_DISABLED_NO_SQLITE_NOTICE, chatDisabledOtherNotice, chatIsOffered, classifyOpenFailure, captureOwnerIdentity, createQueueFactory, defaultIdentityOf, formatOwnerIdentity, parseOwnerIdentity, processAliveCheck, queuePathOf, repoKeyOf, WINDOW_KEY_STATE, windowKeyOf,
 } from '../chat-queue-setup.js';
 import type { SqliteDatabase } from '../chat-queue-store.js';
 import { observeProcess, processDeparted } from '../session-lock.js';
@@ -198,4 +198,77 @@ test('extension wiring: hostStartedAt is passed wherever hostPid: process.pid is
   for (const site of sites) assert.match(site, /hostStartedAt: chatHostStartedAt/, `identity beside hostPid in: ${site}`);
   assert.match(ext, /hostPid: process\.pid,\s*\.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\),\s*isAlive: chatOwnerIsAlive,/, 'chat host');
   assert.match(ext, /createFileSessionLocks\(\{[^}]*hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive,/, 'file session locks');
+});
+
+// ISSUE-056392991699e275 (LLD-99660481453d1482-s1 t1): the chat-side owner marker reader.
+const BOOT = '70778aaf-5db4-4c4c-b294-bf25dae5387a';
+/** A /proc/<pid>/stat line whose command name has ')' and spaces; field 3 = state, field 22 = start ticks. */
+const statLine = (pid: number, state: string, ticks: number, comm = 'kworker/0:1) x (events') =>
+  `${pid} (${comm}) ${state} 2 0 0 0 -1 69238880 0 0 0 0 0 0 0 0 0 20 1 0 ${ticks} 0 0 18446744073709551615`;
+const enoent = (path: string) => Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' });
+function linuxFs(files: Record<string, string | Error | (() => string)>) {
+  const reads: string[] = [];
+  const readFile = (path: string): string => {
+    reads.push(path);
+    const f = files[path];
+    if (f === undefined) throw enoent(path);
+    if (f instanceof Error) throw f;
+    return typeof f === 'function' ? f() : f;
+  };
+  return { reads, deps: { platform: 'linux' as const, readFile } };
+}
+
+test('owner marker reader: linux reads only stat and boot_id; a kernel thread (empty cmdline) yields its own start marker', () => {
+  const fs = linuxFs({ '/proc/4/stat': statLine(4, 'I', 22), '/proc/4/cmdline': '', '/proc/sys/kernel/random/boot_id': `${BOOT}\n` });
+  assert.equal(defaultIdentityOf(4, fs.deps), `linux:${BOOT}:22`);
+  assert.ok(fs.reads.every((path) => path === '/proc/4/stat' || path === '/proc/sys/kernel/random/boot_id'), `reads: ${fs.reads.join(', ')}`);
+  assert.ok(!fs.reads.some((path) => path.endsWith('/cmdline')), 'never reads the command line');
+});
+
+test('owner marker reader: linux ENOENT and zombie yield undefined; EACCES, blank boot_id and a tick change between reads throw', () => {
+  assert.equal(defaultIdentityOf(5, linuxFs({ '/proc/sys/kernel/random/boot_id': BOOT }).deps), undefined, 'ENOENT: absent');
+  assert.equal(defaultIdentityOf(5, linuxFs({ '/proc/5/stat': statLine(5, 'Z', 9), '/proc/sys/kernel/random/boot_id': BOOT }).deps), undefined, 'zombie');
+  const eacces = Object.assign(new Error('EACCES'), { code: 'EACCES' });
+  assert.throws(() => defaultIdentityOf(5, linuxFs({ '/proc/5/stat': eacces, '/proc/sys/kernel/random/boot_id': BOOT }).deps), /EACCES/);
+  assert.throws(() => defaultIdentityOf(5, linuxFs({ '/proc/5/stat': statLine(5, 'S', 9), '/proc/sys/kernel/random/boot_id': '  \n' }).deps), /boot id/);
+  let n = 0;
+  const changing = () => statLine(5, 'S', n++ === 0 ? 9 : 10);
+  assert.throws(() => defaultIdentityOf(5, linuxFs({ '/proc/5/stat': changing, '/proc/sys/kernel/random/boot_id': BOOT }).deps), /changed during identity capture/);
+});
+
+test("owner marker reader: darwin runs ps with TZ=UTC and LC_ALL=C and returns 'darwin-utc:<lstart>'; absent yields undefined; unparsable while present throws", () => {
+  const calls: number[] = [];
+  const darwin = (out: string | Error, probe: 'present' | 'absent' | 'unknown' = 'present') => ({
+    platform: 'darwin' as const,
+    runPs: (pid: number) => { calls.push(pid); if (out instanceof Error) throw out; return out; },
+    probe: () => probe,
+  });
+  assert.equal(defaultIdentityOf(42, darwin('Fri Dec 11  20:09:03 2026     Ss\n')), 'darwin-utc:Fri Dec 11 20:09:03 2026');
+  assert.deepEqual(calls, [42]);
+  assert.equal(defaultIdentityOf(42, darwin('Fri Dec 11 20:09:03 2026 Z')), undefined, 'zombie');
+  assert.equal(defaultIdentityOf(42, darwin(new Error('exit 1'), 'absent')), undefined, 'ps failed and the pid is gone');
+  assert.equal(defaultIdentityOf(42, darwin('', 'absent')), undefined);
+  assert.throws(() => defaultIdentityOf(42, darwin('garbage', 'present')), /cannot verify/);
+  assert.throws(() => defaultIdentityOf(42, darwin(new Error('timeout'), 'unknown')), /cannot verify/);
+  // the production ps runner pins the time zone and locale
+  const src = readFileSync(fileURLToPath(new URL('../chat-queue-setup.ts', import.meta.url)), 'utf8');
+  assert.match(src, /execFileSync\('ps', \['-p', String\(pid\), '-o', 'lstart=,stat='\][^\n]*env: \{ \.\.\.process\.env, TZ: 'UTC', LC_ALL: 'C' \}/);
+});
+
+test('owner marker reader: other platforms and invalid pids throw', () => {
+  assert.throws(() => defaultIdentityOf(42, { platform: 'win32' }), /unsupported on win32/);
+  for (const pid of [0, -1, 1.5, Number.NaN]) assert.throws(() => defaultIdentityOf(pid, { platform: 'linux', readFile: () => '' }), /invalid process id/);
+});
+
+test('owner marker reader live: this process and a real kernel thread pid yield linux markers on this host', { skip: process.platform !== 'linux' }, () => {
+  const boot = readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+  const ownStat = readFileSync(`/proc/${process.pid}/stat`, 'utf8');
+  const ticks = ownStat.slice(ownStat.lastIndexOf(')') + 2).split(' ')[19];
+  assert.equal(defaultIdentityOf(process.pid), `linux:${boot}:${ticks}`);
+  // a kernel thread: its /proc/<pid>/cmdline is empty
+  const kthread = readdirSync('/proc').filter((n) => /^\d+$/.test(n)).map(Number).sort((a, b) => a - b).find((pid) => {
+    try { return readFileSync(`/proc/${pid}/cmdline`, 'utf8') === '' && !readFileSync(`/proc/${pid}/stat`, 'utf8').includes(') Z'); } catch { return false; }
+  });
+  assert.ok(kthread !== undefined, 'a kernel thread is visible in /proc');
+  assert.match(defaultIdentityOf(kthread) ?? '', new RegExp(`^linux:${boot}:\\d+$`));
 });

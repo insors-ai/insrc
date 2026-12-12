@@ -13,7 +13,9 @@ import type { ChatPanelLogger } from './chat-panel.js';
 import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type SqliteDatabase, type SessionQueueStore } from './chat-queue-store.js';
 import { createChatQueueWorker, createSessionQueueWorker, type ChatQueueWorker, type QueuedTurnRunner } from './chat-queue-worker.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
-import { readProcessIdentity } from '../../../src/shared/daemon-process.js';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { linuxProcessStart } from '../../../src/shared/daemon-process.js';
 import type { QaQueueCutover } from './qa-queue-schema.js';
 import type { QaStorageRegistration } from './qa-storage-inventory.js';
 
@@ -58,8 +60,8 @@ export { repoKeyOf, queuePathOf } from './chat-queue-identity.js';
 
 /**
  * ISSUE-056392991699e275: an owner window's identity, bound to its pid — `<pid>@<startedAt>`, where
- * startedAt is the boot-qualified start marker readProcessIdentity reports (`linux:<boot_id>:<ticks>`
- * or `darwin:<lstart>`). Binding the pid in makes a stale identity left beside a different pid (a
+ * startedAt is the boot-qualified start marker defaultIdentityOf reports (`linux:<boot_id>:<ticks>`
+ * or `darwin-utc:<lstart>`). Binding the pid in makes a stale identity left beside a different pid (a
  * pre-fix window rewriting ownerHostPid only) unusable rather than misleading.
  */
 export function formatOwnerIdentity(pid: number, startedAt: string): string {
@@ -77,9 +79,62 @@ export function parseOwnerIdentity(value: string | null | undefined): { readonly
   return Number.isSafeInteger(pid) ? { pid, startedAt } : undefined;
 }
 
-/** A pid's boot-qualified start marker; undefined when the pid is positively absent, throws when unverifiable. */
-export function defaultIdentityOf(pid: number): string | undefined {
-  return readProcessIdentity(pid)?.startedAt;
+/** Seams of defaultIdentityOf; each defaults to the real platform call. */
+export interface OwnerIdentityDeps {
+  readonly platform?: NodeJS.Platform | undefined;
+  readonly readFile?: ((path: string) => string) | undefined;
+  /** darwin: `ps -o lstart=,stat=` for the pid, run with TZ=UTC and LC_ALL=C. */
+  readonly runPs?: ((pid: number) => string) | undefined;
+  readonly probe?: ((pid: number) => 'present' | 'absent' | 'unknown') | undefined;
+}
+
+const defaultRunPs = (pid: number): string =>
+  execFileSync('ps', ['-p', String(pid), '-o', 'lstart=,stat='], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000, env: { ...process.env, TZ: 'UTC', LC_ALL: 'C' } });
+
+const defaultProbe = (pid: number): 'present' | 'absent' | 'unknown' => {
+  try { process.kill(pid, 0); return 'present'; }
+  catch (err) { const code = (err as NodeJS.ErrnoException).code; return code === 'ESRCH' ? 'absent' : code === 'EPERM' ? 'present' : 'unknown'; }
+};
+
+/**
+ * ISSUE-056392991699e275 (LLD-99660481453d1482-s1): a pid's boot-qualified start marker, read on the chat
+ * side so the daemon's kill-safe readProcessIdentity is untouched. Linux: `linux:<boot_id>:<stat field 22>`
+ * from /proc/<pid>/stat and the boot id only — never the command line, so a kernel thread or a thread id
+ * yields its own marker. darwin: `darwin-utc:<lstart>` from ps under TZ=UTC, unaffected by time-zone
+ * changes. Undefined when the pid is positively absent or a zombie; throws when unverifiable (callers
+ * then treat the owner as alive). Never used to authorise a signal.
+ */
+export function defaultIdentityOf(pid: number, deps: OwnerIdentityDeps = {}): string | undefined {
+  if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error('invalid process id');
+  const platform = deps.platform ?? process.platform;
+  if (platform === 'linux') {
+    const readFile = deps.readFile ?? ((path: string) => readFileSync(path, 'utf8'));
+    const stat = (): { startedAt: string; zombie: boolean } | undefined => {
+      try { return linuxProcessStart(readFile(`/proc/${pid}/stat`)); }
+      catch (err) { if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw err; }
+    };
+    const first = stat();
+    if (first === undefined || first.zombie) return undefined;
+    const boot = readFile('/proc/sys/kernel/random/boot_id').trim();
+    if (boot === '') throw new Error('boot id unreadable');
+    const last = stat();
+    if (last === undefined || last.zombie) return undefined;
+    if (last.startedAt !== first.startedAt) throw new Error(`process ${pid} changed during identity capture`);
+    return `linux:${boot}:${first.startedAt}`;
+  }
+  if (platform === 'darwin') {
+    const probe = deps.probe ?? defaultProbe;
+    let out = '';
+    try { out = (deps.runPs ?? defaultRunPs)(pid); } catch { /* judged by the probe below */ }
+    const m = /^(\w{3}\s+\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}\s+\d{4})\s+(\S+)$/.exec(out.trim());
+    if (m === null) {
+      if (probe(pid) === 'absent') return undefined;
+      throw new Error(`cannot verify process ${pid} start marker`);
+    }
+    if (m[2]!.startsWith('Z')) return undefined;
+    return `darwin-utc:${m[1]!.replace(/\s+/g, ' ')}`;
+  }
+  throw new Error(`process identity is unsupported on ${platform}`);
 }
 
 /**

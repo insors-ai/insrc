@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 17 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 18 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -154,11 +154,15 @@ Run at 2026-12-11T16:07:44.209Z on commit `cfb670dc6`. Tests check: **passed**. 
 
 ## t6
 
-Run at 2026-12-11T16:13:48.634Z on commit `b31637e18`. Tests check: **passed**. 1 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+Run at 2026-12-12T05:28:20.291Z on commit `ce0196080`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 **smoke: plugin build + typecheck passes and the extension activation wiring passes hostStartedAt alongside process.pid**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: BUILD summary of s1/t6: npm run build + npm run bundle succeeded; bundled out/extension.js loaded with a stubbed vscode module (exports activate,deactivate) and contains the identity wiring; both typechecks clean. Wiring also pinned by vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts 'extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive'. Limitation: activate() in a real VS Code host not run.
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive | `vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts` |
+
+Reported by the builder, not run by the gate: **pass**. Evidence: Live activation on 2026-12-12 (merged tree 19bbe1cb6, pushed ce0196080): npm run package ran vscode:prepublish (tsc -p tsconfig.json, tsconfig.webview.json, esbuild bundle) cleanly and produced insrc-vscode-0.5.24-ef5bf06e.vsix (125 files). The user installed it with code --install-extension --force, reloaded VS Code and sent a chat message. Result: ~/.insrc/chat-sessions/mwq3ag0s-7eyqlt.head.json liveTurn has ownerHostPid 1102830 and ownerHostStartedAt '1102830@linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:5322357'; ~/.insrc/chat-locks/mwq3ag0s-7eyqlt.lock has hostPid 1102830 and the identical hostStartedAt. Cross-check: pid 1102830 is the VS Code extension host (/usr/share/code/code --type=utility --utility-sub-type=node.mojom.NodeService), /proc/1102830/stat field 22 = 5322357, /proc/sys/kernel/random/boot_id = 70778aaf-5db4-4c4c-b294-bf25dae5387a. So activate() ran captureOwnerIdentity and the identity reached both the turn lifecycle and the session lock; no 'identity could not be read' warning was emitted.
 
 **unit: owner identity capture: a throwing reader yields undefined and one warning**
 
@@ -170,4 +174,4 @@ Reported by the builder, not run by the gate: **pass**. Evidence: BUILD summary 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts` | 0 | 10 | 0.6 s |  |
+| `vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts` | 0 | 10 | 0.8 s |  |

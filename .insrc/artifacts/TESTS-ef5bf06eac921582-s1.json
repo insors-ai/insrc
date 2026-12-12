@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 9,
-        "contentHash": "6f1f33a0badc96169b0bbb6201d657ab2b5b2c2b500fe5832f2bcc87d4dd5e2f",
-        "at": "2026-12-11T16:13:49.138Z",
+        "number": 10,
+        "contentHash": "1015510c3b970cd6aba3610c308d497ab852ab094aa28760aa85d1e7dfe62ee8",
+        "at": "2026-12-12T05:28:20.601Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "ef5bf06eac921582",
     "storyId": "s1",
     "createdAt": "2026-12-11T15:48:53.263Z",
-    "updatedAt": "2026-12-11T16:13:48.634Z",
+    "updatedAt": "2026-12-12T05:28:20.291Z",
     "standalone": true,
     "epicCreatedAt": "2026-12-11T15:30:21.463Z",
     "epicSlug": "lld-approved-bugfix-issue-056392991699e275-recover",
-    "revision": 9
+    "revision": 10
   },
   "body": {
     "tasks": [
@@ -1960,19 +1960,25 @@
       },
       {
         "taskId": "t6",
-        "commit": "b31637e18",
-        "ranAt": "2026-12-11T16:13:48.634Z",
+        "commit": "ce0196080",
+        "ranAt": "2026-12-12T05:28:20.291Z",
         "testsPassed": true,
         "tests": [
           {
             "name": "plugin build + typecheck passes and the extension activation wiring passes hostStartedAt alongside process.pid",
             "level": "smoke",
             "source": "mapping",
-            "cases": [],
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
+                "title": "extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive",
+                "result": "pass"
+              }
+            ],
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "BUILD summary of s1/t6: npm run build + npm run bundle succeeded; bundled out/extension.js loaded with a stubbed vscode module (exports activate,deactivate) and contains the identity wiring; both typechecks clean. Wiring also pinned by vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts 'extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive'. Limitation: activate() in a real VS Code host not run."
+              "evidence": "Live activation on 2026-12-12 (merged tree 19bbe1cb6, pushed ce0196080): npm run package ran vscode:prepublish (tsc -p tsconfig.json, tsconfig.webview.json, esbuild bundle) cleanly and produced insrc-vscode-0.5.24-ef5bf06e.vsix (125 files). The user installed it with code --install-extension --force, reloaded VS Code and sent a chat message. Result: ~/.insrc/chat-sessions/mwq3ag0s-7eyqlt.head.json liveTurn has ownerHostPid 1102830 and ownerHostStartedAt '1102830@linux:70778aaf-5db4-4c4c-b294-bf25dae5387a:5322357'; ~/.insrc/chat-locks/mwq3ag0s-7eyqlt.lock has hostPid 1102830 and the identical hostStartedAt. Cross-check: pid 1102830 is the VS Code extension host (/usr/share/code/code --type=utility --utility-sub-type=node.mojom.NodeService), /proc/1102830/stat field 22 = 5322357, /proc/sys/kernel/random/boot_id = 70778aaf-5db4-4c4c-b294-bf25dae5387a. So activate() ran captureOwnerIdentity and the identity reached both the turn lifecycle and the session lock; no 'identity could not be read' warning was emitted."
             }
           },
           {
@@ -1994,7 +2000,7 @@
             "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 573,
+            "durationMs": 838,
             "titles": [
               {
                 "title": "process observation distinguishes absence, reuse and unknown identity",

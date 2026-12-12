@@ -13,7 +13,7 @@
 
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { dirname } from 'node:path';
+import { basename, dirname } from 'node:path';
 import type { AttachmentRef } from './attachment-store.js';
 import type { ChatPanelLogger } from './chat-panel.js';
 import { isRetryableCause, MAX_INFRA_RETRIES, RETRY_DELAYS_MS } from './chat-failure.js';
@@ -23,6 +23,8 @@ import type { QaPreparedCutover, QaQueueCutover } from './qa-queue-schema.js';
 import { nativeQaDomain } from './qa-cutover-census.js';
 import { hasQaStorageCoverage, recordQaStorageHost, registerQaStorageFunction } from './qa-storage-inventory.js';
 import type { QaStorageRegistration } from './qa-storage-inventory.js';
+import { qaGateHash, qaGateId, qaGateIdentity, projectQaGateStatus, readQaSessionGate, sameQaGateIdentity } from './qa-queue-gates.js';
+import type { QaGateStatus, QaProducerSettlement, QaQueueGatePort, QaSessionGate } from './qa-queue-gates.js';
 
 /** At most this many rows live in a repository's queue; done rows are deleted at once. */
 export const QUEUE_RECORD_BOUND = 500;
@@ -194,18 +196,21 @@ export interface TurnExitProof {
   readonly cli: ProcessExitProof | { readonly noChild: true };
 }
 
-export type FinishResult = { readonly kind: 'applied'; readonly row?: QueuedMessage | undefined } | { readonly kind: 'stale' };
+export type FinishResult = { readonly kind: 'applied'; readonly row?: QueuedMessage | undefined } | { readonly kind: 'stale' | 'gated' };
 
-export type SessionQueueWait = 'same-session' | 'retry-delay' | 'origin-unavailable' | 'capacity';
+export type SessionQueueWait = 'same-session' | 'retry-delay' | 'origin-unavailable' | 'capacity' | 'qa-producer' | 'qa-pending' | 'qa-delivery' | 'qa-blocked' | 'qa-recovering';
 
 export interface SessionQueueSnapshot {
   readonly at: number;
   readonly rows: readonly QueuedMessage[];
   readonly leases: readonly SessionLease[];
   readonly presence: readonly WindowPresence[];
+  readonly qaGates?: readonly QaGateStatus[] | undefined;
 }
 
 export function sessionQueueWait(row: QueuedMessage, snapshot: SessionQueueSnapshot): SessionQueueWait | undefined {
+  const gate = snapshot.qaGates?.find(gate => gate.sessionId === row.sessionId);
+  if (gate) return gate.stage === 'needs-attention' || gate.stage === 'unknown' ? 'qa-blocked' : `qa-${gate.stage}`;
   if (snapshot.leases.some((lease) => lease.sessionId === row.sessionId) ||
       snapshot.rows.some((older) => older.sessionId === row.sessionId && older.seq < row.seq &&
         (older.state === 'queued' || older.state === 'retrying' || older.state === 'processing'))) return 'same-session';
@@ -218,9 +223,10 @@ export function sessionQueueWait(row: QueuedMessage, snapshot: SessionQueueSnaps
 export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknowledge' | 'finish' | 'markWaiting' | 'markNotDeliveredIfHead'>,
   Pick<ChatQueueLeases, 'presence' | 'leave' | 'windowAlive' | 'presenceOf'> {
   readonly mode: 'session-leases';
+  readonly qa?: QaQueueGatePort | undefined;
   snapshot(at: number): SessionQueueSnapshot;
   head(windowKey: string, at: number): QueuedMessage | undefined;
-  acknowledge(seq: number, claim: LeaseClaim): LeaseToken | undefined;
+  acknowledge(seq: number, claim: LeaseClaim, producerBindingHash?: string): LeaseToken | undefined;
   finish(token: LeaseToken, outcome: TurnOutcome): FinishResult;
   markWaiting(token: LeaseToken, on: QueuedMessage['waitingOn']): boolean;
   markNotDeliveredIfHead(seq: number, proof?: ProcessExitProof): boolean;
@@ -878,6 +884,11 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     const row = db.prepare('SELECT * FROM session_leases WHERE session_id = ?').get(sessionId);
     return row === undefined ? undefined : rowToSessionLease(row);
   };
+  const gateRow = (sessionId: string): Record<string, unknown> | undefined => qaConfig ?
+    db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(sessionId) : undefined;
+  const readGate = (sessionId: string): QaSessionGate | undefined => {
+    const row = gateRow(sessionId); return row ? readQaSessionGate(row) : undefined;
+  };
   const matchesToken = (lease: SessionLease | undefined, token: LeaseToken): lease is SessionLease =>
     lease !== undefined && lease.seq === token.seq && lease.epoch === token.epoch;
   const readSnapshot = (at: number): SessionQueueSnapshot => ({
@@ -890,6 +901,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       pidStartedAt: num(row['pid_started_at']),
       heartbeatAt: num(row['heartbeat_at']) ?? 0,
     })),
+    ...(qaConfig ? { qaGates: db.prepare('SELECT session_id,stage,origin_turn_id,producer_epoch,provider_binding_hash,identity_json FROM qa_gates ORDER BY session_id').all().map(projectQaGateStatus) } : {}),
   });
   const eligibleHead = (windowKey: string, snapshot: SessionQueueSnapshot): QueuedMessage | undefined =>
     snapshot.rows.find((row) => row.windowKey === windowKey && (row.state === 'queued' || row.state === 'retrying') &&
@@ -905,10 +917,48 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     return presence !== undefined && presence.pid === claim.pid && presence.pidStartedAt === claim.pidStartedAt &&
       at - presence.heartbeatAt <= PRESENCE_GRACE_MS;
   };
+  const reserveProducer = (token: LeaseToken, binding: string): boolean => {
+    if (!qaConfig || !qaGateHash(binding) || !matchesToken(readLease(token.sessionId), token)) return false;
+    const message = bySeq(token.seq); if (!message || !qaGateId(message.turnId) || !qaGateId(token.sessionId) || !qaGateId(token.epoch) || message.sessionId !== token.sessionId || message.state !== 'processing') return false;
+    const existing = readGate(token.sessionId);
+    if (existing) return existing.stage === 'producer' && existing.producerEpoch === token.epoch && existing.originTurnId === message.turnId && existing.providerBindingHash === binding;
+    db.prepare("INSERT INTO qa_gates(session_id,origin_turn_id,producer_epoch,provider_binding_hash,stage,updated_at) VALUES (?,?,?,?,'producer',?)")
+      .run(token.sessionId, message.turnId, token.epoch, binding, now());
+    return true;
+  };
+  const qa: QaQueueGatePort | undefined = qaConfig ? Object.freeze({
+    read: readGate,
+    reserveProducer: (token: LeaseToken, binding: string) => write(() => reserveProducer(token, binding)),
+    settleProducer: (token: LeaseToken, binding: string, settlement: QaProducerSettlement) => write(() => {
+      const lease = readLease(token.sessionId), gate = readGate(token.sessionId), message = bySeq(token.seq);
+      if (!matchesToken(lease, token) || !gate || gate.producerEpoch !== token.epoch || gate.providerBindingHash !== binding ||
+          !message || message.state !== 'processing' || gate.originTurnId !== message.turnId || settlement.proof.originTurnId !== message.turnId ||
+          !qaGateId(settlement.proof.nativeSessionId) || settlement.proof.terminalObserved !== true || settlement.proof.processExitVerified !== true ||
+          settlement.terminal.kind !== 'done' || settlement.terminal.ok !== true || settlement.terminal.replayUnsafe === true ||
+          settlement.terminal.turnId !== message.turnId || settlement.terminal.sessionId !== settlement.proof.nativeSessionId ||
+          lease.cliPid === undefined || !processDeparted((sessionConfig?.observe ?? observeProcess)(lease.cliPid), lease.cliStartedAt)) return false;
+      if (settlement.kind === 'no-request') {
+        if (gate.stage !== 'producer' || gate.identity || gate.hasCandidate) return false;
+        db.prepare('DELETE FROM qa_gates WHERE session_id=? AND producer_epoch=? AND provider_binding_hash=?')
+          .run(token.sessionId, token.epoch, binding);
+        finishMessage(token.seq, { kind: 'done' }); release(token);
+        return true;
+      }
+      const identity = qaGateIdentity(settlement.identity);
+      if (!identity || identity.sessionId !== token.sessionId || identity.originTurnId !== gate.originTurnId || identity.repoKey !== basename(deps.path, '.sqlite')) return false;
+      if (gate.identity && !sameQaGateIdentity(gate.identity, identity)) return false;
+      if (gate.stage === 'pending') return sameQaGateIdentity(gate.identity, identity);
+      if (gate.stage !== 'producer') return false;
+      db.prepare("UPDATE qa_gates SET stage='pending',identity_json=?,updated_at=? WHERE session_id=? AND producer_epoch=? AND stage='producer'")
+        .run(JSON.stringify(identity), now(), token.sessionId, token.epoch);
+      return true;
+    }),
+  }) : undefined;
 
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
+    ...(qa ? { qa } : {}),
     snapshot(at) {
       db.exec('BEGIN');
       try {
@@ -923,23 +973,33 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     head(windowKey, at) {
       return eligibleHead(windowKey, store.snapshot(at));
     },
-    acknowledge(seq, claim) {
+    acknowledge(seq, claim, producerBindingHash) {
       return write(() => {
+        if (producerBindingHash !== undefined && (!qaConfig || !qaGateHash(producerBindingHash))) return undefined;
         const at = now();
         if (!claimsWindow(claim, at)) return undefined;
         const head = eligibleHead(claim.windowKey, readSnapshot(at));
         if (head?.seq !== seq) return undefined;
+        // The projection can be stale; this native predicate and the lease/FIFO/
+        // capacity checks above share the authoritative BEGIN IMMEDIATE transaction.
+        if (gateRow(head.sessionId)) return undefined;
         const token = tokenOf(head.sessionId, seq);
         db.prepare(`INSERT INTO session_leases (session_id, seq, epoch, window_key, pid, pid_started_at, heartbeat_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)`).run(...tokenParams(token), claim.windowKey, claim.pid, claim.pidStartedAt ?? null, at);
         const changed = db.prepare("UPDATE messages SET state = 'processing', updated_at = ? WHERE seq = ? AND state IN ('queued', 'retrying')").run(at, seq);
         if (Number(changed.changes) !== 1) throw new Error(`message ${seq} changed while it was acknowledged`);
+        if (producerBindingHash !== undefined && !reserveProducer(token, producerBindingHash)) throw Error('Q&A producer reservation was refused');
         return token;
       });
     },
     finish(token, outcome) {
       return write(() => {
-        if (!matchesToken(readLease(token.sessionId), token)) return { kind: 'stale' };
+        const lease = readLease(token.sessionId);
+        if (!matchesToken(lease, token)) return { kind: 'stale' };
+        const gate = readGate(token.sessionId);
+        const producer = gate ? bySeq(token.seq) : undefined;
+        if (gate && (gate.stage === 'producer' || !gate.identity || gate.producerEpoch !== token.epoch || producer?.state !== 'processing' || gate.originTurnId !== producer.turnId || outcome.kind !== 'done' ||
+            lease.cliPid === undefined || !processDeparted((sessionConfig?.observe ?? observeProcess)(lease.cliPid), lease.cliStartedAt))) return { kind: 'gated' };
         const row = finishMessage(token.seq, outcome);
         release(token);
         return { kind: 'applied', ...(row !== undefined ? { row } : {}) };
@@ -968,11 +1028,16 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       return write(() => Number(db.prepare(`UPDATE session_leases SET heartbeat_at = ? WHERE ${fence}`).run(now(), ...tokenParams(token)).changes) === 1);
     },
     attachCli(token, cli) {
-      return write(() => Number(db.prepare(`UPDATE session_leases SET cli_pid = ?, cli_started_at = ? WHERE ${fence}`)
-        .run(cli.pid ?? null, cli.startedAt ?? null, ...tokenParams(token)).changes) === 1);
+      return write(() => {
+        const gate = readGate(token.sessionId);
+        if (gate && (gate.stage !== 'producer' || gate.producerEpoch !== token.epoch)) return false;
+        return Number(db.prepare(`UPDATE session_leases SET cli_pid = ?, cli_started_at = ? WHERE ${fence}`)
+          .run(cli.pid ?? null, cli.startedAt ?? null, ...tokenParams(token)).changes) === 1;
+      });
     },
     reclaim(token, claim, proof) {
       return write(() => {
+        if (gateRow(token.sessionId)) return undefined;
         const lease = readLease(token.sessionId);
         if (!matchesToken(lease, token) || lease.windowKey !== claim.windowKey ||
             !claimsWindow(claim, now()) || !matchingExit(proof, lease.pid, lease.pidStartedAt)) return undefined;
@@ -984,6 +1049,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
     takeOver(token, claim, proof) {
       return write(() => {
+        if (gateRow(token.sessionId)) return false;
         const lease = readLease(token.sessionId);
         const at = now();
         if (!matchesToken(lease, token) || !claimsWindow(claim, at) ||

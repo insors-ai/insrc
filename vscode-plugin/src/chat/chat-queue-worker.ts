@@ -115,6 +115,8 @@ export interface ChatQueueWorkerDeps {
 export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store' | 'isAlive'> {
   readonly store: SessionQueueStore;
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
+  /** Opt-in native origin digest. Its producer gate is committed before runner.run. */
+  readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
 }
 
 const errText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -514,7 +516,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
       }
       if (run.outcome === undefined || run.gaveUp ||
           (run.child !== undefined && !run.child.exited && !departed(run.child.identity))) return;
-      store.finish(run.token, run.outcome);
+      if (store.finish(run.token, run.outcome).kind === 'gated') return;
       active.delete(run.token.sessionId);
     } catch (err) {
       log?.warn(`[chat-queue] message ${run.token.seq} state write failed: ${errText(err)}`);
@@ -561,7 +563,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     const known = recovered.get(lease.sessionId);
     if (known?.token.epoch === lease.epoch) {
       if (departed(known.child)) {
-        store.finish(known.token, { kind: 'detached-ended' });
+        if (store.finish(known.token, { kind: 'detached-ended' }).kind === 'gated') return;
         recovered.delete(lease.sessionId);
       } else {
         if (lease.cliPid === undefined) store.attachCli(known.token, known.child);
@@ -629,7 +631,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         catch (err) { log?.warn(`[chat-queue] recovery of message ${lease.seq} will retry: ${errText(err)}`); }
       }
       for (let head = store.head(claim.windowKey, at); head !== undefined; head = store.head(claim.windowKey, at)) {
-        const token = store.acknowledge(head.seq, claim);
+        const token = store.acknowledge(head.seq, claim, deps.qaProducer?.(head));
         if (token === undefined) break;
         void runMessage({ ...head, state: 'processing' }, token);
       }

@@ -10,7 +10,7 @@
  */
 
 import type { ChatPanelLogger } from './chat-panel.js';
-import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type SqliteDatabase, type SessionQueueStore } from './chat-queue-store.js';
+import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type QueuedMessage, type SqliteDatabase, type SessionQueueStore } from './chat-queue-store.js';
 import { createChatQueueWorker, createSessionQueueWorker, type ChatQueueWorker, type QueuedTurnRunner } from './chat-queue-worker.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
 import type { QaQueueCutover } from './qa-queue-schema.js';
@@ -70,6 +70,7 @@ export interface QueueFactoryDeps {
   readonly mode?: 'session-leases' | undefined;
   readonly qa?: QaQueueCutover | undefined;
   readonly storageRegistration?: QaStorageRegistration | undefined;
+  readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
   readonly log: ChatPanelLogger;
   /** Shows a notice to the user (once per window). */
@@ -93,7 +94,7 @@ export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurn
         catch { throw error; }
         deps.log.warn(`[chat-queue] Q&A cutover unavailable; ordinary schema3 chat retained: ${error instanceof Error ? error.message : String(error)}`);
       }
-      return (runner) => createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log });
+      return (runner) => createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log, qaProducer: deps.qaProducer });
     }
     const store = createChatQueueStore({ path: deps.path, openDatabase: deps.openDatabase, now: deps.now, pluginVersion: deps.pluginVersion, log: deps.log });
     return (runner) => createChatQueueWorker({ store, claim: deps.claim, runner, isAlive: deps.isAlive, now: deps.now, log: deps.log });

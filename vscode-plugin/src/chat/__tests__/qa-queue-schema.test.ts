@@ -12,7 +12,7 @@ import type { QaCutoverAuthority } from '../qa-queue-schema.js';
 import { createQaColdStartAuthority, nativeQaDomain } from '../qa-cutover-census.js';
 import { observeProcess } from '../session-lock.js';
 import { createQueueFactory } from '../chat-queue-setup.js';
-import { qaNativeTemp } from './qa-native-temp.js';
+import { qaQueueFixture as fixture } from './qa-queue-fixture.js';
 import { createFileChatSessionStore, nodeSessionFilesFs, sessionPaths } from '../session-file-store.js';
 import { createQaFileBinding } from '../qa-session-store.js';
 import { qaPending } from './qa-session-fixture.js';
@@ -22,17 +22,6 @@ import { createHash } from 'node:crypto';
 
 const open = (path: string): SqliteDatabase => new DatabaseSync(path) as unknown as SqliteDatabase;
 const message = (id: string): NewMessage => ({ key: id + '::' + id, sessionId: id, turnId: id, windowKey: 'old', origin: 'typed', text: 'message-' + id, attachments: [] });
-function fixture(tracked = true) {
-  const dir = qaNativeTemp('queue-v4-'), home = join(dir, 'home'), workspaceRoot = join(dir, 'workspace'), globalStorageRoot = join(dir, 'code', 'User', 'globalStorage', 'insors.insrc-vscode');
-  mkdirSync(workspaceRoot, { recursive: true });
-  const storageRegistration = createQaStorageRegistration({ insrcHome: home, workspaceRoot, globalStorageRoot }), path = storageRegistration.queuePath;
-  const localRoot = projectChatSessionsRoot(workspaceRoot), fallbackRoot = join(globalStorageRoot, 'chat-sessions', createHash('sha256').update(workspaceRoot).digest('hex').slice(0, 16));
-  const deps = { path, openDatabase: open, now: () => 1000, pluginVersion: 'test', mode: 'session-leases' as const, protectLegacyWriters: true, storageRegistration: tracked ? storageRegistration : undefined };
-  const legacy = createChatQueueStore(deps);
-  const authority = createQaColdStartAuthority({ queuePath: path });
-  return { dir, path, deps, legacy, home, workspaceRoot, globalStorageRoot, localRoot, fallbackRoot, storageRegistration, authority, upgrade: () => createChatQueueStore({ ...deps, qa: { authority } }),
-    close: () => { legacy.close(); rmSync(dir, { recursive: true, force: true }); } };
-}
 
 const titles = [
   'protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers',

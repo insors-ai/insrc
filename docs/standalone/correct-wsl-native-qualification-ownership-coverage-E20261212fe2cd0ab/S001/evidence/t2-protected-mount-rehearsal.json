@@ -1,0 +1,10 @@
+{
+  "jobId": "0d8e77c0-a943-446d-989b-e65c9861b61a",
+  "stage": "qualification-mount-implementation",
+  "probe": {
+    "exitCode": 0,
+    "elapsedMs": 5754,
+    "stdout": "{\"readonlyView\": true, \"fixtureWritable\": true, \"fixtureNoexec\": true, \"mountsClosed\": true, \"fixtureFilesystem\": \"ext4   25ef17cb-dec0-4300-8963-3125d0105379\"}\n",
+    "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000"
+  }
+}

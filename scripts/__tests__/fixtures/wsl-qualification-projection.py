@@ -10,6 +10,7 @@ import os
 import posixpath
 import re
 import stat
+import subprocess
 from contextlib import contextmanager
 
 
@@ -179,3 +180,94 @@ def project_candidate_tree(source_root, destination_root, entries):
             finally:
                 os.close(fd)
     return list(projected.values())
+
+
+def project_official_runtime(source_root, destination_root, runtime_rows):
+    """Map the verified official runtime inventory to the common tree format."""
+    entries = []
+    for item in runtime_rows:
+        if not isinstance(item, list) or len(item) < 2:
+            raise ValueError("invalid runtime inventory row")
+        path, kind = item[:2]
+        row = {"path": path, "kind": kind}
+        if kind == "directory" and len(item) == 2:
+            pass
+        elif kind == "link" and len(item) == 3:
+            row["target"] = item[2]
+        elif kind == "file" and len(item) == 4:
+            execute_mode = item[2]
+            if type(execute_mode) is not int or execute_mode < 0 or execute_mode & ~0o111:
+                raise ValueError("invalid verified runtime execute mode")
+            row.update(mode=execute_mode, sha256=item[3])
+        else:
+            raise ValueError("invalid runtime inventory row")
+        entries.append(row)
+    return project_candidate_tree(source_root, destination_root, entries)
+
+
+def mount_command(program, *arguments, pass_fds=()):
+    subprocess.run(
+        [program, *arguments], check=True, timeout=5, pass_fds=pass_fds,
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        env={"PATH": "/usr/bin:/bin", "LANG": "C"},
+    )
+
+
+@contextmanager
+def mount_protected_projection(backing_root, mountpoint, fixture_root):
+    """Mount the frozen tree and the owned fixture in a private mount namespace.
+
+    The caller owns namespace creation and all three directory descriptors.
+    The backing tree has been populated and all writers have closed.
+    """
+    if os.geteuid() != 0:
+        raise PermissionError("protected projection requires trusted supervisor")
+    if os.path.samestat(os.stat("/proc/self/ns/mnt"), os.stat("/proc/1/ns/mnt")):
+        raise ValueError("protected projection requires a distinct mount namespace")
+    # Refuse a shared or slave mount tree. The trusted supervisor starts a new
+    # namespace and makes its mount propagation recursively private.
+    with open("/proc/self/mountinfo", encoding="utf-8") as mounts:
+        for line in mounts:
+            metadata = line.split(" - ", 1)[0].split()[6:]
+            if any(tag.startswith(("shared:", "master:", "propagate_from:"))
+                   for tag in metadata):
+                raise ValueError("protected projection requires private mount propagation")
+    if os.listdir(mountpoint):
+        raise ValueError("projection mountpoint must be empty")
+    for fd in (backing_root, mountpoint):
+        info = os.fstat(fd)
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+            raise ValueError("projection directories must have protected ownership")
+    names = [os.path.realpath(f"/proc/self/fd/{fd}", strict=True)
+             for fd in (backing_root, mountpoint)]
+    backing_path, view_path = names
+    if os.path.commonpath(names) in names:
+        raise ValueError("projection backing and mountpoint overlap")
+    data_mount = f"{view_path}/fixtures"
+    before = os.stat("fixtures", dir_fd=backing_root, follow_symlinks=False)
+    if not stat.S_ISDIR(before.st_mode) or before.st_uid != 0 or before.st_mode & 0o022:
+        raise ValueError("projection fixture mountpoint is not a protected directory")
+    mounted = []
+    try:
+        mount_command("/usr/bin/mount", "--bind", backing_path, view_path)
+        mounted.append(view_path)
+        mount_command("/usr/bin/mount", "-o", "remount,bind,ro,nosuid,nodev", view_path)
+        mount_command("/usr/bin/mount", "--no-canonicalize", "--bind",
+                      f"/proc/self/fd/{fixture_root}", data_mount, pass_fds=(fixture_root,))
+        mounted.append(data_mount)
+        mount_command("/usr/bin/mount", "-o", "remount,bind,rw,noexec,nosuid,nodev", data_mount)
+        view_flags = os.statvfs(view_path).f_flag
+        data_flags = os.statvfs(data_mount).f_flag
+        view_required = os.ST_RDONLY | os.ST_NOSUID | os.ST_NODEV
+        data_required = os.ST_NOEXEC | os.ST_NOSUID | os.ST_NODEV
+        if ((view_flags & view_required) != view_required
+                or (data_flags & data_required) != data_required
+                or data_flags & os.ST_RDONLY):
+            raise ValueError("projection mount flags differ from policy")
+        if (not os.path.samestat(os.stat(view_path), os.fstat(backing_root))
+                or not os.path.samestat(os.stat(data_mount), os.fstat(fixture_root))):
+            raise ValueError("projection mount identity mismatch")
+        yield view_path
+    finally:
+        for path in reversed(mounted):
+            mount_command("/usr/bin/umount", path)

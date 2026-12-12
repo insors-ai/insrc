@@ -20,6 +20,7 @@ from pathlib import Path
 helpers = runpy.run_path(sys.argv[1])
 project = helpers["project_regular_file"]
 project_tree = helpers["project_candidate_tree"]
+project_runtime = helpers["project_official_runtime"]
 with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary)
     source = root / "source"
@@ -75,6 +76,13 @@ with tempfile.TemporaryDirectory() as temporary:
         else:
             raise AssertionError("external link was accepted")
         assert not list(target.iterdir())
+        runtime = project_runtime(src_fd, dst_fd, [
+            ["alias", "link", "helper"],
+            ["helper", "file", 0o111, row["sha256"]],
+        ])
+        assert len(runtime) == 2
+        assert (target / "alias").read_bytes() == original.read_bytes()
+        assert frozen.stat().st_mode & 0o777 == 0o555
     finally:
         os.close(dst_fd)
         os.close(src_fd)

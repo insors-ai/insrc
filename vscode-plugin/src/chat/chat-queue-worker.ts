@@ -540,7 +540,10 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         }
         return;
       }
-      if (store.finish(run.token, run.outcome).kind === 'gated') return;
+      // A detached reader result is not success by itself. The pending handoff
+      // supplies the separately verified native terminal and full scope closure.
+      const outcome = run.producerState === 'pending' ? { kind: 'done' as const } : run.outcome;
+      if (store.finish(run.token, outcome).kind === 'gated') return;
       active.delete(run.token.sessionId);
     } catch (err) {
       log?.warn(`[chat-queue] message ${run.token.seq} state write failed: ${errText(err)}`);

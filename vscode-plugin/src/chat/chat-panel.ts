@@ -1193,6 +1193,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
 
   const postLive = (s: ChatSession | undefined, event: TurnEvent, rowIndex: number | undefined, projectTurn = true, info = false): void => {
+    // All native observation paths share this boundary, including foreground follow
+    // after a detach and late callbacks after the producer reference is retired.
+    if (event.kind === 'qa-request-candidate' || event.kind === 'qa-diagnostic') return;
     if (s !== session) return;
     post({ type: 'turn-event', event, ...(rowIndex !== undefined ? { rowIndex } : {}), ...(info ? { info: true } : {}),
       ...(s !== undefined ? { target: { sessionId: s.id, viewGeneration, ...(projectTurn ? { turnId: event.turnId } : {}) } } : {}) });

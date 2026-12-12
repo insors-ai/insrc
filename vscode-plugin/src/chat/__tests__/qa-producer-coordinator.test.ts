@@ -4,7 +4,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { qaQueueFixture } from './qa-queue-fixture.js';
 import { qaPending } from './qa-session-fixture.js';
 import { createChatPanelHost } from '../chat-panel.js';
@@ -95,6 +95,7 @@ test(titles[0]!, async () => {
     assert.equal(plain.a.qa!.read('chat'), undefined); assert.ok(plain.b.acknowledge(plain.next.seq, plain.owner));
   } finally { await plain.close(); }
   const native = qaQueueFixture(), store = native.upgrade();
+  const releaseFile = join(native.dir, 'release-output'), nativeExits: Promise<unknown>[] = [];
   let worker: ReturnType<typeof createSessionQueueWorker> | undefined, host: ReturnType<typeof createChatPanelHost> | undefined;
   try {
     const processOwner = observeProcess(process.pid); assert.equal(processOwner.kind, 'present'); if (processOwner.kind !== 'present') throw Error('native owner');
@@ -105,13 +106,15 @@ test(titles[0]!, async () => {
     const output = createSessionOutput({ root: join(native.dir, 'output'), pollMs: 5 });
     const request = qaPending({ repoKey, sessionId: 'native' }).request;
     const lines = [{ type: 'thread.started', thread_id: 'native-thread' }, { type: 'item.completed', item: { id: 'one', type: 'agent_message', text: '```insrc:qa\n' + JSON.stringify(request) + '\n```' } }, { type: 'turn.completed' }];
-    let starts = 0, pending = 0;
+    let starts = 0, pending = 0, followedCandidates = 0;
     const registry = createProviderRegistry({ isInstalled: () => true, sessionOutput: output,
-      spawn: (_bin, _args, options) => { starts++; return nodeSpawner(process.execPath, ['-e', 'process.stdout.write(' + JSON.stringify(lines.map(line => JSON.stringify(line)).join('\n') + '\n') + ');setTimeout(()=>process.exit(0),150)'], options); } });
+      spawn: (_bin, _args, options) => { starts++; const proc = nodeSpawner(process.execPath, ['-e', 'process.stdout.write(' + JSON.stringify(JSON.stringify(lines[0]) + '\n') + ');const poll=setInterval(()=>{if(!require("node:fs").existsSync(' + JSON.stringify(releaseFile) + '))return;clearInterval(poll);process.stdout.write(' + JSON.stringify(lines.slice(1).map(line => JSON.stringify(line)).join('\n') + '\n') + ');setTimeout(()=>process.exit(0),150)},10)' ], options); nativeExits.push(proc.exit); return proc; } });
+    const adapter = registry.get('codex');
+    const providers = { available: registry.available, get: (id: Parameters<typeof registry.get>[0]) => id === 'codex' ? { ...adapter, async *resume(...args: Parameters<NonNullable<typeof adapter.resume>>) { for await (const event of adapter.resume!(...args)) { if (event.kind === 'qa-request-candidate') followedCandidates++; yield event; } } } : registry.get(id) };
     const intent: QaProducerIntent = { provider: 'codex', cwd: native.workspaceRoot, permissionMode: 'manual', runConfig: {} };
-    const posted: unknown[] = []; let listener: ((message: unknown) => void) | undefined;
-    const channel: ChatPanelChannel = { setHtml() {}, postMessage(message) { posted.push(message); }, onMessage(fn) { listener = fn; }, onDidDispose() {}, reveal() {}, dispose() {} };
-    host = createChatPanelHost({ createPanel: () => channel, store: sessions, providers: registry, qaRepoKey: repoKey, cwd: () => native.workspaceRoot, sessionOutput: output,
+    const posted: unknown[] = []; let listener: ((message: unknown) => void) | undefined, disposeView: (() => void) | undefined;
+    const channel: ChatPanelChannel = { setHtml() {}, postMessage(message) { posted.push(message); }, onMessage(fn) { listener = fn; }, onDidDispose(fn) { disposeView = fn; }, reveal() {}, dispose() { disposeView?.(); } };
+    host = createChatPanelHost({ createPanel: () => channel, store: sessions, providers, qaRepoKey: repoKey, observerTimerMs: 10, observerTickBudgetMs: 100, cwd: () => native.workspaceRoot, sessionOutput: output,
       deriveTitle: async () => undefined, queue: runner => {
         worker = createSessionQueueWorker({ store, claim: owner, now: () => 1000, qaAdmission: { intent: () => intent, capability: sessions.qa! }, newTurnId: () => 'origin',
           runner: { ...runner, qaPending(message) { pending++; runner.qaPending?.(message); } } }); return worker;
@@ -120,13 +123,24 @@ test(titles[0]!, async () => {
     assert.ok(worker);
     assert.ok(worker.submit({ sessionId: 'native', text: 'ask', origin: 'typed', attachments: [] }).ok);
     const next = store.enqueue({ key: 'native::next', sessionId: 'native', turnId: 'next', windowKey: 'A', origin: 'typed', text: 'queued', attachments: [] }); assert.ok(next.ok);
-    await waitFor(() => store.qa!.read('native')?.stage === 'pending' && store.lease('native') === undefined, 10000);
-    assert.equal(starts, 1); assert.equal(pending, 1); assert.equal(store.list().find(row => row.seq === next.message.seq)?.state, 'queued');
+    await waitFor(() => sessions.get('native')?.liveTurn?.decoder?.qa !== undefined, 5000);
+    channel.dispose();
+    await waitFor(() => sessions.get('native')?.liveTurn?.ownerHostPid === 0, 5000);
+    host.open(); listener?.({ v: 1, payload: { type: 'ready' } }); listener?.({ v: 1, payload: { type: 'open-chat', chatId: 'native' } });
+    await waitFor(() => sessions.get('native')?.liveTurn?.ownerHostPid === process.pid, 5000);
+    writeFileSync(releaseFile, 'continue');
+    try { await waitFor(() => store.qa!.read('native')?.stage === 'pending' && store.lease('native') === undefined, 10000); }
+    catch {
+      const lease = store.lease('native'), state = lease ? store.qaProducer!.read({ sessionId: 'native', epoch: lease.epoch, seq: lease.seq }) : undefined;
+      throw Error(JSON.stringify({ gate: store.qa!.read('native'), lease: !!lease, issue: state?.issue, candidate: !!state?.candidate, terminal: state?.terminal, followedCandidates,
+        head: (await sessions.qa!.inspect!({ repoKey, sessionId: 'native' })).records.map(r => ({ phase: r.phase, revision: r.revision })), live: sessions.get('native')?.liveTurn?.cursor }));
+    }
+    assert.equal(starts, 1); assert.equal(pending, 1); assert.equal(followedCandidates, 1, 'the foreground-follow path actually observes the private candidate'); assert.equal(store.list().find(row => row.seq === next.message.seq)?.state, 'queued');
     const head = await sessions.qa!.inspect!({ repoKey, sessionId: 'native' }); assert.equal(head.records[0]?.identity.originTurnId, 'origin'); assert.equal(head.records[0]?.phase, 'pending');
     const payloads = () => posted.map(message => (message as { payload: { type: string; event?: {kind:string}; projection?: { record?: { phase: string } } } }).payload);
     await waitFor(() => payloads().some(payload => payload.type === 'qa-state' && payload.projection?.record?.phase === 'pending'), 5000);
     assert.equal(payloads().some(payload => payload.type === 'turn-event' && payload.event?.kind === 'qa-request-candidate'), false, 'the normal host never presents the private candidate');
-  } finally { host?.dispose(); worker?.dispose(); store.close(); native.close(); }
+  } finally { writeFileSync(releaseFile, 'cleanup'); await Promise.all(nativeExits); host?.dispose(); worker?.dispose(); store.close(); native.close(); }
 
 });
 test(titles[1]!, async () => {

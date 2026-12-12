@@ -35,6 +35,7 @@ if(input.definition.package&&!input.definition.file){
  if(!resolved.startsWith(root+'/'))throw new Error('package resolution escaped candidate');
 }
 const observed=await runWslNativeOperation(input.definition,{candidate:root,directory:input.directory,
+ credentialService:input.credentialService,credentialRecovery:input.credentialRecovery,
  busAddress:process.env.DBUS_SESSION_BUS_ADDRESS,
  recheckCredentialSession:async()=>{
   // The Python parent holds these exact live service processes and pins the

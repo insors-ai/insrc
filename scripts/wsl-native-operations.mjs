@@ -19,8 +19,9 @@ function fixture(root){
 }
 
 /** The caller has already bound this SDK to a private Secret Service session. */
-export async function verifyWslCredentialOverwrite(sdk,recheckCredentialSession){
- const service='insrc-native-fixture-'+randomUUID(),account='fixture';
+export async function verifyWslCredentialOverwrite(sdk,recheckCredentialSession,
+ service='insrc-native-fixture-'+randomUUID()){
+ const account='fixture';
  const initial='synthetic-create-'+randomUUID(),replacement='synthetic-update-'+randomUUID();
  let stage='session',mutationAttempted=false;
  try{
@@ -106,7 +107,20 @@ export async function runWslNativeOperation(definition,context){
    assert.equal(typeof context.recheckCredentialSession,'function');
    assert.equal(process.env.DBUS_SESSION_BUS_ADDRESS,context.busAddress);
    for(const key of ['HOME','XDG_DATA_HOME','XDG_CONFIG_HOME','XDG_RUNTIME_DIR'])assert.ok(inside(directory,realpathSync(process.env[key])));
-   result.credential=await verifyWslCredentialOverwrite(load(),()=>context.recheckCredentialSession());break;
+   if(!/^insrc-native-fixture-[a-f0-9]{32}$/.test(context.credentialService??''))throw new Error('owned credential service missing');
+   if(context.credentialRecovery===true){
+    try{
+     await context.recheckCredentialSession();
+     const sdk=load();
+     await sdk.deletePassword(context.credentialService,'fixture');
+     if(await sdk.getPassword(context.credentialService,'fixture')!==null)throw new Error();
+     await context.recheckCredentialSession();
+     result.credential='synthetic-recovery-absence-confirmed';
+    }catch{throw new Error('credential recovery cleanup unconfirmed');}
+   }else{
+    result.credential=await verifyWslCredentialOverwrite(load(),()=>context.recheckCredentialSession(),context.credentialService);
+   }
+   break;
   }
   case 'watcher':{
    const sdk=load();let accept,reject;const event=new Promise((a,b)=>{accept=a;reject=b;});

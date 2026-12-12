@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
@@ -161,11 +161,11 @@ test('Private Secret Service confirms real credential overwrite and service clos
  chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
  const digest=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex');
  const path='node_modules/keytar/build/Release/keytar.node';
- const run=(base:string,packagePath:string)=>spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
+ const run=(base:string,packagePath:string,candidate=process.cwd())=>spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
   input:JSON.stringify({
-   node:process.execPath,candidate:process.cwd(),directory:base,
+   node:process.execPath,candidate,directory:base,
    definition:{id:'credential-overwrite',operation:'credential',package:packagePath},
-   nativePins:[{path,sha256:digest(path)}],
+   nativePins:[{path,sha256:digest(join(candidate,path))}],
    workerSha256:digest('scripts/__tests__/fixtures/wsl-native-case-worker.mjs'),
   }),
   env:{PATH:'/usr/bin:/bin'},encoding:'utf8',timeout:45000,maxBuffer:65536,
@@ -183,6 +183,25 @@ test('Private Secret Service confirms real credential overwrite and service clos
  assert.equal(failure.credentialCleanup,'unconfirmed');
  assert.equal(failure.actorsClosed,true);assert.equal(failure.kernelNoChildren,true);
  assert.equal(failure.logs.find((actor:{name:string})=>actor.name==='operation').stderr,null);
+ const candidate=mkdtempSync(join(directory,'interruption-candidate-'));
+ const addon=join(candidate,path);
+ mkdirSync(join(addon,'..'),{recursive:true});
+ copyFileSync(path,addon);
+ writeFileSync(join(candidate,'package.json'),'{}');
+ writeFileSync(join(candidate,'credential-fault.cjs'),`
+  const sdk=require('./node_modules/keytar/build/Release/keytar.node');
+  module.exports={...sdk,async setPassword(service,account,value){
+   await sdk.setPassword(service,account,value);
+   process.exit(19);
+  }};
+ `);
+ const interrupted=mkdtempSync(join(directory,'interrupted-'));chmodSync(interrupted,0o700);
+ const interruptedChild=run(interrupted,'credential-fault.cjs',candidate);
+ assert.ifError(interruptedChild.error);assert.equal(interruptedChild.status,2,interruptedChild.stderr);
+ const stopped=JSON.parse(interruptedChild.stdout);
+ assert.equal(stopped.credentialCleanup,'confirmed',interruptedChild.stdout);
+ assert.equal(stopped.actorsClosed,true);assert.equal(stopped.kernelNoChildren,true);
+ assert.ok(stopped.logs.some((actor:{name:string})=>actor.name==='credential-recovery'));
 });
 
 test('Changed native bytes are refused before dlopen and the private owner still proves closure',{
@@ -207,7 +226,7 @@ test('Recorded WSL native suite binds genuine isolated authority every required 
  const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
  assert.equal(proof.qualification,false);
  for(const [path,expected] of Object.entries(proof.sourceHashes)){
-  const retained=['scripts/wsl-native-operations.mjs','scripts/__tests__/fixtures/wsl-native-case-owner.py'].includes(path)
+  const retained=['scripts/wsl-native-operations.mjs','scripts/__tests__/fixtures/wsl-native-case-owner.py','scripts/__tests__/fixtures/wsl-native-case-worker.mjs'].includes(path)
    ?join(directory,'s1-t11-frozen-source',path.split('/').at(-1)!):path;
   assert.equal(digest(readFileSync(retained)),expected,retained);
  }

@@ -19,6 +19,8 @@ import { qaMetadataHash } from '../qa-origin-binding.js';
 import type { QaProducerIntent } from '../qa-origin-binding.js';
 import { observeQaOutcome, qaOutcomeKey } from '../qa-queue-outcomes.js';
 
+import { qaOutcomeFixture as fixture, runningChild } from './qa-outcome-fixture.js';
+
 const titles = ['one logical Q&A outcome reconciles unique current attempts without ordinary message replay', 'completed skipped and uncertain heads reconcile queue receipts conservatively'];
 if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
   for (const title of titles) test(title, () => {
@@ -28,60 +30,6 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
     assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /# fail 0/);
   });
 } else {
-function saved(r: QaMutationResult): QaRecord { assert.ok(r.ok, JSON.stringify(r)); if (!r.ok) throw Error(r.code); return r.record; }
-async function runningChild() {
-  const child = spawn(process.execPath, ['-e', "process.stdout.write('ready');process.stdin.once('data',()=>process.exit(0))"], { stdio: ['pipe', 'pipe', 'pipe'] });
-  const closed = once(child, 'close'); await once(child.stdout!, 'data'); assert.ok(child.pid);
-  const observation = observeProcess(child.pid); assert.equal(observation.kind, 'present'); if (observation.kind !== 'present') throw Error('native child unavailable');
-  return { pid: child.pid, startedAt: observation.startedAt, async exit() { if (child.exitCode === null) child.stdin!.end('exit'); await closed; } };
-}
-async function fixture() {
-  const f = qaQueueFixture(), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
-  const observed = observeProcess(process.pid); assert.equal(observed.kind, 'present'); if (observed.kind !== 'present') throw Error('native owner unavailable');
-  const claim = { windowKey: 'A', pid: process.pid, pidStartedAt: observed.startedAt }; a.presence(claim);
-  const pending = qaPending({ repoKey: basename(f.path, '.sqlite'), sessionId: 'chat' }), identity = pending.identity;
-  const intent: QaProducerIntent = { provider: 'codex', cwd: f.workspaceRoot, runConfig: { model: 'original', effort: 'high' }, permissionMode: 'manual' }, hash = qaMetadataHash(intent);
-  const row = a.enqueue({ key: 'chat::origin', sessionId: 'chat', turnId: 'origin', windowKey: 'A', origin: 'typed', text: 'ask', attachments: [] }); assert.ok(row.ok);
-  const token = a.acknowledge(row.message.seq, claim, hash); assert.ok(token);
-  assert.equal(a.qa!.captureOrigin(token, { ...intent, runConfig: { model: 'changed' } }), false);
-  assert.equal(a.qa!.captureOrigin(token, intent), true);
-  (intent.runConfig as { model: string }).model = 'changed-after-capture'; // a mutable caller object is not the persisted binding
-  const child = spawn(process.execPath, ['-e', "process.stdout.write('ready');process.stdin.once('data',()=>process.exit(0))"], { stdio: ['pipe', 'pipe', 'pipe'] });
-  const closed = once(child, 'close'); await once(child.stdout!, 'data'); assert.ok(child.pid);
-  const native = observeProcess(child.pid); assert.equal(native.kind, 'present'); if (native.kind !== 'present') throw Error('native child unavailable');
-  assert.equal(a.attachCli(token, { pid: child.pid, startedAt: native.startedAt }), true);
-  assert.equal(a.qa!.captureOrigin(token, { ...intent, runConfig: { model: 'original', effort: 'high' } }), false, 'origin configuration cannot be captured after spawn');
-  child.stdin!.end('exit'); await closed;
-  const root = f.localRoot, lockRoot = join(f.home, 'chat-file-locks');
-  const sessions = createFileChatSessionStore({ root, lockRoot, repoKey: identity.repoKey, genId: () => identity.sessionId }); sessions.create('codex');
-  const paths = sessionPaths(root, identity.sessionId), auth = new Map<string, QaRecoveryAuthorization>(), commands = new Map<string, QaRecoveryCommit>();
-  const bind = createQaV2FileBinding({ root, lockRoot, paths, fs: nodeSessionFilesFs, context: {
-    identity, qaVersion: 2, currentViewGeneration: () => 1, owns: t => t === 'owner', verifiesProducer: () => true,
-    authorizeRecovery: r => auth.get(r.recoveryId),
-  }, recoveryHistory: () => ({ commands, attemptIds: a.qaOutcomes!.read(qaOutcomeKey(identity, 'decision'))?.attempts.map(x => x.attemptId) ?? [] }) });
-  const proof = { originTurnId: 'origin', nativeSessionId: 'actual-native', terminalObserved: true, processExitVerified: true };
-  saved(await bind.commitHost({ kind: 'admit', identity, request: pending.request, proof }));
-  saved(await bind.commitHost({ kind: 'activate', identity, expectedRevision: 0, proof }));
-  const terminal = { kind: 'done' as const, turnId: 'origin', sessionId: 'actual-native', ok: true };
-  assert.equal(a.qa!.settleProducer(token, hash, { kind: 'pending', identity, proof, terminal }), false, 'a captured origin requires its actual source cursor');
-  assert.equal(a.qa!.settleProducer(token, hash, { kind: 'pending', identity, proof, terminal, cursor: { sessionId: 'chat', turnId: 'origin', generation: 1, offset: 42 } }), true);
-  assert.equal(a.finish(token, { kind: 'done' }).kind, 'applied');
-  let record = saved(await bind.mutate({ kind: 'resolve', target: { identity, expectedRevision: 1, viewGeneration: 1 }, resolutionId: 'decision', outcome: { kind: 'cancelled' } }));
-  const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v3_writer', () => 1); raw.function('insrc_queue_v4_writer', () => 1);
-  registerQaStorageFunction(raw as unknown as SqliteDatabase, f.path, f.storageRegistration);
-  const observe = () => observeQaOutcome(sessions.qa!, identity), key = qaOutcomeKey(identity, 'decision');
-  const transition = async (next: NonNullable<QaRecord['delivery']>) => {
-    record = saved(await bind.commitHost({ kind: 'delivery-transition', identity, expectedRevision: record.revision, resolutionId: 'decision', next, ownershipToken: 'owner' }));
-  };
-  const recover = async (action: 'retry-delivery' | 'skip-delivery', recoveryId: string, priorAttemptId?: string) => {
-    const c: QaRecoveryCommit = { kind: 'recover', request: { identity, expectedRevision: record.revision, resolutionId: 'decision', recoveryId, action,
-      ...(priorAttemptId ? { expectedAttemptId: priorAttemptId } : {}) }, proof: { authorizationId: 'auth-' + recoveryId, ownershipToken: 'owner', processProofRef: 'proof-' + recoveryId } };
-    auth.set(recoveryId, { request: c.request, proof: c.proof, at: '2026-12-12T00:00:00.000Z', priorProcess: 'exit-proven', ...(priorAttemptId ? { priorAttemptId } : {}),
-      ...(action === 'retry-delivery' ? { nextAttemptId: 'attempt-' + recoveryId, bindingHash: qaMetadataHash(a.qaOutcomes!.read(key)!.binding) } : {}) });
-    commands.set(recoveryId, c); record = saved(await bind.commitHost(c));
-  };
-  return { ...f, a, b, raw, claim, sessions, paths, bind, identity, key, observe, transition, recover, get record() { return record; }, close() { raw.close(); a.close(); b.close(); f.close(); } };
-}
 test(titles[0]!, async () => {
   const f = await fixture();
   try {

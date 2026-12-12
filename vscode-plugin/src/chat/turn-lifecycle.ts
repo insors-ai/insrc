@@ -9,6 +9,7 @@
  * rows, titles, and permission and selection handling.
  */
 
+import type { QaNativeChild } from './qa-native-child.js';
 import type { ChatPanelLogger } from './chat-panel.js';
 import type { ProviderId, ProviderRegistry, QaAdapterCheckpoint, TurnCursor, TurnProcess, TurnRequest } from './cli-adapter.js';
 import { checkedQaCheckpoint } from './cli-adapter.js';
@@ -88,6 +89,7 @@ export interface TurnLifecycleDeps {
  * detach()). The pid is absent for a process without one.
  */
 export interface SpawnedCli {
+  readonly qaChild?: QaNativeChild | undefined;
   readonly pid?: number | undefined;
   readonly startedAt?: number | undefined;
   readonly exited: Promise<void>;
@@ -421,6 +423,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     const settled = (): void => {};
     try {
       sink.onSpawn({
+        ...(proc.qaChild ? { qaChild: proc.qaChild } : {}),
         ...(proc.pid !== undefined ? { pid: proc.pid } : {}),
         ...(startedAt !== undefined ? { startedAt } : {}),
         exited: proc.exit.then(settled, settled),

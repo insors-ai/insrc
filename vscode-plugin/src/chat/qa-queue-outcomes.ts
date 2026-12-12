@@ -27,6 +27,10 @@ export async function observeQaOutcome(capability: QaSessionCapability, input: Q
   } catch { /* An unreadable/unsupported head is never absence. */ }
   const token = Object.freeze({ kind: 'qa-head-observation' as const }); observations.set(token, observation); return token;
 }
+/** Host-only detached facts from an admitted native observation token. */
+export function readQaHeadObservation(token: QaHeadObservation): Observation | undefined {
+  const observation = observations.get(token); return observation ? structuredClone(observation) : undefined;
+}
 export function qaOutcomeKey(identity: QaIdentity, resolutionId: string): string {
   if (!qaGateIdentity(identity) || !qaGateId(resolutionId)) throw Error('Invalid Q&A outcome identity');
   return qaMetadataHash([identity.repoKey, identity.sessionId, identity.originTurnId, identity.requestId, identity.requestHash, resolutionId]);
@@ -158,7 +162,8 @@ export function createQaQueueOutcomes(db: SqliteDatabase, repoKey: string, now: 
           processDeparted(observeProcess(receipt.pid), receipt.startedAt);
       } catch { return false; }
     }) && (delivery.state !== 'completed' || attempts.length > 0);
-    if (settled && !lease && childrenDeparted && matchingGate) db.prepare('DELETE FROM qa_gates WHERE session_id=?').run(identity.sessionId);
+    const control = db.prepare("SELECT recovery_id FROM qa_controls WHERE current_session_id=? AND state NOT IN ('settled','failed')").get(identity.sessionId);
+    if (settled && !lease && !control && childrenDeparted && matchingGate) db.prepare('DELETE FROM qa_gates WHERE session_id=?').run(identity.sessionId);
     else if (matchingGate) db.prepare("UPDATE qa_gates SET stage=?,resolution_id=?,updated_at=?,producer_epoch=?,provider_binding_hash=?,origin_intent_json=?,origin_binding_json=? WHERE session_id=?")
       .run(settled ? 'needs-attention' : delivery.state === 'blocked' ? 'needs-attention' : 'delivery', resolution, now(), binding.producerEpoch, qaMetadataHash(binding.intent), qaMetadataJson(binding.intent), qaMetadataJson(binding), identity.sessionId);
     else if (!settled || !childrenDeparted || lease) db.prepare(`INSERT INTO qa_gates(session_id,origin_turn_id,producer_epoch,provider_binding_hash,origin_intent_json,origin_binding_json,stage,identity_json,resolution_id,updated_at)

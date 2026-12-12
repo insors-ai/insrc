@@ -11,6 +11,8 @@
  * (node:sqlite's DatabaseSync in the extension), so tests use a temp file.
  */
 
+import { createQaQueueControls } from './qa-queue-controls.js';
+import type { QaQueueControlPort } from './qa-queue-controls.js';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { basename, dirname } from 'node:path';
@@ -230,6 +232,7 @@ export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknow
   readonly mode: 'session-leases';
   readonly qa?: QaQueueGatePort | undefined;
   readonly qaOutcomes?: QaQueueOutcomePort | undefined;
+  readonly qaControls?: QaQueueControlPort | undefined;
   snapshot(at: number): SessionQueueSnapshot;
   head(windowKey: string, at: number): QueuedMessage | undefined;
   acknowledge(seq: number, claim: LeaseClaim, producerBindingHash?: string): LeaseToken | undefined;
@@ -982,7 +985,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
-    ...(qa ? { qa, qaOutcomes: createQaQueueOutcomes(db, basename(deps.path, '.sqlite'), now, write) } : {}),
+    ...(qa ? { qa, qaControls: createQaQueueControls(db, basename(deps.path, '.sqlite'), write, key => legacy.presenceOf(key)), qaOutcomes: createQaQueueOutcomes(db, basename(deps.path, '.sqlite'), now, write) } : {}),
     snapshot(at) {
       db.exec('BEGIN');
       try {
@@ -1020,6 +1023,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       return write(() => {
         const lease = readLease(token.sessionId);
         if (!matchesToken(lease, token)) return { kind: 'stale' };
+        if (qaConfig && db.prepare("SELECT recovery_id FROM qa_controls WHERE current_session_id=? AND state NOT IN ('settled','failed')").get(token.sessionId)) return { kind: 'gated' };
         const gate = readGate(token.sessionId);
         const producer = gate ? bySeq(token.seq) : undefined;
         if (gate && (gate.stage === 'producer' || !gate.identity || gate.producerEpoch !== token.epoch || producer?.state !== 'processing' || gate.originTurnId !== producer.turnId || outcome.kind !== 'done' ||

@@ -34,6 +34,8 @@
  *           arguments as a JSON STRING in `arguments_json`. There is no terminal
  *           event line — the adapter synthesizes `done` when the process exits 0.
  */
+import { captureQaNativeChild } from './qa-native-child.js';
+import type { QaNativeChild } from './qa-native-child.js';
 import { onUtf8Data } from '../../../src/shared/utf8-stream.js';
 import { spawn as nodeChildSpawn, execFileSync } from 'node:child_process';
 import { closeSync, mkdtempSync, openSync } from 'node:fs';
@@ -101,6 +103,7 @@ export interface TurnRequest {
 
 /** The started CLI process of a turn, handed to the caller so it can tie a session lease to it. */
 export interface TurnProcess {
+  readonly qaChild?: QaNativeChild | undefined;
   readonly pid: number | undefined;
   /** Settles when the process has exited. */
   readonly exit: Promise<{ code: number | null; signal: string | null }>;
@@ -284,6 +287,7 @@ export interface ProviderRegistry {
 
 /** A spawned CLI process, reduced to the surface the adapter needs. Injectable for tests. */
 export interface SpawnedProcess {
+  readonly qaChild?: QaNativeChild | undefined;
   /** stdout as decoded, newline-delimited lines (trailing partial line flushed on close). */
   lines(): AsyncIterable<string>;
   /** Accumulated stderr text (for the failure-message tail). */
@@ -1618,6 +1622,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         if (isVibeDirectSpawn) proc.endInput?.();
       }
       opts?.onSpawn?.({
+        ...(proc.qaChild ? { qaChild: proc.qaChild } : {}),
         pid: proc.pid,
         exit: proc.exit,
         kill: (signal) => proc.kill(signal),
@@ -2291,6 +2296,7 @@ export const nodeSpawner: SpawnFn = (command, args, opts) => {
     // The child holds its own copies of the descriptors; ours are not needed after spawn.
     for (const fd of fds ?? []) closeSync(fd);
   }
+  const qaChild = captureQaNativeChild(child, ownGroup, out?.cursor);
   // write callbacks report failures to the adapter; the error event must also be handled.
   child.stdin?.on('error', () => {});
   let exited = false;
@@ -2356,6 +2362,7 @@ export const nodeSpawner: SpawnFn = (command, args, opts) => {
   }
 
   return {
+    ...(qaChild ? { qaChild } : {}),
     lines,
     stderr: () => (out !== undefined ? out.errTail() : stderrBuf),
     exit,

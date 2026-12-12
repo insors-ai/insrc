@@ -13,6 +13,7 @@
  * check come in from the extension.
  */
 
+import type { QaNativeChild } from './qa-native-child.js';
 import { randomUUID } from 'node:crypto';
 import { REAL_TIMERS, type Timers } from './async-util.js';
 import type { AttachmentRef } from './attachment-store.js';
@@ -33,6 +34,7 @@ export const IDLE_POLL_MS = 5_000;
 export type WaitingOn = 'approval' | 'selection' | undefined;
 
 export interface QueuedCliIdentity {
+  readonly qaChild?: QaNativeChild | undefined;
   readonly pid?: number | undefined;
   readonly startedAt?: number | undefined;
   readonly exited?: Promise<void> | undefined;

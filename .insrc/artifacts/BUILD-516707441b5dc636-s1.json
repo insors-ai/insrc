@@ -1,0 +1,203 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 16,
+        "contentHash": "4ddc2e366c2f150c74cac563dc0260d9bd5ed14b5ac4da66131989f0a4d34651",
+        "at": "2026-12-12T13:20:47.972Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 16,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T13:30:49.954Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-65f1e2a8-9f26-4a20-8528-861de90f1fe0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:37:31.276Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "storyId": "s1",
+    "revision": 16,
+    "updatedAt": "2026-12-12T13:20:07.436Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "show-running-tool-progress-chat-panel"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      },
+      {
+        "id": "t8",
+        "passed": true
+      }
+    ],
+    "summary": "Long tool calls now show live progress in the chat panel. A new live-only tool-progress turn event (never persisted) carries Claude's tool_progress and background-task start/update/notification lines, and Codex tool rows are drawn at item.started instead of at completion. The decoder checkpoint carries the new started-call and task maps so an observing window resumes correctly, and the host's progress bar shows the running tool's description. In the webview, every live tool row shows '● running · m:ss' ticking on one shared 1-second timer, then '✓ took m:ss' when its result pairs. A row still running at turn end, at a new user message, on a session restore or past the 32-row bound ends as '○ no result'. Older-page renders and informational notices leave live rows running. Progress events correct a row's elapsed time and show the description, and a background task gets its own chip that ticks until it completes, fails or is stopped. Smoke-checked in the installed 0.5.24 extension: Claude and Codex rows tick. Limitation: Vibe streams nothing while a tool runs, so Vibe keeps only the turn bar and its timer; the user chose to leave Vibe aside. Deviation from the LLD (user decision during t4): a Codex MCP call whose start was drawn closes its row with a tool-result carrying the result text or error (isError), not with a closing tool-progress event.",
+    "testRecord": {
+      "md": "docs/standalone/show-running-tool-progress-chat-panel-E2026121251670744/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/markers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/stream-events.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/markers.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/protocol-contract.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/stream-events.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/cli-adapter-progress.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/cli-adapter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/turn-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/cli-adapter.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/render-registry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/show-running-tool-progress-chat-panel-E2026121251670744/evidence/installed-extension-smoke.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T13:20:07.436Z"
+      }
+    ],
+    "commit": "955f45ad7"
+  },
+  "citations": []
+}

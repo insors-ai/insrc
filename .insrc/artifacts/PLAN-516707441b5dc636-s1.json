@@ -1,0 +1,481 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797071104950-pyfhiz",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:28:40.190Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 205724,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "epicSlug": "show-running-tool-progress-chat-panel",
+    "storyId": "s1",
+    "lldRunId": "wf-1797070156507-ffy770",
+    "lldEffectiveHash": "ed80949ac630c4dda7e8f3582182c66b6a16f77a1a14068b2978aeca57e5266c",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d91a20a5bf19e32decda944b98458216f3c5a21906a33cc343197f83f8cec093",
+        "at": "2026-12-12T10:28:43.161Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T10:35:09.481Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "3794ab8b0c960315f9c7261109bd0b0db3185c36"
+  },
+  "body": {
+    "summary": {
+      "prose": "The build adds one live-only event kind to the chat's event contract, teaches the Claude and Codex stream mappers to emit start and progress information they currently drop, and carries two small pieces of mapper state through the existing decoder checkpoint so a re-attached window draws no duplicate rows. The panel then shows every live tool row as running with its own ticking timer, applies Claude heartbeats and background-task state to the right row, and puts the latest description in the turn bar without saving on every heartbeat. A final smoke check in the installed extension confirms the behaviour for Claude, Codex and Vibe.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Add the live-only tool-progress TurnEvent kind",
+        "summary": "Add the 'tool-progress' variant to the TurnEvent union, append it to TURN_EVENT_KINDS, add one example to contractTurnEvents, and make markerFor (host and webview mirror) return null for it so rowForEvent persists nothing and the webview draws no fallback row.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "TURN_EVENT_KINDS contains every prior kind plus 'tool-progress' and contractTurnEvents has exactly one example per kind",
+          "markerFor and its webview mirror return null for a tool-progress event",
+          "rowForEvent returns undefined for a tool-progress event",
+          "tsc passes for the extension"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "TURN_EVENT_KINDS includes tool-progress alongside every prior kind and contractTurnEvents pins one example per kind"
+          },
+          {
+            "level": "unit",
+            "name": "markerFor returns null for tool-progress in the host mapper and the webview mirror"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Carry startedCalls and taskCalls in the decoder checkpoint",
+        "summary": "Add optional startedCalls and taskCalls to TurnState and every decoderState / liveTurn decoder / observer checkpoint type, snapshot and restore them exactly like toolCommands through cli-adapter.ts, session-store.ts, turn-lifecycle.ts and chat-panel.ts detached observation. Absent fields keep today's behaviour.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A decoder started with decoderState.startedCalls/taskCalls has them in its TurnState",
+          "The checkpoint snapshot, liveTurn decoder and observer checkpoint carry both fields when set and omit them when unset",
+          "Existing toolCommands/editPaths checkpoint tests still pass"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "decoder checkpoint snapshot carries startedCalls and taskCalls and a decoder restored from it holds them"
+          },
+          {
+            "level": "integration",
+            "name": "detached observer checkpoint carries startedCalls and taskCalls across a resumed pass like toolCommands"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Map Claude heartbeats and task events to tool-progress",
+        "summary": "In the Claude mapper, map tool_progress to tool-progress keyed by parent_tool_use_id (or tool_use_id without '-heartbeat-N'), and system task_started / task_updated (via taskCalls) / task_notification to tool-progress with running/completed/failed/stopped and background; emit nothing when no call id resolves; keep permission_denied and other system subtypes unchanged.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Recorded tool_progress lines map to tool-progress with callId, elapsedMs and description",
+          "task_started with is_backgrounded maps to a running background tool-progress and records taskCalls; task_updated and task_notification map to terminal states",
+          "permission_denied still yields the approval card and other system subtypes still yield the thinking status",
+          "Lines without a resolvable id yield no event"
+        ],
+        "derivedFrom": [
+          "c3",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "claude tool_progress maps to tool-progress keyed by parent_tool_use_id with elapsedMs and description"
+          },
+          {
+            "level": "unit",
+            "name": "claude task_started / task_updated / task_notification map to background and terminal tool-progress"
+          },
+          {
+            "level": "unit",
+            "name": "claude permission_denied and other system subtypes are unchanged and id-less lines emit nothing"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Draw Codex tool rows at item.started",
+        "summary": "In the Codex mapper, map item.started for command_execution / tool_call / mcp_tool_call to the existing tool-call (with present declared once) and record the id in startedCalls; item.completed for a started id emits only the result and removes the id; unstarted ids and file_change keep today's mapping. The Vibe effect mapping stays unchanged.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "item.started yields one tool-call with callId; the matching item.completed yields only the tool-result",
+          "item.completed without a prior start yields today's tool-call plus result",
+          "An mcp_tool_call insrc_present declaration is emitted once",
+          "A decoder restored with startedCalls emits no duplicate row",
+          "The Vibe effect mapping is unchanged: a completed effect still yields tool-call plus tool-result"
+        ],
+        "derivedFrom": [
+          "c4",
+          "c5",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "codex item.started draws the tool-call and the matching item.completed yields only the result"
+          },
+          {
+            "level": "unit",
+            "name": "codex item.completed without a start, file_change and mcp present declaration keep their mapping"
+          },
+          {
+            "level": "unit",
+            "name": "codex decoder restored with startedCalls emits no duplicate row"
+          },
+          {
+            "level": "unit",
+            "name": "vibe completed effect still maps to tool-call plus tool-result"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Project tool descriptions into the turn progress label",
+        "summary": "In appendEvent, a running tool-progress with a description sets SessionProgress to {phase:'working', label: description} via setTurnProgress (saving and posting only on change); tool-progress never becomes a transcript row and elapsed time never enters SessionProgress.",
+        "size": "S",
+        "order": 5,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "A tool-progress adds no transcript row",
+          "Repeated heartbeats with the same description cause one progress change and one save",
+          "A new description updates the label and posts turn-progress"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "chat-panel tool-progress adds no transcript row and same-description heartbeats save once"
+          },
+          {
+            "level": "integration",
+            "name": "chat-panel new tool description updates the turn progress label"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Show a running chip with a per-row timer on live tool rows",
+        "summary": "In the webview tool-row registry: rows drawn from live tool-call events (vm.meta.live set by the turn-event dispatch) get a running chip with a shared 1-second ticker; the paired result replaces the chip with the final duration and stops ticking; at turn end (done/error) still-running rows stop ticking and show that no result arrived; a user row clears tracked rows; rows from a restored transcript or an older page never get a chip.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "A live tool-call row shows 'running' with elapsed time advancing on the 1-second tick without provider events",
+          "The paired result replaces the chip with the final duration and stops ticking; pairing order unchanged",
+          "At turn end a still-running row stops ticking; a user row clears tracked rows",
+          "Replayed or paged rows never show a chip; the ticker stops when no row runs"
+        ],
+        "derivedFrom": [
+          "c6",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "live tool row shows a running chip whose elapsed time advances each second"
+          },
+          {
+            "level": "integration",
+            "name": "paired result replaces the running chip with the final duration and stops ticking"
+          },
+          {
+            "level": "integration",
+            "name": "turn end stops a still-running row and replayed rows never show a chip"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Apply tool-progress events to running and background rows",
+        "summary": "Route 'tool-progress' through the webview turn-event dispatch to the registry: correct a row's elapsed time from elapsedMs, show the description, keep recent live rows in a bounded by-callId map after pairing, and show/stop a background chip from background running/completed/failed/stopped progress; ignore unknown call ids with no fallback row.",
+        "size": "M",
+        "order": 7,
+        "dependsOn": [
+          "t5",
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "tool-progress for a row's callId corrects elapsed time and shows the description",
+          "An unknown callId is ignored and draws no fallback row",
+          "A background task chip on an already-paired row ticks until a completed progress arrives, and stops ticking at turn end",
+          "A completed progress for a row already paired does not reopen it"
+        ],
+        "derivedFrom": [
+          "c6",
+          "c7",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "tool-progress corrects a row's elapsed time and shows the description; unknown callId draws nothing"
+          },
+          {
+            "level": "integration",
+            "name": "background task chip on a paired row ticks until completed progress and stops at turn end"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "Smoke-check running rows in the installed extension",
+        "summary": "Package and install the extension, then record the user's observation of a long Claude Bash command, a long Codex command and a Vibe turn as durable reported evidence under the issue's docs folder.",
+        "size": "S",
+        "order": 8,
+        "dependsOn": [
+          "t3",
+          "t4",
+          "t7"
+        ],
+        "acceptanceChecks": [
+          "Reported evidence file committed under docs/standalone/show-running-tool-progress-chat-panel-E2026121251670744/ recording Claude and Codex running rows with advancing elapsed time and Vibe's unchanged turn bar"
+        ],
+        "derivedFrom": [
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "installed extension shows running rows for Claude and Codex and the unchanged turn bar for Vibe"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "claude mapper: tool_progress -> tool-progress (parent_tool_use_id, '-heartbeat-N' fallback, elapsedMs, description)",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "claude mapper: task_started / task_updated (via taskCalls) / task_notification -> tool-progress with background and terminal states; no thinking status for these subtypes",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "claude mapper: permission_denied and other system subtypes unchanged; lines without a resolvable id emit nothing",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "codex mapper: item.started -> tool-call (command_execution, tool_call, mcp_tool_call with present declared once); item.completed after start -> result only; completed without start -> today's tool-call + result; file_change unchanged",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "vibe mapper: effect mapping unchanged (completed effect -> tool-call + tool-result)",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "decoderState: startedCalls and taskCalls checkpointed and restored; a re-attached codex decoder emits no duplicate row",
+        "coveredByTaskIds": [
+          "t2",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "markerFor('tool-progress') is null in the host mapper and its webview mirror",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "TURN_EVENT_KINDS contains every prior kind plus 'tool-progress'",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "contractTurnEvents has exactly one example per runtime kind, including a tool-progress example",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "chat-panel host: a tool-progress produces no transcript row; repeated heartbeats with the same description cause one setTurnProgress change and one save, not one per heartbeat; a new description updates the turn bar label",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "webview registry: a live tool-call row shows a running chip whose elapsed text advances on the 1-second tick with no provider event",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "webview registry: tool-progress with elapsedMs corrects the row timer and shows the description; unknown callId is ignored without a fallback row",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "webview registry: the paired tool-result replaces the chip with the final duration and stops ticking; pairing order unchanged",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "webview registry: background task chip on an already-paired row ticks until a completed progress arrives",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "webview registry: at turn end a still-running foreground row stops ticking and shows no result arrived; a user row clears tracked rows",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "webview registry: rows replayed from a restored transcript or an older page never show a running chip",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Installed VS Code extension: a Claude turn running a multi-minute Bash command shows a running row with advancing elapsed time and the heartbeat description",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Installed VS Code extension: a Codex turn running a long command shows its row at start with advancing elapsed time",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Installed VS Code extension: a Vibe turn shows the turn bar timer and the completed row at the end",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails (TurnEvent tool-progress, TURN_EVENT_KINDS, markerFor, rowForEvent, appendEvent)"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges: TurnState and decoderState (startedCalls, taskCalls)"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges: Claude stream mapping"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges: Codex stream mapping"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges: Vibe stream mapping (unchanged)"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges: webview tool-row registry, and contractDetails appendEvent/toolRow/takePending"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 errorPaths (errorCases, edgeCases, invariantsToPreserve)"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 testStrategy (unit, contract, integration, smoke levels and acceptance mapping ac1-ac7)"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 migration (additive steps and backward compatibility)"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b9c5d52e-6cbe-4af7-b10f-0e64c78b3f1e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:35:10.509Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Map Claude heartbeats and task events to tool-progress",
+      "parent": {
+        "entityId": "STORY-516707441b5dc636-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-516707441b5dc636-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "6fcc02ecfaea5b598dec03d802d32fcd1a0bd5822fe162468522a0aa01d4c3c8",
+        "at": "2026-12-12T10:35:10.509Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T10:35:10.510Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Map Claude heartbeats and task events to tool-progress",
+    "summary": "In the Claude mapper, map tool_progress to tool-progress keyed by parent_tool_use_id (or tool_use_id without '-heartbeat-N'), and system task_started / task_updated (via taskCalls) / task_notification to tool-progress with running/completed/failed/stopped and background; emit nothing when no call id resolves; keep permission_denied and other system subtypes unchanged.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Recorded tool_progress lines map to tool-progress with callId, elapsedMs and description",
+      "task_started with is_backgrounded maps to a running background tool-progress and records taskCalls; task_updated and task_notification map to terminal states",
+      "permission_denied still yields the approval card and other system subtypes still yield the thinking status",
+      "Lines without a resolvable id yield no event"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "claude tool_progress maps to tool-progress keyed by parent_tool_use_id with elapsedMs and description"
+      },
+      {
+        "level": "unit",
+        "name": "claude task_started / task_updated / task_notification map to background and terminal tool-progress"
+      },
+      {
+        "level": "unit",
+        "name": "claude permission_denied and other system subtypes are unchanged and id-less lines emit nothing"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

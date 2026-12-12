@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3cde9184-a39e-49f4-a277-12c4b422f52a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:35:10.516Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Show a running chip with a per-row timer on live tool rows",
+      "parent": {
+        "entityId": "STORY-516707441b5dc636-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-516707441b5dc636-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "848b1d6884a212f4d53906d218d95603789f3805dfa6c171e1e27fccc6b3ef9e",
+        "at": "2026-12-12T10:35:10.516Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T10:35:10.517Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Show a running chip with a per-row timer on live tool rows",
+    "summary": "In the webview tool-row registry: rows drawn from live tool-call events (vm.meta.live set by the turn-event dispatch) get a running chip with a shared 1-second ticker; the paired result replaces the chip with the final duration and stops ticking; at turn end (done/error) still-running rows stop ticking and show that no result arrived; a user row clears tracked rows; rows from a restored transcript or an older page never get a chip.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "A live tool-call row shows 'running' with elapsed time advancing on the 1-second tick without provider events",
+      "The paired result replaces the chip with the final duration and stops ticking; pairing order unchanged",
+      "At turn end a still-running row stops ticking; a user row clears tracked rows",
+      "Replayed or paged rows never show a chip; the ticker stops when no row runs"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "live tool row shows a running chip whose elapsed time advances each second"
+      },
+      {
+        "level": "integration",
+        "name": "paired result replaces the running chip with the final duration and stops ticking"
+      },
+      {
+        "level": "integration",
+        "name": "turn end stops a still-running row and replayed rows never show a chip"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

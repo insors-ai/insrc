@@ -279,6 +279,11 @@ export const RENDER_REGISTRY_STYLE =
   // ISSUE-1163888072faa9f2: a tool row with its result attached stacks command / separator / output.
   // Doubled class so it outranks chat-panel's `.insrc-toolrow` rule, which is emitted AFTER this style.
   `.insrc-toolrow.insrc-toolrow--result{flex-direction:column;align-items:stretch;gap:0;}` +
+  // ISSUE-516707441b5dc636: a live tool row's running label (elapsed time ticks in the webview),
+  // replaced by the final duration when its result pairs, or 'no result' when the turn ends first.
+  `.insrc-toolrow__status{flex:0 0 auto;margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap;}` +
+  `.insrc-toolrow__status--running{color:var(--accent);}` +
+  `.insrc-toolrow.insrc-toolrow--result .insrc-toolrow__status{margin-left:0;padding:2px 0;}` +
   // S004: the in-chat permission-approval card (k6 i). Icon-only approve/deny buttons
   // (▹ green ✓ / red ✗); the whole card is bordered to read as an action, not prose.
   `.insrc-approval{border:1px solid var(--warn-border);border-radius:10px;background:var(--warn-bg);padding:11px 13px;margin:2px 0;display:flex;flex-direction:column;gap:9px;}` +
@@ -550,7 +555,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // ISSUE-1163888072faa9f2: a turn's done/error marker (live or replayed) settles its tool rows, so a
     // call that never got a result can't absorb a later turn's result.
     `register('fallback',function(vm){var cc=vm&&vm.cssClass;` +
-    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)})PEND=[];` +
+    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)}){PEND=[];endAllRuns();}` +
     `return line(vm&&vm.text!=null?vm.text:'',cc);});` +
     // t4 renderers. user/assistant-text render the plain text through line() (the S003 story
     // adds role differentiation + collapse-by-default via the collapsible primitive). The
@@ -560,7 +565,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // content-type widgets by passing an inner node to msgRow.
     // ISSUE-1163888072faa9f2: a user row opens a new turn — settle any tool rows left pending (a
     // cancelled turn persists no done/error marker), so a replay never attaches across turns.
-    `register('user',function(vm,host){PEND=[];return msgRow(vm,host,'user');});` +
+    `register('user',function(vm,host){PEND=[];endAllRuns();return msgRow(vm,host,'user');});` +
     `register('assistant-text',function(vm,host){return msgRow(vm,host,'assistant',renderAssistantMd(vm&&vm.text));});` +
     // S001 (bugfix): tool-call surfaces the REAL command in the mock's bordered `.toolrow` under a
     // '\\u25b8 tool' role label, with a green `$` prompt (k5 ac3). textContent (k1).
@@ -568,6 +573,20 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // chevron; the row node itself is never a collapse wrapper. Each row is queued in PEND so its
     // tool-result attaches to it instead of drawing a second row that repeats the command.
     `var PEND=[];` +
+    // ISSUE-516707441b5dc636: running live tool rows. One shared 1-second interval repaints every
+    // running row's elapsed time and stops when none runs. Only a row drawn from a live turn-event
+    // (vm.meta.live) runs; a restored or paged row never does.
+    `var LIVE_RUNS=[],LIVE_TICK=null;` +
+    `function fmtDur(ms){var s=Math.max(0,Math.floor(ms/1000));var m=Math.floor(s/60);s=s%60;return m+':'+(s<10?'0':'')+s;}` +
+    `function paintRun(r){r.chip.textContent='\\u25cf running \\u00b7 '+fmtDur(Date.now()-r.t0)+(r.desc?' \\u00b7 '+r.desc:'');}` +
+    `function stopTick(){if(LIVE_TICK!==null){clearInterval(LIVE_TICK);LIVE_TICK=null;}}` +
+    `function tickRuns(){if(LIVE_RUNS.length===0){stopTick();return;}for(var i=0;i<LIVE_RUNS.length;i++)paintRun(LIVE_RUNS[i]);}` +
+    `function endRun(r,how){var i=LIVE_RUNS.indexOf(r);if(i<0)return;LIVE_RUNS.splice(i,1);` +
+    `r.chip.className='insrc-toolrow__status insrc-toolrow__status--'+how;` +
+    `r.chip.textContent=(how==='done'?'\\u2713 took ':'\\u25cb no result \\u00b7 ')+fmtDur(Date.now()-r.t0);if(LIVE_RUNS.length===0)stopTick();}` +
+    `function endAllRuns(){var all=LIVE_RUNS.slice();for(var i=0;i<all.length;i++)endRun(all[i],'ended');}` +
+    `function startRun(wrap,box){var chip=document.createElement('span');chip.className='insrc-toolrow__status insrc-toolrow__status--running';box.appendChild(chip);` +
+    `var r={wrap:wrap,chip:chip,t0:Date.now(),desc:''};LIVE_RUNS.push(r);if(LIVE_RUNS.length>32)LIVE_RUNS.shift();paintRun(r);if(LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);return r;}` +
     `function toolCmd(raw,host){` +
     `var cmd=document.createElement('span');cmd.className='insrc-toolrow__cmd';` +
     `var p=document.createElement('span');p.className='insrc-toolrow__prompt';p.textContent='$';cmd.appendChild(p);` +
@@ -580,7 +599,8 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `var box=document.createElement('div');box.className='insrc-toolrow';` +
     `var head=toolCmd(raw,host);box.appendChild(head);wrap.appendChild(box);` +
     `var cid=vm&&vm.meta&&vm.meta.callId!=null?String(vm.meta.callId):'';` +
-    `PEND.push({wrap:wrap,box:box,head:head,cmd:raw,id:cid});if(PEND.length>32)PEND.shift();return wrap;}` +
+    `var run=vm&&vm.meta&&vm.meta.live===true?startRun(wrap,box):null;` +
+    `PEND.push({wrap:wrap,box:box,head:head,cmd:raw,id:cid,run:run});if(PEND.length>32)PEND.shift();return wrap;}` +
     `register('tool-command',function(vm,host){return toolRow(vm,host);});` +
     // S003 t4: tool results + inline diffs collapse to their caption header via the SAME sc1
     // chevron primitive (k6 c). A caption line stays visible; the body is default-collapsed.
@@ -608,7 +628,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `var cmd=meta.command!=null?String(meta.command):'';` +
     `var output=meta.output!=null?String(meta.output):'';` +
     `var pend=takePending(cmd,meta.callId!=null?String(meta.callId):'');` +
-    `if(pend){pend.box.className='insrc-toolrow insrc-toolrow--result';` +
+    `if(pend){if(pend.run)endRun(pend.run,'done');pend.box.className='insrc-toolrow insrc-toolrow--result';` +
     // A replayed row is labelled by tool name; show the real command once the result carries it.
     `if(cmd!==''&&cmd!==pend.cmd){pend.box.removeChild(pend.head);pend.box.appendChild(toolCmd(cmd,host));}` +
     `var ps=document.createElement('div');ps.className='insrc-toolresult__sep';pend.box.appendChild(ps);` +
@@ -797,7 +817,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // renders as its own row instead of inside a node that is no longer shown.
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
     `function withIsolatedPending(fn){var live=PEND;PEND=[];try{return fn();}finally{PEND=live;}}` +
-    `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
+    `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});LIVE_RUNS=LIVE_RUNS.filter(function(r){return nodes.indexOf(r.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
     `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice' : '') + `};}`
   );
 }

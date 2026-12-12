@@ -1933,11 +1933,75 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 232776, bytes: 232887, sha256: '6d578adb6bf7cf5fbfb20fa31a8618d56ed3a85e1c9d44efe0e2212c7a7d2f97' }; // ISSUE-516707441b5dc636 s1/t1: the webview markerFor mirror returns null for the live-only tool-progress kind.
+const CHAT_SHELL_PIN = { chars: 234553, bytes: 234664, sha256: 'b70984fb57cd440dc46c1ac25f4397a51a25707c56274e789d61b67e8671638b' }; // ISSUE-516707441b5dc636 s1/t6: live tool rows carry a running label with a per-row timer (render-registry + live dispatch).
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});
   assert.equal(v.html.length, CHAT_SHELL_PIN.chars, 'shell length in characters');
   assert.equal(Buffer.byteLength(v.html, 'utf8'), CHAT_SHELL_PIN.bytes, 'shell length in UTF-8 bytes');
   assert.equal(createHash('sha256').update(v.html).digest('hex'), CHAT_SHELL_PIN.sha256, 'shell sha256');
+});
+
+// ISSUE-516707441b5dc636 t6: the running label of a live tool row.
+const statusChips = (v: Shell): BodyStub[] => allOf(v.term).filter((n) => /(^|\s)insrc-toolrow__status(\s|$)/.test(String(n.className ?? '')));
+const liveCall = (callId: string, command: string, rowIndex: number) => ({ type: 'turn-event', event: { kind: 'tool-call', turnId: 't1', tool: 'Bash', command, callId }, rowIndex });
+
+test('ISSUE-516707441b5dc636 t6: live tool row shows a running chip whose elapsed time advances each second', () => {
+  const clock = { t: 5_000_000 };
+  const v = runShell({ clock });
+  v.msg({ type: 'user-row', text: 'go', key: 'r0', rowIndex: 0 });
+  v.msg(liveCall('toolu_1', 'sleep 600', 1));
+  const [chip] = statusChips(v);
+  assert.ok(chip, 'a live tool row carries a status chip');
+  assert.match(String(chip!.className), /insrc-toolrow__status--running/);
+  assert.equal(textOf(chip!), '● running · 0:00');
+  clock.t += 65_000;
+  v.tickIntervals(); // no provider event arrives
+  assert.equal(textOf(chip!), '● running · 1:05', 'the elapsed time advances on the 1-second tick alone');
+});
+
+test('ISSUE-516707441b5dc636 t6: paired result replaces the running chip with the final duration and stops ticking', () => {
+  const clock = { t: 5_000_000 };
+  const v = runShell({ clock });
+  v.msg({ type: 'user-row', text: 'go', key: 'r0', rowIndex: 0 });
+  v.msg(liveCall('toolu_1', 'make a', 1));
+  v.msg(liveCall('toolu_2', 'make b', 2));
+  clock.t += 7_000;
+  v.tickIntervals();
+  // results pair by call id, in any order — pairing is unchanged
+  v.msg({ type: 'turn-event', event: { kind: 'tool-result', turnId: 't1', callId: 'toolu_2', command: 'make b', output: 'b ok' }, rowIndex: 3 });
+  const chips = statusChips(v);
+  assert.equal(chips.length, 2);
+  assert.equal(textOf(chips[1]!), '✓ took 0:07', 'the paired row shows its final duration');
+  assert.match(String(chips[1]!.className), /insrc-toolrow__status--done/);
+  assert.match(textOf(chips[0]!), /running · 0:07/, 'the other call keeps running');
+  assert.ok(textOf(allOf(v.term).find((n) => textOf(n) === 'b ok')!).length > 0, 'the result output is inside the paired row');
+  clock.t += 10_000;
+  v.tickIntervals();
+  assert.equal(textOf(chips[1]!), '✓ took 0:07', 'a finished row no longer ticks');
+  assert.match(textOf(chips[0]!), /running · 0:17/);
+});
+
+test('ISSUE-516707441b5dc636 t6: turn end stops a still-running row and replayed rows never show a chip', () => {
+  const clock = { t: 5_000_000 };
+  const v = runShell({ clock });
+  v.msg({ type: 'user-row', text: 'go', key: 'r0', rowIndex: 0 });
+  v.msg(liveCall('toolu_1', 'sleep 600', 1));
+  clock.t += 3_000;
+  v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 't1', ok: true }, rowIndex: 2 });
+  const [chip] = statusChips(v);
+  assert.equal(textOf(chip!), '○ no result · 0:03', 'the turn ended before the result arrived');
+  assert.match(String(chip!.className), /insrc-toolrow__status--ended/);
+  clock.t += 30_000;
+  v.tickIntervals();
+  assert.equal(textOf(chip!), '○ no result · 0:03', 'it stops ticking');
+  // a new user row also clears any row still running
+  v.msg(liveCall('toolu_2', 'sleep 1', 3));
+  v.msg({ type: 'user-row', text: 'next', key: 'r4', rowIndex: 4 });
+  assert.match(textOf(statusChips(v)[1]!), /no result/);
+  // a restored transcript replays the persisted tool row without any running chip
+  const r = runShell({ clock });
+  r.msg({ type: 'session-restored', sessionId: 's1', transcript: [{ role: 'user', text: 'go', at: 't' }, { role: 'marker', text: 'sleep 600', cssClass: 'insrc-term__marker--tool', at: 't' }], firstIndex: 0, total: 2, mode: 'manual' });
+  assert.ok(allOf(r.term).some((n) => /insrc-toolrow(\s|$)/.test(String(n.className ?? ''))), 'the replayed tool row is drawn');
+  assert.equal(statusChips(r).length, 0, 'a replayed row never shows a running chip');
 });

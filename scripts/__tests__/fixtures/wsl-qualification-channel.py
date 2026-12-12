@@ -2,6 +2,7 @@
 """Read bounded requests from the dedicated enrolled supervisor child."""
 
 import json
+import select
 import socket
 import struct
 
@@ -48,6 +49,14 @@ def serve_qualification(connection, expected_peer, open_scope):
     """
     connection.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 1)
     connection.settimeout(180)
+    disconnected = select.POLLHUP | select.POLLRDHUP | select.POLLERR | select.POLLNVAL
+    poller = select.poll()
+    poller.register(connection, disconnected)
+
+    def require_live_peer():
+        if poller.poll(0):
+            raise ValueError("qualification control peer disconnected")
+
     sequence = 0
     state = "initial"
     scope = None
@@ -80,7 +89,7 @@ def serve_qualification(connection, expected_peer, open_scope):
                     state = "actors-closed"
                 elif command == "settle" and state == "actors-closed":
                     state = "settling"
-                    result = scope.settle(value)
+                    result = scope.settle(value, require_live_peer)
                     closing = lifetime
                     lifetime = None
                     closing.__exit__(None, None, None)

@@ -85,6 +85,7 @@ try {
     if (!$write.Wait(15000)) { throw 'Qualification capsule transfer timed out' }
     $process.StandardInput.BaseStream.Flush()
     $exported = [ordered]@{}
+    $runId = $null
     foreach ($stage in @('pre-disposal','terminal')) {
         $line = $process.StandardOutput.ReadLineAsync()
         # This also bounds a run that never reaches its first durable export.
@@ -92,11 +93,15 @@ try {
         if ($remaining -le 0 -or !$line.Wait($remaining)) { throw 'Qualification export timed out' }
         if (!$line.Result -or $line.Result.Length -gt 24MB) { throw 'Qualification export missing or oversized' }
         $frame = $line.Result | ConvertFrom-Json
-        if ($frame.stage -cne $stage) { throw 'Qualification export stage mismatch' }
+        if ($frame.stage -cne $stage -or $frame.run -cnotmatch '\Aprotected-native-[a-f0-9-]{36}\z') {
+            throw 'Qualification export correlation missing'
+        }
+        if ($null -eq $runId) { $runId = $frame.run }
+        if ($runId -cne $frame.run) { throw 'Qualification export run mismatch' }
         [byte[]]$bytes = [Convert]::FromBase64String($frame.bytes)
         $ack = Save-Verified ($stage+'.json') $bytes
         $exported[$stage] = $ack
-        $process.StandardInput.WriteLine($ack)
+        $process.StandardInput.WriteLine("${runId}:${stage}:${ack}")
         $process.StandardInput.Flush()
     }
     $process.StandardInput.Close()

@@ -76,7 +76,7 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
             assert unrelated.read_text() == "preserve"
             if scenario == "complete":
                 assert receipt == {"deletionConfirmed": True, "removedEntries": 2}
-                assert events == ["recheck", "export", "recheck"]
+                assert events == ["recheck", "export", "recheck", "recheck", "recheck"]
                 assert not run.exists() and not list(quarantine.iterdir())
             elif scenario == "partial":
                 assert receipt["deletionConfirmed"] is False
@@ -119,28 +119,30 @@ test('Qualification channel binds kernel peer identity and enforces the settleme
 	const probe = String.raw`
 import json
 import os
+import hashlib
+import io
 import runpy
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 
 module = runpy.run_path(sys.argv[1])
-for scenario in ("success", "wrong-peer", "premature-settle"):
+for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer"):
     server, client = module["qualification_socketpair"]()
     child = os.fork()
     if child == 0:
         server.close()
         try:
             commands = (["open", "case", "close-actors", "settle"]
-                        if scenario == "success" else ["settle"])
+                        if scenario in ("success", "lost-peer") else ["settle"])
             for sequence, command in enumerate(commands, 1):
                 client.sendall(json.dumps({
                     "version":1,"sequence":sequence,"command":command,"value":{}
                 }).encode() + b"\n")
-                if scenario == "wrong-peer":
+                if scenario == "wrong-peer" or (scenario == "lost-peer" and command == "settle"):
                     break
                 response = json.loads(client.makefile("rb").readline())
                 assert response["sequence"] == sequence
-                assert response["status"] == ("ok" if scenario=="success" else "unavailable")
+                assert response["status"] == ("ok" if scenario in ("success", "lost-peer") else "unavailable")
         except BaseException:
             os._exit(1)
         finally:
@@ -153,7 +155,12 @@ for scenario in ("success", "wrong-peer", "premature-settle"):
         def observation(self):events.append("open")
         def run_case(self,value):events.append("case")
         def close_actors(self,value):events.append("actors-closed")
-        def settle(self,value):events.append("settle")
+        def settle(self,value,require_live_peer):
+            if scenario == "lost-peer":
+                import time
+                time.sleep(0.05)
+            require_live_peer()
+            events.append("settle")
     @contextmanager
     def open_scope(value):
         try:
@@ -166,11 +173,38 @@ for scenario in ("success", "wrong-peer", "premature-settle"):
             state = module["serve_qualification"](server, (expected,os.getuid(),os.getgid()),open_scope)
             assert scenario == "success" and state == "settled"
             assert events == ["open","case","actors-closed","settle","released"]
-        except ValueError:
-            assert scenario != "success" and not events
+        except (ValueError, BrokenPipeError):
+            if scenario == "lost-peer":
+                assert events == ["open","case","actors-closed","released"]
+            else:
+                assert scenario != "success" and not events
     assert os.waitpid(child,0) == (child,0)
+
+capsule = runpy.run_path(sys.argv[2])["EPILOGUE"].split("\ntry:\n    require_invocation_readiness", 1)[0]
+exports = {}
+exec(capsule, exports)
+payload = b'{"fixtureDisposition":"retained-for-export"}'
+digest = hashlib.sha256(payload).hexdigest()
+run = "protected-native-12345678-1234-1234-1234-123456789012"
+wrong = "protected-native-22222222-2222-2222-2222-222222222222"
+input_before = sys.stdin
+for acknowledgement in (f"{wrong}:pre-disposal:{digest}", f"{run}:terminal:{digest}",
+                        f"{run}:pre-disposal:{digest}"):
+    sys.stdin = io.TextIOWrapper(io.BytesIO((acknowledgement+"\n").encode()))
+    output = io.StringIO()
+    try:
+        with redirect_stdout(output):
+            accepted = exports["export_to_windows"]("pre-disposal", run, payload)
+        assert acknowledgement == f"{run}:pre-disposal:{digest}" and accepted == digest
+    except ValueError as error:
+        assert acknowledgement != f"{run}:pre-disposal:{digest}"
+        assert "acknowledgement differs" in str(error)
+    finally:
+        sys.stdin = input_before
+    frame = json.loads(output.getvalue())
+    assert frame["run"] == run and frame["stage"] == "pre-disposal"
 `;
-	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, channel], {
+	const result = spawnSync('/usr/bin/python3', ['-I', '-S', '-B', '-c', probe, channel, 'scripts/prepare-wsl-qualification-capsule.py'], {
 		encoding: 'utf8', timeout: 10_000, maxBuffer: 8192,
 	});
 	assert.ifError(result.error);

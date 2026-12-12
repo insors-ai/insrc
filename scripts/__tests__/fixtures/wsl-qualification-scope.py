@@ -145,7 +145,10 @@ def open_qualification_scope(request, trusted, export_to_host):
                 instance = QualificationScope(root, request["plan"], original, view, view_digest,
                                               data, images, trusted, export_to_host, mounts.close,
                                               packed, watches)
-                yield instance
+                try:
+                    yield instance
+                finally:
+                    instance.record_interruption()
             safe_to_remove_stage = True
     finally:
         # If a mount did not settle, retain staging instead of walking into it.
@@ -163,6 +166,9 @@ class QualificationScope:
         self.actors_closed = False
         self.unmount = unmount
         self.correspondence, self.watches = correspondence, watches
+        self.run_id = Path(root).parent.name
+        self.disposal = None
+        self.settled = False
 
     def observation(self):
         return {"root":self.root,"viewDigest":self.digest}
@@ -192,7 +198,7 @@ class QualificationScope:
         return {"actorsClosed":True,"kernelNoChildren":True,
                 "sealedCorrespondenceGzipBase64":self.correspondence}
 
-    def settle(self, value):
+    def settle(self, value, require_live_peer):
         if (set(value) != {"root","evidence","digest"} or value["root"] != self.root
                 or not self.actors_closed or self.next_case != len(self.cases)):
             raise ValueError("qualification settlement requires complete case closure")
@@ -201,14 +207,38 @@ class QualificationScope:
         evidence = value["evidence"].encode()
         if hashlib.sha256(evidence).hexdigest() != value["digest"]:
             raise ValueError("qualification evidence digest differs")
+        def recheck():
+            require_live_peer()
+            self.confirm_closed()
+
         receipt = self.original.dispose(evidence,
-            lambda payload: self.exporter("pre-disposal",payload), self.confirm_closed)
+            lambda payload: self.exporter("pre-disposal",self.run_id,payload), recheck)
+        self.disposal = receipt
         terminal = json.dumps(receipt,sort_keys=True,separators=(",",":")).encode()
         terminal_sha = hashlib.sha256(terminal).hexdigest()
-        if self.exporter("terminal",terminal) != terminal_sha:
+        if self.exporter("terminal",self.run_id,terminal) != terminal_sha:
             raise ValueError("terminal disposition export failed acknowledgement")
+        self.settled = True
         return {**receipt,"preDisposalEvidenceSha256":value["digest"],
                 "terminalExportVerified":True,"actorsClosed":True}
+
+    def record_interruption(self):
+        if self.settled:
+            return
+        if self.disposal is None:
+            receipt = {"disposition":"retained","removedEntries":0}
+        elif self.disposal["deletionConfirmed"]:
+            receipt = {"disposition":"disposed-unconfirmed-export",
+                       "removedEntries":self.disposal["removedEntries"]}
+        else:
+            receipt = self.disposal
+        fd = os.open("interrupted-disposition.json", WRITE_NEW, 0o600, dir_fd=self.original.parent)
+        with os.fdopen(fd, "wb") as sink:
+            sink.write(json.dumps({**receipt,"run":self.run_id,"deletionConfirmed":False},
+                                  separators=(",",":")).encode())
+            sink.flush()
+            os.fsync(sink.fileno())
+        os.fsync(self.original.parent)
 
     def confirm_closed(self):
         if not self.actors_closed:

@@ -15,17 +15,18 @@ import hashlib
 import json
 import sys
 
-def export_to_windows(stage, payload):
+def export_to_windows(stage, run_id, payload):
     if stage not in ("pre-disposal","terminal"):
         raise ValueError("invalid fixed export stage")
     encoded = base64.b64encode(payload).decode("ascii")
-    sys.stdout.write(json.dumps({"stage":stage,"bytes":encoded},separators=(",",":"))+"\n")
+    sys.stdout.write(json.dumps({"stage":stage,"run":run_id,"bytes":encoded},separators=(",",":"))+"\n")
     sys.stdout.flush()
-    response = sys.stdin.buffer.readline(66)
-    expected = hashlib.sha256(payload).hexdigest().encode("ascii")
+    response = sys.stdin.buffer.readline(160)
+    digest = hashlib.sha256(payload).hexdigest()
+    expected = f"{run_id}:{stage}:{digest}".encode("ascii")
     if response.rstrip(b"\r\n") != expected:
         raise ValueError("Windows evidence read-back acknowledgement differs")
-    return expected.decode("ascii")
+    return digest
 
 try:
     require_invocation_readiness(trusted, invocation_readiness)

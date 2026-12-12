@@ -133,6 +133,7 @@ class LiveFixtureDisposal:
                         or mount_identity(root) != self.mount):
                     raise ValueError("moved fixture is not the original run")
                 for parent, name, expected_info in reversed(self._scan(root, stack)):
+                    recheck_closed_authority()
                     if not os.path.samestat(expected_info, os.stat(name, dir_fd=parent, follow_symlinks=False)):
                         raise ValueError("fixture changed during disposal")
                     if stat.S_ISDIR(expected_info.st_mode):
@@ -140,6 +141,7 @@ class LiveFixtureDisposal:
                     else:
                         os.unlink(name, dir_fd=parent)
                     removed += 1
+                recheck_closed_authority()
                 self._check_entry(self.quarantine, quarantine_name, self.run)
                 os.rmdir(quarantine_name, dir_fd=self.quarantine)
                 removed += 1

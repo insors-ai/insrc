@@ -1,0 +1,42 @@
+{
+  "platform": "darwin-x64",
+  "sourceCommit": "ae34e6c83b943884a0d1c5b9420aa366d788a84d",
+  "nodeVersion": "22.22.1",
+  "officialArchiveSha256": "07b13722d558790fca20bb1ecf61bde24b7a4863111f7be77fc57251a407359a",
+  "buildExitCode": 0,
+  "testCoordinatorExitCode": 0,
+  "tests": [
+    {
+      "file": "macos-ae34e6c8-tap/0-scripts___tests___native-direct-entry.test.ts.tap",
+      "sha256": "c44852bcd46f0d10da79a84ca1c1bd6af4940902eb60ffe4db9b45ec2b48c52e",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "macos-ae34e6c8-tap/1-scripts___tests___node-runtime-policy.test.ts.tap",
+      "sha256": "383fc4cb2b2f68759fbb42d4b24569af83014b00307cea53485fa5e7a1cb0186",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "macos-ae34e6c8-tap/0-scripts___tests___node-runtime-packaging.test.ts.tap",
+      "sha256": "df4e0ec584f75165df3c5fd2fac85955371de920aed14cc2d3727bd8eb973cdf",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "macos-ae34e6c8-tap/2-scripts___tests___node-runtime-store.test.ts.tap",
+      "sha256": "d556026254bb052ff90b7840fd8bcce33e0318dbb31e525dab33ced505b4a2b6",
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    }
+  ]
+}

@@ -15,7 +15,7 @@ export function verifyQaCensusDomain(recorded: unknown): void {
   // An actual new boot proves old processes are gone. A containing/sibling
   // namespace from the SAME boot is never treated as empty.
   const changedBoot = old && typeof old.boot === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(old.boot) && old.boot !== now.boot && old.uid === now.uid;
-  if (changedBoot && old.namespace === now.namespace) return;
+  if (changedBoot && old?.namespace === now.namespace) return;
   const mapping = readFileSync('/proc/self/uid_map', 'utf8').trim().split(/\s+/).map(Number);
   const init = readFileSync('/proc/1/comm', 'utf8').trim();
   const initial = mapping[0] === 0 && mapping[1] === 0 && mapping[2] === 4294967295 && ['systemd', 'init'].includes(init);

@@ -11,7 +11,7 @@
  * (node:sqlite's DatabaseSync in the extension), so tests use a temp file.
  */
 
-import { mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { dirname } from 'node:path';
 import type { AttachmentRef } from './attachment-store.js';
@@ -21,6 +21,8 @@ import { observeProcess, processDeparted, type ProcessObservation } from './sess
 import { prepareQaQueueCutover, verifyQaQueueV4, QA_QUEUE_SCHEMA_VERSION } from './qa-queue-schema.js';
 import type { QaPreparedCutover, QaQueueCutover } from './qa-queue-schema.js';
 import { nativeQaDomain } from './qa-cutover-census.js';
+import { hasQaStorageCoverage, recordQaStorageHost, registerQaStorageFunction } from './qa-storage-inventory.js';
+import type { QaStorageRegistration } from './qa-storage-inventory.js';
 
 /** At most this many rows live in a repository's queue; done rows are deleted at once. */
 export const QUEUE_RECORD_BOUND = 500;
@@ -259,6 +261,8 @@ export interface SessionQueueStoreDeps extends ChatQueueStoreDeps {
   readonly protectLegacyWriters?: boolean | undefined;
   /** Explicit host capability, never inferred from a setting or empty presence rows. */
   readonly qa?: QaQueueCutover | undefined;
+  /** Native activation footprint; never retrospectively certifies an untracked queue. */
+  readonly storageRegistration?: QaStorageRegistration | undefined;
 }
 
 /** The store cannot be used: the database could not be opened, or another plugin made a newer schema. */
@@ -401,6 +405,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   const sessionConfig = 'mode' in deps ? deps : undefined;
   const qaConfig = sessionConfig?.qa;
   const expectedSchema = qaConfig ? QA_QUEUE_SCHEMA_VERSION : sessionConfig === undefined ? SCHEMA_VERSION : SESSION_LEASE_SCHEMA_VERSION;
+  const newQueueFile = !existsSync(deps.path);
   let db: SqliteDatabase;
   try {
     mkdirSync(dirname(deps.path), { recursive: true });
@@ -510,6 +515,9 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     if (sessionConfig !== undefined) {
       if (protectedCutover && db.function === undefined) throw new StoreUnavailable('this VS Code SQLite runtime cannot safely upgrade the chat queue');
       db.function?.('insrc_queue_v3_writer', () => 1);
+      if (sessionConfig.storageRegistration) registerQaStorageFunction(db, deps.path, sessionConfig.storageRegistration);
+      if (hasTable('meta') && hasQaStorageCoverage(db) && !sessionConfig.storageRegistration)
+        throw new StoreUnavailable('the chat queue requires a newer plugin with native storage registration');
       if (qaConfig) {
         db.function!('insrc_queue_v4_writer', () => 1);
         if (db.prepare('SELECT insrc_queue_v4_writer() AS qualified').get()?.['qualified'] !== 1)
@@ -544,7 +552,8 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       }
       if (qaConfig) {
         if (version === QA_QUEUE_SCHEMA_VERSION) {
-          verifyQaQueueV4(db);
+          if (sessionConfig?.storageRegistration) recordQaStorageHost(db, deps.path, sessionConfig.storageRegistration, false);
+          verifyQaQueueV4(db, deps.path);
           const domain = nativeQaDomain();
           if (db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value'] !== domain)
             db.prepare("UPDATE meta SET value=? WHERE key='qa_native_domain'").run(domain);
@@ -554,6 +563,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
         return;
       }
       if (version === SESSION_LEASE_SCHEMA_VERSION) {
+        if (sessionConfig?.storageRegistration) recordQaStorageHost(db, deps.path, sessionConfig.storageRegistration, false);
         if (protectedCutover) protectWrites();
         return;
       }
@@ -570,6 +580,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       }
       if (sessionConfig !== undefined) upgradeSessionLeases();
       db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)`).run(String(expectedSchema));
+      if (version === undefined && newQueueFile && sessionConfig?.storageRegistration) recordQaStorageHost(db, deps.path, sessionConfig.storageRegistration, true);
       if (protectedCutover) protectWrites();
     });
     qaPrepared?.finish();

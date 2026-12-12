@@ -9,13 +9,12 @@
  * window (there is no direct path), and the notice says so and names the cause.
  */
 
-import { createHash } from 'node:crypto';
-import { join } from 'node:path';
 import type { ChatPanelLogger } from './chat-panel.js';
 import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type SqliteDatabase, type SessionQueueStore } from './chat-queue-store.js';
 import { createChatQueueWorker, createSessionQueueWorker, type ChatQueueWorker, type QueuedTurnRunner } from './chat-queue-worker.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
 import type { QaQueueCutover } from './qa-queue-schema.js';
+import type { QaStorageRegistration } from './qa-storage-inventory.js';
 
 /** The workspace-state key of this window's queue key. */
 export const WINDOW_KEY_STATE = 'insrc.chat.windowKey';
@@ -54,29 +53,7 @@ export function windowKeyOf(state: KeyValueState, newId: () => string): string {
   return id;
 }
 
-/**
- * The repository's key: the first 16 hex of the sha256 of the real path of the chat folder's git
- * top-level, else of the folder itself (outside git, or when git fails).
- */
-export function repoKeyOf(folder: string, deps: { readonly gitTopLevel: (cwd: string) => string | undefined; readonly realpath: (p: string) => string }): string {
-  let base = folder;
-  try {
-    const top = deps.gitTopLevel(folder);
-    if (top !== undefined && top.trim() !== '') base = top.trim();
-  } catch {
-    /* not a git folder: the folder itself */
-  }
-  let real = base;
-  try {
-    real = deps.realpath(base);
-  } catch {
-    /* keep the path as given */
-  }
-  return createHash('sha256').update(real).digest('hex').slice(0, 16);
-}
-
-/** The repository's queue file under the insrc home. */
-export const queuePathOf = (insrcHome: string, repoKey: string): string => join(insrcHome, 'chat-queue', `${repoKey}.sqlite`);
+export { repoKeyOf, queuePathOf } from './chat-queue-identity.js';
 
 /** Treat an unverified departure as still occupied for legacy queue callers. */
 export function processAliveCheck(isAlive: (pid: number) => boolean, startTimeOf: (pid: number) => number | undefined): (pid: number, startedAt?: number) => boolean {
@@ -92,6 +69,7 @@ export interface QueueFactoryDeps {
   readonly isAlive: (pid: number, startedAt?: number) => boolean;
   readonly mode?: 'session-leases' | undefined;
   readonly qa?: QaQueueCutover | undefined;
+  readonly storageRegistration?: QaStorageRegistration | undefined;
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
   readonly log: ChatPanelLogger;
   /** Shows a notice to the user (once per window). */

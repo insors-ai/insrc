@@ -6,6 +6,7 @@ import type { SqliteDatabase } from './chat-queue-store.js';
 import { acquireSessionFileLock } from './session-file-lock.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
 import { isNativeQaCutoverAuthority, verifyQaCensusDomain, nativeQaDomain } from './qa-cutover-census.js';
+import { readQaStorageCoverage, installQaStorageFences } from './qa-storage-inventory.js';
 
 export const QA_QUEUE_SCHEMA_VERSION = 4;
 export interface QaLegacyWriter {
@@ -73,6 +74,7 @@ function syncAncestry(path: string): void {
 function verifyInventory(db: SqliteDatabase, queuePath: string, inventory: QaCutoverInventory,
   authority: QaCutoverAuthority, observe: (pid: number) => ProcessObservation): void {
   verifyQaCensusDomain(db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value']);
+  readQaStorageCoverage(db, queuePath);
   if (!inventory || resolve(inventory.queuePath) !== resolve(queuePath) || !id(inventory.generation) ||
       !['registered-inventory', 'controlled-cold-start'].includes(inventory.mode) || !id(inventory.hostRegistryProof) ||
       !id(inventory.sessionLockProof) || !id(inventory.headWriterProof) || !Array.isArray(inventory.writers) ||
@@ -130,10 +132,11 @@ export function prepareQaQueueCutover(db: SqliteDatabase, path: string, options:
         for (const [key, value] of Object.entries({ schema_version: '4', qa_min_writer: '4', qa_generation: generation,
           qa_backup_path: backupPath, qa_backup_sha256: backupHash, qa_inventory_generation: inventory.generation, qa_native_domain: nativeQaDomain() }))
           db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(key, value);
+        installQaStorageFences(db);
         installQaQueueFences(db);
         if (!options.authority!.holds(inventory)) fail('Q&A cutover ownership changed before commit');
       },
-      finish() { syncAncestry(path); verifyQaQueueV4(db); },
+      finish() { syncAncestry(path); verifyQaQueueV4(db, path); },
     };
   } catch (error) { options.authority.release?.(); release(); throw error; } // Owned backup remains evidence on every failure.
 }
@@ -146,7 +149,8 @@ const fence = (table: string, operation: string): string => `CREATE TRIGGER queu
   BEGIN SELECT insrc_queue_v4_writer(); END`;
 const normalizedSql = (sql: string): string => sql.trim().replace(/\s+/g, ' ');
 /** Reopen verifies persisted capability and all fences; it never silently repairs/downgrades. */
-export function verifyQaQueueV4(db: SqliteDatabase): void {
+export function verifyQaQueueV4(db: SqliteDatabase, path: string): void {
+  readQaStorageCoverage(db, path);
   verifyQaCensusDomain(db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value']);
   if (db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'] !== '4' ||
       db.prepare("SELECT value FROM meta WHERE key='qa_min_writer'").get()?.['value'] !== '4' ||

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import type { QaCutoverAuthority, QaCutoverInventory, QaLegacyWriter } from './qa-queue-schema.js';
 import { observeProcess } from './session-lock.js';
 import { acquireQaHostAdmission, type QaHostAdmission } from './qa-host-admission.js';
+import { captureQaStorageCoverage } from './qa-storage-inventory.js';
 import { dirname, basename } from 'node:path';
 export { nativeQaDomain, verifyQaCensusDomain } from './qa-native-domain.js';
 
@@ -53,7 +54,7 @@ function processes(): NativeProcess[] {
       const stat = readFileSync(join(root, 'stat'), 'utf8'), rest = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
       const pid = Number(name), group = Number(rest[2]), observation = observeProcess(pid);
       if (observation.kind === 'absent') continue;
-      if (observation.kind !== 'present' || !Number.isSafeInteger(group) || group < 0) fail('unknown process identity');
+      if (observation.kind !== 'present' || !Number.isSafeInteger(group) || group < 0) return fail('unknown process identity');
       const command = readFileSync(join(root, 'cmdline'), 'utf8').replace(/\0/g, ' ');
       entries.push({ pid, group, startedAt: observation.startedAt, command });
     } catch (error) {
@@ -76,7 +77,8 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
     const census = processes(), locks: FileEntry[] = [], heads: FileEntry[] = [];
     files(join(scope.insrcHome, 'chat-locks'), locks);
     files(join(scope.insrcHome, 'chat-file-locks'), locks);
-    files(join(scope.insrcHome, 'chat-sessions'), heads);
+    const storage = captureQaStorageCoverage(queuePath);
+    for (const root of storage.roots) files(canonical(root), heads);
     const writers: QaLegacyWriter[] = [], groups = new Set<number>();
     const writer = (kind: QaLegacyWriter['kind'], reference: string, pid: unknown, startedAt?: unknown): void => {
       if (!number(pid) || startedAt != null && !number(startedAt)) return fail('damaged process receipt');
@@ -122,8 +124,8 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
     // Retain group descendants even when their old CLI leader has exited.
     for (const entry of census) if (groups.has(entry.group)) writer('cli', 'native-group:' + entry.pid, entry.pid, entry.startedAt);
     const kernel = { boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim(), namespace: readlinkSync('/proc/self/ns/pid'), uid: process.getuid!() };
-    return { queuePath: scope.queuePath, mode: 'controlled-cold-start', generation: hash({ scope, kernel, census, locks, heads, admission: admission.id }),
-      hostRegistryProof: hash({ kernel, census }), sessionLockProof: hash(locks), headWriterProof: hash({ heads, admission: admission.id, home: scope.insrcHome }), writers };
+    return { queuePath: scope.queuePath, mode: 'controlled-cold-start', generation: hash({ scope, kernel, census, locks, heads, storage, admission: admission.id }),
+      hostRegistryProof: hash({ kernel, census, storage }), sessionLockProof: hash(locks), headWriterProof: hash({ heads, storage, admission: admission.id, home: scope.insrcHome }), writers };
   };
   const authority: QaCutoverAuthority = Object.freeze({ capture(queuePath: string, cliGroups: readonly number[] = []) {
       if (!admission) admission = acquireQaHostAdmission(scope.insrcHome);

@@ -2,6 +2,7 @@
 """Read bounded requests from the dedicated enrolled supervisor child."""
 
 import json
+import os
 import select
 import socket
 import struct
@@ -52,6 +53,7 @@ def serve_qualification(connection, expected_peer, open_scope):
     disconnected = select.POLLHUP | select.POLLRDHUP | select.POLLERR | select.POLLNVAL
     poller = select.poll()
     poller.register(connection, disconnected)
+    peer_pidfd = os.pidfd_open(expected_peer[0])
 
     def require_live_peer():
         if poller.poll(0):
@@ -62,6 +64,7 @@ def serve_qualification(connection, expected_peer, open_scope):
     scope = None
     lifetime = None
     try:
+        poller.register(peer_pidfd, select.POLLIN | disconnected)
         while True:
             request = receive_request(connection, expected_peer)
             if request is None:
@@ -108,5 +111,8 @@ def serve_qualification(connection, expected_peer, open_scope):
                 ).encode()+b"\n")
                 raise
     finally:
-        if lifetime is not None:
-            lifetime.__exit__(None, None, None)
+        try:
+            if lifetime is not None:
+                lifetime.__exit__(None, None, None)
+        finally:
+            os.close(peer_pidfd)

@@ -115,6 +115,27 @@ class LiveFixtureDisposal:
         moved = False
         removed = 0
         quarantine_name = secrets.token_hex(24)
+
+        def remove(parent, name, is_directory):
+            nonlocal removed
+            try:
+                if is_directory:
+                    os.rmdir(name, dir_fd=parent)
+                else:
+                    os.unlink(name, dir_fd=parent)
+            finally:
+                # A signal can arrive after a successful syscall and before
+                # Python resumes. Check the retained directory for the effect.
+                try:
+                    os.stat(name, dir_fd=parent, follow_symlinks=False)
+                except FileNotFoundError:
+                    removed += 1
+
+        def recheck_quarantine():
+            recheck_closed_authority()
+            self._check_entry(self.binding, self.parent_name, self.parent)
+            self._check_entry(self.quarantine, quarantine_name, self.run)
+
         try:
             recheck_closed_authority()
             actual = exchange_export(evidence)
@@ -133,23 +154,17 @@ class LiveFixtureDisposal:
                         or mount_identity(root) != self.mount):
                     raise ValueError("moved fixture is not the original run")
                 for parent, name, expected_info in reversed(self._scan(root, stack)):
-                    recheck_closed_authority()
+                    recheck_quarantine()
                     if not os.path.samestat(expected_info, os.stat(name, dir_fd=parent, follow_symlinks=False)):
                         raise ValueError("fixture changed during disposal")
-                    if stat.S_ISDIR(expected_info.st_mode):
-                        os.rmdir(name, dir_fd=parent)
-                    else:
-                        os.unlink(name, dir_fd=parent)
-                    removed += 1
-                recheck_closed_authority()
-                self._check_entry(self.quarantine, quarantine_name, self.run)
-                os.rmdir(quarantine_name, dir_fd=self.quarantine)
-                removed += 1
+                    remove(parent, name, stat.S_ISDIR(expected_info.st_mode))
+                recheck_quarantine()
+                remove(self.quarantine, quarantine_name, True)
                 os.fsync(self.quarantine)
                 os.fsync(self.parent)
             return {"deletionConfirmed": True, "removedEntries": removed}
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, KeyboardInterrupt) as error:
             return {"deletionConfirmed": False, "removedEntries": removed,
                     "disposition": "partial" if removed else "retained",
                     "quarantineName": quarantine_name if moved else None,
-                    "reason": str(error)}
+                    "reason": str(error) or type(error).__name__}

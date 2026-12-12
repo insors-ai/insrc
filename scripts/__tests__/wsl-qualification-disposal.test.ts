@@ -21,7 +21,7 @@ from pathlib import Path
 
 authority = runpy.run_path(sys.argv[1])["LiveFixtureDisposal"]
 for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "changed-run-after-ack",
-                 "closure-unavailable", "unexpected-link", "partial"):
+                 "closure-unavailable", "unexpected-link", "partial", "signal-after-unlink", "parent-after-move"):
     with tempfile.TemporaryDirectory() as temporary:
         base = Path(temporary)
         binding, quarantine = base / "binding", base / "quarantine"
@@ -29,7 +29,7 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
         run.mkdir(parents=True, mode=0o700)
         quarantine.mkdir(mode=0o700)
         (run / "fixture").write_text("owned data")
-        if scenario == "partial":
+        if scenario in ("partial", "signal-after-unlink", "parent-after-move"):
             (run / "second").write_text("second owned entry")
         unrelated = base / "unrelated"
         unrelated.write_text("preserve")
@@ -60,7 +60,7 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                     (run / "replacement").write_text("preserve")
                 return ("0" * 64 if scenario == "wrong-export"
                         else hashlib.sha256(evidence).hexdigest())
-            if scenario == "partial":
+            if scenario in ("partial", "signal-after-unlink", "parent-after-move"):
                 unlink = os.unlink
                 removed = []
                 def interrupted(name, *, dir_fd):
@@ -68,6 +68,12 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                         raise OSError("fixture removal interrupted")
                     unlink(name, dir_fd=dir_fd)
                     removed.append(name)
+                    if scenario == "signal-after-unlink":
+                        raise KeyboardInterrupt()
+                    if scenario == "parent-after-move":
+                        (binding / "runs").rename(binding / "original-parent")
+                        (binding / "runs").mkdir()
+                        (binding / "runs" / "replacement").write_text("preserve")
                 with patch.object(os, "unlink", interrupted):
                     receipt = owner.dispose(b'{"run":"original"}', export, verify)
             else:
@@ -78,12 +84,14 @@ for scenario in ("complete", "wrong-export", "lost-export", "changed-parent", "c
                 assert receipt == {"deletionConfirmed": True, "removedEntries": 2}
                 assert events == ["recheck", "export", "recheck", "recheck", "recheck"]
                 assert not run.exists() and not list(quarantine.iterdir())
-            elif scenario == "partial":
+            elif scenario in ("partial", "signal-after-unlink", "parent-after-move"):
                 assert receipt["deletionConfirmed"] is False
                 assert receipt["removedEntries"] == 1
                 assert receipt["disposition"] == "partial"
                 retained = quarantine / receipt["quarantineName"]
                 assert {path.name for path in retained.iterdir()} == {"fixture", "second"} - set(removed)
+                if scenario == "parent-after-move":
+                    assert (binding / "runs" / "replacement").read_text() == "preserve"
             else:
                 assert not receipt["deletionConfirmed"] and receipt["removedEntries"] == 0
                 if scenario == "changed-run-after-ack":
@@ -126,37 +134,38 @@ import sys
 from contextlib import contextmanager, redirect_stdout
 
 module = runpy.run_path(sys.argv[1])
-for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer"):
+for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held-peer-reference"):
     server, client = module["qualification_socketpair"]()
     child = os.fork()
     if child == 0:
         server.close()
         try:
             commands = (["open", "case", "close-actors", "settle"]
-                        if scenario in ("success", "lost-peer") else ["settle"])
+                        if scenario in ("success", "lost-peer", "held-peer-reference") else ["settle"])
             for sequence, command in enumerate(commands, 1):
                 client.sendall(json.dumps({
                     "version":1,"sequence":sequence,"command":command,"value":{}
                 }).encode() + b"\n")
-                if scenario == "wrong-peer" or (scenario == "lost-peer" and command == "settle"):
+                if scenario == "wrong-peer" or (scenario in ("lost-peer", "held-peer-reference") and command == "settle"):
                     break
                 response = json.loads(client.makefile("rb").readline())
                 assert response["sequence"] == sequence
-                assert response["status"] == ("ok" if scenario in ("success", "lost-peer") else "unavailable")
+                assert response["status"] == ("ok" if scenario in ("success", "lost-peer", "held-peer-reference") else "unavailable")
         except BaseException:
             os._exit(1)
         finally:
             client.close()
         os._exit(0)
 
-    client.close()
+    if scenario != "held-peer-reference":
+        client.close()
     events = []
     class Scope:
         def observation(self):events.append("open")
         def run_case(self,value):events.append("case")
         def close_actors(self,value):events.append("actors-closed")
         def settle(self,value,require_live_peer):
-            if scenario == "lost-peer":
+            if scenario in ("lost-peer", "held-peer-reference"):
                 import time
                 time.sleep(0.05)
             require_live_peer()
@@ -174,10 +183,11 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer"):
             assert scenario == "success" and state == "settled"
             assert events == ["open","case","actors-closed","settle","released"]
         except (ValueError, BrokenPipeError):
-            if scenario == "lost-peer":
+            if scenario in ("lost-peer", "held-peer-reference"):
                 assert events == ["open","case","actors-closed","released"]
             else:
                 assert scenario != "success" and not events
+    client.close()
     assert os.waitpid(child,0) == (child,0)
 
 capsule = runpy.run_path(sys.argv[2])["EPILOGUE"].split("\ntry:\n    require_invocation_readiness", 1)[0]

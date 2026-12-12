@@ -87,5 +87,5 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
     }
     acknowledged();paint();
   }
-  return {snapshot:function(){return {target:target,record:copy(base.record),localAnswers:copy(answers()),activeQuestionId:active,unsaved:!!(dirty.size||flight||failed||intent),buffers:renderer.snapshot()};},receive:receive,dispose:function(){if(disposed)return;disposed=true;clearTimer();if(scheduled!==null)clearTimeout(scheduled);dirty.clear();composing.clear();flight=null;failed=null;intent=null;renderer.dispose();}};
+  return {snapshot:function(){return {target:target,record:copy(base.record),snapshotOnly:base.issues.some(function(issue){return issue.code==='snapshot-only';}),localAnswers:copy(answers()),activeQuestionId:active,unsaved:!!(dirty.size||flight||failed||intent),buffers:renderer.snapshot()};},receive:receive,dispose:function(){if(disposed)return;disposed=true;clearTimer();if(scheduled!==null)clearTimeout(scheduled);dirty.clear();composing.clear();flight=null;failed=null;intent=null;renderer.dispose();}};
 }`; }

@@ -10,6 +10,7 @@ import { fakeScratchList } from './fake-scratch-list.js';
  * Run: npx tsx --test vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts
  */
 import { test } from 'node:test';
+import ts from 'typescript';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -331,18 +332,34 @@ test('extension wiring: the store is built on ~/.insrc/chat-attachments, the pic
   // The store: its root is under ~/.insrc, beside the sessions and their output.
   assert.match(b, /const chatAttachments = createAttachmentStore\(\{ root: join\(PATHS\.insrc, 'chat-attachments'\), logger: panelLog \}\);/);
 
-  // The chat host gets the store and the two VS Code calls.
-  // (E202611031bd72813:S001 t5 adds the sessionOutput seam between links and attachments.)
-  const seams = /createChatPanelHost\(\{\s*qaRepoKey: chatRepoKey,\s*(?:links: linkOpener,\s*)?(?:sessionOutput: chatOutput,[^\n]*\n\s*)?attachments: \{([\s\S]*?)\n      \},/.exec(b);
-  assert.ok(seams, 'the attachments seams are passed to the chat host');
-  assert.match(seams![1]!, /store: chatAttachments,/);
+  // Inspect actual option properties; unrelated injected capabilities may sit between them.
+  const tree = ts.createSourceFile('extension.ts', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  let seams: string | undefined, recoveryText: string | undefined;
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'createChatPanelHost') {
+      const options = node.arguments[0];
+      if (options && ts.isObjectLiteralExpression(options)) for (const property of options.properties) {
+        if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name)) continue;
+        if (property.name.text === 'attachments') seams = property.initializer.getText(tree);
+        if (property.name.text === 'recoveryText') recoveryText = property.initializer.getText(tree);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree); assert.ok(seams, 'the attachments seams are passed to the chat host');
+  assert.match(seams!, /store: chatAttachments,/);
   assert.match(
-    seams![1]!,
+    seams!,
     /pickFiles: async \(\) => \(\(await vscode\.window\.showOpenDialog\(\{ canSelectMany: true, openLabel: 'Attach' \}\)\) \?\? \[\]\)\.map\(\(uri\) => uri\.fsPath\),/,
     'the picker is the native dialog, many files, none when dismissed',
   );
-  assert.match(seams![1]!, /open: \(path\) => \{[\s\S]*?executeCommand\('vscode\.open', vscode\.Uri\.file\(path\)\)/, 'the opener runs vscode.open on a file URI');
-  assert.match(seams![1]!, /\.then\(undefined, \(e: unknown\) => panelLog\.warn\(/, 'a failed open is logged, never thrown');
+  assert.match(seams!, /open: \(path\) => \{[\s\S]*?executeCommand\('vscode\.open', vscode\.Uri\.file\(path\)\)/, 'the opener runs vscode.open on a file URI');
+  assert.match(seams!, /\.then\(undefined, \(e: unknown\) => panelLog\.warn\(/, 'a failed open is logged, never thrown');
+
+  assert.ok(recoveryText, 'explicit text preservation is independently injected');
+  assert.match(recoveryText, /vscode\.env\.clipboard\.writeText\(text\)/);
+  assert.match(recoveryText, /vscode\.window\.showSaveDialog\(/);
+  assert.match(recoveryText, /vscode\.workspace\.fs\.writeFile\(destination, Buffer\.from\(text, 'utf8'\)\)/);
 
   // An evicted session loses its output files and its attachments; each failure is logged.
   const evict = /const onSessionEvict = \(id: string\): void => \{([\s\S]*?)\n    \};/.exec(b);

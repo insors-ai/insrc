@@ -8,12 +8,15 @@
  *
  * Run: npx tsx --test vscode-plugin/src/chat/__tests__/docs-review-decision.test.ts
  */
-import { test } from 'node:test';
+import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDocsReviewHost, stampScriptNonce, type DocsReviewHostDeps } from '../docs-review-panel.js';
 import type { ChatPanelChannel } from '../chat-panel.js';
 import type { DocsReviewClient, DocsContent, ReviewDecisionComment, ReviewDecisionResult } from '../docs-review-client.js';
 import type { DocsArtifactSummary } from '../protocol.js';
+
+const ownedHosts = new Set<ReturnType<typeof createDocsReviewHost>>();
+afterEach(() => { for (const host of ownedHosts) host.dispose(); ownedHosts.clear(); });
 
 type Payload = { type: string; [k: string]: unknown };
 interface FakeChannel {
@@ -136,6 +139,7 @@ function harness(o: {
     ...(readCompanion !== undefined ? { readCompanion } : {}),
     ...(o.deps ?? {}),
   });
+  ownedHosts.add(host);
   const of = (type: string) => (): Payload[] => fc.posted.filter((p) => p.type === type);
   return {
     fc, host, content, decide, chat, companionReads, warnings,

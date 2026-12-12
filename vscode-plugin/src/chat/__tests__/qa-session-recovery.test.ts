@@ -34,7 +34,7 @@ async function child(dir:string,mode:string,point='none',value='false'){
 const target=(f:Awaited<ReturnType<typeof fixture>>,revision=1)=>({identity:f.record.identity,expectedRevision:revision,viewGeneration:1});
 const resolve=(f:Awaited<ReturnType<typeof fixture>>)=>({kind:'resolve' as const,target:target(f),resolutionId:'resolution',outcome:{kind:'cancelled' as const}});
 const recordDigest=(record:unknown)=>{if(record===undefined)return undefined;const canonical=qaCanonicalJson(record);assert.ok(canonical.ok);return createHash('sha256').update(canonical.value).digest('hex');};
-const evidenceRoot='docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence';
+const evidenceRoot=process.env['INSRC_QA_S003_EVIDENCE_DIR']??'docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence';
 
 test('native crash boundaries preserve a complete Q&A revision and inseparable terminal intent',async()=>{
  const evidence:any[]=[];

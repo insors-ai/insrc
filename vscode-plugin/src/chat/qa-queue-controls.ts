@@ -7,7 +7,8 @@ import { parseQaRecoverAction } from './qa-recovery-protocol.js';
 import type { QaRecoverAction, QaRecoveryCurrent } from './qa-recovery-protocol.js';
 import type { QaIdentity } from '../../../src/shared/chat-qa.js';
 import { qaGateId, sameQaGateIdentity } from './qa-queue-gates.js';
-import { qaMetadataJson } from './qa-origin-binding.js';
+import type { QaProducerIntent } from './qa-origin-binding.js';
+import { qaMetadataJson, readQaProducerIntent } from './qa-origin-binding.js';
 import { readQaHeadObservation } from './qa-queue-outcomes.js';
 import type { QaHeadObservation } from './qa-queue-outcomes.js';
 import { createQaExecutionScope, readQaProcessProof } from './qa-execution-scope.js';
@@ -23,12 +24,14 @@ export type QaControlClaim = { readonly kind: 'owned'; readonly token: QaControl
   | { readonly kind: 'observe' | 'forward' | 'refresh'; readonly current?: QaControlRecord | undefined };
 export interface QaQueueControlPort {
   read(sessionId: string): QaControlRecord | undefined;
-  claim(action: QaRecoverAction, current: QaRecoveryCurrent, head: QaHeadObservation, owner: LeaseClaim): QaControlClaim;
+  claim(action: QaRecoverAction, current: QaRecoveryCurrent, head: QaHeadObservation, owner: LeaseClaim, restartSelection?: QaProducerIntent): QaControlClaim;
   owns(token: QaControlToken): boolean;
+  begin(token: QaControlToken, phase: 'checking' | 'stopping'): boolean;
   phase(token: QaControlToken, phase: QaControlPhase, result?: unknown, proof?: QaProcessProof): boolean;
   /** A dead control owner can be fenced; its operation is UNKNOWN, never rerun. */
   reclaim(token: QaControlToken, owner: LeaseClaim): QaControlClaim;
   handoff(token: QaControlToken, owner: LeaseClaim): QaControlClaim;
+  initialization(token: QaControlToken, staleReceipt?: boolean): QaExecutionScope | undefined;
   openExecution(token: QaExecutionToken): QaExecutionScope | undefined;
   execution(token: QaControlToken): QaExecutionScope | undefined;
   inspectSession(identity: QaIdentity): 'live' | 'departed' | 'no-child' | 'unknown';
@@ -67,7 +70,7 @@ export function createQaQueueControls(db: SqliteDatabase, repoKey: string, write
   const fence = (sessionId: string, epoch: string) => db.prepare('UPDATE qa_gates SET control_epoch=? WHERE session_id=?').run(epoch, sessionId);
   const port: QaQueueControlPort = {
     read,
-    claim(action, current, head, owner) { return write(() => {
+    claim(action, current, head, owner, restartSelection) { return write(() => {
       const checked = parseQaRecoverAction(action); if (!checked || checked.target.repoKey !== repoKey || !nativeOwner(owner)) return { kind: 'refresh' };
       action = checked;
       const raw = db.prepare('SELECT * FROM qa_controls WHERE recovery_id=?').get(action.recoveryId);
@@ -94,12 +97,13 @@ export function createQaQueueControls(db: SqliteDatabase, repoKey: string, write
         const candidate: LeaseClaim = { windowKey: String(execution['window_key']), pid: Number(execution['pid']), pidStartedAt: Number(execution['pid_started_at']) };
         if (registeredOwner(candidate)) chosen = candidate;
       }
-      db.prepare("INSERT INTO qa_controls(session_id,current_session_id,recovery_id,owner_epoch,command_json,owner_json,state) VALUES (?,?,?,?,?,?,'claimed')")
-        .run(token.sessionId, token.sessionId, token.recoveryId, token.epoch, qaMetadataJson(action), qaMetadataJson(chosen));
+      db.prepare("INSERT INTO qa_controls(session_id,current_session_id,recovery_id,owner_epoch,command_json,owner_json,restart_selection_json,state) VALUES (?,?,?,?,?,?,?,'claimed')")
+        .run(token.sessionId, token.sessionId, token.recoveryId, token.epoch, qaMetadataJson(action), qaMetadataJson(chosen), action.action === 'restart-session' && readQaProducerIntent(restartSelection) ? qaMetadataJson(restartSelection) : null);
       if (action.action !== 'check-status') fence(token.sessionId, token.epoch);
       return chosen.windowKey === owner.windowKey && chosen.pid === owner.pid && chosen.pidStartedAt === owner.pidStartedAt ? { kind: 'owned', token } : { kind: 'forward', current: read(token.sessionId)! };
     }); },
     owns: token => matches(token) !== undefined,
+    begin(token, phase) { return write(() => !!matches(token) && Number(db.prepare("UPDATE qa_controls SET state=? WHERE recovery_id=? AND owner_epoch=? AND current_session_id=? AND state='claimed'").run(phase, token.recoveryId, token.epoch, token.sessionId).changes) === 1); },
     phase(token, phase, result, proof) { return write(() => {
       const control = matches(token); if (!control || ['settled', 'failed'].includes(control.phase)) return false;
       let fact: ReturnType<typeof readQaProcessProof>;
@@ -112,7 +116,7 @@ export function createQaQueueControls(db: SqliteDatabase, repoKey: string, write
       return true;
     }); },
     handoff(token, owner) { return write(() => {
-      const prior = matches(token); if (!prior || !registeredOwner(owner)) return { kind: 'refresh' };
+      const prior = matches(token); if (!prior || ['settled', 'failed'].includes(prior.phase) || !registeredOwner(owner)) return { kind: 'refresh' };
       const epoch = randomUUID();
       db.prepare("UPDATE qa_controls SET owner_epoch=?,owner_json=?,state='unknown' WHERE recovery_id=? AND owner_epoch=?")
         .run(epoch, qaMetadataJson(owner), token.recoveryId, token.epoch); if (prior.action.action !== 'check-status') fence(token.sessionId, epoch);
@@ -127,6 +131,26 @@ export function createQaQueueControls(db: SqliteDatabase, repoKey: string, write
         .run(epoch, qaMetadataJson(owner), token.recoveryId, token.epoch); if (prior.action.action !== 'check-status') fence(token.sessionId, epoch);
       return { kind: 'observe', current: read(token.sessionId)! };
     }); },
+    initialization(token, staleReceipt = false) {
+      const row = db.prepare('SELECT restart_preparation_json FROM qa_controls WHERE session_id=? AND recovery_id=?').get(token.sessionId, token.recoveryId);
+      if (!row?.['restart_preparation_json']) return undefined;
+      const prep = JSON.parse(String(row['restart_preparation_json'])) as { executionEpoch: string; ownerControlEpoch: string; turnId: string; cancelled?: boolean };
+      const lease = executionRow(token.sessionId), owner = observeProcess(process.pid);
+      if (!lease || lease['epoch'] !== prep.executionEpoch || owner.kind !== 'present' || lease['pid'] !== process.pid || lease['pid_started_at'] !== owner.startedAt ||
+          (!staleReceipt && !matches(token)) || staleReceipt && prep.ownerControlEpoch !== token.epoch) return undefined;
+      const existing = scopes.get(prep.executionEpoch); if (existing) return existing;
+      const state = JSON.parse(String(lease['process_scope_json'])) as QaScopeState;
+      if (state.epoch !== prep.executionEpoch || state.turnId !== prep.turnId || state.sessionId !== token.sessionId || state.sealed || state.pending.length || state.children.length) return undefined;
+      let persisted = qaMetadataJson(state);
+      const scope = createQaExecutionScope(state, () => {
+        if (!matches(token)) return false;
+        const current = db.prepare('SELECT restart_preparation_json FROM qa_controls WHERE recovery_id=?').get(token.recoveryId);
+        return !JSON.parse(String(current?.['restart_preparation_json'])).cancelled && !JSON.parse(String(current?.['restart_preparation_json'])).stopRequest && executionRow(token.sessionId)?.['epoch'] === prep.executionEpoch;
+      }, next => write(() => {
+        const current = executionRow(token.sessionId); if (current?.['epoch'] !== prep.executionEpoch || current['process_scope_json'] !== persisted) throw Error('Initialization scope evidence changed');
+        const json = qaMetadataJson(next); db.prepare('UPDATE session_leases SET process_scope_json=? WHERE session_id=? AND epoch=?').run(json, token.sessionId, prep.executionEpoch); persisted = json;
+      })); scopes.set(prep.executionEpoch, scope); return scope;
+    },
     openExecution(token) {
       for (const [epoch, scope] of scopes) if (!db.prepare('SELECT epoch FROM session_leases WHERE epoch=?').get(epoch) && scope.status().proof) scopes.delete(epoch);
       if (scopes.size >= 64 && !scopes.has(token.epoch)) return undefined;
@@ -158,6 +182,12 @@ export function createQaQueueControls(db: SqliteDatabase, repoKey: string, write
     inspectSession(identity) {
       const gate = db.prepare('SELECT identity_json FROM qa_gates WHERE session_id=?').get(identity.sessionId);
       try { if (!gate || !sameQaGateIdentity(JSON.parse(String(gate['identity_json'])), identity)) return 'unknown'; } catch { return 'unknown'; }
+      const preparation = rowOf(identity.sessionId)?.['restart_preparation_json'];
+      if (preparation != null) {
+        try { const value = JSON.parse(String(preparation)) as { stage?: string; receipt?: { pid: number; startedAt: number } };
+          if (value.stage !== 'completed') { const observed = observeProcess(value.receipt?.pid); return observed.kind === 'present' && observed.startedAt === value.receipt?.startedAt ? 'live' : 'unknown'; }
+        } catch { return 'unknown'; }
+      }
       const active = executionRow(identity.sessionId), native = active ? scopes.get(String(active['epoch'])) : undefined;
       if (native) return active?.['process_scope_json'] === qaMetadataJson(native.snapshot()) ? native.status().state : 'unknown';
       const lease = executionRow(identity.sessionId); if (!lease || lease['process_scope_json'] == null) return 'unknown';

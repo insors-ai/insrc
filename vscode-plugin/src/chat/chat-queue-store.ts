@@ -11,6 +11,10 @@
  * (node:sqlite's DatabaseSync in the extension), so tests use a temp file.
  */
 
+import { createQaProducerDiscard } from './qa-producer-discard.js';
+import type { QaProducerDiscardPort } from './qa-producer-discard.js';
+import { createQaRecoveryLedger } from './qa-recovery-ledger.js';
+import type { QaRecoveryLedger } from './qa-recovery-ledger.js';
 import { createQaQueueControls } from './qa-queue-controls.js';
 import type { QaQueueControlPort } from './qa-queue-controls.js';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
@@ -233,6 +237,8 @@ export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknow
   readonly qa?: QaQueueGatePort | undefined;
   readonly qaOutcomes?: QaQueueOutcomePort | undefined;
   readonly qaControls?: QaQueueControlPort | undefined;
+  readonly qaRecovery?: QaRecoveryLedger | undefined;
+  readonly qaDiscard?: QaProducerDiscardPort | undefined;
   snapshot(at: number): SessionQueueSnapshot;
   head(windowKey: string, at: number): QueuedMessage | undefined;
   acknowledge(seq: number, claim: LeaseClaim, producerBindingHash?: string): LeaseToken | undefined;
@@ -955,6 +961,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
           settlement.terminal.kind !== 'done' || settlement.terminal.ok !== true || settlement.terminal.replayUnsafe === true ||
           settlement.terminal.turnId !== message.turnId || settlement.terminal.sessionId !== settlement.proof.nativeSessionId ||
           lease.cliPid === undefined || !processDeparted((sessionConfig?.observe ?? observeProcess)(lease.cliPid), lease.cliStartedAt)) return false;
+      if (gateRow(token.sessionId)?.['producer_proof_json'] == null && db.prepare('SELECT process_scope_json FROM session_leases WHERE session_id=?').get(token.sessionId)?.['process_scope_json'] != null) return false;
       if (settlement.kind === 'no-request') {
         if (gate.stage !== 'producer' || gate.identity || gate.hasCandidate) return false;
         db.prepare('DELETE FROM qa_gates WHERE session_id=? AND producer_epoch=? AND provider_binding_hash=?')
@@ -982,10 +989,15 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     }),
   }) : undefined;
 
+  const qaControls = qaConfig ? createQaQueueControls(db, basename(deps.path, '.sqlite'), write, key => legacy.presenceOf(key)) : undefined;
+  const qaOutcomes = qaConfig ? createQaQueueOutcomes(db, basename(deps.path, '.sqlite'), now, write) : undefined;
+  const qaRecovery = qaControls && qaOutcomes ? createQaRecoveryLedger(db, qaControls, qaOutcomes, now, write) : undefined;
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
-    ...(qa ? { qa, qaControls: createQaQueueControls(db, basename(deps.path, '.sqlite'), write, key => legacy.presenceOf(key)), qaOutcomes: createQaQueueOutcomes(db, basename(deps.path, '.sqlite'), now, write) } : {}),
+    ...(qa ? { qa, qaControls, qaOutcomes, qaRecovery, qaDiscard: createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
+      finishMessage(token.seq, { kind: 'stopped', reason: 'Invalid Q&A staging discarded after verified producer closure' }); release(token);
+    }) } : {}),
     snapshot(at) {
       db.exec('BEGIN');
       try {
@@ -1025,6 +1037,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
         if (!matchesToken(lease, token)) return { kind: 'stale' };
         if (qaConfig && db.prepare("SELECT recovery_id FROM qa_controls WHERE current_session_id=? AND state NOT IN ('settled','failed')").get(token.sessionId)) return { kind: 'gated' };
         const gate = readGate(token.sessionId);
+        if (gate && lease && db.prepare('SELECT process_scope_json FROM session_leases WHERE session_id=?').get(token.sessionId)?.['process_scope_json'] != null && gateRow(token.sessionId)?.['producer_proof_json'] == null) return { kind: 'gated' };
         const producer = gate ? bySeq(token.seq) : undefined;
         if (gate && (gate.stage === 'producer' || !gate.identity || gate.producerEpoch !== token.epoch || producer?.state !== 'processing' || gate.originTurnId !== producer.turnId || outcome.kind !== 'done' ||
             lease.cliPid === undefined || !processDeparted((sessionConfig?.observe ?? observeProcess)(lease.cliPid), lease.cliStartedAt))) return { kind: 'gated' };

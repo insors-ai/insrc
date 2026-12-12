@@ -16,13 +16,14 @@ export interface QaExecutionScope {
   shouldSpawn(ticket: string): boolean;
   attach(ticket: string, child: QaNativeChild): boolean;
   seal(): void;
+  revokeUnissued(ticket: string): boolean;
   snapshot(): QaScopeState;
   status(): { readonly state: 'live' | 'departed' | 'no-child' | 'unknown'; readonly proof?: QaProcessProof | undefined };
   stop(ownsControl: () => boolean): Promise<ReturnType<QaExecutionScope['status']>>;
 }
 export function createQaExecutionScope(initial: QaScopeState, current: () => boolean, persist: (state: QaScopeState) => void): QaExecutionScope {
   let state = structuredClone(initial);
-  const native = new Map<number, QaNativeChild>();
+  const native = new Map<number, QaNativeChild>(), granted = new Set<string>();
   const save = (next: QaScopeState) => { persist(next); state = next; };
   const status = (): ReturnType<QaExecutionScope['status']> => {
     if (!state.sealed || state.pending.length) return { state: state.children.some(r => native.has(r.pid) && qaNativeChildStatus(native.get(r.pid)!) === 'live') ? 'live' : 'unknown' };
@@ -37,7 +38,8 @@ export function createQaExecutionScope(initial: QaScopeState, current: () => boo
       if (!current() || state.sealed || state.pending.length >= 16) return undefined;
       const ticket = randomUUID(); save({ ...state, pending: [...state.pending, ticket] }); return ticket;
     },
-    shouldSpawn(ticket) { return current() && !state.sealed && state.pending.includes(ticket); },
+    shouldSpawn(ticket) { const allowed = current() && !state.sealed && state.pending.includes(ticket); if (allowed) granted.add(ticket); return allowed; },
+    revokeUnissued(ticket) { if (!state.sealed || granted.has(ticket) || !state.pending.includes(ticket)) return false; save({ ...state, pending: state.pending.filter(t => t !== ticket) }); return true; },
     attach(ticket, child) {
       const receipt = qaNativeChildReceipt(child);
       if (!receipt || !state.pending.includes(ticket) || receipt.cursor?.sessionId !== state.sessionId || receipt.cursor.turnId !== state.turnId || state.children.some(r => r.pid === receipt.pid)) return false;

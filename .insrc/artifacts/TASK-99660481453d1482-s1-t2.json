@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-bc30b527-3a20-4422-ba25-21886616e049",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:52:03.341Z",
+    "epicCreatedAt": "2026-12-12T05:41:57.928Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "99660481453d1482",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Accept only reader-produced marker kinds in parseOwnerIdentity",
+      "parent": {
+        "entityId": "STORY-99660481453d1482-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-99660481453d1482-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-99660481453d1482-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d3a8e12325db20decd0351b3372dc38024e7e5a3b7c2ed75bf2d3b470d03c855",
+        "at": "2026-12-12T05:52:03.345Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T05:52:03.347Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Accept only reader-produced marker kinds in parseOwnerIdentity",
+    "summary": "parseOwnerIdentity returns undefined unless the start marker is 'linux:<boot>:<digits>' or 'darwin-utc:<non-empty>', so a superseded 'darwin:' identity takes the legacy path in processAliveCheck, ownerStillLive and holderAlive. Update the existing chat-queue-setup test that parsed a 'darwin:' marker.",
+    "size": "S",
+    "order": 2,
+    "acceptanceChecks": [
+      "parse accepts 'linux:' and 'darwin-utc:' markers and rejects 'darwin:' and other kinds",
+      "A recorded identity with a rejected marker behaves exactly as no identity (bare probe) in processAliveCheck",
+      "With the production-shaped reader, a recorded owner identity on a pid now held by a kernel thread reads departed"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "owner identity: parse accepts linux: and darwin-utc: markers and rejects a superseded 'darwin:' marker"
+      },
+      {
+        "level": "unit",
+        "name": "processAliveCheck: an identity whose marker kind is rejected behaves as no identity"
+      },
+      {
+        "level": "unit",
+        "name": "owner marker reader: a kernel thread (empty cmdline) yields its own start marker, so a recorded owner identity on that pid reads departed"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797054197881-kohpzw",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:45:45.548Z",
+    "epicCreatedAt": "2026-12-12T05:41:57.928Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 138508,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "99660481453d1482",
+    "epicSlug": "redesigned-lld-approved-bugfix-issue-056392991699e275",
+    "storyId": "s1",
+    "lldRunId": "wf-1797053813098-cf3s5d",
+    "lldEffectiveHash": "99660481453d1482afe437486612234edbb14f94c732069acadba320ad8053ff",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "37b63517fa8e42411b63c96f9ea6a9383d2a5f57f384cff1f6630e6b6ab62ca8",
+        "at": "2026-12-12T05:45:48.605Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T05:52:02.247Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "5aac9878a471969b4a63b057ae5ef1346fd9de33"
+  },
+  "body": {
+    "summary": {
+      "prose": "Building this Story is a small change to one chat module: the owner-identity reader the chat already uses is reimplemented on the chat side so it needs only the process start ticks and boot id on Linux and a UTC start time on macOS, and the identity parser accepts only the marker kinds that reader produces. Everything else of the owner-identity recovery (turn and lock fields, the four gates, the legacy fallback, activation wiring) is already on v2 and is re-validated, ending with a live chat check of the installed extension.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Chat-side owner marker reader in defaultIdentityOf",
+        "summary": "Replace defaultIdentityOf in vscode-plugin/src/chat/chat-queue-setup.ts with the chat-side reader taking optional deps (platform, readFile, runPs, probe). Linux: stat (ENOENT -> undefined), linuxProcessStart ticks and zombie, boot_id (blank/unreadable -> throw), second stat read must match (else throw), no cmdline; returns 'linux:<boot>:<ticks>'. darwin: ps -o lstart=,stat= with TZ=UTC and LC_ALL=C; zombie -> undefined; parse failure -> probe absent ? undefined : throw; returns 'darwin-utc:<lstart>'. Other platforms and invalid pids throw. The chat no longer imports readProcessIdentity. darwin is proven by injected fixtures only (no macOS host).",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A kernel-thread stat (empty cmdline) yields 'linux:<boot>:<its ticks>' and never reads /proc/<pid>/cmdline",
+          "ENOENT and zombie yield undefined; EACCES, blank boot_id and a tick change between reads throw",
+          "darwin runs ps with TZ=UTC and LC_ALL=C and returns 'darwin-utc:<lstart>'; absent -> undefined; unparsable while present -> throws",
+          "Other platforms throw; captureOwnerIdentity and processAliveCheck keep their contracts with the new default reader",
+          "On this Linux host defaultIdentityOf(process.pid) equals 'linux:<boot_id>:<stat field 22>', and a kernel thread found at run time by an empty /proc/<pid>/cmdline yields a marker"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "owner marker reader: linux reads only stat and boot_id; a kernel thread (empty cmdline) yields its own start marker"
+          },
+          {
+            "level": "unit",
+            "name": "owner marker reader: linux ENOENT and zombie yield undefined; EACCES, blank boot_id and a tick change between reads throw"
+          },
+          {
+            "level": "unit",
+            "name": "owner marker reader: darwin runs ps with TZ=UTC and LC_ALL=C and returns 'darwin-utc:<lstart>'; absent yields undefined; unparsable while present throws"
+          },
+          {
+            "level": "unit",
+            "name": "owner marker reader: other platforms and invalid pids throw"
+          },
+          {
+            "level": "live",
+            "name": "owner marker reader live: this process and a real kernel thread pid yield linux markers on this host"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Accept only reader-produced marker kinds in parseOwnerIdentity",
+        "summary": "parseOwnerIdentity returns undefined unless the start marker is 'linux:<boot>:<digits>' or 'darwin-utc:<non-empty>', so a superseded 'darwin:' identity takes the legacy path in processAliveCheck, ownerStillLive and holderAlive. Update the existing chat-queue-setup test that parsed a 'darwin:' marker.",
+        "size": "S",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "parse accepts 'linux:' and 'darwin-utc:' markers and rejects 'darwin:' and other kinds",
+          "A recorded identity with a rejected marker behaves exactly as no identity (bare probe) in processAliveCheck",
+          "With the production-shaped reader, a recorded owner identity on a pid now held by a kernel thread reads departed"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "owner identity: parse accepts linux: and darwin-utc: markers and rejects a superseded 'darwin:' marker"
+          },
+          {
+            "level": "unit",
+            "name": "processAliveCheck: an identity whose marker kind is rejected behaves as no identity"
+          },
+          {
+            "level": "unit",
+            "name": "owner marker reader: a kernel thread (empty cmdline) yields its own start marker, so a recorded owner identity on that pid reads departed"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Re-validate the retained owner-identity behaviour and activation",
+        "summary": "No new production code: re-run the retained ac1-ac6 tests (observer, follow gate, Stop, lock, legacy fallback, pid-bound identity) against the new reader, typecheck root and plugin, rebuild and package the extension, and confirm in a live VS Code chat (user-installed package; reported smoke with head.json and lock evidence) that the turn and lock carry '<extension host pid>@linux:<boot_id>:<ticks>'.",
+        "size": "S",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "ac1-ac6 proving tests pass unchanged",
+          "Root and plugin typecheck clean; the extension packages",
+          "A live chat turn and its lock carry the extension host's identity in the linux: format (reported with evidence paths)"
+        ],
+        "derivedFrom": [
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "retained ac1: the observer finalizes a turn whose owner identity departed and leaves a matching owner alone"
+          },
+          {
+            "level": "unit",
+            "name": "retained ac2: the follow gate takes over a departed owner and skips a matching one"
+          },
+          {
+            "level": "unit",
+            "name": "retained ac3: a host-only lock with a departed identity is replaced; a legacy lock keeps the bare probe"
+          },
+          {
+            "level": "unit",
+            "name": "retained ac4: a legacy liveTurn is finalized only after the grace period"
+          },
+          {
+            "level": "unit",
+            "name": "retained ac5/ac6: processAliveCheck legacy calls unchanged, throwing reader alive, identity bound to another pid ignored"
+          },
+          {
+            "level": "unit",
+            "name": "retained Stop: a detached turn with a departed owner identity and dead CLI ends without the 'Could not confirm' loop"
+          },
+          {
+            "level": "unit",
+            "name": "retained wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive"
+          },
+          {
+            "level": "smoke",
+            "name": "plugin build + typecheck passes and a live chat turn and lock carry '<extension host pid>@linux:<boot_id>:<ticks>'"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "defaultIdentityOf linux: stat ticks + boot id, no cmdline read; kernel-thread stat (empty cmdline) yields a marker",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "defaultIdentityOf linux: ENOENT -> undefined, zombie -> undefined, EACCES/blank boot_id/tick change -> throws",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "defaultIdentityOf darwin: ps invoked with TZ=UTC and LC_ALL=C, marker 'darwin-utc:<lstart>', absent -> undefined, unparsable+present -> throws",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "defaultIdentityOf: other platform throws",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "parseOwnerIdentity accepts linux:/darwin-utc: markers and rejects a 'darwin:' marker",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "processAliveCheck with a real-shaped kernel-thread reader: recorded identity departs",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "processAliveCheck identity and legacy paths",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "turn-lifecycle follow gate",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "session-lock holderAlive",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "chat-panel observer, legacy fallback and Stop crash tests",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "extension wiring passes the identity-aware isAlive and hostStartedAt",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "defaultIdentityOf(process.pid) equals 'linux:<boot_id>:<stat field 22>'",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "defaultIdentityOf(<a kworker pid>) returns a marker (does not throw)",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "plugin build + typecheck passes and a live chat turn and lock carry '<extension host pid>@linux:<boot_id>:<ticks>'",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails defaultIdentityOf"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails parseOwnerIdentity and processAliveCheck"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 errorPaths"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 testStrategy"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 migration"
+    }
+  ]
+}

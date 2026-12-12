@@ -28,7 +28,7 @@
     "standalone": true,
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "c44b60a4c6b4c171467bec6ac52a8e43027bc0555b07d21729fe028b6dc8ac58",

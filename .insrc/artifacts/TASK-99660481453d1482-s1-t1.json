@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d3835f16-ea20-4a5d-80af-459ab604e537",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:52:03.333Z",
+    "epicCreatedAt": "2026-12-12T05:41:57.928Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "99660481453d1482",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Chat-side owner marker reader in defaultIdentityOf",
+      "parent": {
+        "entityId": "STORY-99660481453d1482-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-99660481453d1482-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b4c5690585db2719cc4ef4dfc6eabb8bc3776a69019cc89431e75fb924713b7e",
+        "at": "2026-12-12T05:52:03.338Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T05:52:03.340Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Chat-side owner marker reader in defaultIdentityOf",
+    "summary": "Replace defaultIdentityOf in vscode-plugin/src/chat/chat-queue-setup.ts with the chat-side reader taking optional deps (platform, readFile, runPs, probe). Linux: stat (ENOENT -> undefined), linuxProcessStart ticks and zombie, boot_id (blank/unreadable -> throw), second stat read must match (else throw), no cmdline; returns 'linux:<boot>:<ticks>'. darwin: ps -o lstart=,stat= with TZ=UTC and LC_ALL=C; zombie -> undefined; parse failure -> probe absent ? undefined : throw; returns 'darwin-utc:<lstart>'. Other platforms and invalid pids throw. The chat no longer imports readProcessIdentity. darwin is proven by injected fixtures only (no macOS host).",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "A kernel-thread stat (empty cmdline) yields 'linux:<boot>:<its ticks>' and never reads /proc/<pid>/cmdline",
+      "ENOENT and zombie yield undefined; EACCES, blank boot_id and a tick change between reads throw",
+      "darwin runs ps with TZ=UTC and LC_ALL=C and returns 'darwin-utc:<lstart>'; absent -> undefined; unparsable while present -> throws",
+      "Other platforms throw; captureOwnerIdentity and processAliveCheck keep their contracts with the new default reader",
+      "On this Linux host defaultIdentityOf(process.pid) equals 'linux:<boot_id>:<stat field 22>', and a kernel thread found at run time by an empty /proc/<pid>/cmdline yields a marker"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "owner marker reader: linux reads only stat and boot_id; a kernel thread (empty cmdline) yields its own start marker"
+      },
+      {
+        "level": "unit",
+        "name": "owner marker reader: linux ENOENT and zombie yield undefined; EACCES, blank boot_id and a tick change between reads throw"
+      },
+      {
+        "level": "unit",
+        "name": "owner marker reader: darwin runs ps with TZ=UTC and LC_ALL=C and returns 'darwin-utc:<lstart>'; absent yields undefined; unparsable while present throws"
+      },
+      {
+        "level": "unit",
+        "name": "owner marker reader: other platforms and invalid pids throw"
+      },
+      {
+        "level": "live",
+        "name": "owner marker reader live: this process and a real kernel thread pid yield linux markers on this host"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

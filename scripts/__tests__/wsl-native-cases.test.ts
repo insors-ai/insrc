@@ -19,12 +19,18 @@ const source='docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidenc
 const record=()=>JSON.parse(readFileSync(source,'utf8'));
 
 test('Credential qualification verifies overwrite and cleans up partial writes without exposing values',async()=>{
- for(const outcome of ['success','create-rejected','overwrite-rejected','cleanup-unconfirmed']){
+ for(const outcome of ['success','create-rejected','overwrite-rejected','cleanup-unconfirmed',
+  'delete-rejected','readback-rejected','session-lost']){
   let value:string|null=null;
+  let deletions=0,sessionChecks=0,reads=0;
   const writes:string[]=[];
   const keys=new Set<string>();
   const sdk={
-   async getPassword(service:string,account:string){keys.add(service+'/'+account);return value;},
+   async getPassword(service:string,account:string){
+    keys.add(service+'/'+account);
+    if(++reads===3&&outcome==='readback-rejected')throw new Error(value??'');
+    return value;
+   },
    async setPassword(service:string,account:string,secret:string){
     keys.add(service+'/'+account);writes.push(secret);value=secret;
     if((outcome==='create-rejected'&&writes.length===1)||
@@ -32,7 +38,8 @@ test('Credential qualification verifies overwrite and cleans up partial writes w
    },
    async deletePassword(service:string,account:string){
     keys.add(service+'/'+account);
-    if(outcome==='cleanup-unconfirmed')throw new Error(value??'');
+    deletions++;
+    if(outcome==='cleanup-unconfirmed'||(outcome==='delete-rejected'&&deletions===1))throw new Error(value??'');
     value=null;return true;
    },
   };
@@ -40,14 +47,18 @@ test('Credential qualification verifies overwrite and cleans up partial writes w
    assert.equal(await verifyWslCredentialOverwrite(sdk,async()=>{}),'synthetic-overwrite-and-deletion-confirmed');
    assert.equal(writes.length,2);assert.notEqual(writes[0],writes[1]);
   }else{
-   await assert.rejects(verifyWslCredentialOverwrite(sdk,async()=>{}),(error:Error)=>{
-    assert.match(error.message,outcome==='cleanup-unconfirmed'?/cleanup unconfirmed$/:/cleanup confirmed$/);
+   await assert.rejects(verifyWslCredentialOverwrite(sdk,async()=>{
+    if(++sessionChecks>=2&&outcome==='session-lost')throw new Error(value??'');
+   }),(error:Error)=>{
+    assert.match(error.message,['cleanup-unconfirmed','session-lost'].includes(outcome)?/cleanup unconfirmed$/:/cleanup confirmed$/);
     assert.ok(writes.every(secret=>!error.message.includes(secret)));
     return true;
    });
   }
   assert.equal(keys.size,1);
-  if(outcome!=='cleanup-unconfirmed')assert.equal(value,null);
+  if(!['cleanup-unconfirmed','session-lost'].includes(outcome))assert.equal(value,null);
+  if(outcome==='delete-rejected')assert.equal(deletions,2);
+  if(outcome==='session-lost'){assert.equal(deletions,0);assert.equal(writes.length,1);}
  }
 });
 

@@ -1,0 +1,52 @@
+{
+  "coordinatorRun": "36d1252f-f6df-4662-8b72-7e1a0e99cf2f",
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": true,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "fileClose": {
+    "childId": "e374eef7-75ce-4a19-96e5-6c0967746172",
+    "log": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/36d1252f-f6df-4662-8b72-7e1a0e99cf2f/98-vscode-plugin_src_chat___tests___qa-vibe-native-qualification.test.ts.log",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "launchError": null,
+    "closedAt": "2026-12-13T05:19:25.915Z"
+  },
+  "guard": {
+    "runId": "6ccc3e38-0bbf-4e5b-8486-b9d1cd8dc509",
+    "domain": "{\"namespace\":\"pid:[4026533887]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+    "evidencePath": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-36d1252f-f6df-4662-8b72-7e1a0e99cf2f/T23/run-7e584e02-8bff-45f3-8c7e-12aa1408c54e/restart-session.json",
+    "pid": 8
+  },
+  "guardHash": "19019a6f9cb1b267d662961cce327d70d9aaa1864fab1423414494dc24a8d9f2",
+  "allRecordedNativeChildrenDeparted": true,
+  "namespaceReport": ".insrc/tmp/qa-native/namespace-owner-PJsBMp/closure.json",
+  "namespaceClosure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 1,
+    "adopted": [
+      {
+        "pid": 67,
+        "exitCode": -15
+      },
+      {
+        "pid": 201,
+        "exitCode": 143
+      },
+      {
+        "pid": 292,
+        "exitCode": -15
+      },
+      {
+        "pid": 8,
+        "exitCode": -15
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "reason": "Deliberate cancellation of this exact known qualification owner after native restart emitted an unexpected follow-up question; completed native turns are not replayed. Exact owned coordinator closure and PID1 waitpid ECHILD permit manual retirement of this test guard only."
+}

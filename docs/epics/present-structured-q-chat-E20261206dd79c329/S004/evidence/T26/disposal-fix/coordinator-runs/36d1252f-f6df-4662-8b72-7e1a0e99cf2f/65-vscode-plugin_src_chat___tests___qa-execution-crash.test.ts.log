@@ -1,0 +1,24 @@
+TAP version 13
+# (node:1059014) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native recovery execution crash boundaries preserve decisions without duplicate dispatch
+ok 1 - native recovery execution crash boundaries preserve decisions without duplicate dispatch
+  ---
+  duration_ms: 226661.443187
+  type: 'test'
+  ...
+# Subtest: independent recovery owner races retain occupancy and reject late callbacks
+ok 2 - independent recovery owner races retain occupancy and reject late callbacks
+  ---
+  duration_ms: 2720.866082
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 230230.244341

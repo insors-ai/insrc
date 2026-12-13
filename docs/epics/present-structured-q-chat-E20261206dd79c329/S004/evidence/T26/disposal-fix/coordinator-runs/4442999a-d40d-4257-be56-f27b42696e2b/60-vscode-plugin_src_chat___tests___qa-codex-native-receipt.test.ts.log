@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Codex native permission proof requires exact static command and paired native result
+ok 1 - Codex native permission proof requires exact static command and paired native result
+  ---
+  duration_ms: 5.433305
+  type: 'test'
+  ...
+# Subtest: Codex permission receipt rejects fabricated text dynamic commands and extra code
+ok 2 - Codex permission receipt rejects fabricated text dynamic commands and extra code
+  ---
+  duration_ms: 1.20027
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 494.180326

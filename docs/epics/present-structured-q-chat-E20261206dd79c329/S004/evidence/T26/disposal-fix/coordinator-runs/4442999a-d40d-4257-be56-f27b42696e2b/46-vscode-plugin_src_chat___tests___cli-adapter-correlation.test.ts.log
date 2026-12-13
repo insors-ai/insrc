@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: queued results cannot truncate the actual user reply
+ok 1 - queued results cannot truncate the actual user reply
+  ---
+  duration_ms: 2.268083
+  type: 'test'
+  ...
+# Subtest: only singular or merged request UUID results complete, including empty and failed own results
+ok 2 - only singular or merged request UUID results complete, including empty and failed own results
+  ---
+  duration_ms: 1.041926
+  type: 'test'
+  ...
+# Subtest: stream input preserves exact prompt and options, and missing correlation cannot synthesize success
+ok 3 - stream input preserves exact prompt and options, and missing correlation cannot synthesize success
+  ---
+  duration_ms: 0.475172
+  type: 'test'
+  ...
+# Subtest: initial input write failure stops the process and returns a visible error without retry
+ok 4 - initial input write failure stops the process and returns a visible error without retry
+  ---
+  duration_ms: 0.679853
+  type: 'test'
+  ...
+# Subtest: correlated resume reconstructs identity after acknowledgement and checkpoints its own terminal
+ok 5 - correlated resume reconstructs identity after acknowledgement and checkpoints its own terminal
+  ---
+  duration_ms: 11.19205
+  type: 'test'
+  ...
+# Subtest: correlated EOF retains partial output and reports native nonzero exit or missing result
+ok 6 - correlated EOF retains partial output and reports native nonzero exit or missing result
+  ---
+  duration_ms: 0.46302
+  type: 'test'
+  ...
+# Subtest: live pipe and retained output preserve tools and final reply after a queued result
+ok 7 - live pipe and retained output preserve tools and final reply after a queued result
+  ---
+  duration_ms: 51.982342
+  type: 'test'
+  ...
+# Subtest: a legacy turn id (no request uuid) ends at its first result, as on main (sync decision D9)
+ok 8 - a legacy turn id (no request uuid) ends at its first result, as on main (sync decision D9)
+  ---
+  duration_ms: 2.536922
+  type: 'test'
+  ...
+# Subtest: checkpointed own terminal is recovered on reattach without duplicated content
+ok 9 - checkpointed own terminal is recovered on reattach without duplicated content
+  ---
+  duration_ms: 1.513892
+  type: 'test'
+  ...
+# Subtest: Codex item completion retains content and native turn completion does not wait for exit
+ok 10 - Codex item completion retains content and native turn completion does not wait for exit
+  ---
+  duration_ms: 0.66218
+  type: 'test'
+  ...
+# Subtest: a retained segment that is gone is an observation failure, never an invented completion
+ok 11 - a retained segment that is gone is an observation failure, never an invented completion
+  ---
+  duration_ms: 1.809912
+  type: 'test'
+  ...
+# Subtest: a correlated Claude turn ends the CLI stdin at its own result, not before
+ok 12 - a correlated Claude turn ends the CLI stdin at its own result, not before
+  ---
+  duration_ms: 0.319704
+  type: 'test'
+  ...
+# Subtest: a prompt-argument CLI turn never has an input to end
+ok 13 - a prompt-argument CLI turn never has an input to end
+  ---
+  duration_ms: 0.140731
+  type: 'test'
+  ...
+# Subtest: an abandoned session-file Claude turn ends its input once and is not killed
+ok 14 - an abandoned session-file Claude turn ends its input once and is not killed
+  ---
+  duration_ms: 1.030424
+  type: 'test'
+  ...
+# Subtest: an abandoned pipe turn ends its input and is stopped with SIGTERM
+ok 15 - an abandoned pipe turn ends its input and is stopped with SIGTERM
+  ---
+  duration_ms: 0.180275
+  type: 'test'
+  ...
+# Subtest: a throwing endInput does not stop the finally's cleanup
+ok 16 - a throwing endInput does not stop the finally's cleanup
+  ---
+  duration_ms: 0.434948
+  type: 'test'
+  ...
+# Subtest: an abandonment after the result adds no second call
+ok 17 - an abandonment after the result adds no second call
+  ---
+  duration_ms: 0.159507
+  type: 'test'
+  ...
+# Subtest: an abandoned Codex turn never calls endInput
+ok 18 - an abandoned Codex turn never calls endInput
+  ---
+  duration_ms: 0.168584
+  type: 'test'
+  ...
+# Subtest: an abandoned Vibe turn calls endInput exactly once, at dispatch -- never again on detach
+ok 19 - an abandoned Vibe turn calls endInput exactly once, at dispatch -- never again on detach
+  ---
+  duration_ms: 0.763788
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 411.730263

@@ -1,0 +1,582 @@
+{
+  "node": "v22.22.1",
+  "os": "linux",
+  "kernel": "7.0.0-48-generic",
+  "filesystemType": 61267,
+  "filesystemPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/",
+  "scope": "Owned-child SIGKILL process loss on this local filesystem; not physical power loss.",
+  "cases": [
+    {
+      "mode": "admit",
+      "point": "rows",
+      "child": 1112964,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "68d5d42c0c356656eaec768831642cc086135f6638dbae45049dd480a6757295"
+    },
+    {
+      "mode": "admit",
+      "point": "rows-sync",
+      "child": 1113016,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "78845e028d2a0b93f1023e5a66b598f1c125c36f693fbc0b80508926146497f5"
+    },
+    {
+      "mode": "admit",
+      "point": "temp",
+      "child": 1113068,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "9801415fe19c524d041c118bea99aa8b2aff584e66fdaa31e2af34611549a122"
+    },
+    {
+      "mode": "admit",
+      "point": "temp-sync",
+      "child": 1113096,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "02167ed6df12740c538f169ec9a4fe0713d0dd94d2ba47886f6d3ac4a6a3133e"
+    },
+    {
+      "mode": "admit",
+      "point": "rename",
+      "child": 1113126,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "a2aedf8ca109c8b92540ac4c86535d74cb33b0f61ed44c3f5297393d9f3a33c2",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 0,
+        "phase": "preparing",
+        "terminal": false
+      },
+      "headSha256": "dd72d1615061ef11ab76e4ed5508eafb5d91be5c61d0655dfa58e8da549ea4cc"
+    },
+    {
+      "mode": "admit",
+      "point": "directory",
+      "child": 1113181,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "a2aedf8ca109c8b92540ac4c86535d74cb33b0f61ed44c3f5297393d9f3a33c2",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 0,
+        "phase": "preparing",
+        "terminal": false
+      },
+      "headSha256": "98eb2efa0d26783d83226e64833012ccfe3850f3dbe4f0598682229fe889c20a"
+    },
+    {
+      "mode": "admit",
+      "point": "commit",
+      "child": 1113236,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "a2aedf8ca109c8b92540ac4c86535d74cb33b0f61ed44c3f5297393d9f3a33c2",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 0,
+        "phase": "preparing",
+        "terminal": false
+      },
+      "headSha256": "da459b89f6f3330f913103a10f9b42b9c1e8a890fe76f52cfe69f10923ee005b"
+    },
+    {
+      "mode": "resolve",
+      "point": "temp",
+      "child": 1113260,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "4c5accec13113038aef103af14af66d07919b8b338e64a41b48dddd81b97c587"
+    },
+    {
+      "mode": "resolve",
+      "point": "temp-sync",
+      "child": 1113289,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "6f6bea75de6a6f319ec619507baf6a22ea3228f61591b14e8c17b5f0193daaa4"
+    },
+    {
+      "mode": "resolve",
+      "point": "rename",
+      "child": 1113319,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "90abdea2fa5abf999bba71c2248aa454f775ce7179e5744675f2792998af8fe8",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "7f803275f136cbb0a5c11eb8ddb7952e63e66b29e6c7b15a0c7e31e0cf0e9e02"
+    },
+    {
+      "mode": "resolve",
+      "point": "directory",
+      "child": 1113347,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "14feea69b56636dc86d7f063208cfc02e10e2188bbce72eb9a423281830b1b1c",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "afcb3e040c797d6ec7d17e5648827705f65f97aa0b5ab7056fcccc841f295491"
+    },
+    {
+      "mode": "resolve",
+      "point": "commit",
+      "child": 1113398,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "c44d5020d6b753f5febfef4f0651727ab7fa69b3fc68f27ce542baa8d9230ca3",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "1553dc7b66f446b049d5d943e7d6d16d0e944480f7a9e92f3b4b7081297e0c8b"
+    },
+    {
+      "mode": "metadata",
+      "point": "temp",
+      "child": 1113447,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "c3e828fdc5eb328019a130e0b5aee0c2c4995c8a408cf18aafbd398b2f5ef1d2",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 3,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "6d458bb52aafb3954031b77ef1b2110ed542bdfb2430453a58c7b23d6452e4ac"
+    },
+    {
+      "mode": "metadata",
+      "point": "temp-sync",
+      "child": 1113473,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "9a22b9bfa65a10d086125c45a0cd905b83b136bdd755b650919be61eec4b6426",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 3,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "d2f2960ad8c0f63d2d18d46b7a4d62393baad1ce3b35917e90b347f9bdafa209"
+    },
+    {
+      "mode": "metadata",
+      "point": "rename",
+      "child": 1113507,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "f11e6dad78f5091e6e4fbcb6db12bc0468139bfdbca3be98ad7d1214a6b6a53f",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 3,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "a1b4793611dec65b31924174fbb9f7194a2c4cd27858cbae9c2a31ce94a33606"
+    },
+    {
+      "mode": "metadata",
+      "point": "directory",
+      "child": 1113536,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "5c4548f50f506f5f1db48485ac521e835d6e7d28ee9ca36f68d085bf42c306da",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 3,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "e86997acdbf575faca97c1726d6df20e25dc425e54b738ffca2bbede7e1badf2"
+    },
+    {
+      "mode": "metadata",
+      "point": "commit",
+      "child": 1113589,
+      "closed": [
+        null,
+        "SIGKILL"
+      ],
+      "restored": {
+        "recordSha256": "8f2c74d878f9c2801c17f11b30ce350229a1be7cd755aa59dd1f295c3571e931",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 3,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "26a0d376a483bfe769bb85745487b1d7e26520dc95aecc8f45832b20946f159e"
+    },
+    {
+      "category": "native-exception",
+      "point": "read-head",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "ab7225d21ac9e7a04b0bf94b72071560a3281b4011a1ffde707f6fd72fd8667a"
+    },
+    {
+      "category": "native-exception",
+      "point": "stat-backup",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "e5e6011e43033674d0ccac3e3c85dec7e5315a082c95271ea7cee92a12b6dbc1"
+    },
+    {
+      "category": "native-exception",
+      "point": "append-rows",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "9bb1f471260784a9b9ac89d57ece8221e44df85863ce27417df4a28baa09268e"
+    },
+    {
+      "category": "native-exception",
+      "point": "sync-rows",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "read": true,
+        "kind": "legacy",
+        "capable": true,
+        "terminal": false
+      },
+      "headSha256": "68005e29edb1232ab6cefd2219c1f23b240e32e5779ad57234f4748b1ed78361"
+    },
+    {
+      "category": "native-exception",
+      "point": "sync-head-before",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "a5807d11562108fe8d74c01923b220ab7f324d52b9af4dd9eb76b330853c759e"
+    },
+    {
+      "category": "native-exception",
+      "point": "sync-dir-before",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "56de9ac56b6d5b3e33de7b9cad2eafcbd3c8606c0994bb8ea4ea7a514416b2d4"
+    },
+    {
+      "category": "native-exception",
+      "point": "exclusive-before",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "30d6a532b34d4031e0d3fdd9c6ef3a1205c936d71695558d6d9234f7124b23e4"
+    },
+    {
+      "category": "native-exception",
+      "point": "exclusive-partial",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "0393ac5e36fa81a0c823d2fdba133eba3f6e974ccfcf18d7364a5f6bf94eafa6"
+    },
+    {
+      "category": "native-exception",
+      "point": "sync-temp",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "29cc01f665d10e71a9a523a2d1eb3503c1c9b4c713655e65a4b3ea376133cfc7"
+    },
+    {
+      "category": "native-exception",
+      "point": "rename-before",
+      "published": false,
+      "renames": 0,
+      "errorType": "Error",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "5b0d2b20bb37b97ffad53f84a2150df9a09bad0b55d8172e5695bf4dbf0443b7"
+    },
+    {
+      "category": "native-exception",
+      "point": "rename-after",
+      "published": true,
+      "renames": 1,
+      "errorType": "Error",
+      "recovered": {
+        "recordSha256": "dba768fd385820fc80cdae9d4699701f0fc5223e7be67402244b206170e77a65",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "417553704271cdc6122258d53284dc5cfd738bacfb13539d3467aa81f3835f02"
+    },
+    {
+      "category": "native-exception",
+      "point": "read-head-after",
+      "published": true,
+      "renames": 1,
+      "errorType": "Error",
+      "recovered": {
+        "recordSha256": "95dc0dd6a226ad1e72b8b4bddeff2a389e51c6e001630988bf75e73ff48c422f",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "3feeaee7a2c5c7b30e0a8f1fd295ea32131e51cf5df83437bf0038cfa8e08475"
+    },
+    {
+      "category": "native-exception",
+      "point": "sync-head-after",
+      "published": true,
+      "renames": 1,
+      "errorType": "Error",
+      "recovered": {
+        "recordSha256": "5a4457b39a4611be34fac72abfd434b17523ab78148087b9bbf840bdf51ef1eb",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "47f84a0921f2914b151dc527c0b153b36ccadbdeb00ecff90e616166f4df7e19"
+    },
+    {
+      "category": "native-exception",
+      "point": "sync-dir-after",
+      "published": true,
+      "renames": 1,
+      "errorType": "Error",
+      "recovered": {
+        "recordSha256": "3ce3ad923977ebed13bc629f8a1a021e22d8d3fb5f2ff48cb6bd1fcf76bfc209",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 2,
+        "phase": "resolved",
+        "delivery": "ready",
+        "terminal": true
+      },
+      "headSha256": "33c000522234d0d43a8285b5cbca70cee5709ccc5d1cba2105dde567d0b010f0"
+    },
+    {
+      "category": "native-exception",
+      "point": "cleanup",
+      "published": false,
+      "renames": 0,
+      "resultCode": "storage",
+      "recovered": {
+        "recordSha256": "b64aab72405afc27062e3436dca4037b2bfeffa42a6a06ec2e333b0b5bdbb995",
+        "read": true,
+        "kind": "supported",
+        "capable": true,
+        "revision": 1,
+        "phase": "pending",
+        "terminal": false
+      },
+      "headSha256": "bad8789d93e4de37df1c1fc987b653057cbc72f679fbea19c8ffa601e0f60293"
+    }
+  ]
+}

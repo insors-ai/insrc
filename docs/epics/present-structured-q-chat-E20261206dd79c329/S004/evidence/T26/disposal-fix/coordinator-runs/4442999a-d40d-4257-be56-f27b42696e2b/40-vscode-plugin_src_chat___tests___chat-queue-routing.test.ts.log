@@ -1,0 +1,30 @@
+TAP version 13
+# (node:1150177) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: waiting approval or retry in A allows B and full capacity queues C
+ok 1 - waiting approval or retry in A allows B and full capacity queues C
+  ---
+  duration_ms: 76.982662
+  type: 'test'
+  ...
+# Subtest: chat host: a message sent while a turn runs waits in the queue, the running turn keeps reporting, and the message runs when the turn ends; a typed message no longer denies the running turn's waiting approval
+ok 2 - chat host: a message sent while a turn runs waits in the queue, the running turn keeps reporting, and the message runs when the turn ends; a typed message no longer denies the running turn's waiting approval
+  ---
+  duration_ms: 682.559801
+  type: 'test'
+  ...
+# Subtest: chat host: a queued message that starts after the previous turn ended tells the webview it is running, so Stop is offered; Stop ends the running turn, its message becomes failed with 'stopped by the user' and a resend even though the stopped CLI reports a terminal error, and the next waiting message runs
+ok 3 - chat host: a queued message that starts after the previous turn ended tells the webview it is running, so Stop is offered; Stop ends the running turn, its message becomes failed with 'stopped by the user' and a resend even though the stopped CLI reports a terminal error, and the next waiting message runs
+  ---
+  duration_ms: 33.719086
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1599.481819

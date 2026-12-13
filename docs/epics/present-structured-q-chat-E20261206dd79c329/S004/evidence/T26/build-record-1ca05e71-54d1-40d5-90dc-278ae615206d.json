@@ -1,0 +1,45 @@
+{
+  "runId": "1ca05e71-54d1-40d5-90dc-278ae615206d",
+  "workspace": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1ca05e71-54d1-40d5-90dc-278ae615206d",
+  "inputFingerprint": "943d8bab23327f60c91770e0af5f4438132559615489f3223e1d0ebeec69b081",
+  "runtime": "v22.22.1",
+  "stages": [
+    {
+      "name": "extension-host-webview",
+      "command": [
+        "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+        "/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "build",
+        "--prefix",
+        "vscode-plugin"
+      ],
+      "log": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/builds-1ca05e71-54d1-40d5-90dc-278ae615206d/extension-host-webview.log",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "name": "extension-bundle",
+      "command": [
+        "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+        "/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "bundle",
+        "--prefix",
+        "vscode-plugin"
+      ],
+      "log": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/builds-1ca05e71-54d1-40d5-90dc-278ae615206d/extension-bundle.log",
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "installed": false,
+  "authoringEnabled": false
+}

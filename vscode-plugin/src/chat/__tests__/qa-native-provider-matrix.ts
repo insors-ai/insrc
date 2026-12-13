@@ -30,11 +30,25 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
  const root=join(process.env['INSRC_QA_'+task+'_EVIDENCE_DIR']??('docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/'+task),'run-'+randomUUID());mkdirSync(root,{recursive:true});
  type H=Awaited<ReturnType<typeof nativeQualificationHarness>>;
  const options=(name:string)=>({provider,kind:'native' as const,...(provider==='codex'?{model:'gpt-6.1-sol',effort:'high'}:{}),evidencePath:join(root,name+'.json')});
- const prompt=(id:string=nativeRequest.id)=>'This is an isolated chat qualification. Do not use tools, read files, or change permissions/configuration. Output exactly this question envelope, then end your turn. The opening and closing delimiter must each contain exactly three backticks; do not wrap it in another fence. On receiving a structured Q&A response, reply with exactly NATIVE_ACK:<kind>:<resolutionId> where <kind> is response.outcome.kind and <resolutionId> is response.resolutionId from the received envelope. For that subsequent acknowledgement only, use no quotes, Markdown fence or additional text. An ordinary correction says what marker to echo.\n```insrc:qa\n'+JSON.stringify({...nativeRequest,id})+'\n```';
+ // Fresh restart contexts receive the canonical request but do not inherit the
+ // original producer prompt. Keep the fixture-only receipt instruction there.
+ const request=(id:string=nativeRequest.id)=>({...nativeRequest,id,description:'Isolated qualification fixture. When receiving insrc:qa-response for this request, reply only NATIVE_ACK:<kind>:<resolutionId>, using response.outcome.kind and response.resolutionId. Do not issue another question group. For an ordinary follow-up, echo only its requested marker.'});
+ const prompt=(id:string=nativeRequest.id)=>'This is an isolated chat qualification. Do not use tools, read files, or change permissions/configuration. Output exactly this question envelope, then end your turn. The opening and closing delimiter must each contain exactly three backticks; do not wrap it in another fence. On receiving a structured Q&A response, reply with exactly NATIVE_ACK:<kind>:<resolutionId> where <kind> is response.outcome.kind and <resolutionId> is response.resolutionId from the received envelope. For that subsequent acknowledgement only, use no quotes, Markdown fence or additional text. An ordinary correction says what marker to echo.\n```insrc:qa\n'+JSON.stringify(request(id))+'\n```';
  async function pending(h:H,id:string=nativeRequest.id){
-  const r=await h.pending();assert.deepEqual(r.request,{...nativeRequest,id});return r;
+  const r=await h.pending();assert.deepEqual(r.request,request(id));return r;
  }
- async function closed(h:H,count:number){await h.wait(()=>h.evidence.processes.length===count&&h.evidence.processes.every((p:any)=>p.state==='departed')&&h.evidence.requests.every((r:any)=>r.terminalOk===true),'native-terminals-or-closure-unavailable');}
+ async function expectedRecord(h:H,expected:QaRecord){
+  const r=await h.record();
+  if(r?.phase==='pending'&&qaMetadataJson(r.identity)!==qaMetadataJson(expected.identity)){
+   h.evidence.status='blocked';h.evidence.blockedReason='unexpected-native-followup-question';
+   throw new NativeQualificationBlocked('unexpected-native-followup-question');
+  }
+  return r;
+ }
+ async function delivered(h:H,expected:QaRecord,state:'completed'|'skipped'){
+  await h.wait(async()=>(await expectedRecord(h,expected))?.delivery?.state===state,'native-explicit-delivery-not-completed');
+ }
+ async function closed(h:H,count:number,expected:QaRecord){await h.wait(async()=>{await expectedRecord(h,expected);return h.evidence.processes.length===count&&h.evidence.processes.every((p:any)=>p.state==='departed')&&h.evidence.requests.every((r:any)=>r.terminalOk===true);},'native-terminals-or-closure-unavailable');}
  /** Inspect only the newly captured native session's own CLI transcript. Never
   * read another session or copy answer/auth bodies into review evidence. */
  async function nativeUsers(h:H,id:string,expectedCommandHash?:string){
@@ -89,10 +103,10 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
     h.submit(prompt());const first=await pending(h);const nativeId=h.evidence.events.find((e:any)=>e.kind==='done'&&e.ok)?.nativeSessionId;assert.ok(nativeId);
     const generation=h.generation;h.disconnect();h.reattach();await h.wait(()=>h.generation>generation,'native-native-reattach-unavailable');assert.deepEqual((await h.record())!.request,first.request);
     const marker='NATIVE_CORRECTION_'+randomUUID();h.submit('Reply exactly '+marker);await pause(100);assert.equal(h.evidence.processes.length,1,'pending group gates ordinary native dispatch');
-    await h.resolve(response(kind));await h.wait(async()=>(await h.record())?.delivery?.state==='completed','native-outcome-not-completed');await closed(h,3);
+    await h.resolve(response(kind));await delivered(h,first,'completed');await closed(h,3,first);
     const record=(await h.record())!;assert.equal(record.terminal!.response.outcome.kind,kind);assert.equal(h.evidence.decisions.length,0);assert.equal(await receipt(h,record,nativeId,marker),1);await acknowledge(h,record,1);
     assert.equal(h.evidence.requests[1].resume.nativeSessionId,nativeId);assert.equal(h.evidence.requests[2].resume.nativeSessionId,nativeId);
-    const terminalHash=sha(JSON.stringify(record.terminal));const secondId='NativeSecond';h.submit(prompt(secondId));await pending(h,secondId);await h.resolve({kind:'cancelled'});await h.wait(async()=>(await h.record())?.delivery?.state==='completed','native-second-group-not-completed');await closed(h,5);
+    const terminalHash=sha(JSON.stringify(record.terminal));const secondId='NativeSecond';h.submit(prompt(secondId));const second=await pending(h,secondId);await h.resolve({kind:'cancelled'});await delivered(h,second,'completed');await closed(h,5,second);
     const history=await h.sessions.qa!.inspect!({repoKey:record.identity.repoKey,sessionId:h.sessionId});assert.equal(history.records.length,2);assert.equal(sha(JSON.stringify(history.records[0]!.terminal)),terminalHash);assert.equal(await receipt(h,history.records[1]!,nativeId),1);
     h.evidence.matrixAssertions={outcome:kind,secondGroup:true,immutableFirstTerminal:true,exactNativeInput:true,independentPermissions:true};
    }finally{await h.close();}
@@ -105,7 +119,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
    try{
     h.submit(prompt());const first=await pending(h),originalId=h.evidence.events.find((e:any)=>e.kind==='done'&&e.ok)?.nativeSessionId;assert.ok(originalId);
     const marker='NATIVE_RECOVERED_'+randomUUID();h.submit('Reply exactly '+marker);
-    if(action==='cancel-request'){await h.recover(action);await h.wait(async()=>(await h.record())?.delivery?.state==='completed','native-request-cancel-not-delivered');await closed(h,3);assert.equal((await h.record())!.terminal!.response.outcome.kind,'cancelled');assert.equal(await receipt(h,(await h.record())!,originalId,marker),1);}
+    if(action==='cancel-request'){await h.recover(action);await delivered(h,first,'completed');await closed(h,3,first);assert.equal((await h.record())!.terminal!.response.outcome.kind,'cancelled');assert.equal(await receipt(h,(await h.record())!,originalId,marker),1);}
     else {
      await h.resolve({kind:'cancelled'});await h.wait(()=>h.evidence.processes.length===2,'native-owned-delivery-not-launched');
      assert.equal(h.evidence.processes[1].state,'live','Stop requires a live owned CLI');const generation=h.generation;h.disconnect();h.reattach();await h.wait(()=>h.generation>generation,'native-live-reattach-unavailable');assert.equal(h.evidence.processes.length,2);
@@ -115,8 +129,8 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
      const prior=(await h.record())!;const baseline=await receipt(h,prior,originalId);await pause(100);assert.equal(await receipt(h,prior,originalId),baseline,'no automatic input repetition after Stop');
      const oldControl=h.queue.qaControls?.read(h.sessionId)?.token.recoveryId;await h.recover(action);await h.wait(()=>{const c=h.queue.qaControls?.read(h.sessionId);if(c?.token.recoveryId===oldControl)return false;if(c?.phase==='failed'||c?.phase==='unknown')throw new NativeQualificationBlocked('native-recovery-control-'+c.phase);return!!c;},'native-recovery-control-not-admitted',15_000);
      if(action==='restart-session'){await h.wait(()=>{const c=h.queue.qaControls?.read(h.sessionId);if(c?.phase==='failed'||c?.phase==='unknown')throw new NativeQualificationBlocked('native-restart-'+c.phase);return c?.phase==='settled';},'native-restart-native-receipt-unavailable');assert.equal(h.evidence.processes.length,3);await h.recover('retry-delivery');}
-     await h.wait(async()=>(await h.record())?.delivery?.state===(action==='skip-delivery'?'skipped':'completed'),'native-explicit-recovery-not-completed');
-     const count=action==='skip-delivery'?3:action==='restart-session'?5:4;await h.wait(()=>h.evidence.processes.length===count&&h.evidence.processes.every((p:any)=>p.state==='departed')&&h.evidence.requests.at(-1)?.terminalOk===true,'native-recovery-marker-not-closed');
+     await delivered(h,first,action==='skip-delivery'?'skipped':'completed');
+     const count=action==='skip-delivery'?3:action==='restart-session'?5:4;await h.wait(async()=>{await expectedRecord(h,first);return h.evidence.processes.length===count&&h.evidence.processes.every((p:any)=>p.state==='departed')&&h.evidence.requests.at(-1)?.terminalOk===true;},'native-recovery-marker-not-closed');
      const latest=(await h.record())!;assert.equal(sha(JSON.stringify(latest.terminal)),immutable);
      const last=h.evidence.requests.at(-1),destinationId=last.resume.nativeSessionId;
      if(action==='skip-delivery'){assert.equal(destinationId,originalId);assert.equal(await receipt(h,latest,originalId),baseline);}

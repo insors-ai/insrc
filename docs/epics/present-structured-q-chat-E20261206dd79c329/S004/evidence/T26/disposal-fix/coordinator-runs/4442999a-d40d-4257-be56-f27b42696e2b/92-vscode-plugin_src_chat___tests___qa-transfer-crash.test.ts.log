@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: native recovery transfer crashes preserve messages and destination attachment custody
+ok 1 - native recovery transfer crashes preserve messages and destination attachment custody
+  ---
+  duration_ms: 92940.054222
+  type: 'test'
+  ...
+# Subtest: transfer staging pins and cleanup survive source retention races
+ok 2 - transfer staging pins and cleanup survive source retention races
+  ---
+  duration_ms: 6275.228838
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99690.040821

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: native QA controls cover all configurations and immutable terminal summaries
+ok 1 - native QA controls cover all configurations and immutable terminal summaries
+  ---
+  duration_ms: 10.952819
+  type: 'test'
+  ...
+# Subtest: labelled tabs icon actions and escaped text preserve keyboard and theme semantics
+ok 2 - labelled tabs icon actions and escaped text preserve keyboard and theme semantics
+  ---
+  duration_ms: 1.613809
+  type: 'test'
+  ...
+# Subtest: dirty overlays survive delayed lost duplicate and foreign acknowledgements
+ok 3 - dirty overlays survive delayed lost duplicate and foreign acknowledgements
+  ---
+  duration_ms: 279.33135
+  type: 'test'
+  ...
+# Subtest: submit flushes final edits while reject and cancel fence refused drafts
+ok 4 - submit flushes final edits while reject and cancel fence refused drafts
+  ---
+  duration_ms: 135.223948
+  type: 'test'
+  ...
+# Subtest: stable updates preserve composition caret navigation and explicit recovery
+ok 5 - stable updates preserve composition caret navigation and explicit recovery
+  ---
+  duration_ms: 110.187692
+  type: 'test'
+  ...
+# Subtest: settled storage refusals release declines while unknown writes remain fenced
+ok 6 - settled storage refusals release declines while unknown writes remain fenced
+  ---
+  duration_ms: 73.181546
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 727.802292

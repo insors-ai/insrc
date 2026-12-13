@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: generic stale and forged session saves cannot replace canonical Q&A
+ok 1 - generic stale and forged session saves cannot replace canonical Q&A
+  ---
+  duration_ms: 49.473849
+  type: 'test'
+  ...
+# Subtest: Q&A retention repair replay and metadata writes preserve state and durability
+ok 2 - Q&A retention repair replay and metadata writes preserve state and durability
+  ---
+  duration_ms: 32.254587
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 716.106792

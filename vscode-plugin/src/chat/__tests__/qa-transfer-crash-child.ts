@@ -1,7 +1,7 @@
 /** T18 owns every path/process. Wrappers witness actual native I/O and SQL. */
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { writeSync, readFileSync, writeFileSync, existsSync, statSync, unlinkSync } from 'node:fs';
+import { writeSync, readFileSync, writeFileSync, existsSync, statSync, unlinkSync, renameSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { qaQueueFixture } from './qa-queue-fixture.js';
@@ -61,11 +61,18 @@ if (input.mode === 'cold') {
   let armed = false, operation = '', transaction = false, fired = false;
   let m: any, metadata = '';
   const stop = new Int32Array(new SharedArrayBuffer(4));
+  // The parent may still read the admitted snapshot while this actor advances.
+  // Publish complete observation bytes; these are not product fault targets.
+  const saveMetadata = () => {
+    const temporary = metadata + '.next';
+    writeFileSync(temporary, JSON.stringify(m), { flag: 'wx' });
+    renameSync(temporary, metadata);
+  };
   const checkpoint = (point: string) => {
     if (!armed || fired || point !== input.point) return;
-    fired = true; m.reached = point; m.insideTransaction = transaction; writeFileSync(metadata, JSON.stringify(m)); status({ reached: point, metadata, insideTransaction: transaction });
+    fired = true; m.reached = point; m.insideTransaction = transaction; saveMetadata(); status({ reached: point, metadata, insideTransaction: transaction });
     if (input.fault) throw Error('Reached T18 I/O fault: ' + point);
-    if (input.pause) { while (!existsSync(m.release)) Atomics.wait(stop, 0, 0, 5); if (existsSync(m.claimRequest)) { const other = createChatQueueStore({ ...f.deps, qa: {} }); try { assert.ok(other.acknowledge(m.rows[0].seq, claim), 'actual originating owner claims through an independent SQLite handle'); m.independentClaim = true; writeFileSync(metadata, JSON.stringify(m)); } finally { other.close(); } } } else Atomics.wait(stop, 0, 0);
+    if (input.pause) { while (!existsSync(m.release)) Atomics.wait(stop, 0, 0, 5); if (existsSync(m.claimRequest)) { const other = createChatQueueStore({ ...f.deps, qa: {} }); try { assert.ok(other.acknowledge(m.rows[0].seq, claim), 'actual originating owner claims through an independent SQLite handle'); m.independentClaim = true; saveMetadata(); } finally { other.close(); } } } else Atomics.wait(stop, 0, 0);
   };
   const database = (db: SqliteDatabase): SqliteDatabase => ({
     close() { db.close(); }, function(n, f) { db.function!(n, f); },
@@ -90,7 +97,7 @@ if (input.mode === 'cold') {
   const sourceHead = sessionPaths(f.fallbackRoot, 'source').head;
   m = { dir: f.dir, home: f.home, workspaceRoot: f.workspaceRoot, globalStorageRoot: f.globalStorageRoot, path: f.path, sessionRoot: f.fallbackRoot, lockRoot: join(f.home, 'chat-file-locks'), attachmentRoot: join(f.home, 'chat-attachments'), refs, rows, command, sourceHead, sourceHeadHash: hash(sourceHead), sourceHashes: refs.map(r => hash(r.path)), inserts: 0, deletes: 0, release: join(f.dir, 'release-t18'), claimRequest: join(f.dir, 'claim-request') };
   metadata = join(f.dir, 't18-metadata.json');
-  const transfer = { ...queue.qaTransfers!, reserve(...a: Parameters<NonNullable<typeof queue.qaTransfers>['reserve']>) { operation = 'reservation'; const r = queue.qaTransfers!.reserve(...a); operation = ''; if (r) { m.destination = r.destinationSessionId; writeFileSync(metadata, JSON.stringify(m)); } checkpoint('reservation:returned'); return r; }, commit(...a: Parameters<NonNullable<typeof queue.qaTransfers>['commit']>) { checkpoint('transfer:verified'); operation = 'transfer'; const r = queue.qaTransfers!.commit(...a); operation = ''; checkpoint('transfer:receipt-returned'); return r; } };
+  const transfer = { ...queue.qaTransfers!, reserve(...a: Parameters<NonNullable<typeof queue.qaTransfers>['reserve']>) { operation = 'reservation'; const r = queue.qaTransfers!.reserve(...a); operation = ''; if (r) { m.destination = r.destinationSessionId; saveMetadata(); } checkpoint('reservation:returned'); return r; }, commit(...a: Parameters<NonNullable<typeof queue.qaTransfers>['commit']>) { checkpoint('transfer:verified'); operation = 'transfer'; const r = queue.qaTransfers!.commit(...a); operation = ''; checkpoint('transfer:receipt-returned'); return r; } };
   const originalOpen = nativeQaTransferIo.open;
   const writes = new Map<string, number>();
   nativeQaTransferIo.open = (async (...args: Parameters<typeof originalOpen>) => {
@@ -112,7 +119,7 @@ if (input.mode === 'cold') {
   const host = createChatPanelHost({ createPanel: () => channel, providers, store: sessions, qaRepoKey: basename(f.path, '.sqlite'), cwd: () => f.workspaceRoot, queue: runner => createSessionQueueWorker({ store: { ...queue, qaTransfers: transfer }, claim, runner, now: () => Date.now(), timers: { setTimeout: () => 0, clearTimeout() {} }, qaAdmission: { intent: () => undefined, capability: sessions.qa! } }) });
   try {
     host.open(); listener?.({ v: 1, payload: { type: 'open-chat', chatId: 'source' } }); assert.equal(current, 'source');
-    m.sourceHeadHash = hash(sourceHead); writeFileSync(metadata, JSON.stringify(m)); status({ admitted: true, metadata }); armed = true;
+    m.sourceHeadHash = hash(sourceHead); saveMetadata(); status({ admitted: true, metadata }); armed = true;
     const work = host.recoverQueuedChat({ repoKey: basename(f.path, '.sqlite'), sessionId: 'source', viewGeneration: generation, recoveryId: command.recoveryId, selected });
     if (input.mode === 'new-view') listener?.({ v: 1, payload: { type: 'new-chat', provider: 'codex' } });
     const result = await work; assert.equal(calls, 0); if (input.mode === 'new-view') assert.notEqual(current, result?.destinationSessionId);

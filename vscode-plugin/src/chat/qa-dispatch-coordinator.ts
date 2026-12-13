@@ -172,6 +172,7 @@ export function createQaDispatcher(deps: {
     if (disposed) return;
     for (const identity of ledger.eligible()) {
       const head = await observeQaOutcome(capability, identity), record = readQaHeadObservation(head)?.record;
+      if (disposed) return; // Disposal may race the asynchronous head inspection.
       if (!record?.terminal) continue;
       const key = qaOutcomeKey(identity, record.terminal.resolutionId); if (actors.has(key)) continue;
       const prior = outcomes.read(key);

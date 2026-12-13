@@ -1,0 +1,4 @@
+
+> insrc-vscode@0.5.24 sync-assets
+> node ../scripts/sync-client-runtime-assets.mjs vscode
+

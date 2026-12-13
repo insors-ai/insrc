@@ -793,15 +793,19 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
       if (poll !== undefined) timers.clearTimeout(poll);
       listeners.clear();
       // Closing a host drops its observer, not accepted native recovery work.
-      // Keep only the recovery lane alive so a forwarded Stop can still reach
-      // the actual owner; ordinary queue admission stays disposed.
+      // Retain accepted dispatch and recovery, never ordinary admission. The
+      // disposed dispatcher reconciles its actors without claiming new work.
+      const unsettled = () => dispatcher?.running() || recoveryBridge?.running() || store.qaSourceRecovery?.running(claim);
       const drain = () => {
         try {
-          if (!recoveryBridge?.running() && !store.qaSourceRecovery?.running(claim)) return;
+          if (!unsettled()) return;
+          // A held canonical publication must not block forwarded recovery/Stop.
+          // pump retains and deduplicates its own in-flight reconciliation.
+          void dispatcher?.pump().catch(error => log?.warn(`[chat-queue] Disposed Q&A reconciliation retained its barrier: ${errText(error)}`));
           void (async () => {
             await recoveryBridge?.pump();
             if (deps.qaAdmission) await store.qaSourceRecovery?.pump(claim, deps.qaAdmission.capability);
-          })().catch(() => {}).finally(() => { try { if (recoveryBridge?.running() || store.qaSourceRecovery?.running(claim)) timers.setTimeout(drain, ACTIVE_POLL_MS); } catch { /* persisted occupancy is retained */ } });
+          })().catch(() => {}).finally(() => { try { if (unsettled()) timers.setTimeout(drain, ACTIVE_POLL_MS); } catch { /* persisted occupancy is retained */ } });
         } catch { /* unavailable storage does not release any persisted work */ }
       };
       drain();

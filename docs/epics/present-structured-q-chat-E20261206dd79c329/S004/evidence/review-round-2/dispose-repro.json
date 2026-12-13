@@ -1,0 +1,51 @@
+{
+  "diagnosticOnly": true,
+  "confirmsDefect": true,
+  "calls": 1,
+  "actualNativeExited": true,
+  "terminalRecorded": true,
+  "before": {
+    "attemptId": "d1f0f6ff-aef0-424e-a4df-e560f87eb4ca",
+    "continuationTurnId": "qa-outcome-beda1544-d48b-451f-a35e-55d4a333189f",
+    "pid": 29,
+    "resolutionId": "decision",
+    "startedAt": 41203490,
+    "state": "running"
+  },
+  "afterDispose": {
+    "attemptId": "d1f0f6ff-aef0-424e-a4df-e560f87eb4ca",
+    "continuationTurnId": "qa-outcome-beda1544-d48b-451f-a35e-55d4a333189f",
+    "pid": 29,
+    "resolutionId": "decision",
+    "startedAt": 41203490,
+    "state": "running"
+  },
+  "afterReplacement": {
+    "attemptId": "d1f0f6ff-aef0-424e-a4df-e560f87eb4ca",
+    "continuationTurnId": "qa-outcome-beda1544-d48b-451f-a35e-55d4a333189f",
+    "pid": 29,
+    "resolutionId": "decision",
+    "startedAt": 41203490,
+    "state": "running"
+  },
+  "gate": {
+    "sessionId": "chat",
+    "stage": "delivery",
+    "originTurnId": "origin",
+    "producerEpoch": "d9087779-6928-4cdb-bf11-6928d738b33b",
+    "providerBindingHash": "b3feda898928e80d581fd8e2422345d1545501cb774b58d2068947589a94986d",
+    "identity": {
+      "originTurnId": "origin",
+      "repoKey": "e49cade17d555e50",
+      "requestHash": "78c25723cb8b9057e8c8c70c72ea49265fec4757f6fe5674021030e1dcc546d6",
+      "requestId": "request",
+      "sessionId": "chat"
+    },
+    "hasCandidate": false
+  },
+  "internalLeases": [
+    {
+      "sessionId": "chat"
+    }
+  ]
+}

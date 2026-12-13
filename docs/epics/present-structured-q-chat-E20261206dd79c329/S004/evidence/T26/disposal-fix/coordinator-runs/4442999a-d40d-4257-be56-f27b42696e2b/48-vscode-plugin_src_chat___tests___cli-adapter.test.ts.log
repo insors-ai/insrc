@@ -1,0 +1,736 @@
+TAP version 13
+# Subtest: claude: text turn maps to status + assistant-delta(s) + done(ok)
+ok 1 - claude: text turn maps to status + assistant-delta(s) + done(ok)
+  ---
+  duration_ms: 2.533576
+  type: 'test'
+  ...
+# Subtest: claude: tool_use maps to tool-call (with mcp parse) and file-edit with a hunk diff
+ok 2 - claude: tool_use maps to tool-call (with mcp parse) and file-edit with a hunk diff
+  ---
+  duration_ms: 0.439567
+  type: 'test'
+  ...
+# Subtest: claude: is_error result maps to done(ok:false)
+ok 3 - claude: is_error result maps to done(ok:false)
+  ---
+  duration_ms: 0.190093
+  type: 'test'
+  ...
+# Subtest: nothing is yielded after the terminal event, even if the stream continues
+ok 4 - nothing is yielded after the terminal event, even if the stream continues
+  ---
+  duration_ms: 0.391528
+  type: 'test'
+  ...
+# Subtest: codex: item.completed + turn.completed maps to assistant-delta + done(ok)
+ok 5 - codex: item.completed + turn.completed maps to assistant-delta + done(ok)
+  ---
+  duration_ms: 0.642494
+  type: 'test'
+  ...
+# Subtest: an in-stream error is terminal: nothing (incl. a second done) is yielded after it
+ok 6 - an in-stream error is terminal: nothing (incl. a second done) is yielded after it
+  ---
+  duration_ms: 0.254152
+  type: 'test'
+  ...
+# Subtest: a stdout stream error surfaces as a terminal error event (never throws/rejects)
+ok 7 - a stdout stream error surfaces as a terminal error event (never throws/rejects)
+  ---
+  duration_ms: 0.461287
+  type: 'test'
+  ...
+# Subtest: abandoning the stream early kills the subprocess (no orphan)
+ok 8 - abandoning the stream early kills the subprocess (no orphan)
+  ---
+  duration_ms: 0.171188
+  type: 'test'
+  ...
+# Subtest: the terminal done carries the captured native session id (resume handle for S005)
+ok 9 - the terminal done carries the captured native session id (resume handle for S005)
+  ---
+  duration_ms: 0.337026
+  type: 'test'
+  ...
+# Subtest: error path 1: spawn throws synchronously -> terminal error event (never rejects)
+ok 10 - error path 1: spawn throws synchronously -> terminal error event (never rejects)
+  ---
+  duration_ms: 0.295328
+  type: 'test'
+  ...
+# Subtest: error path 2: ENOENT spawn error -> terminal error naming the missing CLI
+ok 11 - error path 2: ENOENT spawn error -> terminal error naming the missing CLI
+  ---
+  duration_ms: 0.154277
+  type: 'test'
+  ...
+# Subtest: error path 3: non-zero exit with no terminal event -> error carrying the stderr tail
+ok 12 - error path 3: non-zero exit with no terminal event -> error carrying the stderr tail
+  ---
+  duration_ms: 0.292463
+  type: 'test'
+  ...
+# Subtest: error path 4: an auth-failure stderr -> a re-login error message
+ok 13 - error path 4: an auth-failure stderr -> a re-login error message
+  ---
+  duration_ms: 0.200252
+  type: 'test'
+  ...
+# Subtest: error path 5: an unparseable stream line is skipped+warned, not fatal
+ok 14 - error path 5: an unparseable stream line is skipped+warned, not fatal
+  ---
+  duration_ms: 0.233023
+  type: 'test'
+  ...
+# Subtest: cancel(): kills the in-flight subprocess and yields a terminal done(ok:false)
+ok 15 - cancel(): kills the in-flight subprocess and yields a terminal done(ok:false)
+  ---
+  duration_ms: 0.33909
+  type: 'test'
+  ...
+# Subtest: run() ends at the first done event without killing the process, and onSpawn hands over pid, exit and stop
+ok 16 - run() ends at the first done event without killing the process, and onSpawn hands over pid, exit and stop
+  ---
+  duration_ms: 8.170667
+  type: 'test'
+  ...
+# Subtest: cancel() stops the process group and resolves only after the exit; the real spawner starts the CLI detached in its own group
+ok 17 - cancel() stops the process group and resolves only after the exit; the real spawner starts the CLI detached in its own group
+  ---
+  duration_ms: 35.512848
+  type: 'test'
+  ...
+# Subtest: after run() returns at done, decide() still reaches the live process, and the live entry is dropped only when the exit settles
+ok 18 - after run() returns at done, decide() still reaches the live process, and the live entry is dropped only when the exit settles
+  ---
+  duration_ms: 0.816607
+  type: 'test'
+  ...
+# Subtest: cancel(): unknown/finished turnId is a no-op (idempotent, no throw)
+ok 19 - cancel(): unknown/finished turnId is a no-op (idempotent, no throw)
+  ---
+  duration_ms: 0.225308
+  type: 'test'
+  ...
+# Subtest: capabilities.resume is true for both providers; a resume request passes the native flag
+ok 20 - capabilities.resume is true for both providers; a resume request passes the native flag
+  ---
+  duration_ms: 0.180776
+  type: 'test'
+  ...
+# Subtest: ProviderRegistry.available lists only installed agentic CLIs (never Ollama)
+ok 21 - ProviderRegistry.available lists only installed agentic CLIs (never Ollama)
+  ---
+  duration_ms: 0.074699
+  type: 'test'
+  ...
+# Subtest: ProviderRegistry.get() on an absent provider throws unknown-provider
+ok 22 - ProviderRegistry.get() on an absent provider throws unknown-provider
+  ---
+  duration_ms: 0.218907
+  type: 'test'
+  ...
+# Subtest: claude: a Bash tool_use sets ToolCallEvent.command from input.command
+ok 23 - claude: a Bash tool_use sets ToolCallEvent.command from input.command
+  ---
+  duration_ms: 0.224026
+  type: 'test'
+  ...
+# Subtest: claude: a command-less tool_use omits command (renders as the tool name, k2)
+ok 24 - claude: a command-less tool_use omits command (renders as the tool name, k2)
+  ---
+  duration_ms: 0.147414
+  type: 'test'
+  ...
+# Subtest: the Claude mapper sets present on an insrc_present tool call from its input and leaves it off every other tool call
+ok 25 - the Claude mapper sets present on an insrc_present tool call from its input and leaves it off every other tool call
+  ---
+  duration_ms: 0.586449
+  type: 'test'
+  ...
+# Subtest: an input that is not a list of at most twenty non-empty strings leaves present absent
+ok 26 - an input that is not a list of at most twenty non-empty strings leaves present absent
+  ---
+  duration_ms: 0.833338
+  type: 'test'
+  ...
+# Subtest: the pinned real Codex capture maps to exactly one tool-call event with present set to the declared documents, from the completed mcp_tool_call item and not the started one
+ok 27 - the pinned real Codex capture maps to exactly one tool-call event with present set to the declared documents, from the completed mcp_tool_call item and not the started one
+  ---
+  duration_ms: 0.417936
+  type: 'test'
+  ...
+# Subtest: a Codex mcp_tool_call insrc_present item with status failed still sets present
+ok 28 - a Codex mcp_tool_call insrc_present item with status failed still sets present
+  ---
+  duration_ms: 0.211593
+  type: 'test'
+  ...
+# Subtest: a Codex mcp_tool_call for another tool, a server-qualified tool name, or string arguments sets no present, and command_execution and tool_call items map as before
+ok 29 - a Codex mcp_tool_call for another tool, a server-qualified tool name, or string arguments sets no present, and command_execution and tool_call items map as before
+  ---
+  duration_ms: 0.590958
+  type: 'test'
+  ...
+# Subtest: codex: a command_execution item sets command from item.command
+ok 30 - codex: a command_execution item sets command from item.command
+  ---
+  duration_ms: 0.126134
+  type: 'test'
+  ...
+# Subtest: codex: a tool_call item without a command omits command (k2)
+ok 31 - codex: a tool_call item without a command omits command (k2)
+  ---
+  duration_ms: 0.116957
+  type: 'test'
+  ...
+# Subtest: claude: a tool_result user message emits a tool-result with the command correlated from the preceding tool_use
+ok 32 - claude: a tool_result user message emits a tool-result with the command correlated from the preceding tool_use
+  ---
+  duration_ms: 0.186195
+  type: 'test'
+  ...
+# Subtest: claude: a tool_result with array content is coerced to a joined string; no correlation -> command omitted
+ok 33 - claude: a tool_result with array content is coerced to a joined string; no correlation -> command omitted
+  ---
+  duration_ms: 0.162141
+  type: 'test'
+  ...
+# Subtest: claude: a tool_result with empty content still emits a tool-result (empty output)
+ok 34 - claude: a tool_result with empty content still emits a tool-result (empty output)
+  ---
+  duration_ms: 0.189352
+  type: 'test'
+  ...
+# Subtest: claude: a user message with no tool_result blocks yields no tool-result (byte-identical -> [])
+ok 35 - claude: a user message with no tool_result blocks yields no tool-result (byte-identical -> [])
+  ---
+  duration_ms: 0.162902
+  type: 'test'
+  ...
+# Subtest: codex: a completed command_execution with output emits both a tool-call and a tool-result
+ok 36 - codex: a completed command_execution with output emits both a tool-call and a tool-result
+  ---
+  duration_ms: 0.14515
+  type: 'test'
+  ...
+# Subtest: codex: a completed command_execution WITHOUT output emits only the tool-call (byte-identical, k2)
+ok 37 - codex: a completed command_execution WITHOUT output emits only the tool-call (byte-identical, k2)
+  ---
+  duration_ms: 0.122627
+  type: 'test'
+  ...
+# Subtest: deriveChatTitle: concatenates the assistant text of the one-shot (no resume passed)
+ok 38 - deriveChatTitle: concatenates the assistant text of the one-shot (no resume passed)
+  ---
+  duration_ms: 0.343217
+  type: 'test'
+  ...
+# Subtest: deriveChatTitle: a hung provider is cancel()led at the timeout -> undefined (does not stall)
+ok 39 - deriveChatTitle: a hung provider is cancel()led at the timeout -> undefined (does not stall)
+  ---
+  duration_ms: 40.298728
+  type: 'test'
+  ...
+# Subtest: deriveChatTitle: an error event -> undefined; an unknown provider -> undefined
+ok 40 - deriveChatTitle: an error event -> undefined; an unknown provider -> undefined
+  ---
+  duration_ms: 0.141923
+  type: 'test'
+  ...
+# Subtest: S004 t3: the fake spawner records write() calls on the spawned proc (decision-relay seam)
+ok 41 - S004 t3: the fake spawner records write() calls on the spawned proc (decision-relay seam)
+  ---
+  duration_ms: 0.081913
+  type: 'test'
+  ...
+# Subtest: Claude requires writable stdin for correlated input and reports its absence
+ok 42 - Claude requires writable stdin for correlated input and reports its absence
+  ---
+  duration_ms: 0.197597
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): claude buildArgs — the merged mode maps to the right flags (manual/edit-auto/auto)
+ok 43 - S001 (bugfix): claude buildArgs — the merged mode maps to the right flags (manual/edit-auto/auto)
+  ---
+  duration_ms: 0.48973
+  type: 'test'
+  ...
+# Subtest: S004 t4: codex buildArgs — undefined/review keep today argv; auto adds --dangerously-bypass-approvals-and-sandbox
+ok 44 - S004 t4: codex buildArgs — undefined/review keep today argv; auto adds --dangerously-bypass-approvals-and-sandbox
+  ---
+  duration_ms: 0.332368
+  type: 'test'
+  ...
+# Subtest: vibe: streaming text turn maps to assistant-deltas + a synthesized done(ok) carrying the sessionId
+ok 45 - vibe: streaming text turn maps to assistant-deltas + a synthesized done(ok) carrying the sessionId
+  ---
+  duration_ms: 1.592478
+  type: 'test'
+  ...
+# Subtest: vibe: tool_call (arguments_json string) maps to tool-call with command + mcp present; tool_result correlates the command
+ok 46 - vibe: tool_call (arguments_json string) maps to tool-call with command + mcp present; tool_result correlates the command
+  ---
+  duration_ms: 0.524314
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t2 — a native top-level "effect" row (direct-spawn, no worker bridge) decodes to tool-call + tool-result, same as the worker-bridged message/tool_call shape
+ok 47 - vibe: s3/t2 — a native top-level "effect" row (direct-spawn, no worker bridge) decodes to tool-call + tool-result, same as the worker-bridged message/tool_call shape
+  ---
+  duration_ms: 0.577332
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t2 — ac4 LIVE naming parity: a tool-activity row captured verbatim from the installed vibe 3.1.4 binary decodes with the real mcp_insrc.insrc_schema identity
+ok 48 - vibe: s3/t2 — ac4 LIVE naming parity: a tool-activity row captured verbatim from the installed vibe 3.1.4 binary decodes with the real mcp_insrc.insrc_schema identity
+  ---
+  duration_ms: 0.445648
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t2 — parseVibeMcpTool delegates to VibeMcpNaming.fromStreamedName, not an independent parser (ac4)
+ok 49 - vibe: s3/t2 — parseVibeMcpTool delegates to VibeMcpNaming.fromStreamedName, not an independent parser (ac4)
+  ---
+  duration_ms: 0.101959
+  type: 'test'
+  ...
+# Subtest: vibe: argv — resume, --add-dir, and the permission-mode flags
+ok 50 - vibe: argv — resume, --add-dir, and the permission-mode flags
+  ---
+  duration_ms: 0.962918
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t3 — unit: vibeMapper.buildArgs(req, outputDir) produces byte-identical argv to buildArgv itself for the same request
+ok 51 - vibe: s3/t3 — unit: vibeMapper.buildArgs(req, outputDir) produces byte-identical argv to buildArgv itself for the same request
+  ---
+  duration_ms: 0.208317
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t3 — unit: vibeMapper.inputIsPrompt is false
+ok 52 - vibe: s3/t3 — unit: vibeMapper.inputIsPrompt is false
+  ---
+  duration_ms: 0.032951
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t3 — integration: the prompt travels via stdin, not argv (carried from round 3)
+ok 53 - vibe: s3/t3 — integration: the prompt travels via stdin, not argv (carried from round 3)
+  ---
+  duration_ms: 0.826375
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t4 — integration: export-directory lifecycle across success/signal/spawn-failure/abort paths
+ok 54 - vibe: s3/t4 — integration: export-directory lifecycle across success/signal/spawn-failure/abort paths
+  ---
+  duration_ms: 1.080116
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t5 — unit: dispatchState transitions: 'not-sent' before spawn, 'possibly-sent' immediately after spawn succeeds, 'accepted' once a session-identity row is decoded; a subsequent stdin write/end failure does not revert it
+ok 55 - vibe: s3/t5 — unit: dispatchState transitions: 'not-sent' before spawn, 'possibly-sent' immediately after spawn succeeds, 'accepted' once a session-identity row is decoded; a subsequent stdin write/end failure does not revert it
+  ---
+  duration_ms: 0.810555
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t5 — integration: a spawn failure before any child exists is deterministic pre-dispatch-safe
+ok 56 - vibe: s3/t5 — integration: a spawn failure before any child exists is deterministic pre-dispatch-safe
+  ---
+  duration_ms: 0.338469
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t6 — integration: a stdin write/end failure AFTER spawn succeeds is classified replay-unsafe
+ok 57 - vibe: s3/t6 — integration: a stdin write/end failure AFTER spawn succeeds is classified replay-unsafe
+  ---
+  duration_ms: 0.197376
+  type: 'test'
+  ...
+# Subtest: vibe: review r3 (9cc97b3f6) — an early I/O failure (after spawn, before export.json exists) forces the durable marker to replay-unsafe even when a 'finished' export is read back, live and on reattach never disagreeing
+ok 58 - vibe: review r3 (9cc97b3f6) — an early I/O failure (after spawn, before export.json exists) forces the durable marker to replay-unsafe even when a 'finished' export is read back, live and on reattach never disagreeing
+  ---
+  duration_ms: 9.074858
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t7 — unit: readExitEvidence-driven outcome classification: stopReason undefined -> 'ok'; stopReason present -> 'replay-unsafe'; export.json missing/malformed -> 'no-evidence'
+ok 59 - vibe: s3/t7 — unit: readExitEvidence-driven outcome classification: stopReason undefined -> 'ok'; stopReason present -> 'replay-unsafe'; export.json missing/malformed -> 'no-evidence'
+  ---
+  duration_ms: 0.22096
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t7 — integration: a fixture binary exiting cleanly with no stopReason yields vibeOutcome 'ok' (live read)
+ok 60 - vibe: s3/t7 — integration: a fixture binary exiting cleanly with no stopReason yields vibeOutcome 'ok' (live read)
+  ---
+  duration_ms: 22.922691
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t7 — integration: a fixture binary exiting cleanly with a stopReason yields vibeOutcome 'replay-unsafe' despite exit code 0
+ok 61 - vibe: s3/t7 — integration: a fixture binary exiting cleanly with a stopReason yields vibeOutcome 'replay-unsafe' despite exit code 0
+  ---
+  duration_ms: 21.875435
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t7 — the export directory is removed on every exit path, including an error or cancelled turn
+ok 62 - vibe: s3/t7 — the export directory is removed on every exit path, including an error or cancelled turn
+  ---
+  duration_ms: 6.129246
+  type: 'test'
+  ...
+# Subtest: vibe: review r2 (0196de296) — a native type:'error' row (terminates BEFORE proc.exit, so export.json cannot be consulted) still gets a conservative replay-unsafe classification, live and on reattach
+ok 63 - vibe: review r2 (0196de296) — a native type:'error' row (terminates BEFORE proc.exit, so export.json cannot be consulted) still gets a conservative replay-unsafe classification, live and on reattach
+  ---
+  duration_ms: 6.630998
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t9 — unit: endTurn constructing the turn-end marker with the new fields present for vibe and absent for claude/codex
+ok 64 - vibe: s3/t9 — unit: endTurn constructing the turn-end marker with the new fields present for vibe and absent for claude/codex
+  ---
+  duration_ms: 17.127305
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t9+t10 — integration: detach/reattach producing identical classification, clean exit -> 'ok'
+ok 65 - vibe: s3/t9+t10 — integration: detach/reattach producing identical classification, clean exit -> 'ok'
+  ---
+  duration_ms: 34.784765
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t9+t10 — integration: detach/reattach producing identical classification, stopReason exit -> 'replay-unsafe'
+ok 66 - vibe: s3/t9+t10 — integration: detach/reattach producing identical classification, stopReason exit -> 'replay-unsafe'
+  ---
+  duration_ms: 33.900673
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t10 — unit: the follower's missing-result branch for mapper.id==='vibe'
+ok 67 - vibe: s3/t10 — unit: the follower's missing-result branch for mapper.id==='vibe'
+  ---
+  duration_ms: 5.643222
+  type: 'test'
+  ...
+# Subtest: vibe: s3/t10 — integration: host-loss simulation read as replayUnsafe
+ok 68 - vibe: s3/t10 — integration: host-loss simulation read as replayUnsafe
+  ---
+  duration_ms: 1.764407
+  type: 'test'
+  ...
+# Subtest: ProviderRegistry.available lists vibe alongside claude/codex when installed
+ok 69 - ProviderRegistry.available lists vibe alongside claude/codex when installed
+  ---
+  duration_ms: 0.09675
+  type: 'test'
+  ...
+# Subtest: S004 t5: a claude permission line maps to exactly one ApprovalRequestEvent (normalized via aliases)
+ok 70 - S004 t5: a claude permission line maps to exactly one ApprovalRequestEvent (normalized via aliases)
+  ---
+  duration_ms: 0.183541
+  type: 'test'
+  ...
+# Subtest: S004 t5: a codex approval item maps to exactly one ApprovalRequestEvent
+ok 71 - S004 t5: a codex approval item maps to exactly one ApprovalRequestEvent
+  ---
+  duration_ms: 0.166309
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): claude system/permission_denied surfaces as an approval card (the REAL CLI envelope)
+ok 72 - S001 (bugfix): claude system/permission_denied surfaces as an approval card (the REAL CLI envelope)
+  ---
+  duration_ms: 0.205181
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): claude buildArgs pre-allows the approved tool on the grant re-run (--allowedTools)
+ok 73 - S001 (bugfix): claude buildArgs pre-allows the approved tool on the grant re-run (--allowedTools)
+  ---
+  duration_ms: 0.179283
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): permission_denied with a top-level command sets event.command (title/detail/toolName unchanged)
+ok 74 - S001 (bugfix): permission_denied with a top-level command sets event.command (title/detail/toolName unchanged)
+  ---
+  duration_ms: 0.164666
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): permission_denied with a nested input.command sets event.command
+ok 75 - S001 (bugfix): permission_denied with a nested input.command sets event.command
+  ---
+  duration_ms: 0.146392
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): a top-level command takes precedence over input.command
+ok 76 - S001 (bugfix): a top-level command takes precedence over input.command
+  ---
+  duration_ms: 0.141372
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): permission_denied WITHOUT a command omits it (byte-identical to today, k2)
+ok 77 - S001 (bugfix): permission_denied WITHOUT a command omits it (byte-identical to today, k2)
+  ---
+  duration_ms: 0.132827
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): an EMPTY-string command is treated as absent (top-level and nested)
+ok 78 - S001 (bugfix): an EMPTY-string command is treated as absent (top-level and nested)
+  ---
+  duration_ms: 0.170807
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): classifyPermissionDenial marks the sandbox working-directory phrasing as dir-block
+ok 79 - S001 (bugfix): classifyPermissionDenial marks the sandbox working-directory phrasing as dir-block
+  ---
+  duration_ms: 0.096208
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): classifyPermissionDenial defaults everything else to tool-gate (safe default)
+ok 80 - S001 (bugfix): classifyPermissionDenial defaults everything else to tool-gate (safe default)
+  ---
+  duration_ms: 0.039143
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): realistic tool-gate messages are NOT false-positived as dir-block
+ok 81 - S001 (bugfix): realistic tool-gate messages are NOT false-positived as dir-block
+  ---
+  duration_ms: 0.047097
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): claude buildArgs adds only --allowedTools, never --add-dir, on a grant with no readDirs (no sandbox widening on a click)
+ok 82 - S001 (bugfix): claude buildArgs adds only --allowedTools, never --add-dir, on a grant with no readDirs (no sandbox widening on a click)
+  ---
+  duration_ms: 0.239384
+  type: 'test'
+  ...
+# Subtest: S004 t5: an idless permission line yields no approval-request (normalizer -> null -> [])
+ok 83 - S004 t5: an idless permission line yields no approval-request (normalizer -> null -> [])
+  ---
+  duration_ms: 0.127035
+  type: 'test'
+  ...
+# Subtest: S004 t5: an unparseable line is skipped+logged, never thrown (as today)
+ok 84 - S004 t5: an unparseable line is skipped+logged, never thrown (as today)
+  ---
+  duration_ms: 0.163013
+  type: 'test'
+  ...
+# Subtest: S004 t5: decide() writes the correct control response for a live requestId; stale/unknown -> no-op (<=1 write per id)
+ok 85 - S004 t5: decide() writes the correct control response for a live requestId; stale/unknown -> no-op (<=1 write per id)
+  ---
+  duration_ms: 0.26371
+  type: 'test'
+  ...
+# Subtest: S004 t5: pending entries are auto-cleaned on cancel() -> a later decide() writes nothing (no dangling card)
+ok 86 - S004 t5: pending entries are auto-cleaned on cancel() -> a later decide() writes nothing (no dangling card)
+  ---
+  duration_ms: 0.167471
+  type: 'test'
+  ...
+# Subtest: S004 t5: decide() on an unknown turn is a safe no-op (never throws)
+ok 87 - S004 t5: decide() on an unknown turn is a safe no-op (never throws)
+  ---
+  duration_ms: 0.058819
+  type: 'test'
+  ...
+# Subtest: claude: a valid insrc:select marker -> a selection-request event + the raw marker stripped from the delta
+ok 88 - claude: a valid insrc:select marker -> a selection-request event + the raw marker stripped from the delta
+  ---
+  duration_ms: 0.308744
+  type: 'test'
+  ...
+# Subtest: claude: a marker-only text block emits the selection-request with NO empty assistant-delta
+ok 89 - claude: a marker-only text block emits the selection-request with NO empty assistant-delta
+  ---
+  duration_ms: 0.160469
+  type: 'test'
+  ...
+# Subtest: claude: a malformed insrc:select marker -> NO event, the raw text stays an assistant-delta, no throw
+ok 90 - claude: a malformed insrc:select marker -> NO event, the raw text stays an assistant-delta, no throw
+  ---
+  duration_ms: 0.179173
+  type: 'test'
+  ...
+# Subtest: claude: a marker SPLIT across two assistant lines emits ONLY on the closing fence (half-marker never emits/leaks)
+ok 91 - claude: a marker SPLIT across two assistant lines emits ONLY on the closing fence (half-marker never emits/leaks)
+  ---
+  duration_ms: 0.202897
+  type: 'test'
+  ...
+# Subtest: claude: a line with no marker behaves exactly as today (assistant-delta unchanged, no selection-request)
+ok 92 - claude: a line with no marker behaves exactly as today (assistant-delta unchanged, no selection-request)
+  ---
+  duration_ms: 0.144418
+  type: 'test'
+  ...
+# Subtest: codex: a valid insrc:select marker -> a selection-request event + the raw marker stripped
+ok 93 - codex: a valid insrc:select marker -> a selection-request event + the raw marker stripped
+  ---
+  duration_ms: 0.174434
+  type: 'test'
+  ...
+# Subtest: codex: a malformed marker -> NO event, the raw text stays a delta, no throw
+ok 94 - codex: a malformed marker -> NO event, the raw text stays a delta, no throw
+  ---
+  duration_ms: 0.173843
+  type: 'test'
+  ...
+# Subtest: codex: a marker SPLIT across two delta chunks emits ONLY on the closing fence
+ok 95 - codex: a marker SPLIT across two delta chunks emits ONLY on the closing fence
+  ---
+  duration_ms: 0.175185
+  type: 'test'
+  ...
+# Subtest: codex: a no-marker delta behaves exactly as today
+ok 96 - codex: a no-marker delta behaves exactly as today
+  ---
+  duration_ms: 0.130673
+  type: 'test'
+  ...
+# Subtest: claude: tool-call and its tool-result carry the tool_use id as callId
+ok 97 - claude: tool-call and its tool-result carry the tool_use id as callId
+  ---
+  duration_ms: 0.143677
+  type: 'test'
+  ...
+# Subtest: codex: a command item with an id carries it as callId on both events; an id-less item omits it
+ok 98 - codex: a command item with an id carries it as callId on both events; an id-less item omits it
+  ---
+  duration_ms: 0.184273
+  type: 'test'
+  ...
+# Subtest: the real spawner appends the CLI's stdout to the session file inside its turn segment and stderr to the err log, and lines() yields every line including those written after the result line
+ok 99 - the real spawner appends the CLI's stdout to the session file inside its turn segment and stderr to the err log, and lines() yields every line including those written after the result line
+  ---
+  duration_ms: 212.297591
+  type: 'test'
+  ...
+# Subtest: marker lines reaching a mapper produce no events
+ok 100 - marker lines reaching a mapper produce no events
+  ---
+  duration_ms: 0.319113
+  type: 'test'
+  ...
+# Subtest: run() yields the same events from the output file as from a pipe, reports progress offsets, and writes the turn-end marker after the process exits
+ok 101 - run() yields the same events from the output file as from a pipe, reports progress offsets, and writes the turn-end marker after the process exits
+  ---
+  duration_ms: 340.254921
+  type: 'test'
+  ...
+# Subtest: a beginTurn failure falls back to the pipe with one logged error
+ok 102 - a beginTurn failure falls back to the pipe with one logged error
+  ---
+  duration_ms: 0.553929
+  type: 'test'
+  ...
+# Subtest: resume() from a saved offset yields only the later events, ends at the terminal event, and ends with an error when the process is gone without one
+ok 103 - resume() from a saved offset yields only the later events, ends at the terminal event, and ends with an error when the process is gone without one
+  ---
+  duration_ms: 25.618037
+  type: 'test'
+  ...
+# Subtest: resume with unknown identity retains output observation and cannot verify Stop
+ok 104 - resume with unknown identity retains output observation and cannot verify Stop
+  ---
+  duration_ms: 62.035035
+  type: 'test'
+  ...
+# Subtest: resume()'s handed-over process stops the recorded pid's group only while its start time matches
+ok 105 - resume()'s handed-over process stops the recorded pid's group only while its start time matches
+  ---
+  duration_ms: 7.229179
+  type: 'test'
+  ...
+# Subtest: 65cb63f7: a prompt starting with "-" or "--" reaches claude and codex verbatim, after the end-of-options marker
+ok 106 - 65cb63f7: a prompt starting with "-" or "--" reaches claude and codex verbatim, after the end-of-options marker
+  ---
+  duration_ms: 1.763587
+  type: 'test'
+  ...
+# Subtest: claude permission_denied emits resolution 'turn-ended'; control-protocol and codex approval requests emit resolution 'in-turn'
+ok 107 - claude permission_denied emits resolution 'turn-ended'; control-protocol and codex approval requests emit resolution 'in-turn'
+  ---
+  duration_ms: 0.279038
+  type: 'test'
+  ...
+# Subtest: claude argv: readDirs adds --add-dir with each directory before the permission flags and structured input keeps the prompt out of argv
+ok 108 - claude argv: readDirs adds --add-dir with each directory before the permission flags and structured input keeps the prompt out of argv
+  ---
+  duration_ms: 1.454632
+  type: 'test'
+  ...
+# Subtest: codex argv is unchanged by readDirs
+ok 109 - codex argv is unchanged by readDirs
+  ---
+  duration_ms: 0.877069
+  type: 'test'
+  ...
+# Subtest: codex is started with no input stream and claude keeps its input open; a decision for codex is reported as undeliverable and written nowhere
+ok 110 - codex is started with no input stream and claude keeps its input open; a decision for codex is reported as undeliverable and written nowhere
+  ---
+  duration_ms: 0.535094
+  type: 'test'
+  ...
+# Subtest: the real spawner with closeInput starts a process that reads its input to the end at once; without it the process waits
+ok 111 - the real spawner with closeInput starts a process that reads its input to the end at once; without it the process waits
+  ---
+  duration_ms: 309.109105
+  type: 'test'
+  ...
+# Subtest: claude adapter: the result of an Edit or Write call carries editPath, and isError when the block reports an error; a command's result carries neither
+ok 112 - claude adapter: the result of an Edit or Write call carries editPath, and isError when the block reports an error; a command's result carries neither
+  ---
+  duration_ms: 0.856401
+  type: 'test'
+  ...
+# Subtest: codex adapter: a file_change item emits one applied file-edit event per changed file, one for a bare path, and '(unknown)' when it names none; a claude edit's event has no applied
+ok 113 - codex adapter: a file_change item emits one applied file-edit event per changed file, one for a bare path, and '(unknown)' when it names none; a claude edit's event has no applied
+  ---
+  duration_ms: 0.660627
+  type: 'test'
+  ...
+# Subtest: a claude result with is_error carries its text on done ok:false, a codex error result does too, and a successful result has no message
+ok 114 - a claude result with is_error carries its text on done ok:false, a codex error result does too, and a successful result has no message
+  ---
+  duration_ms: 2.798398
+  type: 'test'
+  ...
+# Subtest: run config: claude gets --model/--effort; codex -m/-c model_reasoning_effort=
+ok 115 - run config: claude gets --model/--effort; codex -m/-c model_reasoning_effort=
+  ---
+  duration_ms: 0.869665
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: resume() marks an output-read failure as observationFailure, not a real terminal
+ok 116 - E202611031bd72813:S001 t2: resume() marks an output-read failure as observationFailure, not a real terminal
+  ---
+  duration_ms: 0.282414
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: resume() on a segment that rolled away (SegmentGone) reports an observationFailure, not a terminal, and the turn stays recoverable
+ok 117 - E202611031bd72813:S001 t5: resume() on a segment that rolled away (SegmentGone) reports an observationFailure, not a terminal, and the turn stays recoverable
+  ---
+  duration_ms: 1.635629
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: decide() reports delivery — {delivered:true} on a successful write (consumed once), {delivered:false} on a failed write WITHOUT consuming (a retry can still deliver); registerPending re-registers a restored request
+ok 118 - E202611031bd72813:S001 t6: decide() reports delivery — {delivered:true} on a successful write (consumed once), {delivered:false} on a failed write WITHOUT consuming (a retry can still deliver); registerPending re-registers a restored request
+  ---
+  duration_ms: 0.368925
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: writeReachedStdin — a backpressured write (false return) is still delivered; only a destroyed/ended stdin is not
+ok 119 - E202611031bd72813:S001 t6: writeReachedStdin — a backpressured write (false return) is still delivered; only a destroyed/ended stdin is not
+  ---
+  duration_ms: 0.058909
+  type: 'test'
+  ...
+# Subtest: vibe: multiline option-like prompt text never leaks into argv in new or resumed turns
+ok 120 - vibe: multiline option-like prompt text never leaks into argv in new or resumed turns
+  ---
+  duration_ms: 0.76975
+  type: 'test'
+  ...
+# Subtest: vibe: title generation uses the same stdin prompt transport
+ok 121 - vibe: title generation uses the same stdin prompt transport
+  ---
+  duration_ms: 0.483388
+  type: 'test'
+  ...
+1..121
+# tests 121
+# suites 0
+# pass 121
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2599.990766

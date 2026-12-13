@@ -1,0 +1,550 @@
+TAP version 13
+# Subtest: new sessions (create/draft + first save) go only to the project-local primary
+ok 1 - new sessions (create/draft + first save) go only to the project-local primary
+  ---
+  duration_ms: 2.210407
+  type: 'test'
+  ...
+# Subtest: list() merges legacy + primary, deduplicated by id with the primary winning
+ok 2 - list() merges legacy + primary, deduplicated by id with the primary winning
+  ---
+  duration_ms: 0.513484
+  type: 'test'
+  ...
+# Subtest: get()/hasMessages() fall back to the legacy store
+ok 3 - get()/hasMessages() fall back to the legacy store
+  ---
+  duration_ms: 0.250916
+  type: 'test'
+  ...
+# Subtest: writes to an existing legacy session stay in the legacy store (no copy into the project)
+ok 4 - writes to an existing legacy session stay in the legacy store (no copy into the project)
+  ---
+  duration_ms: 0.343328
+  type: 'test'
+  ...
+# Subtest: writes to a primary-owned session stay in the primary store
+ok 5 - writes to a primary-owned session stay in the primary store
+  ---
+  duration_ms: 0.279569
+  type: 'test'
+  ...
+# Subtest: activeChats() merges both stores, deduplicated by id with the primary winning
+ok 6 - activeChats() merges both stores, deduplicated by id with the primary winning
+  ---
+  duration_ms: 0.649567
+  type: 'test'
+  ...
+# Subtest: hasMessages is owner-routed: a legacy copy does not add messages to a primary-owned id
+ok 7 - hasMessages is owner-routed: a legacy copy does not add messages to a primary-owned id
+  ---
+  duration_ms: 0.234025
+  type: 'test'
+  ...
+# Subtest: activeChats precedence: a legacy active record does not resurface a primary-owned (purged) id
+ok 8 - activeChats precedence: a legacy active record does not resurface a primary-owned (purged) id
+  ---
+  duration_ms: 0.245977
+  type: 'test'
+  ...
+# Subtest: list() is ordered by updatedAt descending across both stores
+ok 9 - list() is ordered by updatedAt descending across both stores
+  ---
+  duration_ms: 0.337217
+  type: 'test'
+  ...
+# Subtest: nested merge (write target > other project-side candidate > legacy global): continuity across a root flip
+ok 10 - nested merge (write target > other project-side candidate > legacy global): continuity across a root flip
+  ---
+  duration_ms: 0.461978
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback
+ok 11 - createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback
+  ---
+  duration_ms: 0.712514
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction
+ok 12 - createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction
+  ---
+  duration_ms: 0.958371
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over REAL file stores: continuation keeps every row; local root byte-identical when unsafe
+ok 13 - createVerifiedStore over REAL file stores: continuation keeps every row; local root byte-identical when unsafe
+  ---
+  duration_ms: 5.749663
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a promoted session keeps the fallback as its home after the local root verifies safe again
+ok 14 - createVerifiedStore: a promoted session keeps the fallback as its home after the local root verifies safe again
+  ---
+  duration_ms: 0.424699
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over REAL file stores: seeding out of an UNSAFE local root does not repair (truncate) its torn rows file
+ok 15 - createVerifiedStore over REAL file stores: seeding out of an UNSAFE local root does not repair (truncate) its torn rows file
+  ---
+  duration_ms: 2.647298
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: get -> append -> save(original object) keeps the appended row (no whole-write drop)
+ok 16 - createVerifiedStore: get -> append -> save(original object) keeps the appended row (no whole-write drop)
+  ---
+  duration_ms: 2.884189
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a session-specific write-guard refusal on the (root-safe) local root redirects to the fallback — never dropped
+ok 17 - createVerifiedStore: a session-specific write-guard refusal on the (root-safe) local root redirects to the fallback — never dropped
+  ---
+  duration_ms: 1.71678
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a refused append on an existing local session redirects WITHOUT duplicating the row
+ok 18 - createVerifiedStore: a refused append on an existing local session redirects WITHOUT duplicating the row
+  ---
+  duration_ms: 2.157559
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an unsafe append handoff UNIONS divergent rows from both stores — no source-only row is lost
+ok 19 - createVerifiedStore: an unsafe append handoff UNIONS divergent rows from both stores — no source-only row is lost
+  ---
+  duration_ms: 0.314605
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: if the fallback cannot persist the session, the handoff is NOT recorded (the local source stays readable)
+ok 20 - createVerifiedStore: if the fallback cannot persist the session, the handoff is NOT recorded (the local source stays readable)
+  ---
+  duration_ms: 0.189813
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: rows with the same fields in a different property order are ONE row (stable key)
+ok 21 - createVerifiedStore: rows with the same fields in a different property order are ONE row (stable key)
+  ---
+  duration_ms: 0.215781
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a FAILED union seed followed by a successful fallback append does NOT promote (incomplete copy must not hide local-only rows)
+ok 22 - createVerifiedStore: a FAILED union seed followed by a successful fallback append does NOT promote (incomplete copy must not hide local-only rows)
+  ---
+  duration_ms: 0.335814
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an UNREADABLE local source (listed but get() fails) blocks promotion of an incomplete copy
+ok 23 - createVerifiedStore: an UNREADABLE local source (listed but get() fails) blocks promotion of an incomplete copy
+  ---
+  duration_ms: 0.216934
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over REAL file stores: a corrupted (unreadable, unlisted) local head blocks promotion of an incomplete copy
+ok 24 - createVerifiedStore over REAL file stores: a corrupted (unreadable, unlisted) local head blocks promotion of an incomplete copy
+  ---
+  duration_ms: 3.469376
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over REAL file stores: intact local head with a MISSING rows file is damaged, not empty — blocks promotion
+ok 25 - createVerifiedStore over REAL file stores: intact local head with a MISSING rows file is damaged, not empty — blocks promotion
+  ---
+  duration_ms: 1.84103
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a promoted id still unions local-only rows added after promotion, but stays suppressed after fallback eviction
+ok 26 - createVerifiedStore: a promoted id still unions local-only rows added after promotion, but stays suppressed after fallback eviction
+  ---
+  duration_ms: 0.402158
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: appending a row identical to an existing one persists TWO rows (multiplicity); a cross-writer retry of the same row is still deduped at the disk level
+ok 27 - createVerifiedStore: appending a row identical to an existing one persists TWO rows (multiplicity); a cross-writer retry of the same row is still deduped at the disk level
+  ---
+  duration_ms: 0.212875
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a promoted id with a transiently UNREADABLE fallback still reads the local copy (only positive eviction suppresses it)
+ok 28 - createVerifiedStore: a promoted id with a transiently UNREADABLE fallback still reads the local copy (only positive eviction suppresses it)
+  ---
+  duration_ms: 0.283246
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: suppression needs BOTH a positive eviction record AND fallback-list omission — a partial record or an orphan marker never hides local history
+ok 29 - createVerifiedStore: suppression needs BOTH a positive eviction record AND fallback-list omission — a partial record or an orphan marker never hides local history
+  ---
+  duration_ms: 0.545012
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a write-ahead eviction RECORD on an unreadable-but-present fallback head does NOT suppress the local copy — only a truly deleted fallback copy does
+ok 30 - createVerifiedStore: a write-ahead eviction RECORD on an unreadable-but-present fallback head does NOT suppress the local copy — only a truly deleted fallback copy does
+  ---
+  duration_ms: 0.412677
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a promotion whose durable append FAILED is not trusted, is retried on the next write, and only a durable promotion survives a reload to suppress an evicted fallback copy
+ok 31 - createVerifiedStore: a promotion whose durable append FAILED is not trusted, is retried on the next write, and only a durable promotion survives a reload to suppress an evicted fallback copy
+  ---
+  duration_ms: 0.87743
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: save options (replaceFrom) survive a forwarding wrapper like extension noteIds — a replay cut through it does not resurrect discarded rows
+ok 32 - createVerifiedStore: save options (replaceFrom) survive a forwarding wrapper like extension noteIds — a replay cut through it does not resurrect discarded rows
+  ---
+  duration_ms: 1.782532
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a replay cut saved into the FALLBACK home also trims the stale local copy (promoted reads must not resurrect the discarded segment)
+ok 33 - createVerifiedStore: a replay cut saved into the FALLBACK home also trims the stale local copy (promoted reads must not resurrect the discarded segment)
+  ---
+  duration_ms: 3.012848
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over a file store (fake fs): ordinary incremental saves through the verified wrapper re-read the rows file ZERO times
+ok 34 - createVerifiedStore over a file store (fake fs): ordinary incremental saves through the verified wrapper re-read the rows file ZERO times
+  ---
+  duration_ms: 7.98659
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a replay cut into the fallback home is NOT resurrected by promoted reads even when the local trim is refused (git guard)
+ok 35 - createVerifiedStore: a replay cut into the fallback home is NOT resurrected by promoted reads even when the local trim is refused (git guard)
+  ---
+  duration_ms: 2.63711
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a replay cut during the INITIAL fallback handoff does not resurrect discarded rows (seed honors the cut, read honors the persisted replayFrom)
+ok 36 - createVerifiedStore: a replay cut during the INITIAL fallback handoff does not resurrect discarded rows (seed honors the cut, read honors the persisted replayFrom)
+  ---
+  duration_ms: 2.01818
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: the persisted replayFrom marker survives a later ordinary save (cut == baseLen does not clear it)
+ok 37 - createVerifiedStore: the persisted replayFrom marker survives a later ordinary save (cut == baseLen does not clear it)
+  ---
+  duration_ms: 2.89546
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom — a later cut at a larger index does not resurrect the first discarded region
+ok 38 - createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom — a later cut at a larger index does not resurrect the first discarded region
+  ---
+  duration_ms: 2.561329
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: after a replay handoff, a later ORDINARY save does not seed the discarded rows back (seed honors the persisted replayFrom, not just the current option)
+ok 39 - createVerifiedStore: after a replay handoff, a later ORDINARY save does not seed the discarded rows back (seed honors the persisted replayFrom, not just the current option)
+  ---
+  duration_ms: 0.342176
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: local-root RECOVERY after a failed promotion does not resurrect discarded rows (write side honors the persisted marker)
+ok 40 - createVerifiedStore: local-root RECOVERY after a failed promotion does not resurrect discarded rows (write side honors the persisted marker)
+  ---
+  duration_ms: 0.318101
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: with conflicting persisted markers (local cut 1, fallback cut 2) the EARLIEST cut wins on reads
+ok 41 - createVerifiedStore: with conflicting persisted markers (local cut 1, fallback cut 2) the EARLIEST cut wins on reads
+  ---
+  duration_ms: 0.198438
+  type: 'test'
+  ...
+# Subtest: createFallbackEvictionGuard: an authoritative LOCAL replacement (local marker set, stale fallback) is NOT complete — eviction refused
+ok 42 - createFallbackEvictionGuard: an authoritative LOCAL replacement (local marker set, stale fallback) is NOT complete — eviction refused
+  ---
+  duration_ms: 1.719815
+  type: 'test'
+  ...
+# Subtest: createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused
+ok 43 - createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused
+  ---
+  duration_ms: 1.432682
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over a file store: ordinary incremental saves through the verified wrapper do not re-read the rows file
+ok 44 - createVerifiedStore over a file store: ordinary incremental saves through the verified wrapper do not re-read the rows file
+  ---
+  duration_ms: 29.527684
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore + file store: an explicit replay cut (save with replaceFrom) replaces the discarded segment without resurrecting it, keeping the concurrent suffix
+ok 45 - createVerifiedStore + file store: an explicit replay cut (save with replaceFrom) replaces the discarded segment without resurrecting it, keeping the concurrent suffix
+  ---
+  duration_ms: 2.31405
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a fallback-created id stays in the fallback for its lifetime — after the local root recovers, get() and list() agree on the same head
+ok 46 - createVerifiedStore: a fallback-created id stays in the fallback for its lifetime — after the local root recovers, get() and list() agree on the same head
+  ---
+  duration_ms: 0.351633
+  type: 'test'
+  ...
+# Subtest: createFallbackEvictionGuard: across a reload the guard still refuses an undurable promotion, then evicts only with a durable promotion + write-ahead eviction record
+ok 47 - createFallbackEvictionGuard: across a reload the guard still refuses an undurable promotion, then evicts only with a durable promotion + write-ahead eviction record
+  ---
+  duration_ms: 4.619393
+  type: 'test'
+  ...
+# Subtest: createFallbackEvictionGuard: an INCOMPLETE fallback copy (local-only rows missing) is never evicted behind a local sibling
+ok 48 - createFallbackEvictionGuard: an INCOMPLETE fallback copy (local-only rows missing) is never evicted behind a local sibling
+  ---
+  duration_ms: 1.316797
+  type: 'test'
+  ...
+# Subtest: createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (get() undefined) still blocks the eviction
+ok 49 - createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (get() undefined) still blocks the eviction
+  ---
+  duration_ms: 1.057044
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and merges destination-surplus rows into it once
+ok 50 - createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and merges destination-surplus rows into it once
+  ---
+  duration_ms: 0.221291
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a promoted read preserves multiplicity in a fallback copy even when the local copy is absent
+ok 51 - createVerifiedStore: a promoted read preserves multiplicity in a fallback copy even when the local copy is absent
+  ---
+  duration_ms: 0.220851
+  type: 'test'
+  ...
+# Subtest: merged history feed: one list() + N hasMessages costs O(1) head scans per store
+ok 52 - merged history feed: one list() + N hasMessages costs O(1) head scans per store
+  ---
+  duration_ms: 0.675415
+  type: 'test'
+  ...
+# Subtest: shouldRemoveAssetsOnEvict: assets go only when NO owner retains the head
+ok 53 - shouldRemoveAssetsOnEvict: assets go only when NO owner retains the head
+  ---
+  duration_ms: 0.227954
+  type: 'test'
+  ...
+# Subtest: merged history (list + hasMessages) never reads/truncates rows files — ownership comes from heads
+ok 54 - merged history (list + hasMessages) never reads/truncates rows files — ownership comes from heads
+  ---
+  duration_ms: 1.312459
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: append/setStatus while local is safe never resurrect fallback rows beyond the local replayFrom marker
+ok 55 - createVerifiedStore: append/setStatus while local is safe never resurrect fallback rows beyond the local replayFrom marker
+  ---
+  duration_ms: 2.889749
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over file stores (fake fs): incremental saves with a RETAINED dual copy re-read neither rows file
+ok 56 - createVerifiedStore over file stores (fake fs): incremental saves with a RETAINED dual copy re-read neither rows file
+  ---
+  duration_ms: 10.282115
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a replay saved to the fallback while promotion recording FAILS is still the authoritative copy on reads (both copies marked, fallback newer)
+ok 57 - createVerifiedStore: a replay saved to the fallback while promotion recording FAILS is still the authoritative copy on reads (both copies marked, fallback newer)
+  ---
+  duration_ms: 2.269397
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: continuation after root recovery keeps the fallback replay replacement (both copies marked, equal marker, fallback newer)
+ok 58 - createVerifiedStore: continuation after root recovery keeps the fallback replay replacement (both copies marked, equal marker, fallback newer)
+  ---
+  duration_ms: 2.402414
+  type: 'test'
+  ...
+# Subtest: createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fallback (equal replayFrom) is NOT complete — eviction refused
+ok 59 - createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fallback (equal replayFrom) is NOT complete — eviction refused
+  ---
+  duration_ms: 1.152451
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: replay authority on equal markers uses the persisted SAVE time, not row timestamps (concurrent suffix ties)
+ok 60 - createVerifiedStore: replay authority on equal markers uses the persisted SAVE time, not row timestamps (concurrent suffix ties)
+  ---
+  duration_ms: 1.930497
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an ordinary save of a retained PRE-REPLAY object does not resurrect the discarded row (destination marker cuts the supplied copy)
+ok 61 - createVerifiedStore: an ordinary save of a retained PRE-REPLAY object does not resurrect the discarded row (destination marker cuts the supplied copy)
+  ---
+  duration_ms: 2.086016
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an ordinary save of an already-MARKED stale clone does not overwrite a newer marked replacement (equal replayFrom, destination saved later)
+ok 62 - createVerifiedStore: an ordinary save of an already-MARKED stale clone does not overwrite a newer marked replacement (equal replayFrom, destination saved later)
+  ---
+  duration_ms: 1.957567
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows, same root): a retained object saved after ANOTHER window replayed does not resurrect the discarded row
+ok 63 - createVerifiedStore (two windows, same root): a retained object saved after ANOTHER window replayed does not resurrect the discarded row
+  ---
+  duration_ms: 1.544299
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows, same root): a retained MARKED object saved after another window replayed does not resurrect the discarded row
+ok 64 - createVerifiedStore (two windows, same root): a retained MARKED object saved after another window replayed does not resurrect the discarded row
+  ---
+  duration_ms: 1.683758
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an ordinary save of an unmarked stale clone LONGER than the destination does not resurrect discarded rows beyond the replay cut
+ok 65 - createVerifiedStore: an ordinary save of an unmarked stale clone LONGER than the destination does not resurrect discarded rows beyond the replay cut
+  ---
+  duration_ms: 1.973557
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over a file store (fake fs): get() after a handoff-seeded save re-reads the rows file ZERO times
+ok 66 - createVerifiedStore over a file store (fake fs): get() after a handoff-seeded save re-reads the rows file ZERO times
+  ---
+  duration_ms: 0.788575
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): a fresh message appended to the retained object AFTER another window replayed survives reconciliation
+ok 67 - createVerifiedStore (two windows): a fresh message appended to the retained object AFTER another window replayed survives reconciliation
+  ---
+  duration_ms: 2.992239
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): fresh append survives a LONGER cross-window replay; and a cross-window append is not hidden by the lastSaved fast path
+ok 68 - createVerifiedStore (two windows): fresh append survives a LONGER cross-window replay; and a cross-window append is not hidden by the lastSaved fast path
+  ---
+  duration_ms: 3.021283
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: saving a stale pre-replay clone does not clear the persisted replayFrom marker
+ok 69 - createVerifiedStore: saving a stale pre-replay clone does not clear the persisted replayFrom marker
+  ---
+  duration_ms: 2.445685
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an explicit replay save keeps its ADVANCED checkpoint fields while forcing the earliest replayFrom
+ok 70 - createVerifiedStore: an explicit replay save keeps its ADVANCED checkpoint fields while forcing the earliest replayFrom
+  ---
+  duration_ms: 2.05596
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): a fresh append on a merely LOADED (never saved here) object survives another window replay
+ok 71 - createVerifiedStore (two windows): a fresh append on a merely LOADED (never saved here) object survives another window replay
+  ---
+  duration_ms: 1.777924
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: replay tail keeps the multiplicity of a fresh row identical to a pre-cut row; intervening get() does not orphan the retained baseline
+ok 72 - createVerifiedStore: replay tail keeps the multiplicity of a fresh row identical to a pre-cut row; intervening get() does not orphan the retained baseline
+  ---
+  duration_ms: 3.300603
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): a repeated get() of the same grown object does not reclassify the fresh append as baseline
+ok 73 - createVerifiedStore (two windows): a repeated get() of the same grown object does not reclassify the fresh append as baseline
+  ---
+  duration_ms: 1.740675
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): a retained object SAVED SHORTER keeps the shrunk baseline — a later fresh append survives
+ok 74 - createVerifiedStore (two windows): a retained object SAVED SHORTER keeps the shrunk baseline — a later fresh append survives
+  ---
+  duration_ms: 2.250922
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): a fresh row identical to the destination row at the SAME index keeps its multiplicity
+ok 75 - createVerifiedStore (two windows): a fresh row identical to the destination row at the SAME index keeps its multiplicity
+  ---
+  duration_ms: 1.808611
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): concurrent appends keep disk order in the saved object (no cache/disk divergence)
+ok 76 - createVerifiedStore (two windows): concurrent appends keep disk order in the saved object (no cache/disk divergence)
+  ---
+  duration_ms: 1.837865
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: recovery seed transfers the AUTHORITATIVE copy checkpoint (newer generation/offset on equal markers), not the destination stale one
+ok 77 - createVerifiedStore: recovery seed transfers the AUTHORITATIVE copy checkpoint (newer generation/offset on equal markers), not the destination stale one
+  ---
+  duration_ms: 2.005766
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: recovery seed persists an advanced checkpoint even when transcript and replayFrom are identical
+ok 78 - createVerifiedStore: recovery seed persists an advanced checkpoint even when transcript and replayFrom are identical
+  ---
+  duration_ms: 1.707272
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an ordinary stale save cannot regress the authoritative checkpoint cursor (gen/offset)
+ok 79 - createVerifiedStore: an ordinary stale save cannot regress the authoritative checkpoint cursor (gen/offset)
+  ---
+  duration_ms: 2.024673
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an ordinary stale save does not resurrect consumed optional checkpoint fields (selectionBuffer)
+ok 80 - createVerifiedStore: an ordinary stale save does not resurrect consumed optional checkpoint fields (selectionBuffer)
+  ---
+  duration_ms: 1.95373
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an explicit replay save keeps its new checkpoint even when the persisted lastActivityAt is newer
+ok 81 - createVerifiedStore: an explicit replay save keeps its new checkpoint even when the persisted lastActivityAt is newer
+  ---
+  duration_ms: 1.808971
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: an ordinary stale save never regresses the persisted replayFrom marker (earliest wins)
+ok 82 - createVerifiedStore: an ordinary stale save never regresses the persisted replayFrom marker (earliest wins)
+  ---
+  duration_ms: 1.66866
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a damaged destination (rows lost, head kept) is re-seeded from the intact fallback instead of silently dropping an append
+ok 83 - createVerifiedStore: a damaged destination (rows lost, head kept) is re-seeded from the intact fallback instead of silently dropping an append
+  ---
+  duration_ms: 2.33568
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: a replay cut at exactly the retained object tracked count truncates disk rows another window appended (replaceFrom == count)
+ok 84 - createVerifiedStore: a replay cut at exactly the retained object tracked count truncates disk rows another window appended (replaceFrom == count)
+  ---
+  duration_ms: 1.516427
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore: replaceFrom beyond a retained object tracked count still truncates externally appended disk rows
+ok 85 - createVerifiedStore: replaceFrom beyond a retained object tracked count still truncates externally appended disk rows
+  ---
+  duration_ms: 1.746855
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore (two windows): a get() between another window append and a save does not mask the divergence (no cached incomplete history)
+ok 86 - createVerifiedStore (two windows): a get() between another window append and a save does not mask the divergence (no cached incomplete history)
+  ---
+  duration_ms: 1.489968
+  type: 'test'
+  ...
+# Subtest: createVerifiedStore over a file store (fake fs): after a cross-window reconciliation, incremental saves keep zero rereads
+ok 87 - createVerifiedStore over a file store (fake fs): after a cross-window reconciliation, incremental saves keep zero rereads
+  ---
+  duration_ms: 3.445332
+  type: 'test'
+  ...
+# Subtest: a later replay turn owns the full transcript, checkpoint and summary in either root
+ok 88 - a later replay turn owns the full transcript, checkpoint and summary in either root
+  ---
+  duration_ms: 2.173028
+  type: 'test'
+  ...
+# Subtest: an unmarked done local head owns its id before the active purge and suppresses a running fallback
+ok 89 - an unmarked done local head owns its id before the active purge and suppresses a running fallback
+  ---
+  duration_ms: 0.466366
+  type: 'test'
+  ...
+# Subtest: merged history and its message filter read the durable promotion file once per batch
+ok 90 - merged history and its message filter read the durable promotion file once per batch
+  ---
+  duration_ms: 9.657043
+  type: 'test'
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 604.986947

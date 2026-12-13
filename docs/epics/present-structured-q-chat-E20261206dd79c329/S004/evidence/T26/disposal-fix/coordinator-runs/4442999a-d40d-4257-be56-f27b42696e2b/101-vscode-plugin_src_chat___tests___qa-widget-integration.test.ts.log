@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: injected memory QA runs through the existing targeted chat shell
+ok 1 - injected memory QA runs through the existing targeted chat shell
+  ---
+  duration_ms: 518.244617
+  type: 'test'
+  ...
+# Subtest: production defaults legacy decisions and chat switching remain unchanged
+ok 2 - production defaults legacy decisions and chat switching remain unchanged
+  ---
+  duration_ms: 1760.359209
+  type: 'test'
+  ...
+# Subtest: owned oversized drafts and malformed envelopes refuse without trapping corrected edits or declines
+ok 3 - owned oversized drafts and malformed envelopes refuse without trapping corrected edits or declines
+  ---
+  duration_ms: 1939.046209
+  type: 'test'
+  ...
+# Subtest: completed draft refusal permits declines and frozen navigation survives acknowledgements
+ok 4 - completed draft refusal permits declines and frozen navigation survives acknowledgements
+  ---
+  duration_ms: 8312.785665
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13104.82036

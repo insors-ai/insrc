@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: restore and targeted action frames preserve session, turn and generation identity
+ok 1 - restore and targeted action frames preserve session, turn and generation identity
+  ---
+  duration_ms: 0.918767
+  type: 'test'
+  ...
+# Subtest: WEBVIEW_TO_HOST_TYPES reserves 'cancel-turn' alongside every prior kind (additive, k2)
+ok 2 - WEBVIEW_TO_HOST_TYPES reserves 'cancel-turn' alongside every prior kind (additive, k2)
+  ---
+  duration_ms: 0.118901
+  type: 'test'
+  ...
+# Subtest: a { type: 'cancel-turn' } WebviewToHost message typechecks and carries no other field
+ok 3 - a { type: 'cancel-turn' } WebviewToHost message typechecks and carries no other field
+  ---
+  duration_ms: 0.07484
+  type: 'test'
+  ...
+# Subtest: every existing WebviewToHost message still constructs with its original shape (no drift, k2)
+ok 4 - every existing WebviewToHost message still constructs with its original shape (no drift, k2)
+  ---
+  duration_ms: 0.154507
+  type: 'test'
+  ...
+# Subtest: S004: WEBVIEW_TO_HOST_TYPES reserves 'permission-decision' + 'set-permission-mode' (additive, k2)
+ok 5 - S004: WEBVIEW_TO_HOST_TYPES reserves 'permission-decision' + 'set-permission-mode' (additive, k2)
+  ---
+  duration_ms: 0.115024
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): WEBVIEW_TO_HOST_TYPES reserves 'selection-decision' (additive, exhaustiveness passes, k2)
+ok 6 - S004 (ux polish): WEBVIEW_TO_HOST_TYPES reserves 'selection-decision' (additive, exhaustiveness passes, k2)
+  ---
+  duration_ms: 0.10218
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): a selection-decision message typechecks with requestId + selected ids
+ok 7 - S004 (ux polish): a selection-decision message typechecks with requestId + selected ids
+  ---
+  duration_ms: 0.101268
+  type: 'test'
+  ...
+# Subtest: S004: permission-decision typechecks with optional accepted-but-inert scope; set-permission-mode carries a PermissionMode
+ok 8 - S004: permission-decision typechecks with optional accepted-but-inert scope; set-permission-mode carries a PermissionMode
+  ---
+  duration_ms: 0.085959
+  type: 'test'
+  ...
+# Subtest: WEBVIEW_TO_HOST_TYPES includes 'load-older' and HOST_TO_WEBVIEW_TYPES includes 'transcript-page', alongside every prior kind
+ok 9 - WEBVIEW_TO_HOST_TYPES includes 'load-older' and HOST_TO_WEBVIEW_TYPES includes 'transcript-page', alongside every prior kind
+  ---
+  duration_ms: 0.212235
+  type: 'test'
+  ...
+# Subtest: protocol: the four new webview messages and attachments-pending are in the type lists, and user-row carries attachments
+ok 10 - protocol: the four new webview messages and attachments-pending are in the type lists, and user-row carries attachments
+  ---
+  duration_ms: 0.351192
+  type: 'test'
+  ...
+# Subtest: protocol: transcript-row is a host message and edit-prompt is not
+ok 11 - protocol: transcript-row is a host message and edit-prompt is not
+  ---
+  duration_ms: 0.106628
+  type: 'test'
+  ...
+# Subtest: plugin protocol: 'docs-decision-result' and 'docs-companion' are host messages, 'open-companion' is a webview message, and 'docs-decision' carries a decision and a comments list
+ok 12 - plugin protocol: 'docs-decision-result' and 'docs-companion' are host messages, 'open-companion' is a webview message, and 'docs-decision' carries a decision and a comments list
+  ---
+  duration_ms: 0.191024
+  type: 'test'
+  ...
+# Subtest: protocol: the host-to-webview and webview-to-host type lists include the outbox message and its four actions
+ok 13 - protocol: the host-to-webview and webview-to-host type lists include the outbox message and its four actions
+  ---
+  duration_ms: 0.093604
+  type: 'test'
+  ...
+# Subtest: protocol allowlist includes open-link and open-code-ref
+ok 14 - protocol allowlist includes open-link and open-code-ref
+  ---
+  duration_ms: 0.08078
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4: active-list is a host->webview kind and ActiveChatEntry carries id/title/provider/status/lastActivityAt; open-chat stays the only open message
+ok 15 - E202611031bd72813:S001 t4: active-list is a host->webview kind and ActiveChatEntry carries id/title/provider/status/lastActivityAt; open-chat stays the only open message
+  ---
+  duration_ms: 0.189282
+  type: 'test'
+  ...
+# Subtest: run-config message shape is encoded in the HostToWebview union and posted by the host on open/switch/restore/set-run-config
+ok 16 - run-config message shape is encoded in the HostToWebview union and posted by the host on open/switch/restore/set-run-config
+  ---
+  duration_ms: 0.084066
+  type: 'test'
+  ...
+# Subtest: protocol.test.ts: all eight new message types appear in their own direction's union + const array only, with direction-isolation and union/array-equality assertions passing (ac5)
+ok 17 - protocol.test.ts: all eight new message types appear in their own direction's union + const array only, with direction-isolation and union/array-equality assertions passing (ac5)
+  ---
+  duration_ms: 0.20495
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122.108914

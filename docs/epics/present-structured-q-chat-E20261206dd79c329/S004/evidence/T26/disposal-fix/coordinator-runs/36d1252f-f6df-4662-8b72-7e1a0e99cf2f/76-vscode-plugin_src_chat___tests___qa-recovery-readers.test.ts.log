@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Q&A readers strictly separate v1 v2 and future recovery state
+ok 1 - Q&A readers strictly separate v1 v2 and future recovery state
+  ---
+  duration_ms: 20.233152
+  type: 'test'
+  ...
+# Subtest: recovery projections contain current state without exposing historical audit
+ok 2 - recovery projections contain current state without exposing historical audit
+  ---
+  duration_ms: 3.034947
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 389.190635

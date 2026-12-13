@@ -1,0 +1,24 @@
+{
+  "node": "v22.22.1",
+  "actualLateStop": {
+    "nativeStopObserved": true,
+    "nativeReceiverClosed": true,
+    "oldEpoch": "f2b61575-75de-4ee0-a1e8-aaba7d4d6c26",
+    "currentEpoch": "b09b4f03-f0cc-4db2-9f08-4825fc2d7c8d",
+    "latePromiseSettledWithoutReplacingCurrent": true,
+    "retainedInternalOccupancy": 1,
+    "scopeHash": "4758a3d1fc0917a31cc1626d7c90d8aac940ea87738c6d224778ed332cc6ff50",
+    "terminalHash": "6ea500a6a12b1dabf25530bb2538e92ad9c2ca3058052936eb0c795f181304b2"
+  },
+  "originalEpoch": "769dc423-21be-4096-883f-74ef777bec9c",
+  "newEpoch": "60c65520-88ef-4410-a8c1-6f4eabcdfc50",
+  "independentlyRejectedWriter": true,
+  "ownerClosed": true,
+  "immutableHeadHash": "50dd310e1ef1f5900fe496878713a50c520744a6f5a1300401f41a3db203b428",
+  "uncertainControlRetained": true,
+  "staleCallbackRefused": true,
+  "observationalEscape": [
+    "check-status",
+    "recover-new-chat"
+  ]
+}

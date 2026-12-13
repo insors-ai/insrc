@@ -1,0 +1,26 @@
+{
+  "contentHash": "37cd76a8be9049e36c79f7b3b8564d7a801df5fbe3243ed623847311d962d3ed",
+  "lifecycle": {
+    "status": "approved",
+    "revision": {
+      "number": 1,
+      "contentHash": "37cd76a8be9049e36c79f7b3b8564d7a801df5fbe3243ed623847311d962d3ed",
+      "at": "2026-12-06T14:56:06.932Z",
+      "by": {
+        "id": "insrc:system",
+        "kind": "system",
+        "properties": {}
+      }
+    },
+    "signoffs": [],
+    "approval": {
+      "revision": 1,
+      "by": {
+        "id": "insrc:approval",
+        "kind": "system",
+        "properties": {}
+      },
+      "at": "2026-12-06T14:57:46.865Z"
+    }
+  }
+}

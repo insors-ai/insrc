@@ -1,0 +1,54 @@
+{
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 40,
+        "exitCode": 0
+      },
+      {
+        "pid": 39,
+        "exitCode": 0
+      },
+      {
+        "pid": 48,
+        "exitCode": 0
+      },
+      {
+        "pid": 50,
+        "exitCode": 0
+      },
+      {
+        "pid": 55,
+        "exitCode": 0
+      },
+      {
+        "pid": 56,
+        "exitCode": 0
+      },
+      {
+        "pid": 183,
+        "exitCode": 0
+      },
+      {
+        "pid": 185,
+        "exitCode": 0
+      },
+      {
+        "pid": 193,
+        "exitCode": 0
+      },
+      {
+        "pid": 45,
+        "exitCode": 0
+      },
+      {
+        "pid": 46,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/namespace-owner-xqnVhC/closure.json"
+}

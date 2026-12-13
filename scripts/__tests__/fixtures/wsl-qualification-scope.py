@@ -136,7 +136,8 @@ def open_qualification_scope(request, trusted, export_to_host):
                 source = retain(open_canonical_directory(root_path))
                 watched_rows = ([{"path":row[0], "kind":row[1]} for row in rows]
                                 if label == "runtime" else rows)
-                watches.append(handles.enter_context(watch_projection_source(source, watched_rows)))
+                watches.append(handles.enter_context(watch_projection_source(
+                    source, watched_rows, source_path=root_path)))
                 if label == "candidate":
                     rows = [{**row, "admittedMode": row["mode"], "mode": row["mode"] & ~0o111}
                             if row["kind"] == "file" and row["path"].startswith("docs/") else row

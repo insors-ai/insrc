@@ -12,12 +12,14 @@ test('Qualification projection uses fresh verified backing files and refuses cha
 	const probe = String.raw`
 import hashlib
 import os
-import runpy
 import sys
 import tempfile
 from pathlib import Path
 
-helpers = runpy.run_path(sys.argv[1])
+helpers = {}
+projection = Path(sys.argv[1])
+for fixture in (projection, projection.with_name("wsl-qualification-disposal.py")):
+    exec(compile(fixture.read_bytes(), str(fixture), "exec"), helpers)
 project = helpers["project_regular_file"]
 project_tree = helpers["project_candidate_tree"]
 project_runtime = helpers["project_official_runtime"]
@@ -109,6 +111,20 @@ with tempfile.TemporaryDirectory() as temporary:
                     assert "source changed" in str(error)
                 else:
                     raise AssertionError("restored mutation was accepted")
+        with watch_source(src_fd, [row], source_path=str(source)) as unchanged:
+            (root / "unrelated-sibling").mkdir()
+            unchanged()
+            moved = root.with_name(root.name + "-moved")
+            root.rename(moved)
+            root.mkdir()
+            root.rmdir()
+            moved.rename(root)
+            try:
+                unchanged()
+            except ValueError as error:
+                assert "source changed" in str(error)
+            else:
+                raise AssertionError("restored ancestor replacement was accepted")
         for item in target.iterdir():
             item.unlink()
         (source / "outside").symlink_to("../sentinel")

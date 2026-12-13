@@ -403,7 +403,7 @@ def verify_protected_tree(root, correspondence):
 
 
 @contextmanager
-def watch_projection_source(root, rows, *, baseline=False):
+def watch_projection_source(root, rows, *, baseline=False, source_path=None):
     """Latch changes to source names and the files needed by the baseline."""
     libc = ctypes.CDLL(None, use_errno=True)
     fd = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
@@ -420,15 +420,15 @@ def watch_projection_source(root, rows, *, baseline=False):
             parent, name = posixpath.split(row["path"])
             measured_children.setdefault(parent, set()).add(os.fsencode(name))
 
-    def watch(handle, mask, path):
+    def watch(handle, mask, names):
         location = os.fsencode(f"/proc/self/fd/{handle}")
-        descriptor = libc.inotify_add_watch(fd, location, mask)
+        descriptor = libc.inotify_add_watch(fd, location, mask | 0x20000000)  # IN_MASK_ADD
         if descriptor < 0:
             raise OSError(ctypes.get_errno(), "source continuity watch unavailable")
-        if baseline:
-            watch_names.setdefault(descriptor, set()).update(measured_children.get(path, ()))
-        else:
+        if names is None:
             watch_names[descriptor] = None
+        elif watch_names.get(descriptor, ()) is not None:
+            watch_names.setdefault(descriptor, set()).update(names)
 
     changed = False
     event_header = struct.Struct("=iIII")
@@ -459,7 +459,23 @@ def watch_projection_source(root, rows, *, baseline=False):
             raise ValueError(label + " source changed")
 
     try:
-        watch(root, change_metadata | change_children | write_file, "")
+        if source_path is not None:
+            if not source_path.startswith("/") or source_path == "/":
+                raise ValueError("invalid projection source path")
+            parent = os.open("/", DIRECTORY)
+            try:
+                for component in components(source_path[1:]):
+                    watch(parent, change_metadata | change_children, (os.fsencode(component),))
+                    child = os.open(component, DIRECTORY, dir_fd=parent)
+                    os.close(parent)
+                    parent = child
+                if (not os.path.samestat(os.fstat(parent), os.fstat(root))
+                        or mount_identity(parent) != mount_identity(root)):
+                    raise ValueError("projection source path differs from the admitted root")
+            finally:
+                os.close(parent)
+        watch(root, change_metadata | change_children | write_file,
+              measured_children.get("", ()) if baseline else None)
         for row in rows:
             kind = row["kind"]
             if kind != "directory" and (not baseline or kind != "file"):
@@ -472,7 +488,7 @@ def watch_projection_source(root, rows, *, baseline=False):
                         mask |= write_file
                     if kind == "directory":
                         mask |= change_children
-                    watch(handle, mask, row["path"])
+                    watch(handle, mask, measured_children.get(row["path"], ()) if baseline else None)
                 finally:
                     os.close(handle)
         require_unchanged()

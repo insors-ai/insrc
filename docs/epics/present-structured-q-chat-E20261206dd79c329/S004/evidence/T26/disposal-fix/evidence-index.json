@@ -26,7 +26,7 @@
     "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-4442999a-d40d-4257-be56-f27b42696e2b/2-dark.png": "eec3853b91113685036faf5e73b43651488db86d59dd9513efa8a7020a870ee1",
     "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-4442999a-d40d-4257-be56-f27b42696e2b/2-light.png": "3e984ed7a3778e535ae57630ec98468961c608570c89f8e68e44753f6cefa3fe",
     "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-4442999a-d40d-4257-be56-f27b42696e2b/manifest.json": "ac42e3a4934f526a6fa13579fc638b2bd1e4911b790b4e139fbd7ae33538bbc0",
-    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/REVIEW.md": "e8b52ef2332d29eff25cea46abf95bde1d557eda2d7539fe8dc3aeef83f6fb0b",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/REVIEW.md": "eef99e1a015a2c4c4c1ada4c808a6d41a5e4a6415500fbdc7f4e0a4795e6f051",
     "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/audit.json": "963fde47da22b0330380d657db02839d8cd9006ec34028ba6c6757ad58e76557",
     "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/audit.py": "f38a8339cd1177342d2e30290eb1b61d648a49a8bc32ea96039cac0d3558b5f8",
     "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/builds-12ccb5ef-dd34-4468-8a56-88f014685d20.json": "4752b8ffe01bb6d0cd3daf5b059b4c12ea6d2e2d3fccb205eee6df6349da0a49",
@@ -577,6 +577,7 @@
     "vscode-plugin/src/chat/__tests__/qa-transfer-crash-child.ts": "499b3f31a0cf78cce4e588538c4bcbb3736da84704ca23d3de5354a66cbb84db",
     "vscode-plugin/src/chat/__tests__/qa-worker-disposal.test.ts": "0f7a5215264f69ab79bdd5778d3302ab7986f4356c5c1534c1fc93f0dc62724a",
     "vscode-plugin/src/chat/chat-queue-worker.ts": "f0fc79a09ab28dee6d41aad5a6416e599f6a35fe2975779b4febb7928450b13d",
-    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "51ee0c1753c9940ef43c5c8573b16328291716f6723b893beeccb415600bc58c"
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "51ee0c1753c9940ef43c5c8573b16328291716f6723b893beeccb415600bc58c",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/registered-validation.json": "85b3f1d528aec123f2def1112f17d3f4a39b7270913fafbd65ed57bd556b5ee5"
   }
 }

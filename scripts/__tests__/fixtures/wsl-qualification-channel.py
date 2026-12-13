@@ -41,7 +41,7 @@ def receive_request(connection, expected_peer):
     raise ValueError("qualification request exceeds budget")
 
 
-def serve_qualification(connection, expected_peer, open_scope):
+def serve_qualification(connection, expected_peer, open_scope, *, release_worker=False):
     """Serve one authenticated invocation, with no reconnect or retry authority.
 
     open_scope is the fixed privileged composition of the exact signed harness.
@@ -80,6 +80,9 @@ def serve_qualification(connection, expected_peer, open_scope):
     lifetime = None
     try:
         poller.register(peer_pidfd, select.POLLIN | disconnected)
+        if release_worker:
+            require_live_peer()
+            connection.sendall(b"\x01")
         while True:
             request = receive_request(connection, expected_peer)
             if request is None:

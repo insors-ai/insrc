@@ -221,14 +221,35 @@ import io
 import runpy
 import sys
 from contextlib import contextmanager, redirect_stdout
+from unittest.mock import patch
 
 module = runpy.run_path(sys.argv[1])
+server, client = module["qualification_socketpair"]()
+with server, client:
+    with patch.object(os, "pidfd_open", side_effect=OSError("pidfd unavailable")):
+        try:
+            module["serve_qualification"](server, (os.getpid(), os.getuid(), os.getgid()),
+                                          None, release_worker=True)
+        except OSError as error:
+            assert str(error) == "pidfd unavailable"
+        else:
+            raise AssertionError("qualification started without a pidfd")
+    client.settimeout(0.05)
+    try:
+        client.recv(1)
+    except TimeoutError:
+        pass
+    else:
+        raise AssertionError("worker received a release before pidfd acquisition")
+
 for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held-peer-reference", "dead-peer-before-open"):
     server, client = module["qualification_socketpair"]()
     child = os.fork()
     if child == 0:
         server.close()
         try:
+            if scenario == "success":
+                assert client.recv(1) == b"\x01"
             commands = (["open", "case", "close-actors", "settle"]
                         if scenario in ("success", "lost-peer", "held-peer-reference") else ["settle"])
             if scenario == "dead-peer-before-open":
@@ -280,7 +301,8 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
     with server:
         try:
             expected = child if scenario != "wrong-peer" else os.getpid()
-            state = module["serve_qualification"](server, (expected,os.getuid(),os.getgid()),open_scope)
+            state = module["serve_qualification"](server, (expected,os.getuid(),os.getgid()),
+                                                  open_scope, release_worker=scenario == "success")
             assert scenario == "success" and state == "settled"
             assert events == ["open","case","actors-closed","settle","result-delivered","released"]
         except (ValueError, BrokenPipeError):

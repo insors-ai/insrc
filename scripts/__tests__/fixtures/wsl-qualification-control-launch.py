@@ -194,9 +194,9 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                     raise ValueError("admitted state root changed during isolation")
                 isolated = {**trusted, "fixtureMount": mount_identity(local_binding),
                             "stateRootInode": info.st_ino}
-            controller.sendall(b"\x01")
             state = serve_qualification(controller,(child,trusted["uid"],trusted["gid"]),
-                partial(open_qualification_scope,trusted=isolated,export_to_host=export_to_host))
+                partial(open_qualification_scope,trusted=isolated,export_to_host=export_to_host),
+                release_worker=True)
             status=wait_for_control_child(child, 5)
             reaped=True
             if state!="settled" or status!=0:

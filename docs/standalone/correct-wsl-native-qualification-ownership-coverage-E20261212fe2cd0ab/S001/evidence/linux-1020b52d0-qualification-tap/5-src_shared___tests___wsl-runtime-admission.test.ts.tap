@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects
+ok 1 - WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects
+  ---
+  duration_ms: 55.344698
+  type: 'test'
+  ...
+# Subtest: WSL installer requires no daemon or selected payload and admits fixed controls only
+ok 2 - WSL installer requires no daemon or selected payload and admits fixed controls only
+  ---
+  duration_ms: 31.114907
+  type: 'test'
+  ...
+# Subtest: WSL qualification and production admit full isolated or production entry families with unchanged measured policy
+ok 3 - WSL qualification and production admit full isolated or production entry families with unchanged measured policy
+  ---
+  duration_ms: 55.589338
+  type: 'test'
+  ...
+# Subtest: WSL qualification signatures and evidence never promote production or cross authority lanes
+ok 4 - WSL qualification signatures and evidence never promote production or cross authority lanes
+  ---
+  duration_ms: 11.344854
+  type: 'test'
+  ...
+# Subtest: WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity
+ok 5 - WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity
+  ---
+  duration_ms: 36.838628
+  type: 'test'
+  ...
+# Subtest: WSL floors durably retain minimum sequences and revocations even when requests fail
+ok 6 - WSL floors durably retain minimum sequences and revocations even when requests fail
+  ---
+  duration_ms: 11.498215
+  type: 'test'
+  ...
+# Subtest: WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation
+ok 7 - WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation
+  ---
+  duration_ms: 17.631908
+  type: 'test'
+  ...
+# Subtest: WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback
+ok 8 - WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback
+  ---
+  duration_ms: 24.347942
+  type: 'test'
+  ...
+# Subtest: WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome
+ok 9 - WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome
+  ---
+  duration_ms: 4.213039
+  type: 'test'
+  ...
+# Subtest: WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions
+ok 10 - WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions
+  ---
+  duration_ms: 7.705186
+  type: 'test'
+  ...
+# Subtest: WSL rechecks current authority before committing a grant and retains a newly observed revocation
+ok 11 - WSL rechecks current authority before committing a grant and retains a newly observed revocation
+  ---
+  duration_ms: 4.58317
+  type: 'test'
+  ...
+# Subtest: WSL pins dependency ports and the authorized operation before any awaited observation
+ok 12 - WSL pins dependency ports and the authorized operation before any awaited observation
+  ---
+  duration_ms: 4.51454
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 515.64785

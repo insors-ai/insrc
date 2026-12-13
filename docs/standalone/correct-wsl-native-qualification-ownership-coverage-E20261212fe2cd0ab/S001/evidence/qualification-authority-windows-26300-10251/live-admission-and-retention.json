@@ -63,6 +63,9 @@
         },
         "lastCase": null
       }
-    ]
+    ],
+    "postRunFloorJob": "52036dae-6e33-4389-9d65-d2264a73bd40",
+    "postRunFloorBootId": "99e473bb-09a2-47c0-8a2a-b00c144e8c65",
+    "consumedEnvelopeSha256": "c37c8ec95d2d73a42fd9ae06a6cb9172027b0fd7e95a3e54154bf3e9ebfe6b32"
   }
 }

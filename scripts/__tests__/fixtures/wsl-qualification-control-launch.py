@@ -145,6 +145,12 @@ def run_qualification_control(trusted, admission_request, export_to_host):
         if child == 0:
             try:
                 controller.close()
+                # Keep Windows interop in the original namespace, but wait for
+                # the privileged parent to finish and verify namespace setup.
+                peer.settimeout(15)
+                if peer.recv(1) != b"\x01":
+                    raise ValueError("qualification namespace readiness unavailable")
+                peer.settimeout(None)
                 libc = ctypes.CDLL(None,use_errno=True)
                 # Duplicate the inputs before changing fd 3, which could
                 # otherwise replace one of the original inherited handles.
@@ -188,6 +194,7 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                     raise ValueError("admitted state root changed during isolation")
                 isolated = {**trusted, "fixtureMount": mount_identity(local_binding),
                             "stateRootInode": info.st_ino}
+            controller.sendall(b"\x01")
             state = serve_qualification(controller,(child,trusted["uid"],trusted["gid"]),
                 partial(open_qualification_scope,trusted=isolated,export_to_host=export_to_host))
             status=wait_for_control_child(child, 5)

@@ -92,6 +92,7 @@ def serve_qualification(connection, expected_peer, open_scope):
             sequence = request["sequence"]
             command, value = request["command"], request["value"]
             try:
+                require_live_peer()
                 if command == "open" and state == "initial":
                     opening = open_scope(value)
                     scope = opening.__enter__()

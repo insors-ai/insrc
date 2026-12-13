@@ -223,7 +223,7 @@ import sys
 from contextlib import contextmanager, redirect_stdout
 
 module = runpy.run_path(sys.argv[1])
-for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held-peer-reference"):
+for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held-peer-reference", "dead-peer-before-open"):
     server, client = module["qualification_socketpair"]()
     child = os.fork()
     if child == 0:
@@ -231,11 +231,14 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
         try:
             commands = (["open", "case", "close-actors", "settle"]
                         if scenario in ("success", "lost-peer", "held-peer-reference") else ["settle"])
+            if scenario == "dead-peer-before-open":
+                commands = ["open"]
             for sequence, command in enumerate(commands, 1):
                 client.sendall(json.dumps({
                     "version":1,"sequence":sequence,"command":command,"value":{}
                 }).encode() + b"\n")
-                if scenario == "wrong-peer" or (scenario in ("lost-peer", "held-peer-reference") and command == "settle"):
+                if (scenario in ("wrong-peer", "dead-peer-before-open")
+                        or (scenario in ("lost-peer", "held-peer-reference") and command == "settle")):
                     break
                 response = json.loads(client.makefile("rb").readline())
                 if response["status"] == "confirm-export-authority":
@@ -251,7 +254,9 @@ for scenario in ("success", "wrong-peer", "premature-settle", "lost-peer", "held
             client.close()
         os._exit(0)
 
-    if scenario != "held-peer-reference":
+    if scenario == "dead-peer-before-open":
+        os.waitid(os.P_PID, child, os.WEXITED | os.WNOWAIT)
+    elif scenario != "held-peer-reference":
         client.close()
     events = []
     class Scope:

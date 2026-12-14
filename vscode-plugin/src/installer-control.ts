@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
-import { isAbsolute, join, relative } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { INSTALLED_MCP_ENTRY, InstallerError, MAX_CONTROL_BYTES } from '../../src/installer/contracts.js';
 import type { ImmediateStopEligibility, InstallationLocation, LocalEndpoint, ManagerEvent, ManagerRequest } from '../../src/installer/contracts.js';
+import { assertDevVersionName } from '../../src/installer/dev.js';
 import { assertToken, resolveInstallationLocation } from '../../src/installer/location.js';
 import type { InstallationInspection } from '../../src/installer/manager-observation.js';
 import { parseInstaller, parseManagerRequest } from '../../src/installer/schemas.js';
@@ -102,15 +103,26 @@ function containedPath(root: string, path: string): boolean {
   return isAbsolute(path) && remainder !== '' && remainder !== '..' && !remainder.startsWith('../') && !isAbsolute(remainder);
 }
 
+function selectedDirectory(selected: Selection, location: InstallationLocation): string | undefined {
+  const releaseDirectory = join(location.home, 'releases', selected.releaseId);
+  if (containedPath(releaseDirectory, selected.managerEntry)) return releaseDirectory;
+  if (selected.mode !== 'dev' || location.daemonEndpoint.kind !== 'unix') return undefined;
+
+  const directory = dirname(selected.managerEntry);
+  if (dirname(directory) !== location.home || selected.managerEntry !== join(directory, 'manager.mjs')) return undefined;
+  assertDevVersionName(basename(directory));
+  return directory;
+}
+
 function validInspection(result: InstallationInspection, location: InstallationLocation, host: string, operationId?: string): boolean {
   const { selected, daemon, active, last, launch, retry, status } = result;
   if (result.installationId !== location.installationId || `${result.target.os}-${result.target.arch}` !== host || launch?.operationId !== operationId) return false;
   if (selected) {
-    const releaseDirectory = join(location.home, 'releases', selected.releaseId);
     if (!sameEndpoint(selected.endpoint, location.daemonEndpoint)
-      || !containedPath(join(location.home, 'runtimes'), selected.node)
-      || !containedPath(releaseDirectory, selected.managerEntry)
-      || (selected.mcpEntry !== undefined && selected.mcpEntry !== join(releaseDirectory, INSTALLED_MCP_ENTRY))) return false;
+      || !containedPath(join(location.home, 'runtimes'), selected.node)) return false;
+    const directory = selectedDirectory(selected, location);
+    if (directory === undefined
+      || (selected.mcpEntry !== undefined && selected.mcpEntry !== join(directory, INSTALLED_MCP_ENTRY))) return false;
   }
   if (daemon && (!sameEndpoint(daemon.endpoint, location.daemonEndpoint) || daemon.releaseId !== selected?.releaseId)) return false;
   if (status === 'ready' && (!daemon || active) || status === 'stopped' && (!selected || daemon || active)) return false;

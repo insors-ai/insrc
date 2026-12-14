@@ -87,6 +87,57 @@ test('selected-control-discovery-matrix-and-read-only-missing-home', async () =>
   }
 });
 
+test('VS Code inspection admits bundle, legacy dev, and timestamped dev selections', async () => {
+  const { root, home, control, selected, frame, mockObservation } = await setup();
+  try {
+    const releaseMcp = join(dirname(selected.managerEntry), INSTALLED_MCP_ENTRY);
+    const version = join(home, 'daemon-202402291230');
+    const dev = { ...selected, mode: 'dev' as const, managerEntry: join(version, 'manager.mjs') };
+    const selections = [
+      { ...selected, mcpEntry: releaseMcp },
+      { ...selected, mode: 'dev' as const, mcpEntry: releaseMcp },
+      dev,
+      { ...dev, mcpEntry: join(version, INSTALLED_MCP_ENTRY) },
+    ];
+    for (const selection of selections) {
+      const observation: InstallationInspection = { ...frame, status: 'ready', selected: selection,
+        daemon: { releaseId: selection.releaseId, instanceId: 'daemon-1', endpoint: selection.endpoint } };
+      await mockObservation(observation);
+      assert.deepEqual(await control.inspect(), observation);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('VS Code inspection rejects invalid dev paths and unrelated owner frames', async () => {
+  const { root, home, control, selected, frame, mockObservation } = await setup();
+  try {
+    const version = join(home, 'daemon-202402291230');
+    const dev = { ...selected, mode: 'dev' as const, managerEntry: join(version, 'manager.mjs') };
+    const daemon = { releaseId: dev.releaseId, instanceId: 'daemon-1', endpoint: dev.endpoint };
+    const ready = { ...frame, status: 'ready' as const, selected: dev, daemon };
+    const invalid: InstallationInspection[] = [
+      { ...ready, selected: { ...dev, mode: 'bundle' } },
+      { ...ready, selected: { ...dev, managerEntry: join(home, 'daemon-202602291230', 'manager.mjs') } },
+      { ...ready, selected: { ...dev, managerEntry: join(version, 'nested', 'manager.mjs') } },
+      { ...ready, selected: { ...dev, managerEntry: join(version, 'alternate.mjs') } },
+      { ...ready, selected: { ...dev, mcpEntry: join(home, 'daemon-202402291231', INSTALLED_MCP_ENTRY) } },
+      { ...ready, selected: { ...dev, node: process.execPath } },
+      { ...ready, selected: { ...dev, endpoint: { ...dev.endpoint, installationId: 'unrelated' } } },
+      { ...ready, daemon: { ...daemon, releaseId: 'unrelated' } },
+      { ...ready, installationId: 'unrelated' },
+      { ...ready, launch: { operationId: 'unrelated', match: 'last' } },
+    ];
+    for (const observation of invalid) {
+      await mockObservation(observation);
+      await assert.rejects(control.inspect(), { code: 'control-frame-invalid' });
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('confirmed immediate control rechecks the complete drain before spawning the manager', async () => {
   const { root, control, selected, frame, mockObservation } = await setup();
   try {

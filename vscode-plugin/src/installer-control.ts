@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { basename, dirname, isAbsolute, join, relative } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { INSTALLED_MCP_ENTRY, InstallerError, MAX_CONTROL_BYTES } from '../../src/installer/contracts.js';
 import type { ImmediateStopEligibility, InstallationLocation, LocalEndpoint, ManagerEvent, ManagerRequest } from '../../src/installer/contracts.js';
 import { assertDevVersionName } from '../../src/installer/dev.js';
@@ -105,7 +105,10 @@ function containedPath(root: string, path: string): boolean {
 
 function selectedDirectory(selected: Selection, location: InstallationLocation): string | undefined {
   const releaseDirectory = join(location.home, 'releases', selected.releaseId);
-  if (containedPath(releaseDirectory, selected.managerEntry)) return releaseDirectory;
+  if (containedPath(releaseDirectory, selected.managerEntry)) {
+    if (location.daemonEndpoint.kind === 'unix' && selected.managerEntry !== resolve(selected.managerEntry)) return undefined;
+    return releaseDirectory;
+  }
   if (selected.mode !== 'dev' || location.daemonEndpoint.kind !== 'unix') return undefined;
 
   const directory = dirname(selected.managerEntry);

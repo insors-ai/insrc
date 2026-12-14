@@ -117,12 +117,16 @@ test('VS Code inspection rejects invalid dev paths and unrelated owner frames', 
     const dev = { ...selected, mode: 'dev' as const, managerEntry: join(version, 'manager.mjs') };
     const daemon = { releaseId: dev.releaseId, instanceId: 'daemon-1', endpoint: dev.endpoint };
     const ready = { ...frame, status: 'ready' as const, selected: dev, daemon };
+    const release = dirname(selected.managerEntry);
     const invalid: InstallationInspection[] = [
       { ...ready, selected: { ...dev, mode: 'bundle' } },
       { ...ready, selected: { ...dev, managerEntry: join(home, 'daemon-202602291230', 'manager.mjs') } },
       { ...ready, selected: { ...dev, managerEntry: join(version, 'nested', 'manager.mjs') } },
       { ...ready, selected: { ...dev, managerEntry: join(version, 'alternate.mjs') } },
       { ...ready, selected: { ...dev, mcpEntry: join(home, 'daemon-202402291231', INSTALLED_MCP_ENTRY) } },
+      { ...ready, selected: { ...selected, managerEntry: `${release}/sub/../manager.mjs` } },
+      { ...ready, selected: { ...selected, managerEntry: `${release}//manager.mjs` } },
+      { ...ready, selected: { ...selected, mode: 'dev', mcpEntry: `${release}/out//bin/insrc-mcp.js` } },
       { ...ready, selected: { ...dev, node: process.execPath } },
       { ...ready, selected: { ...dev, endpoint: { ...dev.endpoint, installationId: 'unrelated' } } },
       { ...ready, daemon: { ...daemon, releaseId: 'unrelated' } },

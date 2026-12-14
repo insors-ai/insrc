@@ -1,0 +1,414 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797255442835-vujywj",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-14T13:41:01.227Z",
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 218054,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b6b370f4f118e5d7",
+    "epicSlug": "recognize-timestamped-dev-installations-vs-code",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797255442835-vujywj",
+    "hldEffectiveHash": "6e6e26a1d6f5a6b903576af25ff7770690f07ed9a8cd931de79b446631c5c791",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Recognize timestamped dev installations in VS Code and JetBrains",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1e541bd3991ca24a84a8380fdef00577e12352bb158746fe3ac69d4e73243101",
+        "at": "2026-12-14T13:41:01.335Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-14T13:42:32.663Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "24c3c047eeba1d1f86d16191a1b98de6a7a625e9"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Recognize timestamped dev installations in VS Code and JetBrains"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "VS Code and JetBrains will accept the canonical manager and optional MCP entry returned for a timestamped dev installation. The existing release-directory layout remains supported for bundles and older managed dev installations. The packaged installer continues to verify the active selection and installed files."
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "validInspection",
+          "signature": "validInspection(result: InstallationInspection, location: InstallationLocation, host: string, operationId?: string): boolean",
+          "parameters": [
+            {
+              "name": "result",
+              "type": "InstallationInspection",
+              "purpose": "Typed packaged inspection.",
+              "optional": false
+            },
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Expected normalized home, endpoint and installation identity.",
+              "optional": false
+            },
+            {
+              "name": "host",
+              "type": "string",
+              "purpose": "Expected OS and architecture.",
+              "optional": false
+            },
+            {
+              "name": "operationId",
+              "type": "string",
+              "purpose": "Expected launch correlation when requested.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "meaning": "Whether the frame is admissible for this installation and operation."
+          },
+          "errors": [
+            {
+              "type": "control-frame-invalid",
+              "condition": "InstallerControl.inspect retains its existing invalid-frame error for a rejected frame."
+            }
+          ],
+          "preconditions": [
+            "Use the existing typed result from the verified packaged inspector."
+          ],
+          "postconditions": [
+            "Bundle and legacy dev preserve the existing release-directory validation.",
+            "Timestamped dev manager and optional MCP entry match one canonical version directory."
+          ]
+        },
+        {
+          "name": "InstallerProtocol.installation",
+          "signature": "fun installation(frame: String, location: InstallerLocation, target: InstallerTarget, launchId: String?): InstallerInspection",
+          "parameters": [
+            {
+              "name": "frame",
+              "type": "String",
+              "purpose": "Packaged inspection JSON.",
+              "optional": false
+            },
+            {
+              "name": "location",
+              "type": "InstallerLocation",
+              "purpose": "Expected home, endpoint and installation identity.",
+              "optional": false
+            },
+            {
+              "name": "target",
+              "type": "InstallerTarget",
+              "purpose": "Expected native target.",
+              "optional": false
+            },
+            {
+              "name": "launchId",
+              "type": "String?",
+              "purpose": "Launch correlation when requested.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "InstallerInspection",
+            "meaning": "The typed verified selection and state."
+          },
+          "errors": [
+            {
+              "type": "invalid-installer-frame",
+              "condition": "A required path, identity, state or operation does not satisfy the existing parser and the mode-specific constraint."
+            }
+          ],
+          "preconditions": [
+            "Decode the packaged frame through the existing strict parser."
+          ],
+          "postconditions": [
+            "Apply the same placement rules as VS Code and return the canonical verified paths."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "InstallationInspection",
+        "change": "invariant-change",
+        "details": "Keep all wire fields. Bundle and historical managed dev keep the existing manager containment in <home>/releases/<releaseId> and optional exact out/bin/insrc-mcp.js in the same release directory. For timestamped dev on supported POSIX targets require the manager to be exactly <home>/daemon-YYYYMMddHHmm/manager.mjs using the existing backend's valid UTC minute naming convention. Require a canonical absolute supplied path with the version directory an immediate child of the admitted home. If supplied, MCP must be exactly out/bin/insrc-mcp.js under that selected version. Only dev mode may use the timestamped layout. The packaged inspector keeps authority over the bound active symlink, ownership, verified runtime, receipt and contents. The adapter performs lexical path validation and consumes the verified paths without resolving the symlink again.",
+        "callSites": [
+          "vscode-plugin/src/installer-control.ts:148",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerProtocol.kt:73",
+          "src/installer/discovery-entry.ts:103",
+          "src/installer/installed-receipt.ts:101",
+          "src/installer/dev.ts:205"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A timestamped dev selection has an invalid manager path.",
+          "detection": "The absolute normalized path differs from the fixed manager entry under a direct child with a valid UTC minute name.",
+          "response": "Reject the frame through the existing adapter invalid-frame path.",
+          "userImpact": "The IDE keeps the existing failure handling without handing off that path to lifecycle or MCP consumers.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The optional MCP path points outside the selected directory or has an unexpected entry name.",
+          "detection": "Compare it with the fixed out/bin/insrc-mcp.js path under the accepted directory.",
+          "response": "Reject the frame before binding the selection.",
+          "userImpact": "The IDE does not register unrelated MCP code.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The runtime path, endpoint, target, identity or operation correlation differs.",
+          "detection": "Apply existing typed frame, containment and identity conditions independently of the directory decision.",
+          "response": "Reject using existing control errors.",
+          "userImpact": "The IDE will only reuse an admitted selection when a fresh matching frame is available.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A historical managed dev install beneath releases/<releaseId>.",
+          "expected": "Accept under the existing release-directory rule."
+        },
+        {
+          "input": "A verified timestamped dev selection omits the optional MCP entry.",
+          "expected": "Admit the lifecycle selection. Existing MCP absence handling applies."
+        },
+        {
+          "input": "Inspection during cutover returns an authenticated frame for the prior selected instance.",
+          "expected": "Keep current readiness and operation semantics. Existing fresh inspection pins subsequent lifecycle decisions."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Runtime containment, target, installation identity, endpoint, live owner, and operation correlation are still evaluated by their existing checks.",
+          "source": "c1"
+        },
+        {
+          "text": "Packaged discovery owns file, receipt, directory and active-link verification. Both IDEs consume the same inspection without changing its shape.",
+          "source": "c1"
+        },
+        {
+          "text": "An omitted MCP entry preserves the existing managed MCP behavior.",
+          "source": "c2"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Exercise the normal native inspection entry points with the same accepted and rejected placements.",
+          "subjects": [
+            "admit a verified timestamped dev frame with or without its matching MCP entry",
+            "preserve bundle and legacy managed dev inspection",
+            "reject invalid selected paths and preserve runtime, endpoint, identity and launch checks"
+          ],
+          "fixturesNeeded": [
+            "Extend vscode-plugin/src/__tests__/installer-control.test.ts and jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControlTest.kt.",
+            "Cover ready selection with canonical timestamp, omitted MCP, invalid timestamp, wrapped or nested manager path, inconsistent MCP path, bundle mode with a timestamped path and unrelated identity. Include existing runtime, endpoint and launch-correlation tests."
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Validate the original reproduction with actual packaged control and ordinary IDE readiness or upgrade commands.",
+          "subjects": [
+            "qualify packaged dev install and upgrade through each IDE in isolated macOS and Linux guests"
+          ],
+          "fixturesNeeded": [
+            "Use exact packaged artifacts, distinct managed predecessor/successor releases and the existing per-case evidence and closure checks.",
+            "Use corrected adapter packages for the relevant install and upgrade invocations. Record package versions and digests. Run one VM at a time on the shared USB disk."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "admit a verified timestamped dev frame with or without its matching MCP entry",
+            "qualify packaged dev install and upgrade through each IDE in isolated macOS and Linux guests"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "preserve bundle and legacy managed dev inspection"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "reject invalid selected paths and preserve runtime, endpoint, identity and launch checks"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "qualify packaged dev install and upgrade through each IDE in isolated macOS and Linux guests"
+          ]
+        }
+      ],
+      "testFramework": "VS Code Node test coordinator using the existing TypeScript control tests. JetBrains Gradle Kotlin control tests. Existing exact native installer qualification on UTM macOS and OrbStack Linux."
+    },
+    "migration": {
+      "stateBefore": "Both adapters apply release-directory containment to selected manager and MCP paths. The installed-control resolver supports timestamped dev directories and historical release-directory placement [c1].",
+      "stateAfter": "Updated IDEs consume the existing verified inspection and recognize both supported managed dev placements and the bundle layout.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Deliver the updated native IDE packages through their usual installation or update flows. The running daemon and its installation state require no conversion.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Existing inspection producers, bundle releases and historical managed dev releases remain supported. Reverting the IDE package restores its prior compatibility behavior, including the known timestamped dev rejection.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Validate the existing canonical selection",
+        "oneLineSummary": "Keep the inspection fields and recognize timestamped dev directories at both IDE boundaries.",
+        "approach": "Use the existing authenticated mode, installation home, release ID and manager path to select the permissible directory. Verify the exact timestamped dev entry and related MCP entry while retaining the existing release-directory layout.",
+        "pros": [
+          "Compatible with both current and historical managed installations.",
+          "Reuses discovery and preserves the current wire schema.",
+          "Adds no storage or extra filesystem probe in the IDE."
+        ],
+        "cons": [
+          "Both language adapters must enforce the same path rules."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Correlate with the active symlink in each IDE",
+        "oneLineSummary": "Validate the existing fields and independently read the live daemon symlink for timestamped dev mode.",
+        "approach": "Keep the existing response shape and validate both placement forms. For timestamped dev installs also resolve the active daemon symlink from the IDE and compare it with the directory in the already authenticated frame.",
+        "pros": [
+          "Provides an extra local observation of the active selection."
+        ],
+        "cons": [
+          "Duplicates the packaged inspector’s receipt-bound symlink validation.",
+          "Adds filesystem reads and a race between inspection and the independent read during legitimate cutover."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "The extra read can reject an otherwise valid authenticated response after a normal active-link change."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on managed selection producer and native IDE consumers"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on native control and MCP tests"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/recognize-timestamped-dev-installations-vs-code-E20261213b6b370f4/ISSUE.md"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/installer-control.ts:105"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerProtocol.kt:73"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/installer/installed-receipt.ts:101"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/installer/dev.ts:205"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/installer/discovery-entry.ts:103"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "vscode-plugin/src/__tests__/installer-control.test.ts:38"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControlTest.kt:23"
+    },
+    {
+      "id": "c11",
+      "kind": "step-output",
+      "ref": "/private/tmp/.insrc/isolated-vms.mKuLDIdF/mac-jetbrains-dev-readiness-block.json"
+    },
+    {
+      "id": "c12",
+      "kind": "step-output",
+      "ref": "/private/tmp/.insrc/isolated-vms.mKuLDIdF/mac-vscode-dev-upgrade-block.json"
+    }
+  ]
+}

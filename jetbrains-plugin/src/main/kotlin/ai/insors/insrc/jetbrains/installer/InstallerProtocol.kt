@@ -4,6 +4,11 @@ import ai.insors.insrc.jetbrains.connections.ConnectionProtocol
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import java.nio.file.Path
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
+import java.util.Locale
 
 internal class InstallerControlException(val code: String, message: String, cause: Throwable? = null) :
     IllegalStateException(message, cause)
@@ -63,6 +68,8 @@ internal object InstallerProtocol {
     private val phases = setOf("preparing", "quiescing", "migrating", "activating", "ready", "stopped", "blocked")
     private val hookStages = setOf("check", "run", "test")
     private val modes = setOf("bundle", "dev")
+    private val devVersion = Regex("daemon-([0-9]{12})")
+    private val devMinute = DateTimeFormatter.ofPattern("uuuuMMddHHmm", Locale.ROOT).withResolverStyle(ResolverStyle.STRICT)
 
     fun obj(text: String): JsonObject = try {
         ConnectionProtocol.parseData(text).obj()
@@ -80,13 +87,24 @@ internal object InstallerProtocol {
         }
         val selected = root["selected"]?.obj()?.fields("mode releaseId node managerEntry endpoint", "mcpEntry")?.let {
             validateEndpoint(it["endpoint"], location)
+            val mode = it.one("mode", modes)
             val releaseId = it.id("releaseId")
             val releaseDirectory = location.home.resolve("releases").resolve(releaseId)
             val node = it.path("node", location.home.resolve("runtimes"))
-            val manager = it.path("managerEntry", releaseDirectory)
-            val mcp = if (it.has("mcpEntry")) it.path("mcpEntry", releaseDirectory) else null
-            ensure(mcp == null || mcp == releaseDirectory.resolve("out/bin/insrc-mcp.js"))
-            SelectedInstallerRelease(it.one("mode", modes), releaseId, node, manager, mcp)
+            val managerEntry = it.text("managerEntry")
+            val manager = Path.of(managerEntry)
+            val mcp = if (manager.isWithin(releaseDirectory)) {
+                val entry = if (it.has("mcpEntry")) it.path("mcpEntry", releaseDirectory) else null
+                ensure(entry == null || entry == releaseDirectory.resolve("out/bin/insrc-mcp.js"))
+                entry
+            } else {
+                val directory = manager.parent ?: fail()
+                ensure(mode == "dev" && directory.parent == location.home && managerEntry == directory.resolve("manager.mjs").toString())
+                validateDevVersion(directory.fileName.toString())
+                val expectedMcp = directory.resolve("out/bin/insrc-mcp.js")
+                if (it.has("mcpEntry")) expectedMcp.also { path -> ensure(it.text("mcpEntry") == path.toString()) } else null
+            }
+            SelectedInstallerRelease(mode, releaseId, node, manager, mcp)
         }
         val daemon = root["daemon"]?.obj()?.fields("releaseId instanceId endpoint")?.let {
             validateEndpoint(it["endpoint"], location)
@@ -172,6 +190,15 @@ internal object InstallerProtocol {
         ensure(endpoint.text("kind") == "unix" && endpoint.text("address", 512) == location.endpoint.toString() && endpoint.id("installationId") == location.installationId)
     }
 
+    private fun validateDevVersion(name: String) {
+        val minute = devVersion.matchEntire(name)?.groupValues?.get(1) ?: fail()
+        try {
+            LocalDateTime.parse(minute, devMinute)
+        } catch (_: DateTimeParseException) {
+            fail()
+        }
+    }
+
     private fun JsonElement?.obj(): JsonObject = this?.takeIf { it.isJsonObject }?.asJsonObject ?: fail()
     private fun JsonObject.version(key: String): Boolean = get(key)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asDouble == 1.0
     private fun JsonObject.text(key: String, max: Int = 4096): String = get(key)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
@@ -179,8 +206,9 @@ internal object InstallerProtocol {
     private fun JsonObject.id(key: String): String = text(key, 128).also { ensure(token.matches(it)) }
     private fun JsonObject.one(key: String, options: Set<String>): String = text(key).also { ensure(it in options) }
     private fun JsonObject.path(key: String, parent: Path): Path = Path.of(text(key)).also {
-        ensure(it.isAbsolute && it.normalize() == it && it != parent && it.startsWith(parent))
+        ensure(it.isWithin(parent))
     }
+    private fun Path.isWithin(parent: Path): Boolean = isAbsolute && normalize() == this && this != parent && startsWith(parent)
     private fun JsonObject.fields(required: String, optional: String = ""): JsonObject = apply {
         val names = required.split(' ')
         val allowed = if (optional.isEmpty()) names else names + optional.split(' ')

@@ -21,6 +21,8 @@ function verifyKotlinCase(title: string): void {
 
 for (const title of [
   'fresh selected state gates requests and rejects invalid owner snapshots',
+  'JetBrains inspection admits bundle, legacy dev, and timestamped dev selections',
+  'JetBrains inspection rejects invalid dev paths and unrelated owner frames',
   'exact retry launch and immediate proof must link to the observed owner',
   'packaged script is extracted only after verification of the target and embedded digests',
   'private manager finishes after its observer times out or is interrupted',

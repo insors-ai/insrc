@@ -41,6 +41,50 @@ class InstallerControlTest {
     }
 
     @Test
+    fun `JetBrains inspection admits bundle, legacy dev, and timestamped dev selections`() {
+        val legacyDirectory = location.home.resolve("releases/$release")
+        val devDirectory = location.home.resolve("daemon-202402291230")
+        for ((mode, directory) in listOf("bundle" to legacyDirectory, "dev" to legacyDirectory, "dev" to devDirectory)) {
+            val frame = selection(mode, directory)
+            val observed = parse(frame)
+            val selected = requireNotNull(observed.selected)
+            assertEquals(mode, selected.mode)
+            assertEquals(directory.resolve("manager.mjs"), selected.managerEntry)
+            assertEquals(directory.resolve("out/bin/insrc-mcp.js"), selected.mcpEntry)
+            assertTrue(InstallerControl.admits(observed, ManagerAction.START, "start-one", null))
+        }
+        val frame = selection("dev", devDirectory)
+        frame.getAsJsonObject("selected").remove("mcpEntry")
+        val observed = parse(frame)
+        assertNull(requireNotNull(observed.selected).mcpEntry)
+        assertTrue(InstallerControl.admits(observed, ManagerAction.START, "start-one", null))
+    }
+
+    @Test
+    fun `JetBrains inspection rejects invalid dev paths and unrelated owner frames`() {
+        val directory = location.home.resolve("daemon-202402291230")
+        for (wrong in listOf(
+            selection("bundle", directory),
+            selection("dev", location.home.resolve("daemon-202602291230")),
+            selection("dev", location.home.resolve("daemon-202402292400")),
+            selection("dev", location.home.resolve("nested/daemon-202402291230")),
+            selection("dev", directory).apply { getAsJsonObject("selected").addProperty("managerEntry", "$directory//manager.mjs") },
+            selection("dev", directory).apply { getAsJsonObject("selected").addProperty("managerEntry", "$directory/alternate.mjs") },
+            selection("dev", directory).apply { getAsJsonObject("selected").addProperty("mcpEntry", "$directory/./out/bin/insrc-mcp.js") },
+            selection("dev", directory).apply { getAsJsonObject("selected").addProperty("mcpEntry", "${location.home}/releases/$release/out/bin/insrc-mcp.js") },
+            selection("dev", directory).apply { getAsJsonObject("selected").addProperty("node", "/usr/bin/node") },
+            selection("dev", directory).apply { getAsJsonObject("selected").getAsJsonObject("endpoint").addProperty("address", "/tmp/other.sock") },
+            selection("dev", directory).apply { addProperty("installationId", "wrong") },
+            selection("dev", directory).apply { getAsJsonObject("target").addProperty("arch", "x64") },
+            selection("dev", directory, status = "ready").apply { getAsJsonObject("daemon").addProperty("releaseId", "wrong") },
+            selection("dev", directory).apply { add("launch", InstallerProtocol.obj("""{"operationId":"unrelated","match":"uncorrelated"}""")) },
+        )) {
+            val error = assertThrows(InstallerControlException::class.java, { parse(wrong) }, wrong.toString())
+            assertEquals("invalid-installer-frame", error.code)
+        }
+    }
+
+    @Test
     fun `exact retry launch and immediate proof must link to the observed owner`() {
         val blocked = snapshot("blocked", selected = true, active = "upgrade-one").apply {
             add("retry", InstallerProtocol.obj("""{"kind":"upgrade","operationId":"upgrade-one"}"""))
@@ -229,6 +273,15 @@ esac
     private fun quoted(path: Path) = com.google.gson.JsonPrimitive(path.toString()).toString()
 
     private fun parse(json: JsonObject, launch: String? = null) = InstallerProtocol.installation(json.toString(), location, target, launch)
+
+    private fun selection(mode: String, directory: Path, status: String = "stopped"): JsonObject =
+        snapshot(status, selected = true).apply {
+            getAsJsonObject("selected").apply {
+                addProperty("mode", mode)
+                addProperty("managerEntry", directory.resolve("manager.mjs").toString())
+                addProperty("mcpEntry", directory.resolve("out/bin/insrc-mcp.js").toString())
+            }
+        }
 
     private fun snapshot(status: String, selected: Boolean = false, active: String? = null): JsonObject {
         val endpoint = """{"kind":"unix","address":${quoted(location.endpoint)},"installationId":"selection"}"""

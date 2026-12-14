@@ -1,0 +1,266 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797255837339-vvpnml",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-14T13:46:32.586Z",
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 154907,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b6b370f4f118e5d7",
+    "epicSlug": "recognize-timestamped-dev-installations-vs-code",
+    "storyId": "s1",
+    "lldRunId": "wf-1797255442835-vujywj",
+    "lldEffectiveHash": "6e6e26a1d6f5a6b903576af25ff7770690f07ed9a8cd931de79b446631c5c791",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "7129d9717f0086406c334da54cb70135e0ed739cf40d21e9ac0a47f722dc7954",
+        "at": "2026-12-14T13:46:32.685Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-14T13:48:34.872Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "c97679db352279b52f3a7673c6955cc9fe8284ce"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Update the existing VS Code and JetBrains inspection guards for the verified timestamped dev layout. Extend each adapter’s control tests to cover compatible installs and reject inconsistent selections. Then verify native IDE dev installs and upgrades on OrbStack Linux and UTM macOS in separate runs."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Recognize dev installation paths in VS Code",
+        "summary": "Update the existing VS Code inspection guard and extend the focused installer-control test file.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Admit a valid dev manager in a direct, canonical daemon-YYYYMMddHHmm directory with its matching optional MCP path.",
+          "Preserve bundles and older managed dev installations under releases/<releaseId>.",
+          "Reject incompatible placement and preserve the existing runtime, endpoint, target, owner and launch checks through InstallerControl.inspect.",
+          "Cover the valid UTC minute rule and a timestamped frame with no MCP path."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "VS Code inspection admits bundle, legacy dev, and timestamped dev selections"
+          },
+          {
+            "level": "integration",
+            "name": "VS Code inspection rejects invalid dev paths and unrelated owner frames"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Recognize dev installation paths in JetBrains",
+        "summary": "Apply the same placement decisions in InstallerProtocol.installation and extend the focused Kotlin control tests.",
+        "size": "S",
+        "order": 2,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Accept and reject the same timestamped, historical dev and bundle shapes as VS Code.",
+          "Keep optional MCP handling and existing identity, endpoint, runtime and operation validation.",
+          "Exercise the ordinary parser and control path through the current Kotlin fixtures.",
+          "Cover valid UTC minute names, matching manager and MCP paths, rejection of timestamped paths in bundle mode, and compatibility of legacy dev paths."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "JetBrains inspection admits bundle, legacy dev, and timestamped dev selections"
+          },
+          {
+            "level": "unit",
+            "name": "JetBrains inspection rejects invalid dev paths and unrelated owner frames"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Verify native IDE dev flows in isolated Linux",
+        "summary": "Stage exact corrected IDE packages and distinct managed predecessor and successor releases, then run the VS Code and JetBrains dev scenarios sequentially on OrbStack.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Run both native IDE dev install and upgrade through the actual packaged commands in its own guest with the other USB-backed VM inactive.",
+          "Verify the predecessor's ready selection, the upgrade's native terminal and the successor's distinct ready instance through the ordinary IDE connection, then verify graceful fixture shutdown and owned-actor closure.",
+          "Record source, package and runtime identities, test results and closure evidence.",
+          "Record both VM states at each native case boundary. Start a case only after confirming previous case closure and that the other USB-backed VM is inactive."
+        ],
+        "derivedFrom": [
+          "c4",
+          "c7",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "Linux OrbStack packaged VS Code dev install and upgrade"
+          },
+          {
+            "level": "smoke",
+            "name": "Linux OrbStack packaged JetBrains dev install and upgrade"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Verify native IDE dev flows in isolated macOS",
+        "summary": "Use the same exact package and release evidence rules for the dev scenarios on UTM with the existing slow-VM profile.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t1",
+          "t2",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Run both native IDE dev install and upgrade through the actual packaged commands in its own guest with the other USB-backed VM inactive.",
+          "Verify the predecessor's ready selection, the upgrade's native terminal and the successor's distinct ready instance through the ordinary IDE connection, then verify graceful fixture shutdown and owned-actor closure.",
+          "Record source, package and runtime identities, test results and closure evidence.",
+          "Record both VM states at each native case boundary. Start a case only after confirming previous case closure and that the other USB-backed VM is inactive."
+        ],
+        "derivedFrom": [
+          "c4",
+          "c7",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "macOS UTM packaged VS Code dev install and upgrade"
+          },
+          {
+            "level": "smoke",
+            "name": "macOS UTM packaged JetBrains dev install and upgrade"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "admit a verified timestamped dev frame with or without its matching MCP entry",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "preserve bundle and legacy managed dev inspection",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "reject invalid selected paths and preserve runtime, endpoint, identity and launch checks",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "qualify packaged dev install and upgrade through each IDE in isolated macOS and Linux guests",
+        "coveredByTaskIds": [
+          "t3",
+          "t4"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/recognize-timestamped-dev-installations-vs-code-E20261213b6b370f4/S001/LLD.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/recognize-timestamped-dev-installations-vs-code-E20261213b6b370f4/S001/LLD.md#2-contract-details"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/recognize-timestamped-dev-installations-vs-code-E20261213b6b370f4/S001/LLD.md#3-data-model-changes"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/recognize-timestamped-dev-installations-vs-code-E20261213b6b370f4/S001/LLD.md#5-test-strategy"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on the VS Code adapter and its control tests"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on the JetBrains adapter and its control tests"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on retained native guest qualification and closure"
+    },
+    {
+      "id": "c8",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyze bundle on exact native desktop packages and observations"
+    }
+  ]
+}

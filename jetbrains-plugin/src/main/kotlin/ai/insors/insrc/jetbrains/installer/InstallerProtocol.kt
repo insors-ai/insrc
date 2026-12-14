@@ -93,17 +93,18 @@ internal object InstallerProtocol {
             val node = it.path("node", location.home.resolve("runtimes"))
             val managerEntry = it.text("managerEntry")
             val manager = Path.of(managerEntry)
-            val mcp = if (manager.isWithin(releaseDirectory)) {
-                val entry = if (it.has("mcpEntry")) it.path("mcpEntry", releaseDirectory) else null
-                ensure(entry == null || entry == releaseDirectory.resolve("out/bin/insrc-mcp.js"))
-                entry
+            ensure(managerEntry == manager.toString())
+            val directory = if (manager.isWithin(releaseDirectory)) {
+                releaseDirectory
             } else {
-                val directory = manager.parent ?: fail()
-                ensure(mode == "dev" && directory.parent == location.home && managerEntry == directory.resolve("manager.mjs").toString())
-                validateDevVersion(directory.fileName.toString())
-                val expectedMcp = directory.resolve("out/bin/insrc-mcp.js")
-                if (it.has("mcpEntry")) expectedMcp.also { path -> ensure(it.text("mcpEntry") == path.toString()) } else null
+                val devDirectory = manager.parent ?: fail()
+                ensure(mode == "dev" && devDirectory.parent == location.home && managerEntry == devDirectory.resolve("manager.mjs").toString())
+                validateDevVersion(devDirectory.fileName.toString())
+                devDirectory
             }
+            val mcp = if (it.has("mcpEntry")) directory.resolve("out/bin/insrc-mcp.js").also { path ->
+                ensure(it.text("mcpEntry") == path.toString())
+            } else null
             SelectedInstallerRelease(mode, releaseId, node, manager, mcp)
         }
         val daemon = root["daemon"]?.obj()?.fields("releaseId instanceId endpoint")?.let {

@@ -42,11 +42,15 @@ class InstallerControlTest {
 
     @Test
     fun `JetBrains inspection admits bundle, legacy dev, and timestamped dev selections`() {
+        val observations = temporary.resolve("snapshots.json")
+        val asset = fixtureInspector(observations)
+        val control = InstallerControl(location, { asset })
         val legacyDirectory = location.home.resolve("releases/$release")
         val devDirectory = location.home.resolve("daemon-202402291230")
         for ((mode, directory) in listOf("bundle" to legacyDirectory, "dev" to legacyDirectory, "dev" to devDirectory)) {
             val frame = selection(mode, directory)
-            val observed = parse(frame)
+            Files.writeString(observations, "$frame\n")
+            val observed = control.inspect()
             val selected = requireNotNull(observed.selected)
             assertEquals(mode, selected.mode)
             assertEquals(directory.resolve("manager.mjs"), selected.managerEntry)
@@ -55,14 +59,19 @@ class InstallerControlTest {
         }
         val frame = selection("dev", devDirectory)
         frame.getAsJsonObject("selected").remove("mcpEntry")
-        val observed = parse(frame)
+        Files.writeString(observations, "$frame\n")
+        val observed = control.inspect()
         assertNull(requireNotNull(observed.selected).mcpEntry)
         assertTrue(InstallerControl.admits(observed, ManagerAction.START, "start-one", null))
     }
 
     @Test
     fun `JetBrains inspection rejects invalid dev paths and unrelated owner frames`() {
+        val observations = temporary.resolve("snapshots.json")
+        val asset = fixtureInspector(observations)
+        val control = InstallerControl(location, { asset })
         val directory = location.home.resolve("daemon-202402291230")
+        val legacyDirectory = location.home.resolve("releases/$release")
         for (wrong in listOf(
             selection("bundle", directory),
             selection("dev", location.home.resolve("daemon-202602291230")),
@@ -72,6 +81,9 @@ class InstallerControlTest {
             selection("dev", directory).apply { getAsJsonObject("selected").addProperty("managerEntry", "$directory/alternate.mjs") },
             selection("dev", directory).apply { getAsJsonObject("selected").addProperty("mcpEntry", "$directory/./out/bin/insrc-mcp.js") },
             selection("dev", directory).apply { getAsJsonObject("selected").addProperty("mcpEntry", "${location.home}/releases/$release/out/bin/insrc-mcp.js") },
+            selection("bundle", legacyDirectory).apply { getAsJsonObject("selected").addProperty("managerEntry", "$legacyDirectory/sub/../manager.mjs") },
+            selection("bundle", legacyDirectory).apply { getAsJsonObject("selected").addProperty("managerEntry", "$legacyDirectory//manager.mjs") },
+            selection("dev", legacyDirectory).apply { getAsJsonObject("selected").addProperty("mcpEntry", "$legacyDirectory/out//bin/insrc-mcp.js") },
             selection("dev", directory).apply { getAsJsonObject("selected").addProperty("node", "/usr/bin/node") },
             selection("dev", directory).apply { getAsJsonObject("selected").getAsJsonObject("endpoint").addProperty("address", "/tmp/other.sock") },
             selection("dev", directory).apply { addProperty("installationId", "wrong") },
@@ -79,7 +91,8 @@ class InstallerControlTest {
             selection("dev", directory, status = "ready").apply { getAsJsonObject("daemon").addProperty("releaseId", "wrong") },
             selection("dev", directory).apply { add("launch", InstallerProtocol.obj("""{"operationId":"unrelated","match":"uncorrelated"}""")) },
         )) {
-            val error = assertThrows(InstallerControlException::class.java, { parse(wrong) }, wrong.toString())
+            Files.writeString(observations, "$wrong\n")
+            val error = assertThrows(InstallerControlException::class.java, { control.inspect() }, wrong.toString())
             assertEquals("invalid-installer-frame", error.code)
         }
     }
@@ -158,10 +171,7 @@ esac
         val requests = temporary.resolve("requests")
         val stopped = snapshot("stopped", selected = true)
         Files.writeString(snapshots, "$stopped\n")
-        val inspector = temporary.resolve("inspect.sh")
-        val script = "#!/bin/sh\nexec /bin/cat '${snapshots}'\n".toByteArray()
-        Files.write(inspector, script)
-        val asset = InstallerScript(inspector, target, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(script)))
+        val asset = fixtureInspector(snapshots)
         val selected = requireNotNull(parse(stopped).selected)
         Files.createDirectories(selected.node.parent)
         Files.createDirectories(selected.managerEntry.parent)
@@ -260,6 +270,14 @@ esac
 
     private fun fixtureNode(): Path = (System.getenv("INSRC_FIXTURE_NODE")?.let(Path::of) ?: System.getenv("PATH").split(File.pathSeparator)
         .map { Path.of(it).resolve("node") }.first { Files.isExecutable(it) }).toRealPath()
+
+    private fun fixtureInspector(snapshots: Path): InstallerScript {
+        val inspector = temporary.resolve("inspect.sh")
+        val input = snapshots.toString().replace("'", "'\"'\"'")
+        val script = "#!/bin/sh\nexec /bin/cat '$input'\n".toByteArray()
+        Files.write(inspector, script)
+        return InstallerScript(inspector, target, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(script)))
+    }
 
     private fun await(predicate: () -> Boolean) {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)

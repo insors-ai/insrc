@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-554bec41-1ed5-4a1f-bfe5-09d54edbf675",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-14T13:48:36.760Z",
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b6b370f4f118e5d7",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Recognize dev installation paths in JetBrains",
+      "parent": {
+        "entityId": "STORY-b6b370f4f118e5d7-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b6b370f4f118e5d7-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c9fc75bbf12cb5836cd32a37b6bd06cd678d0ce34232bed31992a83bb36ae821",
+        "at": "2026-12-14T13:48:36.760Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-14T13:48:36.762Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Recognize dev installation paths in JetBrains",
+    "summary": "Apply the same placement decisions in InstallerProtocol.installation and extend the focused Kotlin control tests.",
+    "size": "S",
+    "order": 2,
+    "acceptanceChecks": [
+      "Accept and reject the same timestamped, historical dev and bundle shapes as VS Code.",
+      "Keep optional MCP handling and existing identity, endpoint, runtime and operation validation.",
+      "Exercise the ordinary parser and control path through the current Kotlin fixtures.",
+      "Cover valid UTC minute names, matching manager and MCP paths, rejection of timestamped paths in bundle mode, and compatibility of legacy dev paths."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "JetBrains inspection admits bundle, legacy dev, and timestamped dev selections"
+      },
+      {
+        "level": "unit",
+        "name": "JetBrains inspection rejects invalid dev paths and unrelated owner frames"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

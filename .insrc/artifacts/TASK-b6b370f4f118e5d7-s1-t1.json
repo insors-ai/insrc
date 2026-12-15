@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f4259aa3-9b8b-4ec1-a588-53773a2d4ffd",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-14T13:48:36.754Z",
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b6b370f4f118e5d7",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Recognize dev installation paths in VS Code",
+      "parent": {
+        "entityId": "STORY-b6b370f4f118e5d7-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b6b370f4f118e5d7-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f81a9fb955838207deb9ae1eb74dba302a71e1551617be222d608936a08079ba",
+        "at": "2026-12-14T13:48:36.755Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-14T13:48:36.758Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Recognize dev installation paths in VS Code",
+    "summary": "Update the existing VS Code inspection guard and extend the focused installer-control test file.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "Admit a valid dev manager in a direct, canonical daemon-YYYYMMddHHmm directory with its matching optional MCP path.",
+      "Preserve bundles and older managed dev installations under releases/<releaseId>.",
+      "Reject incompatible placement and preserve the existing runtime, endpoint, target, owner and launch checks through InstallerControl.inspect.",
+      "Cover the valid UTC minute rule and a timestamped frame with no MCP path."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "VS Code inspection admits bundle, legacy dev, and timestamped dev selections"
+      },
+      {
+        "level": "integration",
+        "name": "VS Code inspection rejects invalid dev paths and unrelated owner frames"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

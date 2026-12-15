@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d9709ff8-c284-4f68-b82f-cc655e67698e",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-14T13:48:36.763Z",
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b6b370f4f118e5d7",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify native IDE dev flows in isolated Linux",
+      "parent": {
+        "entityId": "STORY-b6b370f4f118e5d7-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b6b370f4f118e5d7-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b6b370f4f118e5d7-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b6b370f4f118e5d7-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a30463f4d6ee62c842028b0ca684810665a3c54d97c4a08ef7ef53f7f71090d1",
+        "at": "2026-12-14T13:48:36.764Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-14T13:48:36.766Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify native IDE dev flows in isolated Linux",
+    "summary": "Stage exact corrected IDE packages and distinct managed predecessor and successor releases, then run the VS Code and JetBrains dev scenarios sequentially on OrbStack.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Run both native IDE dev install and upgrade through the actual packaged commands in its own guest with the other USB-backed VM inactive.",
+      "Verify the predecessor's ready selection, the upgrade's native terminal and the successor's distinct ready instance through the ordinary IDE connection, then verify graceful fixture shutdown and owned-actor closure.",
+      "Record source, package and runtime identities, test results and closure evidence.",
+      "Record both VM states at each native case boundary. Start a case only after confirming previous case closure and that the other USB-backed VM is inactive."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Linux OrbStack packaged VS Code dev install and upgrade"
+      },
+      {
+        "level": "smoke",
+        "name": "Linux OrbStack packaged JetBrains dev install and upgrade"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

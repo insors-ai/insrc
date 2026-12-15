@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 4,
+        "contentHash": "8d675d2e5d514ec367e0d43d63a1d51b991cfbec5372b3c9ed51a615a070d5e7",
+        "at": "2026-12-14T14:08:27.678Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-a5afbff8-8fa6-41a0-a7ff-c1df29400a1e",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-14T13:55:25.076Z",
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b6b370f4f118e5d7",
+    "storyId": "s1",
+    "revision": 4,
+    "updatedAt": "2026-12-14T14:07:37.329Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "recognize-timestamped-dev-installations-vs-code"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      }
+    ],
+    "summary": "Retry after the judge stream disconnected. T2 commits ee49ca2fb and 0cb2cc7c3 use InstallerControl.inspect in both named tests, require canonical POSIX release paths and exact MCP strings in both modes, and reuse Java strict Gregorian parsing for direct timestamped dev directories. VS Code counterpart e4a2a1be6 revalidated through T1. Both focused suites passed in run e88dcd59-e0e6-4d86-88c7-a7d41e6b71ed, 5 VS Code and 7 JetBrains tests.",
+    "testRecord": {
+      "md": "docs/standalone/recognize-timestamped-dev-installations-vs-code-E20261213b6b370f4/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/installer-control.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-14T14:07:37.329Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/installer-control.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-14T14:07:37.329Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-control.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-14T14:07:37.329Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerProtocol.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-14T14:07:37.329Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControlTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-14T14:07:37.329Z"
+      }
+    ],
+    "commit": "0cb2cc7c3"
+  },
+  "citations": []
+}

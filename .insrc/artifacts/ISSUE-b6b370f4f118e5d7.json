@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1797134852776-i0qw1n",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-13T04:08:32.174Z",
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 59396,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "b6b370f4f118e5d7",
+    "epicSlug": "recognize-timestamped-dev-installations-vs-code",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c9d66a42b0e50ba3ece377aecd87f02ca58ceb0aa3bc9301ec6402fe7b5e1dd1",
+        "at": "2026-12-13T04:08:32.188Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-14T13:36:37.435Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "b6b370f4f118e5d7",
+      "slug": "EPIC-b6b370f4f118e5d7"
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "open",
+      "storyStatus": {
+        "s1": "open"
+      },
+      "lastSyncedAt": "2026-12-14T13:49:25.329Z"
+    }
+  },
+  "body": {
+    "title": "Recognize timestamped dev installations in VS Code and JetBrains",
+    "reproduction": "Use the packaged extension or plugin to install a dev daemon on macOS or Linux. The installer starts the daemon from a direct child such as ~/.insrc/daemon-202612130002, and packaged inspection reports it ready. In VS Code run Upgrade Daemon after that install. On Linux and macOS the command failed before opening the shared installer terminal. In JetBrains on Linux the native terminal completed installation and the plugin failed to recognize the ready daemon. Terminal-driven dev installation and upgrade passed. [c3] [c4] [c5]",
+    "rootCause": "VS Code's validInspection and JetBrains' InstallerProtocol.installation both derive the selected release directory from home/releases/<releaseId> before validating managerEntry and the optional mcpEntry. The timestamped dev layout returns a manager and MCP entry from the selected daemon directory under the installation home. Both adapters therefore reject a valid inspected dev installation. This blocks callers that need the validated selection for readiness or subsequent lifecycle actions. [c1] [c2] [c3] [c4] [c5]",
+    "fixIntent": "Make both adapters recognize the canonical dev manager and optional MCP paths under the same selected daemon version. Preserve the supported release-directory layout, and keep the existing runtime containment, endpoint, installation identity, and launch-correlation requirements. Verify both modes in focused adapter regressions, including rejection of entries outside the selected version and of mismatched installation identities. Recheck native IDE dev install and upgrade on macOS and Linux with the VMs run separately. [c1] [c2] [c6]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/installer-control.ts:105"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerProtocol.kt:81"
+    },
+    {
+      "id": "c3",
+      "kind": "step-output",
+      "ref": "/private/tmp/.insrc/isolated-vms.mKuLDIdF/mac-vscode-dev-upgrade-block.json"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "/private/tmp/.insrc/isolated-vms.mKuLDIdF/linux-vscode-dev-upgrade-block.json"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "/private/tmp/.insrc/isolated-vms.mKuLDIdF/linux-jetbrains-dev-readiness-block.json"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControlTest.kt:23"
+    },
+    {
+      "id": "c7",
+      "kind": "step-output",
+      "ref": "/private/tmp/.insrc/isolated-vms.mKuLDIdF/linux-dev-after-space-phases.jsonl"
+    },
+    {
+      "id": "c8",
+      "kind": "step-output",
+      "ref": "/private/tmp/.insrc/isolated-vms.mKuLDIdF/mac-manual-dev-confirmed.txt"
+    }
+  ]
+}

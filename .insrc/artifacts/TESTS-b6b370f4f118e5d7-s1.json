@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 5,
+        "contentHash": "9e3442863665115971a1cffc4a81ca60586fbc254b9be701e571e2be7eb9117c",
+        "at": "2026-12-14T14:07:37.340Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "b6b370f4f118e5d7",
+    "storyId": "s1",
+    "createdAt": "2026-12-14T13:55:25.076Z",
+    "updatedAt": "2026-12-14T14:07:37.329Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-13T04:08:32.174Z",
+    "epicSlug": "recognize-timestamped-dev-installations-vs-code",
+    "revision": 5
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "e4a2a1be6",
+        "ranAt": "2026-12-14T14:03:54.829Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "VS Code inspection admits bundle, legacy dev, and timestamped dev selections",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+                "title": "VS Code inspection admits bundle, legacy dev, and timestamped dev selections",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "VS Code inspection rejects invalid dev paths and unrelated owner frames",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+                "title": "VS Code inspection rejects invalid dev paths and unrelated owner frames",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2448,
+            "titles": [
+              {
+                "title": "selected-control-discovery-matrix-and-read-only-missing-home",
+                "result": "pass"
+              },
+              {
+                "title": "VS Code inspection admits bundle, legacy dev, and timestamped dev selections",
+                "result": "pass"
+              },
+              {
+                "title": "VS Code inspection rejects invalid dev paths and unrelated owner frames",
+                "result": "pass"
+              },
+              {
+                "title": "confirmed immediate control rechecks the complete drain before spawning the manager",
+                "result": "pass"
+              },
+              {
+                "title": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "0cb2cc7c3",
+        "ranAt": "2026-12-14T14:07:37.329Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "JetBrains inspection admits bundle, legacy dev, and timestamped dev selections",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "JetBrains inspection admits bundle, legacy dev, and timestamped dev selections",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "JetBrains inspection rejects invalid dev paths and unrelated owner frames",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "JetBrains inspection rejects invalid dev paths and unrelated owner frames",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9101,
+            "titles": [
+              {
+                "title": "fresh selected state gates requests and rejects invalid owner snapshots",
+                "result": "pass"
+              },
+              {
+                "title": "JetBrains inspection admits bundle, legacy dev, and timestamped dev selections",
+                "result": "pass"
+              },
+              {
+                "title": "JetBrains inspection rejects invalid dev paths and unrelated owner frames",
+                "result": "pass"
+              },
+              {
+                "title": "exact retry launch and immediate proof must link to the observed owner",
+                "result": "pass"
+              },
+              {
+                "title": "packaged script is extracted only after verification of the target and embedded digests",
+                "result": "pass"
+              },
+              {
+                "title": "private manager finishes after its observer times out or is interrupted",
+                "result": "pass"
+              },
+              {
+                "title": "manager diagnostics stay bounded without an observer and reopen reaps only retired spools",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

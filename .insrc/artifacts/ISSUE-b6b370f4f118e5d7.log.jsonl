@@ -1,0 +1,1 @@
+361	{"artifactId":"ISSUE-b6b370f4f118e5d7","entry":{"id":"3cc950bb1d5c4c29869b140bdb0b02ba","actor":{"id":"insrc:approval","kind":"system","properties":{}},"timestamp":"2026-12-14T13:36:37.436Z","operation":"approve","revision":{"number":1,"contentHash":"c9d66a42b0e50ba3ece377aecd87f02ca58ceb0aa3bc9301ec6402fe7b5e1dd1"},"status":{"from":"draft","to":"approved"}}}

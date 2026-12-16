@@ -8,12 +8,13 @@ import { promisify } from 'node:util';
 import * as vscode from 'vscode';
 import type { InstallationInspection } from '../../../../src/installer/manager-observation.js';
 import { observeDetailedStatus } from './exact-gateway-observation.js';
-import { findInstallerTerminal, installerDiscoveryTimeoutMs } from './installer-terminal-discovery.js';
+import { findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './installer-terminal-discovery.js';
 
 interface ExactIdeSpec {
   home: string; userHome: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
   phase: 'install' | 'upgrade'; packageVersion: string; scriptSha256: string;
   source: { repository: string; branch: string }; previous: string; candidate: string; readinessMs: number; installOllama: boolean;
+  ideLog: string;
 }
 
 /** This test extension is outside the VSIX. It drives the real terminal host
@@ -77,10 +78,13 @@ export async function run() {
       phase: spec.phase,
       invoke: () => vscode.commands.executeCommand('insrc.daemon.' + spec.phase),
       find: () => vscode.window.terminals.find(installerTerminal),
-      ...(spec.phase === 'upgrade' ? { acceptOffer: async (signal: AbortSignal) => {
-        await vscode.commands.executeCommand('notifications.focusLastToast');
-        signal.throwIfAborted();
-        await vscode.commands.executeCommand('notification.acceptPrimaryAction');
+      ...(spec.phase === 'upgrade' ? { offer: {
+        appeared: observeVSCodeUpgradeOffer(spec.ideLog, spec.previous, spec.candidate),
+        accept: async (signal: AbortSignal) => {
+          await vscode.commands.executeCommand('notifications.focusLastToast');
+          signal.throwIfAborted();
+          await vscode.commands.executeCommand('notification.acceptPrimaryAction');
+        },
       } } : {}),
     });
     progress('native terminal opened');

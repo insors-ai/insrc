@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { findInstallerTerminal, installerDiscoveryTimeoutMs } from './fixtures/installer-terminal-discovery.js';
+import { findInstallerTerminal, hasVSCodeUpgradeOffer, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './fixtures/installer-terminal-discovery.js';
 
 test('installer discovery reports a completed command without a terminal even if offer polling stalls', async () => {
   await assert.rejects(findInstallerTerminal({
-    phase: 'upgrade', invoke: async () => {}, find: () => undefined, acceptOffer: () => new Promise(() => {}),
+    phase: 'upgrade', invoke: async () => {}, find: () => undefined,
+    offer: { appeared: async () => true, accept: () => new Promise(() => {}) },
     timeoutMs: 50,
   }), /upgrade command completed without opening an installer terminal/);
 });
@@ -21,9 +25,35 @@ test('installer discovery expires while command and offer callbacks are pending'
   let offerSignal: AbortSignal | undefined;
   await assert.rejects(findInstallerTerminal({
     phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined,
-    acceptOffer: signal => { offerSignal = signal; return new Promise(() => {}); }, timeoutMs: 20,
-  }), /timed out after 20 ms waiting for the upgrade offer interaction/);
+    offer: { appeared: async () => true, accept: signal => { offerSignal = signal; return new Promise(() => {}); } }, timeoutMs: 20,
+  }), /timed out after 20 ms waiting for acceptance of the upgrade offer/);
   assert.equal(offerSignal?.aborted, true);
+});
+
+test('installer discovery expires without accepting an upgrade notification that never appeared', async () => {
+  await assert.rejects(findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined,
+    offer: { appeared: async () => false, accept: async () => { assert.fail('no matching notice to accept'); } }, timeoutMs: 20,
+  }), /timed out after 20 ms waiting for the exact upgrade offer/);
+});
+
+test('installer discovery recognizes only the offer for the exact previous and successor releases', () => {
+  const prompt = 'Open the installer terminal to upgrade insrc from previous to successor?';
+  assert.equal(hasVSCodeUpgradeOffer(`receiveRequest MainThreadMessageService.$showMessage( 1 ${prompt} [object Object] )`, 'previous', 'successor'), true);
+  assert.equal(hasVSCodeUpgradeOffer(`receiveRequest MainThreadMessageService.$showMessage( 1 ${prompt} [object Object] )`, 'previous', 'other'), false);
+  assert.equal(hasVSCodeUpgradeOffer(`unrelated diagnostic echoing ${prompt}`, 'previous', 'successor'), false);
+});
+
+test('offer discovery follows a renderer log across partial writes without rereading old entries', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'iq-vscode-offer-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, 'desktop.log');
+  const appeared = observeVSCodeUpgradeOffer(path, 'previous', 'successor');
+  await writeFile(path, 'unrelated startup\nreceiveRequest MainThreadMessageService.$showMessage( 1 Open the installer ');
+  assert.equal(await appeared(), false);
+  await appendFile(path, 'terminal to upgrade insrc from previous to successor? )\n');
+  assert.equal(await appeared(), true);
+  assert.equal(await appeared(), false);
 });
 
 test('installer discovery reports a stalled install command', async () => {
@@ -36,7 +66,7 @@ test('installer discovery identifies a missing terminal after the upgrade notifi
   let accepted = false;
   await assert.rejects(findInstallerTerminal({
     phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined,
-    acceptOffer: async () => { accepted = true; }, timeoutMs: 20,
+    offer: { appeared: async () => true, accept: async () => { accepted = true; } }, timeoutMs: 20,
   }), /timed out after 20 ms waiting for an installer terminal after the upgrade notification action ran/);
   assert.equal(accepted, true);
 });
@@ -49,7 +79,7 @@ test('installer discovery returns the terminal created by the accepted command',
     phase: 'upgrade',
     invoke: () => new Promise<void>(resolve => { finishCommand = resolve; }),
     find: () => terminal,
-    acceptOffer: async () => { terminal = opened; finishCommand(); },
+    offer: { appeared: async () => true, accept: async () => { terminal = opened; finishCommand(); } },
   });
   assert.equal(result, opened);
 });

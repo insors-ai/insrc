@@ -3,6 +3,7 @@ import { copyFile, mkdir, open, readFile, realpath, rename, writeFile } from 'no
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import yauzl from 'yauzl';
@@ -37,7 +38,7 @@ export async function readVSCodeInstallerDiagnostic(logPath) {
   const log = await open(logPath, 'r');
   try {
     const { size } = await log.stat();
-    const buffer = Buffer.alloc(Math.min(size, 64 * 1024));
+    const buffer = Buffer.alloc(Math.min(size, 1024 * 1024));
     const { bytesRead } = await log.read(buffer, { position: size - buffer.length });
     const records = buffer.toString('utf8', 0, bytesRead).matchAll(/INFO:CONSOLE:\d+\] "insrc: (.{1,4096})", source:/g);
     let latest;
@@ -50,6 +51,27 @@ export async function readVSCodeInstallerDiagnostic(logPath) {
 
 export function desktopFailureDetail(report) {
   if (report?.ok === false && typeof report.error === 'string') return report.error.split('\n', 1)[0]?.slice(0, 4096);
+}
+
+/** Observe a fixture failure without relying on the desktop event queue to complete exit.
+ * @returns {Promise<never>}
+ */
+export async function watchDesktopFailure(path, signal) {
+  while (true) {
+    signal.throwIfAborted();
+    try {
+      const report = JSON.parse(await readFile(path, { encoding: 'utf8', signal }));
+      if (report.ok === false) throw new Error(desktopFailureDetail(report) ?? 'The desktop fixture reported failure');
+      if (report.ok === true) return new Promise((_, reject) => {
+        if (signal.aborted) reject(signal.reason);
+        else signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      });
+    } catch (error) {
+      // A newly written report can still be incomplete when polling sees it.
+      if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
+    }
+    await delay(100, undefined, { signal });
+  }
 }
 
 export async function exactDesktopHost(surface, nativeOptions, target) {
@@ -184,15 +206,15 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       const pkg = await bindExactIdePackage(root, inventory.artifacts[role], role, ideControls.get(role), inventory.ide[surface][endpoint]);
       const phase = endpoint === 'predecessor' ? 'install' : 'upgrade';
       const output = join(project, surface + '-' + phase + '-result.json');
+      const logPath = join(evidenceRoot, surface + '-' + phase + '.terminal.log');
       const spec = { exactPhase: true, phase, project, cwd: project, home: location.home, output, scriptSha256: pkg.scriptSha256,
         installationId: location.installationId, mode, source: inventory.source, userHome,
-        endpoint: location.daemonEndpoint.address, packageVersion: pkg.version, previous: predecessor.releaseId,
+        endpoint: location.daemonEndpoint.address, packageVersion: pkg.version, previous: predecessor.releaseId, ideLog: logPath,
         candidate: expected.releaseId, readinessMs: interactiveBudgetMs, installOllama,
         deliveryAnswers: [mode, mode === 'dev' ? inventory.source.repository : 'insors-ai/insrc',
           mode === 'dev' ? inventory.source.branch : 'stable'] };
       const specFile = join(project, surface + '-' + phase + '.json');
       await writeFile(specFile, JSON.stringify(spec) + '\n', { flag: 'wx', mode: 0o600 });
-      const logPath = join(evidenceRoot, surface + '-' + phase + '.terminal.log');
       const desktopEvidence = join(evidenceRoot, surface + '-' + phase + '.desktop.json');
       async function retainFailedReport() {
         if (!existsSync(output)) return undefined;
@@ -211,7 +233,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         try {
           await execute(run, commands, native.main, [...extensionProfile, '--extensionDevelopmentPath=' + sidecar, '--extensionTestsPath=' + driver,
             '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes',
-            '--enable-logging=stderr', project],
+            '--enable-logging=stderr', ...(phase === 'upgrade' ? ['--logExtensionHostCommunication'] : []), project],
             { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
         } catch (error) {
           const failedStage = await retainFailedReport().catch(() => undefined);
@@ -228,18 +250,22 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         if (phase === 'upgrade') await rename(plugin, join(profile, 'retired-predecessor'));
         await rename(join(extracted, 'insrc-jetbrains'), plugin);
         const vm = (await readFile(native.config, 'utf8')).split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+        const watching = new AbortController();
         try {
-          await execute(run, commands, native.java, [...vm, ...native.args, '-Didea.home.path=' + native.root, '-Duser.home=' + userHome,
+          const launched = execute(run, commands, native.java, [...vm, ...native.args, '-Didea.home.path=' + native.root, '-Duser.home=' + userHome,
             '-Didea.config.path=' + join(profile, 'config'), '-Didea.system.path=' + join(profile, 'system'),
             '-Didea.plugins.path=' + pluginRoot, '-Didea.log.path=' + join(profile, 'log'), '-Didea.trust.all.projects=true',
             '-Dide.no.platform.update=true', '-Didea.initially.ask.config=never', '-Djb.consents.confirmation.enabled=false',
             ...(process.platform === 'linux' ? ['-Djb.privacy.policy.text=<!--999.999-->Disposable installer qualification'] : []),
             ...native.boot, project], { ...isolatedEnv, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
+          await Promise.race([launched, watchDesktopFailure(output, watching.signal)]);
         } catch (error) {
+          commands.stop();
           const failedStage = await retainFailedReport().catch(() => undefined);
-          if (failedStage) throw new Error(`${error.message}. JetBrains ${phase}: ${failedStage}`, { cause: error });
+          if (failedStage) throw new Error(`JetBrains ${phase}: ${failedStage}`, { cause: error });
           throw error;
         } finally {
+          watching.abort();
           for (const [source, name] of [[join(project, 'jetbrains-' + phase + '-screen.log'), 'screen'],
             [join(project, 'jetbrains-host-progress'), 'progress'], [join(profile, 'log', 'idea.log'), 'idea']]) {
             if (existsSync(source)) {

@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
 import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
 import { installerFixtureWaits } from '../../../scripts/installer-qualification-timing.mjs';
+import { watchDesktopFailure } from '../../../scripts/installer-exact-desktop.mjs';
 import { fixtureAssets, writeAssets } from '../../../vscode-plugin/src/__tests__/_installer-assets-fixture.js';
 import type { InstallerTarget } from '../../../vscode-plugin/src/installer-assets.js';
 import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
@@ -18,6 +19,14 @@ type Fixture = Awaited<ReturnType<typeof ollamaFixture>>;
 
 export async function runDesktopFixtureProcess(f: Fixture, command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, ms: number,
   options: { reconcileOwnerAfterExit?: boolean } = {}) {
+  const scenarioPath = env['INSRC_JETBRAINS_HOST_SCENARIO'];
+  let failureReportPath: string | undefined;
+  if (scenarioPath) {
+    // The JetBrains driver publishes its result from a worker before asking the UI thread to exit.
+    const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8')) as { phase: string; output?: string };
+    assert.match(scenario.phase, /^(install|upgrade|reopened)$/);
+    failureReportPath = scenario.output ?? join(dirname(scenarioPath), `jetbrains-${scenario.phase}-result.json`);
+  }
   const child = f.capture.trackChild(spawnFixture(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] }));
   let log = '';
   for (const stream of [child.stdout!, child.stderr!]) stream.on('data', chunk => { log = (log + String(chunk)).slice(-16_384); });
@@ -26,14 +35,17 @@ export async function runDesktopFixtureProcess(f: Fixture, command: string, args
   const completed = once(child, options.reconcileOwnerAfterExit ? 'exit' : 'close');
   let timer: ReturnType<typeof setTimeout> | undefined;
   let exitedNormally = false;
+  const watching = new AbortController();
+  const failure = failureReportPath ? [watchDesktopFailure(failureReportPath, watching.signal)] : [];
   try {
-    const status = await Promise.race([completed, new Promise<never>((_, reject) => {
+    const status = await Promise.race([completed, ...failure, new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`Owned editor fixture deadline expired for ${command}\n${log}`)), ms);
     })]);
     exitedNormally = status[0] === 0 && status[1] === null;
     return { status, log };
   } finally {
     clearTimeout(timer);
+    watching.abort();
     // After a clean IDE exit the admitted manager still owns its operation.
     // The fixture retains the group handle until owner reconciliation and final cleanup.
     if (!options.reconcileOwnerAfterExit || !exitedNormally) await stopOwnedChildren([child]);

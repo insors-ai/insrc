@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { desktopFailureDetail, readVSCodeInstallerDiagnostic } from '../installer-exact-desktop.mjs';
+import { desktopFailureDetail, readVSCodeInstallerDiagnostic, watchDesktopFailure } from '../installer-exact-desktop.mjs';
 
 test('exact VS Code qualification retains the latest installer notification from the renderer log', async t => {
   const root = await mkdtemp(join(tmpdir(), 'iq-vscode-diagnostic-'));
@@ -24,4 +24,19 @@ test('desktop qualification surfaces the failed JetBrains discovery stage rather
   const message = 'IllegalStateException: JetBrains installer discovery exceeded 30000 ms while waiting for a new native upgrade terminal';
   assert.equal(desktopFailureDetail({ ok: false, error: `${message}\n\tat test.fixture()` }), message);
   assert.equal(desktopFailureDetail({ ok: true }), undefined);
+});
+
+test('the desktop runner observes a failed report while the IDE is still running', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'iq-desktop-result-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, 'results.json');
+  const controller = new AbortController();
+  t.after(() => controller.abort());
+  await writeFile(path, '{"ok":');
+  const reported = assert.rejects(Promise.race([
+    new Promise(() => {}), // The IDE is still waiting for its UI thread to exit.
+    watchDesktopFailure(path, controller.signal),
+  ]), /timed out finding the installer terminal/);
+  await writeFile(path, JSON.stringify({ ok: false, error: 'timed out finding the installer terminal\nstack trace' }));
+  await reported;
 });

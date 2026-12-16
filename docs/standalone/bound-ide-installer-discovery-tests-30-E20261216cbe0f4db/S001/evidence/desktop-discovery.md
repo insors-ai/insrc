@@ -17,6 +17,6 @@ The local JetBrains run compiled the test code, built `installerHostDriverJar`, 
 
 The three discovery cases cover cancellation of a queued UI action before it can execute, propagation of a command failure, and the 30-second deadline shared by offer and terminal discovery. Gradle wrote the reports under `jetbrains-plugin/build/test-results/test`.
 
-Eighteen focused Node tests passed. A desktop smoke probe used an isolated VS Code profile and `--enable-logging=stderr`. The helper extracted the synthetic `insrc:` error from the real Electron renderer log. Its SHA-256 was `657eed1593e2b973a8bf81f0cd97f10e2d78c9bf6c82feacb31a5b75fd23566b`.
+Twenty-two focused Node tests passed. The runner detected a failed report while the simulated IDE stayed open. A desktop smoke probe used an isolated VS Code profile with `--enable-logging=stderr` and `--logExtensionHostCommunication`. The helpers found the exact synthetic upgrade offer and extracted the `insrc:` error from that real Electron renderer log. Its SHA-256 was `16e7c6d17bdf83a1f77cfbb1de1510c6d59e586fb1d88f45365d677442c4e664`.
 
 The two broader packaged archive fixture cases in `scripts/__tests__/installer-exact-desktop.test.ts` failed with `Phase has no matching sentinel and positive owned closure`. Both gave the same result with the desktop driver loaded from pre-change commit `44f46b768`. Native installer qualification on the USB-backed VMs remains pending.

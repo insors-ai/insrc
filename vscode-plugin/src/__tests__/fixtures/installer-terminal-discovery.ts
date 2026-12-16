@@ -15,7 +15,8 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, acceptOffe
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      const stage = interactingWithOffer ? 'the upgrade offer interaction' : 'the command to open an installer terminal';
+      const stage = interactingWithOffer ? 'the upgrade offer interaction'
+        : acceptOffer ? 'the upgrade offer or its installer terminal' : 'the command to open an installer terminal';
       reject(new Error(`${label} timed out after ${timeoutMs} ms waiting for ${stage}`));
     }, timeoutMs);
   });

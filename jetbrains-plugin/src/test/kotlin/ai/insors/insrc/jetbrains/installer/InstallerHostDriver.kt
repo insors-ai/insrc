@@ -113,10 +113,13 @@ class InstallerHostDriver : ProjectActivity {
         private inner class TerminalDiscovery(val deadline: DiscoveryDeadline = DiscoveryDeadline()) {
             private val diagnostic = AtomicReference<String>()
 
+            fun lookupWarning(): Notification = observe("the startup upgrade lookup warning") {
+                currentNotifications().firstOrNull { isLookupWarning(it) }
+            }
+
             fun offer(releaseId: String, label: String): Notification = observe(label) {
                 val notices = currentNotifications()
-                notices.lastOrNull { it.groupId == "insrc" && it.content.startsWith("Could not check for an insrc upgrade") }
-                    ?.let { diagnostic.set(it.content) }
+                notices.lastOrNull { isLookupWarning(it) }?.let { diagnostic.set(it.content) }
                 notices.firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(releaseId) }
             }
 
@@ -145,6 +148,9 @@ class InstallerHostDriver : ProjectActivity {
 
             private fun <T> ui(label: String, action: () -> T): T =
                 deadline.dispatch(label, { app.invokeLater(it, ModalityState.any()) }, action = action)
+
+            private fun isLookupWarning(notification: Notification): Boolean =
+                notification.groupId == "insrc" && notification.content.startsWith("Could not check for an insrc upgrade")
         }
 
         fun run(phase: String): Map<String, Any> {
@@ -311,9 +317,7 @@ class InstallerHostDriver : ProjectActivity {
             val restart = spec["restart"].asString
             check(restarted.last?.operationId == restart && restarted.daemon?.instanceId != spec["oldInstance"].asString)
             connected(previous)
-            val warning = await("startup upgrade lookup encounters the isolated transient failure") {
-                notifications().firstOrNull { it.content.contains("Could not check for an insrc upgrade") }
-            }
+            val warning = TerminalDiscovery().lookupWarning()
             check(warning.content.contains("retry"))
             val offered = home.resolve("vscode-fixture-offer.json")
             Files.copy(root.resolve("declined-offer.json"), offered)

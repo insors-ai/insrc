@@ -1,5 +1,5 @@
 import { createWriteStream, existsSync } from 'node:fs';
-import { copyFile, mkdir, readFile, realpath, rename, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, open, readFile, realpath, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -30,6 +30,22 @@ export function verifyExactIdeObservation(report, { endpoint, releaseId, package
     throw new Error('Packaged IDE did not observe exact terminal consent, readiness and TUI launch');
   }
   return { operationId: report.operationId, instanceId };
+}
+
+/** Electron's renderer console includes real error notifications from the packaged extension. */
+export async function readVSCodeInstallerDiagnostic(logPath) {
+  const log = await open(logPath, 'r');
+  try {
+    const { size } = await log.stat();
+    const buffer = Buffer.alloc(Math.min(size, 64 * 1024));
+    const { bytesRead } = await log.read(buffer, { position: size - buffer.length });
+    const records = buffer.toString('utf8', 0, bytesRead).matchAll(/INFO:CONSOLE:\d+\] "insrc: (.{1,4096})", source:/g);
+    let latest;
+    for (const record of records) latest = record[1];
+    return latest;
+  } finally {
+    await log.close();
+  }
 }
 
 export async function exactDesktopHost(surface, nativeOptions, target) {
@@ -184,10 +200,13 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
           project, join(evidenceRoot, 'vsix-' + phase + '.manager.log'));
         try {
           await execute(run, commands, native.main, [...extensionProfile, '--extensionDevelopmentPath=' + sidecar, '--extensionTestsPath=' + driver,
-            '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes', project],
+            '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes',
+            '--enable-logging=stderr', project],
             { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
         } catch (error) {
           if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
+          const diagnostic = await readVSCodeInstallerDiagnostic(logPath).catch(() => undefined);
+          if (diagnostic) throw new Error(`${error.message}. VS Code ${phase} notification: ${diagnostic}`, { cause: error });
           throw error;
         }
         report = JSON.parse(await readFile(output, 'utf8'));

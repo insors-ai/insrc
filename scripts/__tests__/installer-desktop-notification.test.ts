@@ -16,6 +16,11 @@ test('exact VS Code qualification retains the latest installer notification from
     '[123:1216/130212.300000:INFO:CONSOLE:6226] "unrelated notification", source: vscode-file://workbench (6226)',
   ].join('\n'));
   assert.equal(await readVSCodeInstallerDiagnostic(path), 'Installer control timed out');
+  await writeFile(path, [
+    '[123:1216/130212.300000:INFO:CONSOLE:6226] "%c[LocalProcess][Ext → Win]%c 90 - receiveRequest MainThreadMessageService.$showMessage( color: grey 1 The selected insrc installation is current. [object Object] )", source: vscode-file://workbench (6226)',
+    'unrelated message mentioning the installation is current',
+  ].join('\n'));
+  assert.equal(await readVSCodeInstallerDiagnostic(path), 'The selected insrc installation is current.');
   await writeFile(path, '');
   assert.equal(await readVSCodeInstallerDiagnostic(path), undefined);
 });

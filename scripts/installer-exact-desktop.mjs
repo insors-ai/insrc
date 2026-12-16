@@ -40,9 +40,11 @@ export async function readVSCodeInstallerDiagnostic(logPath) {
     const { size } = await log.stat();
     const buffer = Buffer.alloc(Math.min(size, 1024 * 1024));
     const { bytesRead } = await log.read(buffer, { position: size - buffer.length });
-    const records = buffer.toString('utf8', 0, bytesRead).matchAll(/INFO:CONSOLE:\d+\] "insrc: (.{1,4096})", source:/g);
+    const records = buffer.toString('utf8', 0, bytesRead).matchAll(
+      /INFO:CONSOLE:\d+\] "insrc: (.{1,4096})", source:|receiveRequest MainThreadMessageService\.\$showMessage\([^\n]*\b(The selected insrc installation is current\.) /g,
+    );
     let latest;
-    for (const record of records) latest = record[1];
+    for (const record of records) latest = record[1] ?? record[2];
     return latest;
   } finally {
     await log.close();

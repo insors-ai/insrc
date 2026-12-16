@@ -23,7 +23,7 @@ A second isolated VS Code smoke probe matched the exact synthetic offer, skipped
 
 The predecessor Detailed Status observation has a 30-second budget. The focused gateway test held the command promise open and verified that observation still returns a timeout and restores the socket observer. The successor check uses the scenario readiness budget.
 
-The editor-exit regression uses a failed VS Code report without embedded notifications and checks that the relevant installer notification is read from the renderer log.
+The editor-exit regression uses a failed VS Code report without embedded notifications and checks that the relevant installer notification is read from the renderer log. The renderer-log tests also cover the packaged command’s “The selected insrc installation is current.” response.
 
 An isolated VS Code run used the exact fixture’s discovery and renderer helpers to click the target offer while an older and a newer actionable notification were present. Both unrelated actions remained untouched. Its log SHA-256 was `204d86cb09577893387c66e0a2047adc7ad55edee862de3b5bbda20de6b8c140`. Renderer access uses the disposable upgrade window’s loopback port, allocated by Electron for that run.
 

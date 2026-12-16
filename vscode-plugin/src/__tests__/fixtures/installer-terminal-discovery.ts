@@ -1,14 +1,29 @@
 import { open } from 'node:fs/promises';
+import { StringDecoder } from 'node:string_decoder';
 import { setTimeout as delay } from 'node:timers/promises';
 
 export const installerDiscoveryTimeoutMs = 30_000;
 
 const notificationEvents = /\[Ext → Win\][^\n]*?(\d+) - receiveRequest MainThreadMessageService\.\$showMessage\(([^\n]*)|\[Win → Ext\][^\n]*?(\d+) - reply:/g;
 
+export async function awaitInstallerActivation(activate: () => PromiseLike<unknown>, timeoutMs = installerDiscoveryTimeoutMs): Promise<void> {
+  const deadline = performance.now() + timeoutMs;
+  const expired = () => new Error(`VS Code installer extension activation exceeded ${timeoutMs} ms`);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(expired()), timeoutMs); });
+  try {
+    await Promise.race([Promise.resolve().then(activate), timeout]);
+    if (performance.now() >= deadline) throw expired();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Read the isolated editor's appended log, including a startup offer shown before the command. */
 export function observeVSCodeUpgradeOffer(path: string, previous: string, candidate: string) {
   const prompt = `Open the installer terminal to upgrade insrc from ${previous} to ${candidate}?`;
   const pending = new Map<string, boolean>();
+  const decoder = new StringDecoder('utf8');
   let position = 0;
   let partial = '';
   const buffer = Buffer.alloc(512 * 1024);
@@ -18,7 +33,7 @@ export function observeVSCodeUpgradeOffer(path: string, previous: string, candid
       const { size } = await log.stat();
       const { bytesRead } = await log.read(buffer, { position });
       position += bytesRead;
-      const text = partial + buffer.toString('utf8', 0, bytesRead);
+      const text = partial + decoder.write(buffer.subarray(0, bytesRead));
       const lastNewline = text.lastIndexOf('\n');
       partial = text.slice(lastNewline + 1).slice(-4096);
       const complete = text.slice(0, lastNewline + 1);

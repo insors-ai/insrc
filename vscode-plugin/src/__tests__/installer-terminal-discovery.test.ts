@@ -3,7 +3,11 @@ import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './fixtures/installer-terminal-discovery.js';
+import { awaitInstallerActivation, findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './fixtures/installer-terminal-discovery.js';
+
+test('a stalled packaged extension activation has a discovery deadline', async () => {
+  await assert.rejects(awaitInstallerActivation(() => new Promise(() => {}), 20), /installer extension activation exceeded 20 ms/);
+});
 
 test('installer discovery reports a completed command without a terminal even if offer polling stalls', async () => {
   await assert.rejects(findInstallerTerminal({
@@ -46,14 +50,22 @@ test('offer discovery follows the exact pending offer across partial writes and 
   const reply = (id: number) => `[Win → Ext]%c[ 856176]%c[len: 5]%c ${id} - reply: undefined\n`;
   await writeFile(path, notice(8, 'Open the installer terminal to upgrade insrc from previous to different?'));
   assert.equal(await appeared(), false);
-  await appendFile(path, '[Ext → Win]%c 90 - receiveRequest MainThreadMessageService.$showMessage( 1 Open the installer ');
+  const requestStart = Buffer.from('[Ext → Win]%c 90 - receiveRequest MainThreadMessageService.$showMessage( 1 Open the installer ');
+  const requestSplit = requestStart.indexOf('→') + 1;
+  await appendFile(path, requestStart.subarray(0, requestSplit));
+  assert.equal(await appeared(), false);
+  await appendFile(path, requestStart.subarray(requestSplit));
   assert.equal(await appeared(), false);
   await appendFile(path, 'terminal to upgrade insrc from previous to successor? )\n');
   assert.equal(await appeared(), true);
   assert.equal(await appeared(), true);
   await appendFile(path, notice(122, 'A newer unrelated notice'));
   assert.equal(await appeared(), false);
-  await appendFile(path, reply(122));
+  const noticeClosed = Buffer.from(reply(122));
+  const replySplit = noticeClosed.indexOf('→') + 2;
+  await appendFile(path, noticeClosed.subarray(0, replySplit));
+  assert.equal(await appeared(), false);
+  await appendFile(path, noticeClosed.subarray(replySplit));
   assert.equal(await appeared(), true);
   await appendFile(path, reply(90));
   assert.equal(await appeared(), false);

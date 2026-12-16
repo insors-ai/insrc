@@ -309,8 +309,11 @@ class InstallerHostDriver : ProjectActivity {
                 keepShell(terminal, "cancelled")
                 baseline = readPrompts().size
                 Files.move(home, Path.of(spec["parked"].asString))
-                await("fixture returns to missing after cancellation") { daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING } }
-                terminal = openTerminal("InstallDaemon")
+                val retryDiscovery = TerminalDiscovery()
+                retryDiscovery.deadline.await("fixture returns to missing after cancellation") {
+                    daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING }
+                }
+                terminal = openTerminal("InstallDaemon", retryDiscovery)
             }
             reply(terminal, baseline, answers + "yes")
             var interrupted: String? = null
@@ -319,9 +322,12 @@ class InstallerHostDriver : ProjectActivity {
                 interrupted = requireNotNull(blocked.retry?.takeIf { it.kind == "install-cleanup" }).operationId
                 check(!Files.exists(tui)) { "A failed install reached the TUI" }
                 keepShell(terminal, "failed")
-                await("IDE observes owner-correlated first-install cleanup") { daemon.state().inspection?.retry?.takeIf { it == blocked.retry } }
+                val retryDiscovery = TerminalDiscovery()
+                retryDiscovery.deadline.await("IDE observes owner-correlated first-install cleanup") {
+                    daemon.state().inspection?.retry?.takeIf { it == blocked.retry }
+                }
                 val retryStart = readPrompts().size
-                terminal = openTerminal("RetryInstallDaemon")
+                terminal = openTerminal("RetryInstallDaemon", retryDiscovery)
                 reply(terminal, retryStart, listOf("yes") + answers + "yes")
             }
             val ready = selected(InstallerStatus.READY, previous)

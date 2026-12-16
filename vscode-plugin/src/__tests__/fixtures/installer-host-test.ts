@@ -12,7 +12,7 @@ import { resolveInstallerAsset } from '../../installer-assets.js';
 import { registerInstallerTerminalCommands } from '../../installer-terminal.js';
 import { createCommandRegistry } from '../../surfaces/command-registry.js';
 import type { StatusSnapshot } from '../../surfaces/status-surface.js';
-import { findInstallerTerminal, installerDiscoveryTimeoutMs } from './installer-terminal-discovery.js';
+import { awaitInstallerActivation, findInstallerTerminal, installerDiscoveryTimeoutMs } from './installer-terminal-discovery.js';
 
 export interface HostScenario {
   root: string;
@@ -47,7 +47,7 @@ export async function run(): Promise<void> {
   const extension = vscode.extensions.getExtension('insors.insrc-vscode');
   assert.ok(extension, 'the host installed the staged VSIX');
   assert.equal(extension.packageJSON.version, spec.packageVersion);
-  await extension.activate();
+  await awaitInstallerActivation(() => extension.activate());
   assert.ok((await vscode.commands.getCommands()).includes('insrc.daemon.retryMigration'), 'the packaged extension registered the lifecycle actions');
   const control = new InstallerControl(extension.extensionPath, { home, installationId });
   assert.equal(control.location.daemonEndpoint.address, spec.endpoint);

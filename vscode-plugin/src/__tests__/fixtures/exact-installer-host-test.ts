@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import * as vscode from 'vscode';
 import type { InstallationInspection } from '../../../../src/installer/manager-observation.js';
 import { observeDetailedStatus } from './exact-gateway-observation.js';
-import { findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './installer-terminal-discovery.js';
+import { awaitInstallerActivation, findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './installer-terminal-discovery.js';
 
 interface ExactIdeSpec {
   home: string; userHome: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
@@ -70,7 +70,7 @@ export async function run() {
       assert.equal(observedBefore.selected?.releaseId, spec.previous);
       assert.equal(observedBefore.daemon?.endpoint.address, spec.endpoint);
     }
-    await extension.activate();
+    await awaitInstallerActivation(() => extension.activate());
     const predecessorGateway = spec.phase === 'upgrade' && observedBefore.daemon
       ? await observeGateway(observedBefore.daemon, installerDiscoveryTimeoutMs).catch((cause: unknown) => {
         throw new Error(`VS Code upgrade predecessor gateway preflight failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });

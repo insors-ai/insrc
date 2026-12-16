@@ -198,9 +198,10 @@ class InstallerHostDriver : ProjectActivity {
                 }
             }
 
-            fun expectNoNewTerminal(label: String, command: () -> Unit) {
+            fun expectNoNewTerminal(label: String, verify: () -> Unit = {}, command: () -> Unit) {
                 val before = ui("existing widgets before $label") { currentWidgets() }
                 ui("$label command", command)
+                verify()
                 check(ui("no new terminal after $label") { currentWidgets() == before }) {
                     "$label opened an unexpected native terminal"
                 }
@@ -348,10 +349,10 @@ class InstallerHostDriver : ProjectActivity {
                 interrupted = requireNotNull(blocked.retry?.takeIf { it.kind == "install-cleanup" }).operationId
                 check(!Files.exists(tui)) { "A failed install reached the TUI" }
                 keepShell(terminal, "failed")
-                val retryDiscovery = TerminalDiscovery()
-                retryDiscovery.deadline.await("IDE observes owner-correlated first-install cleanup") {
+                await("IDE observes owner-correlated first-install cleanup") {
                     daemon.state().inspection?.retry?.takeIf { it == blocked.retry }
                 }
+                val retryDiscovery = TerminalDiscovery()
                 val retryStart = retryDiscovery.promptBaseline()
                 terminal = openTerminal("RetryInstallDaemon", retryDiscovery)
                 reply(terminal, retryStart, listOf("yes") + answers + "yes")
@@ -404,12 +405,13 @@ class InstallerHostDriver : ProjectActivity {
             val declinedCandidate = spec["declinedCandidate"].asString
             val declineDiscovery = TerminalDiscovery()
             val declineOffer = declineDiscovery.offer(declinedCandidate, "updated plugin to offer the first exact successor")
-            declineDiscovery.expectNoNewTerminal("dismissing the upgrade offer") { fireOffer(declineOffer, "Dismiss") }
             val declineLabel = "the predecessor after dismissing its upgrade offer"
-            val declined = declineDiscovery.deadline.await(declineLabel) {
-                declineDiscovery.background(declineLabel) { selectedInspection(InstallerStatus.READY, previous) }
-            }
-            check(declined.selected == restarted.selected && declined.daemon == restarted.daemon && declined.last == restarted.last)
+            declineDiscovery.expectNoNewTerminal("dismissing the upgrade offer", verify = {
+                val declined = declineDiscovery.deadline.await(declineLabel) {
+                    declineDiscovery.background(declineLabel) { selectedInspection(InstallerStatus.READY, previous) }
+                }
+                check(declined.selected == restarted.selected && declined.daemon == restarted.daemon && declined.last == restarted.last)
+            }) { fireOffer(declineOffer, "Dismiss") }
             Files.copy(root.resolve("next-offer.json"), offered, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             val discovery = TerminalDiscovery()
             discovery.requestUpgradeRefresh()

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { desktopFailureDetail, readVSCodeInstallerDiagnostic, watchDesktopFailure } from '../installer-exact-desktop.mjs';
+import { desktopFailureDetail, readExactDesktopReport, readVSCodeInstallerDiagnostic, watchDesktopFailure } from '../installer-exact-desktop.mjs';
 
 test('exact VS Code qualification retains the latest installer notification from the renderer log', async t => {
   const root = await mkdtemp(join(tmpdir(), 'iq-vscode-diagnostic-'));
@@ -40,4 +40,16 @@ test('the desktop runner observes a failed report while the IDE is still running
   await writeFile(path, JSON.stringify({ ok: false, error: 'timed out finding the installer terminal\nstack trace',
     failures: ['The selected installation changed'] }));
   await reported;
+});
+
+test('a clean editor exit still preserves a failed discovery stage and its notification', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'iq-desktop-exit-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, 'results.json');
+  const evidence = join(root, 'evidence.json');
+  const report = { ok: false, error: 'timed out waiting for the exact offer', failures: ['The installation changed'] };
+  await writeFile(path, JSON.stringify(report));
+  await assert.rejects(readExactDesktopReport(path, evidence, 'VS Code upgrade'),
+    /VS Code upgrade: timed out waiting for the exact offer. Installer notification: The installation changed/);
+  assert.deepEqual(JSON.parse(await readFile(evidence, 'utf8')), report);
 });

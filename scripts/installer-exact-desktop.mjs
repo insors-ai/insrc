@@ -56,6 +56,15 @@ export function desktopFailureDetail(report) {
   return installer ? `${summary}. Installer notification: ${installer.slice(0, 4096)}` : summary;
 }
 
+export async function readExactDesktopReport(path, evidence, phase) {
+  const report = JSON.parse(await readFile(path, 'utf8'));
+  if (report.ok === false) {
+    await copyFile(path, evidence);
+    throw new Error(`${phase}: ${desktopFailureDetail(report) ?? 'the desktop fixture reported failure'}`);
+  }
+  return report;
+}
+
 /** Observe a fixture failure without relying on the desktop event queue to complete exit.
  * @returns {Promise<never>}
  */
@@ -259,7 +268,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
           if (details.length) throw new Error(`${error.message}. ${details.join('. ')}`, { cause: error });
           throw error;
         }
-        report = JSON.parse(await readFile(output, 'utf8'));
+        report = await readExactDesktopReport(output, desktopEvidence, `VS Code ${phase}`);
       } else {
         const extracted = join(profile, 'package-' + phase);
         await unpackJetBrains(pkg.path, extracted);
@@ -287,11 +296,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
             }
           }
         }
-        const result = JSON.parse(await readFile(output, 'utf8'));
-        if (result.ok === false) {
-          await copyFile(output, desktopEvidence);
-          throw new Error(`JetBrains ${phase}: ${desktopFailureDetail(result) ?? 'the desktop fixture reported failure'}`);
-        }
+        const result = await readExactDesktopReport(output, desktopEvidence, `JetBrains ${phase}`);
         report = { ...result.evidence, ok: result.ok, ...(result.error && { error: result.error }) };
       }
       const evidenceName = surface + '-' + phase + '.desktop.json';

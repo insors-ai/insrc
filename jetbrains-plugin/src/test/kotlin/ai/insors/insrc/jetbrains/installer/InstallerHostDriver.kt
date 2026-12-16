@@ -156,16 +156,21 @@ class InstallerHostDriver : ProjectActivity {
             }
 
             fun requestUpgradeRefresh() {
-                deadline.dispatch("requesting an upgrade refresh", AppExecutorUtil.getAppExecutorService()::execute, interruptible = true) {
+                background("requesting an upgrade refresh") {
                     service<InstallerUpgradeService>().requestRefresh()
                 }
             }
 
             fun logDiscoveryWait(label: String) {
-                deadline.dispatch("recording discovery of $label", AppExecutorUtil.getAppExecutorService()::execute, interruptible = true) {
+                background("recording discovery of $label") {
                     logWait(label)
                 }
             }
+
+            fun promptBaseline(): Int = background("reading the installer prompt baseline") { readPrompts().size }
+
+            fun <T> background(label: String, action: () -> T): T =
+                deadline.dispatch(label, AppExecutorUtil.getAppExecutorService()::execute, interruptible = true, action = action)
 
             fun open(label: String, command: () -> Unit): TerminalWidget {
                 val baseline = ui("existing widgets and notifications before $label") {
@@ -283,7 +288,7 @@ class InstallerHostDriver : ProjectActivity {
             val inspectionError = AtomicReference<InstallerControlException>()
             try {
                 deadline.await(selectionLabel) {
-                    deadline.dispatch(selectionLabel, AppExecutorUtil.getAppExecutorService()::execute, interruptible = true) {
+                    discovery.background(selectionLabel) {
                         try {
                             control.inspect().takeIf { it.status == status && it.selected?.releaseId == releaseId }
                                 .also { inspectionError.set(null) }
@@ -309,7 +314,7 @@ class InstallerHostDriver : ProjectActivity {
             firstDiscovery.deadline.await("the IDE to observe the missing fixture") {
                 daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING }
             }
-            var baseline = readPrompts().size
+            var baseline = firstDiscovery.promptBaseline()
             var terminal = openTerminal("InstallDaemon", firstDiscovery)
             TerminalDiscovery().expectNoNewTerminal("the duplicate install") { execute(action("InstallDaemon")) }
             val answers = spec["deliveryAnswers"].asJsonArray.map { it.asString }
@@ -319,9 +324,11 @@ class InstallerHostDriver : ProjectActivity {
                 await("cancelled installer outcome") { read(terminalResult).takeIf { it.contains("cancelled") || it.contains("\"code\":130") } }
                 check(!Files.exists(tui)) { "A cancelled installer reached the TUI" }
                 keepShell(terminal, "cancelled")
-                baseline = readPrompts().size
-                Files.move(home, Path.of(spec["parked"].asString))
                 val retryDiscovery = TerminalDiscovery()
+                baseline = retryDiscovery.promptBaseline()
+                retryDiscovery.background("parking the cancelled install fixture") {
+                    Files.move(home, Path.of(spec["parked"].asString))
+                }
                 retryDiscovery.deadline.await("fixture returns to missing after cancellation") {
                     daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING }
                 }
@@ -338,7 +345,7 @@ class InstallerHostDriver : ProjectActivity {
                 retryDiscovery.deadline.await("IDE observes owner-correlated first-install cleanup") {
                     daemon.state().inspection?.retry?.takeIf { it == blocked.retry }
                 }
-                val retryStart = readPrompts().size
+                val retryStart = retryDiscovery.promptBaseline()
                 terminal = openTerminal("RetryInstallDaemon", retryDiscovery)
                 reply(terminal, retryStart, listOf("yes") + answers + "yes")
             }
@@ -393,7 +400,7 @@ class InstallerHostDriver : ProjectActivity {
             val discovery = TerminalDiscovery()
             discovery.requestUpgradeRefresh()
             val offer = discovery.offer(candidate, "startup to offer the exact replacement after retry")
-            val promptCount = readPrompts().size
+            val promptCount = discovery.promptBaseline()
             val terminal = discovery.open("accepting the upgrade offer") { fireOffer(offer, "Open Installer") }
             reply(terminal, promptCount, listOf("yes", "yes"))
             val blocked = selected(InstallerStatus.BLOCKED, previous)

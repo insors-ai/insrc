@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1797405266029-zdjtaj",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-16T07:15:08.986Z",
+    "epicCreatedAt": "2026-12-16T07:15:08.986Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 42956,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "cbe0f4dbbb55e83b",
+    "epicSlug": "bound-ide-installer-discovery-tests-30",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b20707a0e2a9349453f91a72cf1dbc35784b06208733848c84c997ef3f7866f3",
+        "at": "2026-12-16T07:15:08.999Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-16T07:15:45.679Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "cbe0f4dbbb55e83b",
+      "slug": "EPIC-cbe0f4dbbb55e83b"
+    }
+  },
+  "body": {
+    "title": "Bound IDE installer discovery tests to 30 seconds",
+    "reproduction": "In the macOS UTM packaged VS Code dev scenario, the initial install passed and the upgrade command was invoked. No new installer terminal appeared, and the fixture kept polling until the four-hour scenario deadline. The JetBrains host fixture also uses the long installer readiness budget to discover the upgrade offer and new terminal. [c1] [c2] [c3]",
+    "rootCause": "The host drivers use the same multi-hour readiness allowance for short preflight observations and for installer work. The VS Code fixture waits for a terminal before observing the upgrade command's completion, so an early error or a completed command with no terminal can leave that wait open. The original macOS notification was unavailable, so the extension's exact preflight error is unconfirmed. [c1] [c2] [c4]",
+    "fixIntent": "Bound each installer discovery step to at most 30 seconds. Use one deadline across invoking the relevant command, finding the upgrade offer if required, and observing the new terminal, including time spent in asynchronous polls or UI dispatch. Surface rejection and completed-without-terminal outcomes promptly when the command exposes them, and name the failed stage with available diagnostics. Keep the long budgets for installer prompts, download, build, installation, upgrade, post-terminal daemon readiness, and shutdown. Keep execution through the actual packaged IDE command. Validate stalled discovery and early command failure with focused tests. [c1] [c2] [c4]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts:23-86"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerHostDriver.kt:70-103"
+    },
+    {
+      "id": "c3",
+      "kind": "doc",
+      "ref": "/private/tmp/.insrc/ide-native.G5HKl2/mac-vscode-dev-timeout.tar"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/installer-exact-desktop.mjs:170"
+    }
+  ]
+}

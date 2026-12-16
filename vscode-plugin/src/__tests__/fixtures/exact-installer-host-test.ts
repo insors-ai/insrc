@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import * as vscode from 'vscode';
 import type { InstallationInspection } from '../../../../src/installer/manager-observation.js';
 import { observeDetailedStatus } from './exact-gateway-observation.js';
+import { findInstallerTerminal, installerDiscoveryTimeoutMs } from './installer-terminal-discovery.js';
 
 interface ExactIdeSpec {
   home: string; userHome: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
@@ -38,9 +39,9 @@ export async function run() {
   const script = join(extension.extensionPath, 'assets/installer/install.sh');
   const scriptDigest = () => createHash('sha256').update(readFileSync(script)).digest('hex');
   assert.equal(scriptDigest(), spec.scriptSha256);
-  const inspect = async () => {
+  const inspect = async (signal?: AbortSignal) => {
     const result = await promisify(execFile)('/bin/sh', [script, '--inspect', '--home', spec.home, '--installation-id', spec.installationId],
-      { timeout: spec.readinessMs, maxBuffer: 1024 * 1024 });
+      { timeout: spec.readinessMs, ...(signal ? { signal } : {}), maxBuffer: 1024 * 1024 });
     return JSON.parse(result.stdout) as InstallationInspection;
   };
   const observeGateway = (daemon: NonNullable<InstallationInspection['daemon']>) => observeDetailedStatus({
@@ -56,7 +57,12 @@ export async function run() {
     if (installerTerminal(event.terminal)) text = (text + event.data).slice(-256 * 1024).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replaceAll('\r', '');
   });
   try {
-    const observedBefore = await inspect();
+    const inspectionDeadline = AbortSignal.timeout(installerDiscoveryTimeoutMs);
+    const observedBefore = await inspect(inspectionDeadline).catch((cause: unknown) => {
+      const reason = inspectionDeadline.aborted ? `discovery exceeded ${installerDiscoveryTimeoutMs} ms`
+        : cause instanceof Error ? cause.message : String(cause);
+      throw new Error(`Packaged installer inspection failed before VS Code ${spec.phase}: ${reason}`, { cause });
+    });
     progress('packaged inspection returned ' + observedBefore.status);
     assert.equal(observedBefore.status, spec.phase === 'install' ? 'missing' : 'ready');
     if (spec.phase === 'upgrade') {
@@ -67,23 +73,16 @@ export async function run() {
     const predecessorGateway = spec.phase === 'upgrade' && observedBefore.daemon
       ? await observeGateway(observedBefore.daemon) : undefined;
     progress('invoking the installed ' + spec.phase + ' command');
-    const action = vscode.commands.executeCommand('insrc.daemon.' + spec.phase);
-    if (spec.phase === 'upgrade') {
-      let nextAttempt = 0;
-      await sleepUntil(async () => {
-        const opened = vscode.window.terminals.find(installerTerminal);
-        if (opened) return opened;
-        if (performance.now() >= nextAttempt) {
-          nextAttempt = performance.now() + 1_000;
-          await vscode.commands.executeCommand('notifications.focusLastToast');
-          await vscode.commands.executeCommand('notification.acceptPrimaryAction');
-        }
-        return undefined;
-      }, 'The installed extension did not open a native terminal from its upgrade notification');
-    }
-    await action;
-    const tty = terminal = await sleepUntil(() => vscode.window.terminals.find(installerTerminal),
-      'The installed command returned without opening its native terminal');
+    const tty = terminal = await findInstallerTerminal({
+      phase: spec.phase,
+      invoke: () => vscode.commands.executeCommand('insrc.daemon.' + spec.phase),
+      find: () => vscode.window.terminals.find(installerTerminal),
+      ...(spec.phase === 'upgrade' ? { acceptOffer: async (signal: AbortSignal) => {
+        await vscode.commands.executeCommand('notifications.focusLastToast');
+        signal.throwIfAborted();
+        await vscode.commands.executeCommand('notification.acceptPrimaryAction');
+      } } : {}),
+    });
     progress('native terminal opened');
     const delivery: Array<[RegExp, string]> = spec.mode === 'bundle'
       ? [[/GitHub repository/, 'insors-ai/insrc'], [/Release channel/, 'stable']]
@@ -136,6 +135,6 @@ export async function run() {
     throw error;
   } finally {
     terminalData.dispose();
-    terminal?.dispose();
+    (terminal ?? vscode.window.terminals.find(installerTerminal))?.dispose();
   }
 }

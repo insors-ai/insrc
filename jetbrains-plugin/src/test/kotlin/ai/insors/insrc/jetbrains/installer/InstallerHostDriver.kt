@@ -28,13 +28,53 @@ import java.awt.Container
 import java.awt.Window
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicReference
 import javax.swing.JButton
 import javax.swing.JDialog
 import javax.swing.Timer
 
 /** Installed only inside the disposable host profile used by the native installer test. */
 class InstallerHostDriver : ProjectActivity {
+    internal class DiscoveryDeadline(private val timeoutMs: Long = 30_000, private val nanoTime: () -> Long = System::nanoTime) {
+        private val expiresAt = nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+
+        fun <T> dispatch(label: String, schedule: (Runnable) -> Unit, interruptible: Boolean = false, action: () -> T): T {
+            remaining(label)
+            val task = FutureTask {
+                remaining(label)
+                action()
+            }
+            try {
+                schedule(task)
+                return task.get(remaining(label), TimeUnit.NANOSECONDS)
+            } catch (failure: ExecutionException) {
+                throw failure.cause ?: failure
+            } catch (_: TimeoutException) {
+                timedOut(label)
+            } finally {
+                task.cancel(interruptible)
+            }
+        }
+
+        fun <T : Any> await(label: String, read: () -> T?): T {
+            while (true) {
+                remaining(label)
+                val value = read()
+                val remaining = remaining(label)
+                if (value != null) return value
+                TimeUnit.NANOSECONDS.sleep(minOf(remaining, TimeUnit.MILLISECONDS.toNanos(100)))
+            }
+        }
+
+        private fun remaining(label: String): Long = (expiresAt - nanoTime()).takeIf { it > 0 } ?: timedOut(label)
+
+        private fun timedOut(label: String): Nothing = error("JetBrains installer discovery exceeded $timeoutMs ms while waiting for $label")
+    }
+
     override suspend fun execute(project: Project) {
         val scenario = System.getenv("INSRC_JETBRAINS_HOST_SCENARIO")?.let(Path::of) ?: return
         val spec = Gson().fromJson(Files.readString(scenario), JsonObject::class.java)
@@ -87,20 +127,7 @@ class InstallerHostDriver : ProjectActivity {
 
         private fun exactNative(phase: String): Map<String, Any> {
             val expected = if (phase == "install") previous else candidate
-            val terminal = if (phase == "install") {
-                selected(InstallerStatus.MISSING, null)
-                openTerminal("InstallDaemon")
-            } else {
-                check(phase == "upgrade")
-                selected(InstallerStatus.READY, previous)
-                service<InstallerUpgradeService>().requestRefresh()
-                val offer = await("packaged startup offers the exact successor") {
-                    notifications().firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(candidate) }
-                }
-                val before = widgets()
-                fire(offer, "Open Installer")
-                await("accepted offer opens the native terminal") { widgets().singleOrNull { widget -> before.none { it === widget } } }
-            }
+            val terminal = discoverExactTerminal(phase)
             fun screen(): String = edt { ShellTerminalWidget.asShellJediTermWidget(terminal)?.text.orEmpty() }
             val capture = root.resolve("jetbrains-$phase-screen.log")
             fun retainScreen() { Files.writeString(capture, screen().takeLast(256 * 1024)) }
@@ -139,6 +166,55 @@ class InstallerHostDriver : ProjectActivity {
                     "sawTui" to true, "consent" to true, "terminal" to terminalText)
             } finally {
                 retainScreen()
+            }
+        }
+
+        private fun discoverExactTerminal(phase: String): TerminalWidget {
+            val install = phase == "install"
+            check(install || phase == "upgrade")
+            val status = if (install) InstallerStatus.MISSING else InstallerStatus.READY
+            val releaseId = if (install) null else previous
+            val deadline = DiscoveryDeadline()
+            val selectionLabel = "$phase selection ($status)"
+            logWait(selectionLabel)
+            val inspectionError = AtomicReference<InstallerControlException>()
+            try {
+                deadline.await(selectionLabel) {
+                    deadline.dispatch(selectionLabel, AppExecutorUtil.getAppExecutorService()::execute, interruptible = true) {
+                        try {
+                            control.inspect().takeIf { it.status == status && it.selected?.releaseId == releaseId }
+                                .also { inspectionError.set(null) }
+                        } catch (failure: InstallerControlException) {
+                            inspectionError.set(failure)
+                            null
+                        }
+                    }
+                }
+            } catch (failure: IllegalStateException) {
+                val last = inspectionError.get() ?: throw failure
+                throw IllegalStateException("${failure.message}: ${last.code} (${last.message})", failure)
+            }
+
+            fun <T> ui(label: String, action: () -> T): T = deadline.dispatch(label, { app.invokeLater(it, ModalityState.any()) }, action = action)
+            val before = ui("existing installer terminals for $phase") { currentWidgets() }
+            if (install) {
+                ui("install command") { execute(action("InstallDaemon")) }
+            } else {
+                service<InstallerUpgradeService>().requestRefresh()
+                val offerLabel = "packaged startup to offer the exact successor"
+                logWait(offerLabel)
+                val offer = deadline.await(offerLabel) {
+                    ui(offerLabel) {
+                        NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification::class.java, project)
+                            .firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(candidate) }
+                    }
+                }
+                ui("Open Installer action") { fireOffer(offer, "Open Installer") }
+            }
+            val terminalLabel = "a new native $phase terminal"
+            logWait(terminalLabel)
+            return deadline.await(terminalLabel) {
+                ui(terminalLabel) { currentWidgets().singleOrNull { widget -> before.none { it === widget } } }
             }
         }
 
@@ -306,7 +382,9 @@ class InstallerHostDriver : ProjectActivity {
                 "immediateProofAvailable" to native, "reconnected" to true)
         }
 
-        private fun fire(offer: Notification, label: String) = edt {
+        private fun fire(offer: Notification, label: String) = edt { fireOffer(offer, label) }
+
+        private fun fireOffer(offer: Notification, label: String) {
             val action = requireNotNull(offer.actions.firstOrNull { it.templateText == label })
             val context = SimpleDataContext.builder().add(CommonDataKeys.PROJECT, project).add(Notification.KEY, offer).build()
             Notification.fire(offer, action, context)
@@ -353,7 +431,8 @@ class InstallerHostDriver : ProjectActivity {
             check(widgets().any { it === terminal })
         }
 
-        private fun widgets(): List<TerminalWidget> = edt { TerminalToolWindowManager.getInstance(project).terminalWidgets.toList() }
+        private fun widgets(): List<TerminalWidget> = edt { currentWidgets() }
+        private fun currentWidgets(): List<TerminalWidget> = TerminalToolWindowManager.getInstance(project).terminalWidgets.toList()
         private fun notifications(): List<Notification> = edt {
             NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification::class.java, project).toList()
         }
@@ -379,8 +458,12 @@ class InstallerHostDriver : ProjectActivity {
             action.actionPerformed(event)
         }
 
-        private fun <T : Any> await(label: String, read: () -> T?): T {
+        private fun logWait(label: String) {
             Files.writeString(log, "Waiting for $label\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+        }
+
+        private fun <T : Any> await(label: String, read: () -> T?): T {
+            logWait(label)
             val start = System.nanoTime()
             while (System.nanoTime() - start < TimeUnit.MILLISECONDS.toNanos(readinessMs)) {
                 read()?.let { return it }

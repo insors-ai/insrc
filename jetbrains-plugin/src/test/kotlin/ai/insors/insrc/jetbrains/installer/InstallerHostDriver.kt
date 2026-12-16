@@ -155,6 +155,12 @@ class InstallerHostDriver : ProjectActivity {
                 notices.firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(releaseId) }
             }
 
+            fun requestUpgradeRefresh() {
+                deadline.dispatch("requesting an upgrade refresh", AppExecutorUtil.getAppExecutorService()::execute, interruptible = true) {
+                    service<InstallerUpgradeService>().requestRefresh()
+                }
+            }
+
             fun open(label: String, command: () -> Unit): TerminalWidget {
                 val baseline = ui("existing widgets and notifications before $label") {
                     Triple(currentWidgets(), currentNotifications().toSet(), visibleDialogs().toSet())
@@ -287,7 +293,7 @@ class InstallerHostDriver : ProjectActivity {
             }
 
             if (install) return openTerminal("InstallDaemon", discovery)
-            service<InstallerUpgradeService>().requestRefresh()
+            discovery.requestUpgradeRefresh()
             val offer = discovery.offer(candidate, "packaged startup to offer the exact successor")
             return discovery.open("accepting the upgrade offer") { fireOffer(offer, "Open Installer") }
         }
@@ -379,7 +385,7 @@ class InstallerHostDriver : ProjectActivity {
             check(declined.selected == restarted.selected && declined.daemon == restarted.daemon && declined.last == restarted.last)
             Files.copy(root.resolve("next-offer.json"), offered, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             val discovery = TerminalDiscovery()
-            service<InstallerUpgradeService>().requestRefresh()
+            discovery.requestUpgradeRefresh()
             val offer = discovery.offer(candidate, "startup to offer the exact replacement after retry")
             val promptCount = readPrompts().size
             val terminal = discovery.open("accepting the upgrade offer") { fireOffer(offer, "Open Installer") }

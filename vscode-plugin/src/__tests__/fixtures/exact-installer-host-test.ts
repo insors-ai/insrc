@@ -9,12 +9,13 @@ import * as vscode from 'vscode';
 import type { InstallationInspection } from '../../../../src/installer/manager-observation.js';
 import { observeDetailedStatus } from './exact-gateway-observation.js';
 import { awaitInstallerDiscoveryStep, findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './installer-terminal-discovery.js';
+import { clickVSCodeUpgradeOffer } from './installer-workbench-notification.js';
 
 interface ExactIdeSpec {
   home: string; userHome: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
   phase: 'install' | 'upgrade'; packageVersion: string; scriptSha256: string;
   source: { repository: string; branch: string }; previous: string; candidate: string; readinessMs: number; installOllama: boolean;
-  ideLog: string;
+  ideLog: string; rendererPortFile?: string;
 }
 
 /** This test extension is outside the VSIX. It drives the real terminal host
@@ -77,6 +78,7 @@ export async function run() {
       }) : undefined;
     progress('invoking the installed ' + spec.phase + ' command');
     const offerAppeared = observeVSCodeUpgradeOffer(spec.ideLog, spec.previous, spec.candidate);
+    if (spec.phase === 'upgrade') assert.ok(spec.rendererPortFile, 'the isolated upgrade window exposes its renderer port file');
     const tty = terminal = await findInstallerTerminal({
       phase: spec.phase,
       invoke: () => vscode.commands.executeCommand('insrc.daemon.' + spec.phase),
@@ -84,7 +86,7 @@ export async function run() {
       ...(spec.phase === 'upgrade' ? { offer: {
         appeared: offerAppeared,
         showList: () => vscode.commands.executeCommand('notifications.showList'),
-        accept: () => vscode.commands.executeCommand('notification.acceptPrimaryAction'),
+        accept: dispatch => clickVSCodeUpgradeOffer(spec.rendererPortFile!, spec.previous, spec.candidate, dispatch),
       } } : {}),
     });
     progress('native terminal opened');

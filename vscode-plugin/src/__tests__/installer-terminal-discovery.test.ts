@@ -60,14 +60,14 @@ test('offer discovery follows the exact pending offer across partial writes and 
   assert.equal(await appeared(), true);
   assert.equal(await appeared(), true);
   await appendFile(path, notice(122, 'A newer unrelated notice'));
-  assert.equal(await appeared(), false);
-  const noticeClosed = Buffer.from(reply(122));
+  assert.equal(await appeared(), true);
+  await appendFile(path, reply(122));
+  assert.equal(await appeared(), true);
+  const noticeClosed = Buffer.from(reply(90));
   const replySplit = noticeClosed.indexOf('→') + 2;
   await appendFile(path, noticeClosed.subarray(0, replySplit));
-  assert.equal(await appeared(), false);
-  await appendFile(path, noticeClosed.subarray(replySplit));
   assert.equal(await appeared(), true);
-  await appendFile(path, reply(90));
+  await appendFile(path, noticeClosed.subarray(replySplit));
   assert.equal(await appeared(), false);
 });
 

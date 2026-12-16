@@ -6,6 +6,12 @@ export const installerDiscoveryTimeoutMs = 30_000;
 
 const notificationEvents = /\[Ext → Win\][^\n]*?(\d+) - receiveRequest MainThreadMessageService\.\$showMessage\(([^\n]*)|\[Win → Ext\][^\n]*?(\d+) - reply:/g;
 
+export interface InstallerOfferDispatch {
+  signal: AbortSignal;
+  beforeDispatch: () => void;
+  expiresAt: number;
+}
+
 export async function awaitInstallerDiscoveryStep<T>(label: string, run: () => PromiseLike<T>, timeoutMs = installerDiscoveryTimeoutMs): Promise<T> {
   const deadline = performance.now() + timeoutMs;
   const expired = () => new Error(`VS Code installer ${label} exceeded ${timeoutMs} ms`);
@@ -42,9 +48,7 @@ export function observeVSCodeUpgradeOffer(path: string, previous: string, candid
         if (requestId !== undefined && message !== undefined) pending.set(requestId, message.includes(prompt));
         if (replyId !== undefined) pending.delete(replyId);
       }
-      // The workbench action has no notification ID parameter. Wait until the
-      // exact pending offer is the newest unresolved notification.
-      return position >= size && [...pending.values()].at(-1) === true;
+      return position >= size && [...pending.values()].includes(true);
     } finally {
       await log.close();
     }
@@ -55,7 +59,7 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
   phase: 'install' | 'upgrade';
   invoke: () => PromiseLike<unknown>;
   find: () => T | undefined;
-  offer?: { appeared: () => Promise<boolean>; showList?: () => PromiseLike<unknown>; accept: () => PromiseLike<unknown> };
+  offer?: { appeared: () => Promise<boolean>; showList?: () => PromiseLike<unknown>; accept: (dispatch: InstallerOfferDispatch) => PromiseLike<unknown> };
   timeoutMs?: number;
   now?: () => number;
 }): Promise<T> {
@@ -124,8 +128,11 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
         signal.throwIfAborted();
       }
       try {
-        await discovery.accept();
-        stage = 'an installer terminal after the upgrade notification action ran';
+        const clicked = await discovery.accept({
+          signal, expiresAt: performance.timeOrigin + deadline,
+          beforeDispatch: () => { checkDeadline(); signal.throwIfAborted(); },
+        });
+        if (clicked !== false) stage = 'an installer terminal after the upgrade notification action ran';
       } catch (cause) {
         throw new Error(`${label} offer interaction failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
       }

@@ -213,6 +213,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       const spec = { exactPhase: true, phase, project, cwd: project, home: location.home, output, scriptSha256: pkg.scriptSha256,
         installationId: location.installationId, mode, source: inventory.source, userHome,
         endpoint: location.daemonEndpoint.address, packageVersion: pkg.version, previous: predecessor.releaseId, ideLog: logPath,
+        ...(surface === 'vscode' && phase === 'upgrade' ? { rendererPortFile: join(profile, 'user-data', 'DevToolsActivePort') } : {}),
         candidate: expected.releaseId, readinessMs: interactiveBudgetMs, installOllama,
         deliveryAnswers: [mode, mode === 'dev' ? inventory.source.repository : 'insors-ai/insrc',
           mode === 'dev' ? inventory.source.branch : 'stable'] };
@@ -248,7 +249,8 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         try {
           await launchEditor(native.main, [...extensionProfile, '--extensionDevelopmentPath=' + sidecar, '--extensionTestsPath=' + driver,
             '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes',
-            '--enable-logging=stderr', ...(phase === 'upgrade' ? ['--logExtensionHostCommunication'] : []), project],
+            '--enable-logging=stderr', ...(phase === 'upgrade' ? ['--logExtensionHostCommunication', '--remote-debugging-port=0',
+              '--remote-debugging-address=127.0.0.1'] : []), project],
             { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile });
         } catch (error) {
           const failedStage = await retainFailedReport().catch(() => undefined);

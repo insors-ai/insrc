@@ -12,17 +12,19 @@ export interface InstallerOfferDispatch {
   expiresAt: number;
 }
 
-export async function awaitInstallerDiscoveryStep<T>(label: string, run: () => PromiseLike<T>, timeoutMs = installerDiscoveryTimeoutMs): Promise<T> {
+export async function awaitInstallerDiscoveryStep<T>(label: string, run: (signal: AbortSignal) => PromiseLike<T>, timeoutMs = installerDiscoveryTimeoutMs): Promise<T> {
   const deadline = performance.now() + timeoutMs;
+  const controller = new AbortController();
   const expired = () => new Error(`VS Code installer ${label} exceeded ${timeoutMs} ms`);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(expired()), timeoutMs); });
   try {
-    const result = await Promise.race([Promise.resolve().then(run), timeout]);
+    const result = await Promise.race([Promise.resolve().then(() => run(controller.signal)), timeout]);
     if (performance.now() >= deadline) throw expired();
     return result;
   } finally {
     clearTimeout(timer);
+    controller.abort();
   }
 }
 

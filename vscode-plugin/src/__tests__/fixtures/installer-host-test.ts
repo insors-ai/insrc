@@ -147,9 +147,10 @@ export async function run(): Promise<void> {
     terminal.dispose();
     await eventually(() => scope?.actions.operationId() === undefined, 'Terminal closure did not reconcile the owner');
   }
-  async function selected(status: string, releaseId: string) {
+  async function selected(status: string, releaseId: string, signal?: AbortSignal) {
     return eventually(async () => {
-      const state = await control.inspect();
+      signal?.throwIfAborted();
+      const state = await control.inspect({ signal });
       return state.status === status && state.selected?.releaseId === releaseId ? state : undefined;
     }, `Did not observe ${status} for ${releaseId}`, 90_000);
   }
@@ -161,7 +162,9 @@ export async function run(): Promise<void> {
     discovering = false;
     if (spec.phase === 'install') {
       scope = activateFixture();
-      assert.equal((await control.inspect()).status, 'missing');
+      discovering = true;
+      const initial = await awaitInstallerDiscoveryStep('initial installation inspection', signal => control.inspect({ signal }));
+      assert.equal(initial.status, 'missing', `VS Code install preflight expected a missing installation, observed ${initial.status}`);
       let install = await openTerminal('install');
       assert.equal(opened.length, 1);
       let firstLaunch = scope.actions.operationId();
@@ -217,19 +220,23 @@ export async function run(): Promise<void> {
       return;
     }
     if (spec.phase === 'updated') {
-      const initial = await selected('ready', previous.releaseId);
-      assert.equal(initial.last?.operationId, spec.restartId);
-      assert.ok(initial.daemon?.instanceId && initial.daemon.instanceId !== spec.previousInstance);
+      discovering = true;
+      const initial = await awaitInstallerDiscoveryStep('upgrade predecessor inspection', signal => selected('ready', previous.releaseId, signal));
+      assert.equal(initial.last?.operationId, spec.restartId,
+        `VS Code upgrade preflight expected restart ${spec.restartId}, observed ${initial.last?.operationId ?? 'none'}`);
+      assert.ok(initial.daemon?.instanceId && initial.daemon.instanceId !== spec.previousInstance,
+        'VS Code upgrade preflight did not observe a restarted predecessor daemon');
       supply(next.offer);
       scope = activateFixture();
-      discovering = true;
       await eventually(() => offers.length === 1, 'VS Code did not discover the upgrade offer within 30 seconds',
         undefined, installerDiscoveryTimeoutMs);
+      await eventually(() => connections === 1, 'The updated extension did not reconnect to the retained installation within 30 seconds',
+        undefined, installerDiscoveryTimeoutMs);
       discovering = false;
-      await eventually(() => connections === 1, 'The updated extension did not reconnect to the retained installation');
       assert.equal(offers[0]?.candidateReleaseId, next.releaseId);
       assert.equal(opened.length, 0, 'dismissal must not open an upgrade terminal');
-      const declined = await selected('ready', previous.releaseId);
+      discovering = true;
+      const declined = await awaitInstallerDiscoveryStep('predecessor inspection after offer dismissal', signal => selected('ready', previous.releaseId, signal));
       assert.deepEqual(declined.selected, initial.selected);
       assert.deepEqual(declined.last, initial.last);
       assert.deepEqual(declined.daemon, initial.daemon);

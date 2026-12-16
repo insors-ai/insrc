@@ -387,10 +387,14 @@ class InstallerHostDriver : ProjectActivity {
         }
 
         private fun upgrade(): Map<String, Any> {
-            val restarted = selected(InstallerStatus.READY, previous)
+            val predecessor = TerminalDiscovery()
+            val selectionLabel = "the restarted predecessor release"
+            val restarted = predecessor.deadline.await(selectionLabel) {
+                predecessor.background(selectionLabel) { selectedInspection(InstallerStatus.READY, previous) }
+            }
             val restart = spec["restart"].asString
             check(restarted.last?.operationId == restart && restarted.daemon?.instanceId != spec["oldInstance"].asString)
-            connected(previous)
+            connected(previous, predecessor)
             val warning = TerminalDiscovery().lookupWarning()
             check(warning.content.contains("retry"))
             val offered = home.resolve("vscode-fixture-offer.json")
@@ -485,12 +489,15 @@ class InstallerHostDriver : ProjectActivity {
             Notification.fire(offer, action, context)
         }
 
-        private fun connected(releaseId: String) {
-            await("ordinary gateway rebinds to $releaseId") {
+        private fun connected(releaseId: String, discovery: TerminalDiscovery? = null) {
+            val label = "ordinary gateway rebinds to $releaseId"
+            fun probe(): DaemonBinding.Managed? {
                 val binding = daemon.state().binding as? DaemonBinding.Managed
-                binding?.takeIf { it.selected.releaseId == releaseId && it.endpoint == control.location.endpoint &&
+                return binding?.takeIf { it.selected.releaseId == releaseId && it.endpoint == control.location.endpoint &&
                     service<DaemonGatewayService>().probe() == DaemonState.CURRENT }
             }
+            if (discovery == null) await(label, ::probe)
+            else discovery.deadline.await(label) { discovery.background(label, ::probe) }
         }
 
         private fun confirm(choice: String) = edt {
@@ -542,8 +549,11 @@ class InstallerHostDriver : ProjectActivity {
         private fun send(widget: TerminalWidget, input: String) = edt { requireNotNull(widget.ttyConnector).write(input) }
         private fun read(path: Path): String = if (Files.isRegularFile(path)) Files.readString(path) else ""
         private fun selected(status: InstallerStatus, releaseId: String?): InstallerInspection = await("owner is $status on $releaseId") {
-            runCatching { control.inspect() }.getOrNull()?.takeIf { it.status == status && it.selected?.releaseId == releaseId }
+            selectedInspection(status, releaseId)
         }
+
+        private fun selectedInspection(status: InstallerStatus, releaseId: String?): InstallerInspection? =
+            runCatching { control.inspect() }.getOrNull()?.takeIf { it.status == status && it.selected?.releaseId == releaseId }
 
         private fun invoke(name: String) = edt { execute(action(name)) }
         private fun action(name: String): AnAction = requireNotNull(ActionManager.getInstance().getAction("ai.insors.insrc.$name"))

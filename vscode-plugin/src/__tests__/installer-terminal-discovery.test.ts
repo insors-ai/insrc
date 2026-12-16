@@ -9,6 +9,15 @@ test('a stalled packaged extension activation has a discovery deadline', async (
   await assert.rejects(awaitInstallerDiscoveryStep('extension activation', () => new Promise(() => {}), 20), /installer extension activation exceeded 20 ms/);
 });
 
+test('a timed-out installer preflight cancels its pending inspection', async () => {
+  let observed: AbortSignal | undefined;
+  await assert.rejects(awaitInstallerDiscoveryStep('upgrade predecessor inspection', signal => {
+    observed = signal;
+    return new Promise(() => {});
+  }, 20), /installer upgrade predecessor inspection exceeded 20 ms/);
+  assert.equal(observed?.aborted, true);
+});
+
 test('installer discovery reports a completed command without a terminal even if offer polling stalls', async () => {
   await assert.rejects(findInstallerTerminal({
     phase: 'upgrade', invoke: async () => {}, find: () => undefined,

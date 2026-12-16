@@ -75,10 +75,14 @@ export async function run() {
       throw new Error(`Packaged installer inspection failed before VS Code ${spec.phase}: ${reason}`, { cause });
     });
     progress('packaged inspection returned ' + observedBefore.status);
-    assert.equal(observedBefore.status, spec.phase === 'install' ? 'missing' : 'ready');
+    const expectedStatus = spec.phase === 'install' ? 'missing' : 'ready';
+    assert.equal(observedBefore.status, expectedStatus,
+      `VS Code ${spec.phase} preflight expected installation status ${expectedStatus}, observed ${observedBefore.status}`);
     if (spec.phase === 'upgrade') {
-      assert.equal(observedBefore.selected?.releaseId, spec.previous);
-      assert.equal(observedBefore.daemon?.endpoint.address, spec.endpoint);
+      assert.equal(observedBefore.selected?.releaseId, spec.previous,
+        `VS Code upgrade preflight expected predecessor release ${spec.previous}, observed ${observedBefore.selected?.releaseId ?? 'none'}`);
+      assert.equal(observedBefore.daemon?.endpoint.address, spec.endpoint,
+        `VS Code upgrade preflight expected daemon endpoint ${spec.endpoint}, observed ${observedBefore.daemon?.endpoint.address ?? 'none'}`);
     }
     await awaitInstallerDiscoveryStep('extension activation', () => extension.activate());
     const predecessorGateway = spec.phase === 'upgrade' && observedBefore.daemon

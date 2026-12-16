@@ -228,3 +228,15 @@ test('a terminal closed during handoff does not satisfy discovery', async () => 
     requested: () => active.has(handle),
   }), /command completed without opening an installer terminal/);
 });
+
+test('a deadline already exhausted by initial terminal observation prevents command dispatch', async () => {
+  let clock = 0;
+  let invoked = false;
+  await assert.rejects(findInstallerTerminal({
+    phase: 'install',
+    invoke: async () => { invoked = true; },
+    find: () => { clock = 30_001; return undefined; },
+    now: () => clock,
+  }), /VS Code install timed out after 30000 ms waiting for the installer command/);
+  assert.equal(invoked, false);
+});

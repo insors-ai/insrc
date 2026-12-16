@@ -89,6 +89,7 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, requested,
   }
   const acknowledged = observeTerminal();
   const action = (async () => {
+    checkDeadline();
     try {
       await invoke();
     } catch (cause) {

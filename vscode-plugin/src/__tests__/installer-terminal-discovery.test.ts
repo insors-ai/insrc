@@ -3,10 +3,10 @@ import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { awaitInstallerActivation, findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './fixtures/installer-terminal-discovery.js';
+import { awaitInstallerDiscoveryStep, findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './fixtures/installer-terminal-discovery.js';
 
 test('a stalled packaged extension activation has a discovery deadline', async () => {
-  await assert.rejects(awaitInstallerActivation(() => new Promise(() => {}), 20), /installer extension activation exceeded 20 ms/);
+  await assert.rejects(awaitInstallerDiscoveryStep('extension activation', () => new Promise(() => {}), 20), /installer extension activation exceeded 20 ms/);
 });
 
 test('installer discovery reports a completed command without a terminal even if offer polling stalls', async () => {
@@ -174,4 +174,18 @@ test('a renderer log read failure identifies offer discovery and preserves the c
       accept: async () => { assert.fail('the offer log failed'); },
     },
   }), { message: 'VS Code upgrade could not discover the exact upgrade offer: Could not read the renderer log', cause });
+});
+
+test('a notification list command that finishes after the deadline cannot dispatch acceptance', async () => {
+  let clock = 0;
+  let accepted = false;
+  await assert.rejects(findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined, now: () => clock,
+    offer: {
+      appeared: async () => true,
+      showList: async () => { clock = 30_001; },
+      accept: async () => { accepted = true; },
+    },
+  }), /timed out after 30000 ms waiting for acceptance of the upgrade offer/);
+  assert.equal(accepted, false);
 });

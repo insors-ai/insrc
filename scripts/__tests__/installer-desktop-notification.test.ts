@@ -36,7 +36,8 @@ test('the desktop runner observes a failed report while the IDE is still running
   const reported = assert.rejects(Promise.race([
     new Promise(() => {}), // The IDE is still waiting for its UI thread to exit.
     watchDesktopFailure(path, controller.signal),
-  ]), /timed out finding the installer terminal/);
-  await writeFile(path, JSON.stringify({ ok: false, error: 'timed out finding the installer terminal\nstack trace' }));
+  ]), /timed out finding the installer terminal. Installer notification: The selected installation changed/);
+  await writeFile(path, JSON.stringify({ ok: false, error: 'timed out finding the installer terminal\nstack trace',
+    failures: ['The selected installation changed'] }));
   await reported;
 });

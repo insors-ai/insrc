@@ -50,7 +50,10 @@ export async function readVSCodeInstallerDiagnostic(logPath) {
 }
 
 export function desktopFailureDetail(report) {
-  if (report?.ok === false && typeof report.error === 'string') return report.error.split('\n', 1)[0]?.slice(0, 4096);
+  if (report?.ok !== false || typeof report.error !== 'string') return undefined;
+  const summary = report.error.split('\n', 1)[0].slice(0, 4096);
+  const installer = Array.isArray(report.failures) ? report.failures.findLast(detail => typeof detail === 'string' && detail.trim()) : undefined;
+  return installer ? `${summary}. Installer notification: ${installer.slice(0, 4096)}` : summary;
 }
 
 /** Observe a fixture failure without relying on the desktop event queue to complete exit.

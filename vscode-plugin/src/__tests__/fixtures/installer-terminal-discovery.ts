@@ -6,14 +6,15 @@ export const installerDiscoveryTimeoutMs = 30_000;
 
 const notificationEvents = /\[Ext → Win\][^\n]*?(\d+) - receiveRequest MainThreadMessageService\.\$showMessage\(([^\n]*)|\[Win → Ext\][^\n]*?(\d+) - reply:/g;
 
-export async function awaitInstallerActivation(activate: () => PromiseLike<unknown>, timeoutMs = installerDiscoveryTimeoutMs): Promise<void> {
+export async function awaitInstallerDiscoveryStep<T>(label: string, run: () => PromiseLike<T>, timeoutMs = installerDiscoveryTimeoutMs): Promise<T> {
   const deadline = performance.now() + timeoutMs;
-  const expired = () => new Error(`VS Code installer extension activation exceeded ${timeoutMs} ms`);
+  const expired = () => new Error(`VS Code installer ${label} exceeded ${timeoutMs} ms`);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(expired()), timeoutMs); });
   try {
-    await Promise.race([Promise.resolve().then(activate), timeout]);
+    const result = await Promise.race([Promise.resolve().then(run), timeout]);
     if (performance.now() >= deadline) throw expired();
+    return result;
   } finally {
     clearTimeout(timer);
   }
@@ -54,7 +55,7 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
   phase: 'install' | 'upgrade';
   invoke: () => PromiseLike<unknown>;
   find: () => T | undefined;
-  offer?: { appeared: () => Promise<boolean>; accept: () => PromiseLike<unknown> };
+  offer?: { appeared: () => Promise<boolean>; showList?: () => PromiseLike<unknown>; accept: () => PromiseLike<unknown> };
   timeoutMs?: number;
   now?: () => number;
 }): Promise<T> {
@@ -92,12 +93,13 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
   }
   async function acceptWhenOffered(discovery: NonNullable<typeof offer>): Promise<T> {
     const { signal } = controller;
+    const readOffer = () => discovery.appeared().catch((cause: unknown) => {
+      throw new Error(`${label} could not discover the exact upgrade offer: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    });
     while (true) {
       const terminal = terminalWithinDeadline();
       if (terminal !== undefined) return terminal;
-      const appeared = await discovery.appeared().catch((cause: unknown) => {
-        throw new Error(`${label} could not discover the exact upgrade offer: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
-      });
+      const appeared = await readOffer();
       if (!appeared) {
         checkDeadline();
         await delay(100, undefined, { signal });
@@ -107,6 +109,20 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
       if (opened !== undefined) return opened;
       signal.throwIfAborted();
       if (stage === 'the exact upgrade offer') stage = 'acceptance of the upgrade offer';
+      if (discovery.showList) {
+        await discovery.showList().then(undefined, (cause: unknown) => {
+          throw new Error(`${label} could not show the notification list: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+        });
+        checkDeadline();
+        if (!await readOffer()) {
+          checkDeadline();
+          await delay(100, undefined, { signal });
+          continue;
+        }
+        const alreadyOpened = terminalWithinDeadline();
+        if (alreadyOpened !== undefined) return alreadyOpened;
+        signal.throwIfAborted();
+      }
       try {
         await discovery.accept();
         stage = 'an installer terminal after the upgrade notification action ran';

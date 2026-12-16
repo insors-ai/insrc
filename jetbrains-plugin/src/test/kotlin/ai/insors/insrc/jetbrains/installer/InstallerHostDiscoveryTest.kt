@@ -24,10 +24,11 @@ class InstallerHostDiscoveryTest {
     fun `dispatch passes through a command failure`() {
         val deadline = InstallerHostDriver.DiscoveryDeadline()
         val cause = IllegalArgumentException("installer action failed")
-        val failure = assertThrows(IllegalArgumentException::class.java) {
+        val failure = assertThrows(IllegalStateException::class.java) {
             deadline.dispatch("install command", Runnable::run) { throw cause }
         }
-        assertEquals(cause, failure)
+        assertEquals("JetBrains installer discovery failed during install command: installer action failed", failure.message)
+        assertEquals(cause, failure.cause)
     }
 
     @Test

@@ -53,7 +53,8 @@ class InstallerHostDriver : ProjectActivity {
                 schedule(task)
                 return task.get(remaining(label), TimeUnit.NANOSECONDS)
             } catch (failure: ExecutionException) {
-                throw failure.cause ?: failure
+                val cause = failure.cause ?: failure
+                throw IllegalStateException("JetBrains installer discovery failed during $label: ${cause.message}", cause)
             } catch (_: TimeoutException) {
                 timedOut(label)
             } finally {

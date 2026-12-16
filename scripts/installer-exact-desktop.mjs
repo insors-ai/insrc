@@ -221,6 +221,18 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         await copyFile(output, desktopEvidence);
         return desktopFailureDetail(JSON.parse(await readFile(desktopEvidence, 'utf8')));
       }
+      async function launchEditor(executable, args, env) {
+        const watching = new AbortController();
+        try {
+          const launched = execute(run, commands, executable, args, env, project, logPath, interactiveBudgetMs);
+          await Promise.race([launched, watchDesktopFailure(output, watching.signal)]);
+        } catch (error) {
+          commands.stop();
+          throw error;
+        } finally {
+          watching.abort();
+        }
+      }
       let report;
       if (surface === 'vscode') {
         // Electron resolves its macOS login session before it starts the
@@ -231,14 +243,14 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         await execute(run, commands, native.cli, [...extensionProfile, '--install-extension', pkg.path, '--force'], shell,
           project, join(evidenceRoot, 'vsix-' + phase + '.manager.log'));
         try {
-          await execute(run, commands, native.main, [...extensionProfile, '--extensionDevelopmentPath=' + sidecar, '--extensionTestsPath=' + driver,
+          await launchEditor(native.main, [...extensionProfile, '--extensionDevelopmentPath=' + sidecar, '--extensionTestsPath=' + driver,
             '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes',
             '--enable-logging=stderr', ...(phase === 'upgrade' ? ['--logExtensionHostCommunication'] : []), project],
-            { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
+            { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile });
         } catch (error) {
           const failedStage = await retainFailedReport().catch(() => undefined);
           const diagnostic = await readVSCodeInstallerDiagnostic(logPath).catch(() => undefined);
-          const details = [failedStage, diagnostic && `VS Code ${phase} notification: ${diagnostic}`].filter(Boolean);
+          const details = [failedStage !== error.message && failedStage, diagnostic && `VS Code ${phase} notification: ${diagnostic}`].filter(Boolean);
           if (details.length) throw new Error(`${error.message}. ${details.join('. ')}`, { cause: error });
           throw error;
         }
@@ -250,22 +262,18 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         if (phase === 'upgrade') await rename(plugin, join(profile, 'retired-predecessor'));
         await rename(join(extracted, 'insrc-jetbrains'), plugin);
         const vm = (await readFile(native.config, 'utf8')).split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
-        const watching = new AbortController();
         try {
-          const launched = execute(run, commands, native.java, [...vm, ...native.args, '-Didea.home.path=' + native.root, '-Duser.home=' + userHome,
+          await launchEditor(native.java, [...vm, ...native.args, '-Didea.home.path=' + native.root, '-Duser.home=' + userHome,
             '-Didea.config.path=' + join(profile, 'config'), '-Didea.system.path=' + join(profile, 'system'),
             '-Didea.plugins.path=' + pluginRoot, '-Didea.log.path=' + join(profile, 'log'), '-Didea.trust.all.projects=true',
             '-Dide.no.platform.update=true', '-Didea.initially.ask.config=never', '-Djb.consents.confirmation.enabled=false',
             ...(process.platform === 'linux' ? ['-Djb.privacy.policy.text=<!--999.999-->Disposable installer qualification'] : []),
-            ...native.boot, project], { ...isolatedEnv, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
-          await Promise.race([launched, watchDesktopFailure(output, watching.signal)]);
+            ...native.boot, project], { ...isolatedEnv, INSRC_JETBRAINS_HOST_SCENARIO: specFile });
         } catch (error) {
-          commands.stop();
           const failedStage = await retainFailedReport().catch(() => undefined);
           if (failedStage) throw new Error(`JetBrains ${phase}: ${failedStage}`, { cause: error });
           throw error;
         } finally {
-          watching.abort();
           for (const [source, name] of [[join(project, 'jetbrains-' + phase + '-screen.log'), 'screen'],
             [join(project, 'jetbrains-host-progress'), 'progress'], [join(profile, 'log', 'idea.log'), 'idea']]) {
             if (existsSync(source)) {

@@ -61,12 +61,16 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
     }
     signal.throwIfAborted();
     stage = 'acceptance of the upgrade offer';
-    try {
-      await discovery.accept(signal);
-    } catch (cause) {
-      throw new Error(`${label} offer interaction failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    while (find() === undefined) {
+      signal.throwIfAborted();
+      try {
+        await discovery.accept(signal);
+      } catch (cause) {
+        throw new Error(`${label} offer interaction failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+      }
+      stage = 'an installer terminal after the upgrade notification action ran';
+      await delay(1_000, undefined, { signal });
     }
-    stage = 'an installer terminal after the upgrade notification action ran';
     return action;
   }
   try {

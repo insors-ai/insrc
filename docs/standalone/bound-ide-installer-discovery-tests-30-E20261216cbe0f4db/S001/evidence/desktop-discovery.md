@@ -11,12 +11,12 @@ The local JetBrains run compiled the test code, built `installerHostDriverJar`, 
 
 | JetBrains suite | Passed | Failed | Skipped | SHA-256 of Gradle JUnit report |
 | --- | ---: | ---: | ---: | --- |
-| `InstallerHostDiscoveryTest` | 3 | 0 | 0 | `345fa5f874146a7451ed15f79b2b877bb9fcd3d3626b0a919591fc0407a84af3` |
-| `InstallerTerminalTest` | 4 | 0 | 0 | `e37adea0d07ed45e6b8ddcbc89e777c838088d922b9a29c50674a58dc0429580` |
-| `InstallerUpgradeTest` | 3 | 0 | 0 | `74f05b8ded16a3bd452fac165e85a28e468a13d32c9dc0a6758bd83a3d890b6f` |
+| `InstallerHostDiscoveryTest` | 3 | 0 | 0 | `d48c99a4687236033e435b7219a21d1787435dcae28df60a8fba8438c71007c0` |
+| `InstallerTerminalTest` | 4 | 0 | 0 | `63b192f7f0960622bce349439a2fe11c0baf312ced2e8a9d0b5a23dcad1ab5a5` |
+| `InstallerUpgradeTest` | 3 | 0 | 0 | `d95e47156f1038ec813d53de5aac33f8b21ffd5bd289ab32fc6b458dd68057b8` |
 
 The three discovery cases cover cancellation of a queued UI action before it can execute, propagation of a command failure, and the 30-second deadline shared by offer and terminal discovery. Gradle wrote the reports under `jetbrains-plugin/build/test-results/test`.
 
-Twenty-two focused Node tests passed. The runner detected a failed report while the simulated IDE stayed open. A desktop smoke probe used an isolated VS Code profile with `--enable-logging=stderr` and `--logExtensionHostCommunication`. The helpers found the exact synthetic upgrade offer and extracted the `insrc:` error from that real Electron renderer log. Its SHA-256 was `16e7c6d17bdf83a1f77cfbb1de1510c6d59e586fb1d88f45365d677442c4e664`.
+Twenty-three focused Node tests passed. The runner detected a failed report while the simulated IDE stayed open. A desktop smoke probe used an isolated VS Code profile with `--enable-logging=stderr` and `--logExtensionHostCommunication`. The helpers found the exact synthetic upgrade offer and extracted the `insrc:` error from that real Electron renderer log. Its SHA-256 was `16e7c6d17bdf83a1f77cfbb1de1510c6d59e586fb1d88f45365d677442c4e664`.
 
 The two broader packaged archive fixture cases in `scripts/__tests__/installer-exact-desktop.test.ts` failed with `Phase has no matching sentinel and positive owned closure`. Both gave the same result with the desktop driver loaded from pre-change commit `44f46b768`. Native installer qualification on the USB-backed VMs remains pending.

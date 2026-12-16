@@ -19,13 +19,15 @@ type Fixture = Awaited<ReturnType<typeof ollamaFixture>>;
 
 export async function runDesktopFixtureProcess(f: Fixture, command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, ms: number,
   options: { reconcileOwnerAfterExit?: boolean } = {}) {
-  const scenarioPath = env['INSRC_JETBRAINS_HOST_SCENARIO'];
+  const jetbrainsScenario = env['INSRC_JETBRAINS_HOST_SCENARIO'];
+  const scenarioPath = jetbrainsScenario ?? env['INSRC_VSCODE_HOST_SCENARIO'];
   let failureReportPath: string | undefined;
-  if (scenarioPath) {
-    // The JetBrains driver publishes its result from a worker before asking the UI thread to exit.
+  if (options.reconcileOwnerAfterExit && scenarioPath) {
+    // Desktop drivers publish their result before waiting for the editor's exit.
     const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8')) as { phase: string; output?: string };
-    assert.match(scenario.phase, /^(install|upgrade|reopened)$/);
-    failureReportPath = scenario.output ?? join(dirname(scenarioPath), `jetbrains-${scenario.phase}-result.json`);
+    assert.match(scenario.phase, jetbrainsScenario ? /^(install|upgrade|reopened)$/ : /^(install|updated|reopened)$/);
+    const prefix = jetbrainsScenario ? 'jetbrains' : 'vscode-fixture';
+    failureReportPath = scenario.output ?? join(dirname(scenarioPath), `${prefix}-${scenario.phase}-result.json`);
   }
   const child = f.capture.trackChild(spawnFixture(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] }));
   let log = '';

@@ -8,7 +8,7 @@ import { findInstallerTerminal, hasVSCodeUpgradeOffer, installerDiscoveryTimeout
 test('installer discovery reports a completed command without a terminal even if offer polling stalls', async () => {
   await assert.rejects(findInstallerTerminal({
     phase: 'upgrade', invoke: async () => {}, find: () => undefined,
-    offer: { appeared: async () => true, accept: () => new Promise(() => {}) },
+    offer: { appeared: () => new Promise(() => {}), accept: async () => { assert.fail('the offer has not appeared'); } },
     timeoutMs: 50,
   }), /upgrade command completed without opening an installer terminal/);
 });
@@ -82,4 +82,20 @@ test('installer discovery returns the terminal created by the accepted command',
     offer: { appeared: async () => true, accept: async () => { terminal = opened; finishCommand(); } },
   });
   assert.equal(result, opened);
+});
+
+test('offer acceptance retries within the original discovery deadline when the first attempt opens nothing', async () => {
+  const opened = {};
+  let terminal: object | undefined;
+  let finishCommand!: () => void;
+  let attempts = 0;
+  const result = await findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise<void>(resolve => { finishCommand = resolve; }), find: () => terminal,
+    offer: { appeared: async () => true, accept: async () => {
+      attempts++;
+      if (attempts === 2) { terminal = opened; finishCommand(); }
+    } },
+  });
+  assert.equal(result, opened);
+  assert.equal(attempts, 2);
 });

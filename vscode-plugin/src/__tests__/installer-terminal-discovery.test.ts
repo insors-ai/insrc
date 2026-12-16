@@ -130,3 +130,28 @@ test('a renderer log read that crosses the deadline cannot dispatch the offer ac
   }), /timed out after 30000 ms waiting for acceptance of the upgrade offer/);
   assert.equal(dispatched, false);
 });
+
+test('a newly observed terminal hands off while the command and offer log are still pending', async () => {
+  const opened = {};
+  let terminal: object | undefined;
+  const result = findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => terminal, timeoutMs: 2_000,
+    offer: {
+      appeared: () => new Promise(() => {}),
+      accept: async () => { assert.fail('the offer log has not returned'); },
+    },
+  });
+  terminal = opened;
+  assert.equal(await result, opened);
+});
+
+test('a renderer log read failure identifies offer discovery and preserves the cause', async () => {
+  const cause = new Error('Could not read the renderer log');
+  await assert.rejects(findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined,
+    offer: {
+      appeared: async () => { throw cause; },
+      accept: async () => { assert.fail('the offer log failed'); },
+    },
+  }), { message: 'VS Code upgrade could not discover the exact upgrade offer: Could not read the renderer log', cause });
+});

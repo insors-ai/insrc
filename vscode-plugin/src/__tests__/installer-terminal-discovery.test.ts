@@ -126,9 +126,16 @@ test('offer interaction cannot extend the original monotonic discovery deadline'
 
 test('a command result that arrives past the deadline cannot win before the timer callback', async () => {
   let clock = 0;
-  await assert.rejects(findInstallerTerminal({ phase: 'install', invoke: async () => { clock = 30_001; },
-    find: () => ({}), now: () => clock,
-  }), /VS Code install timed out after 30000 ms/);
+  let terminal: object | undefined;
+  let finishCommand!: () => void;
+  const result = findInstallerTerminal({
+    phase: 'install', invoke: () => new Promise<void>(resolve => { finishCommand = resolve; }),
+    find: () => terminal, now: () => clock,
+  });
+  clock = 30_001;
+  terminal = {};
+  finishCommand();
+  await assert.rejects(result, /VS Code install timed out after 30000 ms/);
 });
 
 test('a renderer log read that crosses the deadline cannot dispatch the offer action', async () => {
@@ -140,7 +147,7 @@ test('a renderer log read that crosses the deadline cannot dispatch the offer ac
       appeared: async () => { clock = 30_001; return true; },
       accept: async () => { dispatched = true; },
     },
-  }), /timed out after 30000 ms waiting for acceptance of the upgrade offer/);
+  }), /timed out after 30000 ms waiting for the exact upgrade offer/);
   assert.equal(dispatched, false);
 });
 

@@ -23,4 +23,6 @@ A second isolated VS Code smoke probe matched the exact synthetic offer, skipped
 
 The predecessor Detailed Status observation has a 30-second budget. The focused gateway test held the command promise open and verified that observation still returns a timeout and restores the socket observer. The successor check uses the scenario readiness budget.
 
+An isolated VS Code run with an older actionable notification confirmed that the notification list accepts the observed exact upgrade offer and leaves the older action untouched. The probe used the command sequence from the exact fixture. Its log SHA-256 was `a029c30b9b15949c0a8a2eff9fbfb2c5c1a6ed3afef778318e50bd0a246dc5bf`.
+
 The two broader packaged archive fixture cases in `scripts/__tests__/installer-exact-desktop.test.ts` failed with `Phase has no matching sentinel and positive owned closure`. Both gave the same result with the desktop driver loaded from pre-change commit `44f46b768`. Native installer qualification on the USB-backed VMs remains pending.

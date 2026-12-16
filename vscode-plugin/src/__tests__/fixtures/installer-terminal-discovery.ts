@@ -103,10 +103,10 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
         await delay(100, undefined, { signal });
         continue;
       }
-      if (stage === 'the exact upgrade offer') stage = 'acceptance of the upgrade offer';
       const opened = terminalWithinDeadline();
       if (opened !== undefined) return opened;
       signal.throwIfAborted();
+      if (stage === 'the exact upgrade offer') stage = 'acceptance of the upgrade offer';
       try {
         await discovery.accept();
         stage = 'an installer terminal after the upgrade notification action ran';

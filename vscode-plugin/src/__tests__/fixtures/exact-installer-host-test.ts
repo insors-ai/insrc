@@ -84,7 +84,7 @@ export async function run() {
       ...(spec.phase === 'upgrade' ? { offer: {
         appeared: offerAppeared,
         accept: () => vscode.commands.executeCommand('runCommands', {
-          commands: ['notifications.focusLastToast', 'notification.acceptPrimaryAction'],
+          commands: ['notifications.showList', 'notification.acceptPrimaryAction', 'notifications.hideList'],
         }),
       } } : {}),
     });

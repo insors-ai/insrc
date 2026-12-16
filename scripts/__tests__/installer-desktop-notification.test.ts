@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { readVSCodeInstallerDiagnostic } from '../installer-exact-desktop.mjs';
+import { desktopFailureDetail, readVSCodeInstallerDiagnostic } from '../installer-exact-desktop.mjs';
 
 test('exact VS Code qualification retains the latest installer notification from the renderer log', async t => {
   const root = await mkdtemp(join(tmpdir(), 'iq-vscode-diagnostic-'));
@@ -18,4 +18,10 @@ test('exact VS Code qualification retains the latest installer notification from
   assert.equal(await readVSCodeInstallerDiagnostic(path), 'Installer control timed out');
   await writeFile(path, '');
   assert.equal(await readVSCodeInstallerDiagnostic(path), undefined);
+});
+
+test('desktop qualification surfaces the failed JetBrains discovery stage rather than the full stack trace', () => {
+  const message = 'IllegalStateException: JetBrains installer discovery exceeded 30000 ms while waiting for a new native upgrade terminal';
+  assert.equal(desktopFailureDetail({ ok: false, error: `${message}\n\tat test.fixture()` }), message);
+  assert.equal(desktopFailureDetail({ ok: true }), undefined);
 });

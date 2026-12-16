@@ -12,11 +12,12 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, acceptOffe
   const controller = new AbortController();
   const label = `VS Code ${phase}`;
   let interactingWithOffer = false;
+  let offerActionSent = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      const stage = interactingWithOffer ? 'the upgrade offer interaction'
-        : acceptOffer ? 'the upgrade offer or its installer terminal' : 'the command to open an installer terminal';
+      const stage = offerActionSent ? 'an installer terminal after the upgrade notification action ran'
+        : interactingWithOffer ? 'the upgrade offer interaction' : 'the installer command';
       reject(new Error(`${label} timed out after ${timeoutMs} ms waiting for ${stage}`));
     }, timeoutMs);
   });
@@ -35,6 +36,7 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, acceptOffe
       interactingWithOffer = true;
       try {
         await accept(controller.signal);
+        offerActionSent = true;
       } catch (cause) {
         throw new Error(`${label} offer interaction failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
       } finally {

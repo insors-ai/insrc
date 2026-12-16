@@ -26,10 +26,19 @@ test('installer discovery expires while command and offer callbacks are pending'
   assert.equal(offerSignal?.aborted, true);
 });
 
-test('installer discovery distinguishes a stalled install command from a stalled upgrade offer', async () => {
+test('installer discovery reports a stalled install command', async () => {
   await assert.rejects(findInstallerTerminal({
     phase: 'install', invoke: () => new Promise(() => {}), find: () => undefined, timeoutMs: 20,
-  }), /VS Code install timed out after 20 ms waiting for the command to open an installer terminal/);
+  }), /VS Code install timed out after 20 ms waiting for the installer command/);
+});
+
+test('installer discovery identifies a missing terminal after the upgrade notification action ran', async () => {
+  let accepted = false;
+  await assert.rejects(findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined,
+    acceptOffer: async () => { accepted = true; }, timeoutMs: 20,
+  }), /timed out after 20 ms waiting for an installer terminal after the upgrade notification action ran/);
+  assert.equal(accepted, true);
 });
 
 test('installer discovery returns the terminal created by the accepted command', async () => {

@@ -48,6 +48,10 @@ export async function readVSCodeInstallerDiagnostic(logPath) {
   }
 }
 
+export function desktopFailureDetail(report) {
+  if (report?.ok === false && typeof report.error === 'string') return report.error.split('\n', 1)[0]?.slice(0, 4096);
+}
+
 export async function exactDesktopHost(surface, nativeOptions, target) {
   if (!nativeOptions) throw unavailable('No configured native IDE for ' + surface);
   if (process.platform === 'linux' && !process.env.DISPLAY) throw unavailable('Native Linux IDE qualification needs a graphical DISPLAY');
@@ -189,6 +193,12 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       const specFile = join(project, surface + '-' + phase + '.json');
       await writeFile(specFile, JSON.stringify(spec) + '\n', { flag: 'wx', mode: 0o600 });
       const logPath = join(evidenceRoot, surface + '-' + phase + '.terminal.log');
+      const desktopEvidence = join(evidenceRoot, surface + '-' + phase + '.desktop.json');
+      async function retainFailedReport() {
+        if (!existsSync(output)) return undefined;
+        await copyFile(output, desktopEvidence);
+        return desktopFailureDetail(JSON.parse(await readFile(desktopEvidence, 'utf8')));
+      }
       let report;
       if (surface === 'vscode') {
         // Electron resolves its macOS login session before it starts the
@@ -204,9 +214,10 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
             '--enable-logging=stderr', project],
             { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
         } catch (error) {
-          if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
+          const failedStage = await retainFailedReport().catch(() => undefined);
           const diagnostic = await readVSCodeInstallerDiagnostic(logPath).catch(() => undefined);
-          if (diagnostic) throw new Error(`${error.message}. VS Code ${phase} notification: ${diagnostic}`, { cause: error });
+          const details = [failedStage, diagnostic && `VS Code ${phase} notification: ${diagnostic}`].filter(Boolean);
+          if (details.length) throw new Error(`${error.message}. ${details.join('. ')}`, { cause: error });
           throw error;
         }
         report = JSON.parse(await readFile(output, 'utf8'));
@@ -225,7 +236,8 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
             ...(process.platform === 'linux' ? ['-Djb.privacy.policy.text=<!--999.999-->Disposable installer qualification'] : []),
             ...native.boot, project], { ...isolatedEnv, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
         } catch (error) {
-          if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
+          const failedStage = await retainFailedReport().catch(() => undefined);
+          if (failedStage) throw new Error(`${error.message}. JetBrains ${phase}: ${failedStage}`, { cause: error });
           throw error;
         } finally {
           for (const [source, name] of [[join(project, 'jetbrains-' + phase + '-screen.log'), 'screen'],
@@ -237,6 +249,10 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
           }
         }
         const result = JSON.parse(await readFile(output, 'utf8'));
+        if (result.ok === false) {
+          await copyFile(output, desktopEvidence);
+          throw new Error(`JetBrains ${phase}: ${desktopFailureDetail(result) ?? 'the desktop fixture reported failure'}`);
+        }
         report = { ...result.evidence, ok: result.ok, ...(result.error && { error: result.error }) };
       }
       const evidenceName = surface + '-' + phase + '.desktop.json';

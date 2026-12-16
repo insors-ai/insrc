@@ -136,6 +136,14 @@ class InstallerHostDriver : ProjectActivity {
                 }
             }
 
+            fun expectNoNewTerminal(label: String, command: () -> Unit) {
+                val before = ui("existing widgets before $label") { currentWidgets() }
+                ui("$label command", command)
+                check(ui("no new terminal after $label") { currentWidgets() == before }) {
+                    "$label opened an unexpected native terminal"
+                }
+            }
+
             private fun <T : Any> observe(label: String, read: () -> T?): T {
                 logWait(label)
                 try {
@@ -253,9 +261,7 @@ class InstallerHostDriver : ProjectActivity {
             }
             var baseline = readPrompts().size
             var terminal = openTerminal("InstallDaemon", firstDiscovery)
-            val at = widgets().size
-            invoke("InstallDaemon")
-            check(widgets().size == at) { "A duplicate action opened another native widget" }
+            TerminalDiscovery().expectNoNewTerminal("the duplicate install") { execute(action("InstallDaemon")) }
             val answers = spec["deliveryAnswers"].asJsonArray.map { it.asString }
             if (mode == "bundle") {
                 await("first terminal prompt") { readPrompts().firstOrNull() }
@@ -322,12 +328,11 @@ class InstallerHostDriver : ProjectActivity {
             val offered = home.resolve("vscode-fixture-offer.json")
             Files.copy(root.resolve("declined-offer.json"), offered)
             val declinedCandidate = spec["declinedCandidate"].asString
-            val declineOffer = TerminalDiscovery().offer(declinedCandidate, "updated plugin to offer the first exact successor")
-            val preDeclineWidgets = widgets()
-            fire(declineOffer, "Dismiss")
+            val declineDiscovery = TerminalDiscovery()
+            val declineOffer = declineDiscovery.offer(declinedCandidate, "updated plugin to offer the first exact successor")
+            declineDiscovery.expectNoNewTerminal("dismissing the upgrade offer") { fireOffer(declineOffer, "Dismiss") }
             val declined = selected(InstallerStatus.READY, previous)
             check(declined.selected == restarted.selected && declined.daemon == restarted.daemon && declined.last == restarted.last)
-            check(widgets() == preDeclineWidgets) { "Declining an upgrade must not open the terminal" }
             Files.copy(root.resolve("next-offer.json"), offered, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             val discovery = TerminalDiscovery()
             service<InstallerUpgradeService>().requestRefresh()
@@ -405,8 +410,6 @@ class InstallerHostDriver : ProjectActivity {
                 "gracefulStop" to graceful.operationId, "freshStart" to start.operationId, "immediate" to escalate,
                 "immediateProofAvailable" to native, "reconnected" to true)
         }
-
-        private fun fire(offer: Notification, label: String) = edt { fireOffer(offer, label) }
 
         private fun fireOffer(offer: Notification, label: String) {
             val action = requireNotNull(offer.actions.firstOrNull { it.templateText == label })

@@ -163,8 +163,8 @@ export async function run(): Promise<void> {
     if (spec.phase === 'install') {
       scope = activateFixture();
       discovering = true;
-      const initial = await awaitInstallerDiscoveryStep('initial installation inspection', signal => control.inspect({ signal }));
-      assert.equal(initial.status, 'missing', `VS Code install preflight expected a missing installation, observed ${initial.status}`);
+      const missing = await awaitInstallerDiscoveryStep('initial installation inspection', signal => control.inspect({ signal }));
+      assert.equal(missing.status, 'missing', `VS Code install preflight expected a missing installation, observed ${missing.status}`);
       let install = await openTerminal('install');
       assert.equal(opened.length, 1);
       let firstLaunch = scope.actions.operationId();

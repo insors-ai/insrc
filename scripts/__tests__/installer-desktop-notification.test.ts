@@ -3,7 +3,16 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { desktopFailureDetail, readExactDesktopReport, readVSCodeInstallerDiagnostic, watchDesktopFailure } from '../installer-exact-desktop.mjs';
+
+test('both VS Code installer host fixtures bundle as native editor test drivers', async () => {
+  const entries = ['exact-installer-host-test.ts', 'installer-host-test.ts'].map(name =>
+    fileURLToPath(new URL(`../../vscode-plugin/src/__tests__/fixtures/${name}`, import.meta.url)));
+  await build({ entryPoints: entries, bundle: true, platform: 'node', format: 'cjs', external: ['vscode'],
+    outdir: 'fixture-bundles', write: false, logLevel: 'silent' });
+});
 
 test('exact VS Code qualification retains the latest installer notification from the renderer log', async t => {
   const root = await mkdtemp(join(tmpdir(), 'iq-vscode-diagnostic-'));

@@ -74,16 +74,18 @@ export async function run() {
     const predecessorGateway = spec.phase === 'upgrade' && observedBefore.daemon
       ? await observeGateway(observedBefore.daemon) : undefined;
     progress('invoking the installed ' + spec.phase + ' command');
+    const offerAppeared = observeVSCodeUpgradeOffer(spec.ideLog, spec.previous, spec.candidate);
     const tty = terminal = await findInstallerTerminal({
       phase: spec.phase,
       invoke: () => vscode.commands.executeCommand('insrc.daemon.' + spec.phase),
       find: () => vscode.window.terminals.find(installerTerminal),
       ...(spec.phase === 'upgrade' ? { offer: {
-        appeared: observeVSCodeUpgradeOffer(spec.ideLog, spec.previous, spec.candidate),
+        appeared: offerAppeared,
         accept: async (signal: AbortSignal) => {
-          await vscode.commands.executeCommand('notifications.focusLastToast');
+          if (!await offerAppeared()) return false;
           signal.throwIfAborted();
-          await vscode.commands.executeCommand('notification.acceptPrimaryAction');
+          await vscode.commands.executeCommand('runCommands', { commands: ['notifications.focusLastToast', 'notification.acceptPrimaryAction'] });
+          return true;
         },
       } } : {}),
     });

@@ -53,6 +53,8 @@ test('offer discovery follows a renderer log across partial writes without rerea
   assert.equal(await appeared(), false);
   await appendFile(path, 'terminal to upgrade insrc from previous to successor? )\n');
   assert.equal(await appeared(), true);
+  assert.equal(await appeared(), true);
+  await appendFile(path, 'receiveRequest MainThreadMessageService.$showMessage( 1 A newer unrelated notice )\n');
   assert.equal(await appeared(), false);
 });
 
@@ -66,7 +68,7 @@ test('installer discovery identifies a missing terminal after the upgrade notifi
   let accepted = false;
   await assert.rejects(findInstallerTerminal({
     phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined,
-    offer: { appeared: async () => true, accept: async () => { accepted = true; } }, timeoutMs: 20,
+    offer: { appeared: async () => true, accept: async () => { accepted = true; return true; } }, timeoutMs: 20,
   }), /timed out after 20 ms waiting for an installer terminal after the upgrade notification action ran/);
   assert.equal(accepted, true);
 });
@@ -79,7 +81,7 @@ test('installer discovery returns the terminal created by the accepted command',
     phase: 'upgrade',
     invoke: () => new Promise<void>(resolve => { finishCommand = resolve; }),
     find: () => terminal,
-    offer: { appeared: async () => true, accept: async () => { terminal = opened; finishCommand(); } },
+    offer: { appeared: async () => true, accept: async () => { terminal = opened; finishCommand(); return true; } },
   });
   assert.equal(result, opened);
 });
@@ -94,8 +96,24 @@ test('offer acceptance retries within the original discovery deadline when the f
     offer: { appeared: async () => true, accept: async () => {
       attempts++;
       if (attempts === 2) { terminal = opened; finishCommand(); }
+      return true;
     } },
   });
   assert.equal(result, opened);
   assert.equal(attempts, 2);
+});
+
+test('offer interaction cannot extend the original monotonic discovery deadline', async () => {
+  let clock = 0;
+  await assert.rejects(findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined, now: () => clock,
+    offer: { appeared: async () => { clock = 29_000; return true; }, accept: async () => { clock = 30_001; return true; } },
+  }), /timed out after 30000 ms waiting for an installer terminal/);
+});
+
+test('a command result that arrives past the deadline cannot win before the timer callback', async () => {
+  let clock = 0;
+  await assert.rejects(findInstallerTerminal({ phase: 'install', invoke: async () => { clock = 30_001; },
+    find: () => ({}), now: () => clock,
+  }), /VS Code install timed out after 30000 ms/);
 });

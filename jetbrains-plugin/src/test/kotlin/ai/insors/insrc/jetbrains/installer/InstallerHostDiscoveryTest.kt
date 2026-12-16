@@ -43,4 +43,15 @@ class InstallerHostDiscoveryTest {
         }
         assertEquals("JetBrains installer discovery exceeded 30000 ms while waiting for a new native upgrade terminal", failure.message)
     }
+
+    @Test
+    fun `a packaged terminal preparation rejection reports immediately but a retrying lookup warning does not`() {
+        val stage = "accepting the upgrade offer"
+        InstallerHostDriver.rejectInstallerPreparation(stage, "Could not check for an insrc upgrade (timeout). The check will retry.")
+        val rejection = "The selected installation changed. Review a fresh upgrade offer."
+        val failure = assertThrows(IllegalStateException::class.java) {
+            InstallerHostDriver.rejectInstallerPreparation(stage, rejection)
+        }
+        assertEquals("JetBrains installer rejected $stage: $rejection", failure.message)
+    }
 }

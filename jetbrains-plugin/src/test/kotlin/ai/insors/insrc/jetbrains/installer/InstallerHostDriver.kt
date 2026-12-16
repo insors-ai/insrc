@@ -40,6 +40,19 @@ import javax.swing.Timer
 
 /** Installed only inside the disposable host profile used by the native installer test. */
 class InstallerHostDriver : ProjectActivity {
+    internal companion object {
+        private val installerRejectionPrefixes = listOf(
+            "The installer ", "The packaged installer ", "The insrc installation ",
+            "The interrupted install ", "The selected installation ", "A qualified installer ",
+        )
+
+        fun rejectInstallerPreparation(label: String, message: String?) {
+            if (message != null && installerRejectionPrefixes.any { message.startsWith(it) }) {
+                error("JetBrains installer rejected $label: $message")
+            }
+        }
+    }
+
     internal class DiscoveryDeadline(private val timeoutMs: Long = 30_000, private val nanoTime: () -> Long = System::nanoTime) {
         private val expiresAt = nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
 
@@ -130,10 +143,14 @@ class InstallerHostDriver : ProjectActivity {
                 }
                 ui("$label command", command)
                 return observe("a new terminal after $label") {
+                    currentWidgets().singleOrNull { widget -> baseline.first.none { it === widget } }?.let { return@observe it }
                     currentNotifications().lastOrNull {
                         it !in baseline.second && it.groupId == "insrc" && it.type != NotificationType.INFORMATION
-                    }?.let { diagnostic.set(it.content) }
-                    currentWidgets().singleOrNull { widget -> baseline.first.none { it === widget } }
+                    }?.let {
+                        rejectInstallerPreparation(label, it.content)
+                        diagnostic.set(it.content)
+                    }
+                    null
                 }
             }
 

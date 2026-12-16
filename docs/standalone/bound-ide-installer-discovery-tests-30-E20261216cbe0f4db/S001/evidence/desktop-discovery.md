@@ -11,11 +11,11 @@ The local JetBrains run compiled the test code, built `installerHostDriverJar`, 
 
 | JetBrains suite | Passed | Failed | Skipped | SHA-256 of Gradle JUnit report |
 | --- | ---: | ---: | ---: | --- |
-| `InstallerHostDiscoveryTest` | 6 | 0 | 0 | `1cf003f7e806e6c7479d287f61689caa71f02254b72ca57ef2a45768ebed3751` |
-| `InstallerTerminalTest` | 4 | 0 | 0 | `dfbf892473f4e7b7638c4741271a7ae0a4686fc1991bb6140b14f9baf8e4dfd1` |
-| `InstallerUpgradeTest` | 3 | 0 | 0 | `76915051476aace8f3624d113e8bea3787c9dcd0de3e8392a7bdcd391244b27b` |
+| `InstallerHostDiscoveryTest` | 6 | 0 | 0 | `5bde2c93eef9e7d69034b6fac4c2f72d5f3e4ade422a601437e1f9f19324df91` |
+| `InstallerTerminalTest` | 4 | 0 | 0 | `24e1bf0d82ffb894f6ad2a5d7877704bc1cc16b349f95e8f1216ffc87325fac5` |
+| `InstallerUpgradeTest` | 3 | 0 | 0 | `f84419b8929cdbb6368aaa7be2ce243fbcd67c83b737a11259760fdfb38c923b` |
 
-The six discovery cases cover cancellation of a queued UI action, propagation of a command failure, and the deadline shared by offer and terminal discovery. They also cover rejection warnings, the informational busy response, and the terminal-unavailable dialog. The retry paths share one discovery deadline from observing eligibility through opening the installer terminal. Upgrade refresh dispatch uses the same deadline as offer lookup. Gradle wrote the reports under `jetbrains-plugin/build/test-results/test`.
+The six discovery cases cover cancellation of a queued UI action, propagation of a command failure, and the deadline shared by offer and terminal discovery. They also cover rejection warnings, the informational busy response, and the terminal-unavailable dialog. The retry paths share one discovery deadline from observing eligibility through opening the installer terminal. Upgrade refresh dispatch and discovery progress writes use the same deadline as offer lookup. Gradle wrote the reports under `jetbrains-plugin/build/test-results/test`.
 
 Thirty-two focused Node tests passed. They cover deadline enforcement when timer callbacks are delayed, a new terminal while the command and renderer log are still pending, and a renderer-log error with its discovery stage and cause. They also cover stalled extension activation, a notification list command that overruns the deadline, UTF-8 request and reply markers split across reads, and terminal requests with delayed or missing renderer acknowledgement. The runner detected a failed report and included its installer notification while the simulated IDE stayed open. A desktop smoke probe used an isolated VS Code profile with `--enable-logging=stderr` and `--logExtensionHostCommunication`. The helpers found the exact synthetic upgrade offer and extracted the `insrc:` error from that real Electron renderer log. Its SHA-256 was `16e7c6d17bdf83a1f77cfbb1de1510c6d59e586fb1d88f45365d677442c4e664`.
 
@@ -26,5 +26,7 @@ The predecessor Detailed Status observation has a 30-second budget. The focused 
 An isolated VS Code run used the exact fixture’s discovery and renderer helpers to click the target offer while an older and a newer actionable notification were present. Both unrelated actions remained untouched. Its log SHA-256 was `204d86cb09577893387c66e0a2047adc7ad55edee862de3b5bbda20de6b8c140`. Renderer access uses the disposable upgrade window’s loopback port, allocated by Electron for that run.
 
 A follow-up smoke test used the same offer driver, started a real shell terminal, and checked that the test received VS Code’s open event after terminal creation was requested. The discovery helper returned that acknowledged terminal. Its log SHA-256 was `0829d90769fcdc7873646bcfb4b091e24491128c49caff27844c83fb53660d72`.
+
+A separate pass of the renderer smoke verified that the renderer refused an expired exact offer action before accepting the offer within a valid deadline. The renderer uses its monotonic clock for this decision. Its log SHA-256 was `5357490b87f4debc9e2a6e94c20c2c2991725bd592e2e90d5f20b43fc5c3053e`.
 
 The two broader packaged archive fixture cases in `scripts/__tests__/installer-exact-desktop.test.ts` failed with `Phase has no matching sentinel and positive owned closure`. Both gave the same result with the desktop driver loaded from pre-change commit `44f46b768`. Native installer qualification on the USB-backed VMs remains pending.

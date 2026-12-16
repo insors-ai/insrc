@@ -161,6 +161,12 @@ class InstallerHostDriver : ProjectActivity {
                 }
             }
 
+            fun logDiscoveryWait(label: String) {
+                deadline.dispatch("recording discovery of $label", AppExecutorUtil.getAppExecutorService()::execute, interruptible = true) {
+                    logWait(label)
+                }
+            }
+
             fun open(label: String, command: () -> Unit): TerminalWidget {
                 val baseline = ui("existing widgets and notifications before $label") {
                     Triple(currentWidgets(), currentNotifications().toSet(), visibleDialogs().toSet())
@@ -189,7 +195,7 @@ class InstallerHostDriver : ProjectActivity {
             }
 
             private fun <T : Any> observe(label: String, read: () -> T?): T {
-                logWait(label)
+                logDiscoveryWait(label)
                 try {
                     return deadline.await(label) { ui(label, read) }
                 } catch (failure: IllegalStateException) {
@@ -273,7 +279,7 @@ class InstallerHostDriver : ProjectActivity {
             val discovery = TerminalDiscovery()
             val deadline = discovery.deadline
             val selectionLabel = "$phase selection ($status)"
-            logWait(selectionLabel)
+            discovery.logDiscoveryWait(selectionLabel)
             val inspectionError = AtomicReference<InstallerControlException>()
             try {
                 deadline.await(selectionLabel) {

@@ -23,7 +23,8 @@ export async function clickVSCodeUpgradeOffer(
 
   const prompt = `Open the installer terminal to upgrade insrc from ${previous} to ${candidate}?`;
   const expression = `(() => {
-    if (Date.now() >= ${dispatch.expiresAt}) return false;
+    const expired = () => performance.timeOrigin + performance.now() >= ${dispatch.expiresAt};
+    if (expired()) return false;
     const matching = [...document.querySelectorAll('.notifications-center.visible .notification-list-item')].filter(
       row => row.querySelector('.notification-list-item-message')?.textContent?.trim() === ${JSON.stringify(prompt)}
     );
@@ -31,7 +32,7 @@ export async function clickVSCodeUpgradeOffer(
     const action = [...matching[0].querySelectorAll('.notification-list-item-buttons-container .monaco-button')].find(
       button => button.textContent?.trim() === 'Open Installer'
     );
-    if (!action || Date.now() >= ${dispatch.expiresAt}) return false;
+    if (!action || expired()) return false;
     action.click();
     return true;
   })()`;

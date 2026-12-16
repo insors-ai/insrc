@@ -58,9 +58,12 @@ test('a clean editor exit still preserves a failed discovery stage and its notif
   t.after(() => rm(root, { recursive: true, force: true }));
   const path = join(root, 'results.json');
   const evidence = join(root, 'evidence.json');
-  const report = { ok: false, error: 'timed out waiting for the exact offer', failures: ['The installation changed'] };
+  const logPath = join(root, 'desktop.log');
+  const report = { ok: false, error: 'timed out waiting for the exact offer' };
   await writeFile(path, JSON.stringify(report));
-  await assert.rejects(readExactDesktopReport(path, evidence, 'VS Code upgrade'),
+  await writeFile(logPath,
+    '[123:1216/130212.295478:INFO:CONSOLE:6226] "insrc: The installation changed", source: vscode-file://workbench (6226)\n');
+  await assert.rejects(readExactDesktopReport(path, evidence, 'VS Code upgrade', logPath),
     /VS Code upgrade: timed out waiting for the exact offer. Installer notification: The installation changed/);
   assert.deepEqual(JSON.parse(await readFile(evidence, 'utf8')), report);
 });

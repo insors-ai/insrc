@@ -26,13 +26,11 @@ export async function run() {
   const progress = (detail: string) => console.info('insrc desktop test: ' + detail);
   let terminal: vscode.Terminal | undefined;
   let discovering = true;
-  let awaitingFirstPrompt = true;
   progress('observing installed package for ' + spec.phase);
   const sleepUntil = async <T>(read: () => T | Promise<T>, message: string): Promise<NonNullable<T>> => {
     const end = performance.now() + spec.readinessMs;
     while (performance.now() < end) {
       if (terminal && !vscode.window.terminals.includes(terminal)) {
-        if (awaitingFirstPrompt) discovering = true;
         throw new Error(`VS Code ${spec.phase} installer terminal closed. ${message}`);
       }
       const value = await read();
@@ -116,7 +114,6 @@ export async function run() {
         const match = prompt.exec(text.slice(cursor));
         return match && match.index + match[0].length;
       }, 'Missing native terminal prompt: ' + prompt.source);
-      awaitingFirstPrompt = false;
       tty.sendText(answer, true);
     };
     for (const [prompt, answer] of answers) await reply(prompt, answer);

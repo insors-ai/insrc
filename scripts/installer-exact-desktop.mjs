@@ -56,11 +56,13 @@ export function desktopFailureDetail(report) {
   return installer ? `${summary}. Installer notification: ${installer.slice(0, 4096)}` : summary;
 }
 
-export async function readExactDesktopReport(path, evidence, phase) {
+export async function readExactDesktopReport(path, evidence, phase, rendererLog) {
   const report = JSON.parse(await readFile(path, 'utf8'));
   if (report.ok === false) {
     await copyFile(path, evidence);
-    throw new Error(`${phase}: ${desktopFailureDetail(report) ?? 'the desktop fixture reported failure'}`);
+    const detail = desktopFailureDetail(report) ?? 'the desktop fixture reported failure';
+    const diagnostic = rendererLog ? await readVSCodeInstallerDiagnostic(rendererLog).catch(() => undefined) : undefined;
+    throw new Error(`${phase}: ${detail}${diagnostic ? `. Installer notification: ${diagnostic}` : ''}`);
   }
   return report;
 }
@@ -270,7 +272,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
           if (details.length) throw new Error(`${error.message}. ${details.join('. ')}`, { cause: error });
           throw error;
         }
-        report = await readExactDesktopReport(output, desktopEvidence, `VS Code ${phase}`);
+        report = await readExactDesktopReport(output, desktopEvidence, `VS Code ${phase}`, logPath);
       } else {
         const extracted = join(profile, 'package-' + phase);
         await unpackJetBrains(pkg.path, extracted);

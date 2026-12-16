@@ -39,7 +39,7 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
   phase: 'install' | 'upgrade';
   invoke: () => PromiseLike<unknown>;
   find: () => T | undefined;
-  offer?: { appeared: () => Promise<boolean>; accept: (signal: AbortSignal) => Promise<boolean> };
+  offer?: { appeared: () => Promise<boolean>; accept: () => PromiseLike<unknown> };
   timeoutMs?: number;
   now?: () => number;
 }): Promise<T> {
@@ -69,15 +69,17 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
     while (find() === undefined) {
       checkDeadline();
       const appeared = await discovery.appeared();
-      checkDeadline();
-      signal.throwIfAborted();
       if (!appeared) {
+        checkDeadline();
         await delay(100, undefined, { signal });
         continue;
       }
       if (stage === 'the exact upgrade offer') stage = 'acceptance of the upgrade offer';
+      checkDeadline();
+      signal.throwIfAborted();
       try {
-        if (await discovery.accept(signal)) stage = 'an installer terminal after the upgrade notification action ran';
+        await discovery.accept();
+        stage = 'an installer terminal after the upgrade notification action ran';
       } catch (cause) {
         throw new Error(`${label} offer interaction failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
       }

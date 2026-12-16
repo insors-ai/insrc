@@ -22,12 +22,12 @@ test('installer discovery reports the command rejection with its original error'
 
 test('installer discovery expires while command and offer callbacks are pending', async () => {
   assert.equal(installerDiscoveryTimeoutMs, 30_000);
-  let offerSignal: AbortSignal | undefined;
+  let attempted = false;
   await assert.rejects(findInstallerTerminal({
     phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined,
-    offer: { appeared: async () => true, accept: signal => { offerSignal = signal; return new Promise(() => {}); } }, timeoutMs: 20,
+    offer: { appeared: async () => true, accept: () => { attempted = true; return new Promise(() => {}); } }, timeoutMs: 20,
   }), /timed out after 20 ms waiting for acceptance of the upgrade offer/);
-  assert.equal(offerSignal?.aborted, true);
+  assert.equal(attempted, true);
 });
 
 test('installer discovery expires without accepting an upgrade notification that never appeared', async () => {
@@ -116,4 +116,17 @@ test('a command result that arrives past the deadline cannot win before the time
   await assert.rejects(findInstallerTerminal({ phase: 'install', invoke: async () => { clock = 30_001; },
     find: () => ({}), now: () => clock,
   }), /VS Code install timed out after 30000 ms/);
+});
+
+test('a renderer log read that crosses the deadline cannot dispatch the offer action', async () => {
+  let clock = 0;
+  let dispatched = false;
+  await assert.rejects(findInstallerTerminal({
+    phase: 'upgrade', invoke: () => new Promise(() => {}), find: () => undefined, now: () => clock,
+    offer: {
+      appeared: async () => { clock = 30_001; return true; },
+      accept: async () => { dispatched = true; },
+    },
+  }), /timed out after 30000 ms waiting for acceptance of the upgrade offer/);
+  assert.equal(dispatched, false);
 });

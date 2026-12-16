@@ -81,12 +81,9 @@ export async function run() {
       find: () => vscode.window.terminals.find(installerTerminal),
       ...(spec.phase === 'upgrade' ? { offer: {
         appeared: offerAppeared,
-        accept: async (signal: AbortSignal) => {
-          if (!await offerAppeared()) return false;
-          signal.throwIfAborted();
-          await vscode.commands.executeCommand('runCommands', { commands: ['notifications.focusLastToast', 'notification.acceptPrimaryAction'] });
-          return true;
-        },
+        accept: () => vscode.commands.executeCommand('runCommands', {
+          commands: ['notifications.focusLastToast', 'notification.acceptPrimaryAction'],
+        }),
       } } : {}),
     });
     progress('native terminal opened');

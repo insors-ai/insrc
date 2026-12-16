@@ -44,12 +44,15 @@ class InstallerHostDriver : ProjectActivity {
         private val installerRejectionPrefixes = listOf(
             "The installer ", "The packaged installer ", "The insrc installation ",
             "The interrupted install ", "The selected installation ", "A qualified installer ",
+            "The verified installer ", "Private installer content ",
         )
 
-        fun rejectInstallerPreparation(label: String, message: String?) {
-            if (message != null && installerRejectionPrefixes.any { message.startsWith(it) }) {
-                error("JetBrains installer rejected $label: $message")
+        fun rejectInstallerPreparation(label: String, notices: List<Notification>) {
+            val rejection = notices.lastOrNull {
+                it.content == "Finish the current installer command before upgrading." ||
+                    (it.type != NotificationType.INFORMATION && installerRejectionPrefixes.any(it.content::startsWith))
             }
+            if (rejection != null) error("JetBrains installer rejected $label: ${rejection.content}")
         }
     }
 
@@ -64,7 +67,9 @@ class InstallerHostDriver : ProjectActivity {
             }
             try {
                 schedule(task)
-                return task.get(remaining(label), TimeUnit.NANOSECONDS)
+                val result = task.get(remaining(label), TimeUnit.NANOSECONDS)
+                remaining(label)
+                return result
             } catch (failure: ExecutionException) {
                 val cause = failure.cause ?: failure
                 throw IllegalStateException("JetBrains installer discovery failed during $label: ${cause.message}", cause)
@@ -144,12 +149,9 @@ class InstallerHostDriver : ProjectActivity {
                 ui("$label command", command)
                 return observe("a new terminal after $label") {
                     currentWidgets().singleOrNull { widget -> baseline.first.none { it === widget } }?.let { return@observe it }
-                    currentNotifications().lastOrNull {
-                        it !in baseline.second && it.groupId == "insrc" && it.type != NotificationType.INFORMATION
-                    }?.let {
-                        rejectInstallerPreparation(label, it.content)
-                        diagnostic.set(it.content)
-                    }
+                    val notices = currentNotifications().filter { it !in baseline.second && it.groupId == "insrc" }
+                    rejectInstallerPreparation(label, notices)
+                    notices.lastOrNull { it.type != NotificationType.INFORMATION }?.let { diagnostic.set(it.content) }
                     null
                 }
             }

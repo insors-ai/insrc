@@ -1,5 +1,7 @@
 package ai.insors.insrc.jetbrains.installer
 
+import com.intellij.notification.Notification
+import com.intellij.notification.NotificationType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -47,10 +49,21 @@ class InstallerHostDiscoveryTest {
     @Test
     fun `a packaged terminal preparation rejection reports immediately but a retrying lookup warning does not`() {
         val stage = "accepting the upgrade offer"
-        InstallerHostDriver.rejectInstallerPreparation(stage, "Could not check for an insrc upgrade (timeout). The check will retry.")
+        val retry = Notification("insrc", "", "Could not check for an insrc upgrade (timeout). The check will retry.", NotificationType.WARNING)
+        InstallerHostDriver.rejectInstallerPreparation(stage, listOf(retry))
         val rejection = "The selected installation changed. Review a fresh upgrade offer."
         val failure = assertThrows(IllegalStateException::class.java) {
-            InstallerHostDriver.rejectInstallerPreparation(stage, rejection)
+            InstallerHostDriver.rejectInstallerPreparation(stage, listOf(Notification("insrc", "", rejection, NotificationType.WARNING), retry))
+        }
+        assertEquals("JetBrains installer rejected $stage: $rejection", failure.message)
+    }
+
+    @Test
+    fun `an informational busy rejection reports immediately`() {
+        val stage = "accepting the upgrade offer"
+        val rejection = "Finish the current installer command before upgrading."
+        val failure = assertThrows(IllegalStateException::class.java) {
+            InstallerHostDriver.rejectInstallerPreparation(stage, listOf(Notification("insrc", "", rejection, NotificationType.INFORMATION)))
         }
         assertEquals("JetBrains installer rejected $stage: $rejection", failure.message)
     }

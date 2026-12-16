@@ -4,6 +4,7 @@ import ai.insors.insrc.jetbrains.daemon.DaemonGatewayService
 import ai.insors.insrc.jetbrains.daemon.DaemonState
 import com.intellij.ide.plugins.PluginManagerCore
 import com.intellij.notification.Notification
+import com.intellij.notification.NotificationType
 import com.intellij.notification.NotificationsManager
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.ActionPlaces
@@ -109,6 +110,43 @@ class InstallerHostDriver : ProjectActivity {
         private val app = ApplicationManager.getApplication()
         private val readinessMs = spec["readinessMs"]?.asLong ?: 120_000L
 
+        private inner class TerminalDiscovery(val deadline: DiscoveryDeadline = DiscoveryDeadline()) {
+            private val diagnostic = AtomicReference<String>()
+
+            fun offer(releaseId: String, label: String): Notification = observe(label) {
+                val notices = currentNotifications()
+                notices.lastOrNull { it.groupId == "insrc" && it.content.startsWith("Could not check for an insrc upgrade") }
+                    ?.let { diagnostic.set(it.content) }
+                notices.firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(releaseId) }
+            }
+
+            fun open(label: String, command: () -> Unit): TerminalWidget {
+                val baseline = ui("existing widgets and notifications before $label") {
+                    currentWidgets() to currentNotifications().toSet()
+                }
+                ui("$label command", command)
+                return observe("a new terminal after $label") {
+                    currentNotifications().lastOrNull {
+                        it !in baseline.second && it.groupId == "insrc" && it.type != NotificationType.INFORMATION
+                    }?.let { diagnostic.set(it.content) }
+                    currentWidgets().singleOrNull { widget -> baseline.first.none { it === widget } }
+                }
+            }
+
+            private fun <T : Any> observe(label: String, read: () -> T?): T {
+                logWait(label)
+                try {
+                    return deadline.await(label) { ui(label, read) }
+                } catch (failure: IllegalStateException) {
+                    val last = diagnostic.get() ?: throw failure
+                    throw IllegalStateException("${failure.message}. Latest installer notification: $last", failure)
+                }
+            }
+
+            private fun <T> ui(label: String, action: () -> T): T =
+                deadline.dispatch(label, { app.invokeLater(it, ModalityState.any()) }, action = action)
+        }
+
         fun run(phase: String): Map<String, Any> {
             val plugin = requireNotNull(PluginManagerCore.getPlugin(PluginId.getId("ai.insors.insrc")))
             check(plugin.version == spec["packageVersion"].asString)
@@ -174,7 +212,8 @@ class InstallerHostDriver : ProjectActivity {
             check(install || phase == "upgrade")
             val status = if (install) InstallerStatus.MISSING else InstallerStatus.READY
             val releaseId = if (install) null else previous
-            val deadline = DiscoveryDeadline()
+            val discovery = TerminalDiscovery()
+            val deadline = discovery.deadline
             val selectionLabel = "$phase selection ($status)"
             logWait(selectionLabel)
             val inspectionError = AtomicReference<InstallerControlException>()
@@ -195,33 +234,19 @@ class InstallerHostDriver : ProjectActivity {
                 throw IllegalStateException("${failure.message}: ${last.code} (${last.message})", failure)
             }
 
-            fun <T> ui(label: String, action: () -> T): T = deadline.dispatch(label, { app.invokeLater(it, ModalityState.any()) }, action = action)
-            val before = ui("existing installer terminals for $phase") { currentWidgets() }
-            if (install) {
-                ui("install command") { execute(action("InstallDaemon")) }
-            } else {
-                service<InstallerUpgradeService>().requestRefresh()
-                val offerLabel = "packaged startup to offer the exact successor"
-                logWait(offerLabel)
-                val offer = deadline.await(offerLabel) {
-                    ui(offerLabel) {
-                        NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification::class.java, project)
-                            .firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(candidate) }
-                    }
-                }
-                ui("Open Installer action") { fireOffer(offer, "Open Installer") }
-            }
-            val terminalLabel = "a new native $phase terminal"
-            logWait(terminalLabel)
-            return deadline.await(terminalLabel) {
-                ui(terminalLabel) { currentWidgets().singleOrNull { widget -> before.none { it === widget } } }
-            }
+            if (install) return openTerminal("InstallDaemon", discovery)
+            service<InstallerUpgradeService>().requestRefresh()
+            val offer = discovery.offer(candidate, "packaged startup to offer the exact successor")
+            return discovery.open("accepting the upgrade offer") { fireOffer(offer, "Open Installer") }
         }
 
         private fun install(): Map<String, Any> {
-            await("IDE observes the missing fixture") { daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING } }
+            val firstDiscovery = TerminalDiscovery()
+            firstDiscovery.deadline.await("the IDE to observe the missing fixture") {
+                daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING }
+            }
             var baseline = readPrompts().size
-            var terminal = openTerminal("InstallDaemon")
+            var terminal = openTerminal("InstallDaemon", firstDiscovery)
             val at = widgets().size
             invoke("InstallDaemon")
             check(widgets().size == at) { "A duplicate action opened another native widget" }
@@ -293,23 +318,18 @@ class InstallerHostDriver : ProjectActivity {
             val offered = home.resolve("vscode-fixture-offer.json")
             Files.copy(root.resolve("declined-offer.json"), offered)
             val declinedCandidate = spec["declinedCandidate"].asString
-            val declineOffer = await("updated plugin requests explicit consent for the first exact offer") {
-                notifications().firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(declinedCandidate) }
-            }
+            val declineOffer = TerminalDiscovery().offer(declinedCandidate, "updated plugin to offer the first exact successor")
             val preDeclineWidgets = widgets()
             fire(declineOffer, "Dismiss")
             val declined = selected(InstallerStatus.READY, previous)
             check(declined.selected == restarted.selected && declined.daemon == restarted.daemon && declined.last == restarted.last)
             check(widgets() == preDeclineWidgets) { "Declining an upgrade must not open the terminal" }
             Files.copy(root.resolve("next-offer.json"), offered, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            val discovery = TerminalDiscovery()
             service<InstallerUpgradeService>().requestRefresh()
-            val offer = await("startup offers the exact replacement after retry") {
-                notifications().firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(candidate) }
-            }
+            val offer = discovery.offer(candidate, "startup to offer the exact replacement after retry")
             val promptCount = readPrompts().size
-            val before = widgets()
-            fire(offer, "Open Installer")
-            val terminal = await("accepted upgrade opens one native widget") { widgets().singleOrNull { widget -> before.none { it === widget } } }
+            val terminal = discovery.open("accepting the upgrade offer") { fireOffer(offer, "Open Installer") }
             reply(terminal, promptCount, listOf("yes", "yes"))
             val blocked = selected(InstallerStatus.BLOCKED, previous)
             val operation = requireNotNull(blocked.active)
@@ -417,11 +437,8 @@ class InstallerHostDriver : ProjectActivity {
             when (it) { is JButton -> listOf(it); is Container -> buttons(it); else -> emptyList() }
         }
 
-        private fun openTerminal(id: String): TerminalWidget {
-            val before = widgets()
-            invoke(id)
-            return await("$id opened one new native terminal") { widgets().singleOrNull { widget -> before.none { it === widget } } }
-        }
+        private fun openTerminal(id: String, discovery: TerminalDiscovery = TerminalDiscovery()): TerminalWidget =
+            discovery.open(id) { execute(action(id)) }
 
         private fun keepShell(terminal: TerminalWidget, stage: String) {
             val marker = root.resolve("idle-$stage")
@@ -433,9 +450,9 @@ class InstallerHostDriver : ProjectActivity {
 
         private fun widgets(): List<TerminalWidget> = edt { currentWidgets() }
         private fun currentWidgets(): List<TerminalWidget> = TerminalToolWindowManager.getInstance(project).terminalWidgets.toList()
-        private fun notifications(): List<Notification> = edt {
+        private fun notifications(): List<Notification> = edt { currentNotifications() }
+        private fun currentNotifications(): List<Notification> =
             NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification::class.java, project).toList()
-        }
 
         private fun readPrompts(): List<String> = read(prompts).lineSequence().filter(String::isNotBlank).toList()
         private fun reply(widget: TerminalWidget, baseline: Int, values: List<String>) {

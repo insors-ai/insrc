@@ -12,6 +12,7 @@ import { resolveInstallerAsset } from '../../installer-assets.js';
 import { registerInstallerTerminalCommands } from '../../installer-terminal.js';
 import { createCommandRegistry } from '../../surfaces/command-registry.js';
 import type { StatusSnapshot } from '../../surfaces/status-surface.js';
+import { findInstallerTerminal, installerDiscoveryTimeoutMs } from './installer-terminal-discovery.js';
 
 export interface HostScenario {
   root: string;
@@ -34,12 +35,12 @@ export interface HostScenario {
 export async function run(): Promise<void> {
   const spec = JSON.parse(readFileSync(process.env['INSRC_VSCODE_HOST_SCENARIO']!, 'utf8')) as HostScenario;
   const { root, home, parked, installationId, delivery, previous, next } = spec;
-  async function eventually<T>(read: () => T | Promise<T>, message: string, timeout = 45_000): Promise<NonNullable<T>> {
-    const until = performance.now() + Math.max(timeout, spec.readinessMs ?? 0);
+  async function eventually<T>(read: () => T | Promise<T>, message: string, timeout = 45_000, maximum = Infinity): Promise<NonNullable<T>> {
+    const until = performance.now() + Math.min(maximum, Math.max(timeout, spec.readinessMs ?? 0));
     do {
       const value = await read();
       if (value) return value as NonNullable<T>;
-      await delay(100);
+      await delay(Math.min(100, Math.max(0, until - performance.now())));
     } while (performance.now() < until);
     throw new Error(message);
   }
@@ -71,6 +72,11 @@ export async function run(): Promise<void> {
   const optionalText = (name: string) => existsSync(file(name)) ? readFileSync(file(name), 'utf8') : '';
   const supply = (offer: PreparedReleaseOffer) => writeFileSync(file('vscode-fixture-offer.json'), JSON.stringify(offer));
   const execution = (id: string) => vscode.commands.executeCommand('insrc.hostFixture.' + id);
+  const openTerminal = (action: 'install' | 'retryInstall' | 'upgrade') => {
+    const before = opened.length;
+    return findInstallerTerminal({ phase: action === 'upgrade' ? 'upgrade' : 'install',
+      invoke: () => execution('insrc.daemon.' + action), find: () => opened[before] });
+  };
   let scope: ReturnType<typeof activateFixture> | undefined;
 
   function activateFixture() {
@@ -139,9 +145,8 @@ export async function run(): Promise<void> {
     if (spec.phase === 'install') {
       scope = activateFixture();
       assert.equal((await control.inspect()).status, 'missing');
-      await execution('insrc.daemon.install');
+      let install = await openTerminal('install');
       assert.equal(opened.length, 1);
-      let install = opened[0]!;
       let firstLaunch = scope.actions.operationId();
       assert.ok(firstLaunch);
       const deliveryAnswers = delivery.mode === 'bundle' ? [delivery.mode, delivery.repository, delivery.channel]
@@ -156,8 +161,7 @@ export async function run(): Promise<void> {
         }, 'The owner did not publish exact interrupted-install cleanup eligibility');
         const before = prompts().length;
         await closeTerminal(install);
-        await execution('insrc.daemon.retryInstall');
-        install = opened.at(-1)!;
+        install = await openTerminal('retryInstall');
         firstLaunch = scope.actions.operationId();
         assert.ok(firstLaunch && firstLaunch !== interrupted, 'retry terminal must use a fresh launch identity');
         await answer(install, ['yes', ...deliveryAnswers, 'yes'], before);
@@ -201,8 +205,9 @@ export async function run(): Promise<void> {
       assert.ok(initial.daemon?.instanceId && initial.daemon.instanceId !== spec.previousInstance);
       supply(next.offer);
       scope = activateFixture();
+      await eventually(() => offers.length === 1, 'VS Code did not discover the upgrade offer within 30 seconds',
+        undefined, installerDiscoveryTimeoutMs);
       await eventually(() => connections === 1, 'The updated extension did not reconnect to the retained installation');
-      await eventually(() => offers.length === 1, 'The updated extension did not request explicit upgrade consent');
       assert.equal(offers[0]?.candidateReleaseId, next.releaseId);
       assert.equal(opened.length, 0, 'dismissal must not open an upgrade terminal');
       const declined = await selected('ready', previous.releaseId);
@@ -211,9 +216,7 @@ export async function run(): Promise<void> {
       assert.deepEqual(declined.daemon, initial.daemon);
       consent = 'stale';
       const before = prompts().length;
-      await execution('insrc.daemon.upgrade');
-      const stale = opened.at(-1)!;
-      assert.ok(stale);
+      const stale = await openTerminal('upgrade');
       await eventually(() => optionalText('vscode-fixture-terminal-result').includes('offer-stale'), 'The terminal accepted a stale offer');
       assert.equal(prompts().length, before, 'a stale offer did not reach terminal consent');
       assert.equal((await selected('ready', previous.releaseId)).last?.operationId, spec.restartId);
@@ -221,8 +224,7 @@ export async function run(): Promise<void> {
 
       consent = 'accept';
       supply(next.offer);
-      await execution('insrc.daemon.upgrade');
-      const upgrade = opened.at(-1)!;
+      const upgrade = await openTerminal('upgrade');
       assert.notEqual(upgrade, stale);
       const upgradeId = scope.actions.operationId();
       assert.ok(upgradeId);

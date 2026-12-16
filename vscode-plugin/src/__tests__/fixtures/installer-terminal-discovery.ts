@@ -55,10 +55,11 @@ export function observeVSCodeUpgradeOffer(path: string, previous: string, candid
   };
 }
 
-export async function findInstallerTerminal<T>({ phase, invoke, find, offer, timeoutMs = installerDiscoveryTimeoutMs, now = () => performance.now() }: {
+export async function findInstallerTerminal<T>({ phase, invoke, find, requested, offer, timeoutMs = installerDiscoveryTimeoutMs, now = () => performance.now() }: {
   phase: 'install' | 'upgrade';
   invoke: () => PromiseLike<unknown>;
   find: () => T | undefined;
+  requested?: () => boolean;
   offer?: { appeared: () => Promise<boolean>; showList?: () => PromiseLike<unknown>; accept: (dispatch: InstallerOfferDispatch) => PromiseLike<unknown> };
   timeoutMs?: number;
   now?: () => number;
@@ -78,6 +79,15 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
     checkDeadline();
     return terminal;
   }
+  async function observeTerminal(): Promise<T> {
+    while (true) {
+      const terminal = terminalWithinDeadline();
+      if (terminal !== undefined) return terminal;
+      if (requested?.()) stage = 'the native installer terminal to acknowledge opening';
+      await delay(100, undefined, { signal: controller.signal });
+    }
+  }
+  const acknowledged = observeTerminal();
   const action = (async () => {
     try {
       await invoke();
@@ -85,16 +95,11 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
       throw new Error(`${label} command failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
     }
     const terminal = terminalWithinDeadline();
-    if (terminal === undefined) throw new Error(`${label} command completed without opening an installer terminal`);
-    return terminal;
+    if (terminal !== undefined) return terminal;
+    if (!requested?.()) throw new Error(`${label} command completed without opening an installer terminal`);
+    stage = 'the native installer terminal to acknowledge opening';
+    return acknowledged;
   })();
-  async function observeTerminal(): Promise<T> {
-    while (true) {
-      const terminal = terminalWithinDeadline();
-      if (terminal !== undefined) return terminal;
-      await delay(100, undefined, { signal: controller.signal });
-    }
-  }
   async function acceptWhenOffered(discovery: NonNullable<typeof offer>): Promise<T> {
     const { signal } = controller;
     const readOffer = () => discovery.appeared().catch((cause: unknown) => {
@@ -103,6 +108,7 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
     while (true) {
       const terminal = terminalWithinDeadline();
       if (terminal !== undefined) return terminal;
+      if (requested?.()) return acknowledged;
       const appeared = await readOffer();
       if (!appeared) {
         checkDeadline();
@@ -141,7 +147,7 @@ export async function findInstallerTerminal<T>({ phase, invoke, find, offer, tim
     }
   }
   try {
-    return await Promise.race([timeout, action, observeTerminal(), ...(offer ? [acceptWhenOffered(offer)] : [])]);
+    return await Promise.race([timeout, action, acknowledged, ...(offer ? [acceptWhenOffered(offer)] : [])]);
   } finally {
     clearTimeout(timer);
     controller.abort();

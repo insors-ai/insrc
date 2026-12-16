@@ -57,6 +57,8 @@ export async function run(): Promise<void> {
     scriptSha256: asset.scriptSha256, endpoint: spec.endpoint };
   const { client } = createDaemonConnection(control.location.daemonEndpoint.address);
   const opened: vscode.Terminal[] = [], offers: UpgradeOffer[] = [], failures: string[] = [], notes: string[] = [];
+  const acknowledged = new Set<vscode.Terminal>();
+  const terminalOpened = vscode.window.onDidOpenTerminal(terminal => acknowledged.add(terminal));
   const terminalOutput = new Map<vscode.Terminal, string>();
   const terminalEvents = (vscode.window as typeof vscode.window & {
     onDidWriteTerminalData: vscode.Event<{ terminal: vscode.Terminal; data: string }>;
@@ -73,7 +75,13 @@ export async function run(): Promise<void> {
   const openTerminal = (action: 'install' | 'retryInstall' | 'upgrade') => {
     const before = opened.length;
     return findInstallerTerminal({ phase: action === 'upgrade' ? 'upgrade' : 'install',
-      invoke: () => execution('insrc.daemon.' + action), find: () => opened[before] });
+      invoke: () => execution('insrc.daemon.' + action),
+      find: () => {
+        const handle = opened[before];
+        return handle && acknowledged.has(handle) ? handle : undefined;
+      },
+      requested: () => opened[before] !== undefined,
+    });
   };
   let scope: ReturnType<typeof activateFixture> | undefined;
 
@@ -285,6 +293,7 @@ export async function run(): Promise<void> {
     throw error;
   } finally {
     terminalEvents.dispose();
+    terminalOpened.dispose();
     scope?.dispose();
     opened.forEach(terminal => terminal.dispose());
   }

@@ -52,6 +52,10 @@ export async function run() {
   }, () => vscode.commands.executeCommand('insrc.status.detailed'), timeoutMs);
   const initialTerminals = new Set(vscode.window.terminals);
   const installerTerminal = (terminal: vscode.Terminal) => terminal.name === 'Insrc Installation' && !initialTerminals.has(terminal);
+  let openedTerminal: vscode.Terminal | undefined;
+  const terminalOpened = vscode.window.onDidOpenTerminal(terminal => {
+    if (installerTerminal(terminal)) openedTerminal = terminal;
+  });
   let terminal: vscode.Terminal | undefined, text = '';
   const terminalData = (vscode.window as typeof vscode.window & {
     onDidWriteTerminalData: vscode.Event<{ terminal: vscode.Terminal; data: string }>;
@@ -82,7 +86,8 @@ export async function run() {
     const tty = terminal = await findInstallerTerminal({
       phase: spec.phase,
       invoke: () => vscode.commands.executeCommand('insrc.daemon.' + spec.phase),
-      find: () => vscode.window.terminals.find(installerTerminal),
+      find: () => openedTerminal,
+      requested: () => vscode.window.terminals.some(installerTerminal),
       ...(spec.phase === 'upgrade' ? { offer: {
         appeared: offerAppeared,
         showList: () => vscode.commands.executeCommand('notifications.showList'),
@@ -141,6 +146,7 @@ export async function run() {
     throw error;
   } finally {
     terminalData.dispose();
+    terminalOpened.dispose();
     (terminal ?? vscode.window.terminals.find(installerTerminal))?.dispose();
   }
 }

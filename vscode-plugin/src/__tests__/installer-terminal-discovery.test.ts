@@ -189,3 +189,26 @@ test('a notification list command that finishes after the deadline cannot dispat
   }), /timed out after 30000 ms waiting for acceptance of the upgrade offer/);
   assert.equal(accepted, false);
 });
+
+test('a requested terminal that is never acknowledged still times out in discovery', async () => {
+  let requested = false;
+  await assert.rejects(findInstallerTerminal({
+    phase: 'install', invoke: async () => { requested = true; }, find: () => undefined,
+    requested: () => requested, timeoutMs: 20,
+  }), /timed out after 20 ms waiting for the native installer terminal to acknowledge opening/);
+});
+
+test('a completed command with a terminal request waits for renderer acknowledgement', async () => {
+  const handle = {};
+  let requested = false;
+  let terminal: object | undefined;
+  const result = findInstallerTerminal({
+    phase: 'install', invoke: async () => { requested = true; }, find: () => terminal,
+    requested: () => requested,
+  });
+  await new Promise<void>(resolve => setImmediate(() => {
+    terminal = handle;
+    resolve();
+  }));
+  assert.equal(await result, handle);
+});

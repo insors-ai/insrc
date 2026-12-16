@@ -69,6 +69,9 @@ class InstallerHostDriver : ProjectActivity {
                 ?.substringBefore(". ")
             else -> content.components.filterIsInstance<Container>().firstNotNullOfOrNull(::installerDialogReason)
         }
+
+        fun <T : Any> newInstallerWidget(previous: List<T>, tabs: List<Pair<String, T>>): T? =
+            tabs.singleOrNull { (title, widget) -> title == "insrc Installer" && previous.none { it === widget } }?.second
     }
 
     internal class DiscoveryDeadline(private val timeoutMs: Long = 30_000, private val nanoTime: () -> Long = System::nanoTime) {
@@ -183,7 +186,6 @@ class InstallerHostDriver : ProjectActivity {
                 }
                 ui("$label command", command)
                 return observe("a new terminal after $label") {
-                    currentWidgets().singleOrNull { widget -> baseline.first.none { it === widget } }?.let { return@observe it }
                     for (dialog in visibleDialogs().filterNot { it in baseline.third }) {
                         val reason = terminalUnavailableReason(dialog.title, dialog.contentPane) ?: continue
                         dialog.dispose()
@@ -192,7 +194,7 @@ class InstallerHostDriver : ProjectActivity {
                     val notices = currentNotifications().filter { it !in baseline.second && it.groupId == "insrc" }
                     rejectInstallerPreparation(label, notices)
                     notices.lastOrNull { it.type != NotificationType.INFORMATION }?.let { diagnostic.set(it.content) }
-                    null
+                    newInstallerWidget(baseline.first, terminalTabs())
                 }
             }
 
@@ -403,7 +405,10 @@ class InstallerHostDriver : ProjectActivity {
             val declineDiscovery = TerminalDiscovery()
             val declineOffer = declineDiscovery.offer(declinedCandidate, "updated plugin to offer the first exact successor")
             declineDiscovery.expectNoNewTerminal("dismissing the upgrade offer") { fireOffer(declineOffer, "Dismiss") }
-            val declined = selected(InstallerStatus.READY, previous)
+            val declineLabel = "the predecessor after dismissing its upgrade offer"
+            val declined = declineDiscovery.deadline.await(declineLabel) {
+                declineDiscovery.background(declineLabel) { selectedInspection(InstallerStatus.READY, previous) }
+            }
             check(declined.selected == restarted.selected && declined.daemon == restarted.daemon && declined.last == restarted.last)
             Files.copy(root.resolve("next-offer.json"), offered, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             val discovery = TerminalDiscovery()
@@ -534,6 +539,8 @@ class InstallerHostDriver : ProjectActivity {
 
         private fun widgets(): List<TerminalWidget> = edt { currentWidgets() }
         private fun currentWidgets(): List<TerminalWidget> = TerminalToolWindowManager.getInstance(project).terminalWidgets.toList()
+        private fun terminalTabs(): List<Pair<String, TerminalWidget>> =
+            currentWidgets().map { it.terminalTitle.buildTitle() to it }
         private fun notifications(): List<Notification> = edt { currentNotifications() }
         private fun currentNotifications(): List<Notification> =
             NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification::class.java, project).toList()

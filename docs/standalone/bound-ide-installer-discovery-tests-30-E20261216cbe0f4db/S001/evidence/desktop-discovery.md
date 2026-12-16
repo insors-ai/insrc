@@ -1,6 +1,6 @@
 # Installer discovery validation
 
-The local JetBrains run compiled the test code, built `installerHostDriverJar`, and passed all thirteen selected JUnit cases on 2026-12-16. It used the cached IntelliJ SDK and the repository’s Node 22.22.1 runtime.
+The local JetBrains run compiled the test code, built `installerHostDriverJar`, and passed all fourteen selected JUnit cases on 2026-12-16. It used the cached IntelliJ SDK and the repository’s Node 22.22.1 runtime.
 
 ```sh
 ./gradlew --offline --no-daemon --console=plain test \
@@ -11,11 +11,11 @@ The local JetBrains run compiled the test code, built `installerHostDriverJar`, 
 
 | JetBrains suite | Passed | Failed | Skipped | SHA-256 of Gradle JUnit report |
 | --- | ---: | ---: | ---: | --- |
-| `InstallerHostDiscoveryTest` | 6 | 0 | 0 | `396ad8c770d94128f714d53cabf1bb5dd37d6600fb67d98780f0a15d5591e771` |
-| `InstallerTerminalTest` | 4 | 0 | 0 | `6c39d1153eb1617c2f4f028be0fc2a09e3cda2baacba679313af9b1661a88e1c` |
-| `InstallerUpgradeTest` | 3 | 0 | 0 | `3fe7db3a754efe33abb6e9159c04dbcc2490e403c581ef3e31954439dbc99db2` |
+| `InstallerHostDiscoveryTest` | 7 | 0 | 0 | `e707a9198b98d874158c028c16bec2c0e883aee5d0978ecb70fd7ffce6058853` |
+| `InstallerTerminalTest` | 4 | 0 | 0 | `8712824f7288a8c1ecf26bbee9b63b22a5bf40cece8d0447132a2989a3be723d` |
+| `InstallerUpgradeTest` | 3 | 0 | 0 | `85bb40ef7c361565110103e631ff4f6e99360e36d654f63d0a594e16a1bd7861` |
 
-The six discovery cases cover cancellation of a queued UI action, propagation of a command failure, and the deadline shared by offer and terminal discovery. They also cover rejection warnings, the informational busy response, and the terminal-unavailable dialog. The retry paths share one discovery deadline from observing eligibility through opening the installer terminal. Upgrade refresh dispatch, discovery progress writes, and prompt-baseline reads use the same deadline as offer lookup. Gradle wrote the reports under `jetbrains-plugin/build/test-results/test`.
+The seven discovery cases cover cancellation of a queued UI action, propagation of a command failure, and the deadline shared by offer and terminal discovery. They also cover rejection warnings, the informational busy response, the terminal-unavailable dialog, and selection of the newly opened installer tab during discovery. The retry paths share one discovery deadline from observing eligibility through opening the installer terminal. Upgrade refresh dispatch, discovery progress writes, and prompt-baseline reads use the same deadline as offer lookup. Gradle wrote the reports under `jetbrains-plugin/build/test-results/test`.
 
 Thirty-seven focused Node tests passed. A deadline exhausted during initial observation prevents the installer command from being dispatched. They cover deadline enforcement when timer callbacks are delayed, a new terminal while the command and renderer log are still pending, and a renderer-log error with its discovery stage and cause. They also cover stalled extension activation, a notification list command that overruns the deadline, UTF-8 request and reply markers split across reads, terminal requests with delayed or missing renderer acknowledgement, and a terminal that closes during handoff. The runner preserved the failed discovery stage and installer notification both while the simulated IDE stayed open and when the editor exited before the watcher read the report. The watcher lets the editor complete normal shutdown after a post-discovery failure. A desktop smoke probe used an isolated VS Code profile with `--enable-logging=stderr` and `--logExtensionHostCommunication`. The helpers found the exact synthetic upgrade offer and extracted the `insrc:` error from that real Electron renderer log. Its SHA-256 was `16e7c6d17bdf83a1f77cfbb1de1510c6d59e586fb1d88f45365d677442c4e664`.
 

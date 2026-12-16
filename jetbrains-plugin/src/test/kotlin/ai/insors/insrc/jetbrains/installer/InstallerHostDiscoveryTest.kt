@@ -81,4 +81,13 @@ class InstallerHostDiscoveryTest {
         assertNull(InstallerHostDriver.terminalUnavailableReason("Other installer", content))
         assertNull(InstallerHostDriver.terminalUnavailableReason("insrc Installer", JPanel()))
     }
+
+    @Test
+    fun `only a new installer tab can end terminal discovery`() {
+        val previousInstaller = Any()
+        val installer = Any()
+        val tabs = listOf("insrc Installer" to previousInstaller, "Local Terminal" to Any())
+        assertNull(InstallerHostDriver.newInstallerWidget(listOf(previousInstaller), tabs))
+        assertEquals(installer, InstallerHostDriver.newInstallerWidget(listOf(previousInstaller), tabs + ("insrc Installer" to installer)))
+    }
 }

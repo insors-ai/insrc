@@ -4,9 +4,13 @@ import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import java.util.concurrent.TimeUnit
+import javax.swing.JPanel
+import javax.swing.JScrollPane
+import javax.swing.JTextArea
 
 class InstallerHostDiscoveryTest {
     @Test
@@ -66,5 +70,15 @@ class InstallerHostDiscoveryTest {
             InstallerHostDriver.rejectInstallerPreparation(stage, listOf(Notification("insrc", "", rejection, NotificationType.INFORMATION)))
         }
         assertEquals("JetBrains installer rejected $stage: $rejection", failure.message)
+    }
+
+    @Test
+    fun `terminal unavailable dialog reports the reason without the manual command`() {
+        val content = JPanel()
+        val message = "The native Terminal is unavailable. Run this verified command in a local terminal:"
+        content.add(JScrollPane(JTextArea("$message\n\nmanual installer command")))
+        assertEquals("The native Terminal is unavailable", InstallerHostDriver.terminalUnavailableReason("insrc Installer", content))
+        assertNull(InstallerHostDriver.terminalUnavailableReason("Other installer", content))
+        assertNull(InstallerHostDriver.terminalUnavailableReason("insrc Installer", JPanel()))
     }
 }

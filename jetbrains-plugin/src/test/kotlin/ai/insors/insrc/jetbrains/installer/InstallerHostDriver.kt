@@ -36,6 +36,7 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicReference
 import javax.swing.JButton
 import javax.swing.JDialog
+import javax.swing.JTextArea
 import javax.swing.Timer
 
 /** Installed only inside the disposable host profile used by the native installer test. */
@@ -53,6 +54,18 @@ class InstallerHostDriver : ProjectActivity {
                     (it.type != NotificationType.INFORMATION && installerRejectionPrefixes.any(it.content::startsWith))
             }
             if (rejection != null) error("JetBrains installer rejected $label: ${rejection.content}")
+        }
+
+        fun terminalUnavailableReason(title: String?, content: Container): String? {
+            if (title != "insrc Installer") return null
+            return installerDialogReason(content)
+        }
+
+        private fun installerDialogReason(content: Container): String? = when (content) {
+            is JTextArea -> content.text.lineSequence().firstOrNull()
+                ?.takeIf { it == "The native Terminal is unavailable. Run this verified command in a local terminal:" }
+                ?.substringBefore(". ")
+            else -> content.components.filterIsInstance<Container>().firstNotNullOfOrNull(::installerDialogReason)
         }
     }
 
@@ -144,11 +157,16 @@ class InstallerHostDriver : ProjectActivity {
 
             fun open(label: String, command: () -> Unit): TerminalWidget {
                 val baseline = ui("existing widgets and notifications before $label") {
-                    currentWidgets() to currentNotifications().toSet()
+                    Triple(currentWidgets(), currentNotifications().toSet(), visibleDialogs().toSet())
                 }
                 ui("$label command", command)
                 return observe("a new terminal after $label") {
                     currentWidgets().singleOrNull { widget -> baseline.first.none { it === widget } }?.let { return@observe it }
+                    for (dialog in visibleDialogs().filterNot { it in baseline.third }) {
+                        val reason = terminalUnavailableReason(dialog.title, dialog.contentPane) ?: continue
+                        dialog.dispose()
+                        error("JetBrains installer rejected $label: $reason")
+                    }
                     val notices = currentNotifications().filter { it !in baseline.second && it.groupId == "insrc" }
                     rejectInstallerPreparation(label, notices)
                     notices.lastOrNull { it.type != NotificationType.INFORMATION }?.let { diagnostic.set(it.content) }
@@ -448,7 +466,7 @@ class InstallerHostDriver : ProjectActivity {
         private fun confirm(choice: String) = edt {
             var clicked = false
             val timer = Timer(50) {
-                val dialog = Window.getWindows().filterIsInstance<JDialog>().firstOrNull { it.isShowing && it.title == "Stop insrc Daemon Immediately" }
+                val dialog = visibleDialogs().firstOrNull { it.title == "Stop insrc Daemon Immediately" }
                 val button = dialog?.let { buttons(it).firstOrNull { b -> b.text == choice } }
                 if (button != null) {
                     clicked = true
@@ -463,6 +481,8 @@ class InstallerHostDriver : ProjectActivity {
         private fun buttons(container: Container): List<JButton> = container.components.flatMap {
             when (it) { is JButton -> listOf(it); is Container -> buttons(it); else -> emptyList() }
         }
+
+        private fun visibleDialogs(): List<JDialog> = Window.getWindows().filterIsInstance<JDialog>().filter { it.isShowing }
 
         private fun openTerminal(id: String, discovery: TerminalDiscovery = TerminalDiscovery()): TerminalWidget =
             discovery.open(id) { execute(action(id)) }

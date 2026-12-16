@@ -73,8 +73,10 @@ export async function watchDesktopFailure(path, signal) {
     signal.throwIfAborted();
     try {
       const report = JSON.parse(await readFile(path, { encoding: 'utf8', signal }));
-      if (report.ok === false) throw new Error(desktopFailureDetail(report) ?? 'The desktop fixture reported failure');
-      if (report.ok === true) return new Promise((_, reject) => {
+      if (report.ok === false && report.discoveryFailure === true) {
+        throw new Error(desktopFailureDetail(report) ?? 'The desktop fixture reported failure during discovery');
+      }
+      if (typeof report.ok === 'boolean') return new Promise((_, reject) => {
         if (signal.aborted) reject(signal.reason);
         else signal.addEventListener('abort', () => reject(signal.reason), { once: true });
       });

@@ -37,9 +37,20 @@ test('the desktop runner observes a failed report while the IDE is still running
     new Promise(() => {}), // The IDE is still waiting for its UI thread to exit.
     watchDesktopFailure(path, controller.signal),
   ]), /timed out finding the installer terminal. Installer notification: The selected installation changed/);
-  await writeFile(path, JSON.stringify({ ok: false, error: 'timed out finding the installer terminal\nstack trace',
+  await writeFile(path, JSON.stringify({ ok: false, discoveryFailure: true, error: 'timed out finding the installer terminal\nstack trace',
     failures: ['The selected installation changed'] }));
   await reported;
+});
+
+test('the watcher allows normal editor shutdown after a failure outside discovery', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'iq-desktop-shutdown-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, 'results.json');
+  const controller = new AbortController();
+  t.after(() => controller.abort());
+  await writeFile(path, JSON.stringify({ ok: false, discoveryFailure: false, error: 'post-install readiness failed' }));
+  const normalExit = new Promise(resolve => setTimeout(() => resolve('editor closed'), 130));
+  assert.equal(await Promise.race([watchDesktopFailure(path, controller.signal), normalExit]), 'editor closed');
 });
 
 test('a clean editor exit still preserves a failed discovery stage and its notification', async t => {

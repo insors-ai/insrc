@@ -212,3 +212,19 @@ test('a completed command with a terminal request waits for renderer acknowledge
   }));
   assert.equal(await result, handle);
 });
+
+test('a terminal closed during handoff does not satisfy discovery', async () => {
+  const handle = {};
+  const active = new Set<object>();
+  let acknowledged: object | undefined;
+  await assert.rejects(findInstallerTerminal({
+    phase: 'install',
+    invoke: async () => {
+      active.add(handle);
+      acknowledged = handle;
+      active.delete(handle);
+    },
+    find: () => acknowledged && active.has(acknowledged) ? acknowledged : undefined,
+    requested: () => active.has(handle),
+  }), /command completed without opening an installer terminal/);
+});

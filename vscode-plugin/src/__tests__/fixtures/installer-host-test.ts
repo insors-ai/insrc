@@ -68,20 +68,27 @@ export async function run(): Promise<void> {
   let current: StatusSnapshot = { state: 'unknown' };
   let consent: 'decline' | 'stale' | 'accept' = 'decline';
   let connections = 0;
+  let discovering = true;
   const file = (name: string) => join(home, name);
   const optionalText = (name: string) => existsSync(file(name)) ? readFileSync(file(name), 'utf8') : '';
   const supply = (offer: PreparedReleaseOffer) => writeFileSync(file('vscode-fixture-offer.json'), JSON.stringify(offer));
   const execution = (id: string) => vscode.commands.executeCommand('insrc.hostFixture.' + id);
-  const openTerminal = (action: 'install' | 'retryInstall' | 'upgrade') => {
+  const openTerminal = async (action: 'install' | 'retryInstall' | 'upgrade') => {
     const before = opened.length;
-    return findInstallerTerminal({ phase: action === 'upgrade' ? 'upgrade' : 'install',
+    discovering = true;
+    const terminal = await findInstallerTerminal({ phase: action === 'upgrade' ? 'upgrade' : 'install',
       invoke: () => execution('insrc.daemon.' + action),
       find: () => {
         const handle = opened[before];
-        return handle && acknowledged.has(handle) ? handle : undefined;
+        return handle && acknowledged.has(handle) && vscode.window.terminals.includes(handle) ? handle : undefined;
       },
-      requested: () => opened[before] !== undefined,
+      requested: () => {
+        const handle = opened[before];
+        return handle !== undefined && vscode.window.terminals.includes(handle);
+      },
     });
+    discovering = false;
+    return terminal;
   };
   let scope: ReturnType<typeof activateFixture> | undefined;
 
@@ -151,6 +158,7 @@ export async function run(): Promise<void> {
     await awaitInstallerDiscoveryStep('extension activation', () => extension.activate());
     const commands = await awaitInstallerDiscoveryStep('command discovery', () => vscode.commands.getCommands());
     assert.ok(commands.includes('insrc.daemon.retryMigration'), 'the packaged extension registered the lifecycle actions');
+    discovering = false;
     if (spec.phase === 'install') {
       scope = activateFixture();
       assert.equal((await control.inspect()).status, 'missing');
@@ -214,8 +222,10 @@ export async function run(): Promise<void> {
       assert.ok(initial.daemon?.instanceId && initial.daemon.instanceId !== spec.previousInstance);
       supply(next.offer);
       scope = activateFixture();
+      discovering = true;
       await eventually(() => offers.length === 1, 'VS Code did not discover the upgrade offer within 30 seconds',
         undefined, installerDiscoveryTimeoutMs);
+      discovering = false;
       await eventually(() => connections === 1, 'The updated extension did not reconnect to the retained installation');
       assert.equal(offers[0]?.candidateReleaseId, next.releaseId);
       assert.equal(opened.length, 0, 'dismissal must not open an upgrade terminal');
@@ -289,7 +299,8 @@ export async function run(): Promise<void> {
       ...packageEvidence, diagnostic, retryId: recovered.last?.operationId, finalState: finished.last }));
   } catch (error) {
     writeFileSync(join(root, `vscode-fixture-${spec.phase}-result.json`), JSON.stringify({ ok: false,
-      error: error instanceof Error ? error.stack : String(error), notes, failures, status: current, prompts: prompts() }));
+      error: error instanceof Error ? error.stack : String(error), discoveryFailure: discovering,
+      notes, failures, status: current, prompts: prompts() }));
     throw error;
   } finally {
     terminalEvents.dispose();

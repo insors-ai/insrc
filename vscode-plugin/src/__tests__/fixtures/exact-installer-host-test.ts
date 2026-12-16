@@ -24,10 +24,17 @@ export async function run() {
   const spec = JSON.parse(readFileSync(process.env['INSRC_EXACT_IDE_SCENARIO']!, 'utf8')) as ExactIdeSpec;
   process.env['HOME'] = spec.userHome;
   const progress = (detail: string) => console.info('insrc desktop test: ' + detail);
+  let terminal: vscode.Terminal | undefined;
+  let discovering = true;
+  let awaitingFirstPrompt = true;
   progress('observing installed package for ' + spec.phase);
   const sleepUntil = async <T>(read: () => T | Promise<T>, message: string): Promise<NonNullable<T>> => {
     const end = performance.now() + spec.readinessMs;
     while (performance.now() < end) {
+      if (terminal && !vscode.window.terminals.includes(terminal)) {
+        if (awaitingFirstPrompt) discovering = true;
+        throw new Error(`VS Code ${spec.phase} installer terminal closed. ${message}`);
+      }
       const value = await read();
       if (value) return value as NonNullable<T>;
       await delay(100);
@@ -56,7 +63,7 @@ export async function run() {
   const terminalOpened = vscode.window.onDidOpenTerminal(terminal => {
     if (installerTerminal(terminal)) openedTerminal = terminal;
   });
-  let terminal: vscode.Terminal | undefined, text = '';
+  let text = '';
   const terminalData = (vscode.window as typeof vscode.window & {
     onDidWriteTerminalData: vscode.Event<{ terminal: vscode.Terminal; data: string }>;
   }).onDidWriteTerminalData(event => {
@@ -86,7 +93,7 @@ export async function run() {
     const tty = terminal = await findInstallerTerminal({
       phase: spec.phase,
       invoke: () => vscode.commands.executeCommand('insrc.daemon.' + spec.phase),
-      find: () => openedTerminal,
+      find: () => openedTerminal && vscode.window.terminals.includes(openedTerminal) ? openedTerminal : undefined,
       requested: () => vscode.window.terminals.some(installerTerminal),
       ...(spec.phase === 'upgrade' ? { offer: {
         appeared: offerAppeared,
@@ -94,6 +101,7 @@ export async function run() {
         accept: dispatch => clickVSCodeUpgradeOffer(spec.rendererPortFile!, spec.previous, spec.candidate, dispatch),
       } } : {}),
     });
+    discovering = false;
     progress('native terminal opened');
     const delivery: Array<[RegExp, string]> = spec.mode === 'bundle'
       ? [[/GitHub repository/, 'insors-ai/insrc'], [/Release channel/, 'stable']]
@@ -108,6 +116,7 @@ export async function run() {
         const match = prompt.exec(text.slice(cursor));
         return match && match.index + match[0].length;
       }, 'Missing native terminal prompt: ' + prompt.source);
+      awaitingFirstPrompt = false;
       tty.sendText(answer, true);
     };
     for (const [prompt, answer] of answers) await reply(prompt, answer);
@@ -141,7 +150,7 @@ export async function run() {
       endpoint: spec.endpoint, selected: observation.selected, daemon: observation.daemon, sawTui: true, consent: true,
       gateway, predecessorGateway, terminal: text }) + '\n', { flag: 'wx', mode: 0o600 });
   } catch (error) {
-    writeFileSync(spec.output, JSON.stringify({ ok: false, terminal: text,
+    writeFileSync(spec.output, JSON.stringify({ ok: false, terminal: text, discoveryFailure: discovering,
       error: error instanceof Error ? error.message : String(error) }) + '\n', { flag: 'wx', mode: 0o600 });
     throw error;
   } finally {

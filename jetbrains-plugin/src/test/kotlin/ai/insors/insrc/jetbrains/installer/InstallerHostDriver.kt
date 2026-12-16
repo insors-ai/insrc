@@ -41,6 +41,8 @@ import javax.swing.Timer
 
 /** Installed only inside the disposable host profile used by the native installer test. */
 class InstallerHostDriver : ProjectActivity {
+    private class DiscoveryFailure(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+
     internal companion object {
         private val installerRejectionPrefixes = listOf(
             "The installer ", "The packaged installer ", "The insrc installation ",
@@ -85,7 +87,7 @@ class InstallerHostDriver : ProjectActivity {
                 return result
             } catch (failure: ExecutionException) {
                 val cause = failure.cause ?: failure
-                throw IllegalStateException("JetBrains installer discovery failed during $label: ${cause.message}", cause)
+                throw DiscoveryFailure("JetBrains installer discovery failed during $label: ${cause.message}", cause)
             } catch (_: TimeoutException) {
                 timedOut(label)
             } finally {
@@ -105,7 +107,7 @@ class InstallerHostDriver : ProjectActivity {
 
         private fun remaining(label: String): Long = (expiresAt - nanoTime()).takeIf { it > 0 } ?: timedOut(label)
 
-        private fun timedOut(label: String): Nothing = error("JetBrains installer discovery exceeded $timeoutMs ms while waiting for $label")
+        private fun timedOut(label: String): Nothing = throw DiscoveryFailure("JetBrains installer discovery exceeded $timeoutMs ms while waiting for $label")
     }
 
     override suspend fun execute(project: Project) {
@@ -119,7 +121,10 @@ class InstallerHostDriver : ProjectActivity {
             val output = spec.get("output")?.asString?.let(Path::of) ?: root.resolve("jetbrains-$phase-result.json")
             Files.writeString(output, Gson().toJson(result.fold(
                 onSuccess = { mapOf("ok" to true, "evidence" to it) },
-                onFailure = { mapOf("ok" to false, "error" to it.stackTraceToString()) },
+                onFailure = {
+                    mapOf("ok" to false, "error" to it.stackTraceToString(),
+                        "discoveryFailure" to generateSequence(it) { failure -> failure.cause }.any { failure -> failure is DiscoveryFailure })
+                },
             )))
             val application = ApplicationManager.getApplication()
             application.invokeLater({ application.exit(true, true, false) }, ModalityState.any())

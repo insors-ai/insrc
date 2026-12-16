@@ -99,10 +99,13 @@ export async function observeDetailedStatus(peer: GatewayPeer, invoke: () => Pro
     return result;
   } as typeof connect;
 
+  const deadline = performance.now() + timeoutMs;
+  const noReply = () => new Error(`VS Code Detailed Status received no daemon.status reply from ${peer.releaseId} (${peer.instanceId}) within ${timeoutMs} ms`);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const deadline = performance.now() + timeoutMs;
+    const expired = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(noReply()), timeoutMs); });
     while (!observed && performance.now() < deadline) {
-      await invoke();
+      await Promise.race([Promise.resolve().then(invoke), expired]);
       // Reopening the panel renders it again. Give the webview time to make
       // its first request, and wake up as soon as the matching reply arrives.
       const waitMs = Math.min(4_000, Math.max(0, deadline - performance.now()));
@@ -110,9 +113,10 @@ export async function observeDetailedStatus(peer: GatewayPeer, invoke: () => Pro
         if (!observed) throw error;
       });
     }
-    if (!observed) throw new Error(`VS Code Detailed Status received no daemon.status reply from ${peer.releaseId} (${peer.instanceId})`);
+    if (!observed || performance.now() >= deadline) throw noReply();
     return observed;
   } finally {
+    clearTimeout(timer);
     Socket.prototype.connect = connect;
     for (const undo of detach) undo();
   }

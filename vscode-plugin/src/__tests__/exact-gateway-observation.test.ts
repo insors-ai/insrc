@@ -6,6 +6,15 @@ import { test } from 'node:test';
 import { createDaemonConnection } from '../activation.js';
 import { observeDetailedStatus } from './fixtures/exact-gateway-observation.js';
 
+test('a stalled Detailed Status invocation cannot overrun the gateway observation budget', async () => {
+  const originalConnect = Socket.prototype.connect;
+  await assert.rejects(observeDetailedStatus({
+    home: '/unused', endpoint: '/unused/daemon.sock', installationId: 'test-installation',
+    instanceId: 'test-instance', releaseId: 'predecessor',
+  }, () => new Promise(() => {}), 20), /received no daemon.status reply from predecessor .* within 20 ms/);
+  assert.equal(Socket.prototype.connect, originalConnect);
+});
+
 test('the native gateway observer follows the expected daemon across socket replacement', {
   skip: !['darwin', 'linux'].includes(process.platform),
 }, async t => {

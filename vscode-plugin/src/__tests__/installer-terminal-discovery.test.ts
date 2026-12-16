@@ -3,7 +3,7 @@ import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { findInstallerTerminal, hasVSCodeUpgradeOffer, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './fixtures/installer-terminal-discovery.js';
+import { findInstallerTerminal, installerDiscoveryTimeoutMs, observeVSCodeUpgradeOffer } from './fixtures/installer-terminal-discovery.js';
 
 test('installer discovery reports a completed command without a terminal even if offer polling stalls', async () => {
   await assert.rejects(findInstallerTerminal({
@@ -37,24 +37,25 @@ test('installer discovery expires without accepting an upgrade notification that
   }), /timed out after 20 ms waiting for the exact upgrade offer/);
 });
 
-test('installer discovery recognizes only the offer for the exact previous and successor releases', () => {
-  const prompt = 'Open the installer terminal to upgrade insrc from previous to successor?';
-  assert.equal(hasVSCodeUpgradeOffer(`receiveRequest MainThreadMessageService.$showMessage( 1 ${prompt} [object Object] )`, 'previous', 'successor'), true);
-  assert.equal(hasVSCodeUpgradeOffer(`receiveRequest MainThreadMessageService.$showMessage( 1 ${prompt} [object Object] )`, 'previous', 'other'), false);
-  assert.equal(hasVSCodeUpgradeOffer(`unrelated diagnostic echoing ${prompt}`, 'previous', 'successor'), false);
-});
-
-test('offer discovery follows a renderer log across partial writes without rereading old entries', async t => {
+test('offer discovery follows the exact pending offer across partial writes and unrelated notifications', async t => {
   const root = await mkdtemp(join(tmpdir(), 'iq-vscode-offer-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const path = join(root, 'desktop.log');
   const appeared = observeVSCodeUpgradeOffer(path, 'previous', 'successor');
-  await writeFile(path, 'unrelated startup\nreceiveRequest MainThreadMessageService.$showMessage( 1 Open the installer ');
+  const notice = (id: number, message: string) => `[Ext → Win]%c[ 16169]%c[len: 308]%c ${id} - receiveRequest MainThreadMessageService.$showMessage( 1 ${message} )\n`;
+  const reply = (id: number) => `[Win → Ext]%c[ 856176]%c[len: 5]%c ${id} - reply: undefined\n`;
+  await writeFile(path, notice(8, 'Open the installer terminal to upgrade insrc from previous to different?'));
+  assert.equal(await appeared(), false);
+  await appendFile(path, '[Ext → Win]%c 90 - receiveRequest MainThreadMessageService.$showMessage( 1 Open the installer ');
   assert.equal(await appeared(), false);
   await appendFile(path, 'terminal to upgrade insrc from previous to successor? )\n');
   assert.equal(await appeared(), true);
   assert.equal(await appeared(), true);
-  await appendFile(path, 'receiveRequest MainThreadMessageService.$showMessage( 1 A newer unrelated notice )\n');
+  await appendFile(path, notice(122, 'A newer unrelated notice'));
+  assert.equal(await appeared(), false);
+  await appendFile(path, reply(122));
+  assert.equal(await appeared(), true);
+  await appendFile(path, reply(90));
   assert.equal(await appeared(), false);
 });
 

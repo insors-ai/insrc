@@ -3,19 +3,14 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 export const installerDiscoveryTimeoutMs = 30_000;
 
-const notificationRequest = 'MainThreadMessageService.$showMessage(';
-
-export function hasVSCodeUpgradeOffer(log: string, previous: string, candidate: string): boolean {
-  const prompt = `Open the installer terminal to upgrade insrc from ${previous} to ${candidate}?`;
-  const latest = log.lastIndexOf(notificationRequest);
-  return latest >= 0 && log.slice(latest).split('\n', 1)[0]?.includes(prompt) === true;
-}
+const notificationEvents = /\[Ext → Win\][^\n]*?(\d+) - receiveRequest MainThreadMessageService\.\$showMessage\(([^\n]*)|\[Win → Ext\][^\n]*?(\d+) - reply:/g;
 
 /** Read the isolated editor's appended log, including a startup offer shown before the command. */
 export function observeVSCodeUpgradeOffer(path: string, previous: string, candidate: string) {
+  const prompt = `Open the installer terminal to upgrade insrc from ${previous} to ${candidate}?`;
+  const pending = new Map<string, boolean>();
   let position = 0;
   let partial = '';
-  let latestIsOffer = false;
   const buffer = Buffer.alloc(512 * 1024);
   return async (): Promise<boolean> => {
     const log = await open(path, 'r');
@@ -27,8 +22,13 @@ export function observeVSCodeUpgradeOffer(path: string, previous: string, candid
       const lastNewline = text.lastIndexOf('\n');
       partial = text.slice(lastNewline + 1).slice(-4096);
       const complete = text.slice(0, lastNewline + 1);
-      if (complete.includes(notificationRequest)) latestIsOffer = hasVSCodeUpgradeOffer(complete, previous, candidate);
-      return position >= size && latestIsOffer;
+      for (const [, requestId, message, replyId] of complete.matchAll(notificationEvents)) {
+        if (requestId !== undefined && message !== undefined) pending.set(requestId, message.includes(prompt));
+        if (replyId !== undefined) pending.delete(replyId);
+      }
+      // The workbench action has no notification ID parameter. Wait until the
+      // exact pending offer is the newest unresolved notification.
+      return position >= size && [...pending.values()].at(-1) === true;
     } finally {
       await log.close();
     }

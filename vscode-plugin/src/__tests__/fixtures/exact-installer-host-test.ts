@@ -45,10 +45,10 @@ export async function run() {
       { timeout: spec.readinessMs, ...(signal ? { signal } : {}), maxBuffer: 1024 * 1024 });
     return JSON.parse(result.stdout) as InstallationInspection;
   };
-  const observeGateway = (daemon: NonNullable<InstallationInspection['daemon']>) => observeDetailedStatus({
+  const observeGateway = (daemon: NonNullable<InstallationInspection['daemon']>, timeoutMs: number) => observeDetailedStatus({
     home: spec.home, endpoint: spec.endpoint, installationId: spec.installationId,
     releaseId: daemon.releaseId, instanceId: daemon.instanceId,
-  }, () => vscode.commands.executeCommand('insrc.status.detailed'), spec.readinessMs);
+  }, () => vscode.commands.executeCommand('insrc.status.detailed'), timeoutMs);
   const initialTerminals = new Set(vscode.window.terminals);
   const installerTerminal = (terminal: vscode.Terminal) => terminal.name === 'Insrc Installation' && !initialTerminals.has(terminal);
   let terminal: vscode.Terminal | undefined, text = '';
@@ -72,7 +72,9 @@ export async function run() {
     }
     await extension.activate();
     const predecessorGateway = spec.phase === 'upgrade' && observedBefore.daemon
-      ? await observeGateway(observedBefore.daemon) : undefined;
+      ? await observeGateway(observedBefore.daemon, installerDiscoveryTimeoutMs).catch((cause: unknown) => {
+        throw new Error(`VS Code upgrade predecessor gateway preflight failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+      }) : undefined;
     progress('invoking the installed ' + spec.phase + ' command');
     const offerAppeared = observeVSCodeUpgradeOffer(spec.ideLog, spec.previous, spec.candidate);
     const tty = terminal = await findInstallerTerminal({
@@ -123,7 +125,7 @@ export async function run() {
         && value.last.operationId !== observedBefore.last?.operationId ? value : undefined;
     }, 'The installed manager did not report the exact active release');
     assert.ok(observation.daemon);
-    const gateway = await observeGateway(observation.daemon);
+    const gateway = await observeGateway(observation.daemon, spec.readinessMs);
     if (predecessorGateway) assert.notEqual(gateway.instanceId, predecessorGateway.instanceId);
     progress('ordinary Detailed Status reached daemon ' + gateway.instanceId);
     tty.sendText('q', false);

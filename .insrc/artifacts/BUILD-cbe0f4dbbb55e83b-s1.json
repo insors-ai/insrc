@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 27,
+        "contentHash": "25700804c628bef1a9089164f918336c4132b05c762394b7bb16c3ac10cca6bb",
+        "at": "2026-12-16T09:18:47.863Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 27,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-18T04:18:07.655Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-b19b84b2-37e1-4c78-b146-504173450690",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-16T07:16:21.658Z",
+    "epicCreatedAt": "2026-12-16T07:15:08.986Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "cbe0f4dbbb55e83b",
+    "storyId": "s1",
+    "revision": 27,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "bound-ide-installer-discovery-tests-30",
+    "updatedAt": "2026-12-16T09:15:56.350Z"
+  },
+  "body": {
+    "focus": "Bound IDE installer discovery tests to 30 seconds\n\nIn the macOS UTM packaged VS Code dev scenario, the initial install passed and the upgrade command was invoked. No new installer terminal appeared, and the fixture kept polling until the four-hour scenario deadline. The JetBrains host fixture also uses the long installer readiness budget to discover the upgrade offer and new terminal. [c1] [c2] [c3]\n\nThe host drivers use the same multi-hour readiness allowance for short preflight observations and for installer work. The VS Code fixture waits for a terminal before observing the upgrade command's completion, so an early error or a completed command with no terminal can leave that wait open. The original macOS notification was unavailable, so the extension's exact preflight error is unconfirmed. [c1] [c2] [c4]\n\nBound each installer discovery step to at most 30 seconds. Use one deadline across invoking the relevant command, finding the upgrade offer if required, and observing the new terminal, including time spent in asynchronous polls or UI dispatch. Surface rejection and completed-without-terminal outcomes promptly when the command exposes them, and name the failed stage with available diagnostics. Keep the long budgets for installer prompts, download, build, installation, upgrade, post-terminal daemon readiness, and shutdown. Keep execution through the actual packaged IDE command. Validate stalled discovery and early command failure with focused tests. [c1] [c2] [c4]",
+    "producesLld": false,
+    "commit": "49326f564",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "VS Code and JetBrains installer tests now share a 30-second deadline across upgrade offer and new terminal discovery, report the failing stage promptly, and retain the longer time budgets for work after terminal launch. The local renderer smoke and targeted Kotlin and Node test evidence are recorded in S001/evidence/desktop-discovery.md.",
+    "testRecord": {
+      "md": "docs/standalone/bound-ide-installer-discovery-tests-30-E20261216cbe0f4db/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-cbe0f4dbbb55e83b.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-cbe0f4dbbb55e83b.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/bound-ide-installer-discovery-tests-30-E20261216cbe0f4db/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerHostDiscoveryTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerHostDriver.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/fixtures/installer-terminal-discovery.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/installer-terminal-discovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/fixtures/installer-host-test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/bound-ide-installer-discovery-tests-30-E20261216cbe0f4db/S001/evidence/desktop-discovery.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/installer-desktop-notification.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-exact-desktop.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/_desktop-installer-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/exact-gateway-observation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/fixtures/exact-gateway-observation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/fixtures/installer-workbench-notification.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-16T09:15:56.350Z"
+      }
+    ]
+  },
+  "citations": []
+}

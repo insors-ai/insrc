@@ -1,0 +1,214 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 26,
+        "contentHash": "afc6ae6509063abd7fff4114ab5b54b51e66ef099398499affcf2c296757b8b8",
+        "at": "2026-12-16T09:15:56.362Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "cbe0f4dbbb55e83b",
+    "storyId": "s1",
+    "createdAt": "2026-12-16T07:23:17.877Z",
+    "updatedAt": "2026-12-16T09:15:56.350Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-16T07:15:08.986Z",
+    "epicSlug": "bound-ide-installer-discovery-tests-30",
+    "revision": 26
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "49326f564",
+        "ranAt": "2026-12-16T09:15:56.350Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "scripts/__tests__/installer-desktop-notification.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "scripts/__tests__/installer-desktop-notification.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/__tests__/exact-gateway-observation.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/__tests__/exact-gateway-observation.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/__tests__/installer-terminal-discovery.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/__tests__/installer-terminal-discovery.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/installer-desktop-notification.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 635,
+            "titles": [
+              {
+                "title": "both VS Code installer host fixtures bundle as native editor test drivers",
+                "result": "pass"
+              },
+              {
+                "title": "exact VS Code qualification retains the latest installer notification from the renderer log",
+                "result": "pass"
+              },
+              {
+                "title": "desktop qualification surfaces the failed JetBrains discovery stage rather than the full stack trace",
+                "result": "pass"
+              },
+              {
+                "title": "the desktop runner observes a failed report while the IDE is still running",
+                "result": "pass"
+              },
+              {
+                "title": "the watcher allows normal editor shutdown after a failure outside discovery",
+                "result": "pass"
+              },
+              {
+                "title": "a clean editor exit still preserves a failed discovery stage and its notification",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/exact-gateway-observation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 427,
+            "titles": [
+              {
+                "title": "a stalled Detailed Status invocation cannot overrun the gateway observation budget",
+                "result": "pass"
+              },
+              {
+                "title": "the native gateway observer follows the expected daemon across socket replacement",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/installer-terminal-discovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1676,
+            "titles": [
+              {
+                "title": "a stalled packaged extension activation has a discovery deadline",
+                "result": "pass"
+              },
+              {
+                "title": "a timed-out installer preflight cancels its pending inspection",
+                "result": "pass"
+              },
+              {
+                "title": "installer discovery reports a completed command without a terminal even if offer polling stalls",
+                "result": "pass"
+              },
+              {
+                "title": "installer discovery reports the command rejection with its original error",
+                "result": "pass"
+              },
+              {
+                "title": "installer discovery expires while command and offer callbacks are pending",
+                "result": "pass"
+              },
+              {
+                "title": "installer discovery expires without accepting an upgrade notification that never appeared",
+                "result": "pass"
+              },
+              {
+                "title": "offer discovery follows the exact pending offer across partial writes and unrelated notifications",
+                "result": "pass"
+              },
+              {
+                "title": "installer discovery reports a stalled install command",
+                "result": "pass"
+              },
+              {
+                "title": "installer discovery identifies a missing terminal after the upgrade notification action ran",
+                "result": "pass"
+              },
+              {
+                "title": "installer discovery returns the terminal created by the accepted command",
+                "result": "pass"
+              },
+              {
+                "title": "offer acceptance retries within the original discovery deadline when the first attempt opens nothing",
+                "result": "pass"
+              },
+              {
+                "title": "offer interaction cannot extend the original monotonic discovery deadline",
+                "result": "pass"
+              },
+              {
+                "title": "a command result that arrives past the deadline cannot win before the timer callback",
+                "result": "pass"
+              },
+              {
+                "title": "a renderer log read that crosses the deadline cannot dispatch the offer action",
+                "result": "pass"
+              },
+              {
+                "title": "a newly observed terminal hands off while the command and offer log are still pending",
+                "result": "pass"
+              },
+              {
+                "title": "a renderer log read failure identifies offer discovery and preserves the cause",
+                "result": "pass"
+              },
+              {
+                "title": "a notification list command that finishes after the deadline cannot dispatch acceptance",
+                "result": "pass"
+              },
+              {
+                "title": "a requested terminal that is never acknowledged still times out in discovery",
+                "result": "pass"
+              },
+              {
+                "title": "a completed command with a terminal request waits for renderer acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "a terminal closed during handoff does not satisfy discovery",
+                "result": "pass"
+              },
+              {
+                "title": "a deadline already exhausted by initial terminal observation prevents command dispatch",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

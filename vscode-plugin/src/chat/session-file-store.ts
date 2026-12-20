@@ -738,8 +738,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const qa = protectedQaState(incoming, qaExisting, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: incoming.id });
     if (qa !== undefined && deps.repoKey !== undefined) {
       const p = paths(incoming.id), fromBackup = backupMatchesHead(fs, p.backup, qaBefore);
-      const diskRows = readRowsUnrepaired(fs, fromBackup ? p.backup : p.rows, undefined, fromBackup ? BACKUP_ROWS_FROM : 0).rows;
-      const references = diskRows.filter(row => row?.role === 'qa');
+      // Only the Q&A rows are kept while the history is read in chunks; every other row is dropped as soon as it is read.
+      const historyFile = fromBackup ? p.backup : p.rows, historyFrom = fromBackup ? BACKUP_ROWS_FROM : 0;
+      const references: TranscriptEntry[] = [];
+      parseRows(fs, historyFile, { fromByte: historyFrom }, (row) => { if (row?.role === 'qa') references.push(row); });
       // A stale ordinary snapshot may predate admission. Never remove its now-committed
       // anchor, introduce a new one or alter an existing immutable snapshot.
       const protectedRefs = references.filter(row => {
@@ -754,7 +756,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       });
       const missing = protectedRefs.some(ref => !incomingRows.some(row => isDeepStrictEqual(ref, row)));
       if (missing && opts?.replaceFrom !== undefined) throw new QaSessionWriteRefused();
-      incoming.transcript = missing ? unionRows(diskRows, incomingRows) : incomingRows;
+      // Restoring a dropped anchor needs the rows in their file order: only then is the whole history read.
+      incoming.transcript = missing ? unionRows(readRowsUnrepaired(fs, historyFile, undefined, historyFrom).rows, incomingRows) : incomingRows;
     }
     if (qa !== undefined) {
       if (deps.lockRoot === undefined || !hasQaDurability(fs) || qaBefore === undefined) throw new QaSessionWriteRefused();

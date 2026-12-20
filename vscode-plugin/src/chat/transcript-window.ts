@@ -11,7 +11,7 @@
  * Rows are identified by their absolute index in the transcript: rows are only ever appended, so
  * an index is stable for the life of a session.
  */
-import { logOver } from './session-index.js';
+import { asLog } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import type { TranscriptEntry } from './session-store.js';
 
@@ -25,29 +25,30 @@ export interface TranscriptPage {
 }
 
 /** Where the page ending just before `end` starts. */
-function pageStart(transcript: readonly TranscriptEntry[], end: number, pageRows: number): number {
+function pageStart(log: TranscriptLog, end: number, pageRows: number): number {
   const plain = Math.max(0, end - pageRows);
   if (plain === 0) return 0;
   const reach = Math.max(0, plain - pageRows);
   for (let i = plain; i >= reach; i--) {
-    if (transcript[i]?.role === 'user') return i;
+    if (log.row(i)?.role === 'user') return i;
   }
   return plain;
 }
 
 /** The page shown when a chat opens: the rows up to the end of the transcript. */
-export function latestWindow(transcript: readonly TranscriptEntry[], pageRows: number = PAGE_ROWS): TranscriptPage {
-  return pageBefore(transcript, transcript.length, pageRows);
+export function latestWindow(source: readonly TranscriptEntry[] | TranscriptLog, pageRows: number = PAGE_ROWS): TranscriptPage {
+  return pageBefore(source, asLog(source).totalRows, pageRows);
 }
 
 /**
  * The page that ends just before absolute index `before` (clamped to 0..length). At 0 there is
  * nothing older: no rows, firstIndex 0.
  */
-export function pageBefore(transcript: readonly TranscriptEntry[], before: number, pageRows: number = PAGE_ROWS): TranscriptPage {
-  const end = Math.min(Math.max(0, Math.trunc(before)), transcript.length);
-  const firstIndex = pageStart(transcript, end, Math.max(1, Math.trunc(pageRows)));
-  return { firstIndex, rows: latestDiffVersions(logOver(transcript), firstIndex, end) };
+export function pageBefore(source: readonly TranscriptEntry[] | TranscriptLog, before: number, pageRows: number = PAGE_ROWS): TranscriptPage {
+  const log = asLog(source);
+  const end = Math.min(Math.max(0, Math.trunc(before)), log.totalRows);
+  const firstIndex = pageStart(log, end, Math.max(1, Math.trunc(pageRows)));
+  return { firstIndex, rows: latestDiffVersions(log, firstIndex, end) };
 }
 
 /**

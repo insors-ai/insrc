@@ -43,6 +43,8 @@ import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, t
 import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type QaAdapterCheckpoint, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
+import { appendRow, asLog, logOver, sentAttachment } from './session-index.js';
+import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
@@ -192,42 +194,24 @@ export interface AssistantPin {
   readonly lastRowIndex: number;
 }
 
-export function latestAssistantPin(transcript: readonly TranscriptEntry[]): AssistantPin | null {
-  let last = -1;
-  for (let i = transcript.length - 1; i >= 0; i--) {
-    const row = transcript[i]!;
-    if (row.role === 'assistant' && row.info !== true) { last = i; break; }
-  }
-  if (last < 0) return null;
-  const lastRow = transcript[last]!;
-  if (lastRow.role !== 'assistant') return null;
-  if (lastRow.turnId === undefined) {
-    // Legacy fallback: trailing consecutive assistant run. Stamped info rows are ALWAYS excluded
-    // (the guarantee applies to stamped rows): the run stops at a stamped notice, and the join
-    // skips info rows. The run ALSO stops at any row carrying a turnId (ISSUE-02093787aa320050):
-    // a stamped row belongs to a different response, so joining it would APPEND the previous
-    // response into the pin instead of showing only the latest one. Unstamped legacy notices
-    // have no provenance and may be selected (disclosed).
-    let first = last;
-    while (first > 0) {
-      const prev = transcript[first - 1]!;
-      if (prev.role !== 'assistant' || prev.info === true || prev.turnId !== undefined) break;
-      first--;
-    }
-    const parts: string[] = [];
-    for (let i = first; i <= last; i++) {
-      const row = transcript[i]!;
-      if (row.role === 'assistant' && row.info !== true) parts.push(row.text);
-    }
-    return { text: parts.join(''), at: lastRow.at, lastRowIndex: last };
-  }
-  const turnId = lastRow.turnId;
+export function latestAssistantPin(source: readonly TranscriptEntry[] | TranscriptLog): AssistantPin | null {
+  const log = asLog(source);
+  const rows = log.index.pinnedRows;
+  const last = rows.at(-1);
+  if (last === undefined) return null;
+  const lastRow = log.row(last);
+  if (lastRow?.role !== 'assistant') return null;
+  // The index holds the rows of the response: for a stamped one every row of its turn up to the
+  // latest, for a legacy one the trailing run of unstamped assistant rows (it stops at a stamped
+  // row, and info rows are never in it).
   const parts: string[] = [];
-  for (let i = 0; i <= last; i++) {
-    const row = transcript[i]!;
-    if (row.role === 'assistant' && row.info !== true && row.turnId === turnId) parts.push(row.text);
+  for (const at of rows) {
+    const row = log.row(at);
+    if (row?.role === 'assistant' && row.info !== true) parts.push(row.text);
   }
-  return { text: parts.join(''), at: lastRow.at, turnId, lastRowIndex: last };
+  return lastRow.turnId === undefined
+    ? { text: parts.join(''), at: lastRow.at, lastRowIndex: last }
+    : { text: parts.join(''), at: lastRow.at, turnId: lastRow.turnId, lastRowIndex: last };
 }
 
 export interface ChatPanelHostDeps {
@@ -482,7 +466,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     qaSourceView = undefined;
   };
   const needsQaRestore = (s: ChatSession): boolean => {
-    if(s.transcript.some(row=>row.role==='qa'))return true;
+    if(logOver(s.transcript).index.hasQa)return true;
     try{return deps.store.qa !== undefined && deps.store.qa.presence(s.id)!=='absent';}
     catch{return true;}
   };
@@ -750,12 +734,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const findAttachment = (s: ChatSession, attachmentId: string): AttachmentRef | undefined => {
     const pending = (pendingAttachments.get(s.id) ?? []).find((p) => p.ref.id === attachmentId);
     if (pending !== undefined) return pending.ref;
-    for (const row of s.transcript) {
-      if (row.role !== 'user' || row.attachments === undefined) continue;
-      const hit = row.attachments.find((a) => a.id === attachmentId);
-      if (hit !== undefined) return hit;
-    }
-    return undefined;
+    return sentAttachment(logOver(s.transcript), attachmentId);
   };
 
   // S006: the EditGovernor. The CHAT surface is host-internal (each changed section of a turn is
@@ -785,8 +764,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
   /** Push a row the event path did not write, and post it while its session is the one shown. */
   const pushRow = (dt: DiffTurn, row: TranscriptEntry): void => {
-    dt.session.transcript.push(row);
-    const rowIndex = dt.session.transcript.length - 1;
+    const rowIndex = appendRow(dt.session.transcript, row);
     if (!disposed && session === dt.session) post({ type: 'transcript-row', rowIndex, row, target: { sessionId: dt.session.id, viewGeneration } });
   };
   const pushMarker = (dt: DiffTurn, text: string): void => pushRow(dt, { role: 'marker', text, cssClass: MARKER_CLASS.edit, at: now() });
@@ -1000,7 +978,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // re-reads past the anchor is collected as pending rows and REPLACES the persisted rows above
       // the cut at save time — so replays never duplicate already-persisted rows, and the cached
       // record's transcript is never mutated mid-pass.
-      const baseLen = s.transcript.length;
+      const baseLen = logOver(s.transcript).totalRows;
       let replayCut = anchorLen() ?? baseLen;
       let pendingRows: TranscriptEntry[] = [];
       let ad;
@@ -1207,9 +1185,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // Merge without ever mutating the cached record mid-pass: keep the fresh record's rows below
         // the replay cut, then this pass's collected rows, then any rows another window appended
         // during ingestion (beyond what this pass fetched at its start). Nothing is discarded.
-        const cut = Math.min(replayCut, fresh.transcript.length);
-        const concurrentSuffix = fresh.transcript.length > baseLen ? fresh.transcript.slice(baseLen) : [];
-        const merged = [...fresh.transcript.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
+        const freshLog = logOver(fresh.transcript);
+        const cut = Math.min(replayCut, freshLog.totalRows);
+        const concurrentSuffix = freshLog.totalRows > baseLen ? freshLog.slice(baseLen, freshLog.totalRows) : [];
+        const merged = [...freshLog.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
         const toSave: ChatSession = { ...fresh, transcript: merged };
         if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
         toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
@@ -1303,13 +1282,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // assistant who-labels compose from it at render time, so the restore must not render
     // rows under the previous session's identity. ([run-config, session-restored] order.)
     postRunConfig(s);
-    const window = latestWindow(s.transcript);
+    const rowsLog = logOver(s.transcript);
+    const window = latestWindow(rowsLog);
     viewGeneration += 1;
     disposeQaView();
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
-    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length, pin: latestAssistantPin(s.transcript) });
+    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
     if (deps.qaMemoryBinding) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -1410,8 +1390,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story E20261012ddc4ede1:S001: write the row first, so the event carries its row index.
     let rowIndex: number | undefined;
     if (s !== undefined) {
-      s.transcript.push({ role: 'permission-outcome', toolName, decision, at: now() });
-      rowIndex = s.transcript.length - 1;
+      rowIndex = appendRow(s.transcript, { role: 'permission-outcome', toolName, decision, at: now() });
     }
     postLive(s, { kind: 'permission-outcome', turnId: `perm-${requestId}`, toolName, decision }, rowIndex, false);
     if (s !== undefined) trySave(s);
@@ -2211,8 +2190,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story E20261012ddc4ede1:S001: write the row first, so the event carries its row index.
     let rowIndex: number | undefined;
     if (session !== undefined) {
-      session.transcript.push({ role: 'selection-outcome', chosen: [...chosen], at: now() });
-      rowIndex = session.transcript.length - 1;
+      rowIndex = appendRow(session.transcript, { role: 'selection-outcome', chosen: [...chosen], at: now() });
     }
     postLive(session, { kind: 'selection-outcome', turnId: `sel-${requestId}`, chosen }, rowIndex, false);
     if (session !== undefined) trySave(session);
@@ -2327,7 +2305,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const cp = s.observerCheckpoint, live = s.liveTurn;
         const terminal = ev.kind === 'done' || ev.kind === 'error' && ev.observationFailure !== true;
         const alreadyStored = terminal && live?.decoder?.qaMode !== undefined && cp?.turnId === ev.turnId && cp.sawTerminal === true && cp.rewound !== true &&
-          Number.isSafeInteger(cp.transcriptLen) && cp.transcriptLen! > 0 && cp.transcriptLen! <= s.transcript.length &&
+          Number.isSafeInteger(cp.transcriptLen) && cp.transcriptLen! > 0 && cp.transcriptLen! <= logOver(s.transcript).totalRows &&
           live.cursor.turnId === cp.turnId && live.cursor.generation === cp.generation && live.cursor.offset === cp.offset;
         if (alreadyStored) {
           // The adapter verified this terminal in the source prefix and waited for departure.
@@ -3415,7 +3393,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story S004: a retried message already has its user row from the first attempt, so the retry
     // sends the prompt to the CLI but writes no second row, echo, title or save here.
     if (opts?.skipUserRow !== true) {
-      s.transcript.push(files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] });
+      const userRow = appendRow(s.transcript, files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] });
       // S001 ac1/lc1: echo the user's prompt LIVE so it appears during the turn (not only on a
       // later session-restored replay). ONE append is both the durable row and the live echo —
       // its key is the row's transcript index, so the live row and its replay reconcile to a
@@ -3426,13 +3404,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (opts?.suppressEcho !== true && session === s) {
         // Story e4ce70ad1ae43d31/s1: the live echo carries the persisted row's `at` so its
         // who-row time matches the replayed row.
-        const at = s.transcript[s.transcript.length - 1]?.at;
+        const at = logOver(s.transcript).row(userRow)?.at;
         post({
           type: 'user-row',
           target: { sessionId: s.id, viewGeneration },
           text: typed,
-          key: `r${s.transcript.length - 1}`,
-          rowIndex: s.transcript.length - 1,
+          key: `r${userRow}`,
+          rowIndex: userRow,
           ...(files.length > 0 ? { attachments: [...files] } : {}),
           ...(at !== undefined ? { at } : {}),
         });
@@ -3440,7 +3418,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S005: name the chat from its FIRST user prompt (clipped) so the history dropdown
       // rows are distinguishable; a whitespace-only prompt is already rejected above, so
       // the clip is non-empty. Later turns keep the established title.
-      if (s.transcript.filter((r) => r.role === 'user').length === 1) {
+      if (logOver(s.transcript).index.userRows === 1) {
         // A first message with no text is named from its first attachment.
         const derived = (typed !== '' ? typed : (files[0]?.name ?? '')).replace(/\s+/g, ' ').trim().slice(0, 60);
         if (derived !== '') s.title = derived;
@@ -3457,7 +3435,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // The session's attachments directory is readable on this turn and on every later one (a grant
     // re-run and a selection continuation too), so the assistant can read a file again.
     const readable =
-      att !== undefined && s.transcript.some((r) => r.role === 'user' && r.attachments !== undefined && r.attachments.length > 0)
+      att !== undefined && logOver(s.transcript).index.hasAttachments
         ? { readDirs: [att.store.dirOf(s.id)] }
         : {};
     // Story E20261013e62a9269:S001: this turn as the review presenter sees it, begun once the
@@ -3710,8 +3688,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /** After a live-path appendEvent, record the persisted transcript length on the liveTurn, so a
    * later observer replay from an earlier cursor truncates instead of duplicating these rows. */
   function stampLiveTranscriptLen(s: ChatSession): void {
-    if (s.liveTurn !== undefined && s.liveTurn.transcriptLen !== s.transcript.length) {
-      s.liveTurn = { ...s.liveTurn, transcriptLen: s.transcript.length };
+    const rows = logOver(s.transcript).totalRows;
+    if (s.liveTurn !== undefined && s.liveTurn.transcriptLen !== rows) {
+      s.liveTurn = { ...s.liveTurn, transcriptLen: rows };
     }
   }
 
@@ -3760,8 +3739,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     const row = rowForEvent(ev, info);
     if (row === undefined) return undefined;
-    s.transcript.push(row);
-    return s.transcript.length - 1;
+    return appendRow(s.transcript, row);
   }
 
   function handleMessage(message: unknown): void {
@@ -3937,7 +3915,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // refused (the popup disables those entries once the session has rows; this is the
         // host-side backstop). A same-provider new-chat is the 'new…' flow and always passes,
         // as does any provider switch while the active session is still an empty draft.
-        if (session !== undefined && session.transcript.length > 0 && msg.provider !== session.provider) {
+        if (session !== undefined && logOver(session.transcript).totalRows > 0 && msg.provider !== session.provider) {
           log.warn(`[chat] new-chat: provider change refused on started session ${session.id} (${session.provider} -> ${msg.provider})`);
           postRunConfig(session);
           return;
@@ -3993,11 +3971,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // a session that is no longer the active one (the user switched chats) is ignored.
         if (typeof msg.sessionId !== 'string' || !Number.isInteger(msg.before)) return;
         if (session === undefined || session.id !== msg.sessionId) return;
-        const page = pageBefore(session.transcript, msg.before);
-        const before = Math.min(Math.max(0, msg.before), session.transcript.length);
+        const sessionLog = logOver(session.transcript);
+        const page = pageBefore(sessionLog, msg.before);
+        const before = Math.min(Math.max(0, msg.before), sessionLog.totalRows);
         const active=session,generation=viewGeneration,repoKey=deps.qaRepoKey;
         const scope=repoKey?{repoKey,sessionId:active.id}:undefined;
-        post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(page.rows,scope) : [...page.rows], total: active.transcript.length });
+        post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(page.rows,scope) : [...page.rows], total: sessionLog.totalRows });
         if(scope&&!deps.qaMemoryBinding&&needsQaRestore(active))void(async()=>{
           await qaRestoring;
           if(disposed||session!==active||viewGeneration!==generation)return;
@@ -4320,7 +4299,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    */
   const refreshQaSession = (sessionId: string): void => {
     const rt = runtimes.get(sessionId); if (!rt || disposed) return;
-    const fresh = deps.store.get(sessionId); if (fresh) rt.session.transcript = [...fresh.transcript];
+    const fresh = deps.store.get(sessionId); if (fresh) { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; }
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {

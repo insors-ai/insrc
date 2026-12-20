@@ -13,6 +13,8 @@ export interface SessionIndex {
   readonly userRows: number;
   /** True when any Q&A reference row exists. */
   readonly hasQa: boolean;
+  /** True when any sent message carries an attachment. */
+  readonly hasAttachments: boolean;
   /** The rows of the latest agent response (the pinned reply), oldest first; empty with none. */
   readonly pinnedRows: readonly number[];
   /** The row that holds the latest version of diff section `sid`, when it was saved again. */
@@ -42,6 +44,7 @@ export function sentAttachment(log: TranscriptLog, attachmentId: string): Attach
 class Index implements SessionIndex {
   userRows = 0;
   hasQa = false;
+  get hasAttachments(): boolean { return this.attachments.size > 0; }
   pinnedRows: number[] = [];
   private readonly diffs = new Map<string, { at: number; withdrawn: boolean }>();
   private readonly withdrawnSections = new Set<string>();
@@ -89,8 +92,29 @@ class Index implements SessionIndex {
   }
 }
 
-/** A log over a transcript held in memory. */
+const logs = new WeakMap<readonly TranscriptEntry[], TranscriptLog>();
+
+/** The log of a transcript held in memory: one per array, so the index is built once and kept. */
 export function logOver(transcript: readonly TranscriptEntry[]): TranscriptLog {
+  const known = logs.get(transcript);
+  if (known !== undefined) return known;
+  const made = makeLog(transcript);
+  logs.set(transcript, made);
+  return made;
+}
+
+/** A log, or an array of rows read as one. */
+export function asLog(source: readonly TranscriptEntry[] | TranscriptLog): TranscriptLog {
+  return Array.isArray(source) ? logOver(source) : (source as TranscriptLog);
+}
+
+/** Add a row at the end and return its absolute index. The one place a panel appends to the array. */
+export function appendRow(transcript: TranscriptEntry[], row: TranscriptEntry): number {
+  transcript.push(row);
+  return transcript.length - 1;
+}
+
+function makeLog(transcript: readonly TranscriptEntry[]): TranscriptLog {
   let index = new Index();
   let indexed = 0;
   let lastIndexed: TranscriptEntry | undefined;

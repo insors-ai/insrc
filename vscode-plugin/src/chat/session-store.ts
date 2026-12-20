@@ -893,6 +893,11 @@ export function stableContentKey(v: unknown): string {
  * retried copy of an already-present row adds nothing (idempotent). Row order and multiplicity
  * within a transcript are always preserved.
  */
+/** The rows of `session` that `covered`, another record of the same chat, does not hold. */
+export function surplusOf(session: ChatSession, covered: ChatSession): TranscriptEntry[] {
+  return surplusRows(session.transcript, covered.transcript);
+}
+
 export function surplusRows(rows: readonly TranscriptEntry[], covered: readonly TranscriptEntry[]): TranscriptEntry[] {
   const remaining = new Map<string, number>();
   for (const r of covered) {

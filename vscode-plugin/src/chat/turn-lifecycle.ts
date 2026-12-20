@@ -16,6 +16,7 @@ import { checkedQaCheckpoint } from './cli-adapter.js';
 import { LockWaitAborted, LockWaitSuperseded, runLeased, type SessionLease, type SessionLocks } from './session-lock.js';
 import type { ChatSession, ChatSessionStore, LiveTurn } from './session-store.js';
 import { setTurnProgress } from './session-store.js';
+import { logOver } from './session-index.js';
 import type { TurnEvent } from './stream-events.js';
 
 /** How often a running turn's cursor (and transcript) is saved at most. */
@@ -43,7 +44,7 @@ function qaFollowCursor(session: ChatSession, live: LiveTurn): LiveTurn {
   const observedQa = observed ? check(observed, observed) : undefined;
   const validPosition = (p: { generation: number; offset: number }) => Number.isSafeInteger(p.generation) && p.generation >= 0 && Number.isSafeInteger(p.offset) && p.offset >= 0;
   const newer = observed && validPosition(observed) && (!validPosition(live.cursor) || observed.generation > live.cursor.generation || observed.generation === live.cursor.generation && observed.offset >= live.cursor.offset);
-  const stamped = observed && Number.isSafeInteger(observed.transcriptLen) && observed.transcriptLen! >= 0 && observed.transcriptLen! <= session.transcript.length;
+  const stamped = observed && Number.isSafeInteger(observed.transcriptLen) && observed.transcriptLen! >= 0 && observed.transcriptLen! <= logOver(session.transcript).totalRows;
   if (newer && carriesQa(observed) && !stamped) refused = true; // Do not skip unaccounted transcript rows.
   const useObserver = !!(newer && stamped && carriesQa(observed));
   const selected = useObserver ? observed! : live.decoder;
@@ -475,8 +476,8 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
           s.liveTurn = {
             cursor: { turnId, generation: gen, offset },
             ownerHostPid: deps.hostPid,
-            transcriptLen: s.transcript.length,
-            turnStartLen: s.transcript.length,
+            transcriptLen: logOver(s.transcript).totalRows,
+            turnStartLen: logOver(s.transcript).totalRows,
             ...(proc.pid !== undefined ? { pid: proc.pid, startedAt: deps.processStartTime(proc.pid) ?? null } : {}),
           };
           // E202611031bd72813:S001 t5: a new turn invalidates the observer's checkpoint (it is

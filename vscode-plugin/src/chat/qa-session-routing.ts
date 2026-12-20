@@ -5,7 +5,7 @@ import { realpathSync } from 'node:fs';
 import { dirname, join, resolve, basename } from 'node:path';
 import type { QaHostStore, QaMemoryContext, QaMutationResult } from '../../../src/shared/chat-qa.js';
 import type { ChatSessionStore } from './session-store.js';
-import { isSession, ownsReplay, surplusRows } from './session-store.js';
+import { isSession, ownsReplay, surplusOf } from './session-store.js';
 import { hasQaState, parseQaProtectedHead, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
 import { inspectQaSession } from './qa-session-state.js';
 import type { QaSessionInspection, QaSessionScope } from './qa-session-state.js';
@@ -271,7 +271,7 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
         if (!current) throw new QaStorageRefused('storage');
         for (const source of siblings) {
           const sibling = source.store().get(scope.sessionId);
-          if (!sibling || surplusRows(sibling.transcript, current.transcript).length || ownsReplay(sibling, current) && !ownsReplay(current, sibling)) throw new QaStorageRefused('storage');
+          if (!sibling || surplusOf(sibling, current).length || ownsReplay(sibling, current) && !ownsReplay(current, sibling)) throw new QaStorageRefused('storage');
         }
       }
     }

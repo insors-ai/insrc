@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Script, createContext } from 'node:vm';
 import { createChatPanelHost, latestAssistantPin, runCatalogView, type ChatPanelChannel, type ChatEditGovernanceDeps } from '../chat-panel.js';
+import { history, scanPage, scanPin } from './transcript-fixtures.js';
 import { providerIcon } from '../provider-icons.js';
 import { transcriptPagerWebviewSource } from '../transcript-pager.js';
 import { createInMemoryChatSessionStore, readTurnProgress } from '../session-store.js';
@@ -9440,4 +9441,54 @@ test('optional QA checkpoint round trips preserve legacy session behavior', asyn
       } finally { alive = false; handoff.dispose(); await out.endTurn(s.id, turnId, { code: 0, signal: null }); }
     }
   } finally { await rmrf(root); }
+});
+
+// ---- Story E20261211a21e8a34:S001 t2: the host reads the transcript through the log ----
+
+test('chat host: restore, load-older, attachment lookup and the pinned reply give the same results as a scan of the full array', async () => {
+  for (const seed of [3, 11, 29]) {
+    const h = attachHarness();
+    const rows = history(seed, 450);
+    const s = h.sessions.draft('claude');
+    s.transcript.push(...rows);
+    h.sessions.save(s);
+    await h.sendAndWait('open-chat', { chatId: s.id });
+
+    // Restore: the latest window, the total and the pinned reply.
+    const restored = posted(h.fc, 'session-restored').at(-1)!;
+    const latest = scanPage(rows, rows.length);
+    assert.equal(restored['sessionId'], s.id);
+    assert.equal(restored['firstIndex'], latest.firstIndex);
+    assert.deepEqual(restored['transcript'], latest.rows);
+    assert.equal(restored['total'], rows.length);
+    assert.deepEqual(restored['pin'], scanPin(rows));
+
+    // Load-older: every page back to the start.
+    let before = latest.firstIndex;
+    while (before > 0) {
+      const n = posted(h.fc, 'transcript-page').length;
+      h.fc.send(env('load-older', { sessionId: s.id, before }));
+      const pages = posted(h.fc, 'transcript-page');
+      assert.equal(pages.length, n + 1);
+      const page = pages.at(-1)!;
+      const want = scanPage(rows, before);
+      assert.deepEqual([page['before'], page['firstIndex'], page['total']], [before, want.firstIndex, rows.length]);
+      assert.deepEqual(page['rows'], want.rows);
+      before = want.firstIndex;
+    }
+
+    // Attachment lookup: each sent attachment opens at its own path, an unknown id opens nothing.
+    for (const row of rows) {
+      if (row.role !== 'user') continue;
+      for (const a of row.attachments ?? []) {
+        h.opened.length = 0;
+        h.fc.send(env('open-attachment', { attachmentId: a.id }));
+        assert.deepEqual(h.opened, [a.path]);
+      }
+    }
+    h.opened.length = 0;
+    h.fc.send(env('open-attachment', { attachmentId: 'no-such-id' }));
+    assert.deepEqual(h.opened, []);
+    h.host.dispose();
+  }
 });

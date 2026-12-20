@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796973036044-tsh3fm",
+    "runId": "wf-1797743845028-2xvo2k",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-11T07:20:22.029Z",
+    "createdAt": "2026-12-20T05:19:19.479Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "attribution": {
       "outputs": [
@@ -15,7 +15,7 @@
         }
       ]
     },
-    "elapsedMs": 582923,
+    "elapsedMs": 113547,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "dd79c32976299859",
@@ -27,9 +27,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "d72ec43f78c239aeb3ce53c3ee1be5f648d81826784b992a09db72753e3ab493",
-        "at": "2026-12-11T07:20:22.987Z",
+        "number": 2,
+        "contentHash": "721c21da40faa4a19f79b6936acbfee46b597122cbda47312081fd053ed55293",
+        "at": "2026-12-20T05:19:19.796Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -38,27 +38,27 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-11T11:15:55.280Z"
+        "at": "2026-12-20T05:30:40.669Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "8263f0306a5c8eb88ba15f56ed3ce854447ec6d2"
+    "revision": 2,
+    "rangeBase": "03dd5056421950b622b2f415822822629f6b0f29"
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Build S004 in dependency order from approved recovery contracts and versioned storage through protected queue ownership, native outcome delivery, explicit recovery and safe message/attachment transfer. Separate host control and browser UX work, then prove compatibility, real crashes, browser behavior, all three actual providers and reference latency. Production authoring remains disabled until final qualification and human BUILD approval; failed interactions always retain supported recovery and user data."
+      "prose": "Build S004 in dependency order from approved recovery contracts and versioned storage through protected queue ownership, native outcome delivery, explicit recovery and safe message/attachment transfer. Separate host control and browser UX work, then prove compatibility, real crashes, browser behavior, all three actual providers and reference latency. Production authoring remains disabled until final qualification and human BUILD approval; failed interactions always retain supported recovery and user data. For this S004 handoff only, T26 records the user's2026-12-20 acceptance of the exact503.7626953125ms full-host-to-ack result in run4442999a-d40d-4257-be56-f27b42696e2b on unchanged implementation/test bytes; retain1490/1491 raw passes and the failed original500ms assertion without substituting a new measurement."
     },
     "tasks": [
       {
@@ -850,7 +850,7 @@
           "t25"
         ],
         "acceptanceChecks": [
-          "All S004 ac1-ac4 and named task cases map to substantive current passing evidence; all required affected predecessor/new/native cases ran with zero missing/skipped/failure/cancellation. Rerun required native-provider cases serially on the final frozen sources after readiness/source changes; earlier per-task evidence is historical.",
+          "All S004 ac1-ac4 and named task cases map to substantive current evidence; all required affected predecessor/new/native cases ran with zero missing/skipped/cancellation and no unaccepted failures. One explicit handoff exception is authorized by Subho Ghosh's2026-12-20 acceptance: retain run4442999a-d40d-4257-be56-f27b42696e2b's sole fullHostToAck p95 failure503.7626953125ms against500ms (1490/1491 raw passes) as accepted for S004. That exception applies only to this exact measured run and unchanged implementation/test-source bytes, with every other required case passing and original failed logs/qualification retained; this PLAN/evidence-only amendment is not implementation drift. The normal500ms target and future qualification requirements remain. Rerun required native-provider cases serially on final frozen sources after implementation/readiness/runtime changes; earlier unrelated per-task evidence remains historical.",
           "Canonical backend/native/workspace and extension typechecks/bundle/CSP/import/companion checks pass on exact frozen sources; approve hashes, intentional foundation deltas, logs and child closure verified.",
           "BUILD begins Epic impact: names s1/s2/s3, records every fix/recovery/transfer/compatibility proof and limitations; no enabled production install, installed-VSCodeGUI, physical-power-loss or exactly-once provider claim without actual proof. Human BUILD approval remains required."
         ],
@@ -858,7 +858,8 @@
           "c7",
           "c8",
           "c9",
-          "c10"
+          "c10",
+          "c11"
         ],
         "tests": [
           {
@@ -1077,6 +1078,12 @@
       "id": "c10",
       "kind": "prior-artifact",
       "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/LLD.md#1-epic-impact-analysis"
+    },
+    {
+      "id": "c11",
+      "kind": "stakeholder",
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/LATENCY-ACCEPTANCE.md",
+      "quotedText": "host-to-ack latency measured 503.76 ms p95 - accpt this and continue"
     }
   ]
 }

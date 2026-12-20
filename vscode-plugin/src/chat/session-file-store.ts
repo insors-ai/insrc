@@ -1024,6 +1024,13 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     if (segmented !== undefined) {
       if (whole) segmented.reload();
       else if (matchesDisk && rowsOnDisk === s.transcript.length) segmented.markSaved(rowsOnDisk);
+    } else if (s.transcript.length >= SEGMENTED_FROM_ROWS && matchesDisk && rowsOnDisk === s.transcript.length) {
+      // A session that grew past the limit in memory and is fully saved: from here its older rows are read from the file.
+      const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
+      if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {
+        s.transcript = reread.log.rows;
+        tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
+      }
     }
     if (markerCut) {
       // Advance the CALLER's baseline too: its rows were saved once (the cut clone carried the

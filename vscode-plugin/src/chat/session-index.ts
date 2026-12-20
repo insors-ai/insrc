@@ -57,6 +57,11 @@ export function releaseRows(transcript: readonly TranscriptEntry[]): void {
   (viewLogs.get(transcript) as { release?: () => void } | undefined)?.release?.();
 }
 
+/** A session shown again may hold its older segments. */
+export function activateRows(transcript: readonly TranscriptEntry[]): void {
+  (viewLogs.get(transcript) as { activate?: () => void } | undefined)?.activate?.();
+}
+
 /** Make `log` the log of `transcript`, for a transcript that is a view over a log. */
 export function bindLog(transcript: readonly TranscriptEntry[], log: TranscriptLog): void { logs.set(transcript, log); viewLogs.set(transcript, log); }
 

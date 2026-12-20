@@ -201,7 +201,7 @@ test('a replay cut in an older segment yields the same file a full rewrite would
       s.transcript.length = cut;
       s.transcript.push(...replacement);
       // A copy of the rows in memory that no longer matches the file before the boundary row: the file's own bytes must be the source.
-      if (variant === 'earlier rows altered in memory') for (let i = 0; i < cut - 1; i++) s.transcript[i] = say(`altered ${i}`);
+      if (variant === 'earlier rows altered in memory') { s.transcript = [...s.transcript]; for (let i = 0; i < cut - 1; i++) s.transcript[i] = say(`altered ${i}`); }
       rec.clear();
       store.save(s, { replaceFrom: cut });
 
@@ -221,6 +221,7 @@ test('a replay cut in an older segment yields the same file a full rewrite would
     const s = store.draft('claude');
     s.transcript.push(...original);
     store.save(s);
+    s.transcript = [...s.transcript];
     s.transcript.length = cut;
     s.transcript[cut - 1] = say('a row the file does not hold');
     s.transcript.push(...replacement);

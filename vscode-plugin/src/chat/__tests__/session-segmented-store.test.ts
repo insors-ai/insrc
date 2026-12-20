@@ -83,6 +83,33 @@ test('a long session is read by segment: few rows held, the rest read on request
   });
 });
 
+test('a session that grows past the limit while it is open is read by segment once it is saved, and stays within four older segments', () => {
+  withRoot((root) => {
+    const store = createFileChatSessionStore({ root });
+    const s = store.draft('claude');
+    for (const row of history(4, 120)) s.transcript.push(row);
+    store.save(s);
+    assert.equal(boundLog(s.transcript), undefined, 'a short session is an array');
+    const rows = history(4, 1_500);
+    for (const row of rows.slice(120)) s.transcript.push(row);
+    store.save(s);
+    const log = boundLog(s.transcript) as SegmentedLog | undefined;
+    assert.ok(log !== undefined, 'the saved session is now read by segment');
+    assert.equal(s.transcript.length, 1_500);
+    assert.deepEqual([...s.transcript.slice(0, 1_500)], rows);
+    for (let i = 0; i < 1_500; i += 37) assert.ok(log.heldSegments().length <= 5);
+    // Appends keep the limit and are saved by appending.
+    for (let i = 0; i < 400; i++) { s.transcript.push(say(`more ${i}`)); if (i % 50 === 49) store.save(s); }
+    assert.ok(log.heldSegments().length <= 5, `held ${log.heldSegments().length}`);
+    // Off screen it keeps only the current buffer, also while rows are added and saved in the background.
+    releaseRows(s.transcript);
+    for (let i = 0; i < 250; i++) { s.transcript.push(say(`background ${i}`)); if (i % 50 === 49) store.save(s); }
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
+    const again = createFileChatSessionStore({ root }).get(s.id)!;
+    assert.equal(again.transcript.length, 2_150);
+  });
+});
+
 test('a short session is still held as an array', () => {
   withRoot((root) => {
     const store = createFileChatSessionStore({ root });

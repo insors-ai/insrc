@@ -36,6 +36,7 @@ export class SegmentCache {
   readonly spans: SegmentSpan[] = [];
   private readonly loaded = new Map<number, TranscriptEntry[]>();
   private saved = 0;
+  private onScreen = true;
   private readonly rowLimit: number;
   private readonly byteLimit: number;
   private readonly olderLimit: number;
@@ -122,7 +123,8 @@ export class SegmentCache {
   private trim(near: number): void {
     const current = this.current;
     const droppable = (): number[] => [...this.loaded.keys()].filter((s) => s !== current && !this.isUnsaved(s));
-    for (let older = droppable(); older.length > this.olderLimit; older = droppable()) {
+    const limit = this.onScreen ? this.olderLimit : 0;
+    for (let older = droppable(); older.length > limit; older = droppable()) {
       let farthest = older[0]!;
       for (const s of older) {
         const d = Math.abs(s - near), best = Math.abs(farthest - near);
@@ -132,8 +134,12 @@ export class SegmentCache {
     }
   }
 
-  /** A session off screen keeps only its current buffer (and any rows not yet saved). */
+  /** The session is shown again: it may hold its older segments. */
+  activate(): void { this.onScreen = true; }
+
+  /** A session off screen keeps only its current buffer (and any rows not yet saved), until it is shown again. */
   release(): void {
+    this.onScreen = false;
     const current = this.current;
     for (const s of [...this.loaded.keys()]) if (s !== current && !this.isUnsaved(s)) this.loaded.delete(s);
   }

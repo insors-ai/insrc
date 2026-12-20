@@ -43,7 +43,7 @@ import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, t
 import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type QaAdapterCheckpoint, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
-import { appendRow, asLog, logOver, releaseRows, sentAttachment } from './session-index.js';
+import { activateRows, appendRow, asLog, logOver, releaseRows, sentAttachment } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
@@ -4282,6 +4282,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // The chat leaving the screen keeps only its current buffer; the rest is read from its file when it is shown again.
     if (session !== undefined && session !== s) releaseRows(session.transcript);
     session = s;
+    activateRows(s.transcript);
     permissionMode = modeOf(s);
     postRestored(s);
     restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview

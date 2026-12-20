@@ -27,8 +27,10 @@ export interface SegmentedLog extends TranscriptLog {
   /** Rows before `rows` are in the file; segments holding no other unsaved row may be dropped. */
   markSaved(rows: number): void;
   readonly savedRows: number;
-  /** A session off screen keeps only its current buffer. */
+  /** A session off screen keeps only its current buffer, until it is shown again. */
   release(): void;
+  /** The session is on screen again. */
+  activate(): void;
   /** The segments held now, by number. */
   heldSegments(): number[];
   /** How many segments there are. */
@@ -136,6 +138,7 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
     markSaved(rows) { cache.markSaved(rows); },
     reload() { restream(Number.POSITIVE_INFINITY); },
     release() { cache.release(); },
+    activate() { cache.activate(); },
     heldSegments() { return cache.heldSegments(); },
     truncate(rows) {
       const keep = Math.max(0, Math.min(rows, cache.totalRows));

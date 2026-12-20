@@ -43,6 +43,11 @@ test('a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the
   assert.equal(rows.segmentOf(249), 2);
   assert.equal(rows.segmentOf(250), undefined);
 
+  // The default limit is 50 MB: two 30 MB rows never share a buffer, and a 60 MB row sits alone.
+  const big = new SegmentCache();
+  assert.deepEqual([big.place(30 * 1024 * 1024, 0), big.place(30 * 1024 * 1024, 30 * 1024 * 1024), big.place(60 * 1024 * 1024, 60 * 1024 * 1024), big.place(10, 120 * 1024 * 1024)], [0, 1, 2, 3]);
+  assert.deepEqual(big.spans.map((s) => s.rows), [1, 1, 1, 1]);
+
   // At the byte limit: a row that would pass it starts the next buffer, whole.
   const bytes = new SegmentCache({ bytes: 1000 });
   byte = 0;
@@ -96,6 +101,10 @@ test('at most four older segments are held', () => {
     assert.ok(log.heldSegments().includes(26), 'the current buffer was never dropped');
     // A wide slice is returned whole, and still leaves at most five held.
     assert.deepEqual(log.slice(0, 2_650), rows);
+    // Appending rows seals the current buffer; the saved older segments are trimmed to four.
+    for (let i = 0; i < 100; i++) log.append(say(`x${i}`));
+    log.markSaved(2_750);
+    assert.ok(log.heldSegments().length <= 5, `held ${log.heldSegments().length} after sealing`);
     assert.ok(log.heldSegments().length <= 5);
     // The segment farthest from the one read is dropped first.
     log.row(0);
@@ -105,7 +114,7 @@ test('at most four older segments are held', () => {
     assert.ok(!log.heldSegments().includes(0), 'segment 0 was farthest from segment 4 and was dropped');
     // A session off screen keeps only its current buffer.
     log.release();
-    assert.deepEqual(log.heldSegments(), [26]);
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
     assert.deepEqual(log.row(1_234), rows[1_234], 'and its rows are still readable');
   });
 });

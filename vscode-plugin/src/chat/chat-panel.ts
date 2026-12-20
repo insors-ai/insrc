@@ -3930,6 +3930,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           if (session !== undefined) postRunConfig(session);
           return;
         }
+        if (session !== undefined) releaseRows(session.transcript); // the chat leaving the screen keeps only its current buffer
         session = deps.store.draft(msg.provider, reconcileRunConfig(msg.provider, proposed, runCatalog));
         permissionMode = modeOf(session);
         postRestored(session);
@@ -4470,6 +4471,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       resetCatalogBinding();
       if (!superseding) detachRuntimes();
       markViewGone();
+      if (session !== undefined) releaseRows(session.transcript);
       disposed = true;
       channel = undefined;
       if (activeTimer !== undefined) {
@@ -4544,6 +4546,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       detachRuntimes();
       markViewGone();
       resetCatalogBinding();
+      if (session !== undefined) releaseRows(session.transcript);
       disposed = true;
       channel?.dispose();
       channel = undefined;

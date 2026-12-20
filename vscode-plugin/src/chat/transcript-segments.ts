@@ -100,6 +100,8 @@ export class SegmentCache {
     const rows = this.loaded.get(segment);
     if (rows === undefined) this.loaded.set(segment, [row]);
     else rows.push(row);
+    // A new current buffer may leave more older segments than allowed; saved ones are dropped.
+    this.trim(segment);
   }
 
   /** Rows up to `rows` are on disk. */

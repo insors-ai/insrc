@@ -862,7 +862,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         ? headStat !== undefined || rowsStat !== undefined
         : s.transcript.length < t.count ||
           opts?.replaceFrom !== undefined || // any explicit replay cut whole-writes: disk may hold rows another writer appended beyond the cut
-          (t.count > 0 && (headStat === undefined || onDisk < seen)));
+          (t.count > 0 && (headStat === undefined || rowsStat === undefined || (onDisk < seen && onDisk === 0))));
+    // A rows file that exists but is SHORTER than this store left it was rewritten by another writer
+    // (a replay cut): the object's rows are reconciled against it below, never written over it.
     let rowsOnDisk: number;
     let lastRowHash: string | undefined; // the hash of the last row in the file once this save has written
     let headPublished = false;

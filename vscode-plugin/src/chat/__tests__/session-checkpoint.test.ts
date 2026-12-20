@@ -257,6 +257,30 @@ test('a file rewritten by another writer is detected and re-indexed', () => {
   });
 });
 
+test('rows appended by another store instance are neither lost nor duplicated when it rewrote the file shorter', () => {
+  withRoot((root) => {
+    const a = createFileChatSessionStore({ root });
+    const b = createFileChatSessionStore({ root });
+    const mine = a.draft('claude');
+    mine.transcript.push(...many(50), say('a long row ' + 'z'.repeat(2000)));
+    a.save(mine);
+    const sizeBefore = statSync(filesOf(root, mine).rows).size;
+    const theirs = b.get(mine.id)!;
+    // The other instance cuts the long row away and writes a short one in its place.
+    theirs.transcript.length = 50;
+    theirs.transcript.push(say('short'));
+    b.save(theirs, { replaceFrom: 50 });
+    const f = filesOf(root, mine);
+    assert.ok(statSync(f.rows).size < sizeBefore - 1500, 'the file is shorter than this instance left it');
+    mine.transcript.push(say('mine after'));
+    a.save(mine);
+    const text = readFileSync(f.rows, 'utf8');
+    assert.ok(text.includes(JSON.stringify(say('short'))), "the other writer's row is still in the file");
+    assert.equal(text.split(JSON.stringify(say('mine after'))).length - 1, 1, 'and this one is written once');
+    assert.equal(createFileChatSessionStore({ root }).get(mine.id)!.transcript.filter((r) => r.text === 'short').length, 1);
+  });
+});
+
 test('an interrupted replay cut restores from the backup', () => {
   withRoot((root) => {
     const rec = recording();

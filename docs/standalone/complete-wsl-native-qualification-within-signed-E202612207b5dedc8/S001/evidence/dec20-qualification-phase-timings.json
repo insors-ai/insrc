@@ -1,0 +1,114 @@
+{
+  "sourceCommit": "1020b52d0c0096c71857528af80dda7cf7bba674",
+  "runJob": "207fefd5-cd0b-46e1-bc22-3d2f483403fc",
+  "observationJob": "8a34e00e-7ceb-4ea0-a721-db8826921e61",
+  "qualificationSequence": 17,
+  "timingSourceSha256": "1a513fb1cb64313366a5bdde98dfbc0c382bdf679bf71f691e71f9104a2a6641",
+  "monotonicElapsedMs": {
+    "control-stage": {
+      "count": 1,
+      "totalMs": 1979,
+      "maxMs": 1979
+    },
+    "request-wait-open": {
+      "count": 1,
+      "totalMs": 40132,
+      "maxMs": 40132
+    },
+    "scope-open": {
+      "count": 1,
+      "totalMs": 55883,
+      "maxMs": 55883
+    },
+    "request-wait-recheck": {
+      "count": 2,
+      "totalMs": 19173,
+      "maxMs": 17768
+    },
+    "scope-recheck": {
+      "count": 2,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "request-wait-case": {
+      "count": 2,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "native-case": {
+      "count": 2,
+      "totalMs": 13925,
+      "maxMs": 8759
+    },
+    "actor-closure": {
+      "count": 1,
+      "totalMs": 12,
+      "maxMs": 12
+    },
+    "request-wait-close-actors": {
+      "count": 1,
+      "totalMs": 13841,
+      "maxMs": 13841
+    },
+    "request-wait-settle": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "request-wait-eof": {
+      "count": 1,
+      "totalMs": 85289,
+      "maxMs": 85289
+    },
+    "request-wait-confirm-export-authority": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "settlement": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "totalMs": 234469
+  },
+  "worker": {
+    "workerStatus": 256,
+    "channelState": "actors-closed",
+    "errors": [
+      {
+        "type": "Error",
+        "message": "EFBIG: file too large, write"
+      }
+    ],
+    "workerFinishedAt": 1797752716702
+  },
+  "controller": [
+    {
+      "type": "ValueError",
+      "message": "qualification did not settle or its control worker failed",
+      "stack": [
+        [
+          "<module>",
+          1910
+        ],
+        [
+          "run_qualification_control",
+          1776
+        ]
+      ]
+    }
+  ],
+  "limits": {
+    "fullMatrixCompleted": false,
+    "durableExportsProduced": false,
+    "finalVerificationSucceeded": false,
+    "requiredCases": 70
+  },
+  "interpretation": {
+    "preparationMs": 97994,
+    "postActorClosureToEofMs": 85289,
+    "largestMeasuredPhase": "Protected preparation in aggregate. Final control-worker activity was the largest single measured interval and includes verification and failed output handling.",
+    "limit": "The two case calls are counted without asserting pass status. The EOF wait measures the whole post-closure interval. It does not isolate Node verification or output into separate measurements."
+  }
+}

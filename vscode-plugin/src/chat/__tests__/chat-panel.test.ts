@@ -15,6 +15,8 @@ import { providerIcon } from '../provider-icons.js';
 import { transcriptPagerWebviewSource } from '../transcript-pager.js';
 import { createInMemoryChatSessionStore, readTurnProgress } from '../session-store.js';
 import { createFileChatSessionStore, ROWS_SUFFIX } from '../session-file-store.js';
+import { boundLog } from '../session-index.js';
+import type { SegmentedLog } from '../segmented-log.js';
 import { fakeSessionFs } from './fake-session-fs.js';
 import { createAttachmentStore, MAX_ATTACHMENT_BYTES, type AttachmentStore } from '../attachment-store.js';
 import { fakeAttachmentFs, type FakeAttachmentFs } from './fake-attachment-fs.js';
@@ -9491,4 +9493,33 @@ test('chat host: restore, load-older, attachment lookup and the pinned reply giv
     assert.deepEqual(h.opened, []);
     h.host.dispose();
   }
+});
+
+// ---- Story E20261211a21e8a34:S001 t7: a hidden chat tab keeps only its current buffer ----
+
+test('a chat tab that is hidden keeps only its chat\'s current buffer, and holds older segments again when shown', async () => {
+  const fake = fakeSessionFs();
+  const store = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const draft = store.draft('claude');
+  for (const row of history(6, 1_200)) draft.transcript.push(row);
+  store.save(draft);
+  const fresh = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const fc = fakeChannel();
+  let visibility: ((visible: boolean) => void) | undefined;
+  fc.channel.onVisibility = (l) => { visibility = l; };
+  const adapter = scriptedAdapter([{ kind: 'done', turnId: 't', ok: true }]);
+  createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store: fresh, cwd: () => '/repo' }).open();
+  fc.send(env('open-chat', { chatId: draft.id }));
+  const log = boundLog(fresh.get(draft.id)!.transcript) as SegmentedLog;
+  assert.ok(log !== undefined, 'the opened chat is read by segment');
+  for (const at of [0, 150, 250, 350]) log.row(at);
+  assert.ok(log.heldSegments().length > 2);
+  assert.ok(visibility !== undefined, 'the host listens for the tab being hidden');
+  visibility(false);
+  assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
+  log.row(0);
+  assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'reading while hidden keeps nothing older');
+  visibility(true);
+  log.row(0); log.row(150);
+  assert.ok(log.heldSegments().length > 1);
 });

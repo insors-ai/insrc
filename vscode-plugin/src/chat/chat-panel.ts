@@ -81,6 +81,8 @@ export interface ChatPanelChannel {
   postMessage(message: unknown): void;
   onMessage(listener: (message: unknown) => void): void;
   onDidDispose(listener: () => void): void;
+  /** Optional: told when the panel is hidden (false) or shown (true). */
+  onVisibility?(listener: (visible: boolean) => void): void;
   /** Story E20261013e62a9269:S001: with preserveFocus the panel is shown without taking keyboard focus. */
   reveal(opts?: { readonly preserveFocus?: boolean | undefined }): void;
   dispose(): void;
@@ -4467,6 +4469,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     disposed = false;
     channel = ch;
     webviewReady = false; // until this channel's webview posts 'ready'
+    // A hidden chat tab keeps only the current buffer of its chat; shown again, it may hold older segments.
+    ch.onVisibility?.((visible) => {
+      if (channel !== ch || session === undefined) return;
+      if (visible) activateRows(session.transcript); else releaseRows(session.transcript);
+    });
     channel.onDidDispose(() => {
       if (channel !== ch) return;
       resetCatalogBinding();

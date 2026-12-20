@@ -19,6 +19,8 @@ export interface WebviewPanelLike {
     onDidReceiveMessage(listener: (message: unknown) => void): unknown;
   };
   onDidDispose(listener: () => void): unknown;
+  /** Optional: the panel tells when it is hidden or shown. */
+  onDidChangeViewState?(listener: (e: { readonly webviewPanel: { readonly visible: boolean } }) => unknown): unknown;
   reveal(viewColumn?: undefined, preserveFocus?: boolean): void;
   dispose(): void;
 }
@@ -39,6 +41,9 @@ export function webviewChannel(panel: WebviewPanelLike): ChatPanelChannel {
     },
     onDidDispose: (listener) => {
       panel.onDidDispose(listener);
+    },
+    onVisibility: (listener) => {
+      panel.onDidChangeViewState?.((e) => listener(e.webviewPanel.visible));
     },
     reveal: (opts) => (opts?.preserveFocus === true ? panel.reveal(undefined, true) : panel.reveal()),
     dispose: () => panel.dispose(),

@@ -923,6 +923,7 @@ export function activate(context: vscode.ExtensionContext): void {
         reveal: (opts) => base.reveal(opts),
         dispose: () => base.dispose(),
         onDidDispose: (listener) => base.onDidDispose(listener),
+        onVisibility: (listener) => base.onVisibility?.(listener),
         onMessage: (listener) => {
           base.onMessage((m) => {
             // Route the six scratchpad intents to the scratch host router (declared below via

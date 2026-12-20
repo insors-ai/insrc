@@ -22,7 +22,7 @@
           "entityId": "PLAN-dd79c32976299859-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-dd79c32976299859-s4-t1",
@@ -35,7 +35,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#584",
@@ -44,10 +43,11 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "0aee886f5fb58b615c3746f0c0b2ab9e416ada49759c8238e60d347cf5992acd",

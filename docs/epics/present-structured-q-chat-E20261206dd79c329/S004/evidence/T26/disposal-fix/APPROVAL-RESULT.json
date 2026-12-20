@@ -1,0 +1,54 @@
+{
+  "kind": "s004-final-approval",
+  "date": "2026-12-20",
+  "approval": [
+    {
+      "approved": [
+        {
+          "path": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-dd79c32976299859-s4.json",
+          "result": {
+            "workflow": "build",
+            "path": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-dd79c32976299859-s4.json",
+            "approvedAt": "2026-12-20T05:40:55.626Z"
+          }
+        }
+      ],
+      "skipped": [],
+      "codeReview": [],
+      "followOn": [
+        {
+          "kind": "story-completion",
+          "artifactPath": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-dd79c32976299859-s4.json",
+          "ok": true,
+          "note": "completed STORY-dd79c32976299859-s4, EPIC-dd79c32976299859",
+          "completed": [
+            "STORY-dd79c32976299859-s4",
+            "EPIC-dd79c32976299859"
+          ]
+        },
+        {
+          "kind": "tracker-attach",
+          "artifactPath": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-dd79c32976299859-s4.json",
+          "ok": false,
+          "note": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/BUILD.md: docs/epics/present-structured-q-chat-E20261206dd79c329/S004/BUILD.md has uncommitted changes: commit the file first; docs/epics/present-structured-q-chat-E20261206dd79c329/S004/TESTS.md: docs/epics/present-structured-q-chat-E20261206dd79c329/S004/TESTS.md has uncommitted changes: commit the file first",
+          "attach": {
+            "attached": [],
+            "reconciled": [],
+            "skipped": [],
+            "failed": [
+              {
+                "target": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/BUILD.md",
+                "reason": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/BUILD.md has uncommitted changes: commit the file first"
+              },
+              {
+                "target": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/TESTS.md",
+                "reason": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/TESTS.md has uncommitted changes: commit the file first"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "disposition": "S004 BUILD approved with explicit user presentation/review override. Story and Epic completed. Original latency failure preserved under approved PLAN revision2 exception. Automatic tracker attachment failed because BUILD/TESTS documents were not yet committed; approval/completion remain successful."
+}

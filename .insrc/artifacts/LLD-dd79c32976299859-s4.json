@@ -27,7 +27,7 @@
     "storyTitle": "Continue the agent without overlapping queued chat",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 2,
         "contentHash": "8af03dc326eb38deed894b1f1fa08d1f288b924b4e782d515f09219f021b5f28",

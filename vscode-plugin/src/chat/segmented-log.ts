@@ -132,18 +132,19 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
     },
     append(row) {
       const size = lineBytes(row);
+      // The buffer about to be sealed would be one more older segment: save first when that would pass the limit.
+      if (cache.wouldSeal(size) && cache.unsavedOlder() + (cache.current !== undefined && cache.savedRows < cache.totalRows ? 1 : 0) > cache.olderMax) this.onPressure?.();
       const segment = cache.place(size, endByte);
       endByte += size;
       cache.push(segment, row);
       const at = cache.totalRows - 1;
       index.add(row, at);
-      if (cache.unsavedOlder() > cache.olderMax) this.onPressure?.();
       return at;
     },
     markSaved(rows) { cache.markSaved(rows); },
     reload() { restream(Number.POSITIVE_INFINITY); },
     onPressure: undefined,
-    release() { cache.release(); },
+    release() { this.onPressure?.(); cache.release(); },
     activate() { cache.activate(); },
     heldSegments() { return cache.heldSegments(); },
     truncate(rows) {

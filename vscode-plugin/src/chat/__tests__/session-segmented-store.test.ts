@@ -132,10 +132,15 @@ test('rows added without a save are saved when unsaved older segments would pass
       s.transcript.push(say(`unsaved ${i}`));
       maxOlder = Math.max(maxOlder, log.heldSegments().length - 1);
     }
-    assert.ok(maxOlder <= 5, `older segments held at most ${maxOlder}`);
+    assert.ok(maxOlder <= 4, `older segments held at most ${maxOlder}`);
     assert.ok(log.savedRows > 1_500, `the rows were saved on the way (${log.savedRows})`);
+    // Hiding it with rows not yet saved saves them first, so only the current buffer is held.
+    for (let i = 0; i < 230; i++) s.transcript.push(say(`late ${i}`));
+    releaseRows(s.transcript);
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'unsaved rows were saved, then released');
+    assert.equal(log.savedRows, log.totalRows);
     store.save(s);
-    assert.equal(createFileChatSessionStore({ root }).get(s.id)!.transcript.length, 2_250);
+    assert.equal(createFileChatSessionStore({ root }).get(s.id)!.transcript.length, 2_480);
   });
 });
 

@@ -66,6 +66,12 @@ export class SegmentCache {
     return low;
   }
 
+  /** Whether a row of `size` bytes would start a new segment. */
+  wouldSeal(size: number): boolean {
+    const last = this.spans[this.spans.length - 1];
+    return last === undefined || last.rows >= this.rowLimit || (last.rows > 0 && last.byteEnd - last.byteStart + size > this.byteLimit);
+  }
+
   /**
    * Place a row of `size` bytes at file position `byte` and return its segment. The segment it
    * joins is sealed first when it already holds SEGMENT_ROWS rows or the row would take it past

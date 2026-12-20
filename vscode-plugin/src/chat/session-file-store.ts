@@ -538,6 +538,18 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     cache.set(s.id, { session: s, headMtimeMs: headStat?.mtimeMs ?? 0, headBytes: headStat?.size ?? 0 });
   };
 
+  /**
+   * A transcript read by segment asks for a save when unsaved rows would pass its limit. A session with
+   * Q&A state is saved only by its own turn (its saves rewrite the transcript), and a save already
+   * running is not entered again; a failed save leaves the rows held and the next ask retries.
+   */
+  const pressured = new WeakSet<ChatSession>();
+  const pressureSave = (target: ChatSession): void => {
+    if (hasQaState(target) || pressured.has(target)) return;
+    pressured.add(target);
+    try { store.save(target); } catch (err) { log?.warn(`[chat] session ${target.id} could not be saved under memory pressure: ${err instanceof Error ? err.message : String(err)}`); } finally { pressured.delete(target); }
+  };
+
   const get = (id: string, retry = true): ChatSession | undefined => {
     try {
       const p = paths(id);
@@ -615,7 +627,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         else rows = readRowsUnrepaired(fs, p.rows, log).rows; // the file changed between the two reads: hold it whole
       }
       const session = sessionOf(head, opened !== undefined ? opened.rows : rows);
-      if (opened !== undefined) opened.onPressure = () => { try { store.save(session); } catch { /* the next save retries */ } };
+      if (opened !== undefined) opened.onPressure = () => pressureSave(session);
       if (previous) return session; // the canonical file may hold an uncommitted replacement
       const rowsStat2 = fs.stat(p.rows);
       // The head's checkpoint, when it describes exactly what was read, saves reading the last row again.
@@ -1031,7 +1043,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {
         if (isReleased(s.transcript)) reread.log.release();
         s.transcript = reread.log.rows;
-        reread.log.onPressure = () => { try { store.save(s); } catch { /* the next save retries */ } };
+        reread.log.onPressure = () => pressureSave(s);
         tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
       }
     }

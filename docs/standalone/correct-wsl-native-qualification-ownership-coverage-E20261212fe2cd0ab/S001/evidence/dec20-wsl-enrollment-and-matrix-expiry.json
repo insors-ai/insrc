@@ -1,0 +1,56 @@
+{
+  "sourceCommit": "1020b52d0c0096c71857528af80dda7cf7bba674",
+  "clockCorrectionObservationJob": "d96d0c40-998a-46d6-a5fc-102bd857294d",
+  "enrollment": {
+    "job": "42c2292d-7e85-4c87-ae73-11e38dbea786",
+    "phase": "enrolled",
+    "installerSequence": 135
+  },
+  "officialMatrix": {
+    "job": "8b689afa-1a5e-4e24-b3e6-2fb8d056138c",
+    "qualificationSequence": 15,
+    "consumed": false,
+    "firstExport": "missing"
+  },
+  "diagnosticMatrix": {
+    "job": "c2038785-3c23-46bc-b276-73aae9016ec1",
+    "qualificationSequence": 16,
+    "consumedEnvelopeSha256": "3ceffacd3e48d3e89c7c72684a172349ab8ae8e1204ea1e63eb0990a6dfb3f2e",
+    "worker": {
+      "workerStatus": 256,
+      "channelState": "actors-closed",
+      "errors": [
+        {
+          "type": "WslAdmissionError",
+          "message": "WSL admission refused: trust"
+        }
+      ],
+      "workerFinishedAt": 1797750004348
+    },
+    "trustExpiresAt": 1797749999074,
+    "workerFinishedAfterTrustExpiryMs": 5274,
+    "requiredCases": 70,
+    "postmortemJob": "e12cdd7b-0680-4d5c-a558-e56000de99a5",
+    "retainedRun": {
+      "name": "protected-native-11bd9cfb-de29-49da-a1a7-58a55c57fcdc",
+      "createdCases": 25,
+      "runPresent": true,
+      "settlementPendingRecorded": false,
+      "recent": [
+        "parser-ddccdadfd5114205eba1",
+        "parser-f86633a4787780f2f08b",
+        "sharp-4ace3cf0b3b4fedf0f5e",
+        "watcher-8a884df83fde296ae101"
+      ],
+      "disposition": {
+        "deletionConfirmed": false,
+        "removedEntries": 0,
+        "disposition": "retained",
+        "quarantineName": null,
+        "quarantineDirectory": "/var/tmp/insrc-qf-quarantine-e9h2r07l",
+        "run": "protected-native-11bd9cfb-de29-49da-a1a7-58a55c57fcdc"
+      },
+      "lastCase": "parser-34620feadbbf0d3c840a"
+    }
+  }
+}

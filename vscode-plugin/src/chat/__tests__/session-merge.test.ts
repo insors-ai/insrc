@@ -136,3 +136,27 @@ test('merging the project and fallback stores gives the same rows as today\'s ar
     }
   });
 });
+
+test('an interrupted replay cut leaves the committed rows to be merged, not the replacement that never committed', () => {
+  withDir((dir) => {
+    let failHead = false;
+    const fsSeam: SessionFilesFs = { ...nodeSessionFilesFs, rename: (from, to) => { if (failHead && to.endsWith('.json')) throw new Error('stopped before the head committed'); nodeSessionFilesFs.rename(from, to); } };
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), fs: fsSeam });
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), fs: fsSeam });
+    const verified = createVerifiedStore({ local, fallback, isLocalSafe: () => true });
+    const id = 'interrupted';
+    const a = say('a'), old = say('old row'), replacement = say('new row');
+    // The fallback holds [a, old], committed. A replay cut then replaces `old` and stops before its head commits.
+    const s = put(fallback, id, [a, old]);
+    s.transcript.length = 1;
+    s.transcript.push(replacement);
+    failHead = true;
+    assert.throws(() => fallback.save(s, { replaceFrom: 1 }), /stopped before the head committed/);
+    failHead = false;
+    // Equal length: the replacement file and the committed rows differ only in content.
+    const extra = say('after');
+    verified.append(id, extra);
+    const rows = rowsOf(join(dir, 'local', sessionFileName(id) + ROWS_SUFFIX));
+    assert.deepEqual(rows, [a, old, extra], 'the committed rows were seeded, not the uncommitted replacement');
+  });
+});

@@ -1036,7 +1036,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
 
   /** Where this session's rows are kept, when the store holds the session. */
   const historyFile = (id: string): HistoryFile | undefined => {
-    const path = paths(id).rows;
+    const { rows: path, backup } = paths(id);
+    // A backup beside the rows file means a replay cut was interrupted: what the head committed is
+    // in the backup, and this file holds the replacement that never committed. Not a history to copy.
+    if (fs.stat(backup) !== undefined) return undefined;
     return fs.stat(path) === undefined ? undefined : { fs: rawFs, path, read: (offset, length) => fs.readBytes(path, offset, length) };
   };
 

@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createFileChatSessionStore, HEAD_SUFFIX, nodeSessionFilesFs, parseRows, readRows, ROWS_SUFFIX, type SessionFilesFs } from '../session-file-store.js';
-import { ROW_READ_CHUNK, type RowPosition } from '../session-row-reader.js';
+import { createFileChatSessionStore, HEAD_SUFFIX, nodeSessionFilesFs, parseRows, readRows, REPLAY_BACKUP_SUFFIX, ROWS_SUFFIX, type SessionFilesFs } from '../session-file-store.js';
+import { BACKUP_ROWS_FROM, backupHeadHash, fileDigest, headDigest } from '../session-row-backup.js';
+import { committedLines, inspectLines, ROW_READ_CHUNK, type RowPosition } from '../session-row-reader.js';
 import { sessionFileName } from '../session-output.js';
 import type { TranscriptEntry } from '../session-store.js';
 import { fakeSessionFs } from './fake-session-fs.js';
@@ -190,5 +191,79 @@ test('the file system seam reads a byte range and copies one without holding eit
     const copy = join(dir, 'copy');
     assert.equal(nodeSessionFilesFs.copyRange(source, copy, 5, big.length - 9), big.length - 14);
     assert.ok(readFileSync(copy).equals(big.subarray(5, big.length - 9)));
+  });
+});
+
+test('a replaced history keeps a backup and an interrupted replacement is restored from it, with the rows copied by bytes and never read as text', () => {
+  const fake = fakeSessionFs();
+  const textReads: string[] = [];
+  const realText = fake.fs.readText;
+  const fs: SessionFilesFs = { ...fake.fs, readText: (path) => { if (path.endsWith(ROWS_SUFFIX) || path.endsWith(REPLAY_BACKUP_SUFFIX)) textReads.push(path); return realText(path); } };
+  const rows = history(8, 300);
+  const store = createFileChatSessionStore({ root: '/s', fs });
+  const draft = store.draft('claude');
+  draft.transcript.push(...rows);
+  store.save(draft);
+  const name = sessionFileName(draft.id);
+  const rowsPath = `/s/${name}${ROWS_SUFFIX}`, headPath = `/s/${name}${HEAD_SUFFIX}`, backupPath = `/s/${name}${REPLAY_BACKUP_SUFFIX}`;
+  const original = fake.files.get(rowsPath)!;
+  const headBefore = fake.files.get(headPath)!;
+
+  // A whole replacement whose head never publishes: the backup is left holding the old rows.
+  draft.transcript.length = 200;
+  fake.failOn = (call) => (call.op === 'rename' && call.to === headPath ? new Error('crash before the head commits') : undefined);
+  fake.clear();
+  assert.throws(() => store.save(draft), /crash before the head commits/);
+  fake.failOn = undefined;
+  assert.deepEqual(fake.ops('copyRange').map((c) => c.path), [rowsPath], 'the old rows were copied by bytes');
+  const backup = fake.files.get(backupPath)!;
+  assert.equal(backup, `${headDigest(headBefore)}\n${original}`, 'the backup is the head digest, a newline and the old rows');
+  assert.equal(backupHeadHash(fs, backupPath), headDigest(headBefore));
+  assert.equal(BACKUP_ROWS_FROM, 65);
+  assert.notEqual(fake.files.get(rowsPath), original, 'the rows file was already replaced');
+
+  // A reader that meets it sees the committed rows, from the backup.
+  const reader = createFileChatSessionStore({ root: '/s', fs });
+  const seen = reader.get(draft.id)!;
+  assert.deepEqual(seen.transcript, rows);
+
+  // The next save restores the rows file from the backup, then goes on.
+  fake.clear();
+  seen.title = 'renamed after the interruption';
+  reader.save(seen);
+  assert.equal(fake.files.get(rowsPath), original, 'the rows file is the committed rows again');
+  assert.equal(fake.files.has(backupPath), false, 'and the backup is gone');
+  assert.ok(fake.ops('copyRange').some((c) => c.path === backupPath && c.to?.startsWith(rowsPath)), 'restored by copying the backup\'s bytes');
+  assert.deepEqual(textReads, [], 'no rows file or backup was read as text');
+  assert.deepEqual(createFileChatSessionStore({ root: '/s', fs }).get(draft.id)!.transcript, rows);
+});
+
+test('committed-rows checks and line inspection read in chunks and agree with a scan of the text', () => {
+  const a = line(say('a')), b = line(say('b'));
+  const cases: string[] = ['', a, a + b, a + 'x\n' + b, a + b.trimEnd(), a + b + 'x\n', '\n', a + '\n' + b, a + b + '{"role"'];
+  for (const text of cases) {
+    const data = Buffer.from(text, 'utf8');
+    for (const chunkBytes of [1, 3, 1 << 20]) {
+      const read = (offset: number, length: number): Uint8Array | undefined => data.subarray(offset, offset + Math.min(length, chunkBytes));
+      const lines = text.split('\n');
+      const tail = lines.pop();
+      const valid = lines.map((l) => { try { JSON.parse(l); return true; } catch { return false; } });
+      assert.deepEqual(inspectLines(read, 0), { lines: lines.length, invalid: valid.includes(false), tail: tail !== '' }, JSON.stringify(text));
+      for (let count = 0; count <= 4; count++) {
+        const want = lines.length >= count && valid.slice(0, count).every(Boolean);
+        assert.equal(committedLines(read, 0, count), want, `${JSON.stringify(text)} @${chunkBytes} count ${count}`);
+      }
+    }
+  }
+  assert.equal(committedLines(() => undefined, 0, 0), true);
+  assert.equal(committedLines(() => undefined, 0, 1), false);
+  assert.equal(committedLines(() => undefined, 0, -1), false);
+  assert.equal(committedLines(() => undefined, 0, 1.5), false);
+  // A file's content digest, read in chunks, is the digest of its text.
+  withDir((dir) => {
+    const file = join(dir, 'f');
+    writeFileSync(file, 'héllo\n'.repeat(400000));
+    assert.equal(fileDigest(nodeSessionFilesFs, file), headDigest('héllo\n'.repeat(400000)));
+    assert.equal(fileDigest(nodeSessionFilesFs, join(dir, 'none')), undefined);
   });
 });

@@ -39,48 +39,36 @@ export interface RowScanOptions {
   readonly onSkip?: ((at: RowPosition, lineNumber: number) => void) | undefined;
 }
 
+type Read = (offset: number, length: number) => Uint8Array | undefined;
+
+export interface LineScan {
+  /** The byte just after the last newline read. */
+  readonly end: number;
+  /** Bytes read after that newline: a last line with no newline after it. */
+  readonly tail: number;
+}
+
 /**
- * Read rows through `read`, which returns up to `length` bytes at `offset` as a buffer the reader
- * may keep, fewer at the end of the data, and undefined when there is nothing to read. Reading
- * starts at `fromByte`, a line boundary.
+ * Hand each newline-ended line to `onLine` (its bytes, where it is, its number from 1), reading
+ * through `read`, which returns up to `length` bytes at `offset` as a buffer the reader may keep,
+ * fewer at the end of the data, and undefined when there is nothing to read. Reading starts at
+ * `fromByte`, a line boundary. `onLine` returns true to stop.
  */
-export function scanRows(
-  read: (offset: number, length: number) => Uint8Array | undefined,
+export function eachLine(
+  read: Read,
   fromByte: number,
-  onRow: (row: TranscriptEntry, at: RowPosition) => void,
-  options: RowScanOptions = {},
-): RowScan {
+  onLine: (line: Buffer, at: RowPosition, lineNumber: number) => boolean | void,
+  options: { readonly toByte?: number | undefined; readonly chunkBytes?: number | undefined } = {},
+): LineScan {
   const chunk = Math.max(1, Math.trunc(options.chunkBytes ?? ROW_READ_CHUNK));
-  const end = options.toByte ?? Number.POSITIVE_INFINITY;
+  const stop = options.toByte ?? Number.POSITIVE_INFINITY;
   let offset = fromByte;
   let lineStart = fromByte; // where the line being read starts
   let pieces: Buffer[] = []; // the parts of that line read so far
   let pieceBytes = 0;
   let lineNumber = 0;
-  let rows = 0;
-  let bad: { at: RowPosition; lineNumber: number } | undefined; // the last complete line, when not JSON
-
-  const line = (): Buffer => (pieces.length === 1 ? pieces[0]! : Buffer.concat(pieces, pieceBytes));
-  const complete = (): void => {
-    lineNumber++;
-    const bytes = line();
-    const at = { byte: lineStart, length: bytes.length };
-    // A bad line is torn only when it is the last complete one; another line after it makes it a skipped middle line.
-    if (bad !== undefined) { options.onSkip?.(bad.at, bad.lineNumber); bad = undefined; }
-    let row: TranscriptEntry;
-    try {
-      row = JSON.parse(bytes.toString('utf8')) as TranscriptEntry;
-    } catch {
-      bad = { at, lineNumber };
-      return;
-    }
-    // Multiplicity is kept: two identical rows are two rows, in file order.
-    rows++;
-    onRow(row, at);
-  };
-
   for (;;) {
-    const want = Math.min(chunk, end - offset);
+    const want = Math.min(chunk, stop - offset);
     if (!(want > 0)) break;
     const bytes = read(offset, want);
     if (bytes === undefined || bytes.length === 0) break;
@@ -94,14 +82,83 @@ export function scanRows(
       }
       pieces.push(buffer.subarray(from, newline));
       pieceBytes += newline - from;
-      complete();
+      const line = pieces.length === 1 ? pieces[0]! : Buffer.concat(pieces, pieceBytes);
+      lineNumber++;
+      const done = onLine(line, { byte: lineStart, length: line.length }, lineNumber) === true;
       lineStart = offset + newline + 1;
       pieces = [];
       pieceBytes = 0;
       from = newline + 1;
+      if (done) return { end: lineStart, tail: 0 };
     }
     offset += buffer.length;
   }
-  const torn = bad !== undefined || pieceBytes > 0;
-  return { rows, bytes: bad?.at.byte ?? lineStart, torn };
+  return { end: lineStart, tail: pieceBytes };
+}
+
+/**
+ * Read rows through `read`, from `fromByte` (a line boundary): each complete line that is JSON goes
+ * to `onRow` with its position. A damaged line in the middle goes to `options.onSkip`; a last
+ * line that is incomplete or not JSON is left out and the scan says it was torn.
+ */
+export function scanRows(
+  read: Read,
+  fromByte: number,
+  onRow: (row: TranscriptEntry, at: RowPosition) => void,
+  options: RowScanOptions = {},
+): RowScan {
+  let rows = 0;
+  let bad: { at: RowPosition; lineNumber: number } | undefined; // the last complete line, when not JSON
+  const scan = eachLine(read, fromByte, (bytes, at, lineNumber) => {
+    // A bad line is torn only when it is the last complete one; another line after it makes it a skipped middle line.
+    if (bad !== undefined) { options.onSkip?.(bad.at, bad.lineNumber); bad = undefined; }
+    let row: TranscriptEntry;
+    try {
+      row = JSON.parse(bytes.toString('utf8')) as TranscriptEntry;
+    } catch {
+      bad = { at, lineNumber };
+      return;
+    }
+    // Multiplicity is kept: two identical rows are two rows, in file order.
+    rows++;
+    onRow(row, at);
+  }, options);
+  return { rows, bytes: bad?.at.byte ?? scan.end, torn: bad !== undefined || scan.tail > 0 };
+}
+
+/**
+ * Whether the first `count` lines are complete and JSON: a head's row count commits a physical
+ * prefix of the file, duplicates included. A last line with no newline is never a committed row.
+ */
+export function committedLines(read: Read, fromByte: number, count: number): boolean {
+  if (!Number.isSafeInteger(count) || count < 0) return false;
+  if (count === 0) return true;
+  let seen = 0;
+  let valid = true;
+  eachLine(read, fromByte, (bytes) => {
+    try { JSON.parse(bytes.toString('utf8')); } catch { valid = false; return true; }
+    return ++seen >= count;
+  });
+  return valid && seen >= count;
+}
+
+export interface LineInspection {
+  /** Complete lines. */
+  readonly lines: number;
+  /** Some complete line is not JSON. */
+  readonly invalid: boolean;
+  /** The file ends in a line with no newline. */
+  readonly tail: boolean;
+}
+
+/** How many lines a file holds, whether every complete one is JSON, and whether it ends mid-line. */
+export function inspectLines(read: Read, fromByte: number): LineInspection {
+  let lines = 0;
+  let invalid = false;
+  const scan = eachLine(read, fromByte, (bytes) => {
+    lines++;
+    if (invalid) return;
+    try { JSON.parse(bytes.toString('utf8')); } catch { invalid = true; }
+  });
+  return { lines, invalid, tail: scan.tail > 0 };
 }

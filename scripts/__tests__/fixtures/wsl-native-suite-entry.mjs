@@ -138,8 +138,14 @@ try{
     // full verifier remeasures both owners and the candidate before/after suite.
     const current=await inspectHost();assert.ok(!current.recoveryRequired);equal(current.active,enrolled);
    }});
-  try{result=await runWslNativeSuite({verifier,request,record,owner});}
-  finally{await owner.abort();}
+  const timings=[];
+  try{
+   result=await runWslNativeSuite({verifier,request,record,owner,onTiming:timing=>timings.push(timing)});
+  }
+  finally{
+   try{await owner.abort();}
+   finally{process.stderr.write('QUALIFICATION_SUITE_TIMING '+JSON.stringify(timings)+'\n');}
+  }
  }
  if(input.operation==='run'){
   const output=join(config.work,'native-result-'+randomUUID()+'.json'),bytes=JSON.stringify(result);

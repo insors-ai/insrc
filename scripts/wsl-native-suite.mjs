@@ -25,33 +25,48 @@ export function wslNativeExecutionSubject(record,{archiveDigest,admissionPolicyD
  * closure flags. The concrete native owner retains directory/process handles,
  * authenticates the harness bytes and enforces the grant's fixture namespace.
  * This module does not register a CLI, gateway or application entrypoint. */
-export async function runWslNativeSuite({verifier,request,record,owner}) {
+export async function runWslNativeSuite({verifier,request,record,owner,onTiming}) {
+ const measure=async(phase,operation,caseId)=>{
+  if(!onTiming)return operation();
+  const start=performance.now();
+  let completed=false;
+  try{
+   const result=await operation();
+   completed=true;
+   return result;
+  }finally{
+   onTiming({phase,caseId,elapsedMs:Math.round(performance.now()-start),completed});
+  }
+ };
  if(!(verifier instanceof WslAdmissionVerifier) || request.role!=='qualification'
   || request.operation!=='control' || request.context?.kind!=='enrolled')throw new Error('qualification owner required');
  const plan=planWslNativeCases(record);
  const expected=wslNativeExecutionSubject(record,{archiveDigest:request.subject?.archiveDigest,admissionPolicyDigest:request.subject?.admissionPolicyDigest});
  if(canonicalJson(expected)!==canonicalJson(request.subject))throw new Error('candidate subject mismatch');
  await owner.verifyHarness(plan);
- const admitted=await verifier.verify(request);
+ const admitted=await measure('initial-verification',()=>verifier.verify(request));
  const runId=randomUUID();
  const root=owner.protectedExecution===true
   ?join(admitted.context.binding.stateRoot,'protected-native-'+runId,'run')
   :join(admitted.context.binding.stateRoot,'native-fixtures',runId);
  const results=[];let scope,closure,error;
  try{
-  scope=await owner.open(root,plan,admitted);
+  scope=await measure('protected-scope',()=>owner.open(root,plan,admitted));
   for(const definition of plan.cases){
-   await owner.recheck(scope,plan,admitted);
+   await measure('case-recheck',()=>owner.recheck(scope,plan,admitted),definition.id);
    try{
-    const observed=await owner.run(definition,scope);
+    const observed=await measure('native-case',()=>owner.run(definition,scope),definition.id);
     if(observed?.id!==definition.id || observed.operation!==definition.operation)throw new Error('case correlation');
     results.push({id:definition.id,result:'pass',observed});
    }catch(failure){results.push({id:definition.id,result:'fail',reason:String(failure.message??failure).slice(0,1024)});break;}
   }
  }catch(failure){error=String(failure.message??failure).slice(0,1024);}
- finally{if(scope)closure=await owner.close(scope);}
+ finally{if(scope)closure=await measure('actor-closure',()=>owner.close(scope));}
  if(!scope || !closure || closure.actorsClosed!==true || closure.fixtureClosed!==true)throw new Error('native fixture closure unavailable');
- await owner.verifyHarness(plan);await verifier.verify(request);
+ await measure('final-verification',async()=>{
+  await owner.verifyHarness(plan);
+  await verifier.verify(request);
+ });
  const passed=!error && results.length===plan.cases.length && results.every(r=>r.result==='pass');
  const evidence={version:1,domain:'wsl-s1-native-suite-result-v1',qualification:false,phase:passed?'passed':'unavailable',
   sourceCommit:plan.sourceCommit,plan,results,closure,...(error?{reason:error}:{})};
@@ -59,6 +74,6 @@ export async function runWslNativeSuite({verifier,request,record,owner}) {
  const pending={...evidence,version:2,domain:'wsl-s1-native-suite-result-v2',
   phase:'pre-disposal',fixtureDisposition:'retained-for-export'};
  if(!passed)return {...pending,phase:'unavailable'};
- const settlement=await owner.settle(scope,pending);
+ const settlement=await measure('settlement',()=>owner.settle(scope,pending));
  return {...pending,phase:'passed',fixtureDisposition:'verified-disposed',settlement};
 }

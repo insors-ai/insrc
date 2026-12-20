@@ -1052,8 +1052,8 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     if (inDest === undefined) {
       // The source's history file is copied byte for byte when it is exactly the rows being seeded.
       const file = src.historyFile?.(id);
-      const scan = file === undefined ? undefined : scanHistoryFile(file);
-      const copy = file !== undefined && scan !== undefined && scan.clean && scan.rows === srcRows.length ? { file, scan } : undefined;
+      const scan = file === undefined ? undefined : scanHistoryFile(file, undefined, { rows: srcRows, key: stableContentKey });
+      const copy = file !== undefined && scan !== undefined && scan.clean && scan.same === true ? { file, scan } : undefined;
       dest.save({ ...fromSrc, transcript: [...srcRows] }, { reconciled: true, ...(copy !== undefined ? { copyHistoryFrom: copy } : {}) }); // the marker travels with fromSrc's checkpoint
       const counts = new Map<string, number>();
       for (const r of srcRows) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
@@ -1066,10 +1066,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // destination lacks are found by reading both history files in chunks and comparing row hashes.
     const destFile = dest.historyFile?.(id), srcFile = src.historyFile?.(id);
     const byFiles = !sourceAuthoritative && cut === undefined && srcRows === fromSrc.transcript && destFile !== undefined && srcFile !== undefined
-      ? surplusInFile(destFile, srcFile, stableContentKey)
+      ? surplusInFile(destFile, srcFile, stableContentKey, { destination: destRows, source: srcRows })
       : undefined;
+    // Only when each file holds exactly the rows its store handed out: a store's copy can have been changed since it was read.
     const filesHoldRows = byFiles !== undefined && byFiles.destination.clean && byFiles.source.clean &&
-      byFiles.destination.rows === destRows.length && byFiles.source.rows === srcRows.length;
+      byFiles.destination.same === true && byFiles.source.same === true;
     // Occurrence-count union: multiplicity of repeated identical rows is preserved on both sides.
     const surplusFromSource = filesHoldRows ? byFiles.surplus : undefined;
     const merged = surplusFromSource !== undefined ? (surplusFromSource.length === 0 ? destRows : [...destRows, ...surplusFromSource]) : sourceAuthoritative ? unionRows(srcRows, destRows) : unionRows(destRows, srcRows);

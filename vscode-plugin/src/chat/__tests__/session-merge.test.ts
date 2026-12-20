@@ -189,5 +189,29 @@ test('a cross-writer retry of a row is merged once and a repeated row keeps its 
     f.verified.append(f.id, say('later'));
     assert.deepEqual(f.local.get(f.id)!.transcript, [...unionRows([r, tail], [r, r, tail]), say('later')]);
     assert.equal(f.local.get(f.id)!.transcript.filter((x) => x.role === 'user' && x.text === 'same row').length, 2);
+    // Both writers wrote the same row (a retry): it is one row afterwards, not two.
+    const g = fixture(join(dir, 'retry'));
+    const retried = say('written by both writers');
+    put(g.local, g.id, [retried]);
+    put(g.fallback, g.id, [retried]);
+    g.verified.append(g.id, say('then'));
+    assert.deepEqual(g.local.get(g.id)!.transcript, [retried, say('then')]);
+  });
+});
+
+test('a copy a store handed out and changed since it was read is merged as the copy, as the array merge does', () => {
+  withDir((dir) => {
+    for (const side of ['source', 'destination'] as const) {
+      const f = fixture(join(dir, side));
+      const a = say('a'), b = say('b'), c = say('c');
+      put(f.local, f.id, [a]);
+      put(f.fallback, f.id, [b]);
+      // The store's cached copy no longer matches its file.
+      if (side === 'source') f.fallback.get(f.id)!.transcript[0] = c;
+      else f.local.get(f.id)!.transcript[0] = c;
+      const expected = side === 'source' ? unionRows([a], [c]) : unionRows([c], [b]);
+      f.verified.append(f.id, say('after'));
+      assert.deepEqual(f.local.get(f.id)!.transcript.slice(0, expected.length), expected, side);
+    }
   });
 });

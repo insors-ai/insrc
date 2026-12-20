@@ -24,6 +24,8 @@ export interface HistoryFile {
 }
 
 export interface HistoryScan {
+  /** With rows to check against: the file holds exactly those rows, one for one, by content key. */
+  readonly same?: boolean;
   /** Rows read. */
   readonly rows: number;
   /** Where the last complete row ends. */
@@ -34,17 +36,34 @@ export interface HistoryScan {
   readonly lastRowHash: string;
 }
 
-/** Read a file's rows in chunks, handing each to `onRow` in file order. */
-export function scanHistory(file: HistoryFile, onRow: (row: TranscriptEntry) => void = () => {}): HistoryScan {
+/**
+ * Read a file's rows in chunks, handing each to `onRow` in file order. With `expected`, each row is
+ * also compared with the row an in-memory copy holds at the same place, and the scan says whether
+ * the file and the copy are the same rows: a store may hand out a copy changed since it was read.
+ */
+export function scanHistory(
+  file: HistoryFile,
+  onRow: (row: TranscriptEntry) => void = () => {},
+  expected?: { readonly rows: readonly TranscriptEntry[]; readonly key: (row: TranscriptEntry) => string },
+): HistoryScan {
   let skipped = 0;
-  const scan = scanRows((offset, length) => file.read(offset, length), 0, onRow, { onSkip: () => { skipped++; } });
+  let at = 0;
+  let same = expected !== undefined;
+  const scan = scanRows((offset, length) => file.read(offset, length), 0, (row) => {
+    if (expected !== undefined && same) {
+      const held = expected.rows[at];
+      if (held === undefined || expected.key(held) !== expected.key(row)) same = false;
+    }
+    at++;
+    onRow(row);
+  }, { onSkip: () => { skipped++; } });
   let lastRowHash = '';
   if (scan.last !== undefined) {
     const bytes = file.read(scan.last.byte, scan.last.length);
     if (bytes !== undefined && bytes.length === scan.last.length) lastRowHash = rowHash(bytes);
     else lastRowHash = '?';
   }
-  return { rows: scan.rows, bytes: scan.bytes, clean: skipped === 0 && !scan.torn, lastRowHash };
+  return { rows: scan.rows, bytes: scan.bytes, clean: skipped === 0 && !scan.torn, lastRowHash, ...(expected !== undefined ? { same: same && at === expected.rows.length } : {}) };
 }
 
 /**
@@ -55,18 +74,19 @@ export function surplusInFile(
   destination: HistoryFile,
   source: HistoryFile,
   key: (row: TranscriptEntry) => string,
+  expected?: { readonly destination: readonly TranscriptEntry[]; readonly source: readonly TranscriptEntry[] },
 ): { surplus: TranscriptEntry[]; destination: HistoryScan; source: HistoryScan } {
   const held = new Map<string, number>();
   const heldScan = scanHistory(destination, (row) => {
     const k = rowHash(key(row));
     held.set(k, (held.get(k) ?? 0) + 1);
-  });
+  }, expected === undefined ? undefined : { rows: expected.destination, key });
   const surplus: TranscriptEntry[] = [];
   const sourceScan = scanHistory(source, (row) => {
     const k = rowHash(key(row));
     const left = held.get(k) ?? 0;
     if (left > 0) held.set(k, left - 1);
     else surplus.push(row);
-  });
+  }, expected === undefined ? undefined : { rows: expected.source, key });
   return { surplus, destination: heldScan, source: sourceScan };
 }

@@ -100,8 +100,7 @@ def project_file(source, destination, name, row, byte_budget):
         os.close(source_fd)
 
 
-def project_regular_file(source_root, destination_root, row, byte_budget=MAX_TREE_BYTES):
-    """Project one primary regular-file row. Link topology belongs to the tree owner."""
+def validate_regular_file(row, byte_budget):
     if row.get("kind") != "file" or "hardlinkTo" in row:
         raise ValueError("expected a primary regular-file row")
     if not isinstance(row.get("mode"), int) or not 0 <= row["mode"] <= 0o777:
@@ -110,6 +109,11 @@ def project_regular_file(source_root, destination_root, row, byte_budget=MAX_TRE
         raise ValueError("invalid projection digest")
     if not 0 <= byte_budget <= MAX_TREE_BYTES:
         raise ValueError("invalid projection byte budget")
+
+
+def project_regular_file(source_root, destination_root, row, byte_budget=MAX_TREE_BYTES):
+    """Project one primary regular-file row. Link topology belongs to the tree owner."""
+    validate_regular_file(row, byte_budget)
     with parent_descriptor(source_root, row["path"]) as (source, name):
         with parent_descriptor(destination_root, row["path"]) as (destination, _):
             return project_file(source, destination, name, row, byte_budget)
@@ -167,7 +171,8 @@ def project_candidate_tree(source_root, destination_root, entries, *, system_bas
                         os.link(old_name, name, src_dir_fd=old_parent, dst_dir_fd=destination,
                                 follow_symlinks=False)
                 elif kind == "file":
-                    size, identity = project_regular_file(source_root, destination_root, row, remaining)
+                    validate_regular_file(row, remaining)
+                    size, identity = project_file(source, destination, name, row, remaining)
                     remaining -= size
                     row = {**row, "projectedIdentity": identity}
                 else:

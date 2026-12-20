@@ -90,6 +90,11 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
             return False
         return True
 
+    # Observe child changes without sleeping after each syscall stop. Blocking
+    # SIGCHLD before the first waitpid closes the race between the waitpid
+    # probe and the signal wait. Only the tracer changes its signal mask.
+    child_signal = {signal.SIGCHLD}
+    previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, child_signal)
     try:
         for _ in range(MAX_EVENTS):
             if time.monotonic() >= deadline:
@@ -109,7 +114,9 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
                     for actor, record in observed.items()
                 ]}
             if pid == 0:
-                time.sleep(0.001)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or signal.sigtimedwait(child_signal, remaining) is None:
+                    raise TimeoutError("owned image observation timed out")
                 continue
             if pid not in known:
                 if not os.WIFSTOPPED(status) or os.WSTOPSIG(status) != signal.SIGSTOP or pid in early_stops:
@@ -191,8 +198,11 @@ def trace_forked_case(enter_and_execute, images, timeout=30, has_setup_parent=Fa
     finally:
         # Any still-traced task belongs to this dedicated fork tree. EXITKILL
         # remains in force if the supervisor itself cannot finish cleanup.
-        for pid in (known | early_stops.keys()) - reaped:
-            try:
-                os.kill(pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
+        try:
+            for pid in (known | early_stops.keys()) - reaped:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)

@@ -23,8 +23,10 @@ import { qaTransferEvictionSnapshot, withQaTransferHeadRemoval } from './qa-tran
  * Reads never throw (a missing or damaged session reads as absent); a save that cannot write
  * throws, as trySaveSession expects.
  */
-import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync, writeSync } from 'node:fs';
 import { headDigest, backupRows, readRowsBackup } from './session-row-backup.js';
+import { scanRows } from './session-row-reader.js';
+import type { RowPosition, RowScan } from './session-row-reader.js';
 import { hasQaCommittedRows } from './qa-session-rows.js';
 import { isDeepStrictEqual } from 'node:util';
 import { acquireSessionFileLock } from './session-file-lock.js';
@@ -64,6 +66,17 @@ export interface SessionFilesFs {
   mkdir(dir: string): void;
   /** The file's text; undefined when it does not exist. */
   readText(path: string): string | undefined;
+  /**
+   * Up to `length` bytes of the file from byte `offset`, as a new buffer: fewer at the end of the
+   * file, none past it; undefined when the file does not exist. Chunked reads are repeated calls.
+   */
+  readBytes(path: string, offset: number, length: number): Uint8Array | undefined;
+  /**
+   * Add bytes `from` up to but not including `to` (default: the end) of `source` to the end of
+   * `dest`, creating `dest` when it is missing; returns the bytes added. Throws when `source` does
+   * not exist. Neither file is ever held whole.
+   */
+  copyRange(source: string, dest: string, from: number, to?: number): number;
   writeText(path: string, data: string): void;
   appendText(path: string, data: string): void;
   rename(from: string, to: string): void;
@@ -91,6 +104,53 @@ export const nodeSessionFilesFs: SessionFilesFs = {
     } catch (e) {
       if (errCode(e) === 'ENOENT') return undefined;
       throw e;
+    }
+  },
+  readBytes: (path, offset, length) => {
+    let fd: number;
+    try {
+      fd = openSync(path, 'r');
+    } catch (e) {
+      if (errCode(e) === 'ENOENT') return undefined;
+      throw e;
+    }
+    try {
+      const buffer = Buffer.allocUnsafe(length);
+      let got = 0;
+      while (got < length) {
+        const n = readSync(fd, buffer, got, length - got, offset + got);
+        if (n === 0) break;
+        got += n;
+      }
+      return got === length ? buffer : buffer.subarray(0, got);
+    } finally {
+      closeSync(fd);
+    }
+  },
+  copyRange: (source, dest, from, to) => {
+    const input = openSync(source, 'r');
+    try {
+      const output = openSync(dest, 'a');
+      try {
+        const buffer = Buffer.allocUnsafe(1 << 20);
+        let at = from;
+        let copied = 0;
+        for (;;) {
+          const want = Math.min(buffer.length, (to ?? Number.POSITIVE_INFINITY) - at);
+          if (!(want > 0)) break;
+          const n = readSync(input, buffer, 0, want, at);
+          if (n === 0) break;
+          let written = 0;
+          while (written < n) written += writeSync(output, buffer, written, n - written);
+          at += n;
+          copied += n;
+        }
+        return copied;
+      } finally {
+        closeSync(output);
+      }
+    } finally {
+      closeSync(input);
     }
   },
   writeText: (path, data) => writeFileSync(path, data, 'utf8'),
@@ -295,7 +355,7 @@ function parseHead(text: string | undefined): SessionHead | undefined {
  * must not be mutated (a project-local dir that failed git verification).
  */
 export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number; parsed: number } {
-  const result = parseRows(fs.readText(path), path, log);
+  const result = readRowsUnrepaired(fs, path, log);
   if (repair && result.torn) {
     log?.warn(`[chat] ${path}: an incomplete last line was dropped`);
     fs.truncate(path, result.bytes);
@@ -303,33 +363,41 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   return result;
 }
 
-function parseRows(text: string | undefined, path: string, log?: FileStoreLogger): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean } {
-  if (text === undefined) return { rows: [], bytes: 0, parsed: 0, torn: false };
-  const lines = text.split('\n');
-  const tail = lines.pop() ?? ''; // what follows the last newline: '' for a file that ends on one
+/** The rows of a file, read in chunks, with the file left as it is. */
+function readRowsUnrepaired(fs: SessionFilesFs, path: string, log?: FileStoreLogger): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean } {
   const rows: TranscriptEntry[] = [];
-  let parsed = 0; // complete lines parsed, duplicates INCLUDED — compared with head.rows
-  let lastLineTorn = false;
-  lines.forEach((line, i) => {
-    try {
-      const r = JSON.parse(line) as TranscriptEntry;
-      parsed++;
-      // Multiplicity is PRESERVED on reads: two identical stream chunks (same text/turnId/ms)
-      // are two rows, in file order — a legacy file with repeated rows reads back exactly as
-      // written. Only a torn tail / non-JSON middle line is skipped.
-      rows.push(r);
-    } catch {
-      if (i === lines.length - 1) lastLineTorn = true;
-      else log?.warn(`[chat] ${path}: line ${i + 1} is not a transcript row; skipped`);
-    }
+  const scan = parseRows(fs, path, { fromByte: 0 }, (row) => { rows.push(row); }, { log });
+  return { rows, bytes: scan.bytes, parsed: scan.rows, torn: scan.torn };
+}
+
+/**
+ * Read the rows of a history file from `range.fromByte` (a line boundary) to `range.toByte` or the
+ * end, in chunks, handing each row and its position to `onRow`. The file is left as it is: a torn
+ * tail is reported, not cut. `bytes` is where the complete rows end.
+ */
+export function parseRows(
+  fs: SessionFilesFs,
+  path: string,
+  range: { readonly fromByte: number; readonly toByte?: number | undefined },
+  onRow: (row: TranscriptEntry, at: RowPosition) => void,
+  options: { readonly log?: FileStoreLogger | undefined; readonly chunkBytes?: number | undefined } = {},
+): RowScan {
+  return scanRows((offset, length) => fs.readBytes(path, offset, length), range.fromByte, onRow, {
+    toByte: range.toByte,
+    chunkBytes: options.chunkBytes,
+    onSkip: (at, line) => options.log?.warn(`[chat] ${path}: ${range.fromByte === 0 ? `line ${line}` : `the line at byte ${at.byte}`} is not a transcript row; skipped`),
   });
-  let keep = text.length - tail.length;
-  if (lastLineTorn) keep -= (lines[lines.length - 1] ?? '').length + 1;
-  // `bytes` is the LOGICAL size (the complete rows): with repair off the file keeps its torn tail,
-  // so the on-disk size no longer matches and the next read re-reads instead of trusting a cache
-  // built over the un-repaired file (a later safe-mode read repairs, never appends past the tear).
-  const bytes = keep === text.length ? byteLength(text) : byteLength(text.slice(0, keep));
-  return { rows, bytes, parsed, torn: keep !== text.length };
+}
+
+/** The same reading over rows that are already text: a backup's content, which a later task reads from the file. */
+function parseRowsText(text: string | undefined, path: string, log?: FileStoreLogger): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean } {
+  if (text === undefined) return { rows: [], bytes: 0, parsed: 0, torn: false };
+  const data = Buffer.from(text, 'utf8');
+  const rows: TranscriptEntry[] = [];
+  const scan = scanRows((offset, length) => data.subarray(offset, offset + length), 0, (row) => { rows.push(row); }, {
+    onSkip: (_at, line) => log?.warn(`[chat] ${path}: line ${line} is not a transcript row; skipped`),
+  });
+  return { rows, bytes: scan.bytes, parsed: scan.rows, torn: scan.torn };
 }
 
 /** The session a head and its rows make: the head's own fields without what the store added. */
@@ -414,8 +482,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
       const prior = backupRows(fs.readText(p.backup), headText);
       const rowStat = fs.stat(p.rows);
-      const rowText = prior === undefined ? fs.readText(p.rows) : undefined;
-      const disk = prior === undefined ? parseRows(rowText, p.rows, log) : undefined;
+      // A session with Q&A state still reads its rows as text for the committed-rows check below;
+      // every other session is read in chunks.
+      const rowText = prior === undefined && hasQaState(head) ? fs.readText(p.rows) : undefined;
+      const disk = prior !== undefined ? undefined : hasQaState(head) ? parseRowsText(rowText, p.rows, log) : readRowsUnrepaired(fs, p.rows, log);
       // A concurrent replacement can start after the first sidecar read. Recheck the sidecar and
       // the head before accepting the canonical rows, so a cold reader sees one complete revision.
       const previous = prior ?? backupRows(fs.readText(p.backup), headText);
@@ -423,7 +493,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // Tail rows cannot compensate for malformed/missing rows in the committed prefix.
       // Check before tail repair can truncate any damaged evidence. Legacy parsing is unchanged.
       if (hasQaState(head) && !hasQaCommittedRows(previous ?? rowText, head.rows ?? 0)) return undefined;
-      const { rows, bytes, parsed, torn } = previous === undefined ? disk! : parseRows(previous, p.backup, log);
+      const { rows, bytes, parsed, torn } = previous === undefined ? disk! : parseRowsText(previous, p.backup, log);
       let qaRepairAllowed = !hasQaState(head);
       if (!qaRepairAllowed && deps.repoKey !== undefined && deps.lockRoot !== undefined && hasQaDurability(fs)) {
         try {
@@ -597,7 +667,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const qa = protectedQaState(incoming, qaExisting, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: incoming.id });
     if (qa !== undefined && deps.repoKey !== undefined) {
       const p = paths(incoming.id), old = backupRows(fs.readText(p.backup), qaBefore) ?? fs.readText(p.rows);
-      const diskRows = parseRows(old, p.rows).rows;
+      const diskRows = parseRowsText(old, p.rows).rows;
       const references = diskRows.filter(row => row?.role === 'qa');
       // A stale ordinary snapshot may predate admission. Never remove its now-committed
       // anchor, introduce a new one or alter an existing immutable snapshot.

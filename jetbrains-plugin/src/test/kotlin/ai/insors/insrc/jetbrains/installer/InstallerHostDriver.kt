@@ -108,6 +108,30 @@ class InstallerHostDriver : ProjectActivity {
             }
         }
 
+        fun awaitStartupSelection(label: String, location: InstallerLocation, status: InstallerStatus, releaseId: String?,
+            read: () -> DaemonInstallationState): InstallerInspection {
+            var observation = "no startup observation"
+            try {
+                return await(label) {
+                    val state = read()
+                    val inspection = state.inspection
+                    observation = "status=${inspection?.status}, release=${inspection?.selected?.releaseId}, diagnostic=${state.diagnostic}"
+                    if (state.starting || inspection?.status != status || inspection.selected?.releaseId != releaseId) {
+                        return@await null
+                    }
+                    if (status == InstallerStatus.READY) {
+                        val binding = state.binding as? DaemonBinding.Managed ?: return@await null
+                        if (binding.location != location || binding.endpoint != location.endpoint ||
+                            binding.selected != inspection.selected || binding.daemon != inspection.daemon ||
+                            binding.daemon.releaseId != releaseId) return@await null
+                    }
+                    inspection
+                }
+            } catch (failure: DiscoveryFailure) {
+                throw DiscoveryFailure("${failure.message}. Last packaged startup observation: $observation", failure)
+            }
+        }
+
         private fun remaining(label: String): Long = (expiresAt - nanoTime()).takeIf { it > 0 } ?: timedOut(label)
 
         private fun timedOut(label: String): Nothing = throw DiscoveryFailure("JetBrains installer discovery exceeded $timeoutMs ms while waiting for $label")
@@ -227,7 +251,7 @@ class InstallerHostDriver : ProjectActivity {
         fun run(phase: String): Map<String, Any> {
             val plugin = requireNotNull(PluginManagerCore.getPlugin(PluginId.getId("ai.insors.insrc")))
             check(plugin.version == spec["packageVersion"].asString)
-            val script = requireNotNull(PackagedInstaller().script)
+            val script = control.verifiedScript()
             check(script.digest == spec["scriptSha256"].asString)
             check(control.location.endpoint.toString() == spec["endpoint"].asString)
             val evidence = if (spec["exactPhase"]?.asBoolean == true) exactNative(phase) else when (phase) {
@@ -290,26 +314,9 @@ class InstallerHostDriver : ProjectActivity {
             val status = if (install) InstallerStatus.MISSING else InstallerStatus.READY
             val releaseId = if (install) null else previous
             val discovery = TerminalDiscovery()
-            val deadline = discovery.deadline
             val selectionLabel = "$phase selection ($status)"
             discovery.logDiscoveryWait(selectionLabel)
-            val inspectionError = AtomicReference<InstallerControlException>()
-            try {
-                deadline.await(selectionLabel) {
-                    discovery.background(selectionLabel) {
-                        try {
-                            control.inspect().takeIf { it.status == status && it.selected?.releaseId == releaseId }
-                                .also { inspectionError.set(null) }
-                        } catch (failure: InstallerControlException) {
-                            inspectionError.set(failure)
-                            null
-                        }
-                    }
-                }
-            } catch (failure: IllegalStateException) {
-                val last = inspectionError.get() ?: throw failure
-                throw IllegalStateException("${failure.message}: ${last.code} (${last.message})", failure)
-            }
+            discovery.deadline.awaitStartupSelection(selectionLabel, control.location, status, releaseId, daemon::state)
 
             if (install) return openTerminal("InstallDaemon", discovery)
             discovery.requestUpgradeRefresh()

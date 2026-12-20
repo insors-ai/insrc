@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1797745650356-f6rbuv",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-20T05:48:07.494Z",
+    "epicCreatedAt": "2026-12-20T05:48:07.494Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 37137,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "828c56c9e43ec666",
+    "epicSlug": "unblock-packaged-jetbrains-upgrade-discovery-macos",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8ec04aa5e3ef496e60a612a3e6a7af4638c6a88d1aaaddf5e5988a4af6a78afc",
+        "at": "2026-12-20T05:48:07.507Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T06:22:23.906Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "828c56c9e43ec666",
+      "slug": "EPIC-828c56c9e43ec666"
+    }
+  },
+  "body": {
+    "title": "Unblock packaged JetBrains upgrade discovery on macOS",
+    "reproduction": "Run the packaged JetBrains dev install and upgrade scenario on the USB-backed ARM64 macOS UTM guest. The 0.5.2 plugin installs the predecessor, displays the TUI, and connects through the ordinary gateway. When the sealed 0.5.3 plugin reopens for upgrade, the fixture reports “JetBrains installer discovery exceeded 30000 ms while waiting for upgrade selection (READY)” before it requests the offer or opens a native terminal. The independent manager inspection reports the same predecessor ready. The fixture was shut down and its lease recovered after the failure. [[c1]]",
+    "rootCause": "The exact upgrade fixture starts an additional polling loop that calls the blocking packaged inspector under the shared 30-second discovery deadline. In the same application, the managed startup service runs that packaged inspection to publish the daemon binding that the normal offer flow already uses. The fixture can therefore spend its discovery budget performing duplicate readiness observations, including packaged script verification and a subprocess whose own observation window is 15 seconds. The retained trace establishes that this extra gate failed and does not time its individual operations. [[c2]] [[c3]] [[c4]] [[c5]]",
+    "fixIntent": "Use the packaged application's verified observation of the expected predecessor and surface the last observed selection or diagnostic on failure. Preserve the end-to-end 30-second discovery bound and require the packaged notification, real native terminal, live selected-instance proof, consent and existing launch checks. Exercise the ready and wrong-selection paths in focused tests and rerun only the isolated macOS JetBrains native dev case, with authenticated predecessor-to-successor handoff and confirmed graceful teardown. [[c1]] [[c2]] [[c4]] [[c5]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/standalone/recognize-timestamped-dev-installations-vs-code-E20261213b6b370f4/S001/evidence/macos-native-qualification.md"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerHostDriver.kt:287"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControl.kt:14"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/ManagedDaemonService.kt:142"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerUpgradeService.kt:26"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
+import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import javax.swing.JPanel
 import javax.swing.JScrollPane
@@ -48,6 +49,53 @@ class InstallerHostDiscoveryTest {
             deadline.await<String>("a new native upgrade terminal") { "late terminal" }
         }
         assertEquals("JetBrains installer discovery exceeded 30000 ms while waiting for a new native upgrade terminal", failure.message)
+    }
+
+    @Test
+    fun `startup selection waits for the verified predecessor binding`() {
+        val location = InstallerLocation(Path.of("/tmp/insrc-qualification"))
+        val predecessor = readySelection(location, "predecessor")
+        val observations = listOf(
+            readySelection(location, "foreign"),
+            predecessor.copy(binding = null),
+            predecessor.copy(starting = true),
+            predecessor,
+        ).iterator()
+
+        val seen = InstallerHostDriver.DiscoveryDeadline().awaitStartupSelection(
+            "upgrade selection (READY)", location, InstallerStatus.READY, "predecessor", observations::next,
+        )
+
+        assertEquals(predecessor.inspection, seen)
+        assertFalse(observations.hasNext())
+    }
+
+    @Test
+    fun `wrong startup binding times out with the last verified observation`() {
+        val location = InstallerLocation(Path.of("/tmp/insrc-qualification"))
+        val otherLocation = InstallerLocation(Path.of("/tmp/other-qualification"))
+        val wrong = readySelection(otherLocation, "predecessor").copy(diagnostic = "foreign-endpoint")
+        var now = 0L
+        var reads = 0
+        val deadline = InstallerHostDriver.DiscoveryDeadline(nanoTime = { now })
+
+        val failure = assertThrows(IllegalStateException::class.java) {
+            deadline.awaitStartupSelection("upgrade selection (READY)", location, InstallerStatus.READY, "predecessor") {
+                if (++reads == 2) now = TimeUnit.SECONDS.toNanos(30)
+                wrong
+            }
+        }
+
+        assertEquals("JetBrains installer discovery exceeded 30000 ms while waiting for upgrade selection (READY). " +
+            "Last packaged startup observation: status=READY, release=predecessor, diagnostic=foreign-endpoint", failure.message)
+        assertEquals(2, reads)
+    }
+
+    private fun readySelection(location: InstallerLocation, releaseId: String): DaemonInstallationState {
+        val selected = SelectedInstallerRelease("dev", releaseId, location.home.resolve("node"), location.home.resolve("manager.mjs"), null)
+        val daemon = InstallerDaemon(releaseId, "instance-$releaseId", location.endpoint)
+        return DaemonInstallationState(DaemonBinding.Managed(location, selected, daemon),
+            InstallerInspection(InstallerStatus.READY, null, selected, daemon, null, null, null, null, null))
     }
 
     @Test

@@ -43,7 +43,7 @@ import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, t
 import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type QaAdapterCheckpoint, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
-import { activateRows, appendRow, asLog, logOver, releaseRows, sentAttachment } from './session-index.js';
+import { activateRows, appendRow, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
@@ -4305,7 +4305,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    */
   const refreshQaSession = (sessionId: string): void => {
     const rt = runtimes.get(sessionId); if (!rt || disposed) return;
-    const fresh = deps.store.get(sessionId); if (fresh) { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; }
+    const fresh = deps.store.get(sessionId); if (fresh) { if (boundLog(fresh.transcript) !== undefined) { rt.session.transcript = fresh.transcript; if (session !== rt.session) releaseRows(rt.session.transcript); } else { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; } }
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {

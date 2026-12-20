@@ -93,7 +93,7 @@ function fixture(dir: string): Fixture {
 function put(store: ReturnType<typeof createFileChatSessionStore>, id: string, rows: readonly TranscriptEntry[]): ChatSession {
   const s = store.draft('claude');
   (s as { id: string }).id = id;
-  s.transcript.push(...rows);
+  for (const row of rows) s.transcript.push(row);
   store.save(s);
   return s;
 }
@@ -158,5 +158,36 @@ test('an interrupted replay cut leaves the committed rows to be merged, not the 
     verified.append(id, extra);
     const rows = rowsOf(join(dir, 'local', sessionFileName(id) + ROWS_SUFFIX));
     assert.deepEqual(rows, [a, old, extra], 'the committed rows were seeded, not the uncommitted replacement');
+  });
+});
+
+test('a long divergent history merges to the same rows as the array merge', () => {
+  withDir((dir) => {
+    const f = fixture(dir);
+    const shared = Array.from({ length: 50 }, (_, i) => say(`shared ${i}`));
+    // More rows than a call can take as arguments.
+    const only = Array.from({ length: 150_000 }, (_, i) => say(`fallback ${i}`));
+    put(f.local, f.id, shared);
+    put(f.fallback, f.id, [...shared.slice(0, 20), ...only, ...shared.slice(20)]);
+    const expected = unionRows(shared, [...shared.slice(0, 20), ...only, ...shared.slice(20)]);
+    const extra = say('after');
+    f.verified.append(f.id, extra);
+    const rows = f.local.get(f.id)!.transcript;
+    assert.equal(rows.length, expected.length + 1);
+    assert.deepEqual(rows.slice(0, 60), expected.slice(0, 60));
+    assert.deepEqual(rows.slice(-2), [expected[expected.length - 1], extra]);
+    assert.deepEqual(rows.slice(0, -1), expected);
+  });
+});
+
+test('a cross-writer retry of a row is merged once and a repeated row keeps its multiplicity, in real files', () => {
+  withDir((dir) => {
+    const f = fixture(dir);
+    const r = say('same row'), tail = say('tail');
+    put(f.local, f.id, [r, tail]);
+    put(f.fallback, f.id, [r, r, tail]);
+    f.verified.append(f.id, say('later'));
+    assert.deepEqual(f.local.get(f.id)!.transcript, [...unionRows([r, tail], [r, r, tail]), say('later')]);
+    assert.equal(f.local.get(f.id)!.transcript.filter((x) => x.role === 'user' && x.text === 'same row').length, 2);
   });
 });

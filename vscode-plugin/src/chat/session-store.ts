@@ -1093,7 +1093,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       if (surplusFromSource !== undefined && !cpChanged && (markerCp === undefined || markerCp.replayFrom === destMarker)) {
         // Only rows were missing: the destination's own object gains them and is saved, so the
         // file is appended to and the rows it already holds are not written again.
-        inDest.transcript.push(...surplusFromSource);
+        for (const row of surplusFromSource) inDest.transcript.push(row); // not push(...rows): a long history exceeds the argument limit
         dest.save(inDest, { reconciled: true });
       } else {
         const base = sourceAuthoritative ? fromSrc : inDest;

@@ -1,0 +1,807 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797754932978-tx7bv4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:25:57.873Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 222329,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "epicSlug": "activate-qualified-structured-q-vs-code",
+    "storyId": "s1",
+    "lldRunId": "wf-1797752419075-6qslg4",
+    "lldEffectiveHash": "61a8333e730f55d52ebf17d5990d43aeaef6e2740b6d0747d61134c4e02125d0",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0cf13e167f0b44933917aa83d07f9fe0d2404d4ccd26b74174b6ec628bbe21a2",
+        "at": "2026-12-20T08:25:58.829Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:56.211Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "a26cdd7e54f2a9f33fc545ddd6e3d6b21b70939b"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Integrate upstream while preserving unrelated work",
+        "summary": "Capture branch and dirty-work hashes, reconcile origin/v2 on an isolated integration path, resolve chat conflicts and create a distinct --no-ff integration commit before source freeze. Record the user-authorized automatic-tracker deferral under the existing issue.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Unrelated edits remain byte-identical; no reset, blind stash, force-push or unrelated commits.",
+          "Resolved session-lock/render-registry/extension behavior retains Q&A baseline; upstream merge has explicit parents and integration evidence.",
+          "Tracker publication failure is recorded for later reconciliation; no synthetic Define or config disable."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "Integration manifest preserves unrelated dirty bytes and resolves baseline chat conflicts"
+          },
+          {
+            "level": "integration",
+            "name": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Define generation selection and migration journal",
+        "summary": "Implement private versioned native generation descriptors, pointer/journal parsing, bounded chunk manifests and actual repo/workspace/profile-derived paths; preserve legacy defaults until explicit migration.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Closed schemas reject forged roots, traversal/symlink ambiguity, unsupported versions, oversized/truncated manifests and mismatched generation receipts.",
+          "Shared repo queue and profile visibility follow the approved layout; corrupt/missing pointer cannot reopen a retired source.",
+          "Journal retains original native source scope/digest vector and does not certify complete historical coverage."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Generation pointer and journal closed schemas reject forged scope or incomplete chunks"
+          },
+          {
+            "level": "integration",
+            "name": "Native per-profile generation layout never falls back to retired source"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Capture non-repairing legacy sources and reference closure",
+        "summary": "Discover currently native-visible queue/session/profile/global stores and every referenced asset; take synchronized SQLite snapshots and exact raw file copies without invoking source repair readers.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Snapshots retain queue order/state, heads, drafts, committed rows, checkpoints, orphan/torn/unknown bytes and attachments with count/hash manifests.",
+          "Source drift, unreadable/missing references, symlink ambiguity and conflicting owner claims refuse publication; no source bytes are repaired.",
+          "Cross-repo/profile shared sources retain read-only custody until ownership is explicit."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Non-repairing schema3 snapshots preserve every required source and reference"
+          },
+          {
+            "level": "integration",
+            "name": "Drift unreadable ambiguous cross-owner and missing attachment sources refuse publication"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Stage a genuinely registered destination generation",
+        "summary": "Create separate native-owned destination with actual birth/host registration, convert only that queue using existing schema4 cutover and import supported records with exact item mappings and held execution state.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Legacy source stays schema3 without fabricated birth; destination uses actual native registration and current ownership.",
+          "Supported immutable rows/decisions/request hashes and logical identities remain exact; transformations preserve original values in receipts.",
+          "Unknown/ambiguous content has verified visible read-only recovery representation or blocks completeness; partial imports never appear complete.",
+          "Destination staging is inaccessible to normal host/provider routing until all t6 holds and publication preconditions are verified."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Genuine destination birth and schema4 cutover preserve source schema3 provenance"
+          },
+          {
+            "level": "integration",
+            "name": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Preserve attachment custody and historical references",
+        "summary": "Copy verified blobs into generation-owned attachment storage and implement native exact-reference/content-hash alias resolution for immutable historical rows.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "Historical transcript/Q&A bytes remain unchanged; no browser-controlled path resolver is added.",
+          "Fixture attachment reads succeed after source removal, with tampered/missing destination blobs refused.",
+          "Original assets and unresolved alternatives are retained; alias conflicts and outside-root traversal cannot redirect reads."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Generation attachment alias reads survive fixture source removal"
+          },
+          {
+            "level": "unit",
+            "name": "Alias hash tampering traversal and ownership conflicts are refused"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Enforce transactional imported-work holds",
+        "summary": "Add private generation/import custody checks to queue claims, retry, restoration, provider association, observer/resume and ordinary/Q&A launch paths before any imported execution becomes visible.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "All unfinished imported work initially held; old epoch/PID/handle/grant values remain evidence only.",
+          "Proven-never-started and attempted/uncertain rows stay distinct; FIFO/no-overlap/repo capacity6 remain transactional across profiles.",
+          "Missing queue or failed generation selection never falls through to direct dispatch; maintenance never invokes providers."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "All imported execution paths remain held before launch"
+          },
+          {
+            "level": "integration",
+            "name": "Transactional FIFO capacity6 and independent permissions survive migration"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Implement ordered source retirement and publication",
+        "summary": "Under exclusive native maintenance, verify/fsync complete staging before source DML retirement transaction/receipt, then atomically publish and sync active-generation pointer.",
+        "size": "M",
+        "order": 7,
+        "dependsOn": [
+          "t5",
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "Retirement preserves source schema3/application rows and refuses old writers including previously opened connections.",
+          "Stage, source-retirement receipt and pointer bind the same migration/destination identity with explicit durability order.",
+          "Live/unknown writers refuse; no active WAL/SHM replacement, process termination or global MCP/auth mutation.",
+          "Publication refuses any imported unfinished item lacking its durable hold or any incomplete dispatcher guard."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Durable stage precedes source retirement and pointer publication"
+          },
+          {
+            "level": "integration",
+            "name": "Old open SQLite writers cannot bypass retirement fences"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "Implement offline resume and bounded abort",
+        "summary": "Provide installed offline maintenance entrypoint and idempotent journal reconciliation with positive prepublication abort checks and forward-only recovery after retirement/publication/use.",
+        "size": "M",
+        "order": 8,
+        "dependsOn": [
+          "t7"
+        ],
+        "acceptanceChecks": [
+          "Crash between retirement and pointer publication resumes the same verified destination; missing/conflicting pointer never silently reopens source.",
+          "Abort requires positive no-publication/no-destination-use and unchanged source; cannot overwrite destination writes or remove retained evidence.",
+          "Operator handoff uses exact approved helper and explicit window, including closing this chat; command preparation alone performs no migration."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Interrupted retirement publication resumes same journal forward"
+          },
+          {
+            "level": "integration",
+            "name": "Prepublication abort refuses published used or advanced sources"
+          },
+          {
+            "level": "smoke",
+            "name": "Offline helper refuses active or unknown writers without signalling them"
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "title": "Route host stores through verified generations",
+        "summary": "Compose native pointer/receipt selection into extension queue/session/attachment/lock roots; guard restoration and new writers before provider association; retain safe ordinary legacy defaults before migration.",
+        "size": "M",
+        "order": 9,
+        "dependsOn": [
+          "t5",
+          "t6",
+          "t8"
+        ],
+        "acceptanceChecks": [
+          "One active generation per repo across profiles; ownership registration precedes writes and retired archives cannot become active merged stores.",
+          "Invalid/missing generation keeps drafts/composer/recovery usable with actionable status and no provider dispatch escape.",
+          "Profile visibility, committed-prefix checks, immutable decisions and independent tool/workflow permissions survive restoration.",
+          "Existing supported born/registered schema4 queues and unmigrated schema3 defaults retain original native verification behavior; no automatic generation downgrade."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Host routes only verified generation roots with profile isolation"
+          },
+          {
+            "level": "integration",
+            "name": "Legacy defaults born schema4 and retired-source refusal remain compatible"
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "title": "Add scoped migration recovery actions and UX",
+        "summary": "Implement migration projections, unchecked never-started resume selection, separate uncertain delivery recovery, copy/status/forward-resume commands and accessible icon-only themed controls beside the outbox.",
+        "size": "M",
+        "order": 10,
+        "dependsOn": [
+          "t9"
+        ],
+        "acceptanceChecks": [
+          "Actions bind current generation/migration/revision/selection/action ID and are idempotent; stale/duplicate actions cannot dispatch twice.",
+          "Only verified selected never-started holds may release; uncertain resend needs separate warning/confirmation; skip/copy/fresh-chat remain available without inheriting grants.",
+          "Composer typing, IME, focus, drafts and keyboard navigation survive refresh; mocks and actual layout remain aligned."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Migration recovery actions reject stale revision selection and duplicate action IDs"
+          },
+          {
+            "level": "integration",
+            "name": "Migration UX retains composer IME focus drafts and uncertain-delivery recovery"
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "title": "Build deterministic release catalog and approval overlay",
+        "summary": "Define closed release catalog/manifests binding qualified application payload/source/evidence/native tuple to current rollout BUILD approval; separate deterministic postapproval metadata from immutable application bytes.",
+        "size": "M",
+        "order": 11,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Workspace/model/config data cannot manufacture qualification or approval; modified payload/evidence/build revision/runtime tuple disables authoring.",
+          "Generator supports preapproval candidate verification and postapproval overlay without changing qualified application payload; product boundary includes generated executable assets.",
+          "Private evidence has bounded retention/manifests and no chat/answer bodies in logs; no approval/install hash cycle."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Release catalog binds source payload evidence approval and exact native tuple"
+          },
+          {
+            "level": "integration",
+            "name": "Approval overlay leaves qualified application payload byte-identical"
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "title": "Prepare current installed runtime before each launch",
+        "summary": "Implement owned asynchronous launcher/executable/interpreted-package hashing and exact provider/model/effort/permission tuple preparation; synchronous readiness consumes scoped identity/invalidation checks.",
+        "size": "M",
+        "order": 12,
+        "dependsOn": [
+          "t11"
+        ],
+        "acceptanceChecks": [
+          "Every actual launch rechecks preparation scope and detects replaced launchers/packages/path identity; --version-only and cross-launch stale caches cannot qualify.",
+          "Full hashing/probes stay off typing and synchronous current() paths; failures retain current producer recovery after reservation.",
+          "No atomic external-filesystem immutability or native tool allowlist guarantee is invented; existing independent permissions remain intact."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Launch-scoped installed artifact preparation detects replaced launcher or package"
+          },
+          {
+            "level": "integration",
+            "name": "Owned async full-runtime probe stays outside input current and rendering hot paths"
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "title": "Wire qualified production policy composition",
+        "summary": "Replace unconditional disabled policy with trusted installed-release policy and verified current generation/native readiness; retain disabled defaults for unqualified production selections.",
+        "size": "M",
+        "order": 13,
+        "dependsOn": [
+          "t9",
+          "t11",
+          "t12"
+        ],
+        "acceptanceChecks": [
+          "Exact qualified installed tuple enables authoring only with writable physical capability and current approved release evidence.",
+          "Unsupported selection before reservation continues ordinary chat; postreservation mismatch preserves producer barrier/recovery without ordinary rerun.",
+          "Test candidate authority is isolated from production and cannot activate a real install or existing user store."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation"
+          },
+          {
+            "level": "integration",
+            "name": "Postreservation freshness loss retains recovery and cannot ordinary-rerun"
+          }
+        ]
+      },
+      {
+        "id": "t14",
+        "title": "Prove native preservation and crash recovery",
+        "summary": "Extend owned SQLite/filesystem/PID-namespace crash qualification to every backup/copy/retirement/pointer/fsync transition using disposable sources.",
+        "size": "M",
+        "order": 14,
+        "dependsOn": [
+          "t8",
+          "t10",
+          "t13"
+        ],
+        "acceptanceChecks": [
+          "Reached-point crash/I/O manifests and cold readers prove retained data/attachment custody, truthful provenance, held execution and forward recovery at every declared boundary.",
+          "Every helper/child has owner evidence and verified closure; test cleanup cannot delete recovery evidence or touch production queues."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
+          },
+          {
+            "level": "integration",
+            "name": "Cold readers verify exact item mappings and native helper closure"
+          }
+        ]
+      },
+      {
+        "id": "t15",
+        "title": "Prove concurrent import custody and hold release",
+        "summary": "Exercise actual concurrent profiles/windows and all dispatch entrypoints against native migration fixtures, independently of durability crash coverage.",
+        "size": "M",
+        "order": 15,
+        "dependsOn": [
+          "t14"
+        ],
+        "acceptanceChecks": [
+          "Concurrent claims preserve FIFO, capacity6 and no overlap; imported held work cannot associate, reattach, observe or spawn through ordinary/retry/review/Q&A paths.",
+          "Stale/duplicate generation-revision actions, corrected selection, unknown processing and timeout retries retain receipts without blind resend or inherited authority.",
+          "Test source and destination drift, older writers and recovered/fresh contexts; owned children close and production data remains untouched."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Competing native profile claims and stale imported actions preserve no-overlap custody"
+          },
+          {
+            "level": "integration",
+            "name": "Unknown attempted work never auto-reattaches retries or gains permissions"
+          }
+        ]
+      },
+      {
+        "id": "t16",
+        "title": "Qualify browser recovery and responsiveness",
+        "summary": "Run actual nonce/CSP/theme browser-host integration over native destination fixtures for migration UX, held work and runtime preparation interference.",
+        "size": "M",
+        "order": 16,
+        "dependsOn": [
+          "t10",
+          "t13",
+          "t14",
+          "t15"
+        ],
+        "acceptanceChecks": [
+          "Assert actual browser interactions for restore/resume/uncertainty/IME/focus/draft retention and icon-only accessible monochrome controls.",
+          "Fresh bounded-history100-edit/40-tab measurements meet p95 input100ms/tab150ms/full-host-to-ack500ms including holds/probe activity, or require fresh explicit human acceptance.",
+          "Old S004503.7627ms exact-run acceptance cannot waive a new result; canceled/missing evidence is not a pass."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Real browser migration recovery preserves focus IME drafts accessibility and themed icons"
+          },
+          {
+            "level": "smoke",
+            "name": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds"
+          }
+        ]
+      },
+      {
+        "id": "t17",
+        "title": "Qualify actual CLI continuation tuples serially",
+        "summary": "Extend native provider matrix/harness to current selected Claude/Codex/Vibe production tuples and migrated outcomes/recovery, running provider calls serially.",
+        "size": "M",
+        "order": 17,
+        "dependsOn": [
+          "t14",
+          "t16"
+        ],
+        "acceptanceChecks": [
+          "Record exact runtime source/payload/model/effort/permissions and native contexts for Submit/Reject/Cancel/correction and interrupted restart/skip/retry.",
+          "Verify independent permission behavior, no unknown auto-reattach/resend, actual native outcome receipts and child closure.",
+          "Unavailable/changed tuple is unqualified and authoring stays disabled; skipped or synthetic native evidence cannot count as production qualification."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Serial Claude migrated outcomes and interrupted continuation qualify selected production tuple"
+          },
+          {
+            "level": "live",
+            "name": "Serial Codex migrated outcomes and interrupted continuation qualify selected production tuple"
+          },
+          {
+            "level": "live",
+            "name": "Serial Vibe migrated outcomes and interrupted continuation qualify selected production tuple"
+          }
+        ]
+      },
+      {
+        "id": "t18",
+        "title": "Verify candidate VSIX in isolated installed Code",
+        "summary": "Build/package candidate from final integrated sources and test in real isolated VS Code user-data/extensions profiles against disposable migrated fixture data, with production activation unavailable preapproval.",
+        "size": "M",
+        "order": 18,
+        "dependsOn": [
+          "t16",
+          "t17"
+        ],
+        "acceptanceChecks": [
+          "Real installed candidate restores chats/drafts/attachments/queues through restart, observes explicit hold actions and current native tuples.",
+          "Record exact Code/platform/version/VSIX/application-payload identity and owned process closure; browser-only tests cannot substitute for unavailable GUI.",
+          "Any product/source/generator change invalidates affected qualification and requires fresh evidence before freeze."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Isolated real installed Code candidate restores migrated chats and explicit holds through restart"
+          },
+          {
+            "level": "smoke",
+            "name": "VSIX product manifest and candidate authority cannot activate production"
+          }
+        ]
+      },
+      {
+        "id": "t19",
+        "title": "Freeze qualified build and prepare gated rollout handoff",
+        "summary": "Run final affected predecessor/new case inventory, builds/typechecks/bundle/browser-boundary checks and critical self-review; prepare evidence-bound BUILD for human approval and exact postapproval release/install/offline/readback runbook.",
+        "size": "M",
+        "order": 19,
+        "dependsOn": [
+          "t1",
+          "t14",
+          "t16",
+          "t17",
+          "t18",
+          "t15"
+        ],
+        "acceptanceChecks": [
+          "Every required S001-S004 affected/new case is present with no unaccepted fail/skip/missing/cancel; final source/payload/native tuple/evidence manifests agree.",
+          "Self-review findings resolved; human BUILD approval remains pending until presented through registered tools; no installation or real migration is falsely reported as completed.",
+          "Runbook gates deterministic approval overlay on actual BUILD approval, verifies unchanged product bytes and exact install, requires operator offline migration, then real postinstall counts/hashes/no-dispatch/UX/native readback before activation success; preserve originals and forward recovery.",
+          "Pending remote publication/tracker attachments are recorded under user-authorized workaround and reconciled only after actual push; no fake remote links.",
+          "Release install/migration/production readback remain explicitly unexecuted operational gates at BUILD approval; any subsequent application-payload/source/generator change invalidates affected qualification."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "Final affected S001-S004 and rollout case inventory has no unaccepted missing fail skip or cancel"
+          },
+          {
+            "level": "smoke",
+            "name": "Final payload evidence and source freeze agree and invalidate on later product changes"
+          },
+          {
+            "level": "smoke",
+            "name": "Postapproval overlay install offline handoff and readback gates are explicit and unexecuted before approval"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "release catalogs require exact payload source evidence approval and native tuple bindings",
+        "coveredByTaskIds": [
+          "t11"
+        ]
+      },
+      {
+        "lldStrategyItem": "migration receipts and imported holds reject stale forged and conflicting commands",
+        "coveredByTaskIds": [
+          "t2",
+          "t6",
+          "t10",
+          "t15"
+        ]
+      },
+      {
+        "lldStrategyItem": "runtime preparations invalidate on installed artifact scope changes without enabling from version alone",
+        "coveredByTaskIds": [
+          "t12",
+          "t13"
+        ]
+      },
+      {
+        "lldStrategyItem": "legacy migration preserves every source chat draft queue row attachment and immutable decision",
+        "coveredByTaskIds": [
+          "t3",
+          "t4",
+          "t5",
+          "t14"
+        ]
+      },
+      {
+        "lldStrategyItem": "legacy import never fabricates historical birth or adopts old execution and permission authority",
+        "coveredByTaskIds": [
+          "t4",
+          "t6",
+          "t15"
+        ]
+      },
+      {
+        "lldStrategyItem": "native migration crashes reconcile source retirement and generation publication without loss or replay",
+        "coveredByTaskIds": [
+          "t7",
+          "t8",
+          "t14"
+        ]
+      },
+      {
+        "lldStrategyItem": "generation routing and imported holds preserve same-session FIFO cross-profile capacity and independent recovery",
+        "coveredByTaskIds": [
+          "t6",
+          "t9",
+          "t15"
+        ]
+      },
+      {
+        "lldStrategyItem": "real browser migration recovery preserves composer drafts IME focus and explicit resume intent",
+        "coveredByTaskIds": [
+          "t10",
+          "t16"
+        ]
+      },
+      {
+        "lldStrategyItem": "owned runtime probing keeps typing responsive while every actual launch rechecks qualification",
+        "coveredByTaskIds": [
+          "t12",
+          "t16"
+        ]
+      },
+      {
+        "lldStrategyItem": "Claude Codex and Vibe deliver migrated Q&A outcomes and explicit recovery only in their verified native contexts",
+        "coveredByTaskIds": [
+          "t17"
+        ]
+      },
+      {
+        "lldStrategyItem": "isolated installed VS Code candidate restores migrated chats and preserves queued messages through restart",
+        "coveredByTaskIds": [
+          "t18"
+        ]
+      },
+      {
+        "lldStrategyItem": "final merged rollout sources retain all required predecessor cases and approved companion renderings",
+        "coveredByTaskIds": [
+          "t1",
+          "t14",
+          "t15",
+          "t16",
+          "t17",
+          "t18",
+          "t19"
+        ]
+      },
+      {
+        "lldStrategyItem": "qualified VSIX payload matches the approved product manifest and activation approval overlay",
+        "coveredByTaskIds": [
+          "t11",
+          "t18",
+          "t19"
+        ]
+      }
+    ],
+    "summary": {
+      "audience": "technical",
+      "prose": "Preserve existing chats and queued work in a genuinely registered storage generation, with verified snapshots, independent attachment custody and explicit holds on unfinished delivery. Add native generation routing, accessible recovery actions and an installed release policy bound to exact qualified source and runtime tuples. Validate crash recovery, concurrent custody, browser responsiveness, real CLI continuations and an isolated installed VS Code candidate before freezing the BUILD. Installation and the operator-run offline migration remain gated on subsequent human BUILD approval and verified production readback."
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone rollout consuming completed Q&A baseline.",
+      "storiesCovered": [],
+      "findings": "Preserve completed Q&A schemas, UX, committed-prefix physical ownership and queue/recovery contracts; no predecessor redesign.",
+      "sources": [
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/BUILD.md",
+        "docs/structured-qa-recovery.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/LLD.md#3-contract-details",
+      "quotedText": "Approved r2 contractDetails, dataModelChanges and errorPaths: native generation, physical ownership, imported holds, catalog and launch guards."
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/LLD.md#8-migration"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/LLD.md#7-test-strategy"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/LLD.md#10-ux"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/BUILD.md"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/support-issue-anchored-bugfix-roots-automatic-E20261121467db7a3/ISSUE.md",
+      "quotedText": "Consolidated automatic tracker hook defect; user authorized proceeding around its publication failure on 2026-12-20. Workaround does not waive human approvals, team/integrity gates or change approved rollout content."
+    }
+  ]
+}

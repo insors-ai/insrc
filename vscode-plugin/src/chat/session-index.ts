@@ -54,11 +54,13 @@ export function boundLog(transcript: readonly TranscriptEntry[]): TranscriptLog 
 
 /** A session going off screen lets its transcript drop every segment but the current buffer; an array has nothing to drop. */
 export function releaseRows(transcript: readonly TranscriptEntry[]): void {
+  hidden.add(transcript);
   (viewLogs.get(transcript) as { release?: () => void } | undefined)?.release?.();
 }
 
 /** A session shown again may hold its older segments. */
 export function activateRows(transcript: readonly TranscriptEntry[]): void {
+  hidden.delete(transcript);
   (viewLogs.get(transcript) as { activate?: () => void } | undefined)?.activate?.();
 }
 
@@ -117,6 +119,12 @@ class Index implements IndexBuilder {
 }
 
 const logs = new WeakMap<readonly TranscriptEntry[], TranscriptLog>();
+/** Transcripts of sessions off screen: a transcript that later becomes a view over a log starts released. */
+const hidden = new WeakSet<readonly TranscriptEntry[]>();
+
+/** Whether a transcript's session is off screen. */
+export function isReleased(transcript: readonly TranscriptEntry[]): boolean { return hidden.has(transcript); }
+
 /** The logs that read from a file: transcripts that are views over a log, not arrays a log was made over. */
 const viewLogs = new WeakMap<readonly TranscriptEntry[], TranscriptLog>();
 

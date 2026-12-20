@@ -136,6 +136,15 @@ export class SegmentCache {
     }
   }
 
+  /** The most older segments held (none when off screen). */
+  get olderMax(): number { return this.onScreen ? this.olderLimit : 0; }
+
+  /** Older segments that cannot be dropped yet because they hold unsaved rows. */
+  unsavedOlder(): number {
+    const current = this.current;
+    return [...this.loaded.keys()].filter((s) => s !== current && this.isUnsaved(s)).length;
+  }
+
   /** Whether the session is on screen. */
   get visible(): boolean { return this.onScreen; }
 

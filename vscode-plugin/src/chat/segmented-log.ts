@@ -31,6 +31,8 @@ export interface SegmentedLog extends TranscriptLog {
   release(): void;
   /** The session is on screen again. */
   activate(): void;
+  /** Called when unsaved older segments alone would pass the limit: the owner should save. */
+  onPressure: (() => void) | undefined;
   /** The segments held now, by number. */
   heldSegments(): number[];
   /** How many segments there are. */
@@ -135,10 +137,12 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
       cache.push(segment, row);
       const at = cache.totalRows - 1;
       index.add(row, at);
+      if (cache.unsavedOlder() > cache.olderMax) this.onPressure?.();
       return at;
     },
     markSaved(rows) { cache.markSaved(rows); },
     reload() { restream(Number.POSITIVE_INFINITY); },
+    onPressure: undefined,
     release() { cache.release(); },
     activate() { cache.activate(); },
     heldSegments() { return cache.heldSegments(); },

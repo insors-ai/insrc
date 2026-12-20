@@ -30,7 +30,7 @@ import type { RowPosition, RowScan } from './session-row-reader.js';
 import type { HistoryFile } from './session-merge.js';
 import { openSegmentedLog } from './segmented-log.js';
 import type { SegmentedLog } from './segmented-log.js';
-import { boundLog, logOver } from './session-index.js';
+import { boundLog, isReleased, logOver } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { SEGMENT_ROWS } from './transcript-segments.js';
 import { checkpointHolds, hashRange, lastRowHashOf, rowHash } from './session-checkpoint.js';
@@ -615,6 +615,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         else rows = readRowsUnrepaired(fs, p.rows, log).rows; // the file changed between the two reads: hold it whole
       }
       const session = sessionOf(head, opened !== undefined ? opened.rows : rows);
+      if (opened !== undefined) opened.onPressure = () => { try { store.save(session); } catch { /* the next save retries */ } };
       if (previous) return session; // the canonical file may hold an uncommitted replacement
       const rowsStat2 = fs.stat(p.rows);
       // The head's checkpoint, when it describes exactly what was read, saves reading the last row again.
@@ -1028,7 +1029,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // A session that grew past the limit in memory and is fully saved: from here its older rows are read from the file.
       const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
       if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {
+        if (isReleased(s.transcript)) reread.log.release();
         s.transcript = reread.log.rows;
+        reread.log.onPressure = () => { try { store.save(s); } catch { /* the next save retries */ } };
         tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
       }
     }

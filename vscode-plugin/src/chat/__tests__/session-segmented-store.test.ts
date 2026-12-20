@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFileChatSessionStore, nodeSessionFilesFs, ROWS_SUFFIX, type SessionFilesFs } from '../session-file-store.js';
-import { boundLog, logOver, releaseRows } from '../session-index.js';
+import { activateRows, boundLog, logOver, releaseRows } from '../session-index.js';
 import type { SegmentedLog } from '../segmented-log.js';
 import { sessionFileName } from '../session-output.js';
 import { latestWindow, pageBefore } from '../transcript-window.js';
@@ -107,6 +107,35 @@ test('a session that grows past the limit while it is open is read by segment on
     assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
     const again = createFileChatSessionStore({ root }).get(s.id)!;
     assert.equal(again.transcript.length, 2_150);
+  });
+});
+
+test('rows added without a save are saved when unsaved older segments would pass the limit, and a hidden session that grows stays released', () => {
+  withRoot((root) => {
+    const store = createFileChatSessionStore({ root });
+    const s = store.draft('claude');
+    for (const row of history(8, 150)) s.transcript.push(row);
+    store.save(s);
+    // Hidden while still a short array; it then grows and is saved: it becomes a view that starts released.
+    releaseRows(s.transcript);
+    for (let i = 0; i < 100; i++) s.transcript.push(say(`grow ${i}`));
+    store.save(s);
+    const log = boundLog(s.transcript) as SegmentedLog;
+    assert.ok(log !== undefined);
+    log.row(0);
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'a hidden session holds only its current buffer');
+    activateRows(s.transcript);
+    log.activate();
+    // 2,000 rows with no save of ours: the store saves when unsaved older segments would pass four.
+    let maxOlder = 0;
+    for (let i = 0; i < 2_000; i++) {
+      s.transcript.push(say(`unsaved ${i}`));
+      maxOlder = Math.max(maxOlder, log.heldSegments().length - 1);
+    }
+    assert.ok(maxOlder <= 5, `older segments held at most ${maxOlder}`);
+    assert.ok(log.savedRows > 1_500, `the rows were saved on the way (${log.savedRows})`);
+    store.save(s);
+    assert.equal(createFileChatSessionStore({ root }).get(s.id)!.transcript.length, 2_250);
   });
 });
 

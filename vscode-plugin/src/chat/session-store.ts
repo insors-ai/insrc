@@ -1073,7 +1073,8 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       byFiles.destination.same === true && byFiles.source.same === true;
     // Occurrence-count union: multiplicity of repeated identical rows is preserved on both sides.
     const surplusFromSource = filesHoldRows ? byFiles.surplus : undefined;
-    const merged = surplusFromSource !== undefined ? (surplusFromSource.length === 0 ? destRows : [...destRows, ...surplusFromSource]) : sourceAuthoritative ? unionRows(srcRows, destRows) : unionRows(destRows, srcRows);
+    // The merged rows are built only where they are needed: the file path adds the missing rows to the destination's own object instead.
+    const mergedRows = (): TranscriptEntry[] => surplusFromSource !== undefined ? (surplusFromSource.length === 0 ? destRows : [...destRows, ...surplusFromSource]) : sourceAuthoritative ? unionRows(srcRows, destRows) : unionRows(destRows, srcRows);
     // Transfer the same revision's checkpoint as the rows. Keep the earliest durable cut
     // as protection against obsolete rows in either copy.
     const allMarkers = [destMarker, srcMarker].filter((c): c is number => c !== undefined);
@@ -1084,8 +1085,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // destination row at the same index).
     const contentChanged = surplusFromSource !== undefined
       ? surplusFromSource.length > 0
-      : merged.length !== inDest.transcript.length ||
-        merged.some((r, i) => stableContentKey(r) !== stableContentKey(inDest.transcript[i]!));
+      : (() => { const merged = mergedRows(); return merged.length !== inDest.transcript.length || merged.some((r, i) => stableContentKey(r) !== stableContentKey(inDest.transcript[i]!)); })();
     // Also persist when only the CHECKPOINT metadata advanced (generation/offset/selectionSeq of
     // the authoritative copy) with identical transcript and replayFrom — a stale cursor must not
     // survive recovery.
@@ -1098,7 +1098,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         dest.save(inDest, { reconciled: true });
       } else {
         const base = sourceAuthoritative ? fromSrc : inDest;
-        dest.save({ ...base, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) }, { reconciled: true });
+        dest.save({ ...base, transcript: mergedRows(), ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) }, { reconciled: true });
       }
     }
     const copied = surplusFromSource ?? surplusRows(srcRows, destRows);

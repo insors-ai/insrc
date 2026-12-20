@@ -1,0 +1,138 @@
+/**
+ * Story E20261211a21e8a34:S001 t6 — merging the project and fallback stores by their history files.
+ *
+ *   npx tsx --test --test-force-exit src/chat/__tests__/session-merge.test.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createFileChatSessionStore, nodeSessionFilesFs, ROWS_SUFFIX, type SessionFilesFs } from '../session-file-store.js';
+import { scanHistory, surplusInFile, type HistoryFile } from '../session-merge.js';
+import { createVerifiedStore, stableContentKey, surplusRows, unionRows, type ChatSession, type TranscriptEntry } from '../session-store.js';
+import { sessionFileName } from '../session-output.js';
+
+const say = (text: string, at = '2026-12-01T00:00:00.000Z'): TranscriptEntry => ({ role: 'user', text, at });
+const fileOf = (path: string): HistoryFile => ({ fs: nodeSessionFilesFs, path, read: (offset, length) => nodeSessionFilesFs.readBytes(path, offset, length) });
+const lines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
+
+/** A small seeded generator, so a failure repeats. */
+function random(seed: number): () => number {
+  let x = seed >>> 0;
+  return () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 2 ** 32; };
+}
+
+function withDir<T>(body: (dir: string) => T): T {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-merge-'));
+  try { return body(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('the rows one history file lacks equal the rows an array merge finds, with repeats and key order', () => {
+  withDir((dir) => {
+    const next = random(7);
+    for (let round = 0; round < 40; round++) {
+      const pool = Array.from({ length: 12 }, (_, i) => say(`row ${i}`, `2026-12-01T00:00:${String(i).padStart(2, '0')}.000Z`));
+      const pick = (n: number): TranscriptEntry[] => Array.from({ length: n }, () => pool[Math.floor(next() * pool.length)]!);
+      const destRows = pick(Math.floor(next() * 25));
+      // The source holds the same content with its keys in another order.
+      const srcRows = pick(Math.floor(next() * 25)).map((r) => ({ at: r.at, text: (r as { text: string }).text, role: r.role }) as TranscriptEntry);
+      const dest = join(dir, `dest-${round}.rows`), src = join(dir, `src-${round}.rows`);
+      writeFileSync(dest, lines(destRows));
+      writeFileSync(src, lines(srcRows));
+      const found = surplusInFile(fileOf(dest), fileOf(src), stableContentKey);
+      assert.deepEqual(found.surplus, surplusRows(srcRows, destRows), `round ${round}`);
+      assert.equal(found.destination.rows, destRows.length);
+      assert.equal(found.source.rows, srcRows.length);
+      assert.ok(found.destination.clean && found.source.clean);
+    }
+  });
+});
+
+test('a file with a damaged or torn line is not clean', () => {
+  withDir((dir) => {
+    const path = join(dir, 'x.rows');
+    writeFileSync(path, lines([say('a')]) + 'not json\n' + lines([say('b')]));
+    assert.equal(scanHistory(fileOf(path)).clean, false);
+    writeFileSync(path, lines([say('a')]) + '{"role":"user","te');
+    assert.equal(scanHistory(fileOf(path)).clean, false);
+    writeFileSync(path, lines([say('a'), say('b')]));
+    const scan = scanHistory(fileOf(path));
+    assert.deepEqual([scan.rows, scan.clean], [2, true]);
+  });
+});
+
+interface Fixture {
+  readonly local: ReturnType<typeof createFileChatSessionStore>;
+  readonly fallback: ReturnType<typeof createFileChatSessionStore>;
+  readonly verified: ReturnType<typeof createVerifiedStore>;
+  readonly localRows: string;
+  readonly fallbackRows: string;
+  readonly localCalls: { op: string; path: string }[];
+  readonly id: string;
+}
+
+function fixture(dir: string): Fixture {
+  const localCalls: { op: string; path: string }[] = [];
+  const recording: SessionFilesFs = {
+    ...nodeSessionFilesFs,
+    writeText: (path, data) => { localCalls.push({ op: 'writeText', path }); nodeSessionFilesFs.writeText(path, data); },
+    appendText: (path, data) => { localCalls.push({ op: 'appendText', path }); nodeSessionFilesFs.appendText(path, data); },
+    copyRange: (source, to, from, end) => { localCalls.push({ op: 'copyRange', path: source }); return nodeSessionFilesFs.copyRange(source, to, from, end); },
+  };
+  // Both stores share one file seam, as the extension's do; only the local one's writes are recorded.
+  const fallbackRoot = join(dir, 'fallback'), localRoot = join(dir, 'local');
+  const fallback = createFileChatSessionStore({ root: fallbackRoot, fs: recording });
+  const local = createFileChatSessionStore({ root: localRoot, fs: recording });
+  const verified = createVerifiedStore({ local, fallback, isLocalSafe: () => true });
+  const id = 'merge-session';
+  const stem = sessionFileName(id);
+  return { local, fallback, verified, localRows: join(localRoot, stem + ROWS_SUFFIX), fallbackRows: join(fallbackRoot, stem + ROWS_SUFFIX), localCalls, id };
+}
+
+function put(store: ReturnType<typeof createFileChatSessionStore>, id: string, rows: readonly TranscriptEntry[]): ChatSession {
+  const s = store.draft('claude');
+  (s as { id: string }).id = id;
+  s.transcript.push(...rows);
+  store.save(s);
+  return s;
+}
+
+const rowsOf = (path: string): TranscriptEntry[] => readFileSync(path, 'utf8').split('\n').filter((l) => l !== '').map((l) => JSON.parse(l) as TranscriptEntry);
+
+test('merging the project and fallback stores gives the same rows as today\'s array merge', () => {
+  withDir((root) => {
+    const a = say('a'), b = say('b'), c = say('c'), d = say('d');
+    const scenarios: { name: string; local: TranscriptEntry[] | undefined; fallback: TranscriptEntry[] }[] = [
+      { name: 'the project side lacks the session', local: undefined, fallback: [a, b, b, c] },
+      { name: 'the project side is behind the fallback', local: [a, b], fallback: [a, b, c, c] },
+      { name: 'the two sides diverged, with repeats', local: [a, a, b], fallback: [a, b, b, c, d, d] },
+      { name: 'the fallback holds the same rows', local: [a, b, c], fallback: [a, b, c] },
+      { name: 'the fallback holds fewer repeats than the project side', local: [a, a, a, b], fallback: [a, b] },
+      { name: 'only the project side has rows', local: [d, c], fallback: [] },
+    ];
+    let n = 0;
+    for (const scenario of scenarios) {
+      const dir = join(root, `case-${n++}`);
+      const f = fixture(dir);
+      const fallbackSession = put(f.fallback, f.id, scenario.fallback);
+      if (scenario.local !== undefined) put(f.local, f.id, scenario.local);
+      void fallbackSession;
+      const expected = scenario.local === undefined ? [...scenario.fallback] : unionRows(scenario.local, scenario.fallback);
+      f.localCalls.length = 0;
+      const extra = say(`after the merge ${n}`);
+      f.verified.append(f.id, extra);
+      assert.deepEqual(rowsOf(f.localRows), [...expected, extra], scenario.name);
+      assert.deepEqual(f.local.get(f.id)!.transcript, [...expected, extra], `${scenario.name}: read back`);
+      if (scenario.local === undefined) {
+        // The fallback's history file was copied byte for byte, rows not written again.
+        assert.ok(f.localCalls.some((c) => c.op === 'copyRange' && c.path === f.fallbackRows), `${scenario.name}: copied by bytes`);
+        assert.ok(readFileSync(f.localRows, 'utf8').startsWith(readFileSync(f.fallbackRows, 'utf8')), `${scenario.name}: the same bytes`);
+      } else if (scenario.local.length > 0 && expected.length > scenario.local.length) {
+        // Only the rows the project side lacked were added to its file.
+        assert.ok(!f.localCalls.some((c) => c.op === 'writeText' && c.path === f.localRows), `${scenario.name}: the file was not rewritten`);
+        assert.ok(readFileSync(f.localRows, 'utf8').startsWith(lines(scenario.local)), `${scenario.name}: its own rows stay as they were`);
+      }
+    }
+  });
+});

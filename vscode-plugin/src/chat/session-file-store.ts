@@ -27,6 +27,7 @@ import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync
 import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead, headDigest } from './session-row-backup.js';
 import { eachLine, scanRows } from './session-row-reader.js';
 import type { RowPosition, RowScan } from './session-row-reader.js';
+import type { HistoryFile } from './session-merge.js';
 import { checkpointHolds, hashRange, lastRowHashOf, rowHash } from './session-checkpoint.js';
 import type { Checkpoint } from './session-checkpoint.js';
 import { hasQaCommittedRows } from './qa-session-rows.js';
@@ -479,6 +480,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     rename(from, to) { admit(); rawFs.rename(from, to); },
     remove(path) { admit(); rawFs.remove(path); },
     truncate(path, length) { admit(); rawFs.truncate(path, length); },
+    copyRange(source, dest, from, to) { admit(); return rawFs.copyRange(source, dest, from, to); },
     ...(rawFs.writeExclusive ? { writeExclusive(path: string, text: string) { admit(); rawFs.writeExclusive!(path, text); } } : {}),
   };
   const log = deps.logger;
@@ -944,7 +946,15 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
           t !== undefined && !wasStale && t.lastRowHash !== undefined && t.count === t.diskRows
             ? { rows: t.diskRows, bytes: t.bytes, lastRowHash: t.lastRowHash }
             : undefined;
-        if (checkpoint !== undefined && checkpointHolds(fs, p.rows, checkpoint)) {
+        // A new session whose rows are another store's history file, copied byte for byte.
+        const copy = opts?.copyHistoryFrom;
+        if (copy !== undefined && t === undefined && rowsStat === undefined && copy.file.fs === rawFs && copy.scan.rows === s.transcript.length && copy.scan.clean &&
+            fs.copyRange(copy.file.path, p.rows, 0, copy.scan.bytes) === copy.scan.bytes) {
+          rowsOnDisk = copy.scan.rows;
+          lastRowHash = copy.scan.lastRowHash;
+          fresh = [];
+          matchesDisk = true;
+        } else if (checkpoint !== undefined && checkpointHolds(fs, p.rows, checkpoint)) {
           const others: TranscriptEntry[] = [];
           const tail = parseRows(fs, p.rows, { fromByte: checkpoint.bytes }, (row) => { others.push(row); }, { log });
           if (tail.torn) {
@@ -1024,6 +1034,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     }
   };
 
+  /** Where this session's rows are kept, when the store holds the session. */
+  const historyFile = (id: string): HistoryFile | undefined => {
+    const path = paths(id).rows;
+    return fs.stat(path) === undefined ? undefined : { fs: rawFs, path, read: (offset, length) => fs.readBytes(path, offset, length) };
+  };
+
   const draft = (provider: ProviderId, run?: RunConfig): ChatSession => {
     const session: ChatSession = {
       id: genId(), provider, createdAt: now(), title: 'new chat', editMode: 'auto', mode: 'manual',
@@ -1101,6 +1117,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
     },
     listHeads,
+    historyFile,
     list(): ReadonlyArray<ChatSummary> {
       return listHeads().map(chatSummary).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
     },

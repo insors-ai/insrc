@@ -41,7 +41,26 @@ export function sentAttachment(log: TranscriptLog, attachmentId: string): Attach
   return row?.role === 'user' ? row.attachments?.find((a) => a.id === attachmentId) : undefined;
 }
 
-class Index implements SessionIndex {
+/** A session index rows can be added to, in order, once each. */
+export interface IndexBuilder extends SessionIndex {
+  add(row: TranscriptEntry, at: number): void;
+}
+
+/** An empty index to be built while rows are streamed past. */
+export function createIndex(): IndexBuilder { return new Index(); }
+
+/** The log a transcript was bound to, when it is a view over a log. */
+export function boundLog(transcript: readonly TranscriptEntry[]): TranscriptLog | undefined { return viewLogs.get(transcript); }
+
+/** A session going off screen lets its transcript drop every segment but the current buffer; an array has nothing to drop. */
+export function releaseRows(transcript: readonly TranscriptEntry[]): void {
+  (viewLogs.get(transcript) as { release?: () => void } | undefined)?.release?.();
+}
+
+/** Make `log` the log of `transcript`, for a transcript that is a view over a log. */
+export function bindLog(transcript: readonly TranscriptEntry[], log: TranscriptLog): void { logs.set(transcript, log); viewLogs.set(transcript, log); }
+
+class Index implements IndexBuilder {
   userRows = 0;
   hasQa = false;
   get hasAttachments(): boolean { return this.attachments.size > 0; }
@@ -93,6 +112,8 @@ class Index implements SessionIndex {
 }
 
 const logs = new WeakMap<readonly TranscriptEntry[], TranscriptLog>();
+/** The logs that read from a file: transcripts that are views over a log, not arrays a log was made over. */
+const viewLogs = new WeakMap<readonly TranscriptEntry[], TranscriptLog>();
 
 /** The log of a transcript held in memory: one per array, so the index is built once and kept. */
 export function logOver(transcript: readonly TranscriptEntry[]): TranscriptLog {

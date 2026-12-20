@@ -236,7 +236,7 @@ test('a replaced history keeps a backup and an interrupted replacement is restor
   assert.equal(fake.files.has(backupPath), false, 'and the backup is gone');
   assert.ok(fake.ops('copyRange').some((c) => c.path === backupPath && c.to?.startsWith(rowsPath)), 'restored by copying the backup\'s bytes');
   assert.deepEqual(textReads, [], 'no rows file or backup was read as text');
-  assert.deepEqual(createFileChatSessionStore({ root: '/s', fs }).get(draft.id)!.transcript, rows);
+  assert.deepEqual([...createFileChatSessionStore({ root: '/s', fs }).get(draft.id)!.transcript], rows);
 });
 
 test('committed-rows checks and line inspection read in chunks and agree with a scan of the text', () => {

@@ -1,0 +1,96 @@
+/**
+ * Story E20261211a21e8a34:S001 t7 — the file store hands out a long session read by segment.
+ *
+ *   npx tsx --test --test-force-exit src/chat/__tests__/session-segmented-store.test.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createFileChatSessionStore, nodeSessionFilesFs, ROWS_SUFFIX, type SessionFilesFs } from '../session-file-store.js';
+import { boundLog, logOver, releaseRows } from '../session-index.js';
+import type { SegmentedLog } from '../segmented-log.js';
+import { sessionFileName } from '../session-output.js';
+import { latestWindow, pageBefore } from '../transcript-window.js';
+import type { TranscriptEntry } from '../session-store.js';
+import { history } from './transcript-fixtures.js';
+
+const say = (text: string): TranscriptEntry => ({ role: 'user', text, at: 't' });
+const lines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
+
+function withRoot<T>(body: (root: string) => T): T {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-segmented-store-'));
+  try { return body(join(dir, 'sessions')); } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('a long session is read by segment: few rows held, the rest read on request, saves append only', () => {
+  withRoot((root) => {
+    const reads: { path: string; length: number }[] = [];
+    const appends: string[] = [];
+    const fs: SessionFilesFs = {
+      ...nodeSessionFilesFs,
+      readBytes: (path, offset, length) => { const b = nodeSessionFilesFs.readBytes(path, offset, length); reads.push({ path, length: b?.length ?? 0 }); return b; },
+      appendText: (path, text) => { appends.push(path); nodeSessionFilesFs.appendText(path, text); },
+    };
+    const writer = createFileChatSessionStore({ root, fs });
+    const rows = history(23, 1_730);
+    const s = writer.draft('claude');
+    for (const row of rows) s.transcript.push(row);
+    writer.save(s);
+    const file = join(root, sessionFileName(s.id) + ROWS_SUFFIX);
+    assert.equal(readFileSync(file, 'utf8'), lines(rows));
+
+    // A second store instance opens it: the transcript is a view over a log, with the newest segments held.
+    reads.length = 0;
+    const reader = createFileChatSessionStore({ root, fs });
+    const opened = reader.get(s.id)!;
+    const segmented = boundLog(opened.transcript) as SegmentedLog | undefined;
+    assert.ok(segmented !== undefined, 'a long history is read by segment');
+    assert.equal(opened.transcript.length, 1_730);
+    assert.equal(segmented.segmentCount, 18);
+    assert.deepEqual(segmented.heldSegments(), [16, 17]);
+    // Scrolling to the start works and holds at most five segments.
+    let before = segmented.totalRows;
+    while (before > 0) {
+      const page = pageBefore(reader.log(s.id)!, before);
+      assert.deepEqual(page.rows, pageBefore(rows, before).rows);
+      assert.ok(segmented.heldSegments().length <= 5);
+      before = page.firstIndex;
+    }
+    assert.deepEqual(latestWindow(logOver(opened.transcript)), latestWindow(rows));
+    assert.deepEqual([...opened.transcript.slice(0, 5)], rows.slice(0, 5));
+
+    // Rows added to the view are saved by appending after the checkpoint, and then no longer need holding.
+    const added = [say('one more'), say('and another')];
+    for (const r of added) opened.transcript.push(r);
+    appends.length = 0;
+    const before2 = readFileSync(file, 'utf8');
+    reader.save(opened);
+    assert.equal(readFileSync(file, 'utf8'), before2 + lines(added), 'only the new rows were appended');
+    assert.deepEqual(appends, [file]);
+    assert.equal(segmented.savedRows, 1_732);
+    releaseRows(opened.transcript);
+    assert.deepEqual(segmented.heldSegments(), [segmented.segmentCount - 1], 'off screen it keeps only its current buffer');
+    assert.deepEqual(opened.transcript.at(-1), added[1]);
+    assert.deepEqual(opened.transcript[17], rows[17], 'and an older row is read back from the file');
+    assert.equal(statSync(file).size, Buffer.byteLength(before2 + lines(added)));
+
+    // Another store instance sees every row.
+    const again = createFileChatSessionStore({ root }).get(s.id)!;
+    assert.equal(again.transcript.length, 1_732);
+    assert.deepEqual([...again.transcript.slice(1_728)], [...rows.slice(1_728), ...added]);
+  });
+});
+
+test('a short session is still held as an array', () => {
+  withRoot((root) => {
+    const store = createFileChatSessionStore({ root });
+    const s = store.draft('claude');
+    for (const row of history(2, 150)) s.transcript.push(row);
+    store.save(s);
+    const opened = createFileChatSessionStore({ root }).get(s.id)!;
+    assert.equal(boundLog(opened.transcript), undefined);
+    assert.equal(opened.transcript.length, 150);
+  });
+});

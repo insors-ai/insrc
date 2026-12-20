@@ -28,6 +28,11 @@ import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead, headDigest } from 
 import { eachLine, scanRows } from './session-row-reader.js';
 import type { RowPosition, RowScan } from './session-row-reader.js';
 import type { HistoryFile } from './session-merge.js';
+import { openSegmentedLog } from './segmented-log.js';
+import type { SegmentedLog } from './segmented-log.js';
+import { boundLog, logOver } from './session-index.js';
+import type { TranscriptLog } from './session-index.js';
+import { SEGMENT_ROWS } from './transcript-segments.js';
 import { checkpointHolds, hashRange, lastRowHashOf, rowHash } from './session-checkpoint.js';
 import type { Checkpoint } from './session-checkpoint.js';
 import { hasQaCommittedRows } from './qa-session-rows.js';
@@ -438,11 +443,20 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
 }
 
 /** The rows of a file, read in chunks, with the file left as it is. */
-function readRowsUnrepaired(fs: SessionFilesFs, path: string, log?: FileStoreLogger, fromByte = 0): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean; last: RowPosition | undefined } {
-  const rows: TranscriptEntry[] = [];
-  const scan = parseRows(fs, path, { fromByte }, (row) => { rows.push(row); }, { log });
-  return { rows, bytes: scan.bytes, parsed: scan.rows, torn: scan.torn, last: scan.last };
+function readRowsUnrepaired(fs: SessionFilesFs, path: string, log?: FileStoreLogger, fromByte = 0, keep = Number.POSITIVE_INFINITY): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean; last: RowPosition | undefined; overflow: boolean } {
+  let rows: TranscriptEntry[] = [];
+  let overflow = false;
+  const scan = parseRows(fs, path, { fromByte }, (row) => {
+    if (overflow) return;
+    if (rows.length >= keep) { overflow = true; rows = []; return; } // too long to hold: only counted from here
+    rows.push(row);
+  }, { log });
+  return { rows, bytes: scan.bytes, parsed: scan.rows, torn: scan.torn, last: scan.last, overflow };
 }
+
+/** A history longer than this many rows, or bigger than this many bytes, is read by segment. */
+const SEGMENTED_FROM_ROWS = 2 * SEGMENT_ROWS;
+const SEGMENTED_FROM_BYTES = 16 * 1024 * 1024;
 
 /**
  * Read the rows of a history file from `range.fromByte` (a line boundary) to `range.toByte` or the
@@ -470,7 +484,7 @@ function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
   return { ...fields, transcript: rows };
 }
 
-export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean } {
+export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined } {
   const rawFs = deps.fs ?? nodeSessionFilesFs;
   const admit = () => { if (!qaHostWritesAllowed(deps.lockRoot)) throw new QaSessionWriteRefused(); };
   const fs: SessionFilesFs = { ...rawFs,
@@ -548,7 +562,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
       const prior = backupMatchesHead(fs, p.backup, headText);
       const rowStat = fs.stat(p.rows);
-      const disk = prior ? undefined : readRowsUnrepaired(fs, p.rows, log);
+      const disk = prior ? undefined : readRowsUnrepaired(fs, p.rows, log, 0, (rowStat?.size ?? 0) > SEGMENTED_FROM_BYTES ? 0 : SEGMENTED_FROM_ROWS);
       // A concurrent replacement can start after the first sidecar read. Recheck the sidecar and
       // the head before accepting the canonical rows, so a cold reader sees one complete revision.
       const previous = prior || backupMatchesHead(fs, p.backup, headText);
@@ -556,7 +570,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // Tail rows cannot compensate for malformed/missing rows in the committed prefix.
       // Check before tail repair can truncate any damaged evidence. Legacy parsing is unchanged.
       if (hasQaState(head) && !hasQaCommittedRows(fs, previous ? p.backup : p.rows, previous ? BACKUP_ROWS_FROM : 0, head.rows ?? 0)) return undefined;
-      const { rows, bytes, parsed, torn, last } = previous ? readRowsUnrepaired(fs, p.backup, log, BACKUP_ROWS_FROM) : disk!;
+      let { rows, bytes, parsed, torn, last, overflow } = previous ? { ...readRowsUnrepaired(fs, p.backup, log, BACKUP_ROWS_FROM), overflow: false } : disk!;
       let qaRepairAllowed = !hasQaState(head);
       if (!qaRepairAllowed && deps.repoKey !== undefined && deps.lockRoot !== undefined && hasQaDurability(fs)) {
         try {
@@ -588,18 +602,25 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (parsed < (head.rows ?? 0)) {
         if (!warnedHeads.has(p.head)) {
           warnedHeads.add(p.head);
-          log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} holds only ${rows.length}; the session is treated as damaged`);
+          log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} holds only ${parsed}; the session is treated as damaged`);
         }
         cache.delete(id);
         return undefined;
       }
-      const session = sessionOf(head, rows);
+      // A long history is read by segment: only its newest rows are held, the rest is read from the file when asked for.
+      let opened: SegmentedLog | undefined;
+      if (overflow) {
+        const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
+        if (reread.scan.rows === parsed && reread.scan.bytes === bytes) opened = reread.log;
+        else rows = readRowsUnrepaired(fs, p.rows, log).rows; // the file changed between the two reads: hold it whole
+      }
+      const session = sessionOf(head, opened !== undefined ? opened.rows : rows);
       if (previous) return session; // the canonical file may hold an uncommitted replacement
       const rowsStat2 = fs.stat(p.rows);
       // The head's checkpoint, when it describes exactly what was read, saves reading the last row again.
       const recorded = head.checkpoint;
       const lastRowHash = last === undefined ? '' : recorded?.rows === parsed && recorded.bytes === bytes ? recorded.lastRowHash : hashRange(fs, p.rows, last.byte, last.length);
-      tracked.set(session, { count: rows.length, diskRows: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1, lastRowHash });
+      tracked.set(session, { count: parsed, diskRows: parsed, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1, lastRowHash });
       rowsSeen.set(id, bytes);
       rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
       if (!hasQaState(head)) cache.set(id, { session, headMtimeMs: headStat.mtimeMs, headBytes: headStat.size });
@@ -998,6 +1019,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // next save write them again.
     const rowsStatAfter = fs.stat(p.rows);
     tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
+    // A transcript read by segment learns what is on disk now: saved rows may be dropped, and a rewritten file is indexed again.
+    const segmented = boundLog(s.transcript) as SegmentedLog | undefined;
+    if (segmented !== undefined) {
+      if (whole) segmented.reload();
+      else if (matchesDisk && rowsOnDisk === s.transcript.length) segmented.markSaved(rowsOnDisk);
+    }
     if (markerCut) {
       // Advance the CALLER's baseline too: its rows were saved once (the cut clone carried the
       // fresh suffix to disk), so on a LATER save they must not be classified as fresh again — a
@@ -1085,7 +1112,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return core !== undefined && core.id === id ? 'absent' : 'unknown';
       } catch { return 'unknown'; }
     } });
-  const store: ChatSessionStore & { hasHead(id: string): boolean } = {
+  const store: ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined } = {
     qa: qaCapability,
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
@@ -1121,6 +1148,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     },
     listHeads,
     historyFile,
+    /** A session's rows as a log: older rows are read from the history file by segment when the session is long. */
+    log(id: string): TranscriptLog | undefined {
+      const session = get(id);
+      return session === undefined ? undefined : logOver(session.transcript);
+    },
     list(): ReadonlyArray<ChatSummary> {
       return listHeads().map(chatSummary).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
     },

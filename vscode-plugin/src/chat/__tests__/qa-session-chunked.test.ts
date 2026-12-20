@@ -55,7 +55,7 @@ test('a session with Q&A state keeps its protections when rows are read in chunk
     assert.equal(loaded.transcript.length, 2501);
 
     // A stale ordinary snapshot that predates the anchor: the committed anchor is restored, in its place in the file.
-    const stale: ChatSession = { ...structuredClone(loaded), transcript: filler(2500) };
+    const stale: ChatSession = { ...structuredClone({ ...loaded, transcript: [] }), transcript: filler(2500) };
     stale.title = 'changed from an old view';
     fake.clear(); reads.length = 0;
     store.save(stale);
@@ -68,7 +68,7 @@ test('a session with Q&A state keeps its protections when rows are read in chunk
     assert.equal(kept.title, 'changed from an old view');
 
     // A write that adds an anchor the history does not hold is refused, and changes nothing.
-    const forged: ChatSession = { ...structuredClone(kept), transcript: [...kept.transcript, { ...anchor, identity: { ...anchor.identity, originTurnId: 'forged-turn' } } as unknown as TranscriptEntry] };
+    const forged: ChatSession = { ...structuredClone({ ...kept, transcript: [] }), transcript: [...kept.transcript, { ...anchor, identity: { ...anchor.identity, originTurnId: 'forged-turn' } } as unknown as TranscriptEntry] };
     const before = fake.files.get(paths.rows);
     fake.clear();
     assert.throws(() => store.save(forged), QaSessionWriteRefused);
@@ -76,7 +76,7 @@ test('a session with Q&A state keeps its protections when rows are read in chunk
     assert.deepEqual(fake.ops('writeText', 'appendText', 'rename', 'truncate', 'remove'), []);
 
     // A replay cut that would drop the committed anchor is refused as before.
-    const cutThrough: ChatSession = { ...structuredClone(kept), transcript: filler(10) };
+    const cutThrough: ChatSession = { ...structuredClone({ ...kept, transcript: [] }), transcript: filler(10) };
     assert.throws(() => store.save(cutThrough, { replaceFrom: 5 }), QaSessionWriteRefused);
     assert.equal(fake.files.get(paths.rows), before);
   } finally {

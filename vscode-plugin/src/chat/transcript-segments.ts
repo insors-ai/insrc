@@ -124,7 +124,9 @@ export class SegmentCache {
     const current = this.current;
     const droppable = (): number[] => [...this.loaded.keys()].filter((s) => s !== current && !this.isUnsaved(s));
     const limit = this.onScreen ? this.olderLimit : 0;
-    for (let older = droppable(); older.length > limit; older = droppable()) {
+    // Unsaved older segments count toward the limit but cannot be dropped, so saved ones go first.
+    const heldOlder = (): number => [...this.loaded.keys()].filter((s) => s !== current).length;
+    for (let older = droppable(); older.length > 0 && heldOlder() > limit; older = droppable()) {
       let farthest = older[0]!;
       for (const s of older) {
         const d = Math.abs(s - near), best = Math.abs(farthest - near);
@@ -133,6 +135,9 @@ export class SegmentCache {
       this.loaded.delete(farthest);
     }
   }
+
+  /** Whether the session is on screen. */
+  get visible(): boolean { return this.onScreen; }
 
   /** The session is shown again: it may hold its older segments. */
   activate(): void { this.onScreen = true; }

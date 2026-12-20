@@ -119,6 +119,33 @@ test('at most four older segments are held', () => {
   });
 });
 
+test('older segments count unsaved ones too, and a hidden session stays hidden after its file is read again', () => {
+  const rows = history(9, 1_000);
+  withFile(rows, (file, path) => {
+    const { log } = openSegmentedLog(file);
+    const added: TranscriptEntry[] = [];
+    for (let i = 0; i < 101; i++) { const r = say(`n${i}`); added.push(r); log.append(r); }
+    // 1,000 saved rows plus 101 unsaved: the unsaved sealed segment counts; saved ones are dropped to fit.
+    for (const at of [0, 100, 200, 300]) log.row(at);
+    const held = log.heldSegments();
+    const current = log.segmentCount - 1;
+    assert.ok(held.includes(current));
+    assert.ok(held.filter((s) => s !== current).length <= 4, `held ${held.join(',')}`);
+    assert.ok(held.includes(10), 'the sealed segment with unsaved rows is kept');
+    // A hidden session stays hidden after its file was rewritten and is read again.
+    appendFileSync(path, lines(added));
+    log.markSaved(1_101);
+    log.release();
+    log.reload();
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'only the current buffer after the reload');
+    log.row(0);
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'and reading keeps it that way');
+    log.activate();
+    log.row(0); log.row(150);
+    assert.ok(log.heldSegments().length > 1, 'shown again, it holds older segments');
+  });
+});
+
 test('the diff-version index shows the latest version even when it is in an unloaded segment', () => {
   // A diff section saved in the first segment, re-saved by a row far from it.
   const rows: TranscriptEntry[] = [];

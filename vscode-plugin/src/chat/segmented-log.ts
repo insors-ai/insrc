@@ -59,7 +59,9 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
 
   /** Stream the file, building the table and the index; keep the rows of the last two segments. */
   const restream = (maxRows: number): void => {
+    const visible = cache.visible;
     cache = new SegmentCache(limits);
+    if (!visible) cache.release();
     index = createIndex();
     const tail = new Map<number, TranscriptEntry[]>();
     let n = 0;

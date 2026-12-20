@@ -1,0 +1,882 @@
+{
+  "sourceCommit": "e0b8452d0808a91cff0d7a1c37f749c5701fa160",
+  "coldBuildJob": "da999fdd-9812-40c6-9620-522e903c513a",
+  "enrollmentJob": "3f34586c-1f89-4adb-a6bf-8842609737e4",
+  "qualificationSequence": 20,
+  "runJob": "2b3223ca-3e42-4343-bb83-5e96be236f6c",
+  "comparison": {
+    "scopeMsBefore": 153861,
+    "scopeMsAfter": 81256,
+    "commonCases": 10,
+    "commonCaseElapsedMsBefore": 71600,
+    "commonCaseElapsedMsAfter": 16847
+  },
+  "completedCaseCalls": 63,
+  "requiredCaseCount": 70,
+  "nodeTimings": [
+    {
+      "phase": "initial-verification",
+      "elapsedMs": 36555,
+      "completed": true
+    },
+    {
+      "phase": "protected-scope",
+      "elapsedMs": 81256,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-f86633a4787780f2f08b",
+      "elapsedMs": 61416,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-f86633a4787780f2f08b",
+      "elapsedMs": 1058,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "duckdb-f65cf7c6db6f92ce0d25",
+      "elapsedMs": 181,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "duckdb-f65cf7c6db6f92ce0d25",
+      "elapsedMs": 2329,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "lance-df7be0a874115528009f",
+      "elapsedMs": 382,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "lance-df7be0a874115528009f",
+      "elapsedMs": 4421,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "onnx-load-c53d8ae1bceca9b17655",
+      "elapsedMs": 219,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "onnx-load-c53d8ae1bceca9b17655",
+      "elapsedMs": 1359,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "canvas-aacd36701137820633d4",
+      "elapsedMs": 173,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "canvas-aacd36701137820633d4",
+      "elapsedMs": 1270,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "watcher-8a884df83fde296ae101",
+      "elapsedMs": 161,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "watcher-8a884df83fde296ae101",
+      "elapsedMs": 975,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "esbuild-df129082b06bc62399b9",
+      "elapsedMs": 159,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "esbuild-df129082b06bc62399b9",
+      "elapsedMs": 1086,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "flock-275d59b2763e2fe9e0a3",
+      "elapsedMs": 154,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "flock-275d59b2763e2fe9e0a3",
+      "elapsedMs": 906,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "credential-83d085a2ce5b6c9dc400",
+      "elapsedMs": 158,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "credential-83d085a2ce5b6c9dc400",
+      "elapsedMs": 2293,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "lmdb-2970f75836837e9c8808",
+      "elapsedMs": 172,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "lmdb-2970f75836837e9c8808",
+      "elapsedMs": 1150,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "msgpackr-ebfddc9091de0f321c14",
+      "elapsedMs": 171,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "msgpackr-ebfddc9091de0f321c14",
+      "elapsedMs": 928,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "onnx-load-acad2093c5ea756b1d0b",
+      "elapsedMs": 152,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "onnx-load-acad2093c5ea756b1d0b",
+      "elapsedMs": 1000,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "oracle-load-59b56c252a233621b89f",
+      "elapsedMs": 159,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "oracle-load-59b56c252a233621b89f",
+      "elapsedMs": 1219,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "sharp-4ace3cf0b3b4fedf0f5e",
+      "elapsedMs": 149,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "sharp-4ace3cf0b3b4fedf0f5e",
+      "elapsedMs": 2135,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-core-d264099f116ed89ff2fc",
+      "elapsedMs": 169,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-core-d264099f116ed89ff2fc",
+      "elapsedMs": 903,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-6aafc911bb45b76e94aa",
+      "elapsedMs": 168,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-6aafc911bb45b76e94aa",
+      "elapsedMs": 953,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-910d174738c93a0b89b7",
+      "elapsedMs": 164,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-910d174738c93a0b89b7",
+      "elapsedMs": 966,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-9afb6a4d91415177252f",
+      "elapsedMs": 162,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-9afb6a4d91415177252f",
+      "elapsedMs": 894,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-ac60ae327ad341577e60",
+      "elapsedMs": 163,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-ac60ae327ad341577e60",
+      "elapsedMs": 942,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-ddccdadfd5114205eba1",
+      "elapsedMs": 159,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-ddccdadfd5114205eba1",
+      "elapsedMs": 903,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-6c431abb5adf5e372ded",
+      "elapsedMs": 157,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-6c431abb5adf5e372ded",
+      "elapsedMs": 964,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-b209b50e81df0b63b638",
+      "elapsedMs": 166,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-b209b50e81df0b63b638",
+      "elapsedMs": 1028,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-d0981c0342c042874cfe",
+      "elapsedMs": 165,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-d0981c0342c042874cfe",
+      "elapsedMs": 947,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-d9e49b50cfb2b2a88daf",
+      "elapsedMs": 169,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-d9e49b50cfb2b2a88daf",
+      "elapsedMs": 926,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-34620feadbbf0d3c840a",
+      "elapsedMs": 171,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-34620feadbbf0d3c840a",
+      "elapsedMs": 940,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-f11ffdfcaa89202c0949",
+      "elapsedMs": 168,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-f11ffdfcaa89202c0949",
+      "elapsedMs": 932,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-d1919254e637468decf4",
+      "elapsedMs": 158,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-d1919254e637468decf4",
+      "elapsedMs": 925,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-f55748093d7816905f68",
+      "elapsedMs": 162,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-f55748093d7816905f68",
+      "elapsedMs": 959,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "parser-efe953bb68ea523267d0",
+      "elapsedMs": 167,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "parser-efe953bb68ea523267d0",
+      "elapsedMs": 945,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-fa6b697874ae15fcffb6",
+      "elapsedMs": 165,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-fa6b697874ae15fcffb6",
+      "elapsedMs": 828,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-7c86b7bc92e107f883dd",
+      "elapsedMs": 167,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-7c86b7bc92e107f883dd",
+      "elapsedMs": 1069,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "shared-library-load-57dbd8c9982c005817dd",
+      "elapsedMs": 154,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "shared-library-load-57dbd8c9982c005817dd",
+      "elapsedMs": 994,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "esbuild-binary-2d4f35b1b7b9c0d1e433",
+      "elapsedMs": 158,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "esbuild-binary-2d4f35b1b7b9c0d1e433",
+      "elapsedMs": 846,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "shared-library-load-579e98e9f1952c64ba71",
+      "elapsedMs": 151,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "shared-library-load-579e98e9f1952c64ba71",
+      "elapsedMs": 878,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-4abe59c519072683add3",
+      "elapsedMs": 154,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-4abe59c519072683add3",
+      "elapsedMs": 1725,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "shared-library-load-30727b58f8569b3a09ba",
+      "elapsedMs": 176,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "shared-library-load-30727b58f8569b3a09ba",
+      "elapsedMs": 983,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "shared-library-load-0043dbf78b07331acfa2",
+      "elapsedMs": 165,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "shared-library-load-0043dbf78b07331acfa2",
+      "elapsedMs": 956,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-c074c67e6dfb5b51bcf2",
+      "elapsedMs": 164,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-c074c67e6dfb5b51bcf2",
+      "elapsedMs": 897,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-bc3f5f3635b317f2a045",
+      "elapsedMs": 156,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-bc3f5f3635b317f2a045",
+      "elapsedMs": 1989,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-c931a44deeebcf8acf60",
+      "elapsedMs": 161,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-c931a44deeebcf8acf60",
+      "elapsedMs": 942,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-09fe1810bdf5059b138c",
+      "elapsedMs": 177,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-09fe1810bdf5059b138c",
+      "elapsedMs": 880,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-23f679786155388ddcc4",
+      "elapsedMs": 171,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-23f679786155388ddcc4",
+      "elapsedMs": 852,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-de6e9db9a4a508cf0000",
+      "elapsedMs": 170,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-de6e9db9a4a508cf0000",
+      "elapsedMs": 841,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-0337de724562d9cbf635",
+      "elapsedMs": 171,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-0337de724562d9cbf635",
+      "elapsedMs": 868,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-08c934afbbe0f6afdf95",
+      "elapsedMs": 169,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-08c934afbbe0f6afdf95",
+      "elapsedMs": 950,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-2b67c4424e68144a4c22",
+      "elapsedMs": 157,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-2b67c4424e68144a4c22",
+      "elapsedMs": 778,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "esbuild-binary-090eda26e41ef7826481",
+      "elapsedMs": 161,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "esbuild-binary-090eda26e41ef7826481",
+      "elapsedMs": 847,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-77b4558672a20a4ecb51",
+      "elapsedMs": 153,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-77b4558672a20a4ecb51",
+      "elapsedMs": 774,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-9928c28b107a5b0f75a9",
+      "elapsedMs": 163,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-9928c28b107a5b0f75a9",
+      "elapsedMs": 949,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "shared-library-load-ca1623bfe9e1481b2844",
+      "elapsedMs": 163,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "shared-library-load-ca1623bfe9e1481b2844",
+      "elapsedMs": 993,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "shared-library-load-6041f805d98dac407bc6",
+      "elapsedMs": 163,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "shared-library-load-6041f805d98dac407bc6",
+      "elapsedMs": 974,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-cdd37068e2481604fe0e",
+      "elapsedMs": 165,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-cdd37068e2481604fe0e",
+      "elapsedMs": 844,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-426bef3b271bc84f794f",
+      "elapsedMs": 171,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-426bef3b271bc84f794f",
+      "elapsedMs": 744,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-2e7010adc409e0ca74b1",
+      "elapsedMs": 159,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-2e7010adc409e0ca74b1",
+      "elapsedMs": 784,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-a89eadf5149995302553",
+      "elapsedMs": 163,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-a89eadf5149995302553",
+      "elapsedMs": 793,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-74f2bf992f2aacb8681a",
+      "elapsedMs": 163,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-74f2bf992f2aacb8681a",
+      "elapsedMs": 846,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-ee33d9d1e3155af8db2f",
+      "elapsedMs": 174,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-ee33d9d1e3155af8db2f",
+      "elapsedMs": 830,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-6d6aa2d068e4562eb072",
+      "elapsedMs": 168,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-6d6aa2d068e4562eb072",
+      "elapsedMs": 826,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-2cf9aa6c6ed2111c6efe",
+      "elapsedMs": 168,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-2cf9aa6c6ed2111c6efe",
+      "elapsedMs": 786,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-0d937fcfed9d9e44dd19",
+      "elapsedMs": 162,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-0d937fcfed9d9e44dd19",
+      "elapsedMs": 786,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-d7ebc44bbd11a86a0926",
+      "elapsedMs": 158,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-d7ebc44bbd11a86a0926",
+      "elapsedMs": 756,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-ce7753229bd20a2c1457",
+      "elapsedMs": 161,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-ce7753229bd20a2c1457",
+      "elapsedMs": 782,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-4061302877831dd9eae4",
+      "elapsedMs": 154,
+      "completed": true
+    },
+    {
+      "phase": "native-case",
+      "caseId": "addon-load-4061302877831dd9eae4",
+      "elapsedMs": 737,
+      "completed": true
+    },
+    {
+      "phase": "case-recheck",
+      "caseId": "addon-load-b696918be8057e3ae541",
+      "elapsedMs": 9,
+      "completed": false
+    },
+    {
+      "phase": "actor-closure",
+      "elapsedMs": 55,
+      "completed": true
+    },
+    {
+      "phase": "final-verification",
+      "elapsedMs": 16,
+      "completed": false
+    }
+  ],
+  "supervisorTimings": {
+    "control-stage": {
+      "count": 1,
+      "totalMs": 3320,
+      "maxMs": 3320
+    },
+    "request-wait-open": {
+      "count": 1,
+      "totalMs": 42939,
+      "maxMs": 42939
+    },
+    "scope-open": {
+      "count": 1,
+      "totalMs": 76969,
+      "maxMs": 76969
+    },
+    "request-wait-recheck": {
+      "count": 63,
+      "totalMs": 71832,
+      "maxMs": 61453
+    },
+    "scope-recheck": {
+      "count": 63,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "request-wait-case": {
+      "count": 63,
+      "totalMs": 1,
+      "maxMs": 1
+    },
+    "native-case": {
+      "count": 63,
+      "totalMs": 67510,
+      "maxMs": 4420
+    },
+    "actor-closure": {
+      "count": 1,
+      "totalMs": 11,
+      "maxMs": 11
+    },
+    "request-wait-close-actors": {
+      "count": 1,
+      "totalMs": 9,
+      "maxMs": 9
+    },
+    "request-wait-settle": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "request-wait-eof": {
+      "count": 1,
+      "totalMs": 24,
+      "maxMs": 24
+    },
+    "request-wait-confirm-export-authority": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "settlement": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "totalMs": 265537
+  },
+  "worker": {
+    "workerStatus": 256,
+    "channelState": "actors-closed",
+    "errors": [
+      {
+        "type": "WslAdmissionError",
+        "message": "WSL admission refused: trust"
+      }
+    ],
+    "workerFinishedAt": 1797754843418
+  },
+  "settlementReached": false,
+  "exportsProduced": false,
+  "comparisonLimits": "Each live sample is a single run. The optimized run used a freshly enrolled persistent Windows bootstrap location after the temporary copy disappeared."
+}

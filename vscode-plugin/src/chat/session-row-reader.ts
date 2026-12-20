@@ -29,6 +29,8 @@ export interface RowScan {
   readonly bytes: number;
   /** An incomplete or damaged last line was left out. */
   readonly torn: boolean;
+  /** Where the last row delivered sits; undefined when there was none. */
+  readonly last?: RowPosition | undefined;
 }
 
 export interface RowScanOptions {
@@ -108,6 +110,7 @@ export function scanRows(
   options: RowScanOptions = {},
 ): RowScan {
   let rows = 0;
+  let last: RowPosition | undefined;
   let bad: { at: RowPosition; lineNumber: number } | undefined; // the last complete line, when not JSON
   const scan = eachLine(read, fromByte, (bytes, at, lineNumber) => {
     // A bad line is torn only when it is the last complete one; another line after it makes it a skipped middle line.
@@ -121,9 +124,10 @@ export function scanRows(
     }
     // Multiplicity is kept: two identical rows are two rows, in file order.
     rows++;
+    last = at;
     onRow(row, at);
   }, options);
-  return { rows, bytes: bad?.at.byte ?? scan.end, torn: bad !== undefined || scan.tail > 0 };
+  return { rows, bytes: bad?.at.byte ?? scan.end, torn: bad !== undefined || scan.tail > 0, last };
 }
 
 /**

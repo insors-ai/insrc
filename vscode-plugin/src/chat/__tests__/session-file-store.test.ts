@@ -109,7 +109,8 @@ test('a save of a session with new rows appends exactly those rows to the rows f
   assert.equal('transcript' in head, false, 'the head holds no transcript');
   // The cost of the save does not depend on the rows already stored.
   const small = measure(10);
-  assert.ok(Math.abs(big.bytes - small.bytes) <= 4, `1,000 stored rows: ${big.bytes} bytes; 10 stored rows: ${small.bytes} bytes`);
+  // The head records how many rows and bytes the file holds: a digit more for each tenfold, nothing else.
+  assert.ok(Math.abs(big.bytes - small.bytes) <= 12, `1,000 stored rows: ${big.bytes} bytes; 10 stored rows: ${small.bytes} bytes`);
   assert.ok(big.bytes < 1000, `a save of one row wrote ${big.bytes} bytes`);
 });
 

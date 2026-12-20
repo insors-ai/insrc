@@ -130,7 +130,8 @@ test('torn and damaged lines are handled as before', () => {
     const looked = readRows(nodeSessionFilesFs, viewed, undefined, false);
     assert.deepEqual(looked.rows, fixed.rows);
     assert.equal(readFileSync(viewed, 'utf8'), torn, 'repair off: the file is left as it is');
-    assert.deepEqual(readRows(nodeSessionFilesFs, join(dir, 'missing.rows')), { rows: [], bytes: 0, parsed: 0, torn: false });
+    const missing = readRows(nodeSessionFilesFs, join(dir, 'missing.rows'));
+    assert.deepEqual([missing.rows, missing.bytes, missing.parsed, missing.last], [[], 0, 0, undefined]);
   });
 });
 

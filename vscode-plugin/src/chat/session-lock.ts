@@ -375,7 +375,7 @@ export function defaultProcessStartTime(pid: number): number | undefined {
   }
 }
 
-const lockFileName = (sessionId: string): string => `${sessionId.replace(/[^A-Za-z0-9_-]/g, '_')}.lock`;
+export const lockFileName = (sessionId: string): string => `${sessionId.replace(/[^A-Za-z0-9_-]/g, '_')}.lock`;
 
 
 export function parseRecord(text: string): LockFileRecord | undefined {

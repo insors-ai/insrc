@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn,spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
-import { existsSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync } from 'node:fs';
+import { existsSync,mkdtempSync,mkdirSync,readFileSync,readdirSync,lstatSync,linkSync,rmSync,writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname,join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,10 +28,10 @@ if(process.env['INSRC_QA_OFFLINE_NAMESPACE']!=='1'){
 async function cold(point:string){
   const markerRoot=mkdtempSync(join(tmpdir(),'qa-offline-crash-')),marker=join(markerRoot,'reached.json');
   const child=spawn(process.execPath,['--import','tsx',join(here,'qa-offline-crash-child.ts'),point,marker],{stdio:['ignore','pipe','pipe']}),closed=once(child,'close');let stderr='';child.stderr!.on('data',s=>stderr+=s);
-  let evidence:{root:string;input:{insrcHome:string;workspaceRoot:string;globalStorageRoot:string};generationId:string;migrationId:string;source:string}|undefined;
+  let evidence:{root:string;input:{insrcHome:string;workspaceRoot:string;globalStorageRoot:string};generationId:string;migrationId:string;source:string;reached:string}|undefined;
   try{
     const until=Date.now()+20000;while(!existsSync(marker)){if(child.exitCode!==null||Date.now()>until)throw Error('owned actor did not reach '+point+': '+stderr);await new Promise(r=>setTimeout(r,10));}
-    evidence=JSON.parse(readFileSync(marker,'utf8'));assert.ok(evidence);
+    evidence=JSON.parse(readFileSync(marker,'utf8'));assert.ok(evidence);assert.equal(evidence.reached,point);
     assert.equal(child.kill('SIGKILL'),true);await closed;
     assert.equal(observeProcess(child.pid!).kind,'absent','kernel closure is observed before cold reconciliation');
     const scope=captureQaGenerationScope(evidence.input),paths=qaGenerationPaths(scope,evidence.generationId);
@@ -39,9 +39,24 @@ async function cold(point:string){
   }catch(error){if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');await closed;}if(evidence)rmSync(evidence.root,{recursive:true,force:true});rmSync(markerRoot,{recursive:true,force:true});throw error;}
 }
 test(titles[0]!,async()=>{
-  for(const point of ['source-retired','journal-synced','pointer-published','destination-published']){
+  const ioPoints=['temp-created','temp-partial','temp-synced','linked','temp-unlinked','directory-synced'];
+  for(const point of ['source-retired','journal-synced','pointer-published','destination-published',...['journal.retired.json','journal.published.json','pointer'].flatMap(name=>ioPoints.map(phase=>name+':'+phase))]){
     const f=await cold(point);try{
+      let partial:{path:string;bytes:Buffer}|undefined;
+      if(point.includes(':')){
+        const [name,phase]=point.split(':'),final=name==='pointer'?f.paths.activePointer:join(f.paths.chatHome,'migration',name!);
+        if(['temp-created','temp-partial','temp-synced'].includes(phase!)){
+          assert.equal(existsSync(final),false,'an incomplete private write has no authoritative filename');
+          const pending=readdirSync(dirname(final)).find(n=>n.startsWith('.'+final.split('/').pop()+'.')&&n.endsWith('.pending'));assert.ok(pending);
+          partial={path:join(dirname(final),pending),bytes:readFileSync(join(dirname(final),pending))};
+          if(phase==='temp-created')assert.equal(partial.bytes.length,0);
+          if(phase==='temp-partial'){assert.ok(partial.bytes.length>0);assert.throws(()=>JSON.parse(partial!.bytes.toString('utf8')),'actual incomplete JSON bytes were reached');}
+        }
+        if(phase==='linked')assert.equal(lstatSync(final).nlink,2,'the actual atomic-link crash window was reached');
+      }
       const result=await reconcileQaOfflineGeneration(f.scope,f.generationId,'resume',{expectedMigrationId:f.migrationId});assert.deepEqual(result,{state:'published',migrationId:f.migrationId,generationId:f.generationId});
+      if(partial)assert.deepEqual(readFileSync(partial.path),partial.bytes,'independent partial metadata remains retained evidence');
+      assert.equal(lstatSync(f.paths.activePointer).nlink,1,'matching atomic temporary aliases are completed without discarding authoritative bytes');
       assert.deepEqual(await reconcileQaOfflineGeneration(f.scope,f.generationId,'resume'),result,'same journal is idempotent');
       const db=new DatabaseSync(f.source,{readOnly:true});try{assert.ok(readQaSourceRetirement(db));assert.equal(db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'],'3');}finally{db.close();}
       // Real native session writes after publication survive missing-pointer
@@ -72,6 +87,14 @@ test('shared source profiles retain read-only custody without assigning historic
   }finally{f.close();}
 });
 test(titles[1]!,async()=>{
+  for(const phase of ['temp-created','temp-partial','temp-synced','linked','temp-unlinked','directory-synced']){
+    const interrupted=await cold('journal.aborted.json:'+phase);try{
+      const result=await reconcileQaOfflineGeneration(interrupted.scope,interrupted.generationId,'abort');assert.equal(result.state,'aborted');
+      assert.equal(lstatSync(join(interrupted.paths.chatHome,'migration','journal.aborted.json')).nlink,1);
+      assert.deepEqual(await reconcileQaOfflineGeneration(interrupted.scope,interrupted.generationId,'abort'),result);
+      assert.equal(existsSync(interrupted.paths.activePointer),false);
+    }finally{interrupted.close();}
+  }
   const first=await cold('stage-synced');try{
     const filesBefore=readFileSync(join(first.paths.chatHome,'migration','source-snapshot.json'));
     await assert.rejects(reconcileQaOfflineGeneration(first.scope,first.generationId,'abort',{expectedMigrationId:randomUUID()}),/requested-migration-identity/);
@@ -83,7 +106,7 @@ test(titles[1]!,async()=>{
     await assert.rejects(reconcileQaOfflineGeneration(first.scope,first.generationId,'abort'),/destination-file-used/,'repeat abort must reprove absence of file-only use');
     assert.equal(existsSync(join(first.paths.workspaceSessions,'after-abort.head.json')),true);
   }finally{first.close();}
-  for(const mode of ['used','retired-used','file-used','profile-file-used','temp-file-used','retired-file-used','advanced','published'] as const){
+  for(const mode of ['used','retired-used','file-used','profile-file-used','temp-file-used','retired-file-used','metadata-link','retired-metadata-conflict','advanced','published'] as const){
     const f=await qaOfflineFixture();try{
       if(mode==='published')await publishQaGeneration(f.stage,f.snapshot,f.aliases);
       else await assert.rejects(publishQaGeneration(f.stage,f.snapshot,f.aliases,{checkpoint(point){if(point===(mode.startsWith('retired-')?'source-retired':'stage-synced'))throw Error('owned pause');}}),/owned pause/);
@@ -98,15 +121,22 @@ test(titles[1]!,async()=>{
         newFile=join(root,'file-only-draft.head.json');newBytes=readFileSync(newFile);
         const db=new DatabaseSync(f.paths.queuePath,{readOnly:true});try{assert.equal(db.prepare("SELECT value FROM meta WHERE key='qa_generation_used'").get(),undefined,'the refusal cannot rely on a future use marker');assert.equal(db.prepare('SELECT COUNT(*) n FROM messages').get()?.['n'],2,'all SQL message rows remain the original imported rows');}finally{db.close();}
       }
+      if(mode==='metadata-link'){
+        newFile=join(f.root,'unknown-metadata-alias');linkSync(join(f.paths.chatHome,'migration','journal.staged.json'),newFile);newBytes=readFileSync(newFile);
+      }
+      if(mode==='retired-metadata-conflict'){
+        const retired=JSON.parse(readFileSync(join(f.paths.chatHome,'migration','journal.retired.json'),'utf8'));
+        newFile=join(f.paths.chatHome,'migration','journal.published.json');newBytes=Buffer.from(JSON.stringify({...retired,migrationId:randomUUID(),stage:'published',publicationReceipt:'a'.repeat(64)}));writeFileSync(newFile,newBytes);
+      }
       if(mode==='temp-file-used'){newFile=join(f.paths.workspaceSessions,'pending-draft.head.json.tmp');newBytes=Buffer.from('retained partial draft bytes');writeFileSync(newFile,newBytes);}
       if(mode==='advanced')f.prepared.run('advanced source text');
       if(mode==='used'||mode==='retired-used'){
         const queue=createChatQueueStore({path:f.paths.queuePath,mode:'session-leases',qa:{},now:()=>1000,pluginVersion:'native-unused-test',storageRegistration:createQaStorageRegistration({...f.input,generation:f.stage.generation}),openDatabase(path){const db=new DatabaseSync(path);registerQaGenerationStagingWriter(db as unknown as SqliteDatabase,f.stage.generation);return db as unknown as SqliteDatabase;}});
         try{assert.ok(queue.enqueue({key:'fresh::new',sessionId:'fresh',turnId:'new',windowKey:'A',origin:'typed',text:'keep destination write',attachments:[]}).ok);}finally{queue.close();}
       }
-      await assert.rejects(reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,mode.startsWith('retired-')?'resume':'abort'),/used|advanced|forward-recovery/);
+      await assert.rejects(reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,mode.startsWith('retired-')?'resume':'abort'),/used|advanced|forward-recovery|unknown-links|conflicting-durable-record/);
       if(mode==='used'||mode==='retired-used'){const db=new DatabaseSync(f.paths.queuePath,{readOnly:true});try{assert.equal(db.prepare("SELECT text FROM messages WHERE key='fresh::new'").get()?.['text'],'keep destination write');}finally{db.close();}}
-      if(newFile){assert.deepEqual(readFileSync(newFile),newBytes,'refusal preserves file-only destination writes');assert.equal(existsSync(join(f.paths.chatHome,'migration','journal.aborted.json')),false);}
+      if(newFile){assert.deepEqual(readFileSync(newFile),newBytes,'refusal preserves destination bytes');assert.equal(existsSync(join(f.paths.chatHome,'migration','journal.aborted.json')),false);}
       assert.equal(existsSync(join(f.paths.chatHome,'migration','source-snapshot.json')),true);
     }finally{f.close();}
   }

@@ -44,7 +44,7 @@ export async function startQaOfflineMigration(scope:QaGenerationScope,migrationI
   try{
     for(const source of sourceScopes){if(readQaGenerationScope(source).insrcHome!==native.insrcHome)return refuse('source homes need separate verified maintenance ownership');preflight(source);}
     const root=join(native.insrcHome,'chat-migrations',native.repoKey,migrationId);const stat=fstatSync(files.directory(root,true),{bigint:true});if(!process.getuid||stat.uid!==BigInt(process.getuid())||stat.mode&0o077n)return refuse('private operation directory required');
-    files.write(join(root,'operation.json'),Buffer.from(JSON.stringify({version:1,migrationId,generationId,scope:native,sourceScopes:offlineSources(scope,sourceScopes),helperHash:hash(readFileSync(self()))})));
+    files.writeAtomic(join(root,'operation.json'),Buffer.from(JSON.stringify({version:1,migrationId,generationId,scope:native,sourceScopes:offlineSources(scope,sourceScopes),helperHash:hash(readFileSync(self()))})));
     const snapshot=await captureQaLegacySnapshot(scope,migrationId,{sourceScopes}),stage=await stageQaGeneration(scope,generationId,snapshot);
     await installQaImportedExecutionGuards(stage);const aliases=await prepareQaAttachmentAliases(stage);
     await publishQaGeneration(stage,snapshot,aliases,{admission,sourceScopes});return {state:'published',migrationId,generationId};

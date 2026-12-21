@@ -1,13 +1,16 @@
 /** Private descriptor-bound chat migration IO; callers still verify native scope. */
-import { closeSync, constants, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, opendirSync, readSync, writeSync } from 'node:fs';
+import { closeSync, constants, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, opendirSync, readSync, writeSync, linkSync, unlinkSync } from 'node:fs';
 import type { BigIntStats } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { dirname } from 'node:path';
-import { assertQaGenerationPath } from './qa-generation-paths.js';
+import { createHash, randomUUID } from 'node:crypto';
+import { dirname, basename, join } from 'node:path';
+import { assertQaGenerationPath, qaGenerationId } from './qa-generation-paths.js';
 const same = (a: BigIntStats, b: BigIntStats) => a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
 /** Descriptor-pinned ancestor traversal follows the existing native enrollment
  * and source-installation pattern, without coupling to those lifecycle stores. */
+export type QaAtomicFilePoint = 'temp-created' | 'temp-partial' | 'temp-synced' | 'linked' | 'temp-unlinked' | 'directory-synced';
+export interface QaAtomicFileEvent {readonly path:string;readonly point:QaAtomicFilePoint}
 export class QaNativeFiles {
+  constructor(private readonly atomicCheckpoint?:((event:QaAtomicFileEvent)=>void)|undefined){}
   private readonly dirs = new Map<string, { fd: number; stat: BigIntStats }>();
   directory(path: string, create = false): number {
     assertQaGenerationPath(path);
@@ -85,6 +88,47 @@ export class QaNativeFiles {
     try { let at = 0; while (at < bytes.length) at += writeSync(fd, bytes, at, bytes.length - at); fsyncSync(fd); }
     finally { closeSync(fd); }
     fsyncSync(this.directory(dirname(path))); this.check();
+  }
+  /** Publish only complete, synced metadata under its authoritative name.
+   * Failed independent temporaries remain evidence; existing names never change. */
+  writeAtomic(path:string,bytes:Uint8Array):void {
+    if(bytes.byteLength>1024*1024)throw Error('atomic-metadata-capacity');
+    const temp=join(dirname(path),'.'+basename(path)+'.'+randomUUID()+'.pending');
+    const checkpoint=(point:QaAtomicFilePoint)=>this.atomicCheckpoint?.({path,point});
+    const fd=openSync(this.path(temp),constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW|constants.O_WRONLY,0o600);
+    try{
+      checkpoint('temp-created');let at=0;
+      while(at<bytes.length){const amount=at===0&&bytes.length>1?Math.floor(bytes.length/2):Math.min(65536,bytes.length-at);const n=writeSync(fd,bytes,at,amount);if(n<=0)throw Error('atomic-write-stalled');at+=n;if(at<bytes.length)checkpoint('temp-partial');}
+      fsyncSync(fd);checkpoint('temp-synced');this.check();
+      linkSync(this.path(temp),this.path(path));checkpoint('linked');
+      unlinkSync(this.path(temp));checkpoint('temp-unlinked');
+      fsyncSync(this.directory(dirname(path)));this.check();checkpoint('directory-synced');
+    }finally{closeSync(fd);}
+  }
+  /** Finish a crash after atomic link but before temporary-name retirement.
+   * Only same-inode, exact-byte protocol aliases may be unlinked. Independent
+   * partial temporaries and unknown hardlinks remain untouched. */
+  completeAtomicWrite(path:string,bytes:Uint8Array):void {
+    if(bytes.byteLength>1024*1024)throw Error('atomic-metadata-capacity');
+    const fd=openSync(this.path(path),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+    try{
+      const before=fstatSync(fd,{bigint:true});
+      if(!before.isFile()||!process.getuid||before.uid!==BigInt(process.getuid())||before.nlink<1n||before.size!==BigInt(bytes.length))throw Error('atomic-custody-changed');
+      const contents=Buffer.alloc(bytes.length);let at=0;while(at<contents.length){const n=readSync(fd,contents,at,contents.length-at,at);if(!n)throw Error('atomic-custody-truncated');at+=n;}
+      if(!contents.equals(Buffer.from(bytes))||!same(before,fstatSync(fd,{bigint:true})))throw Error('atomic-custody-changed');
+      const prefix='.'+basename(path)+'.',aliases:string[]=[];
+      if(before.nlink>1n)for(const name of this.names(dirname(path))){
+        if(!name.startsWith(prefix)||!name.endsWith('.pending')||!qaGenerationId(name.slice(prefix.length,-'.pending'.length)))continue;
+        const alias=join(dirname(path),name),stat=lstatSync(this.path(alias),{bigint:true});
+        if(stat.isFile()&&stat.dev===before.dev&&stat.ino===before.ino)aliases.push(alias);
+      }
+      if(before.nlink!==BigInt(aliases.length+1))throw Error('atomic-custody-has-unknown-links');
+      const named=lstatSync(this.path(path),{bigint:true});if(named.dev!==before.dev||named.ino!==before.ino||!same(before,fstatSync(fd,{bigint:true})))throw Error('atomic-custody-changed');
+      for(const alias of aliases){const stat=lstatSync(this.path(alias),{bigint:true});if(!stat.isFile()||stat.dev!==before.dev||stat.ino!==before.ino)throw Error('atomic-alias-changed');unlinkSync(this.path(alias));}
+      const after=fstatSync(fd,{bigint:true}),final=lstatSync(this.path(path),{bigint:true});
+      if(after.nlink!==1n||after.size!==before.size||after.mtimeNs!==before.mtimeNs||final.dev!==after.dev||final.ino!==after.ino)throw Error('atomic-custody-changed');
+      fsyncSync(fd);fsyncSync(this.directory(dirname(path)));this.check();
+    }finally{closeSync(fd);}
   }
   copyExclusive(source: string, destination: string): { hash: string; bytes: number } {
     const input = openSync(this.path(source), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);

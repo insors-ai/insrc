@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797852966146-rj5ix9",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-21T11:37:15.064Z",
+    "epicCreatedAt": "2026-12-21T11:11:58.833Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 68627,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "700d3081a7d6399d",
+    "epicSlug": "resume-dev-predecessor-retirement-after-successor",
+    "storyId": "s1",
+    "lldRunId": "wf-1797851723995-v5xn8q",
+    "lldEffectiveHash": "18adf280d5fb44442bd0bdfac40a9c7b0c492cf8bf9a82d1ebf7bf522d819220",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1672954cc248b11aa8bae788eb4c29b1a2dd494bc70eb5af756a4319cdbce451",
+        "at": "2026-12-21T11:37:15.148Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T11:45:50.667Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "a3cd0566f38e2c8c62114fdd74d54130e6e51132"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Verify the current committed successor before resuming pending POSIX dev retirement. Keep the original cutover proof and existing deletion checks. Prove recovery with focused installer fixtures for a managed restart, interrupted cleanup and conflicting readiness."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Verify successor readiness before resuming retirement",
+        "summary": "Update the retirement owner to authenticate the committed successor after a relaunch and guard the existing cleanup phases with the same current instance proof.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c6"
+        ],
+        "acceptanceChecks": [
+          "Retain the historical cutover record and the same-instance path. Admit a different live instance only when the current owned socket, authenticated READY reply, private activation record and start or restart intent match the exact committed successor, inventory and installation.",
+          "Pin the validated instance for one attempt. Recheck readiness at phase boundaries and verify the pinned identity, socket, controller selection, alias and checkpoint under controller ownership before structural changes. Recheck before the bounded file-removal pass after scanning quarantine.",
+          "Keep predecessor actor closure, directory and tree identity, deadline and metadata archival. Return pending on conflicting, stale or changed proof. Exercise missing or mismatched admission, changed endpoint or daemon, and the existing original-instance and actor checks in the focused dev-cutover fixture.",
+          "Retain the existing terminal and retry entry points and persisted layouts. Keep the fix within predecessor retirement and its surrounding tests."
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Retirement rejects conflicting or changing successor readiness"
+          },
+          {
+            "level": "integration",
+            "name": "Original cutover instance retirement preserves predecessor actor and metadata checks"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Prove retirement recovery on a managed restart",
+        "summary": "Exercise the positive relaunch through the installed lifecycle fixture and verify resumption from the existing retirement checkpoints.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7"
+        ],
+        "acceptanceChecks": [
+          "Build on the installed dev-cutover fixture using an owned home. Commit a timestamped successor, keep a predecessor retirement pending, and perform the managed graceful stop and start of the same successor. Prove the new live instance and selected binding before calling retirement through the existing API.",
+          "Verify removal of the recorded predecessor, preserved Git and scratch evidence, and unchanged successor selection. Confirm the original cutover proof is unchanged and the harness closes every owned actor.",
+          "Use owned fixtures to resume pending, moving and deleting checkpoints after a verified relaunch. Assert that invalid or edited contents remain protected and repeat successful retirement idempotently.",
+          "Run the surrounding Node 22 installer tests and typecheck. Retain disposition, actor closure and stable evidence paths for the hosted tests."
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Retirement resumes after an authenticated restart of the selected successor"
+          },
+          {
+            "level": "integration",
+            "name": "Interrupted predecessor retirement resumes safely after a verified relaunch"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Retirement resumes after an authenticated restart of the selected successor",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Retirement rejects conflicting or changing successor readiness",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Interrupted predecessor retirement resumes safely after a verified relaunch",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Original cutover instance retirement preserves predecessor actor and metadata checks",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "The approved ISSUE and LLD anchor a standalone bug fix.",
+      "storiesCovered": [],
+      "findings": "Reuse the existing installer retirement and activation contracts.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/resume-dev-predecessor-retirement-after-successor-E20261221700d3081/S001/LLD.md#2-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/resume-dev-predecessor-retirement-after-successor-E20261221700d3081/S001/LLD.md#5-error-paths"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/resume-dev-predecessor-retirement-after-successor-E20261221700d3081/S001/LLD.md#3-data-model-changes"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/resume-dev-predecessor-retirement-after-successor-E20261221700d3081/S001/LLD.md#6-test-strategy"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/resume-dev-predecessor-retirement-after-successor-E20261221700d3081/S001/LLD.md#7-migration"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/__tests__/dev-cutover.test.ts:144-234"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/__tests__/installed-dev-cutover.test.ts"
+    }
+  ]
+}

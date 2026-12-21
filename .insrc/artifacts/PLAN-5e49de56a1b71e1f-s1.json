@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1797830291657-tm8oee",
+    "runId": "wf-1797845416801-xi319x",
     "repoPath": "/Users/subhagho/work/projects/insors/insrc",
-    "createdAt": "2026-12-21T05:19:47.540Z",
+    "createdAt": "2026-12-21T09:31:27.518Z",
     "epicCreatedAt": "2026-12-20T09:53:42.313Z",
     "standalone": true,
     "attribution": {
@@ -16,7 +16,7 @@
         }
       ]
     },
-    "elapsedMs": 95599,
+    "elapsedMs": 70334,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "5e49de56a1b71e1f",
@@ -28,9 +28,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "cf0c34cf2103a6e3eb025197d55a0601a2e29d3053cb492ab58917d88466ead6",
-        "at": "2026-12-21T05:19:47.624Z",
+        "number": 2,
+        "contentHash": "20d1b2faa75da3b07ebea3da0a30c55ceae0ad22ee09d95c7c231b11a689e206",
+        "at": "2026-12-21T09:31:27.606Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,27 +39,27 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-21T06:24:31.977Z"
+        "at": "2026-12-21T09:58:31.000Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "c012628eabdea52912e9b14cd8255a2c326fd7a3"
+    "revision": 2,
+    "rangeBase": "240cb63132c2935f24ea0cf80a3990bbf0ccaeb1"
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Optimize published POSIX runtime reads while keeping the complete verification and cleanup proof. Run focused runtime, packaged discovery and JetBrains regressions before staging the isolated macOS candidate. Reuse the same sealed predecessor from the failing run to verify the real upgrade within the existing deadlines."
+      "prose": "Optimize published POSIX runtime reads while keeping complete verification and cleanup proof. Run focused runtime, packaged discovery and JetBrains regressions before staging the isolated macOS candidate. Qualify the packaged upgrade within the existing deadlines using a predecessor installed from the same sealed package and source commit as the failed run."
     },
     "tasks": [
       {
@@ -131,16 +131,17 @@
       {
         "id": "t3",
         "title": "Qualify packaged JetBrains dev upgrade on macOS UTM",
-        "summary": "Stage a sealed successor built from the fix. Keep the exact previously sealed predecessor package and installed manager from the failed macOS run, and rerun only packaged JetBrains dev on the USB-backed UTM guest.",
+        "summary": "Qualify a sealed successor built from the fix on the USB-backed macOS UTM guest. The predecessor may be freshly installed from the same sealed JetBrains 0.5.2 package and exact source commit used in the failed run. Admit the fresh installation by its own verified release, timestamped directory, control inventory and live instance.",
         "size": "M",
         "order": 3,
         "dependsOn": [
           "t2"
         ],
         "acceptanceChecks": [
-          "Record the exact sources, package hashes, pinned runtime, available storage and both VM states. Use the existing approved slow-VM qualification profile and keep OrbStack stopped.",
+          "Verify the predecessor package SHA-256 6d9ecf994b7811fefc51952b37e9f738fca4182be3f046a45204b663a083ef11 and source commit 0cb2cc7c3f44be880b68a91b0f6198c50c23bbc1. Record the exact successor source and package, pinned runtime, available storage and both VM states. Use the existing approved slow-VM qualification profile and keep OrbStack stopped.",
           "Record comparable packaged startup and warm inspection timings with context for the mixed-version controller. Verify that packaged inspection fits the existing 15-second subprocess wait, and that the exact successor offer and native terminal are reached within the existing 30-second discovery deadline.",
-          "Verify consent and TUI in the original terminal, exact predecessor and distinct ready successor through the ordinary gateway, and sealed graceful exit and owned-actor plus transport closure. Preserve failed evidence and withhold passing qualification if any check fails."
+          "Verify terminal consent and TUI in the original native terminals. Observe the exact predecessor through the ordinary gateway and correlate its verified live instance to the graceful exit receipt. Verify a distinct ready successor through the ordinary gateway, its graceful exit receipt, and owned-actor and transport closure.",
+          "Record the newly verified release, directory and native build identities when using a fresh predecessor. Retain failed evidence and the separately sealed native run reports. Withhold qualification when a required check fails."
         ],
         "derivedFrom": [
           "c3",

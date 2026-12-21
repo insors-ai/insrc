@@ -8,7 +8,7 @@
 **LLD run:** `wf-1797827987694-7xfthv`
 **LLD effective hash:** `31f663feaff7...`
 
-Optimize published POSIX runtime reads while keeping the complete verification and cleanup proof. Run focused runtime, packaged discovery and JetBrains regressions before staging the isolated macOS candidate. Reuse the same sealed predecessor from the failing run to verify the real upgrade within the existing deadlines.
+Optimize published POSIX runtime reads while keeping complete verification and cleanup proof. Run focused runtime, packaged discovery and JetBrains regressions before staging the isolated macOS candidate. Qualify the packaged upgrade within the existing deadlines using a predecessor installed from the same sealed package and source commit as the failed run.
 
 ## Contents
 
@@ -25,9 +25,9 @@ Optimize published POSIX runtime reads while keeping the complete verification a
 
 | # | Task | Size | Status | Depends on | Tests | Derived from |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **`t1`** Bound published runtime file verification | M | — | — | unit: Published runtime verification bounds file reads and checks all pinned entries; unit: Verification closes every admitted reader on corruption or cancellation and preserves uncertain closure | [[c1]] [[c2]] [[c6]] [[c7]] |
-| 2 | **`t2`** Validate packaged discovery and the JetBrains deadline | M | — | `t1` | integration: Canonical POSIX installer discovery preserves exact bundle and dev readiness and rejects invalid owner evidence; integration: Runtime publication preserves durable protection, offline reuse and close uncertainty; smoke: JetBrains upgrade discovery preserves the shared deadline, exact selection and terminal admission | [[c1]] [[c2]] [[c3]] [[c8]] |
-| 3 | **`t3`** Qualify packaged JetBrains dev upgrade on macOS UTM | M | — | `t2` | smoke: macOS UTM packaged JetBrains dev install and upgrade after runtime verification change | [[c3]] [[c4]] [[c5]] [[c9]] |
+| 1 | **`t1`** Bound published runtime file verification | M | approved r1 | — | unit: Published runtime verification bounds file reads and checks all pinned entries; unit: Verification closes every admitted reader on corruption or cancellation and preserves uncertain closure | [[c1]] [[c2]] [[c6]] [[c7]] |
+| 2 | **`t2`** Validate packaged discovery and the JetBrains deadline | M | approved r1 | `t1` | integration: Canonical POSIX installer discovery preserves exact bundle and dev readiness and rejects invalid owner evidence; integration: Runtime publication preserves durable protection, offline reuse and close uncertainty; smoke: JetBrains upgrade discovery preserves the shared deadline, exact selection and terminal admission | [[c1]] [[c2]] [[c3]] [[c8]] |
+| 3 | **`t3`** Qualify packaged JetBrains dev upgrade on macOS UTM | M | approved r1 | `t2` | smoke: macOS UTM packaged JetBrains dev install and upgrade after runtime verification change | [[c3]] [[c4]] [[c5]] [[c9]] |
 
 ### 2.1 TASK-5e49de56a1b71e1f-s1-t1 — Bound published runtime file verification
 
@@ -51,12 +51,13 @@ Run the focused runtime publication, canonical POSIX inspection and JetBrains in
 
 ### 2.3 TASK-5e49de56a1b71e1f-s1-t3 — Qualify packaged JetBrains dev upgrade on macOS UTM
 
-Stage a sealed successor built from the fix. Keep the exact previously sealed predecessor package and installed manager from the failed macOS run, and rerun only packaged JetBrains dev on the USB-backed UTM guest.
+Qualify a sealed successor built from the fix on the USB-backed macOS UTM guest. The predecessor may be freshly installed from the same sealed JetBrains 0.5.2 package and exact source commit used in the failed run. Admit the fresh installation by its own verified release, timestamped directory, control inventory and live instance.
 
 **Acceptance checks:**
-- Record the exact sources, package hashes, pinned runtime, available storage and both VM states. Use the existing approved slow-VM qualification profile and keep OrbStack stopped.
+- Verify the predecessor package SHA-256 6d9ecf994b7811fefc51952b37e9f738fca4182be3f046a45204b663a083ef11 and source commit 0cb2cc7c3f44be880b68a91b0f6198c50c23bbc1. Record the exact successor source and package, pinned runtime, available storage and both VM states. Use the existing approved slow-VM qualification profile and keep OrbStack stopped.
 - Record comparable packaged startup and warm inspection timings with context for the mixed-version controller. Verify that packaged inspection fits the existing 15-second subprocess wait, and that the exact successor offer and native terminal are reached within the existing 30-second discovery deadline.
-- Verify consent and TUI in the original terminal, exact predecessor and distinct ready successor through the ordinary gateway, and sealed graceful exit and owned-actor plus transport closure. Preserve failed evidence and withhold passing qualification if any check fails.
+- Verify terminal consent and TUI in the original native terminals. Observe the exact predecessor through the ordinary gateway and correlate its verified live instance to the graceful exit receipt. Verify a distinct ready successor through the ordinary gateway, its graceful exit receipt, and owned-actor and transport closure.
+- Record the newly verified release, directory and native build identities when using a fresh predecessor. Retain failed evidence and the separately sealed native run reports. Withhold qualification when a required check fails.
 
 ## 3. Test-strategy coverage
 

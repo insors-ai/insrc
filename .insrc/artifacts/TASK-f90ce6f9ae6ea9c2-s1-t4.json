@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-50b440c5-1106-4ab8-afe3-b419983ef460",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:35:24.602Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Queued, running and observed work respect the chat lock",
+      "parent": {
+        "entityId": "STORY-f90ce6f9ae6ea9c2-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-f90ce6f9ae6ea9c2-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-f90ce6f9ae6ea9c2-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "a96c7137a237353c2fec0a3499b02bf03ec53e9a177974bd736e07af36f2e930",
+        "at": "2026-12-21T08:35:24.602Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:35:24.604Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Queued, running and observed work respect the chat lock",
+    "summary": "Hold 'queued' from send or resend until the message is finished and 'running' around the turn lease, take them again after a reload, and let the detached-turn observer act only on a chat it can hold.",
+    "size": "L",
+    "order": 4,
+    "acceptanceChecks": [
+      "Switching away keeps the lock while a turn runs or a message is queued and releases it afterwards, including after cancel, failure or dismissal",
+      "A reloaded window holds the chats of its pending messages again",
+      "Resending into a chat another window holds is refused and nothing enters the queue",
+      "A turn is not started and the user is told when the chat is held elsewhere",
+      "The observer leaves a chat held elsewhere untouched",
+      "The turn lock and queue order behave as before"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "switching away keeps the lock while a turn runs or a message is queued, then releases it"
+      },
+      {
+        "level": "integration",
+        "name": "the detached-turn observer and a queued run act only on a chat the window holds"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

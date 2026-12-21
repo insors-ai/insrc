@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a626b038-6993-49ff-b91a-883737a9bccb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:35:24.599Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Lock the shown chat and refuse changes on a read-only one",
+      "parent": {
+        "entityId": "STORY-f90ce6f9ae6ea9c2-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-f90ce6f9ae6ea9c2-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-f90ce6f9ae6ea9c2-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "9a5d9604bafb8a5980b05cc17971eec6cb0695f555f1b2c7324d4d5847774f08",
+        "at": "2026-12-21T08:35:24.599Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:35:24.600Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Lock the shown chat and refuse changes on a read-only one",
+    "summary": "The panel takes the 'shown' reason when it shows a chat, drops the previous one, tells the webview when the chat is read-only, and refuses every chat-changing message for such a chat.",
+    "size": "L",
+    "order": 3,
+    "acceptanceChecks": [
+      "A second panel showing a held chat is marked read-only with the reason",
+      "Each chat-changing webview message is refused for a read-only chat and the chat files are unchanged",
+      "Scrolling, loading older rows, opening attachments, links and diffs, and starting a new chat still work",
+      "Switching chats or closing the tab drops the 'shown' reason, and hiding the tab does not"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "a second window shows a held chat read-only and every changing message is refused with both files unchanged"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

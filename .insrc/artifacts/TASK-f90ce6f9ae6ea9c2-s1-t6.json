@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9dff6d26-d44a-4d85-ab81-72d95623232a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:35:24.609Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Viewer follows the holder and takes over when free",
+      "parent": {
+        "entityId": "STORY-f90ce6f9ae6ea9c2-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-f90ce6f9ae6ea9c2-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-f90ce6f9ae6ea9c2-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-f90ce6f9ae6ea9c2-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "1448cc5d83e15c932f52b580ee08855fee3646ea83535512390c7aee8363b9e6",
+        "at": "2026-12-21T08:35:24.609Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:35:24.611Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Viewer follows the holder and takes over when free",
+    "summary": "A read-only chat is re-read on a short timer and becomes writable once its lock can be taken; finish with the two-window check by hand.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "New rows written by the holder appear in the viewer without any action",
+      "After the holder releases, the viewer becomes writable with the latest rows, and only one of several viewers does",
+      "The timer stops when the viewer switches chats, becomes the holder or is disposed",
+      "In two real VS Code windows the second is read-only and becomes writable after the first switches away; this is reported by hand"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "a viewer follows the holder's new rows and becomes writable after the holder releases"
+      },
+      {
+        "level": "smoke",
+        "name": "open the same chat in two windows: the second is read-only, then writable after the first switches away"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

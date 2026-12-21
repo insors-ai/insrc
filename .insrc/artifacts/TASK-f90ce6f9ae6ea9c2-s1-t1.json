@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c3649904-0507-4928-a3c8-da19a88deff2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:35:24.594Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Chat lock module",
+      "parent": {
+        "entityId": "STORY-f90ce6f9ae6ea9c2-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-f90ce6f9ae6ea9c2-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "a3d9364cf5dfda1907032b3182ba4b99f6f10307a461bad64e750ef870da9bf8",
+        "at": "2026-12-21T08:35:24.594Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:35:24.595Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Chat lock module",
+    "summary": "Add the non-blocking chat lock beside the turn lock: hold and drop by reason, heldElsewhere, dropAll, one lock file per chat.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Of two lock instances on one directory only one can hold a chat, and hold returns without waiting",
+      "The lock file remains while any reason is held and is removed when the last is dropped",
+      "A record of a dead or reused host pid is replaced, a live one is not, and an unreadable record counts as held only while it is a few seconds old",
+      "An unwritable lock directory makes hold return false and log, and the turn lock files are never touched"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "hold is exclusive between two lock instances and returns at once"
+      },
+      {
+        "level": "unit",
+        "name": "the lock stays while any reason remains and its file goes when the last is dropped"
+      },
+      {
+        "level": "unit",
+        "name": "a record of a dead or reused host pid is replaced; a live one never is"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

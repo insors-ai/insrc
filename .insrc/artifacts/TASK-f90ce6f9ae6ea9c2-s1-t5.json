@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-83622122-079e-4f66-8ace-17979576486f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:35:24.605Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Read-only view in the webview",
+      "parent": {
+        "entityId": "STORY-f90ce6f9ae6ea9c2-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-f90ce6f9ae6ea9c2-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-f90ce6f9ae6ea9c2-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "4c8c02b30f9dee1d2623eedcf8d86d95d670e7a779b2e637c5a8e6adca35b268",
+        "at": "2026-12-21T08:35:24.605Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:35:24.607Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Read-only view in the webview",
+    "summary": "While read-only, show the open-in-another-window line and disable the composer and every control that changes the chat.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "The notice shows and the composer and chat-changing controls are disabled while read-only",
+      "The controls return when the chat becomes writable",
+      "The view uses the VS Code theme colours like the rest of the chat"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "the webview shows the notice and disables chat-changing controls while read-only and restores them"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

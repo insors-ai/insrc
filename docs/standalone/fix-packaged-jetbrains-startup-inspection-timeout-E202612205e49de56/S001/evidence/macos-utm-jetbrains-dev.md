@@ -1,6 +1,6 @@
 # macOS UTM packaged JetBrains dev qualification
 
-The packaged dev install and upgrade passed in the isolated ARM64 macOS 27.2.1 UTM guest. The test opened the exact successor offer and its native terminal within the shared 30-second deadline. The successor showed its TUI in that terminal and became ready through the ordinary JetBrains gateway. The harness confirmed graceful exits and resource closure.
+The native harness passed the packaged dev install and upgrade in the isolated ARM64 macOS 27.2.1 UTM guest. The test opened the exact successor offer and its native terminal within the shared 30-second deadline. The successor showed its TUI in that terminal and became ready through the ordinary JetBrains gateway. The harness confirmed graceful exits and resource closure. The T3 workflow gate failed on the required predecessor identity. The native measurements remain evidence for the fresh-predecessor scenario.
 
 ## Sealed inputs
 
@@ -25,7 +25,7 @@ The supervisor ran from 07:29:54 to 09:20:22 UTC on 2026-12-21 and exited 0. The
 | Exact upgrade offer | | 23.517 s |
 | Original installer terminal captured | 1.928 s | 27.808 s |
 
-The durations are cumulative from the host driver's discovery start. The upgrade used the new packaged inspector with the original installed predecessor manager. The inspector produced the verified READY state under the plugin's shipped 15-second subprocess limit. The driver's startup selection duration measures when its own observation completed. The original failed run reached 30 seconds without a selection and recorded `installer-observation-timeout`.
+The durations are cumulative from the host driver's discovery start. The upgrade used the new packaged inspector with the manager installed from predecessor source `0cb2cc7c3f44be880b68a91b0f6198c50c23bbc1`. The inspector produced the verified READY state under the plugin's shipped 15-second subprocess limit. The driver's startup selection duration measures when its own observation completed. The original failed run reached 30 seconds without a selection and recorded `installer-observation-timeout`.
 
 Warm probes after graceful stop used the packaged successor script, verified from its JetBrains JAR, and the exact selected manager. They returned `stopped` for the successor in 11.998 seconds and 2.400 seconds, respectively. The prior warm stopped probes on the predecessor took 8.742 and 1.780 seconds. Those measurements came from different selected managers and VM loads. The native startup and terminal deadlines determine this qualification result.
 
@@ -34,3 +34,15 @@ The predecessor reached READY as `9b464d16-1608-4bd0-991d-b55886746dd9` in `daem
 The upgrade and final-stop receipts set `resourceOwnershipReleased` to true for their respective exact instances. Their SHA-256 digests are `e28d6b02928253a7c4f596e898b519c418de709b2ec2b2ff21566e8f0ef100b9` and `055e3fb1460369dc51299bc7663c0a284798449ec8aabe1ff4625fa844813a38`. The supervisor and phase reports confirmed daemon, actor and private delivery transport closure. The protected-host sentinel matched and the guest had no active checkout lease or fixture daemon socket.
 
 All 42 phase and 41 exact receipt evidence references matched their lengths and SHA-256 digests. The native evidence archive digest is `537a56e65e27552e96b2996582d1e6cd48ff36e642a4575c274b3af8fbc149a8`. The archive, package plan, VM and storage observations, closure checks, and warm timing logs are retained in `/Users/subhagho/work/projects/insors/.insrc-qualification-archives/jetbrains-macos-20261221`.
+
+## T3 workflow disposition
+
+The approved plan requires the installed predecessor from the failed run. I archived and removed its closed `ide20-jb` fixture to reclaim space, then ran the fresh install-and-upgrade scenario under `ide21-jb`. That setup preserved the sealed package, source commit and byte-identical `manager.mjs` with SHA-256 `7cac553f89a6500e86a62a2448ade11961ca5b80875ff338ff90d71e880e8fe8`. It produced a different managed release, directory identity and native control binary. The prior directory inode is gone, and restoring its stored files would create a different inode.
+
+| Failed-run predecessor | Passing-run predecessor |
+| --- | --- |
+| `daemon-202612200909`, inode `8169343` | `daemon-202612210802`, inode `8403208` |
+| Inventory `e10993fdd602c8394e4f45dd594f01ccafd17ee76422ecfb79207dbbec3304a3` | Inventory `2f803894d876fa9f2ba1439f6528501da8357c1b960393344756d1852eb6a6e9` |
+| Native control `d45eb8ee44ef3f587dc8c8bc2fee122d86cff7af0921faa2f06075faf3ed2b56` | Native control `ba14ede3e3237eb13ca50cdf00ab4d70151a9e0c0645b12f2a8c4625360fbe4f` |
+
+The workflow gate confirmed the inputs, timings and reported smoke execution but failed the predecessor identity requirement. T3 remains failed under the approved plan.

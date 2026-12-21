@@ -9,6 +9,9 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createChatPanelHost, type ChatPanelChannel } from '../chat-panel.js';
+import { createSaveGate } from '../save-gate.js';
+import { boundLog, releaseRows } from '../session-index.js';
+import type { SegmentedLog } from '../segmented-log.js';
 import { createFileChatSessionStore, nodeSessionFilesFs, type SessionFilesFs } from '../session-file-store.js';
 import type { ProviderRegistry, StreamAdapter } from '../cli-adapter.js';
 import type { TranscriptEntry } from '../session-store.js';
@@ -75,7 +78,7 @@ test('a failed save blocks the chat, holds the next reply event and refuses a ne
     const held = w.pulled();
     await new Promise((r) => setTimeout(r, 60)); // several retries
     assert.equal(w.pulled(), held, 'no further event is read');
-    assert.ok(held <= 101, `at most one buffer of unsaved rows, read ${held}`);
+    assert.ok(held <= 5, `at most one buffer of unsaved rows, read ${held}`);
 
     const before = posted.length;
     send('submit-turn', { text: 'another' });
@@ -161,6 +164,38 @@ test('a turn read in the background stops while a save fails, and goes on with e
     assert.deepEqual(replied, Array.from({ length: REPLY }, (_, i) => `part ${i};`));
   } finally {
     host.dispose();
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('a short chat whose saves fail holds no more than one buffer, on screen and off', () => {
+  const w = pausingChat();
+  const { base, chat, options, store } = w;
+  const gate = createSaveGate({ save: (s, o) => store.save(s, o), retryMs: 60_000, onChange: () => {} });
+  try {
+    const session = store.get(chat.id)!;
+    assert.equal(session.transcript.length, 95);
+    w.fail();
+    const say = (i: number): TranscriptEntry => ({ role: 'assistant', text: `part ${i}`, at: 't' } as TranscriptEntry);
+    for (let i = 0; i < 20; i++) gate.append(session, say(i));
+    assert.equal(gate.blocked(chat.id), true);
+    assert.equal(session.transcript.length, 100, 'one buffer: the rest is held back');
+    releaseRows(session.transcript);
+    assert.equal(session.transcript.length, 100, 'off screen it is still the current buffer only');
+    gate.dispose();
+
+    // Once saving works, the chat is held by segment before it passes one buffer.
+    w.recover();
+    const again = createSaveGate({ save: (s, o) => store.save(s, o), retryMs: 60_000, onChange: () => {} });
+    assert.equal(again.append(session, say(100)), 100);
+    const log = boundLog(session.transcript) as SegmentedLog;
+    assert.ok(log !== undefined, 'held by segment');
+    releaseRows(session.transcript);
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
+    assert.equal(createFileChatSessionStore(options).get(chat.id)!.transcript.length, 101, 'leaving the screen saved the newest row');
+    again.dispose();
+  } finally {
+    gate.dispose();
     fs.rmSync(base, { recursive: true, force: true });
   }
 });

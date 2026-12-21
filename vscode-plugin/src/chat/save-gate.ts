@@ -11,7 +11,7 @@
  */
 import { appendRow, boundLog } from './session-index.js';
 import type { SegmentedLog } from './segmented-log.js';
-import type { ChatSession, TranscriptEntry } from './session-store.js';
+import type { ChatSession, SaveOptions, TranscriptEntry } from './session-store.js';
 import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
 
 export const SAVE_RETRY_MS = 5_000;
@@ -20,7 +20,7 @@ export const rowBytes = (row: TranscriptEntry): number => Buffer.byteLength(JSON
 
 export interface SaveGateDeps {
   /** Writes the chat; throws when it cannot. */
-  readonly save: (session: ChatSession) => void;
+  readonly save: (session: ChatSession, opts?: SaveOptions) => void;
   /** The chat became blocked, or can take rows again. */
   readonly onChange: (session: ChatSession, blocked: boolean) => void;
   readonly retryMs?: number | undefined;
@@ -49,7 +49,7 @@ interface Blocked {
 
 export function createSaveGate(deps: SaveGateDeps): SaveGate {
   const chats = new Map<string, Blocked>();
-  /** For a transcript still held as a plain array: how many of its rows are known to be saved. */
+  /** For an array its store keeps as an array: how many of its rows are known to be saved. */
   const saved = new WeakMap<readonly TranscriptEntry[], number>();
   const sizes = new WeakMap<TranscriptEntry, number>();
 
@@ -59,9 +59,12 @@ export function createSaveGate(deps: SaveGateDeps): SaveGate {
     return size;
   };
 
-  const trySave = (session: ChatSession): boolean => {
+  /** Arrays a successful save left as arrays: their store does not hold histories by segment. */
+  const whole = new WeakSet<readonly TranscriptEntry[]>();
+
+  const trySave = (session: ChatSession, opts?: SaveOptions): boolean => {
     try {
-      deps.save(session);
+      deps.save(session, opts);
       return true;
     } catch {
       return false; // the store's caller logs the reason on the next ordinary save
@@ -76,15 +79,26 @@ export function createSaveGate(deps: SaveGateDeps): SaveGate {
       if (log.savedRows >= log.totalRows || !log.sealsNext(bytes)) return true;
       return trySave(session) && log.savedRows >= log.totalRows;
     }
-    // A short chat is a plain array: it may hold one buffer's worth of unsaved rows.
-    let known = saved.get(transcript);
-    if (known === undefined || known > transcript.length) saved.set(transcript, (known = transcript.length));
+    // A short chat is a plain array, which nothing can trim: it is saved and held by segment before
+    // it would pass one buffer.
+    if (transcript.length === 0) return true;
+    let total = bytes;
+    for (const row of transcript) total += sizeOf(row);
+    if (transcript.length < SEGMENT_ROWS && total <= SEGMENT_BYTES) return true;
+    if (!whole.has(transcript)) {
+      if (!trySave(session, { segment: true })) return false;
+      if (boundLog(session.transcript) !== undefined) return fits(session, bytes);
+      whole.add(transcript);
+      saved.set(transcript, transcript.length);
+      return true;
+    }
+    // A store that keeps arrays: at most one buffer's worth of rows stays unsaved.
+    const known = Math.min(saved.get(transcript) ?? 0, transcript.length);
     let unsaved = bytes;
     for (let i = known; i < transcript.length; i++) unsaved += sizeOf(transcript[i]!);
     if (transcript.length === known || (transcript.length - known < SEGMENT_ROWS && unsaved <= SEGMENT_BYTES)) return true;
     if (!trySave(session)) return false;
     saved.set(transcript, transcript.length);
-    saved.set(session.transcript, session.transcript.length); // the save may have made it a view
     return true;
   };
 

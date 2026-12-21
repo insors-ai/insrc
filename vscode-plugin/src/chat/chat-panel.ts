@@ -527,7 +527,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const trySave = (target: ChatSession): void => trySaveSession(deps.store, log, target);
   // Story E20261211a21e8a34:S001 t7: a chat takes no new rows while a save it needs has failed.
   const gate = createSaveGate({
-    save: (s) => deps.store.save(s),
+    save: (s, opts) => deps.store.save(s, opts),
     retryMs: deps.saveRetryMs,
     onChange: (s, blocked) => {
       log.warn(blocked ? `[chat] session ${s.id} could not be saved; it is paused until a save succeeds` : `[chat] session ${s.id} was saved; it continues`);

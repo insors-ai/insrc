@@ -442,6 +442,11 @@ export interface SaveOptions {
    * store keeps no such file.
    */
   readonly copyHistoryFrom?: { readonly file: HistoryFile; readonly scan: HistoryScan } | undefined;
+  /**
+   * Story E20261211a21e8a34:S001 t7: the history is about to pass one buffer: once saved, hold it
+   * by segment even though it is not yet long.
+   */
+  readonly segment?: boolean | undefined;
 }
 
 /** The slice of vscode.Memento this store needs (kept structural so the store is vscode-free). */

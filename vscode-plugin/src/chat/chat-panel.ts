@@ -4284,7 +4284,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // The chat leaving the screen keeps only its current buffer; the rest is read from its file when it is shown again.
     if (session !== undefined && session !== s) releaseRows(session.transcript);
     session = s;
-    if (!panelHidden) activateRows(s.transcript);
+    if (panelHidden) releaseRows(s.transcript); else activateRows(s.transcript);
     permissionMode = modeOf(s);
     postRestored(s);
     restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview

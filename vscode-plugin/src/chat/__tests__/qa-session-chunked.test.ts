@@ -14,6 +14,8 @@ import type { SessionFilesFs } from '../session-file-store.js';
 import { ROW_READ_CHUNK } from '../session-row-reader.js';
 import { QaSessionWriteRefused } from '../qa-session-guards.js';
 import type { ChatSession, TranscriptEntry } from '../session-store.js';
+import { boundLog, releaseRows } from '../session-index.js';
+import type { SegmentedLog } from '../segmented-log.js';
 import { fakeSessionFs } from './fake-session-fs.js';
 import { qaPending, qaScope, qaState } from './qa-session-fixture.js';
 
@@ -79,6 +81,55 @@ test('a session with Q&A state keeps its protections when rows are read in chunk
     const cutThrough: ChatSession = { ...structuredClone({ ...kept, transcript: [] }), transcript: filler(10) };
     assert.throws(() => store.save(cutThrough, { replaceFrom: 5 }), QaSessionWriteRefused);
     assert.equal(fake.files.get(paths.rows), before);
+  } finally {
+    rmSync(locks, { recursive: true, force: true });
+  }
+});
+
+test('a session with Q&A state read by segment keeps its view through a save and holds at most four older segments', () => {
+  const locks = mkdtempSync(join(tmpdir(), 'insrc-qa-segmented-'));
+  try {
+    const root = '/sessions';
+    const fake = fakeSessionFs();
+    const fs: SessionFilesFs = {
+      ...fake.fs,
+      writeExclusive(path, data) { if (fake.files.has(path)) throw new Error('EEXIST'); fake.fs.writeText(path, data); },
+      syncFile() {}, syncDirectory() {},
+    };
+    const make = () => createFileChatSessionStore({ root, lockRoot: locks, fs, repoKey: qaScope.repoKey, genId: () => qaScope.sessionId });
+    const first = make();
+    const held = first.create('codex');
+    const filler = (n: number, from = 0): TranscriptEntry[] => Array.from({ length: n }, (_, i) => ({ role: 'user', text: `row ${from + i}`, at: held.createdAt }));
+    held.transcript.push(...filler(300));
+    first.save(held);
+    const paths = sessionPaths(root, held.id);
+    const record = qaPending();
+    const anchor = { role: 'qa', at: '2026-12-07T00:00:00.000Z', identity: record.identity, requestSnapshot: record.request };
+    const lines = fake.files.get(paths.rows)!.split('\n');
+    lines.splice(50, 0, JSON.stringify(anchor));
+    fake.files.set(paths.rows, lines.join('\n'));
+    const head = JSON.parse(fake.files.get(paths.head)!) as Record<string, unknown>;
+    head['rows'] = 301;
+    delete head['checkpoint'];
+    head['qaState'] = qaState([record]);
+    fake.files.set(paths.head, JSON.stringify(head));
+
+    const store = make();
+    const loaded = store.get(held.id)!;
+    const view = boundLog(loaded.transcript) as SegmentedLog;
+    assert.ok(view !== undefined, 'a long Q&A session is read by segment');
+    // Rows appended without a save: unsaved segments pile up, and the session asks to be saved before passing four.
+    let most = 0;
+    for (let i = 0; i < 700; i++) { loaded.transcript.push(...filler(1, 1000 + i)); most = Math.max(most, view.heldSegments().filter((s) => s !== view.segmentCount - 1).length); }
+    assert.ok(most <= 4, `at most four older segments were held (saw ${most})`);
+    assert.ok(boundLog(loaded.transcript) !== undefined, 'the view survived the saves');
+    assert.equal(loaded.transcript.length, 1001);
+    assert.equal(loaded.transcript.filter((r) => r.role === 'qa').length, 1);
+    // A hidden session keeps only its current buffer once saved.
+    releaseRows(loaded.transcript);
+    store.save(loaded);
+    assert.ok(boundLog(loaded.transcript) !== undefined, 'a save of a Q&A session keeps the view');
+    assert.deepEqual(view.heldSegments().filter((s) => s !== view.segmentCount - 1), []);
   } finally {
     rmSync(locks, { recursive: true, force: true });
   }

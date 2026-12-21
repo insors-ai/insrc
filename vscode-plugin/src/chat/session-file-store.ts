@@ -30,7 +30,7 @@ import type { RowPosition, RowScan } from './session-row-reader.js';
 import type { HistoryFile } from './session-merge.js';
 import { openSegmentedLog } from './segmented-log.js';
 import type { SegmentedLog } from './segmented-log.js';
-import { boundLog, isReleased, logOver } from './session-index.js';
+import { boundLog, isReleased, logOver, releaseRows } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { SEGMENT_ROWS } from './transcript-segments.js';
 import { checkpointHolds, hashRange, lastRowHashOf, rowHash } from './session-checkpoint.js';
@@ -539,13 +539,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   /**
-   * A transcript read by segment asks for a save when unsaved rows would pass its limit. A session with
-   * Q&A state is saved only by its own turn (its saves rewrite the transcript), and a save already
+   * A transcript read by segment asks for a save when unsaved rows would pass its limit. A save already
    * running is not entered again; a failed save leaves the rows held and the next ask retries.
    */
   const pressured = new WeakSet<ChatSession>();
   const pressureSave = (target: ChatSession): void => {
-    if (hasQaState(target) || pressured.has(target)) return;
+    if (pressured.has(target)) return;
     pressured.add(target);
     try { store.save(target); } catch (err) { log?.warn(`[chat] session ${target.id} could not be saved under memory pressure: ${err instanceof Error ? err.message : String(err)}`); } finally { pressured.delete(target); }
   };
@@ -784,16 +783,28 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         const ref = readQaTranscriptRef(row, { repoKey: deps.repoKey!, sessionId: incoming.id });
         return ref && qa.records.some(record => qaIdentityKey(record.identity) === qaIdentityKey(ref.identity) && record.identity.requestHash === ref.identity.requestHash);
       });
-      const incomingRows = incoming.transcript.map(row => {
-        if (row?.role !== 'qa') return row;
+      // A transcript read by segment stays that view when nothing is restored: a Q&A row is replaced by its
+      // stored original only when they are equal, so the content is the same and the rows are not copied again.
+      const view = boundLog(incoming.transcript);
+      const wasReleased = isReleased(incoming.transcript);
+      const incomingRows: TranscriptEntry[] = [];
+      const present = new Set<TranscriptEntry>();
+      for (let i = 0; i < incoming.transcript.length; i++) {
+        const row = incoming.transcript[i]!;
+        if (row?.role !== 'qa') { if (view === undefined) incomingRows.push(row); continue; }
         const original = references.find(ref => isDeepStrictEqual(ref, row));
         if (!original) throw new QaSessionWriteRefused();
-        return structuredClone(original);
-      });
-      const missing = protectedRefs.some(ref => !incomingRows.some(row => isDeepStrictEqual(ref, row)));
+        present.add(original);
+        if (view === undefined) incomingRows.push(structuredClone(original));
+      }
+      const missing = protectedRefs.some(ref => !present.has(ref));
       if (missing && opts?.replaceFrom !== undefined) throw new QaSessionWriteRefused();
       // Restoring a dropped anchor needs the rows in their file order: only then is the whole history read.
-      incoming.transcript = missing ? unionRows(readRowsUnrepaired(fs, historyFile, undefined, historyFrom).rows, incomingRows) : incomingRows;
+      if (missing) {
+        const rest = view === undefined ? incomingRows : Array.from({ length: incoming.transcript.length }, (_, i) => incoming.transcript[i]!);
+        incoming.transcript = unionRows(readRowsUnrepaired(fs, historyFile, undefined, historyFrom).rows, rest);
+        if (wasReleased) releaseRows(incoming.transcript);
+      } else if (view === undefined) incoming.transcript = incomingRows;
     }
     if (qa !== undefined) {
       if (deps.lockRoot === undefined || !hasQaDurability(fs) || qaBefore === undefined) throw new QaSessionWriteRefused();

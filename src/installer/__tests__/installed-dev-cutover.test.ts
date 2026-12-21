@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { cpSync, lstatSync, readFileSync, readlinkSync, symlinkSync, unlinkSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withRun } from '../../../scripts/test-harness/process.mjs';
+import { verifyCandidateIntegrity } from '../candidate-integrity.js';
 import { InstallerError, LaunchNotStartedError } from '../contracts.js';
-import { ControllerStore } from '../controller-store.js';
+import { ControllerStore, readPrivateOperationData } from '../controller-store.js';
 import { probeDataLease } from '../daemon-data-lease.js';
 import { readDevCutover, readDevPlacement } from '../dev-cutover.js';
+import { retirePreviousDevVersion } from '../dev-retirement.js';
 import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
 import type { DevSourceOffer } from '../dev.js';
 import { readMigrationExit, readShutdownExit } from '../lifetime-receipts.js';
@@ -154,6 +156,58 @@ if (process.platform === 'darwin' || process.platform === 'linux') privateRuntim
       assert.equal(afterwards.state, 'present'); assert.equal(afterwards.identity.releaseId, previousReady.identity.releaseId);
       assert.notEqual(afterwards.identity.instanceId, previousReady.identity.instanceId);
       assert.equal(probeDataLease(location), 'held');
+
+      const historical = readDevCutover(location, 'stopped');
+      assert.equal(historical?.ready?.instanceId, previousReady.identity.instanceId);
+      const successorId = afterwards.identity.releaseId;
+      const retire = () => retirePreviousDevVersion(location, target, peers, successorId);
+      const predecessorGit = join(migrated.directory, '.git'), scratch = join(migrated.directory, '.insrc/tmp/dev-preparation');
+      mkdirSync(predecessorGit, { mode: 0o700 });
+      mkdirSync(scratch, { recursive: true, mode: 0o700 });
+      writeFileSync(join(predecessorGit, 'fixture-note'), 'retained Git metadata');
+      writeFileSync(join(scratch, 'result.json'), '{"fixture":"result"}', { mode: 0o600 });
+      writeFileSync(join(scratch, 'closure.json'), '{"fixture":"closure"}', { mode: 0o600 });
+      // The payload fixture uses synthetic Git identities. Use the same sealed
+      // candidate integrity check as production for the predecessor bytes.
+      port.verifyRetirement = (candidate, currentLocation) => verifyCandidateIntegrity(candidate, currentLocation);
+      assert.equal(await retire(), 'pending'); // The rollback activation came from an upgrade, rather than a normal relaunch.
+      assert.equal(existsSync(migrated.directory), true);
+
+      lifecycle.activate = originalActivate;
+      const retireStop = await manager.execute({ protocolVersion: 1, action: 'stop', installationId: location.installationId,
+        operationId: 'retirement-stop', shutdownMode: 'graceful' });
+      assert.equal(retireStop.state.phase, 'stopped', retireStop.state.message);
+      assert.equal(probeDataLease(location), 'released');
+      const relaunch = await manager.execute({ protocolVersion: 1, action: 'start', installationId: location.installationId,
+        operationId: 'retirement-relaunch' });
+      assert.equal(relaunch.state.phase, 'ready', relaunch.state.message);
+      const reobserved = await lifecycle.observe(location);
+      assert.equal(reobserved.state, 'present');
+      assert.equal(reobserved.identity.releaseId, successorId);
+      assert.notEqual(reobserved.identity.instanceId, afterwards.identity.instanceId);
+      assert.notEqual(reobserved.identity.instanceId, historical?.ready?.instanceId);
+      assert.deepEqual(reobserved.endpoint, location.daemonEndpoint);
+      const noOp = await manager.execute({ protocolVersion: 1, action: 'start', installationId: location.installationId,
+        operationId: 'retirement-already-running' });
+      assert.equal(noOp.state.phase, 'ready', noOp.state.message);
+      assert.deepEqual(await lifecycle.observe(location), reobserved);
+      const beforeRetirement = manager.inspect();
+      assert.equal(beforeRetirement.kind, 'present');
+      assert.equal(beforeRetirement.snapshot.installation.activeReleaseId, successorId);
+      assert.equal(readlinkSync(alias), originalLink);
+
+      assert.equal(await retire(), 'removed');
+      assert.equal(await retire(), 'removed');
+      assert.equal(existsSync(migrated.directory), false);
+      const archive = join(home, 'install', 'dev-retirements');
+      assert.equal(readFileSync(join(archive, `${successorId}.git`, 'fixture-note'), 'utf8'), 'retained Git metadata');
+      assert.equal(readFileSync(join(archive, `${successorId}.scratch`, 'dev-preparation/result.json'), 'utf8'), '{"fixture":"result"}');
+      assert.ok(readPrivateOperationData(location, 'stopped', 'retired-dev-evidence'));
+      assert.deepEqual(readDevCutover(location, 'stopped'), historical);
+      const selected = manager.inspect();
+      assert.equal(selected.kind, 'present');
+      assert.equal(selected.snapshot.installation.activeReleaseId, successorId);
+      assert.equal(readlinkSync(alias), originalLink);
     } finally {
       ControllerStore.prototype.reserveDevVersion = reserve;
       ControllerStore.prototype.replaceDevDaemonAlias = replace;

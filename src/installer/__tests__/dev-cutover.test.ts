@@ -169,12 +169,13 @@ function observeActivation(f: Awaited<ReturnType<typeof fixture>>, publish = fal
   };
 }
 
-async function withFixtureRelaunch(f: Awaited<ReturnType<typeof fixture>>, run: (record: DaemonIdentityRecord, path: string) => Promise<void>) {
+async function withFixtureRelaunch(f: Awaited<ReturnType<typeof fixture>>, operationId: string,
+  run: (record: DaemonIdentityRecord, path: string) => Promise<void>) {
   const result = await f.manager.execute({ protocolVersion: 1, installationId: f.location.installationId,
-    operationId: 'successor-restart', action: 'restart', shutdownMode: 'graceful' });
+    operationId, action: 'restart', shutdownMode: 'graceful' });
   assert.equal(result.state.phase, 'ready', result.state.message);
   const { record, path } = await f.fixtureIdentity();
-  assert.equal(record.admission.operationId, 'successor-restart');
+  assert.equal(record.admission.operationId, operationId);
   await run(record, path);
 }
 
@@ -190,7 +191,7 @@ test('retirement rejects a relaunch with conflicting or changing successor readi
     observeActivation(f);
     const cutover = await f.upgrade();
     assert.equal(cutover.state.phase, 'ready', cutover.state.message);
-    await withFixtureRelaunch(f, async (record, path) => {
+    await withFixtureRelaunch(f, 'successor-restart', async (record, path) => {
       const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
       const publish = (value: DaemonIdentityRecord) => writeFileSync(path, canonicalJson(value), { mode: 0o600 });
       const assertPending = async () => {
@@ -368,6 +369,55 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     assert.equal(await retire(), 'pending');
     assert.equal(existsSync(file), true);
   } finally { await edited.close(); }
+});
+
+test('verified relaunches resume moving and deleting checkpoints and preserve edits', { skip: !supported }, async context => {
+  const f = await fixture('link');
+  try {
+    (await holdInstalledDevVersion(f.old.directory, f.location))?.();
+    observeActivation(f);
+    const result = await f.upgrade();
+    assert.equal(result.state.phase, 'ready', result.state.message);
+    await publishFixtureIdentity(f);
+    const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
+    const quarantine = join(f.home, `.retiring-${basename(f.old.directory)}`);
+    const original = ControllerStore.prototype.quarantineDevVersion;
+    const interruptedRename = context.mock.method(ControllerStore.prototype, 'quarantineDevVersion', function (this: ControllerStore, ...args: Parameters<typeof original>) {
+      original.apply(this, args);
+      throw new Error('interrupted after moving the predecessor');
+    });
+    try { assert.equal(await retire(), 'pending'); } finally { interruptedRename.mock.restore(); }
+    assert.equal(existsSync(quarantine), true);
+    assert.equal(existsSync(f.old.directory), false);
+
+    await withFixtureRelaunch(f, 'moving-relaunch', async (record, identityPath) => {
+      writeFileSync(identityPath, canonicalJson(record), { mode: 0o600 });
+      const unexpected = join(quarantine, 'retained-user-file');
+      writeFileSync(unexpected, 'preserve me');
+      assert.equal(await retire(), 'pending');
+      assert.equal(readFileSync(unexpected, 'utf8'), 'preserve me');
+      unlinkSync(unexpected);
+
+      const write = ControllerStore.prototype.writeDevRetirement;
+      const interruptedDeletion = context.mock.method(ControllerStore.prototype, 'writeDevRetirement', function (this: ControllerStore, ...args: Parameters<typeof write>) {
+        write.apply(this, args);
+        if ((args[1] as { phase?: unknown }).phase === 'deleting') {
+          unlinkSync(join(quarantine, 'out/daemon/index.js'));
+          throw new Error('interrupted after removing a verified file');
+        }
+      });
+      try { assert.equal(await retire(), 'pending'); } finally { interruptedDeletion.mock.restore(); }
+      assert.equal(existsSync(join(quarantine, 'out/daemon/index.js')), false);
+      assert.equal(existsSync(join(quarantine, 'bootstrap.mjs')), true);
+    });
+    await withFixtureRelaunch(f, 'deleting-relaunch', async (record, identityPath) => {
+      writeFileSync(identityPath, canonicalJson(record), { mode: 0o600 });
+      assert.equal(await retire(), 'removed');
+      assert.equal(await retire(), 'removed');
+      assert.equal(existsSync(quarantine), false);
+      assert.equal(f.selection(), f.next().releaseId);
+    });
+  } finally { await f.close(); }
 });
 
 test('fresh dev install and upgrade use the complete cutover path while first-install cleanup stays separate', { skip: !supported }, async () => {

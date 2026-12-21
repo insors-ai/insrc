@@ -1,0 +1,439 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797851723995-v5xn8q",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-21T11:18:39.103Z",
+    "epicCreatedAt": "2026-12-21T11:11:58.833Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 194801,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "700d3081a7d6399d",
+    "epicSlug": "resume-dev-predecessor-retirement-after-successor",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797851723995-v5xn8q",
+    "hldEffectiveHash": "18adf280d5fb44442bd0bdfac40a9c7b0c492cf8bf9a82d1ebf7bf522d819220",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Resume dev predecessor retirement after successor restart",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "cc5ddeadd736c71b8df655f489575590f394c81691a9a8e742feb55aa20acdc8",
+        "at": "2026-12-21T11:18:39.228Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T11:35:00.822Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "f6a12d6f018c72d00a0fcc470b497c6fd7225145"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Resume pending POSIX dev predecessor retirement after an authenticated restart of the committed successor. Keep the original cutover proof and use the currently admitted daemon instance to authorize the bounded retirement attempt. Preserve the existing predecessor ownership, archive and deletion checks."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Resume dev predecessor retirement after successor restart"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "retirePreviousDevVersion",
+          "signature": "retirePreviousDevVersion(location: InstallationLocation, target: Target, peers: ManagerPeers, successorId: string): Promise<'none' | 'pending' | 'removed'>",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Canonical installation and local lifecycle endpoint.",
+              "optional": false
+            },
+            {
+              "name": "target",
+              "type": "Target",
+              "purpose": "Target of the installed successor.",
+              "optional": false
+            },
+            {
+              "name": "peers",
+              "type": "ManagerPeers",
+              "purpose": "Existing lifecycle observation and predecessor integrity peers.",
+              "optional": false
+            },
+            {
+              "name": "successorId",
+              "type": "string",
+              "purpose": "Committed successor release ID from the installer or retry entry.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<'none' | 'pending' | 'removed'>",
+            "meaning": "Returns none where retirement is unavailable or no intent exists, pending when safe completion cannot be confirmed, and removed once the recorded cleanup is complete."
+          },
+          "errors": [
+            {
+              "type": "pending",
+              "condition": "Missing or conflicting cutover, readiness, controller selection, endpoint, actor closure, directory or checkpoint evidence."
+            }
+          ],
+          "preconditions": [
+            "Require the matching durable retirement record and original completed cutover. Under existing controller ownership checks, require an idle controller, exact active successor binding, stable daemon alias and recorded predecessor relationship.",
+            "Require an authenticated current READY observation for the exact installation, release and endpoint. If its instance differs from the recorded cutover instance, require the current private daemon identity record to match it and an existing manager activation admission under a start or restart intent to match that record. Bind the admission to the exact successor inventory and an earlier or current revision of the idle controller. Confirm the current daemon socket matches the record before and after observing readiness.",
+            "Acquire the existing exclusive predecessor actor guard before entering any cleanup phase. Keep predecessor integrity and directory and tree checks as the authority for filesystem operations."
+          ],
+          "postconditions": [
+            "Pin one live instance for the attempt and, for relaunch, pin its authenticated identity record and socket. Recheck live readiness at phase boundaries outside the controller lock and confirm pinned record, socket, selected successor and retirement checkpoint under controller ownership before structural changes. Stop at a safe checkpoint if the instance or selection changes. A later invocation may authorize a new attempt.",
+            "Resume the existing pending, moving and deleting phases idempotently. Before beginning the bounded file-removal pass, revalidate readiness and selection after the quarantine scan. Keep per-entry identity checks and the existing deadline within removal. Hold the predecessor actor guard until the pass and its retained checkpoint are settled.",
+            "Preserve the original cutover and build evidence. Continue archiving owned Git and scratch metadata and preserve edited or uncertain contents. Completion remains limited to the recorded predecessor directory."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "DevRetirement",
+        "change": "invariant-change",
+        "details": "The controller retains one retirement record per selected successor. It points to one prior version binding and one committed successor binding, both local to the same installation. The historical cutover READY identity proves the completed upgrade and remains immutable. A retirement attempt also binds one current daemon identity in memory. For a relaunch, this identity comes from the daemon record and the manager admission for that same selected successor, matched by the installation, endpoint, release and inventory. Existing persisted retirement phases and records remain compatible.",
+        "callSites": [
+          "src/installer/dev-retirement.ts",
+          "src/installer/dev-cutover.ts",
+          "src/installer/controller-store.ts",
+          "src/installer/daemon-identity-record.ts",
+          "src/installer/lifecycle-peer.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A live observation names a different instance without a matching admitted relaunch",
+          "detection": "Compare instance, installation, endpoint, release, inventory and private activation evidence. A missing or inconsistent daemon record, socket or admitted start or restart fails the match.",
+          "response": "Keep retirement pending and preserve the old directory and current checkpoint.",
+          "userImpact": "The installed successor can continue serving and the previous version stays on disk.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The pinned daemon or selected version changes during retirement",
+          "detection": "Recheck the captured current readiness and controller binding between phases. Require the same admitted instance and socket for a relaunch, with unchanged selection, alias and retirement checkpoint at mutation boundaries.",
+          "response": "Stop before the next filesystem phase. Resume from the retained checkpoint once a later invocation verifies the current instance and owned tree.",
+          "userImpact": "The operation can be retried with the same committed successor and preserved cleanup evidence.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A predecessor actor still owns the earlier version or its tree differs",
+          "detection": "The existing predecessor actor guard, directory identity, current tree proof or metadata checks report a conflict.",
+          "response": "Keep the owned version or quarantine and its proof. Preserve edited contents.",
+          "userImpact": "The earlier release stays on disk until safe retirement is possible.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "The original cutover instance is still ready",
+          "expected": "The existing verified retirement path proceeds for the committed successor."
+        },
+        {
+          "input": "A same-release restart is verified after a pending, moving or deleting checkpoint",
+          "expected": "A fresh attempt pins the new current instance and resumes the existing phase with the original predecessor and stored tree proof."
+        },
+        {
+          "input": "An ordinary start finds an already running successor",
+          "expected": "A later no-op operation does not invalidate the private activation that owns the unchanged live instance."
+        },
+        {
+          "input": "An existing retirement record says removed",
+          "expected": "Return removed without repeating the scan or deletion."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The original cutover's retained exact readiness stays immutable.",
+          "source": "c3"
+        },
+        {
+          "text": "Retirement uses the idle committed successor and the exact bound predecessor, with exclusive actor closure and existing tree checkpoints.",
+          "source": "c2"
+        },
+        {
+          "text": "Bundle and legacy layouts retain their established behavior and only the owned predecessor code is retired.",
+          "source": "c7"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Node 22 test coordinator with TypeScript node:test and existing native installer fixtures",
+      "testLevels": [
+        {
+          "level": "integration",
+          "purpose": "Prove that the currently admitted successor can authorize retirement after a fresh start and that conflicts preserve owned state.",
+          "subjects": [
+            "Retirement resumes after an authenticated restart of the selected successor",
+            "Retirement rejects conflicting or changing successor readiness",
+            "Interrupted predecessor retirement resumes safely after a verified relaunch",
+            "Original cutover instance retirement preserves predecessor actor and metadata checks"
+          ],
+          "fixturesNeeded": [
+            "Existing installed-dev-cutover lifecycle fixture with a temporary timestamped predecessor and a managed stop followed by start. Observe the distinct ready instance through the production lifecycle peer and retire through the existing retirement API.",
+            "Dev-cutover fixture with controlled ownership and phase faults. Exercise pending, moving and deleting checkpoints, a different instance lacking matching restart admission, wrong or replaced endpoint evidence, and a change after an attempt has pinned the current instance.",
+            "Reuse the existing same-instance, actor closure, edited files and metadata archival cases. Use fixture time controls and owned evidence."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Retirement resumes after an authenticated restart of the selected successor"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Retirement rejects conflicting or changing successor readiness",
+            "Original cutover instance retirement preserves predecessor actor and metadata checks"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Interrupted predecessor retirement resumes safely after a verified relaunch",
+            "Original cutover instance retirement preserves predecessor actor and metadata checks"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The terminal retry can start a new instance of the selected successor, but the retirement owner still requires the original cutover instance. A retained checkpoint can stay pending after restart. [[c2]] [[c5]]",
+      "stateAfter": "The retirement owner can resume from the existing checkpoint after it proves the current selected successor's admitted relaunch. The controller preserves the original cutover proof and supports all existing retirement records.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Ship the corrected retirement admission with the ordinary installer build. Existing retirement and activation records remain readable.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "On the existing terminal retry path, verify the current successor and resume the retained retirement phase. Removal of positively verified predecessor code keeps the existing archival and ownership requirements.",
+          "rollbackable": false
+        }
+      ],
+      "backwardCompat": "Existing APIs, retained phases and layout stay compatible. A runtime upgrade can use the existing pending, moving and deleting records without conversion. Rolling back the admission change restores the old instance-based retry behavior.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Verify the current activation for each retirement attempt",
+        "oneLineSummary": "Retain the historical cutover and separately prove the live selected successor.",
+        "approach": "Reuse the controller's retained activation admission, the current daemon identity record and authenticated lifecycle observation. Bind a retirement attempt to the original cutover or a positively verified relaunch of the same committed successor, and recheck that identity at the existing retirement boundaries.",
+        "pros": [
+          "Preserves the historical cutover and owner checks and requires no new on-disk format.",
+          "Existing terminal installation and retry callers can resume cleanup without coordinating a new API."
+        ],
+        "cons": [
+          "A relaunch requires the retained start or restart admission and a live verified endpoint before cleanup can proceed."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Persist a separate retirement authorization for every restart",
+        "oneLineSummary": "Have the manager reauthorize pending cleanup when it commits a relaunch.",
+        "approach": "Add a durable retirement authorization that points to the current committed activation. The retirement owner would reconcile that authorization against the original upgrade record and the active successor before acting.",
+        "pros": [
+          "Makes each reauthorization explicit in durable state."
+        ],
+        "cons": [
+          "Adds a second state transition to every restart and creates recovery and compatibility work for existing retirement records.",
+          "Still requires current live readiness and exact filesystem ownership before cleanup."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "A new durable grant duplicates activation evidence and introduces a new crash boundary."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "retirement-after-successor-restart",
+      "narrative": "The diagram follows terminal retry through verification of a restarted successor and resumption of the existing predecessor cleanup. It shows the checks that gate filesystem changes.",
+      "participants": [
+        {
+          "id": "terminal",
+          "label": "Installer terminal",
+          "description": "The existing retry entry starts the selected version and invokes retirement."
+        },
+        {
+          "id": "controller",
+          "label": "Installer controller",
+          "description": "Owns private activation, cutover, selection and retirement records."
+        },
+        {
+          "id": "retirement",
+          "label": "Retirement owner",
+          "description": "Pins one live successor per attempt and owns access to the predecessor through the existing actor guard."
+        },
+        {
+          "id": "daemon",
+          "label": "Selected daemon",
+          "description": "Returns authenticated lifecycle status over the installation endpoint."
+        }
+      ],
+      "messages": [
+        {
+          "from": "terminal",
+          "to": "controller",
+          "label": "Start the selected successor",
+          "description": "Normal start records the new activation when the successor is stopped."
+        },
+        {
+          "from": "terminal",
+          "to": "retirement",
+          "label": "Resume predecessor retirement",
+          "description": "The existing retry entry asks for cleanup after ready startup."
+        },
+        {
+          "from": "retirement",
+          "to": "controller",
+          "label": "Read cutover and current admission",
+          "description": "Keep the historical cutover and check current selection, pending phase and the matching private start or restart record."
+        },
+        {
+          "from": "retirement",
+          "to": "daemon",
+          "label": "Check authenticated readiness",
+          "description": "Bind the current instance to the owned endpoint, selected release and its activation evidence."
+        },
+        {
+          "from": "daemon",
+          "to": "retirement",
+          "label": "Return current READY identity",
+          "kind": "return",
+          "description": "The retirement owner pins the validated instance and its endpoint record for this attempt."
+        },
+        {
+          "from": "retirement",
+          "to": "retirement",
+          "label": "Verify predecessor ownership and retained tree",
+          "description": "Acquire the predecessor actor guard and validate ownership before resuming the recorded phase."
+        },
+        {
+          "from": "retirement",
+          "to": "daemon",
+          "label": "Recheck pinned readiness before cleanup phases",
+          "description": "A changed or unavailable daemon leaves the durable retirement record pending at a safe checkpoint."
+        },
+        {
+          "from": "retirement",
+          "to": "controller",
+          "label": "Confirm selection and advance the checkpoint",
+          "description": "Continue bounded owned removal after verifying the same target. Preserve the recorded metadata and retained evidence."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/resume-dev-predecessor-retirement-after-successor-E20261221700d3081/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/resume-dev-predecessor-retirement-after-successor-E20261221700d3081/ISSUE.md"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/dev-retirement.ts:152-247"
+    },
+    {
+      "id": "c3",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/dev-cutover.ts:307-321"
+    },
+    {
+      "id": "c4",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/lifecycle-peer.ts:164-197"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/terminal-main.ts:100-108"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/__tests__/dev-cutover.test.ts:144-234"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/build-dev-daemon-upgrades-once-switch-E20261210cde1f331/S001/LLD.md:254-258"
+    },
+    {
+      "id": "c8",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/daemon-identity-record.ts:47-72"
+    },
+    {
+      "id": "c9",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/__tests__/installed-dev-cutover.test.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/manager.ts:908-965"
+    }
+  ]
+}

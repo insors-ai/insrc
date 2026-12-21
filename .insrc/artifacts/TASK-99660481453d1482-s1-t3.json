@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-466a6e90-2189-4ccf-8a15-737b71d0fcfb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:52:03.348Z",
+    "epicCreatedAt": "2026-12-12T05:41:57.928Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "99660481453d1482",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Re-validate the retained owner-identity behaviour and activation",
+      "parent": {
+        "entityId": "STORY-99660481453d1482-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-99660481453d1482-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-99660481453d1482-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-99660481453d1482-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d59f908b6ab071ab62614bbf265268d365f5d22603588129ad1588e3b8e0fb11",
+        "at": "2026-12-12T05:52:03.352Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T05:52:03.355Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Re-validate the retained owner-identity behaviour and activation",
+    "summary": "No new production code: re-run the retained ac1-ac6 tests (observer, follow gate, Stop, lock, legacy fallback, pid-bound identity) against the new reader, typecheck root and plugin, rebuild and package the extension, and confirm in a live VS Code chat (user-installed package; reported smoke with head.json and lock evidence) that the turn and lock carry '<extension host pid>@linux:<boot_id>:<ticks>'.",
+    "size": "S",
+    "order": 3,
+    "acceptanceChecks": [
+      "ac1-ac6 proving tests pass unchanged",
+      "Root and plugin typecheck clean; the extension packages",
+      "A live chat turn and its lock carry the extension host's identity in the linux: format (reported with evidence paths)"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "retained ac1: the observer finalizes a turn whose owner identity departed and leaves a matching owner alone"
+      },
+      {
+        "level": "unit",
+        "name": "retained ac2: the follow gate takes over a departed owner and skips a matching one"
+      },
+      {
+        "level": "unit",
+        "name": "retained ac3: a host-only lock with a departed identity is replaced; a legacy lock keeps the bare probe"
+      },
+      {
+        "level": "unit",
+        "name": "retained ac4: a legacy liveTurn is finalized only after the grace period"
+      },
+      {
+        "level": "unit",
+        "name": "retained ac5/ac6: processAliveCheck legacy calls unchanged, throwing reader alive, identity bound to another pid ignored"
+      },
+      {
+        "level": "unit",
+        "name": "retained Stop: a detached turn with a departed owner identity and dead CLI ends without the 'Could not confirm' loop"
+      },
+      {
+        "level": "unit",
+        "name": "retained wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive"
+      },
+      {
+        "level": "smoke",
+        "name": "plugin build + typecheck passes and a live chat turn and lock carry '<extension host pid>@linux:<boot_id>:<ticks>'"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "story": "dd79c32976299859/s4",
+  "task": "t26",
+  "runId": "58149cb1-d2e8-4d7d-a3a1-dce9b12e4292",
+  "workspace": ".insrc/tmp/test-harness/runs/58149cb1-d2e8-4d7d-a3a1-dce9b12e4292",
+  "finishedAt": "2026-12-12T22:17:18.855Z",
+  "result": "fail",
+  "failure": {
+    "code": "harness-interrupted",
+    "message": "Interrupted/deadline: validation is incomplete.",
+    "stack": "Error: Interrupted/deadline: validation is incomplete.\n    at harnessError (file:///home/subho/work/dev/insors/insrc/scripts/test-harness/context.mjs:15:23)\n    at withRun (file:///home/subho/work/dev/insors/insrc/scripts/test-harness/process.mjs:115:25)\n    at async qualify (file:///home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/qualify-s004.mjs:82:3)\n    at async file:///home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/qualify-s004.mjs:102:63"
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": true,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "sourceScope": "Exact frozen working-tree input fingerprint plus explicit source hashes; unrelated dirty files are not committed by this task.",
+  "testMode": "Canonical owned coordinator; serial actual native providers; only legacy chat-panel uses forced exit; all other cases finish naturally.",
+  "limitations": [
+    "No installed VS Code GUI, physical power-loss, universal-machine performance, builtin tool allowlist or remote exactly-once guarantee.",
+    "Production authoring stays disabled; fresh human S004 BUILD approval and a separate reviewed host activation/install change are required.",
+    "Native denial proves independent CLI policy, not consumption of host-sent Deny where the provider already ended the turn.",
+    "Negative/permission-only native records remain blocked with explicit roles; only complete outcome records qualify that positive behavior."
+  ]
+}

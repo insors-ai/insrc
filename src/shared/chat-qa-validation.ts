@@ -5,6 +5,7 @@ import type { QaValidation, QaValidationIssue } from './chat-qa.js';
 import type { ErrorObject } from 'ajv';
 
 const encoder = new TextEncoder();
+const nonAscii = /[^\u0000-\u007f]/;
 const issue = (property: string, code: string, message: string, questionId?: string): QaValidationIssue =>
   ({ property, code, message, ...(questionId === undefined ? {} : { questionId }) });
 const failure = <T>(...issues: QaValidationIssue[]): QaValidation<T> => ({ ok: false, issues });
@@ -12,8 +13,15 @@ const shapeFailure = <T>(errors: readonly ErrorObject[] | null | undefined, mess
   const limit = errors?.find(e => e.keyword === 'maxLength' || e.keyword === 'maxItems');
   return failure(issue(limit?.instancePath ?? '', limit ? 'size-limit' : code, limit ? 'Q&A field exceeds its configured size limit.' : message, questionId));
 };
-const bytes = (s: string) => encoder.encode(s).byteLength;
+// ASCII code units are exactly one UTF-8 byte. Avoid allocating an encoded
+// array for every JSON punctuation/key fragment; retain native encoding for
+// every non-ASCII string, including its replacement semantics.
+const bytes = (s: string) => nonAscii.test(s) ? encoder.encode(s).byteLength : s.length;
+const surrogate = /[\ud800-\udfff]/;
 const wellFormed = (s: string): boolean => {
+  // Native scan handles the common BMP/ASCII case without a JS loop per code
+  // unit. Strings containing any surrogate retain the exact pair checks below.
+  if (!surrogate.test(s)) return true;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);
     if (c >= 0xd800 && c <= 0xdbff) { const next = s.charCodeAt(++i); if (!(next >= 0xdc00 && next <= 0xdfff)) return false; }
@@ -23,16 +31,18 @@ const wellFormed = (s: string): boolean => {
 };
 
 /** Bound work before schema traversal; never invoke getters/toJSON or serialize a cycle. */
-export function qaCanonicalJson(input: unknown, rejectUndefined = false): QaValidation<string> {
+/** Wire callers use the fixed default. Trusted host aggregates can carry several
+ * independently validated components without imposing a second wire envelope. */
+export function qaCanonicalJson(input: unknown, rejectUndefined = false, maximumBytes: number = QA_LIMITS.payloadBytes): QaValidation<string> {
   const chunks: string[] = [], ancestors = new Set<object>();
   let length = 0;
   const append = (s: string): void => {
     length += bytes(s);
-    if (length > QA_LIMITS.payloadBytes) throw 'size-limit';
+    if (length > maximumBytes) throw 'size-limit';
     chunks.push(s);
   };
   const string = (s: string): void => {
-    if (s.length > QA_LIMITS.payloadBytes) throw 'size-limit';
+    if (s.length > maximumBytes) throw 'size-limit';
     if (!wellFormed(s)) throw 'invalid-configuration';
     append(JSON.stringify(s));
   };

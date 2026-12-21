@@ -137,12 +137,12 @@ test('boot-cold-import.test.ts: registry first read in main(); invalid files ref
 	try {
 		const alt = shipped();
 		alt['defaultFamily'] = 'cli-codex';
-		alt['families'].find((x: { id: string }) => x.id === 'cli-codex').tierDefaults.core = { model: 'gpt-6.1-sol', effort: 'ultra' };
+		alt['families'].find((x: { id: string }) => x.id === 'cli-codex').tierDefaults.core = { model: 'gpt-6.2-sol', effort: 'ultra' };
 		writeFileSync(join(tmp, CATALOG), JSON.stringify(alt));
 		const r = await runDaemon(home, tmp);
 		assert.equal(r.listened, true, `the daemon boots with a valid alternate file; stderr: ${r.stderr.slice(-2000)}`);
 		const config = JSON.parse(readFileSync(join(home, '.insrc', 'config.json'), 'utf8')) as { models: { tiers: Record<string, unknown> } };
-		assert.deepEqual(config.models.tiers['core'], { runner: 'cli-codex', model: 'gpt-6.1-sol', effort: 'ultra' });
+		assert.deepEqual(config.models.tiers['core'], { runner: 'cli-codex', model: 'gpt-6.2-sol', effort: 'ultra' });
 		assert.deepEqual(config.models.tiers['cheap'], { runner: 'cli-codex', model: 'gpt-6-luna', effort: '' });
 	} finally {
 		rmSync(home, { recursive: true, force: true });

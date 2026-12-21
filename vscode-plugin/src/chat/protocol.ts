@@ -11,7 +11,9 @@
  * Type-only; vscode-free.
  */
 import type { OutboxAction, OutboxView } from './chat-outbox.js';
+import type { QaTransferOperationsState, QaTransferQuery, QaRecoveryTextAction, QaRecoveryTextState } from './qa-recovery-protocol.js';
 import type { QaClientAction, QaHostMessage } from './qa-widget-protocol.js';
+import type { QaRecoverAction, QaRecoveryStateMessage, QaTransferAction, QaTransferStateMessage, QaSourceRecoverAction, QaSourceRecoveryStateMessage } from './qa-recovery-protocol.js';
 import type { TurnEvent } from './stream-events.js';
 import type { TerminalTheme } from './design-tokens.js';
 import type { ProviderId } from './cli-adapter.js';
@@ -106,6 +108,11 @@ export interface PendingDecisionTarget extends SessionActionTarget {
 }
 
 export type HostToWebview =
+  | QaRecoveryTextState
+  | QaTransferOperationsState
+  | QaRecoveryStateMessage
+  | QaTransferStateMessage
+  | QaSourceRecoveryStateMessage
   | { readonly type: 'qa-history-notice'; readonly sessionId: string; readonly viewGeneration: number; readonly text: string }
   | QaHostMessage
   // Run-config echo: the active session's provider/model/effort ('' = CLI default), posted
@@ -315,6 +322,11 @@ export type HostToWebview =
 
 /** Webview -> host: user intents. */
 export type WebviewToHost =
+  | QaTransferQuery
+  | QaRecoveryTextAction
+  | QaRecoverAction
+  | QaTransferAction
+  | QaSourceRecoverAction
   | QaClientAction
   | { readonly type: 'submit-turn'; readonly text: string }
   | { readonly type: 'new-chat'; readonly provider: ProviderId; readonly model?: string | undefined; readonly effort?: string | undefined }
@@ -403,6 +415,11 @@ export interface PendingAttachmentView {
 
 /** The discriminant values of each direction (exported so consumers/tests can assert exhaustiveness). */
 export const HOST_TO_WEBVIEW_TYPES = [
+  'qa-preserve-text-state',
+  'qa-transfer-operations',
+  'qa-recovery-state',
+  'qa-transfer-state',
+  'qa-source-recovery-state',
   'qa-state',
   'qa-ack',
   'turn-event',
@@ -431,6 +448,11 @@ export const HOST_TO_WEBVIEW_TYPES = [
 ] as const;
 
 export const WEBVIEW_TO_HOST_TYPES = [
+  'qa-transfer-query',
+  'qa-preserve-text',
+  'qa-recover',
+  'qa-transfer',
+  'qa-source-recover',
   'qa-draft',
   'qa-resolve',
   'submit-turn',

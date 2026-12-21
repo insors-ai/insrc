@@ -6,9 +6,10 @@
 
 **Epic:** `language-owned-coverage-foundation-reviews`
 **HLD base run:** `wf-1796474811055-9c4l91`
-**HLD effective hash:** `f5839fc48dbc...`
+**HLD effective hash:** `71d88bcb48bb...`
+**Tracker:** [insors-ai/insrc#539](https://github.com/insors-ai/insrc/issues/539)
 
-This Story builds the one path through which advisories are looked up. For each dependency of a language it first decides, from where the package comes from, the repository's declared registry mirrors and its private name patterns, whether anything about it may be sent; only public packages are then named to the OSV advisory service, by ecosystem and name and never with a version, and each advisory the service lists is read and matched against the installed version using that language's own version rules. Every dependency gets exactly one answer: matched, clean, the repository's own code, not checked (with the reason and, where declaring it would help, the registry host), unavailable, or version could not be compared. A failed, partial or unreadable lookup is never reported as clean, and a cancelled review sends nothing more.
+This Story builds the one path through which advisories are looked up. It first decides, from where a package comes from, the repository's declared mirrors and its private name patterns, whether anything about it may be sent. Only public packages are then named, by ecosystem and name and never with a version, to every advisory source that is switched on; OSV is the first source and later releases can add others. The installed version is matched with the language's own version rules, and a dependency is clean only when every source that was asked answered and nothing any of them listed affects it.
 
 ## Contents
 
@@ -43,6 +44,7 @@ This Story builds the one path through which advisories are looked up. For each 
 - `s9`: The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review. — owns `sc12`
 - `s10`: The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals. — owns `sc13`
 - `s11`: Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch.
+- `s12`: Private implementation of s12: Security bootstrap on repository registration
 
 ## 2. Contract details
 
@@ -51,17 +53,17 @@ This Story builds the one path through which advisories are looked up. For each 
 ### 2.1 `AdvisoryClientFactory.create`
 
 ```typescript
-create(parts: { readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }): AdvisoryClient
+create(parts: { readonly sources: AdvisorySourceRegistry; readonly settings: () => AdvisorySettings | AdvisorySettingsProblem; readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }): AdvisoryClient
 ```
 
 **Parameters:**
-- `parts: { readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }` — How requests are sent, how versions are ordered for a unit, and the clock the per-request time limit and its retry are measured with.
+- `parts: { readonly sources: AdvisorySourceRegistry; readonly settings: () => AdvisorySettings | AdvisorySettingsProblem; readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }` — Which sources exist, how the daemon-wide settings are read, how requests are sent, how versions are ordered and the clock for time limits.
 
 **Returns:** `AdvisoryClient` — A client that holds the parts and nothing between lookups.
 
 **Postconditions:**
-- The service address is fixed in the client; no setting, parameter or environment variable changes it.
-- Two lookups on one client share nothing, so they may run in any order.
+- The settings are read once at the start of each lookup, so a change applies to the next lookup without a restart.
+- No environment variable or per-repository setting changes which sources are asked or where.
 
 ### 2.2 `AdvisoryClient.lookup`
 
@@ -75,7 +77,7 @@ lookup(unit: LanguageUnit, dependencies: readonly ResolvedDependency[], provenan
 - `provenance: ProvenanceSetting` — The repository's declared registry mirrors and private name patterns, read by the caller from the review settings.
 - `signal: AbortSignal` _(optional)_ — Cancels the lookup.
 
-**Returns:** `Promise<readonly AdvisoryResult[]>` — One result per dependency, in the order given, each carrying exactly one outcome.
+**Returns:** `Promise<readonly AdvisoryResult[]>` — One result per dependency, in the order given, each carrying exactly one outcome and, for a dependency that was looked up, the sources asked with their addresses.
 
 **Errors:**
 - `the signal's abort reason` when The signal is aborted before or during the lookup; the promise rejects, the request in flight is ended and nothing further is sent.
@@ -84,34 +86,36 @@ lookup(unit: LanguageUnit, dependencies: readonly ResolvedDependency[], provenan
 - The provenance is the readable ReviewSettings.provenance; an unreadable settings record is the caller's failure, not an input here.
 
 **Postconditions:**
-- Every failure of the service, of its answers, of a version comparison or of a stored pattern or host is an outcome of kind 'unavailable' or 'version-uncomparable'; nothing else is thrown.
+- Every failure of a source, of its answers, of a version comparison, of a setting or of a stored pattern is an outcome of kind 'unavailable' or 'version-uncomparable'; nothing else is thrown.
 - A dependency is judged in this order. local-path and workspace are 'in-repository'. git-url and tarball-url are 'not-checked' with reasons 'git-url' and 'tarball-url'. undetermined is 'not-checked' with 'source-undetermined'. A name matching a private name pattern is 'not-checked' with 'source-not-accessible', whatever its source. A public-registry source is looked up. A declared-mirror or other-registry source whose host is declared as a mirror is looked up. A declared-mirror source whose host is not declared, or has no host, is 'not-checked' with 'undeclared-proxy'. Any other registry is 'not-checked' with 'source-not-accessible'.
-- Only a dependency that is looked up causes anything to be sent, and what is sent about it is its ecosystem and name, never its version, its source, its host or anything about the repository.
+- Only a dependency that is looked up causes anything to be sent, and a source is handed its ecosystem and name only, never its version, its source kind, its host or anything about the repository.
 - A not-checked result carries the dependency's registry host exactly when declaring that host as a mirror would let the package be looked up, that is when no private pattern matches the name and the source is a registry; otherwise the returned dependency leaves the host out.
-- A stored private name pattern the client cannot match safely (empty, blank, containing a space or control character, longer than 256 characters, or holding no character other than '*') makes every dependency that would otherwise be looked up 'unavailable' with a detail naming the pattern; nothing is sent. Dependencies that are not looked up keep their own outcome.
-- A dependency is 'clean' only when its installed version can be ordered by the unit's comparer and every advisory the service listed for its package was read and found not to affect it. When several apply to one dependency the outcome is 'unavailable' before 'version-uncomparable' before 'matched' before 'clean'; the detail of the first two names any advisory already found to match.
-- Nothing is fetched from a dependency's own source or location.
-- The lookup writes no ledger entry and no setting.
+- Every enabled source that covers the dependency's ecosystem is asked, one source at a time, in registry order; a source that does not declare the ecosystem is not asked for it.
+- A dependency to be looked up is 'unavailable', with the reason, and is never clean, when no source is enabled, when no enabled source covers its ecosystem, or when an enabled source is not in the registry.
+- A dependency is 'clean' only when every source asked for it answered and every advisory any of them listed was read and found not to affect the installed version. A package no source lists anything for is clean, whether or not its version could be ordered.
+- When several apply to one dependency the outcome is 'unavailable' before 'version-uncomparable' before 'matched' before 'clean'. The first two name the sources concerned in their detail and carry every match already found.
+- A match is reported once for each source and advisory id, with the source that listed it; matches from different sources are all kept.
+- An invalid advisory setting or an unusable stored private name pattern (empty, blank, containing a space or control character, longer than 256 characters, or holding no character other than '*') makes every dependency that would otherwise be looked up 'unavailable' naming it, and nothing is sent.
+- Nothing is fetched from a dependency's own source or location, and the lookup writes no ledger entry and no setting.
 
 ### 2.3 `AdvisoryTransport.send`
 
 ```typescript
-send(url: string, init: { readonly method: 'GET' | 'POST'; readonly body?: string }, signal: AbortSignal): Promise<{ readonly status: number; readonly body: string }>
+send(url: string, init: { readonly method: 'GET' | 'POST'; readonly body?: string; readonly maxAnswerBytes: number }, signal: AbortSignal): Promise<{ readonly status: number; readonly body: string }>
 ```
 
 **Parameters:**
-- `url: string` — A service address the client built.
-- `init: { readonly method: 'GET' | 'POST'; readonly body?: string }` — The method and, for a batch, its JSON body.
+- `url: string` — A source's configured address joined with a path the source gave.
+- `init: { readonly method: 'GET' | 'POST'; readonly body?: string; readonly maxAnswerBytes: number }` — The method, a JSON body where the request has one, and the largest answer to read.
 - `signal: AbortSignal` — Ends the request on cancellation or when its time is up.
 
 **Returns:** `Promise<{ readonly status: number; readonly body: string }>` — The status and the whole body of the answer.
 
 **Errors:**
-- `Error` when No answer was received: a network failure, an abort, or a body over the size limit.
+- `Error` when No answer was received: a network failure, an abort, or a body over maxAnswerBytes.
 
 **Postconditions:**
-- Any status is returned as an answer; whether it is acceptable is the client's decision.
-- A stand-in transport needs no network, so the client is exercised end to end without one.
+- Any status is returned as an answer; whether it is acceptable is the source's decision.
 
 ### 2.4 `httpAdvisoryTransport`
 
@@ -122,11 +126,68 @@ const httpAdvisoryTransport: AdvisoryTransport
 **Returns:** `AdvisoryTransport` — The transport the audit uses.
 
 **Postconditions:**
-- It uses undici, follows no redirect (a redirect status is returned as the answer), stops reading and rejects when the body passes 32 MiB, and sends a fixed generic client name, a JSON content type and nothing else: no cookie, no credential and nothing about the repository.
-- It honours the signal during connection and while reading the body.
-- It reads no environment variable and no setting.
+- It uses undici, follows no redirect (a redirect status is returned as the answer), stops reading and rejects when the body passes maxAnswerBytes, and sends a fixed generic client name, a JSON content type and nothing else: no cookie, no credential and nothing about the repository.
+- It honours the signal during connection and while reading the body, and reads no environment variable and no setting.
 
-### 2.5 `compilePrivateNames`
+### 2.5 `AdvisorySourceRegistry.register`
+
+```typescript
+register(source: AdvisorySource): SourceRegistrationOutcome
+```
+
+**Parameters:**
+- `source: AdvisorySource` — A source's description and its handler.
+
+**Returns:** `SourceRegistrationOutcome` — Registered, or refused naming what is missing or inconsistent.
+
+**Postconditions:**
+- A source is refused when its id is not lower-case letters, digits and '-' starting with a letter or is already registered, its name is empty, its ecosystems are neither 'all' nor a non-empty list of names, its built-in address fails the address rule, or its lookup handler is missing.
+- A refused source is never asked and is listed by refusals().
+- The registry offers sources() in registration order, and a factory gives an empty registry and the shipped one, which holds OSV.
+
+### 2.6 `AdvisorySource.handlers.lookup`
+
+```typescript
+lookup(packages: readonly AdvisoryPackage[], context: AdvisorySourceContext): Promise<readonly SourceAnswer[]>
+```
+
+**Parameters:**
+- `packages: readonly AdvisoryPackage[]` — Distinct public packages of ecosystems this source covers, as ecosystem and name.
+- `context: AdvisorySourceContext` — The configured limits, the cancel signal and send(path, init), the only way to reach the source's service.
+
+**Returns:** `Promise<readonly SourceAnswer[]>` — One answer per package, in order: 'listed' with its advisory records (none meaning the source lists nothing), or 'unavailable' with why and the records it did read.
+
+**Postconditions:**
+- context.send joins the path to the source's configured address, applies the time limit with one retry for no answer, 429 and 5xx, applies the answer limit and honours cancellation; it refuses a path that does not start with a single '/'.
+- Once a request has had no usable answer after its retry, every later send of that source in the same lookup rejects at once without sending.
+- A handler that throws, or returns a different number of answers than packages, makes that source's packages unavailable.
+
+### 2.7 `osvAdvisorySource`
+
+```typescript
+const osvAdvisorySource: AdvisorySource
+```
+
+**Returns:** `AdvisorySource` — The first shipped source: sourceId 'osv', ecosystems 'all', built-in address https://api.osv.dev.
+
+**Postconditions:**
+- It posts /v1/querybatch with at most batchSize ecosystem and name pairs, follows at most maxPages pages per query, and reads each listed advisory once with /v1/vulns/{id}, one request at a time.
+- A redirect or other unexpected status, an unreadable or misshapen body, a result count that differs from the query count, a page chain over the limit or an advisory it cannot read makes the packages concerned unavailable, never listed as empty.
+
+### 2.8 `readAdvisorySettings`
+
+```typescript
+readAdvisorySettings(): AdvisorySettings | AdvisorySettingsProblem
+```
+
+**Returns:** `AdvisorySettings | AdvisorySettingsProblem` — The ids of the enabled sources, each one's address and the four limits, or the first invalid setting with its key and the reason.
+
+**Postconditions:**
+- Reads the daemon's settings file at each call; an unset value takes its default and an empty address takes the source's built-in one.
+- An address is valid when it is an https URL, or an http URL whose host is loopback, with no user information, query or fragment.
+- A limit that is not a positive whole number within its allowed range is a problem, never clamped.
+
+### 2.9 `compilePrivateNames`
 
 ```typescript
 compilePrivateNames(patterns: readonly string[]): PrivateNameMatcher | PatternProblem
@@ -142,7 +203,7 @@ compilePrivateNames(patterns: readonly string[]): PrivateNameMatcher | PatternPr
 - A name and a pattern are compared whole and without regard to case, after the ecosystem's own name folding (PyPI: runs of '-', '_' and '.' become one '-'; crates.io: '_' and '-' are the same; NuGet: case only).
 - Matching time is bounded by the lengths of the pattern and the name, whatever the pattern holds.
 
-### 2.6 `classifyDependency`
+### 2.10 `classifyDependency`
 
 ```typescript
 classifyDependency(dependency: ResolvedDependency, mirrors: readonly MirrorDeclaration[], matcher: PrivateNameMatcher): ProvenanceVerdict
@@ -159,35 +220,34 @@ classifyDependency(dependency: ResolvedDependency, mirrors: readonly MirrorDecla
 - Applies the judging order of lookup exactly; a host is compared without case with the port included, and a declared value that is not a plain host and optional port never equals any host.
 - Pure: it reads no setting, sends nothing and has no side effect.
 
-### 2.7 `evaluateAdvisory`
+### 2.11 `evaluateAdvisory`
 
 ```typescript
 evaluateAdvisory(record: AdvisoryRecord, coordinate: Coordinate, compare: (a: string, b: string) => VersionOrder): AdvisoryJudgement
 ```
 
 **Parameters:**
-- `record: AdvisoryRecord` — One advisory as the service returned it and the shape check accepted it.
+- `record: AdvisoryRecord` — One advisory in the common record form, whichever source listed it.
 - `coordinate: Coordinate` — The installed package.
 - `compare: (a: string, b: string) => VersionOrder` — The unit's comparer from sc3.
 
-**Returns:** `AdvisoryJudgement` — 'not-affected', 'affected' with the matching range text, or 'uncomparable' with the value or reason.
+**Returns:** `AdvisoryJudgement` — 'not-affected', 'affected' with the matching range text, 'uncomparable' with the value or reason, or 'malformed' when no affected entry names the package.
 
 **Postconditions:**
 - A withdrawn advisory is not-affected.
 - An affected entry applies when its ecosystem is the coordinate's ecosystem name and its package name matches by the ecosystem's naming rule (PyPI normalisation, NuGet without case, crates.io without case and with '-' and '_' equal, exactly otherwise; a Maven entry naming the central repository counts as Maven).
 - A version is affected when it is listed or lies in a SEMVER or ECOSYSTEM range whose events are ordered with the comparer: introduced '0' first, fixed and last_affected limits, '*' unbounded, a reintroduced version starting a new interval.
 - An installed version the comparer cannot order, an event value it cannot order against the installed version, and an entry stating only commit ranges that does not list the version give 'uncomparable'.
-- An advisory with no affected entry for the package is a malformed record and is rejected by the shape check, not judged here.
 - Pure: no request, no clock, no setting.
 
 ## 3. Data model changes
 
 ### 3.1 `AdvisoryMatch, AdvisoryOutcome, AdvisoryResult, AdvisoryClient, AdvisoryTransport, AdvisoryClientFactory (sc10)` — new
 
-The sc10 types exactly as the HLD sketches them, declared in a new types section of advisory-client.ts in the language-coverage folder; the factory is exported as advisoryClientFactory and the default transport as httpAdvisoryTransport, so the audit uses the real one and tests and the shared suite stand in their own. A match's severity is the service's own severity text when present, else the first score, else 'unknown'; its affectedRange is the text of the range or the listed version that matched; its advisoryDestination is the address the advisory was read from.
+The sc10 types with the amendment: AdvisoryMatch carries sourceId; 'unavailable' and 'version-uncomparable' carry the matches already found; AdvisoryResult carries askedSources (source id and address) for a looked-up dependency; the transport's init carries the answer limit. A match's severity is the source's own severity text when present, else the first score, else 'unknown'; its advisoryDestination is the configured address joined with the path the advisory was read from.
 
 ```
-export const advisoryClientFactory: AdvisoryClientFactory; export const httpAdvisoryTransport: AdvisoryTransport
+AdvisoryMatch { advisoryId; affectedRange; severity; advisoryDestination; sourceId }; { kind: 'unavailable' | 'version-uncomparable'; detail; matches: readonly AdvisoryMatch[] }; AdvisoryResult { dependency; outcome; askedSources?: readonly { sourceId; address }[] }
 ```
 
 **Call sites:**
@@ -195,9 +255,31 @@ export const advisoryClientFactory: AdvisoryClientFactory; export const httpAdvi
 - `src/workflow/language-coverage/graph.ts`
 - `src/workflow/language-coverage/version-comparers.ts`
 
-### 3.2 `ProvenanceVerdict, PrivateNameMatcher, PatternProblem` — new
+### 3.2 `AdvisorySource, its description, handler, context and registry` — new
 
-ProvenanceVerdict is { kind: 'look-up' } or { kind: 'settled', outcome: AdvisoryOutcome, keepHost: boolean }. PrivateNameMatcher has one function, matches(ecosystem, name), true when a private pattern covers the name. PatternProblem is { problem: string, pattern: string } for a stored pattern that cannot be matched safely. All three are internal to the module.
+A source is a description plus a required handler, held in a registry with the same refuse-and-record behaviour as the language registry. The shipped list is written in one place; adding, replacing or removing a source in a release changes that list and its two settings rows, not the client.
+
+```
+AdvisorySourceDescriptor { sourceId; name; ecosystems: readonly string[] | 'all'; defaultAddress }; AdvisorySource { descriptor; handlers: { lookup } }; AdvisoryPackage { ecosystem; name }; SourceAnswer = { kind: 'listed'; records } | { kind: 'unavailable'; detail; records }; AdvisorySourceContext { limits; signal?; send(path, init) }; AdvisorySourceRegistry { register; sources; refusals }
+```
+
+**Call sites:**
+- `src/workflow/language-coverage/unit.ts`
+
+### 3.3 `AdvisoryRecord and AdvisoryJudgement` — new
+
+AdvisoryRecord is the common form every source converts to, the parsed subset of the OSV advisory format: id, path read from, withdrawn flag, severity text, and affected entries each with an ecosystem, a package name, listed versions and ranges.
+
+```
+interface AdvisoryRecord { readonly id: string; readonly path: string; readonly withdrawn: boolean; readonly severity: string; readonly affected: readonly AdvisoryAffected[] }; type AdvisoryJudgement = { kind: 'not-affected' } | { kind: 'affected'; range } | { kind: 'uncomparable'; detail } | { kind: 'malformed'; detail }
+```
+
+**Call sites:**
+- `src/workflow/language-coverage/version-comparers.ts`
+
+### 3.4 `ProvenanceVerdict, PrivateNameMatcher, PatternProblem` — new
+
+Internal to the client: whether a dependency is looked up or what it is settled as, the compiled private names, and a stored pattern that cannot be matched safely.
 
 ```
 type ProvenanceVerdict = { readonly kind: 'look-up' } | { readonly kind: 'settled'; readonly outcome: AdvisoryOutcome; readonly keepHost: boolean }; interface PrivateNameMatcher { matches(ecosystem: string, name: string): boolean }; interface PatternProblem { readonly problem: string; readonly pattern: string }
@@ -206,34 +288,25 @@ type ProvenanceVerdict = { readonly kind: 'look-up' } | { readonly kind: 'settle
 **Call sites:**
 - `src/workflow/language-coverage/graph.ts`
 
-### 3.3 `AdvisoryRecord and AdvisoryJudgement` — new
+### 3.5 `Daemon-wide advisory settings in the settings catalog` — field-add
 
-AdvisoryRecord is the parsed subset of an OSV advisory this Story reads: id, withdrawn flag, severity text, and affected entries each with an ecosystem, a package name, listed versions and ranges (type, events). AdvisoryJudgement is { kind: 'not-affected' } | { kind: 'affected', range: string } | { kind: 'uncomparable', detail: string }. Both are internal to the module.
-
-```
-interface AdvisoryRecord { readonly id: string; readonly withdrawn: boolean; readonly severity: string; readonly affected: readonly AdvisoryAffected[] }; type AdvisoryJudgement = { readonly kind: 'not-affected' } | { readonly kind: 'affected'; readonly range: string } | { readonly kind: 'uncomparable'; readonly detail: string }
-```
-
-**Call sites:**
-- `src/workflow/language-coverage/version-comparers.ts`
-
-### 3.4 `Lookup protocol constants` — new
-
-Fixed in the module and not configurable: the service address https://api.osv.dev, at most 100 queries per batch, at most 20 pages followed per query, 60 seconds per request in all with one retry, a 32 MiB answer limit. Requests are made one at a time, and logs record counts only.
+Rows in the existing catalog, so the settings screens show and change them with no new screen. The list of enabled sources is one on/off row per shipped source, because the catalog has no list type; OSV is on by default. The address default is empty, meaning the source's built-in address, so a later release can change it. The four limits replace the earlier constants. A test keeps exactly one on/off and one address row for every shipped source.
 
 ```
-BATCH_SIZE = 100; MAX_PAGES = 20; REQUEST_LIMIT_MS = 60000; MAX_BODY_BYTES = 33554432
++ review.advisory.sources.osv.enabled (boolean, true); review.advisory.sources.osv.address (string, ''); review.advisory.requestTimeoutSeconds (number, 60); review.advisory.batchSize (number, 100, at most 1000); review.advisory.maxPages (number, 20); review.advisory.maxAnswerBytes (number, 33554432)
 ```
 
 **Call sites:**
-- `src/daemon/tools/builtins/http/index.ts`
+- `src/config/config-catalog.ts`
+- `src/config/review.ts`
+- `src/config/settings-catalog.ts`
 
-### 3.5 `Shared types file of the module` — field-add
+### 3.6 `Shared types file of the module` — field-add
 
-The module's index of exports gains the sc10 names so Story s9 and the acceptance suite can import the client, the factory and the default transport from one place; no existing export changes.
+The module's exports gain the client, the registry factory, the OSV source, the default transport and their types, for Story s9 and the acceptance suite; no existing export changes.
 
 ```
-+ export { advisoryClientFactory, httpAdvisoryTransport } and the sc10 types
++ export { advisoryClientFactory, advisorySourceRegistryFactory, osvAdvisorySource, httpAdvisoryTransport, readAdvisorySettings }
 ```
 
 **Call sites:**
@@ -247,84 +320,93 @@ The module's index of exports gains the sc10 names so Story s9 and the acceptanc
 
 | Contract | Role | How |
 | :--- | :--- | :--- |
-| `sc10` | implements | Implements the client, the default transport and the factory exactly as sketched in the HLD, plus the pure provenance, private-name and advisory-evaluation functions behind them. It owns the source-to-outcome rules, how an undeclared registry is explained, version matching with the language's comparer, retry, timeout and cancellation; it writes no ledger entry. |
+| `sc10` | implements | Implements the client, the source registry, the OSV source, the default transport and the factory as sketched in the HLD with the amendment above, plus the pure provenance, private-name and advisory-evaluation functions. It owns what may be sent, how sources are combined, version matching, retry, time limits and cancellation; it writes no ledger entry. |
 | `sc1` | consumes | Takes the LanguageUnit only to ask the comparer for it; it calls no handler and makes no language decision. |
-| `sc2` | consumes | Answers with the sc2 NotCheckedReason values (source-not-accessible, git-url, tarball-url, undeclared-proxy, source-undetermined) and keeps a registry host on a not-checked result exactly where the report's per-host count should include it. Story s9 turns outcomes into ledger entries. |
-| `sc3` | consumes | Reads each dependency's coordinate, source and registry host, and orders every version with the comparer for the unit; a scheme the framework does not provide gives 'uncomparable' there, which this Story reports as version-uncomparable. |
-| `sc4` | consumes | Receives ProvenanceSetting as a parameter of lookup and never reads or writes the review settings; because Story s1 stores each mirror host and private name pattern as a non-empty string only, this Story treats every stored string safely. |
+| `sc2` | consumes | Answers with the sc2 NotCheckedReason values and keeps a registry host on a not-checked result exactly where the report's per-host count should include it. Story s9 turns outcomes into ledger entries. |
+| `sc3` | consumes | Reads each dependency's coordinate, source and registry host and orders every version with the comparer for the unit; the coordinate's ecosystem name is the common one a source converts from. |
+| `sc4` | consumes | Receives ProvenanceSetting as a parameter of lookup and never reads or writes the per-repository review settings; the advisory settings it reads are daemon-wide and are not part of that record. |
 
 ## 6. Error paths
 
 **Error cases**
 
-- **The advisory service gives no answer to a request: connection refused, DNS failure, reset, or the 60 second limit passes.** (recoverable)
-  - Detection: AdvisoryTransport.send rejects, or the client's own per-request timer aborts the signal it passed to send, and a single retry also gets no answer.
-  - Response: The client retries once inside the same 60 seconds in all. If that also fails it sends nothing more for this lookup and returns 'unavailable' with the failure named for every dependency that was to be looked up and has no answer yet; answers already read stay as they are.
-  - User impact: The report says these packages could not be checked and why; none is shown as clean.
-- **The service answers 429 or a 5xx status.** (recoverable)
-  - Detection: send resolves with that status; the client checks the status before reading the body.
-  - Response: Retried once inside the time limit, as for no answer. A second 429 or 5xx is treated as no answer: the rest of the lookup becomes 'unavailable' with the status in the detail.
-  - User impact: Same as no answer: the package is listed as not checked for lack of an answer, with the status.
-- **The service answers a redirect (3xx) or another unexpected status such as 400, 401, 403 or 404 for a batch.** (terminal)
-  - Detection: send returns the status, which is not 200; the transport never follows a redirect.
-  - Response: No retry for 3xx or 4xx other than 429. The batch's dependencies become 'unavailable' with the status. A 404 for one advisory read makes only the dependencies that advisory was listed for 'unavailable'.
-  - User impact: Those packages are listed as not checked with the status; nothing is sent to any address the service redirected to.
-- **The body of an answer is not JSON, not the expected shape, or is larger than 32 MiB.** (terminal)
-  - Detection: The transport rejects when the body passes the limit; the client parses with a shape check and any failure of parsing or of the shape check is caught at that boundary.
-  - Response: Treated as an answer that cannot be used: the dependencies concerned are 'unavailable' with 'unreadable answer' and nothing in the body is used.
-  - User impact: Those packages are listed as not checked; no partial reading is reported as clean.
-- **A batch answer lists a different number of results than queries sent, or a result is missing its list of advisories.** (terminal)
-  - Detection: After the shape check the client compares the count of results to the count of queries in that batch.
-  - Response: The whole batch is 'unavailable' with 'answer did not match the question'; no result is matched to a query by position.
-  - User impact: Those packages are listed as not checked; a mismatched answer is never read as clean for any of them.
-- **The service keeps returning a next page token for one query.** (terminal)
-  - Detection: The client counts pages followed per query against the limit of 20.
-  - Response: After 20 pages it stops following that query and marks its dependencies 'unavailable' with 'too many pages', since the list of advisories is incomplete.
-  - User impact: The package is listed as not checked with the reason; it is not shown as clean on a partial list.
-- **One advisory listed for a package cannot be read: no answer, 404, or an unreadable body.** (recoverable)
-  - Detection: The GET for that advisory fails after its retry, or fails the shape check.
-  - Response: Every dependency that advisory was listed for becomes 'unavailable' naming the advisory id; a match already found for the same dependency is kept in the detail. Other advisories of the batch are still read.
-  - User impact: The package is shown as not checked, with any advisory that did match named, never as clean.
-- **The installed version cannot be ordered: the unit's comparer answers 'uncomparable' (for pep440, maven, nuget and gem until a language provides a custom comparer), or an event value in an advisory cannot be ordered against it.** (terminal)
-  - Detection: evaluateAdvisory receives 'uncomparable' from the comparer function, or finds an affected entry that states only commit ranges and does not list the version.
-  - Response: The judgement is 'uncomparable' with the value or reason; the dependency's outcome is 'version-uncomparable' unless an advisory matched or an answer was missing, which rank higher.
-  - User impact: The report says the version could not be compared, so the user knows the check was not made rather than being told the package is clean.
+- **A source gives no answer to a request: connection refused, DNS failure, reset, or the request time limit passes.** (recoverable)
+  - Detection: AdvisoryTransport.send rejects, or the client's per-request timer aborts the signal it passed, and the single retry also gets no answer.
+  - Response: The client retries once inside the same time limit. If that also fails, every later send of that source in this lookup rejects without sending, and its packages with no answer become unavailable naming the source. Other sources are still asked.
+  - User impact: The report says which source could not be reached; findings from the other sources are still shown and no affected package is shown as clean.
+- **A source answers 429 or a 5xx status.** (recoverable)
+  - Detection: send resolves with that status; the client checks it before the source reads the body.
+  - Response: Retried once inside the time limit, as for no answer; a second such status is treated as no answer, with the status in the detail.
+  - User impact: Same as no answer, with the status.
+- **A source's service answers a redirect or another unexpected status such as 400, 401, 403 or 404 for a batch.** (terminal)
+  - Detection: The status is not 200; the transport never follows a redirect.
+  - Response: No retry. The source answers unavailable for the packages concerned; a 404 for one advisory read affects only the packages that advisory was listed for.
+  - User impact: Those packages are listed as not checked with the source and status; nothing is sent to the address redirected to.
+- **An answer is not JSON, not the expected shape, or larger than the configured limit.** (terminal)
+  - Detection: The transport rejects past maxAnswerBytes; the source parses with a shape check and catches its failures.
+  - Response: The packages concerned are unavailable with 'unreadable answer' and nothing in the body is used.
+  - User impact: No partial reading is reported as clean.
+- **A batch answer has a different number of results than queries sent.** (terminal)
+  - Detection: The source compares the count of results with the count of queries.
+  - Response: The whole batch is unavailable with 'answer did not match the question'; nothing is matched by position.
+  - User impact: Those packages are listed as not checked.
+- **A source keeps returning a next page token for one query.** (terminal)
+  - Detection: The source counts pages per query against maxPages.
+  - Response: It stops and answers unavailable with 'too many pages' for that package, keeping the records already read.
+  - User impact: The package is not shown as clean on a partial list, and a match already read is still reported.
+- **One listed advisory cannot be read, or has no affected entry for the package.** (recoverable)
+  - Detection: The read fails after its retry or fails the shape check, or evaluateAdvisory answers 'malformed'.
+  - Response: Every package that advisory was listed for by that source becomes unavailable naming the source and the advisory id; other records are still judged and their matches kept.
+  - User impact: The package is shown as not checked, with any advisory that did match, never as clean.
+- **A source's handler throws, or returns a different number of answers than packages.** (terminal)
+  - Detection: The client catches around the handler and compares the lengths.
+  - Response: All of that source's packages are unavailable naming the source; the failure is logged; other sources are still asked.
+  - User impact: A defect in one source shows as that source not answering, not as a failed review step or a clean result.
+- **An advisory setting is invalid: an address that fails the address rule, or a limit that is not a positive whole number in range.** (recoverable)
+  - Detection: readAdvisorySettings returns a problem with the key and reason.
+  - Response: Every dependency that would be looked up is unavailable naming the setting; nothing is sent.
+  - User impact: The report names the setting to correct.
+- **No source is enabled, an enabled source is not in the registry (refused at registration), or no enabled source covers a dependency's ecosystem.** (recoverable)
+  - Detection: The client compares the enabled ids with registry.sources() and each source's ecosystems.
+  - Response: The dependencies concerned are unavailable with that reason; nothing is sent for them.
+  - User impact: Switching every source off cannot make a review pass as clean.
+- **The installed version cannot be ordered, or an advisory's event value cannot be ordered against it.** (terminal)
+  - Detection: evaluateAdvisory receives 'uncomparable' from the comparer, or finds only commit ranges without the version listed.
+  - Response: The outcome is 'version-uncomparable' with the value and source, unless an answer was missing, which ranks higher; matches already found are carried.
+  - User impact: The report says the version could not be compared.
 - **The caller cancels the lookup, or the signal is aborted before it starts.** (recoverable)
-  - Detection: The client checks signal.aborted before every send and passes a signal that is aborted by the caller's signal to the transport.
-  - Response: The request in flight is ended, nothing further is sent, and lookup rejects with the signal's abort reason. No partial result list is returned.
-  - User impact: The cancelled review stops at once; no half-finished advisory result reaches the report.
-- **A stored private name pattern, or a stored mirror host, is not usable: empty, blank, a space or control character, over 256 characters, only '*', or a host that is not a plain host and optional port.** (recoverable)
-  - Detection: compilePrivateNames returns a PatternProblem for an unusable pattern; classifyDependency compares a mirror value only if it is a plain host and optional port.
-  - Response: An unusable pattern makes every dependency that would be looked up 'unavailable' naming the pattern, and nothing is sent. An unusable mirror value equals no host, so the dependency is 'not-checked' with 'undeclared-proxy', the safe side.
-  - User impact: The report names the bad pattern so the owner can correct it in the review settings; no name is sent to the service while the privacy rules cannot be applied.
-- **A pattern is chosen to make matching slow, such as many '*' in a row against a long name.** (recoverable)
-  - Detection: The matcher is a bounded two-pointer match over the pattern and the name, with the pattern length limited to 256 characters.
-  - Response: The match finishes in time bounded by the two lengths; no regular expression is built.
-  - User impact: A hostile or careless pattern cannot stall the review.
+  - Detection: The client checks signal.aborted before every send and passes an abort to the request in flight.
+  - Response: The request is ended, nothing further is sent to any source, and lookup rejects with the abort reason with no partial list.
+  - User impact: The cancelled review stops at once.
+- **A stored private name pattern or mirror host is not usable.** (recoverable)
+  - Detection: compilePrivateNames returns a PatternProblem; a mirror value is compared only if it is a plain host and optional port.
+  - Response: An unusable pattern makes every dependency that would be looked up unavailable naming it, and nothing is sent. An unusable mirror value equals no host, so the dependency is 'not-checked' with 'undeclared-proxy'.
+  - User impact: No name leaves the machine while the privacy rules cannot be applied.
 
 **Edge cases**
 
 | Input | Expected |
 | :--- | :--- |
-| An empty list of dependencies. | An empty list of results, with no request sent. |
-| More than 100 dependencies to look up. | Sent in serial batches of at most 100, in order; results are returned in the order of the input. |
-| The same coordinate appears twice in the list (for example two paths of the graph). | Each entry gets its own result; the service is asked once per distinct ecosystem and name. |
-| A dependency is in-repository, git or tarball but its name matches a private pattern. | Source decides first for local-path, workspace, git and tarball; a private match decides for registry sources. A private match on a registry source is 'source-not-accessible' and its host is not kept. |
-| A mirror host written as 'Registry.Example.com:8443' declared, and a dependency host 'registry.example.com:8443'. | They are equal (case ignored, port included); 'registry.example.com' without the port is not equal. |
-| A PyPI package named 'My_Package' with a private pattern 'my-package'. | Both fold to 'my-package' and match, so it is not sent. |
-| An advisory with the range introduced '0' and no fix. | Every version at or above zero is affected. |
-| An advisory listing the exact version in its versions list but no ranges. | Affected, with the version as the range text. |
-| An advisory that is withdrawn. | Not affected and not mentioned in the outcome. |
-| An advisory whose affected entry names another package or ecosystem than the one asked. | Ignored for this dependency; if no affected entry names the package the record is rejected as malformed and its dependency becomes 'unavailable' naming the advisory. |
-| A package with no advisories listed at all. | 'clean' only if the installed version was orderable for the comparer; with an unorderable version there is nothing to compare and it stays 'clean' because no advisory exists to compare against. |
-| Two dependencies where one matched and the other was unavailable. | Each has its own outcome; ranking applies within one dependency only. |
+| An empty list of dependencies, or one with nothing to look up. | Results in input order with no request sent, whatever the sources' settings. |
+| More dependencies to look up than batchSize. | Sent in serial batches of at most batchSize; results in input order. |
+| The same coordinate appears twice. | Each entry gets its own result; each source is asked once per distinct ecosystem and name. |
+| A package that two sources both list the same advisory id for. | Two matches, one per source; merging them is the report's choice, not the client's. |
+| One source lists a matching advisory and another is unreachable. | 'unavailable' naming the unreachable source, carrying the match. |
+| A source that declares only some ecosystems, beside OSV. | It is asked only for those; a dependency of another ecosystem is judged from the sources that cover it. |
+| A local-path, workspace, git or tarball dependency whose name matches a private pattern. | Source decides first; a private match decides for registry sources, giving 'source-not-accessible' with no host kept. |
+| A mirror declared as 'Registry.Example.com:8443' and a dependency host 'registry.example.com:8443'. | Equal (case ignored, port included); the same host without the port is not equal. |
+| A PyPI package 'My_Package' with a private pattern 'my-package'. | Both fold to 'my-package' and match, so it is not sent. |
+| A range introduced '0' with no fix; an exact version listed with no range; a withdrawn advisory. | Every version affected; affected with the version as the range text; not affected and not mentioned. |
+| A package no source lists anything for, whose installed version cannot be ordered. | 'clean': there is nothing to compare. |
+| An address setting with a path, for a mirror served under a prefix. | The source's paths are appended to it, without a doubled '/'. |
+| A setting changed while a lookup is running. | The running lookup keeps the values it read at its start; the next one uses the new ones. |
 
 **Invariants to preserve**
 
-- Only the ecosystem and the name of a public package are ever sent to the service: never a version, a source, a host, a private name or anything about the repository. [[c10]]
-- A failed, partial or unreadable lookup is never reported as clean; clean means every listed advisory was read and found not to affect an orderable installed version. [[c11]]
-- Every dependency in the input has exactly one result, in the input's order, and nothing but cancellation makes lookup reject. [[c7]]
-- The client reads no setting and writes no ledger entry; outcomes are turned into entries by the caller, and the provenance arrives only as a parameter. [[c18]]
+- A failed, partial or unreadable lookup is never reported as clean. [[c7]]
+- Only a public package's ecosystem and name leave the machine; no version, private name or repository detail does. [[c10]]
+- A dependency whose source cannot be determined is never assumed public. [[c11]]
+- A name matching the repository's private patterns is never sent, even from a declared mirror. [[c18]]
 
 ## 7. Test strategy
 
@@ -332,95 +414,113 @@ The module's index of exports gains the sc10 names so Story s9 and the acceptanc
 
 **Test levels**
 
-- **unit** — Prove the pure rules in isolation: where a dependency comes from decides whether it is looked up, private name patterns match safely whatever the stored string, and an advisory's version rules are decided with the unit's comparer.
-  - Subjects: `classifyDependency: every source kind, declared and undeclared hosts, host compared without case with the port included, an unusable mirror value`, `compilePrivateNames: '*' wildcard over the whole name, ecosystem name folding (PyPI, crates.io, NuGet), unusable patterns (empty, blank, space, control character, over 256 characters, only '*'), many '*' against a long name finishing quickly, no regular expression ever built`, `evaluateAdvisory: listed versions, SEMVER and ECOSYSTEM ranges, introduced '0', fixed and last_affected, reintroduced interval, withdrawn advisory, another package or ecosystem, commit-only ranges, an installed version or event value the comparer cannot order`, `outcome ranking within one dependency: unavailable over version-uncomparable over matched over clean`
-  - Fixtures: `a builder for ResolvedDependency of every source kind in fixtures.ts`, `a set of OSV advisory records as plain objects, including withdrawn, commit-only and malformed ones`, `comparers stand-in that answers semver, custom and 'uncomparable' by scheme`
-- **integration** — Run the whole client against a recording stand-in transport, so what is sent, in what order and what each dependency finally gets are checked without a network.
-  - Subjects: `lookup with public, mirrored, private-pattern, git, tarball, local and undetermined dependencies: the recorded requests hold only ecosystem and name of the public ones, never a version, source, host or private name`, `serial batches of at most 100 in input order; one query per distinct ecosystem and name; results in input order, one per dependency`, `page following with next_page_token, stopped at 20 pages as unavailable`, `each listed advisory read once; one unreadable advisory makes only its dependencies unavailable and keeps an already found match in the detail`, `no answer, 429 or 5xx retried once inside 60 seconds on a controlled clock, then everything not yet answered unavailable and nothing more sent`, `redirect, 4xx, non-JSON, wrong shape and count-mismatch answers all unavailable, none clean`, `an unusable stored private pattern makes every would-be lookup unavailable and sends nothing`, `abort before and during a lookup: rejects with the abort reason, nothing sent afterwards, no partial list`, `a clean result only after every listed advisory was read and found not to affect the version`
-  - Fixtures: `recording stand-in AdvisoryTransport that scripts answers per request and records every url, method and body`, `a fake clock for now()`, `a scripted comparers part`
-- **integration** — Run the default transport against a real local HTTP server to prove it is a safe transport: no redirect followed, body limit, signal honoured, nothing extra sent.
-  - Subjects: `httpAdvisoryTransport returns a 302 as the answer and makes no second request to the redirect target`, `httpAdvisoryTransport rejects once the body passes the 32 MiB limit and stops reading`, `httpAdvisoryTransport ends the request when the signal aborts during connection and while reading the body`, `httpAdvisoryTransport sends a fixed generic client name and JSON content type and no cookie, credential or repository detail`, `any status, including 500, is returned as an answer rather than thrown`
-  - Fixtures: `a node:http server on 127.0.0.1 in the style of the http transport test, started and closed per test`
-- **contract** — Pin the sc10 shapes so a later change cannot loosen them: outcome kinds are exhaustive, the result carries its dependency, the factory takes exactly its three parts.
-  - Subjects: `type-tests file advisory-client.typecheck.ts: an outcome kind that does not exist, a result without a dependency, a factory part missing, a lookup without provenance each fail to compile with @ts-expect-error`, `an exhaustiveness check over AdvisoryOutcome kinds`
+- **unit** — Prove the pure rules in isolation: provenance, private names, advisory evaluation, source registration and settings reading.
+  - Subjects: `classifyDependency: every source kind, declared and undeclared hosts, host compared without case with the port included, an unusable mirror value`, `compilePrivateNames: '*' over the whole name, ecosystem name folding, unusable patterns, many '*' against a long name finishing quickly, no regular expression built`, `evaluateAdvisory: listed versions, SEMVER and ECOSYSTEM ranges, introduced '0', fixed and last_affected, reintroduced interval, withdrawn, malformed, commit-only ranges, a version or event value the comparer cannot order`, `AdvisorySourceRegistry: each refusal reason, duplicate id, registration order, the shipped registry holds OSV with no refusal`, `readAdvisorySettings: defaults, empty address takes the built-in one, https and loopback http accepted, other addresses and out-of-range limits are problems`, `the settings catalog has exactly one on/off and one address row for every shipped source, and none for a source that is not shipped`
+  - Fixtures: `a builder for ResolvedDependency of every source kind in fixtures.ts`, `advisory records as plain objects`, `comparers stand-in for semver, custom and 'uncomparable'`, `a temporary settings file`
+- **integration** — Run the whole client with stand-in sources and a recording stand-in transport, so what is sent, how sources combine and what each dependency finally gets are checked without a network.
+  - Subjects: `a stand-in source receives only ecosystem and name of public packages, never a version, source kind, host or private name`, `two sources: clean only when both list nothing affecting; a finding from either is reported; one unreachable gives 'unavailable' carrying the other's match`, `no source enabled, no covering source, an enabled source not registered, a handler that throws or miscounts: all unavailable, none clean`, `a source covering one ecosystem is asked only for it`, `context.send: joins the configured address, one retry for no answer, 429 and 5xx inside the time limit on a controlled clock, later sends of that source refused, other sources still asked, a path not starting with one '/' refused`, `OSV source: serial batches of at most batchSize, pages followed to maxPages, each advisory read once, unreadable advisory, redirect, 4xx, non-JSON, wrong shape and count mismatch`, `an invalid setting or unusable private pattern sends nothing`, `abort before and during a lookup rejects with the abort reason, nothing sent afterwards`, `a changed setting applies to the next lookup`
+  - Fixtures: `recording stand-in AdvisoryTransport that scripts answers per request`, `stand-in advisory sources`, `a fake clock`, `a scripted comparers part`
+- **integration** — Run the default transport against a real local HTTP server.
+  - Subjects: `a 302 is returned as the answer with no second request`, `a body over maxAnswerBytes rejects and reading stops`, `an abort ends the request during connection and while reading`, `a fixed generic client name and JSON content type, no cookie, credential or repository detail`, `a 500 is returned as an answer`
+  - Fixtures: `a node:http server on 127.0.0.1, started and closed per test`
+- **contract** — Pin the sc10 shapes so a later change cannot loosen them.
+  - Subjects: `type tests: an unknown outcome kind, a result without a dependency, a match without sourceId, a factory part missing, a source without lookup each fail to compile`, `an exhaustiveness check over AdvisoryOutcome kinds`
   - Fixtures: `builders in fixtures.ts`
-- **live** — Confirm against the real advisory service that a batch query by name without a version is accepted and that a known advisory is matched; skipped unless INSRC_LIVE_TESTS=1.
-  - Subjects: `a batch for a well-known public npm package with a known advisory is answered and the client reports a match for an affected version and clean for a fixed one`, `a package name that does not exist is answered as clean, not as an error`
+- **live** — Confirm against the real OSV service that a batch query by name without a version is accepted and a known advisory is matched; skipped unless INSRC_LIVE_TESTS=1.
+  - Subjects: `a well-known public npm package with a known advisory is matched for an affected version and clean for a fixed one`, `a package name that does not exist is answered as clean, not as an error`
   - Fixtures: `INSRC_LIVE_TESTS=1 and network access`
 
 **Acceptance mapping**
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac37` | `advisory-client.test.ts: only the ecosystem and name of public-registry dependencies are sent, in the recorded requests of a mixed list`, `advisory-client.test.ts: a recorded request never holds a version, a source, a host or a private name`, `advisory-client.test.ts: the service is asked once per distinct ecosystem and name`, `advisory-transport.test.ts: httpAdvisoryTransport sends a fixed generic client name and no cookie, credential or repository detail` |
-| `ac38` | `advisory-client.test.ts: an other-registry source whose host is not declared is not-checked with source-not-accessible and nothing about it is sent`, `provenance.test.ts: classifyDependency settles an other-registry source as source-not-accessible with no host kept`, `advisory-client.test.ts: an unusable stored private pattern sends nothing and every would-be lookup is unavailable naming the pattern` |
-| `ac39` | `advisory-client.test.ts: no answer is retried once and then every dependency not yet answered is unavailable and nothing more is sent`, `advisory-client.test.ts: 429 and 5xx are retried once and then unavailable with the status`, `advisory-client.test.ts: a redirect, a 4xx, a non-JSON body, a wrong shape and a count mismatch are each unavailable and never clean`, `advisory-client.test.ts: a stopped page chain at 20 pages is unavailable`, `advisory-client.test.ts: an unreadable advisory makes only its dependencies unavailable and keeps an already found match in the detail`, `advisory-client.live.test.ts: a package name that does not exist is answered as clean and not as an error` |
-| `ac40` | `advisory-evaluate.test.ts: a SEMVER range decides with the comparer, including fixed, last_affected and a reintroduced interval`, `advisory-evaluate.test.ts: an installed version or event value the comparer cannot order gives uncomparable with that value`, `advisory-client.test.ts: a unit whose scheme the framework cannot order gets version-uncomparable and never clean`, `advisory-client.test.ts: outcome ranking is unavailable over version-uncomparable over matched over clean`, `advisory-client.live.test.ts: a known advisory matches an affected version and not a fixed one` |
-| `ac41` | `provenance.test.ts: git-url and tarball-url are not-checked with their own reasons and are never looked up`, `provenance.test.ts: local-path and workspace are in-repository`, `provenance.test.ts: undetermined is not-checked with source-undetermined and is never assumed public`, `advisory-client.test.ts: git, tarball, local and undetermined dependencies cause no request and fetch nothing from their locations` |
-| `ac42` | `provenance.test.ts: a declared-mirror source whose host is declared is looked up, with the host compared without case and with the port`, `provenance.test.ts: a declared-mirror source with an undeclared or missing host is not-checked with undeclared-proxy and keeps its host`, `provenance.test.ts: an unusable stored mirror value equals no host`, `advisory-client.test.ts: a package through a declared mirror is sent and one through an undeclared proxy is not` |
-| `ac43` | `private-names.test.ts: a name matching a pattern from a declared mirror is not-checked with source-not-accessible and its host is not kept`, `private-names.test.ts: the wildcard matches whole names only, after PyPI, crates.io and NuGet name folding`, `private-names.test.ts: unusable patterns and many '*' against a long name give a defined answer quickly and never build a regular expression`, `advisory-client.test.ts: a private-pattern package from a declared mirror causes no request` |
+| `ac37` | `advisory-client.test.ts: a source receives only the ecosystem and name of public-registry dependencies from a mixed list`, `advisory-source-osv.test.ts: a recorded request never holds a version, a source kind, a host or a private name`, `advisory-transport.test.ts: httpAdvisoryTransport sends a fixed generic client name and no cookie, credential or repository detail` |
+| `ac38` | `advisory-client.test.ts: an other-registry source whose host is not declared is source-not-accessible and nothing about it is sent`, `provenance.test.ts: classifyDependency settles it with no host kept` |
+| `ac39` | `advisory-client.test.ts: no answer is retried once and the source's remaining packages are unavailable while other sources are still asked`, `advisory-client.test.ts: one unreachable source gives unavailable carrying another source's match`, `advisory-source-osv.test.ts: a redirect, a 4xx, a non-JSON body, a wrong shape, a count mismatch, too many pages and an unreadable advisory are each unavailable and never clean`, `advisory-client.test.ts: no source enabled, no covering source and a handler that throws are unavailable` |
+| `ac40` | `advisory-evaluate.test.ts: a SEMVER range decides with the comparer, including fixed, last_affected and a reintroduced interval`, `advisory-evaluate.test.ts: an installed version or event value the comparer cannot order gives uncomparable with that value`, `advisory-client.test.ts: that dependency's outcome is version-uncomparable naming the source` |
+| `ac41` | `provenance.test.ts: git-url and tarball-url are not-checked with their reasons`, `provenance.test.ts: local-path and workspace are in-repository and undetermined is source-undetermined`, `advisory-client.test.ts: none of those reaches a source` |
+| `ac42` | `advisory-client.test.ts: a declared mirror's package is looked up`, `provenance.test.ts: an undeclared proxy is undeclared-proxy and keeps its host` |
+| `ac43` | `advisory-client.test.ts: a private-pattern name from a declared mirror is source-not-accessible and nothing about it is sent`, `private-names.test.ts: PyPI and crates.io folding make the pattern match` |
 
 ## 8. Migration
 
-**State before:** No code asks a public advisory service directly. The security review gets advisories by running each package manager's own audit in an isolated folder (src/workflow/security-review/collect-dependency-advisories.ts, called at handle-security-review-step.ts:353), nothing knows a declared mirror or a private name pattern, and no code reports 'not checked'. The language-coverage module holds the sc3 types and the version comparers (graph.ts, version-comparers.ts), and nothing outside the module imports them yet.
+**State before:** The security review gets advisories through its own collector under the security-review folder (src/workflow/security-review/collect-dependency-advisories.ts and src/workflow/security-review/dependency-advisories.ts). Nothing knows a declared mirror or a private name pattern. The language-coverage module holds the graph types and version comparers (src/workflow/language-coverage/graph.ts, src/workflow/language-coverage/version-comparers.ts) and no advisory client. The settings catalog has no advisory settings.
 
-**State after:** The language-coverage module has one advisory client: a factory, a default undici transport, and the pure functions that decide where a dependency comes from, which names are private and which advisories affect an installed version. It is exported from the module index. Nothing calls it yet; Story s9 makes the review call it and removes the handler's call to the old collector. The old collector files are untouched here.
+**State after:** The language-coverage module has one advisory client over a shipped registry of sources holding OSV, a default transport and the pure provenance, private-name and evaluation functions, and the settings catalog has the advisory rows. Nothing calls the client yet; Story s9 makes the review call it. The old collector is untouched here.
 
 **Zero downtime:** yes — **Data rewrite:** no
 
 **Steps**
 
-1. Add the advisory-client file to the language-coverage folder with the sc10 types, the fixed protocol constants, the factory and the default transport. — ↩ rollbackable
-2. Add the pure provenance, private name and advisory evaluation functions beside it, each with its own tests, and the type-test file for the sc10 shapes. — ↩ rollbackable
-3. Add the new names to the module's index of exports; no existing export changes. — ↩ rollbackable
-4. Add the live test file, skipped unless INSRC_LIVE_TESTS=1, and run the full sweep once after the whole plan. — ↩ rollbackable
+1. Add the advisory settings rows to the catalog and the reader for them. — ↩ rollbackable
+2. Add the source types, the registry and the common advisory record form. — ↩ rollbackable
+3. Add the pure provenance, private-name and evaluation functions with their tests. — ↩ rollbackable
+4. Add the OSV source, the default transport and the client, with the type tests, and export them from the module. — ↩ rollbackable
+5. Add the live test file, skipped unless INSRC_LIVE_TESTS=1, and run the full sweep once after the whole plan. — ↩ rollbackable
 
-**Backward compat:** Additive only. No existing file in the security review is edited, no existing export changes, no setting is read or written and no daemon method is added, so every existing caller behaves exactly as before. Until Story s9 calls the client the old per-manager collector remains the only source of advisories; s9 owns switching over. Language epics whose version scheme is pep440, maven, nuget or gem must give their own compareVersions with scheme 'custom' before their dependencies can be judged; until then those dependencies are reported as version-uncomparable, never clean.
+**Backward compat:** Additive only. No existing export changes and no daemon method is added. The new settings take their defaults on the next daemon start and appear on the existing settings screens. A later release that removes a source leaves its two rows in a user's settings file unread, unless the release lists them as retired. A source whose service needs a credential cannot be added without a change to the client, which sends none. Language epics whose version scheme is pep440, maven, nuget or gem must give their own compareVersions before their dependencies can be judged; until then a package with advisories is reported as version-uncomparable, never clean.
 
 ## 9. Alternatives considered
 
-### 9.1 a1: Ask OSV by package name, read each advisory, decide versions locally — **CHOSEN**
+### 9.1 a1: A source returns the advisories for a package name; the framework matches versions and combines — **CHOSEN**
 
-Judge each dependency's source first, send only the ecosystem and name of public packages in serial batches, read each listed advisory once and match versions with the language's own comparer.
+Each source is a delegate with one handler that, given ecosystem and name only, answers each package with advisory records in one common form or with why it could not.
 
-One new module, advisory-client.ts, in the language-coverage folder holds the client (sc10), its factory and a default transport built on undici. lookup first gives every dependency a provenance verdict from its source kind, the repository's declared mirrors (host compared without case, port included) and its private name patterns (a plain '*' wildcard matched against the whole name after the ecosystem's own name folding, never compiled into a regular expression). Only dependencies from a public registry or a declared mirror, whose names match no pattern, are looked up. Their distinct ecosystem and name pairs, without versions, go to the OSV batch query in serial batches of at most 100, following each query's page token for at most 20 pages; each listed advisory is read once from the advisory endpoint. Every request has a 60 second limit, with one retry after no answer, status 429 or a server error inside that limit; once a request ends with no answer after its retry nothing more is sent and the rest are unavailable. Each installed version is decided from the advisory's listed versions and ranges using the comparer for the unit, an uncomparable version giving version-uncomparable, and a dependency is clean only when every advisory listed for its package was read and found not to affect it. Unavailable ranks over version-uncomparable over matched over clean. Every dependency gets one outcome in input order. The caller's signal ends the request in flight and rejects the call. The earlier design of this Story for the replaced Epic took the same shape and kept two settings rows and a reader that are now owned by Stories s1 and s6, so they are dropped.
+A shipped registry holds advisory sources, each a validated description (id, name, ecosystems covered, built-in address) plus one required handler. The handler receives only ecosystem and name, the address, the configured limits and a send function over the framework's transport, and returns for every package either its advisories in one common record form or an unavailable reason. The framework keeps the provenance rules, asks each enabled source that covers the ecosystem, matches every record with the language's comparer and combines strictly. Enabled sources, addresses and limits are settings-catalog entries read at each lookup.
 
-### 9.2 a2: Send name and version and take the service's answer as the match
+### 9.2 a2: A source returns verdicts for coordinates
 
-Query each public coordinate with its version and treat every returned advisory id as a match, with no local range evaluation.
+Each source is given ecosystem, name and version and answers which advisories affect it; the framework only combines the verdicts.
 
-Provenance, private patterns, retry, time limit and cancellation are as in the first shape, but each lookable coordinate is sent with its installed version in the batch query, and every advisory id the service returns for it is a match. Advisory records are read only for severity and range text to fill AdvisoryMatch. The language's comparer is used only to check that the installed version can be ordered at all, so a version the comparer cannot order still gives version-uncomparable before anything is sent for it.
+The registry and settings are as in the first shape, but the handler receives full coordinates and returns for each either the advisories that affect it, none, or an unavailable reason. Each service applies its own version matching, and the framework combines the verdicts strictly.
 
-**Rejected because:** It hands the decision about affected versions to the service, which ac40 forbids (the language's own rules must decide); it also sends installed versions nothing needs, and is partial on ac39 and sc3 because a version the service cannot order can come back empty and read as clean.
+**Rejected because:** It hands the decision about affected versions to each service, which ac40 forbids, and sends installed versions out of the machine.
 
-### 9.3 a3: Download each ecosystem's advisory archive and match offline
+### 9.3 a3: A source is only a description read by one generic client
 
-No name leaves the machine: fetch and cache whole advisory archives and evaluate the installed packages locally.
+A source is data: address, request shape and a mapping from its answer to the common record, run by one client with no per-source code.
 
-For each ecosystem present, the client downloads the service's full advisory archive, keeps it with its date and evaluates the installed packages with the language's comparer. Provenance and private patterns decide only which dependencies are evaluated; the transport fetches archives, not per-package queries.
+Each registered source declares its endpoints, batching and paging fields and a field mapping from its answer to the common advisory record. One client in the framework executes every description. A new source is a new description with no code.
 
-**Rejected because:** It is not the online lookup the spec chose (c7): it needs a cache and a change to the transport contract, so it violates sc10, and it is partial on ac39.
+**Rejected because:** A field mapping cannot express how advisory services differ, so partial answers would be judged badly (ac39), and decision 61 asks for a description plus required handlers.
 
 ## 10. References
 
+- **[[c1]]** `doc` `docs/plans/language-coverage-decisions.md:326` — "**Advisory sources are delegates, and fixed inputs are configurable**"
 - **[[c7]]** `stakeholder` `user confirmation in chat of the converged spec` — "Advisory source: online lookups; only public-registry coordinates are sent"
 - **[[c10]]** `stakeholder` `user statement in chat while defining 'private package'` — "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
 - **[[c11]]** `stakeholder` `user decision in chat on git-URL dependencies and private proxies` — "I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code"
 - **[[c18]]** `doc` `docs/plans/language-coverage-decisions.md:62` — "**Private name patterns.**"
 - **[[c60]]** `code` `src/workflow/language-coverage/graph.ts:27` — "export interface ResolvedDependency {"
 - **[[c61]]** `code` `src/workflow/language-coverage/version-comparers.ts:8` — "A comparison never throws and never guesses; what it cannot order is 'uncomparable'."
-- **[[c62]]** `code` `src/daemon/tools/builtins/http/index.ts:13` — "import { fetch as undiciFetch, FormData, WebSocket } from 'undici';"
-- **[[c63]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts:39` — "export interface SecurityAdvisoryMatch {"
-- **[[c64]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
-- **[[c65]]** `doc` `docs/plans/language-coverage-decisions.md:138` — "The advisory service's batch query accepts a package name without a version"
-- **[[c66]]** `doc` `docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S005/LLD.md:185` — "Distinct packages go to POST /v1/querybatch of https://api.osv.dev as ecosystem and name without versions"
+- **[[c63]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+- **[[c67]]** `code` `src/config/config-catalog.ts:37` — "readonly type:    'string' | 'number' | 'boolean' | 'enum';"
+- **[[c68]]** `code` `src/config/review.ts:9` — "Invalid configured values fail explicitly instead of silently reducing a limit."
 
 ## 11. Open questions
 
-- ac40 says a version the language's rules cannot compare is 'unavailable with that reason', while the HLD's sc10 has a separate 'version-uncomparable' outcome. This design returns 'version-uncomparable' (ranked just below unavailable). Confirm that reading, and that Story s9 records it under its own ledger cause.
-- The sc3 comparers answer 'uncomparable' for pep440, maven, nuget and gem, so a language with one of those schemes must provide its own compareVersions with scheme 'custom', or all of its dependencies come back version-uncomparable. Flag this to the language epics.
-- Nobody checks the syntax of a stored mirror host or private name pattern (Story s1 stores non-empty strings, Story s6 does not check them). This Story treats an unusable pattern as making every would-be lookup of that repository unavailable, which is safe but means one bad pattern turns all of a repository's advisory results into 'unavailable'. Decide whether Story s6 should refuse such a pattern on save.
-- The test strategy and the contract differ on one point: the contract says a dependency is 'clean' only when its installed version can be ordered, while the edge case for a package with no advisories says it is clean even if the version cannot be ordered, because there is nothing to compare. The build should follow the edge case (nothing listed means clean); the contract wording needs that exception when the LLD is reviewed.
-- The service is pinned in the code as OSV at https://api.osv.dev and cannot be changed by a setting. The decisions file records as unverified the cost of reading each listed advisory one at a time; the live test measures it for a well-known package. Confirm that a fixed service is acceptable.
-- The four invariants cite the closest HLD assumptions (c10, c11, c7, c18) rather than an analyzer bundle, because the step schema takes only a cN id; their match is loose for the second to fourth.
-- Self-audit gaps (partial): cd1 (httpAdvisoryTransport, compilePrivateNames, classifyDependency and evaluateAdvisory are new internal names that appear in no HLD sketch), dm1 (the listed call sites are the files that hold the neighbouring types, because nothing imports the module yet) and ep3.
+- Should the review report name the sources asked and their addresses? Each result now carries them; printing them belongs to Stories s9 and s5. Recommended: yes, since an address setting pointed somewhere else would otherwise be invisible.
+- A source that declares it does not cover an ecosystem is not asked for it, and only when no enabled source covers it is the dependency unavailable. This reads 'a source that cannot answer' as one that failed, not one that does not serve that ecosystem.
+- An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.
+- A language whose version scheme is pep440, maven, nuget or gem must give its own compareVersions with scheme 'custom'; the language epics need to know.
+- Reading each listed advisory one at a time has an unmeasured cost; the live test measures it for a well-known package.
+
+## Resolved questions
+
+- `qf71afa81` — Should the review report name the sources asked and their addresses? Each result now carries them; printing them belongs to Stories s9 and s5. Recommended: yes, since an address setting pointed somewhere else would otherwise be invisible.
+  - **resolved**: Yes: the review report names the advisory sources asked and their addresses (decision 69). S7's results carry them; S9 passes them on and S5 prints them. — An address pointed somewhere else could make every package look clean; naming sources and addresses in the report makes that visible. _(2026-12-12T16:33:20.264Z)_
+- `qff1c0e32` — An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.
+  - **resolved**: Refuse a bad private name pattern on save (S6), with the reason. Private name patterns are gitignore-style like every other list (decision 70); an already stored bad pattern still makes would-be lookups unavailable. — Gitignore syntax is already familiar; neither git nor the ignore package rejects a broken pattern, so the check is our own and belongs where the pattern is typed. _(2026-12-12T16:46:58.410Z)_
+
+## Citations
+
+- **[[c1]]** `doc` `docs/plans/language-coverage-decisions.md:326` — "**Advisory sources are delegates, and fixed inputs are configurable**"
+- **[[c7]]** `stakeholder` `user confirmation in chat of the converged spec` — "Advisory source: online lookups; only public-registry coordinates are sent"
+- **[[c10]]** `stakeholder` `user statement in chat while defining 'private package'` — "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
+- **[[c11]]** `stakeholder` `user decision in chat on git-URL dependencies and private proxies` — "I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code"
+- **[[c18]]** `doc` `docs/plans/language-coverage-decisions.md:62` — "**Private name patterns.**"
+- **[[c60]]** `code` `src/workflow/language-coverage/graph.ts:27` — "export interface ResolvedDependency {"
+- **[[c61]]** `code` `src/workflow/language-coverage/version-comparers.ts:8` — "A comparison never throws and never guesses; what it cannot order is 'uncomparable'."
+- **[[c63]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+- **[[c67]]** `code` `src/config/config-catalog.ts:37` — "readonly type:    'string' | 'number' | 'boolean' | 'enum';"
+- **[[c68]]** `code` `src/config/review.ts:9` — "Invalid configured values fail explicitly instead of silently reducing a limit."

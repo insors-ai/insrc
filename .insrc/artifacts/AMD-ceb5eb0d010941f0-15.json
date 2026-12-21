@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-22cb633e-b985-4fc0-823f-5e51d54bdf7d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:22:42.645Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "88a2a5084a6c5e055e7484c502feba90d787887244398ee696c1c75534f23570",
+        "at": "2026-12-07T05:22:42.646Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:25:26.129Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-15 in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-15",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc2",
+      "field": {
+        "name": "approved-drop",
+        "type": "a further SkipReason value",
+        "optional": false,
+        "purpose": "A file no language claims whose drop a person approved (decision 48): skipped, naming the language whose approval it is, so the report can say why."
+      },
+      "breaking": false
+    },
+    "rationale": "Decision 48 makes an approved drop enough on its own. No existing skip reason says that a person approved dropping a source file; approved-not-source would state something the person did not approve.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796620618521-rf3rg4",
+      "storyId": "s4",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-07T05:22:42.498Z"
+  },
+  "citations": []
+}

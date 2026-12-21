@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "runId": "b0f19531-7981-4dd4-bbfb-a548aa13adce",
+  "evidenceClass": "fixture",
+  "provider": "codex",
+  "status": "complete",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000
+  },
+  "domain": "{\"namespace\":\"pid:[4026533884]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+  "node": "v22.22.1",
+  "startedAt": "2026-12-12T16:28:25.581Z",
+  "events": [
+    {
+      "kind": "qa-request-candidate",
+      "turnId": "fa4f6190-6203-446f-b012-416893005dd0"
+    },
+    {
+      "kind": "done",
+      "turnId": "fa4f6190-6203-446f-b012-416893005dd0",
+      "nativeSessionId": "fixture-native-136"
+    },
+    {
+      "kind": "error",
+      "turnId": "qa-outcome-cab9a8c3-a2c2-4f21-a1b3-c8dba17df9fa",
+      "errorHash": "16ebfdd1c58c8b2073158fa7fbaa177723315b8edea91345634acb47cb04d945"
+    },
+    {
+      "kind": "assistant-delta",
+      "turnId": "qa-context-a0c75ca0-1822-42c4-b5f4-f6bcfe9bc943"
+    },
+    {
+      "kind": "done",
+      "turnId": "qa-context-a0c75ca0-1822-42c4-b5f4-f6bcfe9bc943",
+      "nativeSessionId": "fixture-native-150"
+    },
+    {
+      "kind": "assistant-delta",
+      "turnId": "qa-outcome-9739ccac-2720-4c51-9e1b-1046935db223"
+    },
+    {
+      "kind": "done",
+      "turnId": "qa-outcome-9739ccac-2720-4c51-9e1b-1046935db223",
+      "nativeSessionId": "fixture-native-150"
+    }
+  ],
+  "requests": [
+    {
+      "ordinal": 1,
+      "provider": "codex",
+      "promptHash": "32da67230e21f609212f0653886c22c5ec656f262ea1d24015f00b3fcc03d770",
+      "promptBytes": 935,
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "permissionMode": "auto",
+      "qa": {
+        "version": 1,
+        "originTurnId": "fa4f6190-6203-446f-b012-416893005dd0"
+      },
+      "replyHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replyBytes": 0
+    },
+    {
+      "ordinal": 2,
+      "provider": "codex",
+      "promptHash": "ba152860c4b6bfbc1a397bfa19a65a341f48c70085cdddf5173ca5c0c6282993",
+      "promptBytes": 1005,
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "resume": {
+        "provider": "codex",
+        "nativeSessionId": "fixture-native-136"
+      },
+      "permissionMode": "auto",
+      "qa": {
+        "version": 1,
+        "originTurnId": "qa-outcome-cab9a8c3-a2c2-4f21-a1b3-c8dba17df9fa",
+        "stdin": true
+      },
+      "replyHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replyBytes": 0
+    },
+    {
+      "ordinal": 3,
+      "provider": "codex",
+      "promptHash": "5c51629878953306b9cc36813967afa6b3985657ecbfa0868f97b173a47f2f96",
+      "promptBytes": 131,
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "permissionMode": "manual",
+      "qa": {
+        "version": 1,
+        "originTurnId": "qa-context-a0c75ca0-1822-42c4-b5f4-f6bcfe9bc943",
+        "stdin": true
+      },
+      "replyHash": "03603bd84caa65d7078ac43541eee73fa5cfbe1735eef42218de7c79b6987c88",
+      "replyBytes": 10
+    },
+    {
+      "ordinal": 4,
+      "provider": "codex",
+      "promptHash": "ba152860c4b6bfbc1a397bfa19a65a341f48c70085cdddf5173ca5c0c6282993",
+      "promptBytes": 1005,
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "resume": {
+        "provider": "codex",
+        "nativeSessionId": "fixture-native-150"
+      },
+      "permissionMode": "manual",
+      "qa": {
+        "version": 1,
+        "originTurnId": "qa-outcome-9739ccac-2720-4c51-9e1b-1046935db223",
+        "stdin": true
+      },
+      "replyHash": "03603bd84caa65d7078ac43541eee73fa5cfbe1735eef42218de7c79b6987c88",
+      "replyBytes": 10
+    }
+  ],
+  "processes": [
+    {
+      "ordinal": 1,
+      "at": 1797092905913,
+      "state": "departed",
+      "command": "codex",
+      "argvHash": "0ff97edc51f465dd46ed1c6670ebcfbd8b9b3032f47128b09a70c71808756ccb",
+      "argv": [
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 4834,
+          "sha256": "c8c73d6aa4e81bb342bd9823515a377cf9251c8794c2c04e135d29352ae17f85"
+        }
+      ],
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "receipt": {
+        "pid": 136,
+        "startedAt": 36985312,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "fa4f6190-6203-446f-b012-416893005dd0",
+          "generation": 1,
+          "offset": 179
+        }
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "closedAt": 1797092905951
+    },
+    {
+      "ordinal": 2,
+      "at": 1797092911662,
+      "state": "departed",
+      "command": "codex",
+      "argvHash": "0fc04111302a41642cd66a4362169a6ee0269fc692f0d0cf6035a757af27a8bb",
+      "argv": [
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "a83a31320d921b888a48fa5edd0b4b5a29984de6e96bf7b8ac7d29ba06caf616"
+        },
+        {
+          "bytes": 18,
+          "sha256": "38c02562cc18540ee3b083df228825250f2f77f95f997787b5ddbf7ae554f037"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 1,
+          "sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+        }
+      ],
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "receipt": {
+        "pid": 143,
+        "startedAt": 36985887,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "qa-outcome-cab9a8c3-a2c2-4f21-a1b3-c8dba17df9fa",
+          "generation": 1,
+          "offset": 1353
+        }
+      },
+      "exit": {
+        "code": 1,
+        "signal": null
+      },
+      "closedAt": 1797092911715
+    },
+    {
+      "ordinal": 3,
+      "at": 1797092912005,
+      "state": "departed",
+      "command": "codex",
+      "argvHash": "7d3604b752c12e849b183395aeb1feef92a79a8115af89535766522c659df547",
+      "argv": [
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 1,
+          "sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+        }
+      ],
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "receipt": {
+        "pid": 150,
+        "startedAt": 36985921,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "qa-context-a0c75ca0-1822-42c4-b5f4-f6bcfe9bc943",
+          "generation": 1,
+          "offset": 1722
+        }
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "closedAt": 1797092912055
+    },
+    {
+      "ordinal": 4,
+      "at": 1797092912858,
+      "state": "departed",
+      "command": "codex",
+      "argvHash": "ff3aa36b3635996cfb11b343397e4eff4bca7fa1ee61d5c6f09d7f6a4de565a4",
+      "argv": [
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "a83a31320d921b888a48fa5edd0b4b5a29984de6e96bf7b8ac7d29ba06caf616"
+        },
+        {
+          "bytes": 18,
+          "sha256": "f88af06b5d932f5fabaed1bf423105d4eccc219e3c01bc8a34e7a4dded9325cf"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 1,
+          "sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+        }
+      ],
+      "cwd": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/queue-v4-5KJ5gO/workspace",
+      "receipt": {
+        "pid": 157,
+        "startedAt": 36986007,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "qa-outcome-9739ccac-2720-4c51-9e1b-1046935db223",
+          "generation": 1,
+          "offset": 2133
+        }
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "closedAt": 1797092912923
+    }
+  ],
+  "actions": [
+    {
+      "type": "ready",
+      "at": 1797092905790
+    },
+    {
+      "type": "open-chat",
+      "at": 1797092905791
+    },
+    {
+      "type": "submit-turn",
+      "at": 1797092905791
+    },
+    {
+      "type": "qa-resolve",
+      "at": 1797092905988
+    },
+    {
+      "type": "qa-recover",
+      "action": "restart-session",
+      "at": 1797092911830
+    },
+    {
+      "type": "qa-recover",
+      "action": "retry-delivery",
+      "at": 1797092912117
+    }
+  ],
+  "decisions": [],
+  "globalConfigMutation": false,
+  "binary": {
+    "path": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "sha256": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "version": "v22.22.1"
+  },
+  "fixtureScriptHash": "087ec8b951badf917aacd2dc545d1d1c4dab8fc52a04226f692372811dec6e3d",
+  "sources": {
+    "vscode-plugin/src/chat/cli-adapter.ts": "318b35acaa8df01bea71f6ce4d6a0ca663f19765d8ada8e56a2721a7d665791b",
+    "vscode-plugin/src/chat/chat-panel.ts": "028c981674a36b2a91d3a0e147ebbebd076405fd0c487f8f7495b2e8d8ce7696",
+    "vscode-plugin/src/chat/chat-queue-worker.ts": "282f7156bd4366759887a5565d34d45dc5b86e4a18699aa119ef14f50212911b",
+    "vscode-plugin/src/chat/session-output.ts": "536c4fb30d16ccc91a184bb8adc50b74410cc249cb6355cba68c6e914a19298a",
+    "vscode-plugin/src/chat/qa-native-child.ts": "c66f02c7d10815884938b868abbaca8e78fe2c859b5db23df292f3f4d98ef9a0",
+    "vscode-plugin/src/chat/qa-native-domain.ts": "7903c078c72c8bad5ba6d4b7c54a858a929719516ee7e1fdeae50aa2d62f392f",
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "baced04e88c986fb06565dc55a7ce95cf25ec581340f479f7b4b809552976a5a",
+    "vscode-plugin/src/chat/qa-recovery-bridge.ts": "31f300e1df4115c8e1a874c12a86f63e12adccfb93b978ba39ab5d980dfd5c3d",
+    "vscode-plugin/src/chat/qa-origin-binding.ts": "6b26125b0f8e3e32a351dc7fc86da19a447f02c6d9d92504b0944ffb6d371106",
+    "vscode-plugin/src/chat/qa-session-store.ts": "d368bd93bf230ad89b9c9ce646582056d55114fab0c43894708a0e21186be6cb",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts": "ea977b3b6472e9f5447ed3781d5791f3a3742d431c538b667be732479675b0f9",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-child.mjs": "087ec8b951badf917aacd2dc545d1d1c4dab8fc52a04226f692372811dec6e3d"
+  },
+  "globalConfigBefore": {
+    ".codex/config.toml": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    ".claude.json": "74b24b102c7ffc8b62c54c1be3c0c23c7914e2dc0298ba82701e2f917b6e73ee",
+    ".claude/settings.json": "7f34fccda3a86a0506e68487d40fe4a5bb60fe337e9e52436c0d5435314326e6",
+    ".vibe/config.toml": "b4c48289e26fd5886313143ed2bccb2da2cb3af558a20df80c1c82998dc7d913"
+  },
+  "finalProcesses": [
+    {
+      "receipt": {
+        "pid": 136,
+        "startedAt": 36985312,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "fa4f6190-6203-446f-b012-416893005dd0",
+          "generation": 1,
+          "offset": 179
+        }
+      },
+      "state": "departed"
+    },
+    {
+      "receipt": {
+        "pid": 143,
+        "startedAt": 36985887,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "qa-outcome-cab9a8c3-a2c2-4f21-a1b3-c8dba17df9fa",
+          "generation": 1,
+          "offset": 1353
+        }
+      },
+      "state": "departed"
+    },
+    {
+      "receipt": {
+        "pid": 150,
+        "startedAt": 36985921,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "qa-context-a0c75ca0-1822-42c4-b5f4-f6bcfe9bc943",
+          "generation": 1,
+          "offset": 1722
+        }
+      },
+      "state": "departed"
+    },
+    {
+      "receipt": {
+        "pid": 157,
+        "startedAt": 36986007,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxkmpsmz-ui126a",
+          "turnId": "qa-outcome-9739ccac-2720-4c51-9e1b-1046935db223",
+          "generation": 1,
+          "offset": 2133
+        }
+      },
+      "state": "departed"
+    }
+  ],
+  "outputHashes": {
+    "mxkmpsmz-ui126a.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mxkmpsmz-ui126a.ndjson": "1cce5c8cdaf619344db9f8caf8280751a3bb9dd67aa9046fc55b3c23403ac119"
+  },
+  "storageHashes": {
+    "mxkmpsmz-ui126a.head.json": "007fb03a253185cd7c907bbfc89a395be3bc6db0feef0e772389a544025a4eb3",
+    "mxkmpsmz-ui126a.rows.ndjson": "72ca16dc4e276c5c806f4f15d5bf96b8212e89b2fb15edd53c27e388857ed7c7"
+  },
+  "queueHash": "2fb9e76bc8b8bb820a77e21342abe7b079f687749503315e13c0cf95106675e0",
+  "sourcesAfter": {
+    "vscode-plugin/src/chat/cli-adapter.ts": "318b35acaa8df01bea71f6ce4d6a0ca663f19765d8ada8e56a2721a7d665791b",
+    "vscode-plugin/src/chat/chat-panel.ts": "028c981674a36b2a91d3a0e147ebbebd076405fd0c487f8f7495b2e8d8ce7696",
+    "vscode-plugin/src/chat/chat-queue-worker.ts": "282f7156bd4366759887a5565d34d45dc5b86e4a18699aa119ef14f50212911b",
+    "vscode-plugin/src/chat/session-output.ts": "536c4fb30d16ccc91a184bb8adc50b74410cc249cb6355cba68c6e914a19298a",
+    "vscode-plugin/src/chat/qa-native-child.ts": "c66f02c7d10815884938b868abbaca8e78fe2c859b5db23df292f3f4d98ef9a0",
+    "vscode-plugin/src/chat/qa-native-domain.ts": "7903c078c72c8bad5ba6d4b7c54a858a929719516ee7e1fdeae50aa2d62f392f",
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "baced04e88c986fb06565dc55a7ce95cf25ec581340f479f7b4b809552976a5a",
+    "vscode-plugin/src/chat/qa-recovery-bridge.ts": "31f300e1df4115c8e1a874c12a86f63e12adccfb93b978ba39ab5d980dfd5c3d",
+    "vscode-plugin/src/chat/qa-origin-binding.ts": "6b26125b0f8e3e32a351dc7fc86da19a447f02c6d9d92504b0944ffb6d371106",
+    "vscode-plugin/src/chat/qa-session-store.ts": "d368bd93bf230ad89b9c9ce646582056d55114fab0c43894708a0e21186be6cb",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts": "ea977b3b6472e9f5447ed3781d5791f3a3742d431c538b667be732479675b0f9",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-child.mjs": "087ec8b951badf917aacd2dc545d1d1c4dab8fc52a04226f692372811dec6e3d"
+  },
+  "globalConfigAfter": {
+    ".codex/config.toml": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    ".claude.json": "74b24b102c7ffc8b62c54c1be3c0c23c7914e2dc0298ba82701e2f917b6e73ee",
+    ".claude/settings.json": "7f34fccda3a86a0506e68487d40fe4a5bb60fe337e9e52436c0d5435314326e6",
+    ".vibe/config.toml": "b4c48289e26fd5886313143ed2bccb2da2cb3af558a20df80c1c82998dc7d913"
+  },
+  "finishedAt": "2026-12-12T16:28:33.117Z"
+}

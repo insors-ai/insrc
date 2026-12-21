@@ -1,0 +1,63 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-Bbth7Z/closure.json",
+  "sha256": "d9608deb796022c61a84826da3ad11773bf05ed65b6823dbba72714a32fb5a01",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 55,
+        "exitCode": 0
+      },
+      {
+        "pid": 188,
+        "exitCode": -13
+      },
+      {
+        "pid": 304,
+        "exitCode": -13
+      },
+      {
+        "pid": 579,
+        "exitCode": -13
+      },
+      {
+        "pid": 692,
+        "exitCode": -13
+      },
+      {
+        "pid": 830,
+        "exitCode": -15
+      },
+      {
+        "pid": 808,
+        "exitCode": 143
+      },
+      {
+        "pid": 879,
+        "exitCode": -13
+      },
+      {
+        "pid": 993,
+        "exitCode": -13
+      },
+      {
+        "pid": 1107,
+        "exitCode": -13
+      },
+      {
+        "pid": 1223,
+        "exitCode": -13
+      },
+      {
+        "pid": 1335,
+        "exitCode": -13
+      },
+      {
+        "pid": 1452,
+        "exitCode": -13
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

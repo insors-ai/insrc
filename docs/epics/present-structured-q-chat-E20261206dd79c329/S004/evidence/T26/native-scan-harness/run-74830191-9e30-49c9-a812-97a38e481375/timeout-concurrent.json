@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "runId": "8a7132c4-9f77-4e45-b3b0-772945774f13",
+  "evidenceClass": "fixture",
+  "provider": "codex",
+  "status": "blocked",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000
+  },
+  "domain": "{\"namespace\":\"pid:[4026533886]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+  "node": "v22.22.1",
+  "startedAt": "2026-12-12T22:05:03.642Z",
+  "events": [],
+  "requests": [],
+  "processes": [],
+  "actions": [],
+  "decisions": [],
+  "globalConfigMutation": false,
+  "blockedReason": "serial-owner-retained"
+}

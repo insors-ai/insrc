@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: a live row rendered by the registry while the view is scrolled up leaves scrollTop unchanged and trims nothing, even with more than 300 rows held
+ok 1 - a live row rendered by the registry while the view is scrolled up leaves scrollTop unchanged and trims nothing, even with more than 300 rows held
+  ---
+  duration_ms: 54.306884
+  type: 'test'
+  ...
+# Subtest: a live row rendered by the registry while the view is at the bottom moves the view to the bottom; with more than 300 rows held the oldest nodes are then removed back to a user row leaving about 200, and the view is still at the bottom
+ok 2 - a live row rendered by the registry while the view is at the bottom moves the view to the bottom; with more than 300 rows held the oldest nodes are then removed back to a user row leaving about 200, and the view is still at the bottom
+  ---
+  duration_ms: 33.906981
+  type: 'test'
+  ...
+# Subtest: one turn longer than 300 rows is trimmed by a plain cut, and a pending tool row in the removed range is dropped so a later result renders as its own row
+ok 3 - one turn longer than 300 rows is trimmed by a plain cut, and a pending tool row in the removed range is dropped so a later result renders as its own row
+  ---
+  duration_ms: 30.526392
+  type: 'test'
+  ...
+# Subtest: pager reset: a restore sets the first held index and total and ends at the bottom
+ok 4 - pager reset: a restore sets the first held index and total and ends at the bottom
+  ---
+  duration_ms: 25.809721
+  type: 'test'
+  ...
+# Subtest: pager prepend: an older page is rendered above the held rows in transcript order, keyed r<absolute index>; scrollTop grows by exactly the height added and the view is never moved to the bottom while the page renders
+ok 5 - pager prepend: an older page is rendered above the held rows in transcript order, keyed r<absolute index>; scrollTop grows by exactly the height added and the view is never moved to the bottom while the page renders
+  ---
+  duration_ms: 12.076171
+  type: 'test'
+  ...
+# Subtest: pager prepend: a page for another session, or whose before is not the first held index, is discarded and adds no row
+ok 6 - pager prepend: a page for another session, or whose before is not the first held index, is discarded and adds no row
+  ---
+  duration_ms: 16.151231
+  type: 'test'
+  ...
+# Subtest: trimmed rows render again when their page comes back: the dropped keys are forgotten, so appendKeyed renders new nodes
+ok 7 - trimmed rows render again when their page comes back: the dropped keys are forgotten, so appendKeyed renders new nodes
+  ---
+  duration_ms: 34.049366
+  type: 'test'
+  ...
+# Subtest: pager load request: one load-older is sent for the first held index on a bar click or a scroll to the top; no second request is sent while one is loading; the flag clears on the matching page, on a restore and after 5 seconds
+ok 8 - pager load request: one load-older is sent for the first held index on a bar click or a scroll to the top; no second request is sent while one is loading; the flag clears on the matching page, on a restore and after 5 seconds
+  ---
+  duration_ms: 15.577024
+  type: 'test'
+  ...
+# Subtest: returning to the bottom with more than 300 rows held runs the trim from the scroll listener
+ok 9 - returning to the bottom with more than 300 rows held runs the trim from the scroll listener
+  ---
+  duration_ms: 26.957373
+  type: 'test'
+  ...
+# Subtest: a row that throws while an older page renders falls back, and following is switched back on afterwards
+ok 10 - a row that throws while an older page renders falls back, and following is switched back on afterwards
+  ---
+  duration_ms: 10.263594
+  type: 'test'
+  ...
+# Subtest: the 'load earlier' bar is shown only when the first held index is above 0, names the count of older rows, and appears after a trim
+ok 11 - the 'load earlier' bar is shown only when the first held index is above 0, names the count of older rows, and appears after a trim
+  ---
+  duration_ms: 86.040698
+  type: 'test'
+  ...
+# Subtest: rows that are appended empty and filled afterwards are still followed: the view stays at the bottom through a long run and a restore, the trim still runs, and a reader who scrolls up is left alone until they return
+ok 12 - rows that are appended empty and filled afterwards are still followed: the view stays at the bottom through a long run and a restore, the trim still runs, and a reader who scrolls up is left alone until they return
+  ---
+  duration_ms: 45.800394
+  type: 'test'
+  ...
+# Subtest: jump: hidden while following and at the end
+ok 13 - jump: hidden while following and at the end
+  ---
+  duration_ms: 1.553185
+  type: 'test'
+  ...
+# Subtest: jump: hidden on a transcript too short to scroll
+ok 14 - jump: hidden on a transcript too short to scroll
+  ---
+  duration_ms: 0.289338
+  type: 'test'
+  ...
+# Subtest: jump: shown when the reader scrolls up and stays shown as new rows arrive
+ok 15 - jump: shown when the reader scrolls up and stays shown as new rows arrive
+  ---
+  duration_ms: 4.602489
+  type: 'test'
+  ...
+# Subtest: jump: stays hidden while a row is appended empty and then filled
+ok 16 - jump: stays hidden while a row is appended empty and then filled
+  ---
+  duration_ms: 0.869104
+  type: 'test'
+  ...
+# Subtest: jump: a click moves to the end, resumes following and hides the button
+ok 17 - jump: a click moves to the end, resumes following and hides the button
+  ---
+  duration_ms: 1.467505
+  type: 'test'
+  ...
+# Subtest: jump: hides when the reader scrolls back to the end
+ok 18 - jump: hides when the reader scrolls back to the end
+  ---
+  duration_ms: 1.479418
+  type: 'test'
+  ...
+# Subtest: jump: hidden after a session reset
+ok 19 - jump: hidden after a session reset
+  ---
+  duration_ms: 1.433793
+  type: 'test'
+  ...
+# Subtest: jump: stays shown when a page of older rows loads, and the reader keeps their place
+ok 20 - jump: stays shown when a page of older rows loads, and the reader keeps their place
+  ---
+  duration_ms: 11.982457
+  type: 'test'
+  ...
+# Subtest: jump: arriving at the end by the button still trims a long view
+ok 21 - jump: arriving at the end by the button still trims a long view
+  ---
+  duration_ms: 29.861517
+  type: 'test'
+  ...
+# Subtest: jump: the pager works with no jump element
+ok 22 - jump: the pager works with no jump element
+  ---
+  duration_ms: 0.74817
+  type: 'test'
+  ...
+# Subtest: a replayed stored row keeps its `at` and renders the who-row time span
+ok 23 - a replayed stored row keeps its `at` and renders the who-row time span
+  ---
+  duration_ms: 0.45728
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 697.260345

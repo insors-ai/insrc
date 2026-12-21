@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: theme.test.ts: THEME_VERSION is stamped and brand tokens are exact
+ok 1 - theme.test.ts: THEME_VERSION is stamped and brand tokens are exact
+  ---
+  duration_ms: 0.537769
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: both modes produce a Mermaid config on the 10.9.1 base theme with Poppins + strict security
+ok 2 - theme.test.ts: both modes produce a Mermaid config on the 10.9.1 base theme with Poppins + strict security
+  ---
+  duration_ms: 0.795408
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: DIAGRAM_OVERRIDES_CSS is scoped to the shared wrapper and fixes ER labels in both modes
+ok 3 - theme.test.ts: DIAGRAM_OVERRIDES_CSS is scoped to the shared wrapper and fixes ER labels in both modes
+  ---
+  duration_ms: 0.085619
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: page CSS is scoped under .insrc-viewer, has both surface variants, and never references a remote URL
+ok 4 - theme.test.ts: page CSS is scoped under .insrc-viewer, has both surface variants, and never references a remote URL
+  ---
+  duration_ms: 0.202096
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: role palette + legend render only for given roles (R4)
+ok 5 - theme.test.ts: role palette + legend render only for given roles (R4)
+  ---
+  duration_ms: 2.06206
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: font-face CSS embeds the three packaged weights as base64 data URIs, no CDN
+ok 6 - theme.test.ts: font-face CSS embeds the three packaged weights as base64 data URIs, no CDN
+  ---
+  duration_ms: 0.3551
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: contrast pairs exist for both modes with NFR1 targets
+ok 7 - theme.test.ts: contrast pairs exist for both modes with NFR1 targets
+  ---
+  duration_ms: 0.176297
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: viewerBootScript carries the readable clamp, theme persistence, safe re-render, export and error+source
+ok 8 - theme.test.ts: viewerBootScript carries the readable clamp, theme persistence, safe re-render, export and error+source
+  ---
+  duration_ms: 0.383212
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: exportableSvg embeds background + fonts + overrides and keeps the whole diagram
+ok 9 - theme.test.ts: exportableSvg embeds background + fonts + overrides and keeps the whole diagram
+  ---
+  duration_ms: 0.555352
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: diagramRoles reads :::role, classDef, class and DOT class= roles only (R4)
+ok 10 - theme.test.ts: diagramRoles reads :::role, classDef, class and DOT class= roles only (R4)
+  ---
+  duration_ms: 0.58177
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: legendSlotHtml wraps both modes for the boot script to toggle; empty when no roles (R4)
+ok 11 - theme.test.ts: legendSlotHtml wraps both modes for the boot script to toggle; empty when no roles (R4)
+  ---
+  duration_ms: 0.112769
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: pageStyleTags is the one shared page-style composition for every shell (R1)
+ok 12 - theme.test.ts: pageStyleTags is the one shared page-style composition for every shell (R1)
+  ---
+  duration_ms: 0.218656
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: the boot script embeds the tested exportableSvg and toggles the legend with the theme (R4/R12)
+ok 13 - theme.test.ts: the boot script embeds the tested exportableSvg and toggles the legend with the theme (R4/R12)
+  ---
+  duration_ms: 0.081141
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: pageStyleTags puts the font-face rules inside a style element
+ok 14 - theme.test.ts: pageStyleTags puts the font-face rules inside a style element
+  ---
+  duration_ms: 0.230629
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: pageCssFor gives .insrc-viewer the surface background, min-height:100vh, box-sizing:border-box and padding-top:56px in light and dark, and no rule gives html a background
+ok 15 - theme.test.ts: pageCssFor gives .insrc-viewer the surface background, min-height:100vh, box-sizing:border-box and padding-top:56px in light and dark, and no rule gives html a background
+  ---
+  duration_ms: 0.174434
+  type: 'test'
+  ...
+# Subtest: theme.test.ts: pageCssFor makes the theme switch a fixed 32px top-right control with a z-index in both modes
+ok 16 - theme.test.ts: pageCssFor makes the theme switch a fixed 32px top-right control with a z-index in both modes
+  ---
+  duration_ms: 0.116626
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.541949

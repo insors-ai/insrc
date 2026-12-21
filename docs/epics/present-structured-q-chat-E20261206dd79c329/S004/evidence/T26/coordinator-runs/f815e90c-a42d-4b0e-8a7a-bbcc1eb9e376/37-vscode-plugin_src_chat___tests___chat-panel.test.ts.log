@@ -1,0 +1,1902 @@
+TAP version 13
+# (node:483070) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works
+ok 1 - the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works
+  ---
+  duration_ms: 33.759626
+  type: 'test'
+  ...
+# Subtest: the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request
+ok 2 - the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request
+  ---
+  duration_ms: 27.839709
+  type: 'test'
+  ...
+# Subtest: shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits
+ok 3 - shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits
+  ---
+  duration_ms: 9.748988
+  type: 'test'
+  ...
+# Subtest: shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged
+ok 4 - shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged
+  ---
+  duration_ms: 5.823507
+  type: 'test'
+  ...
+# Subtest: webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)
+ok 5 - webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)
+  ---
+  duration_ms: 17.879239
+  type: 'test'
+  ...
+# Subtest: shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared
+ok 6 - shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared
+  ---
+  duration_ms: 6.915685
+  type: 'test'
+  ...
+# Subtest: transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing
+ok 7 - transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing
+  ---
+  duration_ms: 48.999903
+  type: 'test'
+  ...
+# Subtest: transcript-row: a marker row appends the same line a restored marker row draws
+ok 8 - transcript-row: a marker row appends the same line a restored marker row draws
+  ---
+  duration_ms: 4.46848
+  type: 'test'
+  ...
+# Subtest: diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget
+ok 9 - diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget
+  ---
+  duration_ms: 3.843008
+  type: 'test'
+  ...
+# Subtest: chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running
+ok 10 - chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running
+  ---
+  duration_ms: 10.576755
+  type: 'test'
+  ...
+# Subtest: a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq
+ok 11 - a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq
+  ---
+  duration_ms: 2.074954
+  type: 'test'
+  ...
+# Subtest: chat shell: the queued panel sits above the chat input — the outbox band (with details\#insrc-obpanel inside) precedes .inputbar in the shell
+ok 12 - chat shell: the queued panel sits above the chat input — the outbox band (with details\#insrc-obpanel inside) precedes .inputbar in the shell
+  ---
+  duration_ms: 2.006156
+  type: 'test'
+  ...
+# Subtest: chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback
+ok 13 - chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback
+  ---
+  duration_ms: 4.656118
+  type: 'test'
+  ...
+# Subtest: chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy
+ok 14 - chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy
+  ---
+  duration_ms: 2.891931
+  type: 'test'
+  ...
+# Subtest: chat shell: the progress bar shows the current prompt and the outbox next is queued-only
+ok 15 - chat shell: the progress bar shows the current prompt and the outbox next is queued-only
+  ---
+  duration_ms: 2.614557
+  type: 'test'
+  ...
+# Subtest: chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row
+ok 16 - chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row
+  ---
+  duration_ms: 2.765927
+  type: 'test'
+  ...
+# Subtest: chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation
+ok 17 - chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation
+  ---
+  duration_ms: 4.88326
+  type: 'test'
+  ...
+# Subtest: chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored
+ok 18 - chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored
+  ---
+  duration_ms: 2.330018
+  type: 'test'
+  ...
+# Subtest: session restore uses stored phase and elapsed time without another provider event
+ok 19 - session restore uses stored phase and elapsed time without another provider event
+  ---
+  duration_ms: 2.192703
+  type: 'test'
+  ...
+# Subtest: chat shell binds Stop to a pending run before the provider spawns
+ok 20 - chat shell binds Stop to a pending run before the provider spawns
+  ---
+  duration_ms: 1.867569
+  type: 'test'
+  ...
+# Subtest: chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do
+ok 21 - chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do
+  ---
+  duration_ms: 2.090413
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): \#insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }
+ok 22 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): \#insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }
+  ---
+  duration_ms: 2.321522
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat
+ok 23 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat
+  ---
+  duration_ms: 2.798799
+  type: 'test'
+  ...
+# Subtest: history run-config restores provider model and effort across sessions and legacy defaults in the executable shell
+ok 24 - history run-config restores provider model and effort across sessions and legacy defaults in the executable shell
+  ---
+  duration_ms: 2.212069
+  type: 'test'
+  ...
+# Subtest: new-session model and effort controls open and apply selections in the executable shell
+ok 25 - new-session model and effort controls open and apply selections in the executable shell
+  ---
+  duration_ms: 2.26131
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads "no active work"
+ok 26 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads "no active work"
+  ---
+  duration_ms: 2.156075
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat
+ok 27 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat
+  ---
+  duration_ms: 1.966693
+  type: 'test'
+  ...
+# Subtest: ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll
+ok 28 - ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll
+  ---
+  duration_ms: 1.892756
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list
+ok 29 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list
+  ---
+  duration_ms: 1.94902
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)
+ok 30 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)
+  ---
+  duration_ms: 1.92221
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session
+ok 31 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session
+  ---
+  duration_ms: 1.94355
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)
+ok 32 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)
+  ---
+  duration_ms: 1.855737
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes
+ok 33 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes
+  ---
+  duration_ms: 4.319283
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)
+ok 34 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)
+  ---
+  duration_ms: 1.970159
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive
+ok 35 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive
+  ---
+  duration_ms: 1.860175
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex
+ok 36 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex
+  ---
+  duration_ms: 2.055258
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the \#insrc-newchat button posts new-chat carrying that provider
+ok 37 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the \#insrc-newchat button posts new-chat carrying that provider
+  ---
+  duration_ms: 1.878829
+  type: 'test'
+  ...
+# Subtest: composer: Enter submits and prevents the line break
+ok 38 - composer: Enter submits and prevents the line break
+  ---
+  duration_ms: 1.979236
+  type: 'test'
+  ...
+# Subtest: composer: Enter while a turn is running still submits
+ok 39 - composer: Enter while a turn is running still submits
+  ---
+  duration_ms: 1.920467
+  type: 'test'
+  ...
+# Subtest: composer: Enter on an empty box sends nothing and adds no line break
+ok 40 - composer: Enter on an empty box sends nothing and adds no line break
+  ---
+  duration_ms: 1.79833
+  type: 'test'
+  ...
+# Subtest: composer: Ctrl+Enter inserts a line at the caret and does not submit
+ok 41 - composer: Ctrl+Enter inserts a line at the caret and does not submit
+  ---
+  duration_ms: 1.806045
+  type: 'test'
+  ...
+# Subtest: composer: Ctrl+Enter replaces a selection with one line
+ok 42 - composer: Ctrl+Enter replaces a selection with one line
+  ---
+  duration_ms: 1.764478
+  type: 'test'
+  ...
+# Subtest: composer: Cmd+Enter inserts a line and does not submit
+ok 43 - composer: Cmd+Enter inserts a line and does not submit
+  ---
+  duration_ms: 4.95309
+  type: 'test'
+  ...
+# Subtest: composer: Ctrl+Shift+Enter is a new line, never a send
+ok 44 - composer: Ctrl+Shift+Enter is a new line, never a send
+  ---
+  duration_ms: 2.192763
+  type: 'test'
+  ...
+# Subtest: composer: Shift+Enter does not submit and leaves the browser's line break
+ok 45 - composer: Shift+Enter does not submit and leaves the browser's line break
+  ---
+  duration_ms: 1.964388
+  type: 'test'
+  ...
+# Subtest: composer: an Enter confirming an IME composition does not submit
+ok 46 - composer: an Enter confirming an IME composition does not submit
+  ---
+  duration_ms: 2.098798
+  type: 'test'
+  ...
+# Subtest: composer: the placeholders state the new keys
+ok 47 - composer: the placeholders state the new keys
+  ---
+  duration_ms: 1.982783
+  type: 'test'
+  ...
+# Subtest: shell: the jump button sits outside the transcript and a click returns focus to the prompt
+ok 48 - shell: the jump button sits outside the transcript and a click returns focus to the prompt
+  ---
+  duration_ms: 1.988053
+  type: 'test'
+  ...
+# Subtest: picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn
+ok 49 - picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn
+  ---
+  duration_ms: 19.890304
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)
+ok 50 - 37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)
+  ---
+  duration_ms: 2.187544
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall
+ok 51 - 37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall
+  ---
+  duration_ms: 7.894614
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing
+ok 52 - 37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing
+  ---
+  duration_ms: 2.119577
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history
+ok 53 - 37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history
+  ---
+  duration_ms: 7.898131
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset
+ok 54 - 37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset
+  ---
+  duration_ms: 2.316443
+  type: 'test'
+  ...
+# Subtest: chat shell: the pinned band sits between \#insrc-termwrap and \#insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)
+ok 55 - chat shell: the pinned band sits between \#insrc-termwrap and \#insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)
+  ---
+  duration_ms: 5.783443
+  type: 'test'
+  ...
+# Subtest: chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped
+ok 56 - chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped
+  ---
+  duration_ms: 5.347533
+  type: 'test'
+  ...
+# Subtest: chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it
+ok 57 - chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it
+  ---
+  duration_ms: 4.278407
+  type: 'test'
+  ...
+# Subtest: chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper
+ok 58 - chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper
+  ---
+  duration_ms: 2.603737
+  type: 'test'
+  ...
+# Subtest: chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or \#insrc-termwrap; expansion resets on session switch
+ok 59 - chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or \#insrc-termwrap; expansion resets on session switch
+  ---
+  duration_ms: 3.275624
+  type: 'test'
+  ...
+# Subtest: chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls
+ok 60 - chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls
+  ---
+  duration_ms: 7.88715
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)
+ok 61 - 37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)
+  ---
+  duration_ms: 2.637849
+  type: 'test'
+  ...
+# Subtest: submit-turn posts each TurnEvent INCREMENTALLY (deltas observable before done)
+ok 62 - submit-turn posts each TurnEvent INCREMENTALLY (deltas observable before done)
+  ---
+  duration_ms: 11.79586
+  type: 'test'
+  ...
+# Subtest: single-in-flight: a second submit waits for the first, which reports to its end — no interleave; the first is not killed (H1/M2)
+ok 63 - single-in-flight: a second submit waits for the first, which reports to its end — no interleave; the first is not killed (H1/M2)
+  ---
+  duration_ms: 10.200096
+  type: 'test'
+  ...
+# Subtest: new-chat mid-stream stops the prior turn (no cross-session post) (M3)
+ok 64 - new-chat mid-stream stops the prior turn (no cross-session post) (M3)
+  ---
+  duration_ms: 36.520234
+  type: 'test'
+  ...
+# Subtest: malformed submit-turn (non-string text) is a no-op, no unhandled rejection (M4)
+ok 65 - malformed submit-turn (non-string text) is a no-op, no unhandled rejection (M4)
+  ---
+  duration_ms: 20.398648
+  type: 'test'
+  ...
+# Subtest: an errored turn persists its transcript rows (L3)
+ok 66 - an errored turn persists its transcript rows (L3)
+  ---
+  duration_ms: 6.391311
+  type: 'test'
+  ...
+# Subtest: empty/whitespace submit-turn is a no-op (no run)
+ok 67 - empty/whitespace submit-turn is a no-op (no run)
+  ---
+  duration_ms: 30.184745
+  type: 'test'
+  ...
+# Subtest: a terminal error TurnEvent is posted inline; unknown-provider is surfaced, not thrown
+ok 68 - a terminal error TurnEvent is posted inline; unknown-provider is surfaced, not thrown
+  ---
+  duration_ms: 6.030301
+  type: 'test'
+  ...
+# Subtest: onDidDispose cancels the active turn and stops posting further
+ok 69 - onDidDispose cancels the active turn and stops posting further
+  ---
+  duration_ms: 35.534151
+  type: 'test'
+  ...
+# Subtest: unknown / edit-* / docs-* inbound messages are accepted-but-ignored no-ops
+ok 70 - unknown / edit-* / docs-* inbound messages are accepted-but-ignored no-ops
+  ---
+  duration_ms: 20.416892
+  type: 'test'
+  ...
+# Subtest: no provider installed: open posts an error notice (no crash)
+ok 71 - no provider installed: open posts an error notice (no crash)
+  ---
+  duration_ms: 0.321768
+  type: 'test'
+  ...
+# Subtest: rendered shell: one nonce'd inline script + strict CSP + sc1 style + no remote origin
+ok 72 - rendered shell: one nonce'd inline script + strict CSP + sc1 style + no remote origin
+  ---
+  duration_ms: 1.026217
+  type: 'test'
+  ...
+# Subtest: rendered shell mints a FRESH nonce per render
+ok 73 - rendered shell mints a FRESH nonce per render
+  ---
+  duration_ms: 0.693137
+  type: 'test'
+  ...
+# Subtest: S004 rendered shell: non-delta turn-events route through the marker mapper (sc1 class, not the bare bracket)
+ok 74 - S004 rendered shell: non-delta turn-events route through the marker mapper (sc1 class, not the bare bracket)
+  ---
+  duration_ms: 0.792492
+  type: 'test'
+  ...
+# Subtest: S004 integration: a status->tool-call(mcp)->status->file-edit->done turn posts a marker per event and persists status+done rows (ac1/ac2, k8)
+ok 75 - S004 integration: a status->tool-call(mcp)->status->file-edit->done turn posts a marker per event and persists status+done rows (ac1/ac2, k8)
+  ---
+  duration_ms: 5.247376
+  type: 'test'
+  ...
+# Subtest: S001 (ux polish): a tool-result event persists a STRUCTURED role:tool-result row (command+output), never a marker
+ok 76 - S001 (ux polish): a tool-result event persists a STRUCTURED role:tool-result row (command+output), never a marker
+  ---
+  duration_ms: 6.020302
+  type: 'test'
+  ...
+# Subtest: S001 (ux polish): a turn with NO tool-result events persists a byte-identical transcript (no tool-result rows)
+ok 77 - S001 (ux polish): a turn with NO tool-result events persists a byte-identical transcript (no tool-result rows)
+  ---
+  duration_ms: 5.858953
+  type: 'test'
+  ...
+# Subtest: S005 shell: run-config controls (provider·model popup + effort gauge) + history-dropdown; one script + CSP intact
+ok 78 - S005 shell: run-config controls (provider·model popup + effort gauge) + history-dropdown; one script + CSP intact
+  ---
+  duration_ms: 1.201762
+  type: 'test'
+  ...
+# Subtest: c760757cc9077508/s1: the webview seeds reg.setRunIdentity from the run-config attrs and re-seeds on every run-config message
+ok 79 - c760757cc9077508/s1: the webview seeds reg.setRunIdentity from the run-config attrs and re-seeds on every run-config message
+  ---
+  duration_ms: 0.572212
+  type: 'test'
+  ...
+# Subtest: S005 shell: empty providers.available -> disabled selector
+ok 80 - S005 shell: empty providers.available -> disabled selector
+  ---
+  duration_ms: 0.403339
+  type: 'test'
+  ...
+# Subtest: S005 open() posts a history-list
+ok 81 - S005 open() posts a history-list
+  ---
+  duration_ms: 0.212615
+  type: 'test'
+  ...
+# Subtest: open()/close leaves NO empty session in history — the chat opens a draft, persisted only on first turn
+ok 82 - open()/close leaves NO empty session in history — the chat opens a draft, persisted only on first turn
+  ---
+  duration_ms: 0.426162
+  type: 'test'
+  ...
+# Subtest: LLM titling: the first turn swaps the truncated-prompt title for the LLM-derived name (+ refreshes history)
+ok 83 - LLM titling: the first turn swaps the truncated-prompt title for the LLM-derived name (+ refreshes history)
+  ---
+  duration_ms: 4.76514
+  type: 'test'
+  ...
+# Subtest: LLM titling: a failed/empty derivation keeps the truncated-prompt fallback
+ok 84 - LLM titling: a failed/empty derivation keeps the truncated-prompt fallback
+  ---
+  duration_ms: 9.70688
+  type: 'test'
+  ...
+# Subtest: LLM titling: with no deriveTitle injected, the truncated-prompt fallback is kept (no built-in CLI call)
+ok 85 - LLM titling: with no deriveTitle injected, the truncated-prompt fallback is kept (no built-in CLI call)
+  ---
+  duration_ms: 0.310496
+  type: 'test'
+  ...
+# Subtest: S005 new-chat: valid provider creates a fixed-provider session + re-posts history; non-available is a no-op
+ok 86 - S005 new-chat: valid provider creates a fixed-provider session + re-posts history; non-available is a no-op
+  ---
+  duration_ms: 0.357063
+  type: 'test'
+  ...
+# Subtest: S005 open-chat: restores a prior transcript; a missing id is a no-op + refreshes history
+ok 87 - S005 open-chat: restores a prior transcript; a missing id is a no-op + refreshes history
+  ---
+  duration_ms: 0.376319
+  type: 'test'
+  ...
+# Subtest: c760757cc9077508/s1: the restore path posts run-config BEFORE session-restored, so replayed assistant rows compose the restored session’s identity
+ok 88 - c760757cc9077508/s1: the restore path posts run-config BEFORE session-restored, so replayed assistant rows compose the restored session’s identity
+  ---
+  duration_ms: 0.289037
+  type: 'test'
+  ...
+# Subtest: S005 ac3 native resume: turn 2 carries resume from turn 1 done.sessionId; only the new prompt is sent
+ok 89 - S005 ac3 native resume: turn 2 carries resume from turn 1 done.sessionId; only the new prompt is sent
+  ---
+  duration_ms: 10.005835
+  type: 'test'
+  ...
+# Subtest: switching a chat mid-stream keeps its in-flight turn
+ok 90 - switching a chat mid-stream keeps its in-flight turn
+  ---
+  duration_ms: 26.3591
+  type: 'test'
+  ...
+# Subtest: S005 a first-turn error still refreshes the history dropdown (title label)
+ok 91 - S005 a first-turn error still refreshes the history dropdown (title label)
+  ---
+  duration_ms: 5.840438
+  type: 'test'
+  ...
+# Subtest: A to B to A restores progress and rejects cross-session terminal and stale actions
+ok 92 - A to B to A restores progress and rejects cross-session terminal and stale actions
+  ---
+  duration_ms: 16.219887
+  type: 'test'
+  ...
+# Subtest: two same-repo turns retain separate progress, decisions and verified Stop
+ok 93 - two same-repo turns retain separate progress, decisions and verified Stop
+  ---
+  duration_ms: 24.896213
+  type: 'test'
+  ...
+# Subtest: S008 integration: a turn persists each marker row with cssClass === markerFor(ev).cssClass (ac2); assistant rows carry none
+ok 94 - S008 integration: a turn persists each marker row with cssClass === markerFor(ev).cssClass (ac2); assistant rows carry none
+  ---
+  duration_ms: 5.693865
+  type: 'test'
+  ...
+# Subtest: S008 integration: open-chat restore posts marker rows carrying their cssClass (ac1)
+ok 95 - S008 integration: open-chat restore posts marker rows carrying their cssClass (ac1)
+  ---
+  duration_ms: 0.365239
+  type: 'test'
+  ...
+# Subtest: S001 shell: session-restored replay routes through the sc1 registry (keyed, single-sourced, carries the stored class); CSP/one-script/textContent intact
+ok 96 - S001 shell: session-restored replay routes through the sc1 registry (keyed, single-sourced, carries the stored class); CSP/one-script/textContent intact
+  ---
+  duration_ms: 0.966355
+  type: 'test'
+  ...
+# Subtest: a pre-spawn Stop requires the selected pending run identity
+ok 97 - a pre-spawn Stop requires the selected pending run identity
+  ---
+  duration_ms: 42.893792
+  type: 'test'
+  ...
+# Subtest: concurrent edits invalidate unsafe rollback baselines
+ok 98 - concurrent edits invalidate unsafe rollback baselines
+  ---
+  duration_ms: 22.163347
+  type: 'test'
+  ...
+# Subtest: diff sections: an added section is pushed as a diff row with a sid and posted as transcript-row with its row index; an update and a withdraw are pushed as rows that name that sid, and no earlier row is changed
+ok 99 - diff sections: an added section is pushed as a diff row with a sid and posted as transcript-row with its row index; an update and a withdraw are pushed as rows that name that sid, and no earlier row is changed
+  ---
+  duration_ms: 45.034367
+  type: 'test'
+  ...
+# Subtest: diff sections: a check is requested after every tool-result and file-edit event and once more at the end of the turn, and the session is saved after late rows
+ok 100 - diff sections: a check is requested after every tool-result and file-edit event and once more at the end of the turn, and the session is saved after late rows
+  ---
+  duration_ms: 103.447434
+  type: 'test'
+  ...
+# Subtest: diff sections: overflow and unreadable push one marker row each and post it as transcript-row
+ok 101 - diff sections: overflow and unreadable push one marker row each and post it as transcript-row
+  ---
+  duration_ms: 115.446211
+  type: 'test'
+  ...
+# Subtest: diff sections: with no snapshot, or with the editor view, no diff state is made and the rows and messages are those of today
+ok 102 - diff sections: with no snapshot, or with the editor view, no diff state is made and the rows and messages are those of today
+  ---
+  duration_ms: 147.708656
+  type: 'test'
+  ...
+# Subtest: diff sections: the restored window and an older page carry each section's latest version at its first row's place
+ok 103 - diff sections: the restored window and an older page carry each section's latest version at its first row's place
+  ---
+  duration_ms: 47.241086
+  type: 'test'
+  ...
+# Subtest: diff sections: while the diff state is open the file-edit marker and the successful edit result write no row, and a failed edit pushes and posts the path marker then the error row
+ok 104 - diff sections: while the diff state is open the file-edit marker and the successful edit result write no row, and a failed edit pushes and posts the path marker then the error row
+  ---
+  duration_ms: 75.444802
+  type: 'test'
+  ...
+# Subtest: diff sections: an edit whose path has no section after its check gets its path marker, posted as transcript-row, for a claude result, for a codex applied file-edit and at the end of the turn; an edit whose path has a section gets none
+ok 105 - diff sections: an edit whose path has no section after its check gets its path marker, posted as transcript-row, for a claude result, for a codex applied file-edit and at the end of the turn; an edit whose path has a section gets none
+  ---
+  duration_ms: 144.587168
+  type: 'test'
+  ...
+# Subtest: diff sections: a background check writes only to its originating chat
+ok 106 - diff sections: a background check writes only to its originating chat
+  ---
+  duration_ms: 71.644283
+  type: 'test'
+  ...
+# Subtest: diff sections: the Stop control, a newer turn's start, a sink error and closing the panel each end the open diff state and settle its held paths
+ok 107 - diff sections: the Stop control, a newer turn's start, a sink error and closing the panel each end the open diff state and settle its held paths
+  ---
+  duration_ms: 265.393445
+  type: 'test'
+  ...
+# Subtest: diff sections: a followed turn writes and posts its rows as today and asks for no check, also while the governor still holds a snapshot
+ok 108 - diff sections: a followed turn writes and posts its rows as today and asks for no check, also while the governor still holds a snapshot
+  ---
+  duration_ms: 71.878889
+  type: 'test'
+  ...
+# Subtest: S006 integration: set-edit-mode updates + persists session.editMode (a draft persists it on its first turn)
+ok 109 - S006 integration: set-edit-mode updates + persists session.editMode (a draft persists it on its first turn)
+  ---
+  duration_ms: 20.820752
+  type: 'test'
+  ...
+# Subtest: ISSUE-0d3939248a956860: changing the model or effort of a draft does not write it to history; the first turn persists the run config
+ok 110 - ISSUE-0d3939248a956860: changing the model or effort of a draft does not write it to history; the first turn persists the run config
+  ---
+  duration_ms: 20.847913
+  type: 'test'
+  ...
+# Subtest: ISSUE-0d3939248a956860: the history-list feed leaves out stored chats with no message (they stay in the store)
+ok 111 - ISSUE-0d3939248a956860: the history-list feed leaves out stored chats with no message (they stay in the store)
+  ---
+  duration_ms: 0.393551
+  type: 'test'
+  ...
+# Subtest: S006: without editGovernance the host behaves as before (no transcript-row; file-edit marker still renders)
+ok 112 - S006: without editGovernance the host behaves as before (no transcript-row; file-edit marker still renders)
+  ---
+  duration_ms: 4.796328
+  type: 'test'
+  ...
+# Subtest: S006 shell: edit-mode toggle + diff renderer live inside the ONE nonce'd script; CSP/textContent invariants intact
+ok 113 - S006 shell: edit-mode toggle + diff renderer live inside the ONE nonce'd script; CSP/textContent invariants intact
+  ---
+  duration_ms: 1.581677
+  type: 'test'
+  ...
+# Subtest: S001 ac1: submit-turn posts a live user-row (the prompt appears during the turn, not only on reload)
+ok 114 - S001 ac1: submit-turn posts a live user-row (the prompt appears during the turn, not only on reload)
+  ---
+  duration_ms: 0.464733
+  type: 'test'
+  ...
+# Subtest: S001 lc1: two identical prompts yield two distinct-keyed live user-rows
+ok 115 - S001 lc1: two identical prompts yield two distinct-keyed live user-rows
+  ---
+  duration_ms: 0.491002
+  type: 'test'
+  ...
+# Subtest: S002 ac2: a cancel-turn message cancels the in-flight turn (cancelActive -> provider.cancel)
+ok 116 - S002 ac2: a cancel-turn message cancels the in-flight turn (cancelActive -> provider.cancel)
+  ---
+  duration_ms: 6.240552
+  type: 'test'
+  ...
+# Subtest: S002: a cancel-turn with no active turn is an idempotent no-op (no throw)
+ok 117 - S002: a cancel-turn with no active turn is an idempotent no-op (no throw)
+  ---
+  duration_ms: 0.33918
+  type: 'test'
+  ...
+# Subtest: S002 (ux-polish) ac1/ac2/t3: the leading ">" prompt (\#insrc-prompt) is the send/stop control; the trailing \#insrc-send button is retired
+ok 118 - S002 (ux-polish) ac1/ac2/t3: the leading ">" prompt (\#insrc-prompt) is the send/stop control; the trailing \#insrc-send button is retired
+  ---
+  duration_ms: 0.998785
+  type: 'test'
+  ...
+# Subtest: S001 (74bc0120) ac5: the session dropdown cap doubles to 36ch; the rest of the chip is untouched
+ok 119 - S001 (74bc0120) ac5: the session dropdown cap doubles to 36ch; the rest of the chip is untouched
+  ---
+  duration_ms: 0.712393
+  type: 'test'
+  ...
+# Subtest: run-config controls: the statusbar runctl group carries the run button, gauge, popups and catalog
+ok 120 - run-config controls: the statusbar runctl group carries the run button, gauge, popups and catalog
+  ---
+  duration_ms: 0.670876
+  type: 'test'
+  ...
+# Subtest: run-config popup bootstrap: catalog parse + button wiring posts new-chat / set-run-config; run-config echo branch present
+ok 121 - run-config popup bootstrap: catalog parse + button wiring posts new-chat / set-run-config; run-config echo branch present
+  ---
+  duration_ms: 1.751604
+  type: 'test'
+  ...
+# Subtest: regression: the history trigger still opens/new-chats, and session-restored still clears + replays
+ok 122 - regression: the history trigger still opens/new-chats, and session-restored still clears + replays
+  ---
+  duration_ms: 0.795918
+  type: 'test'
+  ...
+# Subtest: both message bubbles span the full row (100%) and the assistant carries no magenta left rail; wrapper stays 100%
+ok 123 - both message bubbles span the full row (100%) and the assistant carries no magenta left rail; wrapper stays 100%
+  ---
+  duration_ms: 0.7162
+  type: 'test'
+  ...
+# Subtest: S002 ac1: the fixed-region layout holds — \#insrc-term is the only scroll region; header + input stay flex:0
+ok 124 - S002 ac1: the fixed-region layout holds — \#insrc-term is the only scroll region; header + input stay flex:0
+  ---
+  duration_ms: 0.924578
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): the <body> carries no surface class — so .insrc-term-<surface>{display:block} cannot override body{display:flex} and collapse the flex-fill
+ok 125 - S001 (bugfix): the <body> carries no surface class — so .insrc-term-<surface>{display:block} cannot override body{display:flex} and collapse the flex-fill
+  ---
+  duration_ms: 0.598792
+  type: 'test'
+  ...
+# Subtest: S002 ac1/k1: all pre-existing element ids remain; one inline script; no innerHTML/remote origin
+ok 126 - S002 ac1/k1: all pre-existing element ids remain; one inline script; no innerHTML/remote origin
+  ---
+  duration_ms: 1.144496
+  type: 'test'
+  ...
+# Subtest: S002: an empty submit is a host no-op (no turn starts)
+ok 127 - S002: an empty submit is a host no-op (no turn starts)
+  ---
+  duration_ms: 30.579178
+  type: 'test'
+  ...
+# Subtest: S002 ac3: renderShell embeds a single \#insrc-progress widget above the input, not hidden and starting idle
+ok 128 - S002 ac3: renderShell embeds a single \#insrc-progress widget above the input, not hidden and starting idle
+  ---
+  duration_ms: 1.154224
+  type: 'test'
+  ...
+# Subtest: S002 ac3/lc1: status events are never persisted to the durable transcript (host skip unchanged)
+ok 129 - S002 ac3/lc1: status events are never persisted to the durable transcript (host skip unchanged)
+  ---
+  duration_ms: 5.132333
+  type: 'test'
+  ...
+# Subtest: S003 t1: renderShell embeds the role-tone + markdown/JSON widget + caption CSS (inline, CSP-safe)
+ok 130 - S003 t1: renderShell embeds the role-tone + markdown/JSON widget + caption CSS (inline, CSP-safe)
+  ---
+  duration_ms: 1.172137
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): renderShell has the SINGLE merged mode control + wires the approval seams
+ok 131 - S001 (bugfix): renderShell has the SINGLE merged mode control + wires the approval seams
+  ---
+  duration_ms: 1.027208
+  type: 'test'
+  ...
+# Subtest: S001 (fidelity) ac1: the input is a FLUSH 2-line prompt — \#insrc-input has no box chrome, rows=2 kept, ❯ top-aligned
+ok 132 - S001 (fidelity) ac1: the input is a FLUSH 2-line prompt — \#insrc-input has no box chrome, rows=2 kept, ❯ top-aligned
+  ---
+  duration_ms: 1.112126
+  type: 'test'
+  ...
+# Subtest: S001 (fidelity) ac2: the placeholder gains the interrupt hint
+ok 133 - S001 (fidelity) ac2: the placeholder gains the interrupt hint
+  ---
+  duration_ms: 0.490942
+  type: 'test'
+  ...
+# Subtest: ISSUE-6ae99f6e: the header holds ONLY the chat triggers (active + session); the provider + mode selects live in the footer status bar
+ok 134 - ISSUE-6ae99f6e: the header holds ONLY the chat triggers (active + session); the provider + mode selects live in the footer status bar
+  ---
+  duration_ms: 0.878101
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 UX (now Story 546198e11c24c1e3/s1): both chrome dropdowns render the provider icon — rows carry the real SVG, the empty active trigger reads "no active work"
+ok 135 - E202611031bd72813:S001 t4 UX (now Story 546198e11c24c1e3/s1): both chrome dropdowns render the provider icon — rows carry the real SVG, the empty active trigger reads "no active work"
+  ---
+  duration_ms: 1.210579
+  type: 'test'
+  ...
+# Subtest: UI: the \#insrc-history session dropdown carries a leading history/clock glyph so its purpose reads
+ok 136 - UI: the \#insrc-history session dropdown carries a leading history/clock glyph so its purpose reads
+  ---
+  duration_ms: 0.756705
+  type: 'test'
+  ...
+# Subtest: ISSUE-095906bac5bbacaf: every image source the shell DECLARES is permitted by its own CSP (a declared-but-blocked icon must fail)
+ok 137 - ISSUE-095906bac5bbacaf: every image source the shell DECLARES is permitted by its own CSP (a declared-but-blocked icon must fail)
+  ---
+  duration_ms: 1.026737
+  type: 'test'
+  ...
+# Subtest: S001 (fidelity) ac4 (regression): the S002 send/stop control + mode/provider switching are unchanged
+ok 138 - S001 (fidelity) ac4 (regression): the S002 send/stop control + mode/provider switching are unchanged
+  ---
+  duration_ms: 0.754962
+  type: 'test'
+  ...
+# Subtest: edits mode: a new chat runs in Auto
+ok 139 - edits mode: a new chat runs in Auto
+  ---
+  duration_ms: 5.260831
+  type: 'test'
+  ...
+# Subtest: edits mode: a request for a disabled or invalid mode is dropped and the next turn runs in Auto
+ok 140 - edits mode: a request for a disabled or invalid mode is dropped and the next turn runs in Auto
+  ---
+  duration_ms: 5.989375
+  type: 'test'
+  ...
+# Subtest: edits mode: a chat saved as manual opens and runs in Auto, and its saved choice is kept
+ok 141 - edits mode: a chat saved as manual opens and runs in Auto, and its saved choice is kept
+  ---
+  duration_ms: 5.874952
+  type: 'test'
+  ...
+# Subtest: edits mode: a chat saved as edit-auto opens and runs in Auto, and its saved choice is kept
+ok 142 - edits mode: a chat saved as edit-auto opens and runs in Auto, and its saved choice is kept
+  ---
+  duration_ms: 5.71794
+  type: 'test'
+  ...
+# Subtest: S004 t7: permission-decision is relayed to the live turn adapter.decide with (turnId, requestId, decision)
+ok 143 - S004 t7: permission-decision is relayed to the live turn adapter.decide with (turnId, requestId, decision)
+  ---
+  duration_ms: 26.008448
+  type: 'test'
+  ...
+# Subtest: S004 t7: permission-decision with no active turn is a safe no-op (never throws)
+ok 144 - S004 t7: permission-decision with no active turn is a safe no-op (never throws)
+  ---
+  duration_ms: 0.335994
+  type: 'test'
+  ...
+# Subtest: S001 adopt(channel) wires + posts theme/session-restored/history-list (restored panel shows history)
+ok 145 - S001 adopt(channel) wires + posts theme/session-restored/history-list (restored panel shows history)
+  ---
+  duration_ms: 5.23859
+  type: 'test'
+  ...
+# Subtest: S001 adopt() supersedes an already-live channel (prior disposed; single active channel)
+ok 146 - S001 adopt() supersedes an already-live channel (prior disposed; single active channel)
+  ---
+  duration_ms: 0.438094
+  type: 'test'
+  ...
+# Subtest: S001 adopt() with no agentic CLI posts the same error a fresh open does
+ok 147 - S001 adopt() with no agentic CLI posts the same error a fresh open does
+  ---
+  duration_ms: 0.250466
+  type: 'test'
+  ...
+# Subtest: S001 the webview posts a ready handshake AFTER attaching its message listener (initial load + every reload)
+ok 148 - S001 the webview posts a ready handshake AFTER attaching its message listener (initial load + every reload)
+  ---
+  duration_ms: 0.719707
+  type: 'test'
+  ...
+# Subtest: S001 a ready message (re)posts theme + active session + history — a reloaded webview repopulates
+ok 149 - S001 a ready message (re)posts theme + active session + history — a reloaded webview repopulates
+  ---
+  duration_ms: 0.391918
+  type: 'test'
+  ...
+# Subtest: S001 ready before any open-time delivery still populates history (models the dropped initial post)
+ok 150 - S001 ready before any open-time delivery still populates history (models the dropped initial post)
+  ---
+  duration_ms: 0.3069
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): approving a permission-denied request re-runs the blocked action with the tool pre-allowed, resuming the session
+ok 151 - S001 (bugfix): approving a permission-denied request re-runs the blocked action with the tool pre-allowed, resuming the session
+  ---
+  duration_ms: 10.01932
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): denying a permission-denied request does NOT re-run (the turn stays denied)
+ok 152 - S001 (bugfix): denying a permission-denied request does NOT re-run (the turn stays denied)
+  ---
+  duration_ms: 35.201864
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): Approve on a tool-gate WITH a command re-runs naming the EXACT command (not the vague nudge) + pre-allows the tool
+ok 153 - S001 (bugfix): Approve on a tool-gate WITH a command re-runs naming the EXACT command (not the vague nudge) + pre-allows the tool
+  ---
+  duration_ms: 10.767249
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): Approve on a tool-gate WITHOUT a command falls back to the tool-name phrasing (+ allowedTools)
+ok 154 - S001 (bugfix): Approve on a tool-gate WITHOUT a command falls back to the tool-name phrasing (+ allowedTools)
+  ---
+  duration_ms: 9.836511
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): Approve on a dir-block does NOT re-run/grant — it posts an informational message; argv/allowlist untouched
+ok 155 - S001 (bugfix): Approve on a dir-block does NOT re-run/grant — it posts an informational message; argv/allowlist untouched
+  ---
+  duration_ms: 35.002694
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix) + S003 (ux polish): Deny drops both a tool-gate and a dir-block — no re-run; posts ONLY the rejected outcome chip
+ok 156 - S001 (bugfix) + S003 (ux polish): Deny drops both a tool-gate and a dir-block — no re-run; posts ONLY the rejected outcome chip
+  ---
+  duration_ms: 70.205891
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): an in-turn request is relayed to adapter.decide (codex/in-turn relay); an id the host does not hold still falls through
+ok 157 - S001 (bugfix): an in-turn request is relayed to adapter.decide (codex/in-turn relay); an id the host does not hold still falls through
+  ---
+  duration_ms: 6.482771
+  type: 'test'
+  ...
+# Subtest: S003 ac2: approving a tool-gate WITH a command re-runs with [toolName] but posts ZERO user-row echoes (suppressEcho)
+ok 158 - S003 ac2: approving a tool-gate WITH a command re-runs with [toolName] but posts ZERO user-row echoes (suppressEcho)
+  ---
+  duration_ms: 10.612832
+  type: 'test'
+  ...
+# Subtest: S003 ac2: a NORMAL user turn still posts its user-row echo (suppressEcho gates ONLY the synthetic grant re-run)
+ok 159 - S003 ac2: a NORMAL user turn still posts its user-row echo (suppressEcho gates ONLY the synthetic grant re-run)
+  ---
+  duration_ms: 0.6569
+  type: 'test'
+  ...
+# Subtest: S003 ac2: the tool-name FALLBACK grant (no command) also suppresses the echo + records the approved outcome
+ok 160 - S003 ac2: the tool-name FALLBACK grant (no command) also suppresses the echo + records the approved outcome
+  ---
+  duration_ms: 10.601161
+  type: 'test'
+  ...
+# Subtest: S003 ac3: a dir-block Approve records an approved outcome (even though it does NOT re-run)
+ok 161 - S003 ac3: a dir-block Approve records an approved outcome (even though it does NOT re-run)
+  ---
+  duration_ms: 6.193133
+  type: 'test'
+  ...
+# Subtest: S003 ac4: after an approve, the persisted transcript carries the outcome row and NO approval-request (the pending card never replays)
+ok 162 - S003 ac4: after an approve, the persisted transcript carries the outcome row and NO approval-request (the pending card never replays)
+  ---
+  duration_ms: 5.154013
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): set-permission-mode persists onto the active (saved) session
+ok 163 - S001 (bugfix): set-permission-mode persists onto the active (saved) session
+  ---
+  duration_ms: 4.83427
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): the mode FOLLOWS the session — opening a chat adopts its persisted mode
+ok 164 - S001 (bugfix): the mode FOLLOWS the session — opening a chat adopts its persisted mode
+  ---
+  duration_ms: 4.842334
+  type: 'test'
+  ...
+# Subtest: S001 (bugfix): the webview sets the mode control from a restored session
+ok 165 - S001 (bugfix): the webview sets the mode control from a restored session
+  ---
+  duration_ms: 0.599122
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): renderShell wires the selection decision sink + routes selection turn-events (approval path intact)
+ok 166 - S004 (ux polish): renderShell wires the selection decision sink + routes selection turn-events (approval path intact)
+  ---
+  duration_ms: 1.052265
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): a selection-decision records the outcome (chosen LABELS) AND continues the run via a synthesized user turn
+ok 167 - S004 (ux polish): a selection-decision records the outcome (chosen LABELS) AND continues the run via a synthesized user turn
+  ---
+  duration_ms: 11.879315
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): a selection-decision for an unknown/stale requestId is a safe no-op (no outcome, no run)
+ok 168 - S004 (ux polish): a selection-decision for an unknown/stale requestId is a safe no-op (no outcome, no run)
+  ---
+  duration_ms: 20.375255
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): a selection-decision with an empty/invalid selected list is dropped (no outcome, no run)
+ok 169 - S004 (ux polish): a selection-decision with an empty/invalid selected list is dropped (no outcome, no run)
+  ---
+  duration_ms: 25.197752
+  type: 'test'
+  ...
+# Subtest: a message sent while the previous CLI process is still alive after its answer waits, shows 'Waiting for the previous turn to finish', and starts only after that process exits
+ok 170 - a message sent while the previous CLI process is still alive after its answer waits, shows 'Waiting for the previous turn to finish', and starts only after that process exits
+  ---
+  duration_ms: 42.641804
+  type: 'test'
+  ...
+# Subtest: with a short timeout, the still-running holder is stopped and the new turn starts after its exit is confirmed
+ok 171 - with a short timeout, the still-running holder is stopped and the new turn starts after its exit is confirmed
+  ---
+  duration_ms: 45.797736
+  type: 'test'
+  ...
+# Subtest: Stop ends the running process at once and the waiting message then runs; with the queue every message runs, in order, one answer each
+ok 172 - Stop ends the running process at once and the waiting message then runs; with the queue every message runs, in order, one answer each
+  ---
+  duration_ms: 29.622612
+  type: 'test'
+  ...
+# Subtest: a lock failure other than a dropped wait is logged and shown, never a silent no-op
+ok 173 - a lock failure other than a dropped wait is logged and shown, never a silent no-op
+  ---
+  duration_ms: 6.262081
+  type: 'test'
+  ...
+# Subtest: a turn whose adapter fails to start releases the session lease (the next turn does not wait)
+ok 174 - a turn whose adapter fails to start releases the session lease (the next turn does not wait)
+  ---
+  duration_ms: 11.404843
+  type: 'test'
+  ...
+# Subtest: a turn records its cursor on the session as lines are handled and clears it at the terminal event
+ok 175 - a turn records its cursor on the session as lines are handled and clears it at the terminal event
+  ---
+  duration_ms: 16.083804
+  type: 'test'
+  ...
+# Subtest: after a reload (a new host over the same store) a session with a live cursor is followed from the saved offset, only new events are posted and appended, and the cursor is cleared at the end
+ok 176 - after a reload (a new host over the same store) a session with a live cursor is followed from the saved offset, only new events are posted and appended, and the cursor is cleared at the end
+  ---
+  duration_ms: 4.900783
+  type: 'test'
+  ...
+# Subtest: a cursor whose generation is gone (rolled over twice) is cleared without resuming
+ok 177 - a cursor whose generation is gone (rolled over twice) is cleared without resuming
+  ---
+  duration_ms: 0.410342
+  type: 'test'
+  ...
+# Subtest: a second live window that is not the cursor's owner does not follow it; once the owner host is gone it takes over
+ok 178 - a second live window that is not the cursor's owner does not follow it; once the owner host is gone it takes over
+  ---
+  duration_ms: 35.206773
+  type: 'test'
+  ...
+# Subtest: switching chats keeps the session-file reader and stores output in its own chat
+ok 179 - switching chats keeps the session-file reader and stores output in its own chat
+  ---
+  duration_ms: 10.731653
+  type: 'test'
+  ...
+# Subtest: Stop ends a resumed turn's process through the handle resume() hands over
+ok 180 - Stop ends a resumed turn's process through the handle resume() hands over
+  ---
+  duration_ms: 6.037935
+  type: 'test'
+  ...
+# Subtest: closing the panel mid-turn leaves a session-file turn running with its cursor saved
+ok 181 - closing the panel mid-turn leaves a session-file turn running with its cursor saved
+  ---
+  duration_ms: 25.836769
+  type: 'test'
+  ...
+# Subtest: a failing store save or a failing process stop never becomes an unhandled rejection
+ok 182 - a failing store save or a failing process stop never becomes an unhandled rejection
+  ---
+  duration_ms: 51.597408
+  type: 'test'
+  ...
+# Subtest: a save failing at the end of a turn is logged; the turn still ends cleanly and the history is refreshed
+ok 183 - a save failing at the end of a turn is logged; the turn still ends cleanly and the history is refreshed
+  ---
+  duration_ms: 16.578944
+  type: 'test'
+  ...
+# Subtest: a save failing while the derived title is stored is logged, never an unhandled rejection, and the history is still refreshed
+ok 184 - a save failing while the derived title is stored is logged, never an unhandled rejection, and the history is still refreshed
+  ---
+  duration_ms: 20.66329
+  type: 'test'
+  ...
+# Subtest: a failing save of a selection or permission outcome is logged and the run still continues
+ok 185 - a failing save of a selection or permission outcome is logged and the run still continues
+  ---
+  duration_ms: 11.622387
+  type: 'test'
+  ...
+# Subtest: a failing edit-governor call is logged, never an unhandled rejection
+ok 186 - a failing edit-governor call is logged, never an unhandled rejection
+  ---
+  duration_ms: 24.856299
+  type: 'test'
+  ...
+# Subtest: three requests in one turn: only the first card is posted (with '1 of 3')
+ok 187 - three requests in one turn: only the first card is posted (with '1 of 3')
+  ---
+  duration_ms: 5.099933
+  type: 'test'
+  ...
+# Subtest: a turn followed after reload routes its approval-requests through the queue and its end ends the batch
+ok 188 - a turn followed after reload routes its approval-requests through the queue and its end ends the batch
+  ---
+  duration_ms: 32.062523
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6 round-trip: a delivered batch is not restored after a reload — the removal is persisted and resolved decisions are filtered from restored batches, so the follow-up never re-runs
+ok 189 - E202611031bd72813:S001 t6 round-trip: a delivered batch is not restored after a reload — the removal is persisted and resolved decisions are filtered from restored batches, so the follow-up never re-runs
+  ---
+  duration_ms: 317.330745
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR6: reload in the removal->spawn window keeps the full actionable record — a turn-ended decision persists the unresolved record (command included) BEFORE the batch removal is persisted; a reloaded host re-enters the requests as cards, never blindly re-runs
+ok 190 - E202611031bd72813:S001 t6/MR6: reload in the removal->spawn window keeps the full actionable record — a turn-ended decision persists the unresolved record (command included) BEFORE the batch removal is persisted; a reloaded host re-enters the requests as cards, never blindly re-runs
+  ---
+  duration_ms: 267.611516
+  type: 'test'
+  ...
+# Subtest: Stop with requests queued records each as rejected and clears the queue
+ok 191 - Stop with requests queued records each as rejected and clears the queue
+  ---
+  duration_ms: 11.858987
+  type: 'test'
+  ...
+# Subtest: outcome rows: one role:'permission-outcome' row per decision, in decision order, and no approval-request rows (restore shows only chips)
+ok 192 - outcome rows: one role:'permission-outcome' row per decision, in decision order, and no approval-request rows (restore shows only chips)
+  ---
+  duration_ms: 5.433632
+  type: 'test'
+  ...
+# Subtest: the second card is posted only after the first is decided; a decision on a waiting card's id does nothing
+ok 193 - the second card is posted only after the first is decided; a decision on a waiting card's id does nothing
+  ---
+  duration_ms: 6.234951
+  type: 'test'
+  ...
+# Subtest: live-turn provider with two requests: decide() is called for the first before the second card is posted; no follow-up turn is started
+ok 194 - live-turn provider with two requests: decide() is called for the first before the second card is posted; no follow-up turn is started
+  ---
+  duration_ms: 46.957429
+  type: 'test'
+  ...
+# Subtest: an in-turn request that carries a toolName is relayed with decide(), not batched (routing by resolution)
+ok 195 - an in-turn request that carries a toolName is relayed with decide(), not batched (routing by resolution)
+  ---
+  duration_ms: 25.137851
+  type: 'test'
+  ...
+# Subtest: approving all three starts exactly one follow-up turn, after the last decision and the turn's end, with allowedTools = all three tools and a prompt naming the three approved actions
+ok 196 - approving all three starts exactly one follow-up turn, after the last decision and the turn's end, with allowedTools = all three tools and a prompt naming the three approved actions
+  ---
+  duration_ms: 70.051465
+  type: 'test'
+  ...
+# Subtest: no approval ever supersedes a running follow-up: turns.start is called once per batch
+ok 197 - no approval ever supersedes a running follow-up: turns.start is called once per batch
+  ---
+  duration_ms: 100.496213
+  type: 'test'
+  ...
+# Subtest: deny: a denied request gets a rejected chip, the next request is still asked, and the follow-up names it as denied; all denied -> no follow-up and an informational message
+ok 198 - deny: a denied request gets a rejected chip, the next request is still asked, and the follow-up names it as denied; all denied -> no follow-up and an informational message
+  ---
+  duration_ms: 46.904751
+  type: 'test'
+  ...
+# Subtest: a follow-up that is refused again forms the next batch and its follow-up carries the previous batch's grants
+ok 199 - a follow-up that is refused again forms the next batch and its follow-up carries the previous batch's grants
+  ---
+  duration_ms: 46.291212
+  type: 'test'
+  ...
+# Subtest: a user-typed message while requests are queued records each as rejected, clears the queue, resets the grant chain and runs as a normal turn
+ok 200 - a user-typed message while requests are queued records each as rejected, clears the queue, resets the grant chain and runs as a normal turn
+  ---
+  duration_ms: 19.814844
+  type: 'test'
+  ...
+# Subtest: a live provider with a queued in-turn request, then the user types a message: decide(turnId, requestId, 'deny') is called before the new turn starts, and the request gets a rejected chip
+ok 201 - a live provider with a queued in-turn request, then the user types a message: decide(turnId, requestId, 'deny') is called before the new turn starts, and the request gets a rejected chip
+  ---
+  duration_ms: 32.376066
+  type: 'test'
+  ...
+# Subtest: a request joining the queue while the head is shown updates the shown card in place (one card per requestId)
+ok 202 - a request joining the queue while the head is shown updates the shown card in place (one card per requestId)
+  ---
+  duration_ms: 11.61324
+  type: 'test'
+  ...
+# Subtest: reloading the webview while requests are queued re-posts the head card, and deciding it continues the queue
+ok 203 - reloading the webview while requests are queued re-posts the head card, and deciding it continues the queue
+  ---
+  duration_ms: 5.169232
+  type: 'test'
+  ...
+# Subtest: live rows carry rowIndex from all five writers: assistant, marker and tool-result events, the user-row, a permission outcome and a selection outcome are each posted with the absolute index of the row already written; status and approval-request carry none
+ok 204 - live rows carry rowIndex from all five writers: assistant, marker and tool-result events, the user-row, a permission outcome and a selection outcome are each posted with the absolute index of the row already written; status and approval-request carry none
+  ---
+  duration_ms: 5.04465
+  type: 'test'
+  ...
+# Subtest: write-then-post order: when each live row is posted, the transcript already holds it at that index
+ok 205 - write-then-post order: when each live row is posted, the transcript already holds it at that index
+  ---
+  duration_ms: 4.850961
+  type: 'test'
+  ...
+# Subtest: a followed turn keeps writing to its chat after a switch and only posts rows while shown
+ok 206 - a followed turn keeps writing to its chat after a switch and only posts rows while shown
+  ---
+  duration_ms: 35.419999
+  type: 'test'
+  ...
+# Subtest: load-older for the active session answers one transcript-page whose rows end just before `before`; repeated requests walk back to index 0
+ok 207 - load-older for the active session answers one transcript-page whose rows end just before `before`; repeated requests walk back to index 0
+  ---
+  duration_ms: 1.038329
+  type: 'test'
+  ...
+# Subtest: load-older for another session id, or with a malformed before or sessionId, posts nothing
+ok 208 - load-older for another session id, or with a malformed before or sessionId, posts nothing
+  ---
+  duration_ms: 0.374024
+  type: 'test'
+  ...
+# Subtest: session-restored carries firstIndex 0 and total while the whole transcript is still sent
+ok 209 - session-restored carries firstIndex 0 and total while the whole transcript is still sent
+  ---
+  duration_ms: 0.299246
+  type: 'test'
+  ...
+# Subtest: the shell embeds the pager: line() appends through it, session-restored replays with absolute keys through its reset, transcript-page goes to prepend, live rows are stamped and trimmed, and the provider lock settles from total
+ok 210 - the shell embeds the pager: line() appends through it, session-restored replays with absolute keys through its reset, transcript-page goes to prepend, live rows are stamped and trimmed, and the provider lock settles from total
+  ---
+  duration_ms: 1.015897
+  type: 'test'
+  ...
+# Subtest: the shell is still one nonce'd inline script, with no direct scrollTop write outside the pager, no innerHTML outside the guarded markdown path and no remote origin
+ok 211 - the shell is still one nonce'd inline script, with no direct scrollTop write outside the pager, no innerHTML outside the guarded markdown path and no remote origin
+  ---
+  duration_ms: 1.489908
+  type: 'test'
+  ...
+# Subtest: opening a 1,000-row session posts session-restored with at most 200 rows, firstIndex at a turn start, total 1,000 and the session's mode; a short session is posted whole with firstIndex 0
+ok 212 - opening a 1,000-row session posts session-restored with at most 200 rows, firstIndex at a turn start, total 1,000 and the session's mode; a short session is posted whole with firstIndex 0
+  ---
+  duration_ms: 0.825493
+  type: 'test'
+  ...
+# Subtest: ready, new-chat and open-chat post the same windowed session-restored
+ok 213 - ready, new-chat and open-chat post the same windowed session-restored
+  ---
+  duration_ms: 0.4577
+  type: 'test'
+  ...
+# Subtest: a ready after older pages were requested posts the latest window again, with the approval head after it
+ok 214 - a ready after older pages were requested posts the latest window again, with the approval head after it
+  ---
+  duration_ms: 5.290958
+  type: 'test'
+  ...
+# Subtest: the stored session is unchanged by paging: after restores and page loads the saved transcript equals the original rows
+ok 215 - the stored session is unchanged by paging: after restores and page loads the saved transcript equals the original rows
+  ---
+  duration_ms: 0.936098
+  type: 'test'
+  ...
+# Subtest: the chat panel run over the file store: a turn's saves append only that turn's rows, a restored session shows the same rows, and a failing save is logged without breaking the turn
+ok 216 - the chat panel run over the file store: a turn's saves append only that turn's rows, a restored session shows the same rows, and a failing save is logged without breaking the turn
+  ---
+  duration_ms: 103.582125
+  type: 'test'
+  ...
+# Subtest: host: attach-image and pick-attachments add to the active session's pending list and post attachments-pending; remove-attachment removes one; errors are posted as one sentence and the list is unchanged
+ok 217 - host: attach-image and pick-attachments add to the active session's pending list and post attachments-pending; remove-attachment removes one; errors are posted as one sentence and the list is unchanged
+  ---
+  duration_ms: 65.987336
+  type: 'test'
+  ...
+# Subtest: host: ready, new-chat and open-chat post each session's own pending list; an unknown or foreign attachment id in remove or open does nothing; open-attachment opens the resolved path of a row's or a pending attachment
+ok 218 - host: ready, new-chat and open-chat post each session's own pending list; an unknown or foreign attachment id in remove or open does nothing; open-attachment opens the resolved path of a row's or a pending attachment
+  ---
+  duration_ms: 34.80093
+  type: 'test'
+  ...
+# Subtest: host without the attachments seams: the shell has no attach button or chip row and the four messages are ignored
+ok 219 - host without the attachments seams: the shell has no attach button or chip row and the four messages are ignored
+  ---
+  duration_ms: 20.26427
+  type: 'test'
+  ...
+# Subtest: host: an attach-image whose base64 length implies more than the limit is refused without decoding and without calling the store
+ok 220 - host: an attach-image whose base64 length implies more than the limit is refused without decoding and without calling the store
+  ---
+  duration_ms: 22.252963
+  type: 'test'
+  ...
+# Subtest: host: a dismissed dialog posts nothing, and a pick over the limit keeps the first ten and posts one error sentence
+ok 221 - host: a dismissed dialog posts nothing, and a pick over the limit keeps the first ten and posts one error sentence
+  ---
+  duration_ms: 50.509356
+  type: 'test'
+  ...
+# Subtest: host: a submit stores the user's text with the attachments on the row, echoes them on user-row, sends a prompt that ends with the attached-files block of absolute paths, passes readDirs, and clears the pending list
+ok 222 - host: a submit stores the user's text with the attachments on the row, echoes them on user-row, sends a prompt that ends with the attached-files block of absolute paths, passes readDirs, and clears the pending list
+  ---
+  duration_ms: 21.193054
+  type: 'test'
+  ...
+# Subtest: host: a submit with blank text and an attachment runs a turn and names the chat from the attachment; with blank text and none it is a no-op
+ok 223 - host: a submit with blank text and an attachment runs a turn and names the chat from the attachment; with blank text and none it is a no-op
+  ---
+  duration_ms: 69.675616
+  type: 'test'
+  ...
+# Subtest: host: a submit waits for an attachment still being written, and the message carries every chip in order
+ok 224 - host: a submit waits for an attachment still being written, and the message carries every chip in order
+  ---
+  duration_ms: 40.128035
+  type: 'test'
+  ...
+# Subtest: host: a later turn of a session with an attachment still passes readDirs, a session with none passes none, and a grant re-run keeps it
+ok 225 - host: a later turn of a session with an attachment still passes readDirs, a session with none passes none, and a grant re-run keeps it
+  ---
+  duration_ms: 24.725546
+  type: 'test'
+  ...
+# Subtest: host: a grant re-run and a selection continuation leave the pending list untouched and attach nothing
+ok 226 - host: a grant re-run and a selection continuation leave the pending list untouched and attach nothing
+  ---
+  duration_ms: 25.595572
+  type: 'test'
+  ...
+# Subtest: host: a submit with blank text and an attachment supersedes queued approvals
+ok 227 - host: a submit with blank text and an attachment supersedes queued approvals
+  ---
+  duration_ms: 76.111761
+  type: 'test'
+  ...
+# Subtest: host: with the queue, a submit with blank text and an attachment leaves the waiting cards as they are, waits, and runs once they are decided
+ok 228 - host: with the queue, a submit with blank text and an attachment leaves the waiting cards as they are, waits, and runs once they are decided
+  ---
+  duration_ms: 53.610917
+  type: 'test'
+  ...
+# Subtest: host: a chat switch while a submit waits drops the submit and keeps the chips on their session, and a second submit runs after the first
+ok 229 - host: a chat switch while a submit waits drops the submit and keeps the chips on their session, and a second submit runs after the first
+  ---
+  duration_ms: 112.605595
+  type: 'test'
+  ...
+# Subtest: chat host: a run turn begins a presenter turn just before it starts, passes the documents a tool call declares and no tool result, and ends it once when the run is over, also for a turn that failed, was stopped or was superseded; a message refused before any run begins none; a presenter that throws does not disturb the turn
+ok 230 - chat host: a run turn begins a presenter turn just before it starts, passes the documents a tool call declares and no tool result, and ends it once when the run is over, also for a turn that failed, was stopped or was superseded; a message refused before any run begins none; a presenter that throws does not disturb the turn
+  ---
+  duration_ms: 277.609726
+  type: 'test'
+  ...
+# Subtest: chat host: a followed turn begins a presenter turn on its first event, not when the follow is asked for, passes its declared documents and ends it when the follow ended; a ready message during a run turn begins nothing and reads nothing, and the run turn opens only a document it declares
+ok 231 - chat host: a followed turn begins a presenter turn on its first event, not when the follow is asked for, passes its declared documents and ends it when the follow ended; a ready message during a run turn begins nothing and reads nothing, and the run turn opens only a document it declares
+  ---
+  duration_ms: 214.953999
+  type: 'test'
+  ...
+# Subtest: chat host: a turn followed by a second message still passes its declared documents to the presenter, which opens the document it presents, once
+ok 232 - chat host: a turn followed by a second message still passes its declared documents to the presenter, which opens the document it presents, once
+  ---
+  duration_ms: 101.632163
+  type: 'test'
+  ...
+# Subtest: chat host: submitExternal in a window without a queue answers unavailable with a note and keeps nothing
+ok 233 - chat host: submitExternal in a window without a queue answers unavailable with a note and keeps nothing
+  ---
+  duration_ms: 0.45765
+  type: 'test'
+  ...
+# Subtest: the chat host passes a tool-call's declared documents to the presenter and nothing else, and ends the turn without opening anything
+ok 234 - the chat host passes a tool-call's declared documents to the presenter and nothing else, and ends the turn without opening anything
+  ---
+  duration_ms: 55.78185
+  type: 'test'
+  ...
+# Subtest: the chat host shows a line for a not-pending name and for an unreadable pending list from the presenter's outcome
+ok 235 - the chat host shows a line for a not-pending name and for an unreadable pending list from the presenter's outcome
+  ---
+  duration_ms: 74.057656
+  type: 'test'
+  ...
+# Subtest: the chat host feeds the declaration from both a followed live turn and a hosted run
+ok 236 - the chat host feeds the declaration from both a followed live turn and a hosted run
+  ---
+  duration_ms: 21.309811
+  type: 'test'
+  ...
+# Subtest: the chat opens a declared pending document even when the insrc_present tool call itself failed
+ok 237 - the chat opens a declared pending document even when the insrc_present tool call itself failed
+  ---
+  duration_ms: 15.379526
+  type: 'test'
+  ...
+# Subtest: runCatalogView: maps cliKind→provider, keeps only installed providers, drops rejected models, picks the first alias
+ok 238 - runCatalogView: maps cliKind→provider, keeps only installed providers, drops rejected models, picks the first alias
+  ---
+  duration_ms: 0.335343
+  type: 'test'
+  ...
+# Subtest: new-chat with model/effort: the draft carries them and the next turn request includes them
+ok 239 - new-chat with model/effort: the draft carries them and the next turn request includes them
+  ---
+  duration_ms: 21.717969
+  type: 'test'
+  ...
+# Subtest: set-run-config: updates the session for subsequent turns and echoes run-config; invalid shapes are no-ops
+ok 240 - set-run-config: updates the session for subsequent turns and echoes run-config; invalid shapes are no-ops
+  ---
+  duration_ms: 46.190595
+  type: 'test'
+  ...
+# Subtest: a started chat refuses a provider change (host backstop); an unstarted draft allows it
+ok 241 - a started chat refuses a provider change (host backstop); an unstarted draft allows it
+  ---
+  duration_ms: 66.417585
+  type: 'test'
+  ...
+# Subtest: providerIcon: the OFFICIAL vendor mark per provider (path data from media/providers/*.svg), fill=currentColor, empty for unknown ids
+ok 242 - providerIcon: the OFFICIAL vendor mark per provider (path data from media/providers/*.svg), fill=currentColor, empty for unknown ids
+  ---
+  duration_ms: 1.223162
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: turn start -> working; terminal with no pending requests -> done
+ok 243 - E202611031bd72813:S001 t2: turn start -> working; terminal with no pending requests -> done
+  ---
+  duration_ms: 5.99724
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: mid-turn approval-request -> waiting-input; terminal with pending card stays waiting-input; decision -> done
+ok 244 - E202611031bd72813:S001 t2: mid-turn approval-request -> waiting-input; terminal with pending card stays waiting-input; decision -> done
+  ---
+  duration_ms: 10.362788
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: resolving the last request while the turn is still unfinished (liveTurn kept, e.g. after observation failure) does NOT mark done
+ok 245 - E202611031bd72813:S001 t2: resolving the last request while the turn is still unfinished (liveTurn kept, e.g. after observation failure) does NOT mark done
+  ---
+  duration_ms: 306.013193
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: an error terminal is a failure exit -> done
+ok 246 - E202611031bd72813:S001 t2: an error terminal is a failure exit -> done
+  ---
+  duration_ms: 5.161257
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: two pending requests keep waiting-input until BOTH are decided; selection-request also waits
+ok 247 - E202611031bd72813:S001 t2: two pending requests keep waiting-input until BOTH are decided; selection-request also waits
+  ---
+  duration_ms: 411.994845
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: Stop (cancel-turn) is a failure exit -> done
+ok 248 - E202611031bd72813:S001 t2: Stop (cancel-turn) is a failure exit -> done
+  ---
+  duration_ms: 0.663703
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: an adapter failure (onError, not onTerminal) is a failure exit -> done
+ok 249 - E202611031bd72813:S001 t2: an adapter failure (onError, not onTerminal) is a failure exit -> done
+  ---
+  duration_ms: 7.202007
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t3: active-list is posted on open and on every status change; the timer recomputes it (purge)
+ok 250 - E202611031bd72813:S001 t3: active-list is posted on open and on every status change; the timer recomputes it (purge)
+  ---
+  duration_ms: 20.914807
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4: selecting an active-chat entry (open-chat { chatId }) opens that chat exactly like the history dropdown
+ok 251 - E202611031bd72813:S001 t4: selecting an active-chat entry (open-chat { chatId }) opens that chat exactly like the history dropdown
+  ---
+  duration_ms: 0.501381
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: the observer reconciles a detached chat with a dead owner — ingests requests (waiting-input), then terminal -> done, clears cursor, persists checkpoint
+ok 252 - E202611031bd72813:S001 t5: the observer reconciles a detached chat with a dead owner — ingests requests (waiting-input), then terminal -> done, clears cursor, persists checkpoint
+  ---
+  duration_ms: 22.424141
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5 integration: observer ingests a REAL session-output file — a split select marker resolves to one persisted request with prompt+options, then done -> waiting-input kept
+ok 253 - E202611031bd72813:S001 t5 integration: observer ingests a REAL session-output file — a split select marker resolves to one persisted request with prompt+options, then done -> waiting-input kept
+  ---
+  duration_ms: 23.992104
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: the observer resumes from the PERSISTED checkpoint across passes — a split marker consumed up to the checkpoint offset resolves via the restored decoder buffer+seq (request id sel-<turn>-5)
+ok 254 - E202611031bd72813:S001 t5: the observer resumes from the PERSISTED checkpoint across passes — a split marker consumed up to the checkpoint offset resolves via the restored decoder buffer+seq (request id sel-<turn>-5)
+  ---
+  duration_ms: 23.549521
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: the decoder-captured native session id survives a budget-limited pass — a checkpoint that consumed codex thread.started before completing restores it into the resume, and the completing pass persists nativeSessionId even when the terminal line carries none
+ok 255 - E202611031bd72813:S001 t5: the decoder-captured native session id survives a budget-limited pass — a checkpoint that consumed codex thread.started before completing restores it into the resume, and the completing pass persists nativeSessionId even when the terminal line carries none
+  ---
+  duration_ms: 26.258823
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a budget boundary between tool_use and tool_result keeps the command/edit-path correlation — the checkpoint carries toolCommands/editPaths and the resumed pass restores them into the decoder
+ok 256 - E202611031bd72813:S001 t5: a budget boundary between tool_use and tool_result keeps the command/edit-path correlation — the checkpoint carries toolCommands/editPaths and the resumed pass restores them into the decoder
+  ---
+  duration_ms: 6.125738
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: an idle budget-aborted observer pass (no onDecoderState callback) does not drop the checkpoint’s decoder fields
+ok 257 - E202611031bd72813:S001 t5: an idle budget-aborted observer pass (no onDecoderState callback) does not drop the checkpoint’s decoder fields
+  ---
+  duration_ms: 151.698106
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: the observer recovers a segment lost through a REAL rollover (stale cursor at a discarded generation -> SegmentGone -> oldestRetainedGeneration/recoverTurn replay from the archived generation -> done)
+ok 258 - E202611031bd72813:S001 t5: the observer recovers a segment lost through a REAL rollover (stale cursor at a discarded generation -> SegmentGone -> oldestRetainedGeneration/recoverTurn replay from the archived generation -> done)
+  ---
+  duration_ms: 24.277835
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a FAILED final transition save leaves liveTurn AND status intact (one atomic write), so the next observer pass retries instead of skipping a working session with no liveTurn
+ok 259 - E202611031bd72813:S001 t5: a FAILED final transition save leaves liveTurn AND status intact (one atomic write), so the next observer pass retries instead of skipping a working session with no liveTurn
+  ---
+  duration_ms: 205.821556
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a checkpoint of ANOTHER turn is ignored — the observer re-anchors to the turn start, so a split marker at the liveTurn cursor still resolves (waiting-input, not a silent done)
+ok 260 - E202611031bd72813:S001 t5: a checkpoint of ANOTHER turn is ignored — the observer re-anchors to the turn start, so a split marker at the liveTurn cursor still resolves (waiting-input, not a silent done)
+  ---
+  duration_ms: 56.791265
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: the observer reconciles an ORPHANED turn (ownerHostPid 0, e.g. left by a detach in this window) — it is not skipped as this host's own
+ok 261 - E202611031bd72813:S001 t5: the observer reconciles an ORPHANED turn (ownerHostPid 0, e.g. left by a detach in this window) — it is not skipped as this host's own
+  ---
+  duration_ms: 25.103718
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: the observer budget watchdog ends a pass even when the followed process is idle (no events), and later ticks still run (no overlap)
+ok 262 - E202611031bd72813:S001 t5: the observer budget watchdog ends a pass even when the followed process is idle (no events), and later ticks still run (no overlap)
+  ---
+  duration_ms: 102.764336
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: switching chats persists the unresolved request; reopening restores it by its original requestId (card re-posted), and deciding it runs the follow-up and marks the persisted outcome
+ok 263 - E202611031bd72813:S001 t6: switching chats persists the unresolved request; reopening restores it by its original requestId (card re-posted), and deciding it runs the follow-up and marks the persisted outcome
+  ---
+  duration_ms: 10.924061
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: a RESTORED request whose stdin is dead (decide reports undelivered) is delivered as a follow-up run and marked approved — never a silent no-op
+ok 264 - E202611031bd72813:S001 t6: a RESTORED request whose stdin is dead (decide reports undelivered) is delivered as a follow-up run and marked approved — never a silent no-op
+  ---
+  duration_ms: 10.338964
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: a LIVE turn whose decide() reports UNDELIVERED (dead stdin) falls back to a follow-up run — decide was actually consulted and the follow-up starts exactly once (never a silent no-op)
+ok 265 - E202611031bd72813:S001 t6: a LIVE turn whose decide() reports UNDELIVERED (dead stdin) falls back to a follow-up run — decide was actually consulted and the follow-up starts exactly once (never a silent no-op)
+  ---
+  duration_ms: 160.070507
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR1: an ASYNC stdin failure after the original turn ended and the user switched chats resolves to the ORIGINATING chat — never the selected one
+ok 266 - E202611031bd72813:S001 t6/MR1: an ASYNC stdin failure after the original turn ended and the user switched chats resolves to the ORIGINATING chat — never the selected one
+  ---
+  duration_ms: 16.137204
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR1-R2: repeated request IDs across chats/turns keep separate delivery ownership — a late failure for A’s turn never starts B’s continuation
+ok 267 - E202611031bd72813:S001 t6/MR1-R2: repeated request IDs across chats/turns keep separate delivery ownership — a late failure for A’s turn never starts B’s continuation
+  ---
+  duration_ms: 26.801732
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR1-R2b: the one-shot follow-up guard is per conversation+request — a repeated request id in ANOTHER chat still gets its own follow-up, never a silent no-op
+ok 268 - E202611031bd72813:S001 t6/MR1-R2b: the one-shot follow-up guard is per conversation+request — a repeated request id in ANOTHER chat still gets its own follow-up, never a silent no-op
+  ---
+  duration_ms: 105.611004
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR1-R3: a LATER turn in the SAME conversation reusing a request id gets its own follow-up and its own record — the earlier turn’s resolution is not inherited
+ok 269 - E202611031bd72813:S001 t6/MR1-R3: a LATER turn in the SAME conversation reusing a request id gets its own follow-up and its own record — the earlier turn’s resolution is not inherited
+  ---
+  duration_ms: 21.107145
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR3-R3: live-unwritable WITH a known native handle — the host stops and verifies the original process, then the continuation resumes that native session
+ok 270 - E202611031bd72813:S001 t6/MR3-R3: live-unwritable WITH a known native handle — the host stops and verifies the original process, then the continuation resumes that native session
+  ---
+  duration_ms: 11.313685
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR3-R4a: an ASYNC stdin failure while the original is alive takes the same live-unwritable recovery — original stopped+verified, continuation resumes the native handle
+ok 271 - E202611031bd72813:S001 t6/MR3-R4a: an ASYNC stdin failure while the original is alive takes the same live-unwritable recovery — original stopped+verified, continuation resumes the native handle
+  ---
+  duration_ms: 10.249518
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR3-R4b: a process that ignores SIGTERM+SIGKILL (stop not verified) makes recovery record delivery-failed and launch nothing
+ok 272 - E202611031bd72813:S001 t6/MR3-R4b: a process that ignores SIGTERM+SIGKILL (stop not verified) makes recovery record delivery-failed and launch nothing
+  ---
+  duration_ms: 211.080073
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR3-R5: an async delivery failure for chat A’s turn, fired while chat B is selected and running, stops ONLY A’s original process — never the selected chat’s turn — and the continuation resumes A’s native handle
+ok 273 - E202611031bd72813:S001 t6/MR3-R5: an async delivery failure for chat A’s turn, fired while chat B is selected and running, stops ONLY A’s original process — never the selected chat’s turn — and the continuation resumes A’s native handle
+  ---
+  duration_ms: 16.965923
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR3-R5 fail-closed: when no per-turn handle exists for the originating turn of another chat, recovery records delivery-failed and never stops the selected chat as a substitute
+ok 274 - E202611031bd72813:S001 t6/MR3-R5 fail-closed: when no per-turn handle exists for the originating turn of another chat, recovery records delivery-failed and never stops the selected chat as a substitute
+  ---
+  duration_ms: 215.416778
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/MR1-R4: restored turn-ended records with a repeated id — approve/deny updates only its OWN record, across reload
+ok 275 - E202611031bd72813:S001 t6/MR1-R4: restored turn-ended records with a repeated id — approve/deny updates only its OWN record, across reload
+  ---
+  duration_ms: 4.984819
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t8/MR4-R3: a legacy bare call id in the persisted checkpoint dedups only its OWN turn (observer replay) — a later NEW turn reusing the id still presents
+ok 276 - E202611031bd72813:S001 t8/MR4-R3: a legacy bare call id in the persisted checkpoint dedups only its OWN turn (observer replay) — a later NEW turn reusing the id still presents
+  ---
+  duration_ms: 126.744727
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t8: the observer dispatches a DETACHED chat's insrc_present to the presenter, deduped by declarationId across passes
+ok 277 - E202611031bd72813:S001 t8: the observer dispatches a DETACHED chat's insrc_present to the presenter, deduped by declarationId across passes
+  ---
+  duration_ms: 326.216339
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t8/MR4: a declaration the OBSERVER dispatched is NOT re-presented when the follow reader replays the same tool call on reattach — one panel per declaration across readers
+ok 278 - E202611031bd72813:S001 t8/MR4: a declaration the OBSERVER dispatched is NOT re-presented when the follow reader replays the same tool call on reattach — one panel per declaration across readers
+  ---
+  duration_ms: 282.460296
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a terminal seen in a budget-limited pass rewinds the checkpoint INCLUDING the decoder seq/buffer — a marker split ACROSS the terminal completes on the retry with a stable requestId
+ok 279 - E202611031bd72813:S001 t5: a terminal seen in a budget-limited pass rewinds the checkpoint INCLUDING the decoder seq/buffer — a marker split ACROSS the terminal completes on the retry with a stable requestId
+  ---
+  duration_ms: 123.197268
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a fully drained segment whose process is VERIFIED DEAD completes via the death gate even without a terminal event (no synthetic observation failure blocks it)
+ok 280 - E202611031bd72813:S001 t5: a fully drained segment whose process is VERIFIED DEAD completes via the death gate even without a terminal event (no synthetic observation failure blocks it)
+  ---
+  duration_ms: 26.553831
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: an unterminated trailing line after the terminal — flushed when the writer is DEAD (no turn-end marker, no endTurn call), held while it lives and ingested when completed
+ok 281 - E202611031bd72813:S001 t5: an unterminated trailing line after the terminal — flushed when the writer is DEAD (no turn-end marker, no endTurn call), held while it lives and ingested when completed
+  ---
+  duration_ms: 375.825493
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: recoverTurn failure falls back to the liveTurn cursor PAIRED with the lifecycle decoder state — a mid-marker offset is not resumed with an empty decoder
+ok 282 - E202611031bd72813:S001 t5: recoverTurn failure falls back to the liveTurn cursor PAIRED with the lifecycle decoder state — a mid-marker offset is not resumed with an empty decoder
+  ---
+  duration_ms: 24.170003
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: an observer-completed detached chat persists its transcript rows AND the native session id — reopening shows the output and the next turn can resume
+ok 283 - E202611031bd72813:S001 t5: an observer-completed detached chat persists its transcript rows AND the native session id — reopening shows the output and the next turn can resume
+  ---
+  duration_ms: 22.545096
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: when recoverTurn cannot re-anchor (turn retained nowhere), the observer falls back to the ADVANCED live cursor and must NOT truncate the transcript to a turn-start length — persisted rows are kept, not deleted
+ok 284 - E202611031bd72813:S001 t5: when recoverTurn cannot re-anchor (turn retained nowhere), the observer falls back to the ADVANCED live cursor and must NOT truncate the transcript to a turn-start length — persisted rows are kept, not deleted
+  ---
+  duration_ms: 302.247519
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: fresh-host reload restores a snapshot-only request (no pendingRequests record) AND posts its actionable card after session-restored
+ok 285 - E202611031bd72813:S001 t6: fresh-host reload restores a snapshot-only request (no pendingRequests record) AND posts its actionable card after session-restored
+  ---
+  duration_ms: 0.608209
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/LLD-s7: multi-select restoration after LiveTurn cleared — reattaching re-posts the actionable selection card with prompt AND multi preserved
+ok 286 - E202611031bd72813:S001 t6/LLD-s7: multi-select restoration after LiveTurn cleared — reattaching re-posts the actionable selection card with prompt AND multi preserved
+  ---
+  duration_ms: 0.365469
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: an abandoned follow-up (decided undelivered, then the turn is stopped before the follow-up spawns) records delivery-failed — never approved
+ok 287 - E202611031bd72813:S001 t6: an abandoned follow-up (decided undelivered, then the turn is stopped before the follow-up spawns) records delivery-failed — never approved
+  ---
+  duration_ms: 10.543193
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6: a follow-up stalled behind a still-blocked original turn is recorded delivery-failed by the stall timer — never left approved indefinitely
+ok 288 - E202611031bd72813:S001 t6: a follow-up stalled behind a still-blocked original turn is recorded delivery-failed by the stall timer — never left approved indefinitely
+  ---
+  duration_ms: 206.756262
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/LLD-s7: the native session id is captured from the first turn’s output BEFORE any done and persisted across a reload; the dead-stdin recovery (no preceding done) resumes THAT native session in the follow-up run
+ok 289 - E202611031bd72813:S001 t6/LLD-s7: the native session id is captured from the first turn’s output BEFORE any done and persisted across a reload; the dead-stdin recovery (no preceding done) resumes THAT native session in the follow-up run
+  ---
+  duration_ms: 11.456369
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t6/LLD-s7: live-unwritable with NO recoverable native handle records session-lost — no continuation starts a fresh session
+ok 290 - E202611031bd72813:S001 t6/LLD-s7: live-unwritable with NO recoverable native handle records session-lost — no continuation starts a fresh session
+  ---
+  duration_ms: 205.74288
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4: host round trip — the open-chat { chatId } the shell posts (webview->host) is answered session-restored for that exact chat (the shell script execution itself is covered end-to-end in chat-shell.test.ts)
+ok 291 - E202611031bd72813:S001 t4: host round trip — the open-chat { chatId } the shell posts (webview->host) is answered session-restored for that exact chat (the shell script execution itself is covered end-to-end in chat-shell.test.ts)
+  ---
+  duration_ms: 0.535535
+  type: 'test'
+  ...
+# Subtest: history reopen from disk preserves each provider model effort and next-turn request after reload
+ok 292 - history reopen from disk preserves each provider model effort and next-turn request after reload
+  ---
+  duration_ms: 6.378858
+  type: 'test'
+  ...
+# Subtest: catalog reconciliation drops incompatible effort on model, provider and history changes
+ok 293 - catalog reconciliation drops incompatible effort on model, provider and history changes
+  ---
+  duration_ms: 4.890474
+  type: 'test'
+  ...
+# Subtest: unavailable catalog preserves restored selection and blocks unsupported edits and dispatch
+ok 294 - unavailable catalog preserves restored selection and blocks unsupported edits and dispatch
+  ---
+  duration_ms: 5.080176
+  type: 'test'
+  ...
+# Subtest: catalog refresh coalesces requests, retains good data and rejects disposed generation results
+ok 295 - catalog refresh coalesces requests, retains good data and rejects disposed generation results
+  ---
+  duration_ms: 30.140343
+  type: 'test'
+  ...
+# Subtest: ISSUE-7dc5ecde2730fb17: an open panel keeps both repeating timers without holding the process open, and dispose clears them
+ok 296 - ISSUE-7dc5ecde2730fb17: an open panel keeps both repeating timers without holding the process open, and dispose clears them
+  ---
+  duration_ms: 0.453292
+  type: 'test'
+  ...
+# Subtest: host: scratchpad messages with valid payloads are accepted without throwing and post nothing; non-string id/text is dropped with a warning
+ok 297 - host: scratchpad messages with valid payloads are accepted without throwing and post nothing; non-string id/text is dropped with a warning
+  ---
+  duration_ms: 40.783262
+  type: 'test'
+  ...
+# Subtest: chat-panel.test.ts: \#insrc-scratch sibling button with class attachbtn + inline SVG + title exists next to \#insrc-attach (ac2, ac5)
+ok 298 - chat-panel.test.ts: \#insrc-scratch sibling button with class attachbtn + inline SVG + title exists next to \#insrc-attach (ac2, ac5)
+  ---
+  duration_ms: 1.218713
+  type: 'test'
+  ...
+# Subtest: chat-panel.test.ts: \#insrc-scratchmenu .popup.chatmenu renders the icon-only New/Browse action strip on top (top-right) then recent items from a scratch-list push, incl. empty-state hint and error row (ac2)
+ok 299 - chat-panel.test.ts: \#insrc-scratchmenu .popup.chatmenu renders the icon-only New/Browse action strip on top (top-right) then recent items from a scratch-list push, incl. empty-state hint and error row (ac2)
+  ---
+  duration_ms: 8.669483
+  type: 'test'
+  ...
+# Subtest: saved recent menu keeps New Browse during loading empty and error caps ten inert rows and supports keyboard opening and explicit Retry
+ok 300 - saved recent menu keeps New Browse during loading empty and error caps ten inert rows and supports keyboard opening and explicit Retry
+  ---
+  duration_ms: 4.145069
+  type: 'test'
+  ...
+# Subtest: chat-panel.test.ts: bootstrap click on \#insrc-scratch posts {type:'scratch-open-menu'} (ac2)
+ok 301 - chat-panel.test.ts: bootstrap click on \#insrc-scratch posts {type:'scratch-open-menu'} (ac2)
+  ---
+  duration_ms: 6.045519
+  type: 'test'
+  ...
+# Subtest: chat-panel.test.ts: host insert-into-input handler inserts into \#insrc-input (:2784) per the deterministic rule — caret mid-draft in a non-empty draft, and an active range selection replaced — existing content preserved, focuses it, no submit-turn/cancel-turn posted (ac4)
+ok 302 - chat-panel.test.ts: host insert-into-input handler inserts into \#insrc-input (:2784) per the deterministic rule — caret mid-draft in a non-empty draft, and an active range selection replaced — existing content preserved, focuses it, no submit-turn/cancel-turn posted (ac4)
+  ---
+  duration_ms: 1.937509
+  type: 'test'
+  ...
+# Subtest: chat-panel.test.ts: insert-into-input append guarantees exactly ONE separating newline at the draft/text boundary — draft ending in \\n, text starting with \\n, or both (t4 multi-newline MED)
+ok 303 - chat-panel.test.ts: insert-into-input append guarantees exactly ONE separating newline at the draft/text boundary — draft ending in \\n, text starting with \\n, or both (t4 multi-newline MED)
+  ---
+  duration_ms: 1.986269
+  type: 'test'
+  ...
+# Subtest: chat-panel.test.ts + scratch-panel.test.ts: every button in the new UI is icon-only with a title attribute — no visible text content on buttons (ac5)
+ok 304 - chat-panel.test.ts + scratch-panel.test.ts: every button in the new UI is icon-only with a title attribute — no visible text content on buttons (ac5)
+  ---
+  duration_ms: 12.132515
+  type: 'test'
+  ...
+# Subtest: ISSUE-d3ca1368b1f4cccd ac2: opening the run popup with an already-ready catalog does not fire a catalog refresh
+ok 305 - ISSUE-d3ca1368b1f4cccd ac2: opening the run popup with an already-ready catalog does not fire a catalog refresh
+  ---
+  duration_ms: 3.673554
+  type: 'test'
+  ...
+# Subtest: ISSUE-d3ca1368b1f4cccd ac1: duplicate run-config and run-catalog echoes do not rebuild an open popup or the button label
+ok 306 - ISSUE-d3ca1368b1f4cccd ac1: duplicate run-config and run-catalog echoes do not rebuild an open popup or the button label
+  ---
+  duration_ms: 3.150121
+  type: 'test'
+  ...
+# Subtest: ISSUE-d3ca1368b1f4cccd ac3: picking a different provider posts new-chat AND closes the popup (no open popup left for the host echo to rebuild)
+ok 307 - ISSUE-d3ca1368b1f4cccd ac3: picking a different provider posts new-chat AND closes the popup (no open popup left for the host echo to rebuild)
+  ---
+  duration_ms: 2.888695
+  type: 'test'
+  ...
+# Subtest: ISSUE-d3ca1368b1f4cccd ac4: a genuine run-config change re-renders the open popup and the button label exactly once
+ok 308 - ISSUE-d3ca1368b1f4cccd ac4: a genuine run-config change re-renders the open popup and the button label exactly once
+  ---
+  duration_ms: 2.89649
+  type: 'test'
+  ...
+# Subtest: chat host: latestAssistantPin joins one turnId group (fragments interleaved with tool rows), skips info rows, and reports lastRowIndex
+ok 309 - chat host: latestAssistantPin joins one turnId group (fragments interleaved with tool rows), skips info rows, and reports lastRowIndex
+  ---
+  duration_ms: 0.142776
+  type: 'test'
+  ...
+# Subtest: chat host: latestAssistantPin legacy fallback — rows without provenance join the trailing consecutive assistant run (disclosed: a legacy notice in that run may be selected)
+ok 310 - chat host: latestAssistantPin legacy fallback — rows without provenance join the trailing consecutive assistant run (disclosed: a legacy notice in that run may be selected)
+  ---
+  duration_ms: 0.079598
+  type: 'test'
+  ...
+# Subtest: chat host: latestAssistantPin legacy fallback never joins across a stamped row — the pin is the last response group only (no append)
+ok 311 - chat host: latestAssistantPin legacy fallback never joins across a stamped row — the pin is the last response group only (no append)
+  ---
+  duration_ms: 0.083485
+  type: 'test'
+  ...
+# Subtest: chat host: rowForEvent stamps assistant rows with turnId (+info), latestAssistantPin joins one turnId group with lastRowIndex, skips stamped info rows, and the legacy fixture documents the unstamped-notice limit
+ok 312 - chat host: rowForEvent stamps assistant rows with turnId (+info), latestAssistantPin joins one turnId group with lastRowIndex, skips stamped info rows, and the legacy fixture documents the unstamped-notice limit
+  ---
+  duration_ms: 12.511829
+  type: 'test'
+  ...
+# Subtest: chat host + shell: a cursorless (pipe) spawn publishes the real turnId before the first delta, so the pin tracks the answer live, across a mid-turn restore, and after done
+ok 313 - chat host + shell: a cursorless (pipe) spawn publishes the real turnId before the first delta, so the pin tracks the answer live, across a mid-turn restore, and after done
+  ---
+  duration_ms: 17.089412
+  type: 'test'
+  ...
+# Subtest: chat host + shell: background pipe output on a deselected chat still persists the real turnId — a mid-turn reopen keeps the pin authorized
+ok 314 - chat host + shell: background pipe output on a deselected chat still persists the real turnId — a mid-turn reopen keeps the pin authorized
+  ---
+  duration_ms: 14.502107
+  type: 'test'
+  ...
+# Subtest: optional QA checkpoint round trips preserve legacy session behavior
+ok 315 - optional QA checkpoint round trips preserve legacy session behavior
+  ---
+  duration_ms: 818.854803
+  type: 'test'
+  ...
+1..315
+# tests 315
+# suites 0
+# pass 315
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11132.597445

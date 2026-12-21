@@ -1,0 +1,36 @@
+{
+  "platform": {
+    "node": "v22.22.1",
+    "os": "linux",
+    "kernel": "7.0.0-48-generic",
+    "filesystemType": 61267,
+    "browser": "Google Chrome 158.0.8127.107"
+  },
+  "evidence": [
+    {
+      "nativeDrafts": 1,
+      "nativeTerminals": 1,
+      "publishedHeads": 2,
+      "delayMs": 2400,
+      "composer": {
+        "label": "delayed-ack",
+        "copyHash": "1fcb643356575a2ebdbd750b5b86c78770a3bcba7a0995d6931490029c2ebda2",
+        "composerUsable": true,
+        "nativeQueueRows": 1,
+        "headHash": "a04c511d7218772556f60f29e6dcb21e91a4bc6fdb3e10f60db40dafcbc054c6"
+      },
+      "ime": true,
+      "focusedTab": true,
+      "lateOverlayRetained": true
+    },
+    {
+      "actualCopyWrites": 3,
+      "delayMs": 2400,
+      "oneTransfer": true,
+      "sourceRows": 1,
+      "destinationRows": 1,
+      "oldGenerationFenced": true,
+      "attachmentHash": "ab0381621fd0d9cf54f22284fecc6afd71a6cc05ff3834b3a3232eb1df487916"
+    }
+  ]
+}

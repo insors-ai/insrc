@@ -1,0 +1,54 @@
+{
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 40,
+        "exitCode": 0
+      },
+      {
+        "pid": 41,
+        "exitCode": 0
+      },
+      {
+        "pid": 49,
+        "exitCode": 0
+      },
+      {
+        "pid": 51,
+        "exitCode": 0
+      },
+      {
+        "pid": 56,
+        "exitCode": 0
+      },
+      {
+        "pid": 57,
+        "exitCode": 0
+      },
+      {
+        "pid": 183,
+        "exitCode": 0
+      },
+      {
+        "pid": 185,
+        "exitCode": 0
+      },
+      {
+        "pid": 189,
+        "exitCode": 0
+      },
+      {
+        "pid": 46,
+        "exitCode": 0
+      },
+      {
+        "pid": 47,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/namespace-owner-uf8UaZ/closure.json"
+}

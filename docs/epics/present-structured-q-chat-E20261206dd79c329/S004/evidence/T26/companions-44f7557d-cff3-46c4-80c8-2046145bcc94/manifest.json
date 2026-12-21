@@ -1,0 +1,124 @@
+{
+  "runId": "44f7557d-cff3-46c4-80c8-2046145bcc94",
+  "prepared": {
+    "runId": "44f7557d-cff3-46c4-80c8-2046145bcc94",
+    "canonicalRoot": "/home/subho/work/dev/insors/insrc",
+    "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "buildExitCode": 0,
+    "completedAt": "2026-12-12T22:11:16.766Z",
+    "inputFingerprint": "943d8bab23327f60c91770e0af5f4438132559615489f3223e1d0ebeec69b081",
+    "outputFingerprint": "23a55f50a990ec4b0f27f52984643f4229c25858acdabe5ca733d5a0cd4d8ee1",
+    "requiredArtifacts": [
+      "out/daemon/index.js",
+      "out/bin/insrc-process-broker",
+      "out/bin/insrc-shutdown-watchdog.js",
+      "out/daemon/shutdown.js",
+      "out/daemon/shutdown-watchdog.js",
+      "out/shared/daemon-run-files.js",
+      "out/cli/services/daemon.js",
+      "out/cli/services/maintenance.js",
+      "out/daemon/server.js",
+      "out/shared/daemon-process.js",
+      "out/daemon/run-file-ownership.js",
+      "vscode-plugin/out/extension.js",
+      "vscode-plugin/out/uninstall.js",
+      "vscode-plugin/out/scratch-editor/editor.js"
+    ]
+  },
+  "extensionBuildRun": "1ca05e71-54d1-40d5-90dc-278ae615206d",
+  "approvedContentHash": "8af03dc326eb38deed894b1f1fa08d1f288b924b4e782d515f09219f021b5f28",
+  "browser": "Google Chrome 158.0.8127.107",
+  "evidence": [
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/er-model.html",
+      "mode": "light",
+      "htmlHash": "397cb345cca20b09eeda38b66cfdc52ae1533dead7469f9e1b804c1b5bc9a426",
+      "definitionHash": "018ff2ae812e77400c462b3e3cf75b71f11fcd768bcd7c2403514f96f15c2f0f",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-44f7557d-cff3-46c4-80c8-2046145bcc94/0-light.png",
+      "screenshotHash": "5fcad3bd7bebee9ee5dbb116b985300261b1e1a9b6c461079e4904aef89aa5c2",
+      "messageFill": null,
+      "stage": {
+        "width": 1551.734375,
+        "height": 969.34375,
+        "text": "#mermaid-1797113526587{font-family:Poppins,Arial,Helvetica,sans-serif;font-size:20px;fill:#102D1A;}#mermaid-1797113526587 .error-icon{fill:#C2E484;}#mermaid-1797113526587 .error-text{fill:#102D1A;stro",
+        "svg": 1
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/er-model.html",
+      "mode": "dark",
+      "htmlHash": "397cb345cca20b09eeda38b66cfdc52ae1533dead7469f9e1b804c1b5bc9a426",
+      "definitionHash": "018ff2ae812e77400c462b3e3cf75b71f11fcd768bcd7c2403514f96f15c2f0f",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-44f7557d-cff3-46c4-80c8-2046145bcc94/0-dark.png",
+      "screenshotHash": "4a2d8662109e7436b457209a8131c1111d188618f4ddd81b80c074196e944030",
+      "messageFill": null,
+      "stage": {
+        "width": 1551.734375,
+        "height": 969.34375,
+        "text": "#mermaid-1797113526725{font-family:Poppins,Arial,Helvetica,sans-serif;font-size:20px;fill:#F5FAF2;}#mermaid-1797113526725 .error-icon{fill:#C2E484;}#mermaid-1797113526725 .error-text{fill:#102D1A;stro",
+        "svg": 1
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/ux-mock.html",
+      "mode": "light",
+      "htmlHash": "ed029ebf33f18ef55aec6dd7b5c929220106fe88a60f855149c7e62f43d4661b",
+      "definitionHash": "3af5a9965b9939a555f8fcbae9c6cc0fc53f3ab0f8f9d15fd30d2db0c9950b0a",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-44f7557d-cff3-46c4-80c8-2046145bcc94/1-light.png",
+      "screenshotHash": "bcb1546ca16064ce186e0a19029115bfeecc1215f07d1107b8b4574130c76c91",
+      "messageFill": null,
+      "stage": {
+        "width": 550.4000244140625,
+        "height": 644.28759765625,
+        "text": "1S004 — delivery recovery inside existing chat2State E — recorded answer, delivery needs attention34Submitted — delivery not confirmed5Your recorded answers are unchanged. Retry safely, stop the old a",
+        "svg": 0
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/ux-mock.html",
+      "mode": "dark",
+      "htmlHash": "ed029ebf33f18ef55aec6dd7b5c929220106fe88a60f855149c7e62f43d4661b",
+      "definitionHash": "3af5a9965b9939a555f8fcbae9c6cc0fc53f3ab0f8f9d15fd30d2db0c9950b0a",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-44f7557d-cff3-46c4-80c8-2046145bcc94/1-dark.png",
+      "screenshotHash": "91c0ae1b7aa65f55cc767685310800fd531d22301127380bbc3cc107f5fe78d5",
+      "messageFill": null,
+      "stage": {
+        "width": 550.4000244140625,
+        "height": 644.28759765625,
+        "text": "1S004 — delivery recovery inside existing chat2State E — recorded answer, delivery needs attention34Submitted — delivery not confirmed5Your recorded answers are unchanged. Retry safely, stop the old a",
+        "svg": 0
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/sequence-diagram.html",
+      "mode": "light",
+      "htmlHash": "799f4b02af7730d74bd132c8b0e41b2181f1a4a724e36ad0a53113c4bcb8941b",
+      "definitionHash": "7fde9af065b3c703548c43cac2597a8916afe52a131d7b188f3de948786d230e",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-44f7557d-cff3-46c4-80c8-2046145bcc94/2-light.png",
+      "screenshotHash": "3e984ed7a3778e535ae57630ec98468961c608570c89f8e68e44753f6cefa3fe",
+      "messageFill": "rgb(16, 45, 26)",
+      "stage": {
+        "width": 2331.5,
+        "height": 1521.6875,
+        "text": "Attachment storageScoped native CLI processCanonical session filesProtected schema4 queueHost coordinatorExisting widget / composerAttachment storageScoped native CLI processCanonical session filesPro",
+        "svg": 1
+      }
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/sequence-diagram.html",
+      "mode": "dark",
+      "htmlHash": "799f4b02af7730d74bd132c8b0e41b2181f1a4a724e36ad0a53113c4bcb8941b",
+      "definitionHash": "7fde9af065b3c703548c43cac2597a8916afe52a131d7b188f3de948786d230e",
+      "screenshot": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-44f7557d-cff3-46c4-80c8-2046145bcc94/2-dark.png",
+      "screenshotHash": "eec3853b91113685036faf5e73b43651488db86d59dd9513efa8a7020a870ee1",
+      "messageFill": "rgb(245, 250, 242)",
+      "stage": {
+        "width": 2331.5,
+        "height": 1521.6875,
+        "text": "Attachment storageScoped native CLI processCanonical session filesProtected schema4 queueHost coordinatorExisting widget / composerAttachment storageScoped native CLI processCanonical session filesPro",
+        "svg": 1
+      }
+    }
+  ],
+  "closed": true
+}

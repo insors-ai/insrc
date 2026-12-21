@@ -1,0 +1,18 @@
+{
+  "runId": "3b2dd987-5f6b-4f92-8ee9-138b715f5491",
+  "domain": "{\"namespace\":\"pid:[4026533880]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":0}",
+  "evidencePath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/submitted.json",
+  "pid": 7,
+  "recovery": {
+    "reason": "known diagnostic interrupted under owned unshare kill-child supervisor",
+    "coordinatorConfirmedClosed": {
+      "confirmedClosed": true,
+      "interrupted": true,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "coordinatorRun": "b3d10d8e-b002-488e-9a38-597a187e742b",
+    "evidenceOverwriteDefect": "later pre-admission attempt replaced original evidence; corrected with exclusive path reservation"
+  }
+}

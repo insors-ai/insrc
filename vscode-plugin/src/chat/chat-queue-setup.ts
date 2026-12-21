@@ -9,14 +9,17 @@
  * window (there is no direct path), and the notice says so and names the cause.
  */
 
-import { createHash } from 'node:crypto';
-import { join } from 'node:path';
 import type { ChatPanelLogger } from './chat-panel.js';
-import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type SqliteDatabase, type SessionQueueStore } from './chat-queue-store.js';
-import { createChatQueueWorker, createSessionQueueWorker, type ChatQueueWorker, type QueuedTurnRunner } from './chat-queue-worker.js';
+import { createChatQueueStore, StoreUnavailable, type LeaseClaim, type QueuedMessage, type SqliteDatabase, type SessionQueueStore } from './chat-queue-store.js';
+import { createChatQueueWorker, createSessionQueueWorker, type ChatQueueWorker, type QueuedTurnRunner, type SessionQueueWorkerDeps } from './chat-queue-worker.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
-import { readProcessIdentity } from '../../../src/shared/daemon-process.js';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { linuxProcessStart } from '../../../src/shared/daemon-process.js';
 import type { QaQueueCutover } from './qa-queue-schema.js';
+import { createQaAuthoringReadiness } from './qa-authoring-readiness.js';
+import type { QaAuthoringPolicy } from './qa-authoring-readiness.js';
+import type { QaStorageRegistration } from './qa-storage-inventory.js';
 
 /** The workspace-state key of this window's queue key. */
 export const WINDOW_KEY_STATE = 'insrc.chat.windowKey';
@@ -55,54 +58,107 @@ export function windowKeyOf(state: KeyValueState, newId: () => string): string {
   return id;
 }
 
-/**
- * The repository's key: the first 16 hex of the sha256 of the real path of the chat folder's git
- * top-level, else of the folder itself (outside git, or when git fails).
- */
-export function repoKeyOf(folder: string, deps: { readonly gitTopLevel: (cwd: string) => string | undefined; readonly realpath: (p: string) => string }): string {
-  let base = folder;
-  try {
-    const top = deps.gitTopLevel(folder);
-    if (top !== undefined && top.trim() !== '') base = top.trim();
-  } catch {
-    /* not a git folder: the folder itself */
-  }
-  let real = base;
-  try {
-    real = deps.realpath(base);
-  } catch {
-    /* keep the path as given */
-  }
-  return createHash('sha256').update(real).digest('hex').slice(0, 16);
-}
-
-/** The repository's queue file under the insrc home. */
-export const queuePathOf = (insrcHome: string, repoKey: string): string => join(insrcHome, 'chat-queue', `${repoKey}.sqlite`);
+export { repoKeyOf, queuePathOf } from './chat-queue-identity.js';
 
 /**
  * ISSUE-056392991699e275: an owner window's identity, bound to its pid — `<pid>@<startedAt>`, where
- * startedAt is the boot-qualified start marker readProcessIdentity reports (`linux:<boot_id>:<ticks>`
- * or `darwin:<lstart>`). Binding the pid in makes a stale identity left beside a different pid (a
+ * startedAt is the boot-qualified start marker defaultIdentityOf reports (`linux:<boot_id>:<ticks>`
+ * or `darwin-utc:<lstart>`). Binding the pid in makes a stale identity left beside a different pid (a
  * pre-fix window rewriting ownerHostPid only) unusable rather than misleading.
  */
 export function formatOwnerIdentity(pid: number, startedAt: string): string {
   return `${pid}@${startedAt}`;
 }
 
-/** The pid and start marker of an owner identity; undefined for a missing or malformed value. */
+/** The start-marker kinds defaultIdentityOf produces; any other kind (e.g. a superseded local-time 'darwin:') is unusable. */
+const OWNER_MARKER = /^(?:linux:[^:\s]+:\d+|darwin-utc:.+)$/;
+
+/**
+ * The pid and start marker of an owner identity; undefined for a missing or malformed value, or a marker
+ * of a kind defaultIdentityOf never produces — such a record takes the legacy (bare probe) path.
+ */
 export function parseOwnerIdentity(value: string | null | undefined): { readonly pid: number; readonly startedAt: string } | undefined {
   if (typeof value !== 'string') return undefined;
   const at = value.indexOf('@'); // the start marker itself may contain ':' but never splits the pid off
   const pidText = at > 0 ? value.slice(0, at) : '';
   const startedAt = value.slice(at + 1);
-  if (!/^[1-9]\d*$/.test(pidText) || startedAt === '') return undefined;
+  if (!/^[1-9]\d*$/.test(pidText) || !OWNER_MARKER.test(startedAt)) return undefined;
   const pid = Number(pidText);
   return Number.isSafeInteger(pid) ? { pid, startedAt } : undefined;
 }
 
-/** A pid's boot-qualified start marker; undefined when the pid is positively absent, throws when unverifiable. */
-export function defaultIdentityOf(pid: number): string | undefined {
-  return readProcessIdentity(pid)?.startedAt;
+/** Seams of defaultIdentityOf; each defaults to the real platform call. */
+export interface OwnerIdentityDeps {
+  readonly platform?: NodeJS.Platform | undefined;
+  readonly readFile?: ((path: string) => string) | undefined;
+  /** darwin: `ps -o lstart=,stat=` for the pid, run with TZ=UTC and LC_ALL=C. */
+  readonly runPs?: ((pid: number) => string) | undefined;
+  readonly probe?: ((pid: number) => 'present' | 'absent' | 'unknown') | undefined;
+}
+
+const defaultRunPs = (pid: number): string =>
+  execFileSync('ps', ['-p', String(pid), '-o', 'lstart=,stat='], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000, env: { ...process.env, TZ: 'UTC', LC_ALL: 'C' } });
+
+const defaultProbe = (pid: number): 'present' | 'absent' | 'unknown' => {
+  try { process.kill(pid, 0); return 'present'; }
+  catch (err) { const code = (err as NodeJS.ErrnoException).code; return code === 'ESRCH' ? 'absent' : code === 'EPERM' ? 'present' : 'unknown'; }
+};
+
+/**
+ * ISSUE-056392991699e275 (LLD-99660481453d1482-s1): a pid's boot-qualified start marker, read on the chat
+ * side so the daemon's kill-safe readProcessIdentity is untouched. Linux: `linux:<boot_id>:<stat field 22>`
+ * from /proc/<pid>/stat and the boot id only — never the command line, so a kernel thread or a thread id
+ * yields its own marker. darwin: `darwin-utc:<lstart>` from ps under TZ=UTC, unaffected by time-zone
+ * changes. Undefined when the pid is positively absent or a zombie; throws when unverifiable (callers
+ * then treat the owner as alive). Never used to authorise a signal.
+ */
+export function defaultIdentityOf(pid: number, deps: OwnerIdentityDeps = {}): string | undefined {
+  if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error('invalid process id');
+  const platform = deps.platform ?? process.platform;
+  if (platform === 'linux') {
+    const readFile = deps.readFile ?? ((path: string) => readFileSync(path, 'utf8'));
+    const stat = (): { startedAt: string; zombie: boolean } | undefined => {
+      try { return linuxProcessStart(readFile(`/proc/${pid}/stat`)); }
+      catch (err) { if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw err; }
+    };
+    const first = stat();
+    if (first === undefined || first.zombie) return undefined;
+    const boot = readFile('/proc/sys/kernel/random/boot_id').trim();
+    if (boot === '') throw new Error('boot id unreadable');
+    const last = stat();
+    if (last === undefined || last.zombie) return undefined;
+    if (last.startedAt !== first.startedAt) throw new Error(`process ${pid} changed during identity capture`);
+    return `linux:${boot}:${first.startedAt}`;
+  }
+  if (platform === 'darwin') {
+    const probe = deps.probe ?? defaultProbe;
+    let out = '';
+    try { out = (deps.runPs ?? defaultRunPs)(pid); } catch { /* judged by the probe below */ }
+    const m = /^(\w{3}\s+\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}\s+\d{4})\s+(\S+)$/.exec(out.trim());
+    if (m === null) {
+      if (probe(pid) === 'absent') return undefined;
+      throw new Error(`cannot verify process ${pid} start marker`);
+    }
+    if (m[2]!.startsWith('Z')) return undefined;
+    return `darwin-utc:${m[1]!.replace(/\s+/g, ' ')}`;
+  }
+  throw new Error(`process identity is unsupported on ${platform}`);
+}
+
+/**
+ * ISSUE-056392991699e275: this window's own owner identity, read once at activation. When it cannot be
+ * read (unsupported platform, unreadable /proc) the window records no identity — its turns and locks
+ * stay legacy (bare pid probe, observer fallback) — and one warning says so.
+ */
+export function captureOwnerIdentity(pid: number, warn: (message: string) => void, identityOf: (pid: number) => string | undefined = defaultIdentityOf): string | undefined {
+  try {
+    const startedAt = identityOf(pid);
+    if (startedAt !== undefined) return formatOwnerIdentity(pid, startedAt);
+    warn(`[chat] this window's process identity (pid ${pid}) could not be read; its chat turns are recorded by pid only`);
+  } catch (err) {
+    warn(`[chat] this window's process identity (pid ${pid}) could not be read (${err instanceof Error ? err.message : String(err)}); its chat turns are recorded by pid only`);
+  }
+  return undefined;
 }
 
 /**
@@ -143,6 +199,11 @@ export interface QueueFactoryDeps {
   readonly isAlive: (pid: number, startedAt?: number) => boolean;
   readonly mode?: 'session-leases' | undefined;
   readonly qa?: QaQueueCutover | undefined;
+  readonly storageRegistration?: QaStorageRegistration | undefined;
+  readonly qaAdmission?: SessionQueueWorkerDeps['qaAdmission'];
+  /** Private host policy, deliberately absent in production until full qualification and approval. */
+  readonly qaAuthoring?: QaAuthoringPolicy | undefined;
+  readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
   readonly log: ChatPanelLogger;
   /** Shows a notice to the user (once per window). */
@@ -166,7 +227,14 @@ export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurn
         catch { throw error; }
         deps.log.warn(`[chat-queue] Q&A cutover unavailable; ordinary schema3 chat retained: ${error instanceof Error ? error.message : String(error)}`);
       }
-      return (runner) => createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log });
+      const admission = deps.qaAdmission;
+      const readiness = admission ? createQaAuthoringReadiness(store, admission.capability, deps.qaAuthoring) : undefined;
+      return (runner) => createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log, qaProducer: deps.qaProducer,
+        qaAdmission: admission && readiness ? { ...admission,
+          intent: message => readiness.enabled() ? admission.intent(message) : undefined,
+          ready: async (token, intent) => await readiness.ready(token, intent) && (await admission.ready?.(token, intent) ?? true),
+          canSpawn: (token, intent) => readiness.current(token, intent) && (admission.canSpawn?.(token, intent) ?? true),
+        } : undefined });
     }
     const store = createChatQueueStore({ path: deps.path, openDatabase: deps.openDatabase, now: deps.now, pluginVersion: deps.pluginVersion, log: deps.log });
     return (runner) => createChatQueueWorker({ store, claim: deps.claim, runner, isAlive: deps.isAlive, now: deps.now, log: deps.log });

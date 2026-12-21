@@ -22,7 +22,7 @@
           "entityId": "PLAN-dd79c32976299859-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-dd79c32976299859-s4-t25",
@@ -30,7 +30,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#607",
@@ -39,14 +38,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
-        "number": 1,
-        "contentHash": "4bb577a121cd9ad62318010193b4133a92cd49143f5a199f456acfd680845202",
-        "at": "2026-12-11T11:15:56.611Z",
+        "number": 2,
+        "contentHash": "0dba116e3fc195f996ebfdbf2f044bde06559129ad871a204a46718c9995f003",
+        "at": "2026-12-20T05:30:43.107Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,7 +64,7 @@
         "at": "2026-12-11T11:15:56.615Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Run final frozen-source qualification critical review and handoff",
@@ -72,7 +72,7 @@
     "size": "M",
     "order": 26,
     "acceptanceChecks": [
-      "All S004 ac1-ac4 and named task cases map to substantive current passing evidence; all required affected predecessor/new/native cases ran with zero missing/skipped/failure/cancellation. Rerun required native-provider cases serially on the final frozen sources after readiness/source changes; earlier per-task evidence is historical.",
+      "All S004 ac1-ac4 and named task cases map to substantive current evidence; all required affected predecessor/new/native cases ran with zero missing/skipped/cancellation and no unaccepted failures. One explicit handoff exception is authorized by Subho Ghosh's2026-12-20 acceptance: retain run4442999a-d40d-4257-be56-f27b42696e2b's sole fullHostToAck p95 failure503.7626953125ms against500ms (1490/1491 raw passes) as accepted for S004. That exception applies only to this exact measured run and unchanged implementation/test-source bytes, with every other required case passing and original failed logs/qualification retained; this PLAN/evidence-only amendment is not implementation drift. The normal500ms target and future qualification requirements remain. Rerun required native-provider cases serially on final frozen sources after implementation/readiness/runtime changes; earlier unrelated per-task evidence remains historical.",
       "Canonical backend/native/workspace and extension typechecks/bundle/CSP/import/companion checks pass on exact frozen sources; approve hashes, intentional foundation deltas, logs and child closure verified.",
       "BUILD begins Epic impact: names s1/s2/s3, records every fix/recovery/transfer/compatibility proof and limitations; no enabled production install, installed-VSCodeGUI, physical-power-loss or exactly-once provider claim without actual proof. Human BUILD approval remains required."
     ],

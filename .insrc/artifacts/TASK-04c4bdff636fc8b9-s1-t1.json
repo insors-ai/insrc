@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-4dea74c3-7a06-4db3-95b9-b7385630282d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.776Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Integrate upstream while preserving unrelated work",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "21d4026d627609a8fec1db07093565a1ee11f95f5843b3a6c9def91a8b8f230b",
+        "at": "2026-12-20T08:48:57.781Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.783Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integrate upstream while preserving unrelated work",
+    "summary": "Capture branch and dirty-work hashes, reconcile origin/v2 on an isolated integration path, resolve chat conflicts and create a distinct --no-ff integration commit before source freeze. Record the user-authorized automatic-tracker deferral under the existing issue.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Unrelated edits remain byte-identical; no reset, blind stash, force-push or unrelated commits.",
+      "Resolved session-lock/render-registry/extension behavior retains Q&A baseline; upstream merge has explicit parents and integration evidence.",
+      "Tracker publication failure is recorded for later reconciliation; no synthetic Define or config disable."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Integration manifest preserves unrelated dirty bytes and resolves baseline chat conflicts"
+      },
+      {
+        "level": "integration",
+        "name": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

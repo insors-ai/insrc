@@ -1,3 +1,22 @@
+import { sameQaGateIdentity } from './qa-queue-gates.js';
+import { createQaDispatcher } from './qa-dispatch-coordinator.js';
+import type { QaDispatchReservation } from './qa-dispatch-ledger.js';
+import type { QaProducerToken } from './qa-queue-gates.js';
+import { createQaProducerCoordinator } from './qa-producer-coordinator.js';
+import type { QaProducerCoordinator, QaProducerHooks } from './qa-producer-coordinator.js';
+import { qaMetadataHash, readQaProducerIntent } from './qa-origin-binding.js';
+import type { QaProducerIntent } from './qa-origin-binding.js';
+import type { QaSessionCapability } from './qa-session-routing.js';
+import { createQaTransferPreparer } from './qa-transfer-destination.js';
+import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
+import type { QaTransferCommand, QaTransferLedger } from './qa-transfer-ledger.js';
+import { createQaRecoveryBridge } from './qa-recovery-bridge.js';
+import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
+import type { QaViewTarget } from './qa-widget-protocol.js';
+import type { QaIdentity } from '../../../src/shared/chat-qa.js';
+import type { QaRestartPermit, QaFreshBinding } from './qa-restart-binding.js';
+import type { QaSourceRecoverAction } from './qa-recovery-protocol.js';
+import type { QaSourceRecoveryObservation } from './qa-source-recovery.js';
 /**
  * Epic E20261014613abdb3 Story S001 — a window's chat queue worker (HLD sc4).
  *
@@ -13,6 +32,7 @@
  * check come in from the extension.
  */
 
+import type { QaNativeChild } from './qa-native-child.js';
 import { randomUUID } from 'node:crypto';
 import { REAL_TIMERS, type Timers } from './async-util.js';
 import type { AttachmentRef } from './attachment-store.js';
@@ -33,6 +53,7 @@ export const IDLE_POLL_MS = 5_000;
 export type WaitingOn = 'approval' | 'selection' | undefined;
 
 export interface QueuedCliIdentity {
+  readonly qaChild?: QaNativeChild | undefined;
   readonly pid?: number | undefined;
   readonly startedAt?: number | undefined;
   readonly exited?: Promise<void> | undefined;
@@ -40,6 +61,7 @@ export interface QueuedCliIdentity {
 
 /** Runs one acknowledged message in this window (the chat host's runQueued, HLD sc3). */
 export interface QueuedTurnRunner {
+  initializeQaRestart?(permit: QaRestartPermit): Promise<QaFreshBinding>;
   /**
    * Story S002 (AMD-8): `onWaiting` is called when the message's first approval or selection card
    * appears, and with undefined once none of its cards waits; the worker records it on the message.
@@ -48,9 +70,17 @@ export interface QueuedTurnRunner {
     message: QueuedMessage,
     onSpawn: (cli: QueuedCliIdentity) => void,
     onWaiting?: (on: WaitingOn) => void,
+    producer?: QaProducerHooks,
   ): Promise<TurnOutcome>;
+  /** Private broker-issued outcome work; never an ordinary row or resend action. */
+  runQa?(reservation: QaDispatchReservation, hooks: QaProducerHooks): Promise<TurnOutcome>;
+  qaCanonicalChanged?(sessionId: string): void;
+  qaProducerFinished?(sessionId: string, turnId: string): void;
   /** Story S004: says a line in the message's chat (the worker's give-up note for a busy outcome write). */
   note?(message: QueuedMessage, text: string): void;
+  /** A durable pending gate is installed; refresh the existing canonical widget. */
+  qaPending?(message: QueuedMessage): void;
+  qaFinished?(message: QueuedMessage): void;
   /** Positive spawn evidence from the persisted live-turn checkpoint if the lease missed it. */
   recoverCli?(lease: SessionLease): QueuedCliIdentity | undefined;
 }
@@ -79,7 +109,18 @@ export interface ChatQueueSubmission {
   readonly attachments: readonly AttachmentRef[];
 }
 
+type QaUiTransferStatus = NonNullable<ReturnType<QaTransferLedger['status']>> & { readonly canResume?: boolean | undefined };
 export interface ChatQueueWorker {
+  hasUnsettledQaRecovery?(identity: QaIdentity): boolean;
+  bindQaRecovery?(current: (identity: QaIdentity) => QaViewTarget | undefined): QaRecoveryHostPort;
+  /** Private host path; present only on qualified protected Q&A workers. */
+  recoverNewChat?(repoKey: string, command: QaTransferCommand): Promise<QaTransferDestinationResult | undefined>;
+  canShowRecovery?(destinationSessionId: string, origin: { repoKey: string; sessionId: string; recoveryId: string }): boolean;
+  recoveryOperations?(repoKey: string, sessionId: string, afterCursor?: number): ReturnType<QaTransferLedger['operations']> | undefined;
+  recoveryTransferStatus?(repoKey: string, sessionId: string, recoveryId: string): QaUiTransferStatus | undefined;
+  recoverySelection?(repoKey: string, sessionId: string): QaTransferCommand['selected'] | undefined;
+  sourceRecoveryStatus?(repoKey: string, sessionId: string, sourceEpoch?: string): QaSourceRecoveryObservation | undefined;
+  recoverSource?(action: QaSourceRecoverAction): QaSourceRecoveryObservation | undefined;
   submit(m: ChatQueueSubmission): EnqueueResult;
   /** After any commit, this window's or another's: the live rows in queue order. */
   onChange(listener: (rows: readonly QueuedMessage[]) => void): { dispose(): void };
@@ -115,6 +156,14 @@ export interface ChatQueueWorkerDeps {
 export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store' | 'isAlive'> {
   readonly store: SessionQueueStore;
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
+  /** Opt-in native origin digest. Its producer gate is committed before runner.run. */
+  readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
+  /** Private staged admission seam. Production setup leaves this absent until qualification. */
+  readonly qaAdmission?: { readonly intent: (message: QueuedMessage) => QaProducerIntent | undefined; readonly capability: QaSessionCapability;
+    /** Host readiness affects only new producers, never restoration/recovery. */
+    readonly ready?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
+    readonly canSpawn?: ((token: QaProducerToken, intent: QaProducerIntent) => boolean) | undefined;
+  } | undefined;
 }
 
 const errText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -479,6 +528,9 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   interface LocalRun {
     readonly token: LeaseToken;
     readonly message: QueuedMessage;
+    producer?: QaProducerCoordinator;
+    producerState?: 'waiting' | 'pending' | 'cleared' | 'attention' | undefined;
+    settlingProducer?: boolean;
     child?: { readonly identity: QueuedCliIdentity; exited: boolean } | undefined;
     pendingCli?: QueuedCliIdentity | undefined;
     pendingWaiting?: { readonly on: WaitingOn } | undefined;
@@ -492,6 +544,11 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   let poll: unknown;
   let lastBeat = Number.NEGATIVE_INFINITY;
   let stamp = '';
+
+  const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, authoringReady: deps.qaAdmission.ready, changed: () => schedule(0) }) : undefined;
+  const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
+  const recoveryBridge = deps.qaAdmission && store.qaControls ? createQaRecoveryBridge({ store, capability: deps.qaAdmission.capability, owner: claim,
+    initializeRestart: runner.initializeQaRestart?.bind(runner), changed: (sessionId, canonical) => { if (canonical) runner.qaCanonicalChanged?.(sessionId); schedule(0); } }) : undefined;
 
   const proofFor = (pid: number, startedAt?: number): ProcessExitProof =>
     ({ pid, recordedStartedAt: startedAt, observation: observe(pid) });
@@ -514,7 +571,18 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
       }
       if (run.outcome === undefined || run.gaveUp ||
           (run.child !== undefined && !run.child.exited && !departed(run.child.identity))) return;
-      store.finish(run.token, run.outcome);
+      if (run.producer && run.producerState !== 'pending' && run.producerState !== 'cleared') {
+        if (!run.settlingProducer && run.producerState !== 'attention') {
+          run.settlingProducer = true;
+          void run.producer.settle(run.outcome).then(state => { run.producerState = state; if (state === 'pending' || state === 'cleared') { try { if (state === 'pending') runner.qaPending?.(run.message); runner.qaFinished?.(run.message); } catch (error) { log?.warn(`[chat-queue] pending Q&A projection refresh failed: ${errText(error)}`); } } }, () => { run.producerState = 'attention'; })
+            .finally(() => { run.settlingProducer = false; schedule(run.producerState === 'pending' || run.producerState === 'cleared' ? 0 : ACTIVE_POLL_MS); });
+        }
+        return;
+      }
+      // A detached reader result is not success by itself. The pending handoff
+      // supplies the separately verified native terminal and full scope closure.
+      const outcome = run.producerState === 'pending' ? { kind: 'done' as const } : run.outcome;
+      if (store.finish(run.token, outcome).kind === 'gated') return;
       active.delete(run.token.sessionId);
     } catch (err) {
       log?.warn(`[chat-queue] message ${run.token.seq} state write failed: ${errText(err)}`);
@@ -527,12 +595,18 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     }
   }
 
-  async function runMessage(message: QueuedMessage, token: LeaseToken): Promise<void> {
+  async function runMessage(message: QueuedMessage, token: LeaseToken, intent?: QaProducerIntent): Promise<void> {
     const run: LocalRun = { message, token };
     active.set(token.sessionId, run);
     const isCurrent = () => !disposed && active.get(token.sessionId) === run;
     try {
+      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId, changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); }, canSpawn: () => deps.qaAdmission?.canSpawn?.(token, intent) ?? true });
+      if (intent && deps.qaAdmission?.ready && !await deps.qaAdmission.ready(token, intent)) {
+        store.qaProducer?.attention(token, 'authoring-unavailable');
+        throw Error('New Q&A authoring is unavailable; saved questions and recovery remain available.');
+      }
       run.outcome = await runner.run(message, (identity) => {
+        run.producer?.hooks.spawn(identity);
         if (!isCurrent()) return;
         const child = { identity, exited: false };
         run.child = child;
@@ -548,7 +622,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         run.pendingWaiting = { on };
         flush(run, now());
         schedule(0);
-      });
+      }, run.producer?.hooks);
     } catch (err) {
       run.outcome = { kind: 'failed', error: errText(err), acted: true };
     }
@@ -561,7 +635,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     const known = recovered.get(lease.sessionId);
     if (known?.token.epoch === lease.epoch) {
       if (departed(known.child)) {
-        store.finish(known.token, { kind: 'detached-ended' });
+        if (store.finish(known.token, { kind: 'detached-ended' }).kind === 'gated') return;
         recovered.delete(lease.sessionId);
       } else {
         if (lease.cliPid === undefined) store.attachCli(known.token, known.child);
@@ -604,6 +678,9 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   function tick(): void {
     poll = undefined;
     if (disposed) return;
+    if (dispatcher) void dispatcher.pump().catch(error => log?.warn(`[chat-queue] Q&A reconciliation retained its barrier: ${errText(error)}`));
+    if (recoveryBridge) void recoveryBridge.pump().catch(error => log?.warn(`[chat-queue] Recovery status is unavailable: ${errText(error)}`));
+    if (deps.qaAdmission && store.qaSourceRecovery) void store.qaSourceRecovery.pump(claim, deps.qaAdmission.capability).catch(error => log?.warn(`[chat-queue] Source recovery remains unconfirmed: ${errText(error)}`));
     let hasRows = true;
     try {
       const at = now();
@@ -629,9 +706,10 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         catch (err) { log?.warn(`[chat-queue] recovery of message ${lease.seq} will retry: ${errText(err)}`); }
       }
       for (let head = store.head(claim.windowKey, at); head !== undefined; head = store.head(claim.windowKey, at)) {
-        const token = store.acknowledge(head.seq, claim);
+        const intent = deps.qaAdmission ? readQaProducerIntent(deps.qaAdmission.intent(head)) : undefined;
+        const token = store.acknowledge(head.seq, claim, intent ? qaMetadataHash(intent) : deps.qaProducer?.(head));
         if (token === undefined) break;
-        void runMessage({ ...head, state: 'processing' }, token);
+        void runMessage({ ...head, state: 'processing' }, token, intent);
       }
       markClosedRows(store.list(), at);
       const nextStamp = `${store.dataVersion()}:${store.ownWrites()}`;
@@ -647,7 +725,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     } catch (err) {
       log?.warn(`[chat-queue] check failed, retrying on the next poll: ${errText(err)}`);
     }
-    if (poll === undefined) schedule(hasRows ? ACTIVE_POLL_MS : IDLE_POLL_MS);
+    if (poll === undefined) schedule(hasRows || dispatcher?.running() ? ACTIVE_POLL_MS : IDLE_POLL_MS);
   }
 
   function schedule(delay = 0): void {
@@ -659,12 +737,78 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   schedule();
   return {
     ...queueCommands(store, claim, deps.newTurnId ?? randomUUID, listeners, () => disposed, schedule, log),
-    running: () => active.size > 0 || recovered.size > 0,
+    ...(recoveryBridge ? { bindQaRecovery: recoveryBridge.bindHost, hasUnsettledQaRecovery(identity: QaIdentity) {
+      try {
+        const control = store.qaControls?.read(identity.sessionId);
+        return !!control && sameQaGateIdentity(control.action.target, identity) && !['settled','failed'].includes(control.phase);
+      } catch { return true; } // Unknown custody keeps the recovery escape visible.
+    } } : {}),
+    ...(transferPreparer ? { async recoverNewChat(repoKey: string, command: QaTransferCommand) {
+      if (disposed || repoKey !== store.qaTransfers!.repoKey) return undefined;
+      store.presence(claim);
+      const prior = store.qaTransfers!.status(command.sourceSessionId, command.recoveryId);
+      if (prior?.kind === 'prepared') {
+        const sorted = (values: QaTransferCommand['selected']) => values.map(({ seq, hash }) => ({ seq, hash })).sort((a, b) => a.seq - b.seq);
+        if (qaMetadataHash(sorted(command.selected)) !== qaMetadataHash(sorted(prior.command.selected))) return undefined;
+        command = prior.command; // Resume the exact captured destination intent.
+      }
+      const reservation = store.qaTransfers!.reserve(command, claim); if (!reservation) return undefined;
+      if (reservation.kind === 'committed') return reservation;
+      const result = await transferPreparer.run(reservation);
+      schedule(0); return result;
+    } } : {}),
+    canShowRecovery(destinationSessionId, origin) {
+      try {
+        const receipt = store.qaTransfers?.receipt(origin.recoveryId);
+        return receipt?.repoKey === origin.repoKey && receipt.sourceSessionId === origin.sessionId && receipt.destinationSessionId === destinationSessionId;
+      } catch { return false; }
+    },
+    recoveryOperations(repoKey, sessionId, afterCursor) { return repoKey === store.qaTransfers?.repoKey ? store.qaTransfers.operations(sessionId, afterCursor) : undefined; },
+    recoveryTransferStatus(repoKey, sessionId, recoveryId) {
+      const state = repoKey === store.qaTransfers?.repoKey ? store.qaTransfers.status(sessionId, recoveryId) : undefined;
+      return state?.kind === 'prepared' ? { ...state, canResume: state.owner.windowKey === claim.windowKey && state.owner.pid === claim.pid && state.owner.pidStartedAt === claim.pidStartedAt || processDeparted(observeProcess(state.owner.pid), state.owner.pidStartedAt) } : state;
+    },
+    recoverySelection(repoKey, sessionId) {
+      try { return repoKey === store.qaTransfers?.repoKey ? store.qaTransfers.select(sessionId).map(({ seq, hash }) => ({ seq, hash })) : undefined; }
+      catch { return undefined; }
+    },
+    sourceRecoveryStatus(repoKey, sessionId, sourceEpoch) {
+      if (!deps.qaAdmission || repoKey !== store.qaTransfers?.repoKey) return undefined;
+      const gate = store.qa?.read(sessionId);
+      return gate?.stage === 'needs-attention' && !gate.identity ? store.qaSourceRecovery?.observe(sessionId, gate.producerEpoch)
+        : !gate && sourceEpoch ? store.qaSourceRecovery?.observe(sessionId, sourceEpoch) : undefined;
+    },
+    recoverSource(action) {
+      if (disposed || !deps.qaAdmission || action.target.repoKey !== store.qaTransfers?.repoKey) return undefined;
+      store.presence(claim);
+      const result = store.qaSourceRecovery?.request(action, claim); schedule(0); return result;
+    },
+    liveSessionIds: () => new Set([...store.list().map(row => row.sessionId), ...(dispatcher?.liveSessionIds() ?? []), ...(store.qaTransfers?.pinnedSessionIds() ?? [])]),
+    running: () => active.size > 0 || recovered.size > 0 || (dispatcher?.running() ?? false),
     eligibility: () => store.snapshot(now()),
     dispose() {
+      if (disposed) return;
       disposed = true;
+      dispatcher?.dispose();
       if (poll !== undefined) timers.clearTimeout(poll);
       listeners.clear();
+      // Closing a host drops its observer, not accepted native recovery work.
+      // Retain accepted dispatch and recovery, never ordinary admission. The
+      // disposed dispatcher reconciles its actors without claiming new work.
+      const unsettled = () => dispatcher?.running() || recoveryBridge?.running() || store.qaSourceRecovery?.running(claim);
+      const drain = () => {
+        try {
+          if (!unsettled()) return;
+          // A held canonical publication must not block forwarded recovery/Stop.
+          // pump retains and deduplicates its own in-flight reconciliation.
+          void dispatcher?.pump().catch(error => log?.warn(`[chat-queue] Disposed Q&A reconciliation retained its barrier: ${errText(error)}`));
+          void (async () => {
+            await recoveryBridge?.pump();
+            if (deps.qaAdmission) await store.qaSourceRecovery?.pump(claim, deps.qaAdmission.capability);
+          })().catch(() => {}).finally(() => { try { if (unsettled()) timers.setTimeout(drain, ACTIVE_POLL_MS); } catch { /* persisted occupancy is retained */ } });
+        } catch { /* unavailable storage does not release any persisted work */ }
+      };
+      drain();
     },
   };
 }

@@ -109,7 +109,8 @@ test('a save of a session with new rows appends exactly those rows to the rows f
   assert.equal('transcript' in head, false, 'the head holds no transcript');
   // The cost of the save does not depend on the rows already stored.
   const small = measure(10);
-  assert.ok(Math.abs(big.bytes - small.bytes) <= 4, `1,000 stored rows: ${big.bytes} bytes; 10 stored rows: ${small.bytes} bytes`);
+  // The head records how many rows and bytes the file holds: a digit more for each tenfold, nothing else.
+  assert.ok(Math.abs(big.bytes - small.bytes) <= 12, `1,000 stored rows: ${big.bytes} bytes; 10 stored rows: ${small.bytes} bytes`);
   assert.ok(big.bytes < 1000, `a save of one row wrote ${big.bytes} bytes`);
 });
 
@@ -510,7 +511,7 @@ test('incremental saves of a tracked object do NOT re-read the rows file (fast p
     held.transcript.push(row(i));
     store.save(held);
   }
-  const rowsReads = fake.ops('readText').filter((c) => c.path === rowsPath(s.id)).length;
+  const rowsReads = fake.ops('readText', 'readBytes').filter((c) => c.path === rowsPath(s.id)).length;
   assert.equal(rowsReads, 0, 'no incremental save re-read the rows file (O(new rows), not O(transcript) per save)');
   assert.equal(rowsOnDisk(fake, s.id).length, 80, 'all 80 rows are on disk');
   const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
@@ -939,6 +940,13 @@ test('a session whose write or read-back fails is left in the memento untouched,
     if (path === rowsPath(d.id) && text !== undefined && ++deltaRead >= 1) return text.split('\n').slice(0, 1).join('\n') + '\n';
     return text;
   };
+  // The rows are read in chunks now: the same short read-back, as bytes.
+  const realBytes = fake.fs.readBytes;
+  (fake.fs as { readBytes: typeof realBytes }).readBytes = (path, offset, length) => {
+    const text = fake.files.get(path);
+    if (path === rowsPath(d.id) && text !== undefined) return Buffer.from(Buffer.from(text.split('\n').slice(0, 1).join('\n') + '\n').subarray(offset, offset + length));
+    return realBytes(path, offset, length);
+  };
   let result: ReturnType<typeof migrateChatSessionsFromMemento> | undefined;
   assert.doesNotThrow(() => { result = migrateChatSessionsFromMemento({ memento: old.memento, root: ROOT, fs: fake.fs, logger: { warn: (m) => warns.push(m) } }); });
   assert.deepEqual(result, { migrated: 1, kept: [b.id, c.id, d.id] });
@@ -953,6 +961,7 @@ test('a session whose write or read-back fails is left in the memento untouched,
   // The next start, with the faults gone, migrates the rest.
   fake.failOn = undefined;
   (fake.fs as { readText: typeof realRead }).readText = realRead;
+  (fake.fs as { readBytes: typeof realBytes }).readBytes = realBytes;
   const again = migrateChatSessionsFromMemento({ memento: old.memento, root: ROOT, fs: fake.fs });
   assert.deepEqual(again, { migrated: 3, kept: [] });
   assert.deepEqual([...old.map.keys()], []);
@@ -1004,7 +1013,7 @@ test('a session whose files already hold a prefix of the memento\'s rows gets th
   assert.equal(JSON.stringify(old.map.get(SESSION_PREFIX + split.id)), splitMementoBefore);
   assert.deepEqual(old.map.get(INDEX_KEY), [split.id]);
   assert.ok(warns.some((w) => w.includes(split.id) && /disagree at row 1/.test(w)));
-  assert.deepEqual(fake.calls.filter((x) => x.op !== 'stat' && x.op !== 'readText' && (x.path.includes(sessionFileName(split.id)) || (x.to ?? '').includes(sessionFileName(split.id)))), [], 'no write of any kind for the disagreeing session');
+  assert.deepEqual(fake.calls.filter((x) => x.op !== 'stat' && x.op !== 'readText' && x.op !== 'readBytes' && (x.path.includes(sessionFileName(split.id)) || (x.to ?? '').includes(sessionFileName(split.id)))), [], 'no write of any kind for the disagreeing session');
 });
 
 test('the migration with no index, or run a second time, reads no session, writes nothing and returns no kept id; an entry isSession rejects is kept and logged', () => {
@@ -1413,7 +1422,7 @@ test('file store: the marker OWNER keeps multiplicity on an identical append and
   assert.equal(rowsOnDisk(fake, s.id).length, 3, 'the second identical r persists — multiplicity survives the marker');
   const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
   assert.equal(head.rows, 3, 'head.rows matches disk');
-  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'the owner save did NOT re-read the rows file (incremental)');
+  assert.equal(fake.ops('readText', 'readBytes').filter((c) => c.path === rowsPath(s.id)).length, 0, 'the owner save did NOT re-read the rows file (incremental)');
   assert.equal(fake.ops('writeText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'the owner save appended, not whole-wrote, the rows file');
   assert.equal(fake.ops('appendText').filter((c) => c.path === rowsPath(s.id)).length, 1, 'exactly one append of the single new row');
 });
@@ -1506,7 +1515,7 @@ test('file store: a legacy save whose incoming checkpoint lacks replayFrom does 
   // Repeated unchanged save of the retained object: current with disk -> incremental, no re-read.
   fake.clear();
   a.save(held);
-  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'repeated save does not re-read the rows file');
+  assert.equal(fake.ops('readText', 'readBytes').filter((c) => c.path === rowsPath(s.id)).length, 0, 'repeated save does not re-read the rows file');
   assert.equal(fake.ops('appendText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'repeated unchanged save appends nothing');
   assert.deepEqual(mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text), ['q', 'new', 'z'], 'rows unchanged — old not resurrected');
   head = JSON.parse(fake.files.get(headPath(s.id))!) as { observerCheckpoint?: { replayFrom?: number } };

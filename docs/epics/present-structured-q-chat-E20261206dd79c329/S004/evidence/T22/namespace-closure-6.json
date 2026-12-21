@@ -1,0 +1,115 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-NpjuPO/closure.json",
+  "sha256": "bf4c1c96ded93bcdebfc25d9c7b24ccf134fdcdc854e193d752e1ee0c0caaca7",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 32,
+        "exitCode": 0
+      },
+      {
+        "pid": 49,
+        "exitCode": 0
+      },
+      {
+        "pid": 66,
+        "exitCode": 0
+      },
+      {
+        "pid": 83,
+        "exitCode": 0
+      },
+      {
+        "pid": 100,
+        "exitCode": 0
+      },
+      {
+        "pid": 117,
+        "exitCode": 0
+      },
+      {
+        "pid": 134,
+        "exitCode": 0
+      },
+      {
+        "pid": 148,
+        "exitCode": 0
+      },
+      {
+        "pid": 162,
+        "exitCode": 0
+      },
+      {
+        "pid": 179,
+        "exitCode": 0
+      },
+      {
+        "pid": 193,
+        "exitCode": 0
+      },
+      {
+        "pid": 207,
+        "exitCode": 0
+      },
+      {
+        "pid": 224,
+        "exitCode": 0
+      },
+      {
+        "pid": 238,
+        "exitCode": 0
+      },
+      {
+        "pid": 252,
+        "exitCode": 0
+      },
+      {
+        "pid": 269,
+        "exitCode": 0
+      },
+      {
+        "pid": 283,
+        "exitCode": 0
+      },
+      {
+        "pid": 297,
+        "exitCode": 0
+      },
+      {
+        "pid": 314,
+        "exitCode": 0
+      },
+      {
+        "pid": 328,
+        "exitCode": 0
+      },
+      {
+        "pid": 345,
+        "exitCode": 0
+      },
+      {
+        "pid": 359,
+        "exitCode": 0
+      },
+      {
+        "pid": 373,
+        "exitCode": 0
+      },
+      {
+        "pid": 387,
+        "exitCode": 0
+      },
+      {
+        "pid": 404,
+        "exitCode": 0
+      },
+      {
+        "pid": 418,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

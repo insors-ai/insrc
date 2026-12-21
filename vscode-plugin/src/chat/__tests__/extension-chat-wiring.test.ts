@@ -10,6 +10,7 @@ import { fakeScratchList } from './fake-scratch-list.js';
  * Run: npx tsx --test vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts
  */
 import { test } from 'node:test';
+import ts from 'typescript';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,7 @@ test('extension.ts constructs createChatPanelHost with the real injected vscode 
   assert.ok(block, 'the chatEnabled block is present');
   const b = block![1]!;
   assert.match(b, /createChatPanelHost\(\{/, 'builds the chat host');
+  assert.match(b, /storageRegistration: createQaStorageRegistration\(\{ insrcHome: PATHS\.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context\.globalStorageUri\.fsPath \}\)/, 'queue registration uses the actual native physical-store configuration');
   assert.match(b, /vscode\.window\.createWebviewPanel\(/, 'injects the real createWebviewPanel');
   // The channel seams live in the shared adapter (chat/webview-channel.ts) the chat adapter returns.
   assert.match(b, /return webviewChannel\(panel\);/, 'the chat adapter returns the shared channel');
@@ -44,7 +46,7 @@ test('extension.ts constructs createChatPanelHost with the real injected vscode 
   assert.match(channel, /panel\.webview\.onDidReceiveMessage\(/, 'injects the inbound registrar');
   assert.match(channel, /panel\.webview\.postMessage\(message\)\.then\(undefined/, 'injects the fire-and-forget postMessage');
   assert.match(channel, /panel\.onDidDispose\(/, 'injects onDidDispose');
-  assert.match(b, /createFileChatSessionStore\(\{\s*root: chatSessionsRoot,\s*lockRoot,\s*logger: panelLog,\s*maxSessions: \d+,/, 'the sc4 store is the file store, with a bounded history cap (S005)');
+  assert.match(b, /createFileChatSessionStore\(\{\s*root: chatSessionsRoot,\s*repoKey: chatRepoKey,\s*lockRoot,\s*logger: panelLog,\s*maxSessions: \d+,/, 'the sc4 store is the file store, with a bounded history cap (S005)');
   assert.match(b, /createProviderRegistry\(\{\s*spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,\s*resolveOllamaTarget: createChatOllamaResolver\(/, 'the registry resolves Ollama routing at the shared spawn boundary');
   assert.match(b, /rawConfig: \(\) => configGateway.rawConfig\(\)/, 'Ollama routing reads daemon configuration through IPC');
 });
@@ -242,7 +244,7 @@ test('the extension passes a file-backed lock registry and the turnLockTimeoutMs
   assert.ok(host, 'the createChatPanelHost call is present');
   assert.match(
     host![1]!,
-    /sessionLocks: createFileSessionLocks\(\{ fs: nodeFsp, lockDir: join\(PATHS\.insrc, 'chat-locks'\), hostPid: process\.pid, logger: panelLog \}\)/,
+    /sessionLocks: createFileSessionLocks\(\{ fs: nodeFsp, lockDir: join\(PATHS\.insrc, 'chat-locks'\), hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive, logger: panelLog \}\)/,
     'a file-backed registry on ~/.insrc/chat-locks, owned by this extension host',
   );
   assert.match(host![1]!, /turnLockTimeoutMs: \(\) =>[\s\S]*?get<number>\('insrc\.chat\.turnLockTimeoutMs'\)/, 'a live read of the setting');
@@ -303,10 +305,10 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /const writeStore = createVerifiedStore\(\{\s*local: localChatStore,\s*fallback: fallbackChatStore,\s*isLocalSafe: isLocalRootSafe,[\s\S]*?evicted: \(\) => fallbackEvictedIds\.persistedIds\(\),[\s\S]*?promoted: promotedIds/, 'writes go to the git-verified local root, redirected to the private fallback when unsafe; handoffs recorded in the promotion log; suppression needs a POSITIVE, DURABLE fallback eviction (persisted ids only, never a partial registry read)');
   assert.match(b, /createKnownSessionIds\(join\(fallbackRoot, '\.evicted\.txt'\)/, 'the fallback eviction registry is durable (survives reload, shared across windows)');
   assert.match(b, /let fallbackEvictionGuard: \(sessionId: string\) => boolean = \(\) => false;/, 'the eviction guard is wired after the fallback store exists');
-  assert.match(b, /evictGuard: \(id\) => fallbackEvictionGuard\(id\),/, 'the fallback store delegates eviction to the shared guard');
+  assert.match(b, /evictGuard: \(id\) => qaEvictionGuard\(id\) && fallbackEvictionGuard\(id\),/, 'the fallback store delegates eviction to the shared guard');
   assert.match(b, /fallbackEvictionGuard = createFallbackEvictionGuard\(\{ local: localChatStore, fallback: fallbackChatStore, promoted: promotedIds, evicted: fallbackEvictedIds \}\)/, 'the guard checks the SHARED local dir + durable registries (not this process cache): a fallback copy with a local sibling is deleted only when the copy is complete AND the promotion is durable; the eviction itself is write-ahead durable (a failed append aborts deletion)');
   assert.match(b, /createMergedChatSessionStore\(noteIds\(writeStore\), createMergedChatSessionStore\(noteIds\(fallbackChatStore\), legacyChatStore\)\)/, 'write target wins duplicates, then the other candidate, then legacy global');
-  assert.match(b, /createFileChatSessionStore\(\{ root: chatSessionsRoot, lockRoot, logger: panelLog, maxSessions: 200, onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
+  assert.match(b, /createFileChatSessionStore\(\{ root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard\(id\), onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
     assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
   assert.match(b, /knownChatIds\.note\(s\.id\)/, 'ids the project store persists are noted');
   assert.match(b, /save: \(s, opts\) => \{[\s\S]*?raw\.save\(s, opts\);/, 'the noteIds wrapper forwards save options (replaceFrom replay cuts) untouched');
@@ -330,18 +332,34 @@ test('extension wiring: the store is built on ~/.insrc/chat-attachments, the pic
   // The store: its root is under ~/.insrc, beside the sessions and their output.
   assert.match(b, /const chatAttachments = createAttachmentStore\(\{ root: join\(PATHS\.insrc, 'chat-attachments'\), logger: panelLog \}\);/);
 
-  // The chat host gets the store and the two VS Code calls.
-  // (E202611031bd72813:S001 t5 adds the sessionOutput seam between links and attachments.)
-  const seams = /createChatPanelHost\(\{\s*(?:links: linkOpener,\s*)?(?:sessionOutput: chatOutput,[^\n]*\n\s*)?attachments: \{([\s\S]*?)\n      \},/.exec(b);
-  assert.ok(seams, 'the attachments seams are passed to the chat host');
-  assert.match(seams![1]!, /store: chatAttachments,/);
+  // Inspect actual option properties; unrelated injected capabilities may sit between them.
+  const tree = ts.createSourceFile('extension.ts', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  let seams: string | undefined, recoveryText: string | undefined;
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'createChatPanelHost') {
+      const options = node.arguments[0];
+      if (options && ts.isObjectLiteralExpression(options)) for (const property of options.properties) {
+        if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name)) continue;
+        if (property.name.text === 'attachments') seams = property.initializer.getText(tree);
+        if (property.name.text === 'recoveryText') recoveryText = property.initializer.getText(tree);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree); assert.ok(seams, 'the attachments seams are passed to the chat host');
+  assert.match(seams!, /store: chatAttachments,/);
   assert.match(
-    seams![1]!,
+    seams!,
     /pickFiles: async \(\) => \(\(await vscode\.window\.showOpenDialog\(\{ canSelectMany: true, openLabel: 'Attach' \}\)\) \?\? \[\]\)\.map\(\(uri\) => uri\.fsPath\),/,
     'the picker is the native dialog, many files, none when dismissed',
   );
-  assert.match(seams![1]!, /open: \(path\) => \{[\s\S]*?executeCommand\('vscode\.open', vscode\.Uri\.file\(path\)\)/, 'the opener runs vscode.open on a file URI');
-  assert.match(seams![1]!, /\.then\(undefined, \(e: unknown\) => panelLog\.warn\(/, 'a failed open is logged, never thrown');
+  assert.match(seams!, /open: \(path\) => \{[\s\S]*?executeCommand\('vscode\.open', vscode\.Uri\.file\(path\)\)/, 'the opener runs vscode.open on a file URI');
+  assert.match(seams!, /\.then\(undefined, \(e: unknown\) => panelLog\.warn\(/, 'a failed open is logged, never thrown');
+
+  assert.ok(recoveryText, 'explicit text preservation is independently injected');
+  assert.match(recoveryText, /vscode\.env\.clipboard\.writeText\(text\)/);
+  assert.match(recoveryText, /vscode\.window\.showSaveDialog\(/);
+  assert.match(recoveryText, /vscode\.workspace\.fs\.writeFile\(destination, Buffer\.from\(text, 'utf8'\)\)/);
 
   // An evicted session loses its output files and its attachments; each failure is logged.
   const evict = /const onSessionEvict = \(id: string\): void => \{([\s\S]*?)\n    \};/.exec(b);

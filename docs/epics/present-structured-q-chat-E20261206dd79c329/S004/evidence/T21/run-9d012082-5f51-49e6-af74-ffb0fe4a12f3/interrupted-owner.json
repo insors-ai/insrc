@@ -1,0 +1,20 @@
+{
+  "runId": "01ad2f94-153f-4f0c-8993-cacbc7ea61a5",
+  "domain": "{\"namespace\":\"pid:[4026533882]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+  "evidencePath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-9d012082-5f51-49e6-af74-ffb0fe4a12f3/submitted.json",
+  "pid": 7,
+  "diagnosis": {
+    "coordinatorRun": "1b99a7c6-625a-40c7-b010-64b2b9dc35fc",
+    "confirmedOuterDisposal": {
+      "confirmedClosed": true,
+      "interrupted": true,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "runtimeQualification": "blocked",
+    "reason": "Node PID1 failed to reap adopted bash zombie, native child exited 0 but group closure unavailable",
+    "nativeGroupHostId": 95176,
+    "adoptedZombieHostPid": 95205
+  }
+}

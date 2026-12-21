@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: CLI pipe fallback preserves UTF-8 across stdout lines and stderr chunks
+ok 1 - CLI pipe fallback preserves UTF-8 across stdout lines and stderr chunks
+  ---
+  duration_ms: 66.981533
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 417.527112

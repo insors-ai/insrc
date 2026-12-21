@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: Claude Codex and Vibe assistant fixtures share opt-in QA decoding
+ok 1 - Claude Codex and Vibe assistant fixtures share opt-in QA decoding
+  ---
+  duration_ms: 38.424742
+  type: 'test'
+  ...
+# Subtest: item replay deduplicates candidates without suppressing independent prose
+ok 2 - item replay deduplicates candidates without suppressing independent prose
+  ---
+  duration_ms: 5.259679
+  type: 'test'
+  ...
+# Subtest: authoring instructions remain opt-in and never reinterpret tool or permission output
+ok 3 - authoring instructions remain opt-in and never reinterpret tool or permission output
+  ---
+  duration_ms: 2.792176
+  type: 'test'
+  ...
+# Subtest: QA parser checkpoints stay paired with live resumed and observer cursors
+ok 4 - QA parser checkpoints stay paired with live resumed and observer cursors
+  ---
+  duration_ms: 71.145871
+  type: 'test'
+  ...
+# Subtest: production default preserves legacy output selection and permission behavior
+ok 5 - production default preserves legacy output selection and permission behavior
+  ---
+  duration_ms: 0.857804
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 456.811682

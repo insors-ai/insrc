@@ -1,0 +1,54 @@
+{
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 41,
+        "exitCode": 0
+      },
+      {
+        "pid": 40,
+        "exitCode": 0
+      },
+      {
+        "pid": 49,
+        "exitCode": 0
+      },
+      {
+        "pid": 51,
+        "exitCode": 0
+      },
+      {
+        "pid": 56,
+        "exitCode": 0
+      },
+      {
+        "pid": 57,
+        "exitCode": 0
+      },
+      {
+        "pid": 182,
+        "exitCode": 0
+      },
+      {
+        "pid": 186,
+        "exitCode": 0
+      },
+      {
+        "pid": 188,
+        "exitCode": 0
+      },
+      {
+        "pid": 46,
+        "exitCode": 0
+      },
+      {
+        "pid": 47,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/namespace-owner-BrUocC/closure.json"
+}

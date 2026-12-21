@@ -10,13 +10,15 @@ import { prepareQaRecovery, readQaRecoveryCommit } from '../../../src/shared/cha
 import type { QaRecoveryCommit } from '../../../src/shared/chat-qa.js';
 import type { QaHostMutation, QaHostStore, QaDelivery, QaProducerProof, QaIdentity, QaMemoryContext, QaMutation, QaMutationResult, QaRecord, QaValidationIssue } from '../../../src/shared/chat-qa.js';
 import type { SessionFilesFs, SessionPaths } from './session-file-store.js';
-import { headDigest, readRowsBackup } from './session-row-backup.js';
+import { BACKUP_ROWS_FROM, backupHeadHash, fileDigest, headDigest } from './session-row-backup.js';
+import { eachLine, inspectLines } from './session-row-reader.js';
 import { hasQaCommittedRows } from './qa-session-rows.js';
 import { isSession } from './session-store.js';
 import { inspectQaSession, qaIdentityKey, sameQaValue, readQaTranscriptRef } from './qa-session-state.js';
 import type { QaSessionInspection, QaSessionScope, QaSessionStateV1, QaSessionStateV2, QaTranscriptRef } from './qa-session-state.js';
 import { parseQaProtectedHead } from './qa-session-guards.js';
 import { hasQaDurability, publishQaHead, syncQaHead, withQaFileLock, QaStorageRefused, QaPublicationUncertain } from './qa-session-files.js';
+import { qaHostWritesAllowed } from './qa-host-admission.js';
 
 export interface QaFileBindingDeps {
   readonly root: string;
@@ -74,6 +76,34 @@ const identityShape = ajv.compile<QaIdentity>(identitySchema);
 const mutationShape = ajv.compile<QaMutation>(mutationSchema);
 const hostShape = ajv.compile<QaHostMutation>(hostSchema);
 const clone = <T>(value: T): T => structuredClone(value);
+/** Pure schema facts only: never retain a binding, ownership callback or IO proof.
+ * Context-bound ports are short lived, so publication can share its already
+ * validated bytes with a later inspector. Each load still reads the real head;
+ * envelope parsing, committed rows, root/owner and durability checks stay local.
+ * Bounds apply only to this optional cache, never to accepted session size. */
+const validatedHeads = new Map<string, { text: string; inspection: QaInspection; bytes: number }>();
+let validatedHeadBytes = 0;
+const MAX_VALIDATED_HEAD_BYTES = 2 * 1024 * 1024;
+const MAX_VALIDATED_HEAD_TOTAL_BYTES = 8 * 1024 * 1024;
+function recallHead(key: string, text: string): QaInspection | undefined {
+  const entry = validatedHeads.get(key);
+  if (!entry || entry.text !== text) return undefined;
+  validatedHeads.delete(key); validatedHeads.set(key, entry);
+  return clone(entry.inspection);
+}
+function rememberHead(key: string, text: string, inspection: QaInspection): void {
+  const previous = validatedHeads.get(key);
+  if (previous) { validatedHeadBytes -= previous.bytes; validatedHeads.delete(key); }
+  const bytes = Buffer.byteLength(text);
+  if (inspection.kind === 'unsupported' || bytes > MAX_VALIDATED_HEAD_BYTES) return;
+  validatedHeads.set(key, { text, inspection: clone(inspection), bytes }); validatedHeadBytes += bytes;
+  while (validatedHeads.size > 4 || validatedHeadBytes > MAX_VALIDATED_HEAD_TOTAL_BYTES) {
+    const first = validatedHeads.keys().next().value;
+    if (first === undefined) break;
+    validatedHeadBytes -= validatedHeads.get(first)!.bytes; validatedHeads.delete(first);
+  }
+}
+
 const sameIdentity = (a: QaIdentity, b: QaIdentity) => qaIdentityKey(a) === qaIdentityKey(b) && a.requestHash === b.requestHash;
 const success = (record: QaRecord): QaMutationResult => ({ ok: true, record: clone(record), savedRevision: record.revision });
 const refuse = (code: Extract<QaMutationResult, { ok: false }>['code'], current?: QaRecord, issues?: readonly QaValidationIssue[]): QaMutationResult =>
@@ -120,12 +150,13 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
   recoveryHistory?: QaV2FileBindingDeps['recoveryHistory'], admissionVersion: 1 | 2 = reader): QaV2FileBinding {
   if (!identityShape(deps.context.identity)) throw new Error('Invalid Q&A file scope.');
   const scope: QaSessionScope = { repoKey: deps.context.identity.repoKey, sessionId: deps.context.identity.sessionId };
+  const factsKey = JSON.stringify([deps.paths.head, scope.repoKey, scope.sessionId, reader]);
   let tail: Promise<void> = Promise.resolve(), pending = 0, cached: Loaded | undefined;
   const sameSession = (i: QaIdentity) => i.repoKey === scope.repoKey && i.sessionId === scope.sessionId;
   const owned = (i: QaIdentity, generation: number) => sameSession(i) && sameIdentity(i, deps.context.identity) && generation === deps.context.currentViewGeneration();
   const hostOwned = (i: QaIdentity) => sameSession(i) && sameIdentity(i, deps.context.identity);
   const proofValid = (i: QaIdentity, proof: QaProducerProof) => proof.originTurnId === i.originTurnId && deps.context.verifiesProducer(clone(proof));
-  const writable = () => deps.writeGuard?.() ?? true;
+  const writable = () => qaHostWritesAllowed(deps.lockRoot) && (deps.writeGuard?.() ?? true);
   const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
     if (pending >= 64) return Promise.reject(new QaStorageRefused('storage'));
     pending++;
@@ -149,7 +180,10 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
       if (!head || head['v'] !== 1 || head['id'] !== scope.sessionId || !isSession({ ...head, transcript: [] }) ||
           typeof head['rows'] !== 'number' || !Number.isSafeInteger(head['rows']) || head['rows'] < 0) throw new Error('invalid');
     } catch { throw new QaStorageRefused('unsupported'); }
-    cached = { text, head, inspection: inspectQaSession(head, scope, reader) };
+    const recalled = recallHead(factsKey, text);
+    const inspection = recalled ?? inspectQaSession(head, scope, reader);
+    if (!recalled) rememberHead(factsKey, text, inspection);
+    cached = { text, head, inspection };
     return cached;
   };
   const checkRows = (loaded: Loaded): void => {
@@ -157,26 +191,27 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
       if (deps.fs.stat(deps.paths.backup) !== undefined) {
         // The physical lock is held. Only this exact head's backup is recovery
         // authority; a known obsolete sidecar never overrides current rows.
-        const fs=deps.fs,raw=fs.readText(deps.paths.backup),backup=raw===undefined?undefined:readRowsBackup(raw);
-        if(!backup||loaded.inspection.kind==='unsupported'||!hasQaDurability(fs)||!writable())throw new QaStorageRefused('storage');
-        const previous=backup.headHash===headDigest(loaded.text)?backup.rows:undefined;
-        const candidate=previous??fs.readText(deps.paths.rows)??'';
-        const lines=candidate.split('\n');const tail=lines.pop();
-        if(tail!==''||lines.length<(loaded.head['rows'] as number)||lines.some(line=>{try{JSON.parse(line);return false;}catch{return true;}}))throw new QaStorageRefused('storage');
+        // The backup is read in chunks; `raw` is its content digest, so "unchanged since" is exact.
+        const fs=deps.fs,backupHash=backupHeadHash(fs,deps.paths.backup),raw=fileDigest(fs,deps.paths.backup);
+        if(backupHash===undefined||loaded.inspection.kind==='unsupported'||!hasQaDurability(fs)||!writable())throw new QaStorageRefused('storage');
+        const previous=backupHash===headDigest(loaded.text);
+        const source=previous?deps.paths.backup:deps.paths.rows;
+        const inspected=inspectLines((offset,length)=>fs.readBytes(source,offset,length),previous?BACKUP_ROWS_FROM:0);
+        if(inspected.tail||inspected.lines<(loaded.head['rows'] as number)||inspected.invalid)throw new QaStorageRefused('storage');
         syncQaHead(fs,deps.paths.head,loaded.text);
-        if(previous!==undefined){
+        if(previous){
           const temp=`${deps.paths.rows}.${process.pid}.tmp`;let ownedTemp=false;
           try{
-            fs.writeExclusive(temp,previous);ownedTemp=true;fs.syncFile(temp);
-            if(!writable()||fs.readText(deps.paths.head)!==loaded.text||fs.readText(deps.paths.backup)!==raw)throw new QaStorageRefused('storage');
+            fs.writeExclusive(temp,'');ownedTemp=true;fs.copyRange(deps.paths.backup,temp,BACKUP_ROWS_FROM);fs.syncFile(temp);
+            if(!writable()||fs.readText(deps.paths.head)!==loaded.text||fileDigest(fs,deps.paths.backup)!==raw)throw new QaStorageRefused('storage');
             fs.rename(temp,deps.paths.rows);ownedTemp=false;
           }finally{if(ownedTemp)try{fs.remove(temp);}catch{/* retain the authoritative backup */}}
         }
         fs.syncFile(deps.paths.rows);fs.syncDirectory(dirname(deps.paths.rows));
-        if(!writable()||fs.readText(deps.paths.head)!==loaded.text||fs.readText(deps.paths.backup)!==raw)throw new QaStorageRefused('storage');
+        if(!writable()||fs.readText(deps.paths.head)!==loaded.text||fileDigest(fs,deps.paths.backup)!==raw)throw new QaStorageRefused('storage');
         fs.remove(deps.paths.backup);fs.syncDirectory(dirname(deps.paths.backup));
       }
-      if (!hasQaCommittedRows(deps.fs.readText(deps.paths.rows), loaded.head['rows'] as number)) throw new QaStorageRefused('storage');
+      if (!hasQaCommittedRows(deps.fs, deps.paths.rows, 0, loaded.head['rows'] as number)) throw new QaStorageRefused('storage');
     } catch { throw new QaStorageRefused('storage'); }
   };
   const recordOf = (loaded: Loaded, identity: QaIdentity) => loaded.inspection.records.find(r => sameIdentity(r.identity, identity));
@@ -195,6 +230,7 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
     publishQaHead(deps.fs, deps.paths.head, loaded.text, after, {
       rows: deps.fs.stat(deps.paths.rows) === undefined ? [] : [deps.paths.rows], owns,
     });
+    rememberHead(factsKey, after, inspection);
     cached = { text: after, head, inspection };
   };
   const withRecords = (loaded: Loaded, records: readonly QaRecord[], newAdmission = false): QaState => {
@@ -223,24 +259,25 @@ function createBinding(deps: QaFileBindingDeps, reader: 1 | 2,
   const anchor = (loaded: Loaded, record: QaRecord, allowCreate: boolean, owns: () => boolean): number => {
     try {
       synchronize(loaded); // probe native durability before touching rows
-      const text = deps.fs.readText(deps.paths.rows) ?? '', lines = text.split('\n'), tail = lines.pop() ?? '';
-      let count = 0, keep = 0, found = false;
-      for (let index = 0; index < lines.length; index++) {
-        const line = lines[index]!;
+      // The rows are read in chunks. A line that is not JSON is torn only when it is the last
+      // complete one; a line after it makes it damage in the middle.
+      let count = 0, keep = 0, found = false, bad = false;
+      const scan = eachLine((offset, length) => deps.fs.readBytes(deps.paths.rows, offset, length), 0, (bytes, at) => {
+        if (bad) throw new QaStorageRefused('storage');
         let row: unknown;
-        try { row = JSON.parse(line); }
-        catch { if (index !== lines.length - 1) throw new QaStorageRefused('storage'); break; }
-        count++; keep += line.length + 1;
+        try { row = JSON.parse(bytes.toString('utf8')); }
+        catch { bad = true; return; }
+        count++; keep = at.byte + at.length + 1;
         if (row && typeof row === 'object' && 'role' in row && row.role === 'qa' && 'identity' in row && identityShape(row.identity) && qaIdentityKey(row.identity) === qaIdentityKey(record.identity)) {
           const reference = readQaTranscriptRef(row, scope);
           if (!reference || !sameIdentity(reference.identity, record.identity) || !sameQaValue(reference.requestSnapshot, record.request)) throw new QaStorageRefused('unsupported');
           if (reference.terminalSnapshot && (!record.terminal || !sameQaValue(reference.terminalSnapshot.response, record.terminal.response))) throw new QaStorageRefused('unsupported');
           found = true;
         }
-      }
+      });
       if (count < (loaded.head['rows'] as number) || !allowCreate && !found) throw new QaStorageRefused('storage');
       if (!owns()) throw new QaStorageRefused('not-owner');
-      if (keep !== text.length || tail !== '') deps.fs.truncate(deps.paths.rows, Buffer.byteLength(text.slice(0, keep)));
+      if (bad || scan.tail > 0) deps.fs.truncate(deps.paths.rows, keep);
       if (!found) {
         const reference: QaTranscriptRef = { role: 'qa', at: new Date().toISOString(), identity: record.identity, requestSnapshot: record.request };
         deps.fs.appendText(deps.paths.rows, JSON.stringify(reference) + '\n'); count++;

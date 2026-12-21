@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: validateAdaptiveCardsAsset: present + parseable → returns silently
+ok 1 - validateAdaptiveCardsAsset: present + parseable → returns silently
+  ---
+  duration_ms: 5.165304
+  type: 'test'
+  ...
+# Subtest: validateAdaptiveCardsAsset: missing schema → throws with one copy-assets Fix: line (t1)
+ok 2 - validateAdaptiveCardsAsset: missing schema → throws with one copy-assets Fix: line (t1)
+  ---
+  duration_ms: 2.559043
+  type: 'test'
+  ...
+# Subtest: validateAdaptiveCardsAsset: empty file → reason "file is empty"
+ok 3 - validateAdaptiveCardsAsset: empty file → reason "file is empty"
+  ---
+  duration_ms: 0.85051
+  type: 'test'
+  ...
+# Subtest: validateAdaptiveCardsAsset: malformed JSON → unparseable schema
+ok 4 - validateAdaptiveCardsAsset: malformed JSON → unparseable schema
+  ---
+  duration_ms: 0.637945
+  type: 'test'
+  ...
+# Subtest: the shipped Adaptive Cards schema validates + records the version comment
+ok 5 - the shipped Adaptive Cards schema validates + records the version comment
+  ---
+  duration_ms: 0.717954
+  type: 'test'
+  ...
+# Subtest: the shipped schema compiles under the shared ajv, accepts a good UxDefinition + rejects a malformed one
+ok 6 - the shipped schema compiles under the shared ajv, accepts a good UxDefinition + rejects a malformed one
+  ---
+  duration_ms: 14.546248
+  type: 'test'
+  ...
+# [20:50:30] [32mINFO[39m: [36m[artifacts:companion:adaptive-cards] Adaptive Cards schema asset validated[39m
+#     [35mmodule[39m: "artifacts:companion:adaptive-cards"
+#     [35mdir[39m: "/tmp/adaptive-cards-DJsgsq"
+#     [35masset[39m: "adaptive-cards.schema.json"
+# [20:50:30] [32mINFO[39m: [36m[artifacts:companion:adaptive-cards] Adaptive Cards schema asset validated[39m
+#     [35mmodule[39m: "artifacts:companion:adaptive-cards"
+#     [35mdir[39m: "/home/subho/work/dev/insors/insrc/src/assets/artifacts/schemas"
+#     [35masset[39m: "adaptive-cards.schema.json"
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 292.296896

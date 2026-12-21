@@ -6,11 +6,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 7,
-        "contentHash": "787cb93a649ab80ff6d17bac401c56e2888554fb5d2f2cc3b159454d1cf8204c",
-        "at": "2026-12-11T15:04:28.142Z",
+        "number": 48,
+        "contentHash": "595700e3155efff994fedef27ff988968657fe00e051f0baaee3be264ecf6dc1",
+        "at": "2026-12-20T05:32:46.053Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "dd79c32976299859",
     "storyId": "s4",
     "createdAt": "2026-12-11T11:32:48.929Z",
-    "updatedAt": "2026-12-11T15:04:27.968Z",
+    "updatedAt": "2026-12-20T05:32:45.980Z",
     "epicCreatedAt": "2026-12-06T14:56:06.921Z",
     "epicSlug": "present-structured-q-chat",
-    "revision": 7
+    "revision": 48
   },
   "body": {
     "tasks": [
@@ -322,6 +322,1157 @@
             "otherFailures": []
           }
         ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "40544ea92",
+        "ranAt": "2026-12-12T05:11:43.606Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+                "title": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+                "title": "schema4 interruption preserves schema3 and retained backup without downgrade repair",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+                "title": "Q&A cutover rejects backup races and verifies complete persisted fencing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Q&A cutover refuses unproven old hosts and native processes",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+                "title": "Q&A cutover refuses unproven old hosts and native processes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+                "title": "schema4 lease constraints and no-child proof do not infer missing receipt safety",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2667,
+            "titles": [
+              {
+                "title": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A cutover refuses unproven old hosts and native processes",
+                "result": "pass"
+              },
+              {
+                "title": "schema4 lease constraints and no-child proof do not infer missing receipt safety",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A cutover rejects backup races and verifies complete persisted fencing",
+                "result": "pass"
+              },
+              {
+                "title": "schema4 interruption preserves schema3 and retained backup without downgrade repair",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "7cab2d7fc",
+        "ranAt": "2026-12-12T05:47:08.074Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "transactional Q&A gates preserve same-session FIFO and cross-session capacity",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-gates.test.ts",
+                "title": "transactional Q&A gates preserve same-session FIFO and cross-session capacity",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "stale eligibility snapshots cannot bypass a new Q&A gate",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-gates.test.ts",
+                "title": "stale eligibility snapshots cannot bypass a new Q&A gate",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-gates.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1482,
+            "titles": [
+              {
+                "title": "transactional Q&A gates preserve same-session FIFO and cross-session capacity",
+                "result": "pass"
+              },
+              {
+                "title": "stale eligibility snapshots cannot bypass a new Q&A gate",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "38d30cf40",
+        "ranAt": "2026-12-12T06:19:07.986Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "one logical Q&A outcome reconciles unique current attempts without ordinary message replay",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
+                "title": "one logical Q&A outcome reconciles unique current attempts without ordinary message replay",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "completed skipped and uncertain heads reconcile queue receipts conservatively",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
+                "title": "completed skipped and uncertain heads reconcile queue receipts conservatively",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2179,
+            "titles": [
+              {
+                "title": "one logical Q&A outcome reconciles unique current attempts without ordinary message replay",
+                "result": "pass"
+              },
+              {
+                "title": "completed skipped and uncertain heads reconcile queue receipts conservatively",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "fd21d738b",
+        "ranAt": "2026-12-12T06:56:41.999Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "recovery control retries retain actual execution occupancy and current ownership",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
+                "title": "recovery control retries retain actual execution occupancy and current ownership",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "scoped status and Stop cannot grant resend or target an unrelated process",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
+                "title": "scoped status and Stop cannot grant resend or target an unrelated process",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3323,
+            "titles": [
+              {
+                "title": "recovery control retries retain actual execution occupancy and current ownership",
+                "result": "pass"
+              },
+              {
+                "title": "scoped status and Stop cannot grant resend or target an unrelated process",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "9e2a09ec5",
+        "ranAt": "2026-12-12T07:58:27.664Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "explicit retry skip restart and cancellation preserve immutable Q&A outcomes",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
+                "title": "explicit retry skip restart and cancellation preserve immutable Q&A outcomes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "conflicting recovery commands and stale generations cannot create a second attempt",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
+                "title": "conflicting recovery commands and stale generations cannot create a second attempt",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2822,
+            "titles": [
+              {
+                "title": "explicit retry skip restart and cancellation preserve immutable Q&A outcomes",
+                "result": "pass"
+              },
+              {
+                "title": "conflicting recovery commands and stale generations cannot create a second attempt",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "a91c6585a",
+        "ranAt": "2026-12-12T08:31:06.616Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "producer proof installs pending Q&A without an eligibility gap",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
+                "title": "producer proof installs pending Q&A without an eligibility gap",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "invalid stalled and replayed candidates retain supported cancellation and recovery",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
+                "title": "invalid stalled and replayed candidates retain supported cancellation and recovery",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2426,
+            "titles": [
+              {
+                "title": "producer proof installs pending Q&A without an eligibility gap",
+                "result": "pass"
+              },
+              {
+                "title": "invalid stalled and replayed candidates retain supported cancellation and recovery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t11",
+        "commit": "5605c25d8",
+        "ranAt": "2026-12-12T09:24:12.655Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "serialized Q&A dispatch preserves origin binding and verified process completion",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+                "title": "serialized Q&A dispatch preserves origin binding and verified process completion",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "uncertain native dispatch and new question handoff never release or bypass the current gate",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+                "title": "uncertain native dispatch and new question handoff never release or bypass the current gate",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7728,
+            "titles": [
+              {
+                "title": "serialized Q&A dispatch preserves origin binding and verified process completion",
+                "result": "pass"
+              },
+              {
+                "title": "uncertain native dispatch and new question handoff never release or bypass the current gate",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t12",
+        "commit": "86cfa79e0",
+        "ranAt": "2026-12-12T10:20:31.475Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "recovery transfer transactions move selected unstarted rows once in original order",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
+                "title": "recovery transfer transactions move selected unstarted rows once in original order",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "concurrent source claims and changed selections refuse recovery transfer atomically",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
+                "title": "concurrent source claims and changed selections refuse recovery transfer atomically",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2411,
+            "titles": [
+              {
+                "title": "recovery transfer transactions move selected unstarted rows once in original order",
+                "result": "pass"
+              },
+              {
+                "title": "concurrent source claims and changed selections refuse recovery transfer atomically",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t13",
+        "commit": "363b79b59",
+        "ranAt": "2026-12-12T10:44:21.510Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "recovery destination owns durable attachment copies after source deletion",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
+                "title": "recovery destination owns durable attachment copies after source deletion",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "failed recovery preparation retains source data and staging custody",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
+                "title": "failed recovery preparation retains source data and staging custody",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2284,
+            "titles": [
+              {
+                "title": "recovery destination owns durable attachment copies after source deletion",
+                "result": "pass"
+              },
+              {
+                "title": "failed recovery preparation retains source data and staging custody",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t14",
+        "commit": "1b76ebc1e",
+        "ranAt": "2026-12-12T12:31:36.550Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "host recovery controls and statuses are scoped to current view record and operation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+                "title": "host recovery controls and statuses are scoped to current view record and operation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "observational recovery and forged actions cannot mutate delivery or grant approvals",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+                "title": "observational recovery and forged actions cannot mutate delivery or grant approvals",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5038,
+            "titles": [
+              {
+                "title": "host recovery controls and statuses are scoped to current view record and operation",
+                "result": "pass"
+              },
+              {
+                "title": "observational recovery and forged actions cannot mutate delivery or grant approvals",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t15",
+        "commit": "85e4191c1",
+        "ranAt": "2026-12-12T13:47:52.982Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "recovery controls preserve readonly answers composer drafts and actionable errors",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-ui.test.ts",
+                "title": "recovery controls preserve readonly answers composer drafts and actionable errors",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "recovery icons confirmation and transfer selection preserve accessibility and explicit intent",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-browser.test.ts",
+                "title": "recovery icons confirmation and transfer selection preserve accessibility and explicit intent",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3259,
+            "titles": [
+              {
+                "title": "recovery icons confirmation and transfer selection preserve accessibility and explicit intent",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-ui.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 795,
+            "titles": [
+              {
+                "title": "recovery controls preserve readonly answers composer drafts and actionable errors",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t16",
+        "commit": "d287e00e4",
+        "ranAt": "2026-12-12T14:16:59.610Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "S004 integration preserves legacy chat queue selection permission and artifact authority",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
+                "title": "S004 integration preserves legacy chat queue selection permission and artifact authority",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "S004 compatibility retains original durable prefix protection and separate corrections",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
+                "title": "S004 compatibility retains original durable prefix protection and separate corrections",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2506,
+            "titles": [
+              {
+                "title": "S004 integration preserves legacy chat queue selection permission and artifact authority",
+                "result": "pass"
+              },
+              {
+                "title": "S004 compatibility retains original durable prefix protection and separate corrections",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t17",
+        "commit": "444be0bb9",
+        "ranAt": "2026-12-12T15:04:17.110Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native recovery execution crash boundaries preserve decisions without duplicate dispatch",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
+                "title": "native recovery execution crash boundaries preserve decisions without duplicate dispatch",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "independent recovery owner races retain occupancy and reject late callbacks",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
+                "title": "independent recovery owner races retain occupancy and reject late callbacks",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 202151,
+            "titles": [
+              {
+                "title": "native recovery execution crash boundaries preserve decisions without duplicate dispatch",
+                "result": "pass"
+              },
+              {
+                "title": "independent recovery owner races retain occupancy and reject late callbacks",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t18",
+        "commit": "28b7d7b61",
+        "ranAt": "2026-12-12T15:22:09.518Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native recovery transfer crashes preserve messages and destination attachment custody",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-transfer-crash.test.ts",
+                "title": "native recovery transfer crashes preserve messages and destination attachment custody",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "transfer staging pins and cleanup survive source retention races",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-transfer-crash.test.ts",
+                "title": "transfer staging pins and cleanup survive source retention races",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-transfer-crash.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 98318,
+            "titles": [
+              {
+                "title": "native recovery transfer crashes preserve messages and destination attachment custody",
+                "result": "pass"
+              },
+              {
+                "title": "transfer staging pins and cleanup survive source retention races",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t19",
+        "commit": "d5cc5ce66",
+        "ranAt": "2026-12-12T16:00:45.967Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "real disk and queue browser recovery restores every actionable failure state",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-restoration-browser.test.ts",
+                "title": "real disk and queue browser recovery restores every actionable failure state",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "native browser recovery delays retain focus drafts exact counts and current generations",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-restoration-browser.test.ts",
+                "title": "native browser recovery delays retain focus drafts exact counts and current generations",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-restoration-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 30437,
+            "titles": [
+              {
+                "title": "real disk and queue browser recovery restores every actionable failure state",
+                "result": "pass"
+              },
+              {
+                "title": "native browser recovery delays retain focus drafts exact counts and current generations",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t20",
+        "commit": "c3f86c6e0",
+        "ranAt": "2026-12-12T16:40:15.115Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native provider qualification harness enforces serial owned runs and complete evidence",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
+                "title": "native provider qualification harness enforces serial owned runs and complete evidence",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "native qualification timeouts retain actual process ownership until verified closure",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
+                "title": "native qualification timeouts retain actual process ownership until verified closure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 38609,
+            "titles": [
+              {
+                "title": "native provider qualification harness enforces serial owned runs and complete evidence",
+                "result": "pass"
+              },
+              {
+                "title": "native qualification timeouts retain actual process ownership until verified closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t21",
+        "commit": "b1ac557f3",
+        "ranAt": "2026-12-12T17:31:12.525Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Claude native Q&A outcomes and recovery resume the exact originating session",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/manifest.json; native.tap/results.json run 23c0fabb-5675-41a5-81e9-5e9cf7378a15: actual test case 'Claude native Q&A outcomes and recovery resume the exact originating session' passed, zero skipped/cancelled. Source carrier vscode-plugin/src/chat/__tests__/qa-claude-native-qualification.test.ts; details T21-SELF-CHECK.md."
+            }
+          },
+          {
+            "name": "Claude native interrupted recovery preserves ordering process proof and independent permissions",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/manifest.json; native.tap/results.json run 23c0fabb-5675-41a5-81e9-5e9cf7378a15: actual test case 'Claude native interrupted recovery preserves ordering process proof and independent permissions' passed, zero skipped/cancelled. Source carrier vscode-plugin/src/chat/__tests__/qa-claude-native-qualification.test.ts; details T21-SELF-CHECK.md."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t22",
+        "commit": "07bb8d30a",
+        "ranAt": "2026-12-12T18:35:53.030Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Codex native Q&A outcomes and recovery resume the exact originating session",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T22/qa-codex-native-qualification.test.tap; canonical run 1c4497cc-5562-4d2f-b453-797347a5e1ce, explicit live+native flags, 2/2 Codex cases and 9/9 total. Full source/binary/closure binding in T22/manifest.json and T22-SELF-CHECK.md. Reported actual live execution: daemon environment cannot rerun the opt-in authenticated cases."
+            }
+          },
+          {
+            "name": "Codex native interrupted recovery preserves ordering process proof and independent permissions",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T22/manifest.json and ../T22-SELF-CHECK.md. Actual Codex Stop/reattach/retry/skip/restart/cancel and exact immutable-response/native-history order; independent exact-command native denial with paired exit77, unchanged canary and native read-only policy. Canonical run 1c4497cc-5562-4d2f-b453-797347a5e1ce 9/9; all children closed, no skips, global MCP mutations, tool-allowlist or host approval relay claims."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t23",
+        "commit": "36a427ba4",
+        "ranAt": "2026-12-12T18:59:00.174Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Vibe native Q&A outcomes and recovery resume the exact originating session",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T23/qa-vibe-native-qualification.test.tap and manifest.json; T23-SELF-CHECK.md. Actual canonical run 861f91d9-ff10-4e43-b66b-497828d96f73 with both explicit live flags: both required Vibe cases passed; 8/8 total, zero missing/skip/cancel/fail. Exact full canonical input from native stdout cursor/session before correction; origin identity, unique-resolution acknowledgement and immutable second-group checks. These authenticated cases are builder-reported because the daemon environment lacks native opt-in."
+            }
+          },
+          {
+            "name": "Vibe native interrupted recovery preserves ordering process proof and independent permissions",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T23/manifest.json and ../T23-SELF-CHECK.md; actual run 861f91d9-ff10-4e43-b66b-497828d96f73. Stop/reattach/retry/skip/new-context restart/cancel verified with immutable terminal and observed native input order; real per-run export/session digests. Independent exact native Bash command denied by headless ask, no file effect or host relay/allowlist claim. 206 current source hashes, one exact launcher/interpreter/frontend/runtime-package tuple, 33/33 native closures, six reaper reports and confirmed coordinator cleanup."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t24",
+        "commit": "deed36003",
+        "ranAt": "2026-12-12T20:08:03.628Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native v2 Q&A input tabs and durable acknowledgement meet reference budgets",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
+                "title": "native v2 Q&A input tabs and durable acknowledgement meet reference budgets",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "recovery activity preserves immediate typing with retained raw latency evidence",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
+                "title": "recovery activity preserves immediate typing with retained raw latency evidence",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 154955,
+            "titles": [
+              {
+                "title": "native v2 Q&A input tabs and durable acknowledgement meet reference budgets",
+                "result": "pass"
+              },
+              {
+                "title": "recovery activity preserves immediate typing with retained raw latency evidence",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t25",
+        "commit": "b891f6436",
+        "ranAt": "2026-12-12T20:36:21.345Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "production Q&A authoring requires explicit flag and current qualified capabilities",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
+                "title": "production Q&A authoring requires explicit flag and current qualified capabilities",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "disabled or lost authoring capability preserves supported restoration and recovery",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
+                "title": "disabled or lost authoring capability preserves supported restoration and recovery",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+                "title": "uncertain native dispatch and new question handoff never release or bypass the current gate",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2714,
+            "titles": [
+              {
+                "title": "production Q&A authoring requires explicit flag and current qualified capabilities",
+                "result": "pass"
+              },
+              {
+                "title": "disabled or lost authoring capability preserves supported restoration and recovery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8509,
+            "titles": [
+              {
+                "title": "serialized Q&A dispatch preserves origin binding and verified process completion",
+                "result": "pass"
+              },
+              {
+                "title": "uncertain native dispatch and new question handoff never release or bypass the current gate",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t26",
+        "commit": "cea8262f5",
+        "ranAt": "2026-12-20T05:32:45.980Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "S004 canonical builds browser boundaries and approved companion sources pass",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/APPROVED-ACCEPTANCE.json and retained final prepared/browser/companion/build proofs.524 unchanged source hashes; sole PLAN-only approved amendment. Native runtime artifact and evidence-index hashes reverified."
+            }
+          },
+          {
+            "name": "S004 full frozen-source affected and native qualification has no missing or skipped cases",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Pass UNDER APPROVED PLAN revision2's exact one-run exception: docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/APPROVED-ACCEPTANCE.json. Raw run4442999a-d40d-4257-be56-f27b42696e2b remains1490/1491,sole503.7627ms latency failure,zero missing/skipped/cancelled cases. The user accepted it and approved formal PLANr2; all other required tests/native cases pass. No implementation/test-source changes; original failure preserved."
+            }
+          },
+          {
+            "name": "S004 critical review and BUILD handoff bind recovery proofs sources approvals and cleanup",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/disposal-fix/{APPROVED-ACCEPTANCE.json,LATENCY-ACCEPTANCE.md,REVIEW.md,audit.json,evidence-index.json,upstream-def.json}. Approved PLANr2 bindings and original failed raw evidence explicitly bridged; current summary preserves Epic impact and all limitations. Human BUILD approval still required."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
       }
     ]
   },

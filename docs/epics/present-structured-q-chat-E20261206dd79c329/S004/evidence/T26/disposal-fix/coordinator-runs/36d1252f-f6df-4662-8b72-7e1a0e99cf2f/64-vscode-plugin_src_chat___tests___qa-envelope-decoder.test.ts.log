@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: every chunk split and checkpoint restore produces equivalent request candidates
+ok 1 - every chunk split and checkpoint restore produces equivalent request candidates
+  ---
+  duration_ms: 62.148755
+  type: 'test'
+  ...
+# Subtest: quoted nested malformed and truncated envelopes remain nonactionable
+ok 2 - quoted nested malformed and truncated envelopes remain nonactionable
+  ---
+  duration_ms: 0.72654
+  type: 'test'
+  ...
+# Subtest: oversized bodies lines and replay bookkeeping stay bounded
+ok 3 - oversized bodies lines and replay bookkeeping stay bounded
+  ---
+  duration_ms: 105.700376
+  type: 'test'
+  ...
+# Subtest: maximum payload survives LF CRLF framing and checkpoint restoration without expanding JSON limits
+ok 4 - maximum payload survives LF CRLF framing and checkpoint restoration without expanding JSON limits
+  ---
+  duration_ms: 6428.520478
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6959.552304

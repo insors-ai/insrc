@@ -1,0 +1,92 @@
+{
+  "id": "DEF-dd79c32976299859",
+  "lifecycle": {
+    "status": "approved",
+    "revision": {
+      "number": 1,
+      "contentHash": "37cd76a8be9049e36c79f7b3b8564d7a801df5fbe3243ed623847311d962d3ed",
+      "at": "2026-12-06T14:56:06.932Z",
+      "by": {
+        "id": "insrc:system",
+        "kind": "system",
+        "properties": {}
+      }
+    },
+    "signoffs": [],
+    "approval": {
+      "revision": 1,
+      "by": {
+        "id": "insrc:approval",
+        "kind": "system",
+        "properties": {}
+      },
+      "at": "2026-12-06T14:57:46.865Z"
+    }
+  },
+  "story": {
+    "id": "s4",
+    "title": "Continue the agent without overlapping queued chat",
+    "userValue": "Users can keep sending messages while answering questions without interrupting the Q&A or causing simultaneous agent work.",
+    "sizeEstimate": "L",
+    "dependsOn": [
+      "s2",
+      "s3"
+    ],
+    "existingCapabilityRefs": [
+      "c7"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "ac1",
+        "given": "A Q&A request is pending",
+        "when": "The user sends ordinary chat messages",
+        "then": "Those messages are queued in their existing order, the request and drafts remain pending, and no overlapping agent interaction starts.",
+        "operationalizes": [
+          "k3",
+          "k6"
+        ]
+      },
+      {
+        "id": "ac2",
+        "given": "A pending Q&A request with queued ordinary chat messages",
+        "when": "The user submits, rejects or cancels the group",
+        "then": "The agent receives that outcome through the originating interaction, and queued chat proceeds serially without overtaking the outcome or duplicating a continuation.",
+        "operationalizes": [
+          "k2",
+          "k3",
+          "k5"
+        ]
+      },
+      {
+        "id": "ac3",
+        "given": "Resolution or agent continuation is interrupted by reload, disconnection or process loss",
+        "when": "Chat restores and resumes",
+        "then": "The accepted outcome is not lost or blindly replayed, pending requests still block overlapping work, and ambiguous delivery is surfaced before unsafe continuation.",
+        "operationalizes": [
+          "k3",
+          "k4",
+          "k5"
+        ]
+      },
+      {
+        "id": "ac4",
+        "given": "The agent uses a supported chat provider and also encounters tool permissions or workflow artifact approvals",
+        "when": "It requests and receives structured Q&A answers",
+        "then": "The agreed behavior works end to end while preserving the independent explicit permission and artifact approval gates; generic Submit never grants unrelated authority.",
+        "operationalizes": [
+          "k5",
+          "k6"
+        ]
+      }
+    ],
+    "functionalRequirements": [
+      {
+        "statement": "Ordinary messages queue while Q&A is pending without cancelling it."
+      },
+      {
+        "statement": "Q&A outcomes and queued messages reach the agent serially without duplicate or cross-session continuation."
+      }
+    ]
+  },
+  "verifiedAt": "2026-12-12T22:43:12.615Z"
+}

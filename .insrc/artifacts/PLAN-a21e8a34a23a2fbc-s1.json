@@ -1,0 +1,561 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797001958217-e3jpno",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:14:59.152Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 135242,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "epicSlug": "dev-chat-runs-vs-code-extension",
+    "storyId": "s1",
+    "lldRunId": "wf-1797001102401-evg5rf",
+    "lldEffectiveHash": "57a6cd5b83e064767b1a7f969547fdceee0874b261c3cf42d44920cf46ae352a",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "7245a335b150b99542f1ae80f62ec435f0a74b7df83af91309afe004e7c2ed2d",
+        "at": "2026-12-11T15:15:01.223Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:56.701Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "b6fc40a769da84e303f6e947cf84a530de807d92"
+  },
+  "body": {
+    "summary": {
+      "prose": "The build first puts one way of reading rows in front of the existing in-memory history, then changes saving to append after a checkpoint, then loads by segment, and only at the end shows previews. Each step leaves the chat usable with no loss of detail.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Transcript log and session index over the full array",
+        "summary": "Add the TranscriptLog interface and the SessionIndex (diff latest versions, pinned reply, Q&A flag, user-row count, attachment ids) backed by today's full array.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "The index answers match a scan of the array for existing test histories.",
+          "latestDiffVersions takes the log and finds the latest version through the index."
+        ],
+        "derivedFrom": [
+          "c4",
+          "c5",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "index answers equal a scan of the array"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Move every transcript reader to the log",
+        "summary": "Replace direct uses of the transcript array in the panel, stores, turn lifecycle and Q&A routing with log calls, with no change in behaviour.",
+        "size": "L",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "No production reader outside the store reaches the full array directly.",
+          "The existing chat tests give the same results as before."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c5",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Read the history file in chunks",
+        "summary": "Add chunked and positioned reads and a ranged copy to the file system seam; parseRows reports each row's position; readRows keeps its repair behaviour.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "No read builds the whole file as one string.",
+          "Torn and damaged lines are handled as before."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "an existing history file opens unchanged and every row can be read back equal"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Checkpoint saving",
+        "summary": "Save appends rows after a checkpoint with a last-row hash; replay cuts and backups work from file bytes; a rewritten file is re-indexed. Rows are still all in memory.",
+        "size": "L",
+        "order": 4,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "An ordinary save appends only new rows and never writes the file from the array.",
+          "A failed save keeps the checkpoint; a half-written row is not counted.",
+          "Another writer's rows are neither lost nor duplicated.",
+          "A replay cut in an early row yields the same file a full rewrite would.",
+          "An interrupted replay cut restores from the backup."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5",
+          "c6",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "an ordinary save appends only rows after the checkpoint without any earlier row in memory"
+          },
+          {
+            "level": "integration",
+            "name": "a failed save keeps the checkpoint and the pending rows"
+          },
+          {
+            "level": "integration",
+            "name": "a half-written last row is not counted and is cut before the next append"
+          },
+          {
+            "level": "integration",
+            "name": "rows appended by another store instance are neither lost nor duplicated"
+          },
+          {
+            "level": "integration",
+            "name": "a replay cut in an older segment yields the same file a full rewrite would"
+          },
+          {
+            "level": "integration",
+            "name": "a file rewritten by another writer is detected and re-indexed"
+          },
+          {
+            "level": "integration",
+            "name": "an interrupted replay cut restores from the backup"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Q&A save checks over chunked reads",
+        "summary": "Run the existing Q&A protections while reading the history in chunks and keeping only Q&A rows.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "The existing Q&A tests pass unchanged.",
+          "A refused write is refused as before."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "a session with Q&A state keeps its protections when rows are read in chunks"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Merge the project and fallback stores without whole arrays",
+        "summary": "createVerifiedStore copies a missing side byte for byte and otherwise compares row hashes in a stream.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "Merged rows equal today's array merge, including order and repeats."
+        ],
+        "derivedFrom": [
+          "c5",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "merging the project and fallback stores gives the same rows as today's array merge"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Load by segment and bound the buffers",
+        "summary": "Keep a current buffer and up to four older segments of at most 100 whole rows or 50 MB, load older segments on request, and answer paging, restore, the pinned reply and diff versions from the log and index. Rows are still full.",
+        "size": "L",
+        "order": 7,
+        "dependsOn": [
+          "t5",
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "A row is never split and the current buffer is never dropped.",
+          "At most four older segments are held.",
+          "A buffer with unsaved rows is not dropped.",
+          "A session that is not on screen keeps only its current buffer.",
+          "Scrolling to the start of a long history works, and the pinned reply and each diff's latest version are correct when their segment is not loaded."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped"
+          },
+          {
+            "level": "unit",
+            "name": "at most four older segments are held"
+          },
+          {
+            "level": "unit",
+            "name": "the diff-version index shows the latest version even when it is in an unloaded segment"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "One expansion at a time",
+        "summary": "Add expand-row and row-expanded messages; read one row by position, cut command output at 16 MB with a note, and collapse the previous expansion. Nothing is shown as a preview yet.",
+        "size": "M",
+        "order": 8,
+        "dependsOn": [
+          "t7"
+        ],
+        "acceptanceChecks": [
+          "Opening a second expansion removes the first.",
+          "The host keeps no copy of the expanded row.",
+          "No expansion exceeds 128 MB.",
+          "A row that can no longer be found is answered as not available."
+        ],
+        "derivedFrom": [
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "opening a second expansion removes the first"
+          },
+          {
+            "level": "integration",
+            "name": "expanded command output over 16 MB is cut with a note"
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "title": "Keep and show previews of saved diffs and commands",
+        "summary": "Reduce saved diff and command rows to previews and show them in the chat view with the expand control, switching both on together so no detail is out of reach.",
+        "size": "M",
+        "order": 9,
+        "dependsOn": [
+          "t8"
+        ],
+        "acceptanceChecks": [
+          "Previews follow the stated limits.",
+          "A row not yet saved is not reduced.",
+          "Every previewed row expands to the full saved row.",
+          "No history file content changes when rows are reduced."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "diff previews follow the 8 changed lines or 128 KB limit"
+          },
+          {
+            "level": "unit",
+            "name": "command previews follow the 128 character command and 3 line 384 character output limits"
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "title": "Open very large diffs in the diff view",
+        "summary": "Record oldBlob, newBlob and fileDiffBytes on new diff rows and open a file diff over 16 MB in VS Code's diff view from git.",
+        "size": "M",
+        "order": 10,
+        "dependsOn": [
+          "t9"
+        ],
+        "acceptanceChecks": [
+          "On a real repository both recorded ids can be read after the turn.",
+          "A diff over 16 MB opens the diff view and nothing is expanded in the chat.",
+          "When git no longer has a version, a message is shown and the preview stays.",
+          "Rows saved before this change still expand their saved lines."
+        ],
+        "derivedFrom": [
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "a diff of a file with a patch over 16 MB opens the diff view"
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "title": "Prove memory stays bounded and check in VS Code",
+        "summary": "Add the heap test on a generated 300 MB history and run the smoke check in the built extension.",
+        "size": "S",
+        "order": 11,
+        "dependsOn": [
+          "t10"
+        ],
+        "acceptanceChecks": [
+          "Heap stays bounded while loading and scrolling the generated history.",
+          "A large real session opens, scrolls to the start, expands and runs a turn."
+        ],
+        "derivedFrom": [
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "heap stays bounded while loading and scrolling a generated 300 MB history"
+          },
+          {
+            "level": "smoke",
+            "name": "open a large existing session, scroll to the start, expand a diff and a command, run a turn"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "at most four older segments are held",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "diff previews follow the 8 changed lines or 128 KB limit",
+        "coveredByTaskIds": [
+          "t9"
+        ]
+      },
+      {
+        "lldStrategyItem": "command previews follow the 128 character command and 3 line 384 character output limits",
+        "coveredByTaskIds": [
+          "t9"
+        ]
+      },
+      {
+        "lldStrategyItem": "the diff-version index shows the latest version even when it is in an unloaded segment",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "an ordinary save appends only rows after the checkpoint without any earlier row in memory",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "a failed save keeps the checkpoint and the pending rows",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "a half-written last row is not counted and is cut before the next append",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "rows appended by another store instance are neither lost nor duplicated",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "a replay cut in an older segment yields the same file a full rewrite would",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "a file rewritten by another writer is detected and re-indexed",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "a session with Q&A state keeps its protections when rows are read in chunks",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "merging the project and fallback stores gives the same rows as today's array merge",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "an interrupted replay cut restores from the backup",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "an existing history file opens unchanged and every row can be read back equal",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "heap stays bounded while loading and scrolling a generated 300 MB history",
+        "coveredByTaskIds": [
+          "t11"
+        ]
+      },
+      {
+        "lldStrategyItem": "opening a second expansion removes the first",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "expanded command output over 16 MB is cut with a note",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "a diff of a file with a patch over 16 MB opens the diff view",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "open a large existing session, scroll to the start, expand a diff and a command, run a turn",
+        "coveredByTaskIds": [
+          "t11"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 errorPaths errorCases and invariantsToPreserve"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails parseRows"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails createFileChatSessionStore and transcriptPage"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails latestDiffVersions"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModelChanges"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 errorPaths edgeCases"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 testStrategy heap test and smoke check"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 migration"
+    }
+  ]
+}

@@ -115,3 +115,26 @@ test('legacy absent and unsupported corrupt future Q&A states remain distinct an
     assert.equal(readQaRecord({ ...x, identity: { ...x.identity, originTurnId: value.repeat(1025) } }, s), undefined);
   }
 });
+
+
+test('record validation reuse preserves current contents descriptors copies scope and reader separation', async () => {
+  const r = await pending(); const first = readQaRecord(r, scope); assert.ok(first);
+  (first.request as { title: string }).title = 'changed returned copy';
+  assert.equal(readQaRecord(r, scope)?.request.title, basic.title);
+  const altered = structuredClone(r); (altered.request as { title: string }).title = 'changed without new request hash';
+  assert.equal(readQaRecord(altered, scope), undefined);
+  assert.equal(readQaRecord(r, { ...scope, repoKey: '/other' }), undefined);
+  let invoked = false; const accessor = { ...r }; Object.defineProperty(accessor, 'request', { enumerable: true, get() { invoked = true; return r.request; } });
+  assert.equal(readQaRecord(accessor, scope), undefined); assert.equal(invoked, false);
+  const hidden = structuredClone(r); Object.defineProperty(hidden, 'hidden', { value: true, enumerable: false });
+  assert.equal(readQaRecord(hidden, scope), undefined);
+  const invalidScope = { repoKey: { toJSON() { invoked = true; return scope.repoKey; } }, sessionId: scope.sessionId };
+  assert.equal(readQaRecord(r, invalidScope as any), undefined); assert.equal(invoked, false);
+  assert.equal(readQaRecord(new Proxy(r, { ownKeys() { throw new Error('hostile input'); } }), scope), undefined);
+  const settled = terminal(r, 'cancelled'); const serialized = JSON.stringify(readQaRecord(settled, scope));
+  assert.equal(JSON.stringify(readQaRecord(settled, scope)), serialized, 'cache preserves existing serialized field order');
+  const resolved = terminal(r, 'cancelled');
+  const skipped = { ...resolved, delivery: { state: 'skipped', resolutionId: 'resolution', recoveryId: 'skip', at: '2026-12-07T00:00:00.000Z' } };
+  assert.ok(readQaRecord(skipped, scope, 2)); assert.equal(readQaRecord(skipped, scope, 1), undefined);
+  assert.equal(inspectQaSession(head([r, structuredClone(r)]), scope).kind, 'unsupported', 'aggregate uniqueness is always current');
+});

@@ -1,0 +1,60 @@
+/**
+ * Story E20261211a21e8a34:S001 t1 — the session index.
+ *
+ *   npx tsx --test src/chat/__tests__/session-index.test.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { logOver, sentAttachment, type TranscriptLog } from '../session-index.js';
+import { latestDiffVersions } from '../transcript-window.js';
+import type { TranscriptEntry } from '../session-store.js';
+import { history, scanPin } from './transcript-fixtures.js';
+
+/** Every answer of the index against the same answer from a scan of the array. */
+function assertMatchesScan(log: TranscriptLog, rows: readonly TranscriptEntry[]): void {
+  assert.equal(log.totalRows, rows.length);
+  assert.equal(log.index.userRows, rows.filter((r) => r.role === 'user').length);
+  assert.equal(log.index.hasQa, rows.some((r) => r.role === 'qa'));
+
+  const pin = scanPin(rows);
+  const pinned = log.index.pinnedRows;
+  assert.equal(pinned.at(-1), pin?.lastRowIndex);
+  assert.equal(pinned.map((i) => (log.row(i) as { text: string }).text).join(''), pin?.text ?? '');
+
+  for (const row of rows) {
+    if (row.role === 'user') for (const a of row.attachments ?? []) assert.equal(sentAttachment(log, a.id), a);
+    if (row.role !== 'diff' || row.sid === undefined) continue;
+    let last: number | undefined;
+    rows.forEach((r, i) => { if (r.role === 'diff' && r.replaces === row.sid) last = i; });
+    assert.equal(log.index.latestDiff(row.sid), last);
+    const latest = (last === undefined ? row : rows[last]) as { added: number; withdrawn?: true };
+    assert.equal(log.index.diffWithdrawn(row.sid), latest.withdrawn === true);
+    const at = rows.indexOf(row);
+    const [shown] = latestDiffVersions(log, at, at + 1);
+    assert.equal((shown as { added: number }).added, latest.added);
+    assert.equal((shown as { sid?: string }).sid, row.sid);
+  }
+  assert.equal(sentAttachment(log, 'no-such-id'), undefined);
+}
+
+test('index answers equal a scan of the array', () => {
+  assertMatchesScan(logOver([]), []);
+  const qa = [{ role: 'qa', at: 't' } as unknown as TranscriptEntry];
+  assertMatchesScan(logOver(qa), qa);
+  for (let seed = 1; seed <= 40; seed++) {
+    const all = history(seed, 120);
+    assertMatchesScan(logOver(all), all);
+    // Kept up to date as rows arrive, and after the tail is cut and replaced.
+    const live: TranscriptEntry[] = [];
+    const log = logOver(live);
+    for (const row of all) {
+      live.push(row);
+      assert.equal(log.index.pinnedRows.at(-1), scanPin(live)?.lastRowIndex);
+    }
+    assertMatchesScan(log, live);
+    live.length = 30;
+    assertMatchesScan(log, live);
+    live.splice(20, 10, ...history(seed + 100, 25));
+    assertMatchesScan(log, live);
+  }
+});

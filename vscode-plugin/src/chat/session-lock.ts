@@ -47,6 +47,8 @@ export interface SessionLease {
 export interface AcquireOptions {
   /** How long to wait for the holder before stopping it. */
   readonly timeoutMs: number;
+  /** Q&A dispatch may wait, but never stop/replace an existing holder or fall back to a weaker lock. */
+  readonly waitOnly?: boolean | undefined;
   /** Called once when the acquire has to wait. */
   readonly onWaiting?: (() => void) | undefined;
   /** Aborting it drops the wait (rejects with LockWaitAborted) without stopping anything. */
@@ -222,6 +224,7 @@ export function createMemorySessionLocks(deps: MemorySessionLocksDeps = {}): Ses
         const onAbort = (): void => waiter.reject(new LockWaitAborted(sessionId));
         const onTimeout = (): void => {
           if (waiters.get(sessionId) !== waiter) return;
+          if (opts.waitOnly) return waiter.reject(new LockWaitAborted(sessionId));
           const holder = holders.get(sessionId);
           if (holder === undefined) return waiter.grant();
           const takeOver = (): void => {
@@ -280,8 +283,12 @@ export interface FileSessionLocksDeps extends MemorySessionLocksDeps {
   readonly fs: LockFs;
   readonly lockDir: string;
   readonly hostPid: number;
-  /** Whether a pid is a live process. */
-  readonly isAlive?: ((pid: number) => boolean) | undefined;
+  /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), written into the
+   * lock record beside hostPid; undefined when it could not be read. */
+  readonly hostStartedAt?: string | undefined;
+  /** Whether a pid is a live process. With a host `identity` (processAliveCheck), a host pid reused
+   * by another process reads as departed. */
+  readonly isAlive?: ((pid: number, startedAt?: number, identity?: string) => boolean) | undefined;
   /** Signals a process group (falls back to the pid itself). */
   readonly killGroup?: ((pid: number, signal: 'SIGTERM' | 'SIGKILL') => void) | undefined;
   /** A pid's process start time, or undefined when the platform cannot tell. */
@@ -423,7 +430,7 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
     cliPid: number | null,
     startedAt: number | null,
     output: LockFileRecord['output'] = null,
-  ): string => JSON.stringify({ sessionId, cliPid, hostPid: deps.hostPid, startedAt, token, output } satisfies LockFileRecord);
+  ): string => JSON.stringify({ sessionId, cliPid, hostPid: deps.hostPid, hostStartedAt: deps.hostStartedAt ?? null, startedAt, token, output } satisfies LockFileRecord);
 
   const sleep = (ms: number, signal: AbortSignal | undefined): Promise<void> => abortableSleep(ms, signal, timers);
 
@@ -431,8 +438,10 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
   const sameProcess = (rec: LockFileRecord): boolean =>
     rec.cliPid === null || rec.startedAt === null || startTime(rec.cliPid) === rec.startedAt;
 
+  // ISSUE-056392991699e275: a host-only holder is judged by its identity when the record has one, so a
+  // host pid reused after a crash no longer keeps a dead lease; a legacy record keeps the bare probe.
   const holderAlive = (rec: LockFileRecord): boolean =>
-    rec.cliPid !== null ? isAlive(rec.cliPid) && sameProcess(rec) : isAlive(rec.hostPid);
+    rec.cliPid !== null ? isAlive(rec.cliPid) && sameProcess(rec) : isAlive(rec.hostPid, undefined, rec.hostStartedAt ?? undefined);
 
   /** Polls until `pid` is gone or `ms` has passed; true when gone. */
   const goneWithin = async (pid: number, ms: number): Promise<boolean> => {
@@ -526,6 +535,14 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
       const dropSidecar = async (): Promise<void> => {
         if (parsed !== undefined && parsed.token !== '') await deps.fs.unlink(sidecarOf(file, parsed.token)).catch(() => {});
       };
+      if (opts.waitOnly) {
+        // Even a malformed/stale-looking file is not authority to steal a Q&A
+        // execution lifetime. Its verified owner/recovery must remove it.
+        onWaiting();
+        if (now() >= deadline) throw new LockWaitAborted(sessionId);
+        await sleep(Math.min(pollMs, Math.max(0, deadline - now())), opts.signal);
+        continue;
+      }
       if (rec === undefined || !holderAlive(rec)) {
         log.warn(`[chat-lock] session ${sessionId}: replacing a stale lock file`);
         await unlinkIfUnchanged(file, text);
@@ -605,7 +622,7 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
       try {
         await claimFile(sessionId, token, deadline, opts, onWaiting);
       } catch (e) {
-        if (e instanceof LockWaitAborted) {
+        if (opts.waitOnly || e instanceof LockWaitAborted) {
           inner.release();
           throw e;
         }

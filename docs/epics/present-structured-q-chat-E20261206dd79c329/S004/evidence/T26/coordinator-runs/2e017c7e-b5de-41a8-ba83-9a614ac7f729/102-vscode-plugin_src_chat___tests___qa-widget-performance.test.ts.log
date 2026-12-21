@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: trusted maximum size input and tab transitions meet recorded p95 budgets
+ok 1 - trusted maximum size input and tab transitions meet recorded p95 budgets
+  ---
+  duration_ms: 9761.693355
+  type: 'test'
+  ...
+# Subtest: delayed memory acknowledgements remain truthful without blocking input paint
+ok 2 - delayed memory acknowledgements remain truthful without blocking input paint
+  ---
+  duration_ms: 2461.326847
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12844.091428

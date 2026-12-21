@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6e37fd70-00bf-4a3f-bd9a-fa6ed07708d0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.799Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Stage a genuinely registered destination generation",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a86a1e4e78afb99606b9f19837b7b50fe30f6dfdc1324488604baea7b4a57065",
+        "at": "2026-12-20T08:48:57.804Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.806Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Stage a genuinely registered destination generation",
+    "summary": "Create separate native-owned destination with actual birth/host registration, convert only that queue using existing schema4 cutover and import supported records with exact item mappings and held execution state.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Legacy source stays schema3 without fabricated birth; destination uses actual native registration and current ownership.",
+      "Supported immutable rows/decisions/request hashes and logical identities remain exact; transformations preserve original values in receipts.",
+      "Unknown/ambiguous content has verified visible read-only recovery representation or blocks completeness; partial imports never appear complete.",
+      "Destination staging is inaccessible to normal host/provider routing until all t6 holds and publication preconditions are verified."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Genuine destination birth and schema4 cutover preserve source schema3 provenance"
+      },
+      {
+        "level": "integration",
+        "name": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

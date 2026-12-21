@@ -1,0 +1,542 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797840711914-q1thhw",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:14:04.082Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 126114,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "epicSlug": "two-vs-code-windows-can-open",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797840711914-q1thhw",
+    "hldEffectiveHash": "5fe8255c6aeec0fa8ec223311586ceeaf1a3909a91bfffb4abe81f2e5222812d",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Lock a chat to the window that has it open, with the turn lock nested inside",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "9b0c64f0025e7b693b171f9bef47f5bf05923f2ac8688af579c84ddfb288015f",
+        "at": "2026-12-21T08:14:06.372Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:28:01.780Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "b719aca0cfa7b26729cef7af4b9a24a62b2205f4"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "A chat can be written by only one VS Code window at a time. The window takes a chat lock when it shows a chat nobody else holds, keeps it while the chat is shown or has work pending or running there, and only then takes the existing turn lock. Another window shows the same chat read-only: it follows the file, sends nothing and writes nothing, and becomes writable once the lock is free."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Lock a chat to the window that has it open, with the turn lock nested inside"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "summary": {
+        "audience": "technical",
+        "prose": "A chat can be written by only one VS Code window at a time. The window takes a chat lock when it shows a chat nobody else holds, keeps it while the chat is shown or has work pending or running there, and only then takes the existing turn lock. Another window shows the same chat read-only: it follows the file, sends nothing and writes nothing, and becomes writable once the lock is free."
+      },
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "createFileSessionLocks",
+          "signature": "createChatLocks(deps: Pick<FileSessionLocksDeps, 'lockDir' | 'hostPid' | 'hostStartedAt' | 'isAlive' | 'logger'> & { fs: sync lock file operations }): ChatLocks, a new sibling factory beside createFileSessionLocks",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "lock directory, host identity, liveness check, synchronous file operations",
+              "purpose": "The same identity and liveness inputs the turn lock uses",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ChatLocks { hold(id, reason): boolean; drop(id, reason): void; heldElsewhere(id): boolean; dropAll(): void }",
+            "meaning": "hold is non-blocking: false when another live window holds the chat. A window keeps the lock while at least one reason ('shown', 'queued', 'running') remains."
+          },
+          "errors": [
+            {
+              "type": "I/O error",
+              "condition": "The lock directory cannot be written: hold returns false and logs, so the chat is read-only rather than unprotected"
+            }
+          ],
+          "preconditions": [
+            "sessionId is a chat id"
+          ],
+          "postconditions": [
+            "The lock file <lockDir>/<id>.chat.lock exists exactly while the window holds the chat",
+            "A record whose host is gone or has another identity is replaced",
+            "The turn lock file is never read or written by ChatLocks"
+          ]
+        },
+        {
+          "name": "acquireSessionLease",
+          "signature": "acquireSessionLease(s: ChatSession, myGen: number, sink: TurnSink): Promise<SessionLease | undefined>",
+          "parameters": [
+            {
+              "name": "s",
+              "type": "ChatSession",
+              "purpose": "The chat the turn runs on",
+              "optional": false
+            },
+            {
+              "name": "myGen",
+              "type": "number",
+              "purpose": "Turn generation",
+              "optional": false
+            },
+            {
+              "name": "sink",
+              "type": "TurnSink",
+              "purpose": "Where the refusal is reported",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "SessionLease | undefined",
+            "meaning": "The turn lease, taken only inside a held chat lock"
+          },
+          "errors": [
+            {
+              "type": "reported error",
+              "condition": "The chat is held by another window: the turn is not started and the user is told"
+            }
+          ],
+          "preconditions": [
+            "chat lock taken with reason 'running' first"
+          ],
+          "postconditions": [
+            "The 'running' reason is dropped when the turn lease is released"
+          ]
+        },
+        {
+          "name": "showSession",
+          "signature": "showSession(candidate: ChatSession): void",
+          "parameters": [
+            {
+              "name": "candidate",
+              "type": "ChatSession",
+              "purpose": "The chat to show",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Shows the chat, writable or read-only"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The previous chat's 'shown' reason is dropped",
+            "The webview is told whether the chat is read-only",
+            "A read-only chat is re-read on a short timer and becomes writable once the lock can be taken"
+          ]
+        },
+        {
+          "name": "createFileChatSessionStore",
+          "signature": "createFileChatSessionStore(deps with writeGuard, evictGuard, repairOnRead): store",
+          "parameters": [
+            {
+              "name": "writeGuard",
+              "type": "(sessionId) => boolean",
+              "purpose": "Also refuses a chat another window holds",
+              "optional": true
+            },
+            {
+              "name": "evictGuard",
+              "type": "(sessionId) => boolean",
+              "purpose": "Also keeps a held chat from cap eviction",
+              "optional": true
+            },
+            {
+              "name": "repairOnRead",
+              "type": "(sessionId) => boolean",
+              "purpose": "Also stops a viewer truncating a line the holder is still writing",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "store",
+            "meaning": "Unchanged interface"
+          },
+          "errors": [
+            {
+              "type": "WriteRefusedError",
+              "condition": "A save of a chat another window holds"
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "A window without the chat lock changes neither file of that chat"
+          ]
+        }
+      ],
+      "dataModel": [
+        {
+          "entity": "chat lock record",
+          "change": "new",
+          "details": "One JSON file per held chat, <id>.chat.lock beside the turn lock: sessionId, hostPid, hostStartedAt, token. Created exclusively; replaced only when its host is gone.",
+          "callSites": [
+            "vscode-plugin/src/extension.ts:1126"
+          ]
+        },
+        {
+          "entity": "webview session state",
+          "change": "field-add",
+          "details": "A read-only flag with its reason. While set, the composer and every control that changes the chat are disabled and a line says the chat is open in another window. Scrolling, loading older rows, opening attachments, links and diffs, and starting a new chat still work.",
+          "callSites": [
+            "vscode-plugin/src/chat/chat-panel.ts:3995"
+          ]
+        },
+        {
+          "entity": "host message handling",
+          "change": "invariant-change",
+          "details": "Every webview message that changes a chat (submit, outbox actions, cancel, run config, modes, decisions, attachments, Q&A actions) is refused on the host for a read-only chat, whatever the webview shows.",
+          "callSites": [
+            "vscode-plugin/src/chat/chat-panel.ts:3995"
+          ]
+        },
+        {
+          "entity": "queued, observed and background work",
+          "change": "invariant-change",
+          "details": "A window holds the chat lock with reason 'queued' from sending or resending a message until it is finished, so only that window can run it; a reloaded window takes these again for its pending messages. The detached-turn observer acts only on a chat it can hold.",
+          "callSites": [
+            "vscode-plugin/src/chat/chat-queue-worker.ts:450",
+            "vscode-plugin/src/chat/chat-panel.ts:947"
+          ]
+        }
+      ],
+      "interactionWithShared": []
+    },
+    "dataModelChanges": [
+      {
+        "entity": "chat lock record",
+        "change": "new",
+        "details": "One JSON file per held chat, <id>.chat.lock beside the turn lock: sessionId, hostPid, hostStartedAt, token. Created exclusively; replaced only when its host is gone.",
+        "callSites": [
+          "vscode-plugin/src/extension.ts:1126"
+        ]
+      },
+      {
+        "entity": "webview session state",
+        "change": "field-add",
+        "details": "A read-only flag with its reason. While set, the composer and every control that changes the chat are disabled and a line says the chat is open in another window. Scrolling, loading older rows, opening attachments, links and diffs, and starting a new chat still work.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts:3995"
+        ]
+      },
+      {
+        "entity": "host message handling",
+        "change": "invariant-change",
+        "details": "Every webview message that changes a chat (submit, outbox actions, cancel, run config, modes, decisions, attachments, Q&A actions) is refused on the host for a read-only chat, whatever the webview shows.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts:3995"
+        ]
+      },
+      {
+        "entity": "queued, observed and background work",
+        "change": "invariant-change",
+        "details": "A window holds the chat lock with reason 'queued' from sending or resending a message until it is finished, so only that window can run it; a reloaded window takes these again for its pending messages. The detached-turn observer acts only on a chat it can hold.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-queue-worker.ts:450",
+          "vscode-plugin/src/chat/chat-panel.ts:947"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The lock directory cannot be written.",
+          "detection": "Creating the lock file throws an error other than 'already exists'.",
+          "response": "hold returns false, the failure is logged, and the chat opens read-only with that reason.",
+          "userImpact": "Messages cannot be sent until the directory is fixed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A lock record is damaged or half written.",
+          "detection": "The record does not parse.",
+          "response": "It is treated as held while it is newer than a few seconds, then replaced.",
+          "userImpact": "A short read-only spell at most.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The holder crashed or was reloaded.",
+          "detection": "The record's host pid is gone or carries another process identity.",
+          "response": "The record is replaced and the chat opens writable.",
+          "userImpact": "None.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Host code tries to save a chat another window holds.",
+          "detection": "writeGuard returns false in the store.",
+          "response": "The save is refused as a WriteRefusedError and logged; nothing is written.",
+          "userImpact": "The change is not stored; the chat shows as read-only.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Two windows open a free chat at the same moment.",
+          "expected": "Exclusive file creation gives the lock to one; the other is read-only."
+        },
+        {
+          "input": "The holder switches to another chat while its turn is still running or a message is queued.",
+          "expected": "It keeps the lock until that work ends; viewers stay read-only."
+        },
+        {
+          "input": "The holder releases the chat while a viewer is showing it.",
+          "expected": "Within the refresh interval the viewer takes the lock, re-reads the chat and becomes writable. With several viewers one wins."
+        },
+        {
+          "input": "A viewer reads while the holder is halfway through writing a line.",
+          "expected": "The half line is not shown and the file is not truncated."
+        },
+        {
+          "input": "The session cap would evict a chat another window holds.",
+          "expected": "evictGuard keeps it."
+        },
+        {
+          "input": "A queued message of this window belongs to a chat another window holds, for example one resent after its window closed.",
+          "expected": "Resend is refused with the reason; it is not placed in the queue, so it cannot stall it."
+        },
+        {
+          "input": "A chat tab is hidden.",
+          "expected": "The chat still counts as open and stays locked; closing the tab releases it."
+        },
+        {
+          "input": "An older extension version runs in the other window.",
+          "expected": "It knows no chat lock and can still write; this is stated as a limit."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The turn lock keeps its file, waiting order and stop-after-timeout behaviour.",
+          "source": "c1"
+        },
+        {
+          "text": "A queued message runs only in the window that sent it, in order.",
+          "source": "c3"
+        },
+        {
+          "text": "A torn rows file is repaired only where writing is allowed.",
+          "source": "c4"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via tsx, in vscode-plugin/src/chat/__tests__",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The chat lock itself.",
+          "subjects": [
+            "hold is exclusive between two lock instances and returns at once",
+            "the lock stays while any reason remains and its file goes when the last is dropped",
+            "a record of a dead or reused host pid is replaced; a live one never is",
+            "the store refuses to save, evict or repair a chat another instance holds"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Two panel hosts over one store and lock directory.",
+          "subjects": [
+            "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+            "a viewer follows the holder's new rows and becomes writable after the holder releases",
+            "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+            "the detached-turn observer and a queued run act only on a chat the window holds"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Two real VS Code windows on one repository.",
+          "subjects": [
+            "open the same chat in two windows: the second is read-only, then writable after the first switches away"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+            "hold is exclusive between two lock instances and returns at once"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "a viewer follows the holder's new rows and becomes writable after the holder releases",
+            "a record of a dead or reused host pid is replaced; a live one never is"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+            "the detached-turn observer and a queued run act only on a chat the window holds"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "A chat is locked only while a turn runs (createFileSessionLocks, taken by acquireSessionLease). Any window can show and write any chat.",
+      "stateAfter": "A window holds a chat lock while it shows the chat or has work on it; other windows view it read-only. The turn lock is taken inside it.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the chat lock files beside the turn lock files; no stored chat data changes.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Enforce the lock in the panel, the queue send path, the observer and the file store guards.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Chat files and turn lock files are unchanged. An older extension in another window ignores the chat lock. Removing the new version leaves only unused lock files.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Separate chat lock file plus store write guard",
+        "oneLineSummary": "A new non-blocking chat lock (one file per chat) held in memory by the window, checked by the panel and enforced by the store's writeGuard.",
+        "approach": "A small ChatLocks module with synchronous tryHold, release and heldElsewhere over ~/.insrc/chat-locks/<id>.chat.lock, reusing lockFileName, the record identity and the liveness check. The turn lock is unchanged and is only taken while the chat lock is held. The store's writeGuard, evictGuard and repairOnRead consult it as a backstop.",
+        "pros": [
+          "Turn lock code and its stop-the-holder behaviour unchanged",
+          "One backstop covers every host write path, including eviction and tail repair"
+        ],
+        "cons": [
+          "A second lock file format beside the turn lock"
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Extend the turn lock with a long-lived mode",
+        "oneLineSummary": "Add a hold mode to SessionLocks so the same lock file covers the open chat and the turn.",
+        "approach": "SessionLocks gains a non-blocking long-lived lease; turns acquire a sub-lease from the window that holds it.",
+        "pros": [
+          "One registry and file per chat"
+        ],
+        "cons": [
+          "Rewrites a lock whose waiting, superseding and process-stopping rules are delicate",
+          "A waiter's stop-after-timeout logic must never apply to the open-chat hold"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Changes delicate turn-lock behaviour (waiting, superseding, stopping the holder) for no added guarantee, at higher cost."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "The chat as a second window sees it: history visible, a notice, and a disabled composer.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "(chat history, scrolls and loads older rows as usual)",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "This chat is open in another window. You can read it here but not send messages.",
+          "wrap": true
+        },
+        {
+          "type": "Input.Text",
+          "id": "composer",
+          "placeholder": "Read-only while open in another window",
+          "isMultiline": true
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/two-vs-code-windows-can-open-E20261221f90ce6f9/S001/ux-mock.html",
+        "title": "UX mock"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-lock.ts:413"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/turn-lifecycle.ts:370"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-queue-worker.ts:450"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-file-store.ts:593"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:4317"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "vscode-plugin/src/extension.ts:737"
+    }
+  ]
+}

@@ -12,6 +12,8 @@
  * vscode-free: the store depends only on the structural {@link MementoLike} shape,
  * so the real vscode.Memento passes directly and tests inject an in-memory double.
  */
+import type { HistoryFile, HistoryScan } from './session-merge.js';
+import { scanHistory as scanHistoryFile, surplusInFile } from './session-merge.js';
 import type { ProviderId, QaAdapterCheckpoint } from './cli-adapter.js';
 import type { PermissionMode } from './protocol.js';
 import type { AttachmentRef } from './attachment-store.js';
@@ -124,6 +126,8 @@ export type TranscriptEntry =
 export type DiffRow = Extract<TranscriptEntry, { role: 'diff' }>;
 
 export interface ChatSession {
+  /** Recovery creates an independent empty chat; this link grants no native or Q&A authority. */
+  recoveryOrigin?: { readonly repoKey: string; readonly sessionId: string; readonly recoveryId: string };
   readonly id: string;
   readonly provider: ProviderId;
   nativeSessionId?: string;
@@ -273,6 +277,9 @@ export interface ObserverCheckpoint {
   /** tool_use id -> command / edit path, so a pass boundary between tool_use and tool_result keeps the correlation. */
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+  readonly startedCalls?: readonly string[] | undefined;
+  readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   /** Optional bounded parser transport; never a Q&A draft/head. */
   readonly qa?: QaAdapterCheckpoint | undefined;
   /** A refusal survives observer recovery; only a new producing turn may enable Q&A again. */
@@ -305,6 +312,9 @@ export interface LiveTurn {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     /** Optional bounded parser transport; never a Q&A draft/head. */
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
@@ -371,6 +381,8 @@ export interface ChatSessionStore {
   get(id: string): ChatSession | undefined;
   list(): ReadonlyArray<ChatSummary>;
   listHeads?(): readonly ChatListHead[];
+  /** The file this session's rows are kept in, when the store keeps them in one and holds the session. */
+  historyFile?(id: string): HistoryFile | undefined;
   /**
    * ISSUE-0d3939248a956860: whether a stored session has at least one transcript row. The chat's
    * history feed leaves out a session without one (an empty "new chat"), without deleting it.
@@ -423,6 +435,13 @@ export interface SaveOptions {
    * saves leave it unset, so the file store enforces the persisted marker itself.
    */
   readonly reconciled?: boolean | undefined;
+  /**
+   * A new session's history is this file, already scanned: a store that keeps rows in a file on the
+   * same file seam copies its bytes instead of writing the rows again. Ignored when the session
+   * already has files, when the scan does not describe exactly the rows supplied, or when the
+   * store keeps no such file.
+   */
+  readonly copyHistoryFrom?: { readonly file: HistoryFile; readonly scan: HistoryScan } | undefined;
 }
 
 /** The slice of vscode.Memento this store needs (kept structural so the store is vscode-free). */
@@ -895,6 +914,11 @@ export function stableContentKey(v: unknown): string {
  * retried copy of an already-present row adds nothing (idempotent). Row order and multiplicity
  * within a transcript are always preserved.
  */
+/** The rows of `session` that `covered`, another record of the same chat, does not hold. */
+export function surplusOf(session: ChatSession, covered: ChatSession): TranscriptEntry[] {
+  return surplusRows(session.transcript, covered.transcript);
+}
+
 export function surplusRows(rows: readonly TranscriptEntry[], covered: readonly TranscriptEntry[]): TranscriptEntry[] {
   const remaining = new Map<string, number>();
   for (const r of covered) {
@@ -1036,7 +1060,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       ? fromSrc.transcript.slice(0, Math.max(0, destMarker))
       : fromSrc.transcript;
     if (inDest === undefined) {
-      dest.save({ ...fromSrc, transcript: [...srcRows] }, { reconciled: true }); // the marker travels with fromSrc's checkpoint
+      // The source's history file is copied byte for byte when it is exactly the rows being seeded.
+      const file = src.historyFile?.(id);
+      const scan = file === undefined ? undefined : scanHistoryFile(file, undefined, { rows: srcRows, key: stableContentKey });
+      const copy = file !== undefined && scan !== undefined && scan.clean && scan.same === true ? { file, scan } : undefined;
+      dest.save({ ...fromSrc, transcript: [...srcRows] }, { reconciled: true, ...(copy !== undefined ? { copyHistoryFrom: copy } : {}) }); // the marker travels with fromSrc's checkpoint
       const counts = new Map<string, number>();
       for (const r of srcRows) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
       seedCopied.set(id, counts);
@@ -1044,8 +1072,19 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       return;
     }
     const destRows = cut !== undefined ? inDest.transcript.slice(0, Math.max(0, cut)) : inDest.transcript;
+    // When the destination's rows are all its own and the source's are all the source's, the rows the
+    // destination lacks are found by reading both history files in chunks and comparing row hashes.
+    const destFile = dest.historyFile?.(id), srcFile = src.historyFile?.(id);
+    const byFiles = !sourceAuthoritative && cut === undefined && srcRows === fromSrc.transcript && destFile !== undefined && srcFile !== undefined
+      ? surplusInFile(destFile, srcFile, stableContentKey, { destination: destRows, source: srcRows })
+      : undefined;
+    // Only when each file holds exactly the rows its store handed out: a store's copy can have been changed since it was read.
+    const filesHoldRows = byFiles !== undefined && byFiles.destination.clean && byFiles.source.clean &&
+      byFiles.destination.same === true && byFiles.source.same === true;
     // Occurrence-count union: multiplicity of repeated identical rows is preserved on both sides.
-    const merged = sourceAuthoritative ? unionRows(srcRows, destRows) : unionRows(destRows, srcRows);
+    const surplusFromSource = filesHoldRows ? byFiles.surplus : undefined;
+    // The merged rows are built only where they are needed: the file path adds the missing rows to the destination's own object instead.
+    const mergedRows = (): TranscriptEntry[] => surplusFromSource !== undefined ? (surplusFromSource.length === 0 ? destRows : [...destRows, ...surplusFromSource]) : sourceAuthoritative ? unionRows(srcRows, destRows) : unionRows(destRows, srcRows);
     // Transfer the same revision's checkpoint as the rows. Keep the earliest durable cut
     // as protection against obsolete rows in either copy.
     const allMarkers = [destMarker, srcMarker].filter((c): c is number => c !== undefined);
@@ -1054,18 +1093,25 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // Persist when the merge differs in CONTENT, not only in length/marker: same-length copies
     // can still hold different rows (e.g. a replay replacement in the source vs the stale
     // destination row at the same index).
-    const contentChanged =
-      merged.length !== inDest.transcript.length ||
-      merged.some((r, i) => stableContentKey(r) !== stableContentKey(inDest.transcript[i]!));
+    const contentChanged = surplusFromSource !== undefined
+      ? surplusFromSource.length > 0
+      : (() => { const merged = mergedRows(); return merged.length !== inDest.transcript.length || merged.some((r, i) => stableContentKey(r) !== stableContentKey(inDest.transcript[i]!)); })();
     // Also persist when only the CHECKPOINT metadata advanced (generation/offset/selectionSeq of
     // the authoritative copy) with identical transcript and replayFrom — a stale cursor must not
     // survive recovery.
     const cpChanged = markerCp !== undefined && stableContentKey(markerCp) !== stableContentKey(inDest.observerCheckpoint);
     if (contentChanged || cpChanged || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
-      const base = sourceAuthoritative ? fromSrc : inDest;
-      dest.save({ ...base, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) }, { reconciled: true });
+      if (surplusFromSource !== undefined && !cpChanged && (markerCp === undefined || markerCp.replayFrom === destMarker)) {
+        // Only rows were missing: the destination's own object gains them and is saved, so the
+        // file is appended to and the rows it already holds are not written again.
+        for (const row of surplusFromSource) inDest.transcript.push(row); // not push(...rows): a long history exceeds the argument limit
+        dest.save(inDest, { reconciled: true });
+      } else {
+        const base = sourceAuthoritative ? fromSrc : inDest;
+        dest.save({ ...base, transcript: mergedRows(), ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) }, { reconciled: true });
+      }
     }
-    const copied = surplusRows(srcRows, destRows);
+    const copied = surplusFromSource ?? surplusRows(srcRows, destRows);
     const counts = new Map<string, number>();
     for (const r of copied) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
     seedCopied.set(id, counts);

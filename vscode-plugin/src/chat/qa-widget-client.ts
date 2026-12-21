@@ -1,10 +1,10 @@
 /** Browser-only optimistic state around the native renderer. No canonical state authority. */
 import { qaWidgetRendererSource } from './qa-widget-renderer.js';
 import type { QaHostMessage } from './qa-widget-protocol.js';
-export interface QaWidgetClient { receive(message: QaHostMessage): void; dispose(): void }
+export interface QaWidgetClient { snapshot(): unknown; receive(message: QaHostMessage): void; dispose(): void }
 export function qaWidgetClientSource(): string { return String.raw`function(document, root, initial, post, options) {
   var renderFactory = (${qaWidgetRendererSource()});
-  var readOnly=initial.record.phase==='pending'&&!initial.editable;
+  var readOnly=initial.record.phase==='pending'&&!initial.editable,terminalLatched=!!initial.record.terminal;
   var base=initial, target=initial.target, active=initial.record.draft.activeQuestionId, sequence=0, dirty=new Map(), composing=new Set();
   var flight=null, failed=null, intent=null, blocked=false, disposed=false, timer=null, scheduled=null, errorIssues=[], renderer;
   var retryMs=options&&options.retryMs||2000;
@@ -64,7 +64,7 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
       flight.ack=copy(message);acknowledged();return;
     }
     if(message.type!=='qa-state'||!same(message.projection.target))return;
-    var p=message.projection;if(!Number.isSafeInteger(p.record.revision)||p.record.revision<base.record.revision)return;
+    var p=message.projection;if(terminalLatched&&p.record.phase==='pending')return;if(p.record.terminal)terminalLatched=true;if(!Number.isSafeInteger(p.record.revision)||p.record.revision<base.record.revision)return;
     // Capability refusals last for this view. Older equal-revision saved states
     // cannot reopen it or replace the refusal with a false Saved status.
     if(readOnly&&p.record.phase==='pending'&&p.editable)return;
@@ -87,5 +87,5 @@ export function qaWidgetClientSource(): string { return String.raw`function(docu
     }
     acknowledged();paint();
   }
-  return {receive:receive,dispose:function(){if(disposed)return;disposed=true;clearTimer();if(scheduled!==null)clearTimeout(scheduled);dirty.clear();composing.clear();flight=null;failed=null;intent=null;renderer.dispose();}};
+  return {snapshot:function(){return {target:target,record:copy(base.record),snapshotOnly:base.issues.some(function(issue){return issue.code==='snapshot-only';}),localAnswers:copy(answers()),activeQuestionId:active,unsaved:!!(dirty.size||flight||failed||intent),buffers:renderer.snapshot()};},receive:receive,dispose:function(){if(disposed)return;disposed=true;clearTimer();if(scheduled!==null)clearTimeout(scheduled);dirty.clear();composing.clear();flight=null;failed=null;intent=null;renderer.dispose();}};
 }`; }

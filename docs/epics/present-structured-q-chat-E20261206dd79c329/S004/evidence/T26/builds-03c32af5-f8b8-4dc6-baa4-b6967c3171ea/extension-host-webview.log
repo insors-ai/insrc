@@ -1,0 +1,9 @@
+
+> insrc-vscode@0.5.24 build
+> npm run sync-assets && tsx scripts/sync-manifest-catalog.mjs --check && tsc -p tsconfig.json && tsc -p tsconfig.webview.json
+
+
+> insrc-vscode@0.5.24 sync-assets
+> node ../scripts/sync-client-runtime-assets.mjs vscode
+
+[sync-manifest-catalog] manifest is up to date

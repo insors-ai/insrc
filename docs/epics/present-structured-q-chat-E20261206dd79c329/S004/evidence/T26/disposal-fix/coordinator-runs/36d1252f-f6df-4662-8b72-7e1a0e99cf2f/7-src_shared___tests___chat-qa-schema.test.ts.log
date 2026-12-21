@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: closed request answer and outcome variants enforce structural schema
+ok 1 - closed request answer and outcome variants enforce structural schema
+  ---
+  duration_ms: 4.164468
+  type: 'test'
+  ...
+# Subtest: strict public types and JSON Schema share the same wire properties
+ok 2 - strict public types and JSON Schema share the same wire properties
+  ---
+  duration_ms: 789.318105
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1048.307631

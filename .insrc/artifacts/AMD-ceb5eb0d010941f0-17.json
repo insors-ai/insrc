@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-b251b291-c3c2-4bf1-be66-a3d64d78230f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T05:53:56.448Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d64ecf3f22a5f2f11255ba932b2be8c61633239989a802791bf18d884e99093d",
+        "at": "2026-12-07T05:53:56.448Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:25:46.038Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved AMD-ceb5eb0d010941f0-17 in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-17",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldRemove",
+      "contractId": "sc9",
+      "fieldName": "toolVersionKey",
+      "breaking": true,
+      "migrationCue": "The remedy becomes { kind: 'approve-patterns'; languageId }. An approval belongs to the registered repository and the language (decision 47), so no tool version is named. Nothing is built against the earlier shape."
+    },
+    "rationale": "An approval is given per repository and language and records the files accepted, so the stop decision cannot and need not name a tool version in its approve-patterns remedy. The sixth design already assumes the shorter shape.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796622556133-9e3mnc",
+      "storyId": "s12",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-07T05:53:56.443Z"
+  },
+  "citations": []
+}

@@ -1,0 +1,9 @@
+# Vibe live checks, 2026-12-12T18:47:39+05:30, vibe 3.2.3
+== zai-glm-5-3 low rc=0 reply=OK
+active_model="active_model": "zai-glm-5-3" outcome="outcome": "finished"
+== zai-glm-5-3 high rc=0 reply=OK
+active_model="active_model": "zai-glm-5-3" outcome="outcome": "finished"
+== zai-glm-5-3 max rc=0 reply=OK
+active_model="active_model": "zai-glm-5-3" outcome="outcome": "finished"
+== mistral-large-4-0 medium rc=0 reply=OK
+active_model="active_model": "mistral-large-4-0" outcome="outcome": "finished"

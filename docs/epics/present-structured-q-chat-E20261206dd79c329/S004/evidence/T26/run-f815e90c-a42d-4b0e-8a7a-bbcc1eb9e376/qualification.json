@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "story": "dd79c32976299859/s4",
+  "task": "t26",
+  "runId": "f815e90c-a42d-4b0e-8a7a-bbcc1eb9e376",
+  "workspace": ".insrc/tmp/test-harness/runs/f815e90c-a42d-4b0e-8a7a-bbcc1eb9e376",
+  "finishedAt": "2026-12-12T21:28:03.382Z",
+  "result": "fail",
+  "failure": {
+    "code": "ERR_ASSERTION",
+    "message": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts\n\n1 !== 0\n",
+    "stack": "AssertionError [ERR_ASSERTION]: vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts\n\n1 !== 0\n\n    at verifyReport (file:///home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/qualify-s004.mjs:48:43)\n    at file:///home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/qualify-s004.mjs:84:65\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async withRun (file:///home/subho/work/dev/insors/insrc/scripts/test-harness/process.mjs:103:17)\n    at async qualify (file:///home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/qualify-s004.mjs:82:3)\n    at async file:///home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/qualify-s004.mjs:102:63"
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "sourceScope": "Exact frozen working-tree input fingerprint plus explicit source hashes; unrelated dirty files are not committed by this task.",
+  "testMode": "Canonical owned coordinator; serial actual native providers; only legacy chat-panel uses forced exit; all other cases finish naturally.",
+  "limitations": [
+    "No installed VS Code GUI, physical power-loss, universal-machine performance, builtin tool allowlist or remote exactly-once guarantee.",
+    "Production authoring stays disabled; fresh human S004 BUILD approval and a separate reviewed host activation/install change are required.",
+    "Native denial proves independent CLI policy, not consumption of host-sent Deny where the provider already ended the turn.",
+    "Negative/permission-only native records remain blocked with explicit roles; only complete outcome records qualify that positive behavior."
+  ]
+}

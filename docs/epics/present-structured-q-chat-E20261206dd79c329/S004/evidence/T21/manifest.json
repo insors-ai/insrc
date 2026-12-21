@@ -1,0 +1,102 @@
+{
+  "coordinatorRun": "23c0fabb-5675-41a5-81e9-5e9cf7378a15",
+  "provider": "claude",
+  "binary": {
+    "path": "/home/subho/.local/share/claude/versions/2.1.345",
+    "sha256": "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6",
+    "version": "2.1.345 (Claude Code)"
+  },
+  "nativeProductionAdapterLaunches": 31,
+  "verifiedNativeClosures": 31,
+  "sourceCount": 199,
+  "evidenceRoots": [
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-ccbbcab7-26d8-4e40-befb-b5214ed7aded",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b"
+  ],
+  "harnessRegressionRoots": [
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-25a95cd5-2e66-478d-88b1-409991531116"
+  ],
+  "roles": {
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-ccbbcab7-26d8-4e40-befb-b5214ed7aded/cancelled.json": {
+      "role": "outcome-and-second-group",
+      "status": "complete",
+      "expectedNegativeEvidence": false
+    },
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-ccbbcab7-26d8-4e40-befb-b5214ed7aded/rejected.json": {
+      "role": "outcome-and-second-group",
+      "status": "complete",
+      "expectedNegativeEvidence": false
+    },
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-ccbbcab7-26d8-4e40-befb-b5214ed7aded/submitted.json": {
+      "role": "outcome-and-second-group",
+      "status": "complete",
+      "expectedNegativeEvidence": false
+    },
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/cancel-request.json": {
+      "role": "pending-request-cancellation",
+      "status": "complete",
+      "expectedNegativeEvidence": false
+    },
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/independent-permission.json": {
+      "role": "independent-native-permission-denial",
+      "status": "blocked",
+      "expectedNegativeEvidence": true
+    },
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/restart-session.json": {
+      "role": "controlled-stop-recovery",
+      "status": "blocked",
+      "expectedNegativeEvidence": true
+    },
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/retry-delivery.json": {
+      "role": "controlled-stop-recovery",
+      "status": "blocked",
+      "expectedNegativeEvidence": true
+    },
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/skip-delivery.json": {
+      "role": "controlled-stop-recovery",
+      "status": "blocked",
+      "expectedNegativeEvidence": true
+    }
+  },
+  "allRequiredTestsPassed": true,
+  "actualNative": true,
+  "remoteExactlyOnceClaim": false,
+  "installedVsCodeActivation": false,
+  "qualifiedScope": "actual Claude mixed/UTF8 groups, terminal outcomes, FIFO/correction, second group, explicit recovery and independent native denial; final full-story readiness/freeze remains outstanding",
+  "sha256": {
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-ccbbcab7-26d8-4e40-befb-b5214ed7aded/cancelled.json": "04d34708a59c2fb38bbddd4ee0be091f0fdcc443f23bacdeceb4cb40110968cb",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-ccbbcab7-26d8-4e40-befb-b5214ed7aded/rejected.json": "98cceaf16d5bbb1f621801c6a806fc7c3ab5b98943b0a904ff2f699b9efa5e5d",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-ccbbcab7-26d8-4e40-befb-b5214ed7aded/submitted.json": "76d0733cac7ea9b0508a5e641254360849797a0ef6de7d931d49b3a7049dfd9f",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/cancel-request.json": "f9dd575d52dd7a247b55068753821ce6efe9a57d97175c92f9eac1c35c0556f9",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/independent-permission.json": "3d7102c379841cb8119b5c921e0d99cfd4c7235428fd88ccd98e803cb98a2b47",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/restart-session.json": "70b9cec8249be931a0e8c04f030421f727524429e62aa89e42e176fceb76e44a",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/retry-delivery.json": "b812c13913ad78e7f4c15ab8cd765ef1ef643d0860f4b8d5df575760b25ed2c4",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/run-e94f858a-0dc8-4e89-9f5d-4897cd62be7b/skip-delivery.json": "1d062e5f321ba1549ba7d488da439a935f21305030b1f03fedcac663ce834e5a",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/cancelled.json": "f731975470f7dc41c94846009abbd768567ec63a3d4e3dcccd49959748410e98",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/restart-session.json": "33cad996f09566e82225f7fd06310c7f95256c2d776b19c5be4a107a10c4a091",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/negative-QUOTA.json": "fb1304e2b3bdc2f07d64fccaa79f9c3cec66d606017adc75433900327d66073e",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/negative-DONE_FALSE.json": "095527fdfe748820511bb9822b749d1abd20ed50b1fa3e5bc4ef7f9b1bd229fb",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/rejected.json": "05b6f9d1c672b8af840f7861179223a2c81d11f443870526f985e6ccb69d347f",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/cancel-request.json": "b04276ac5e97f9dcc4ff3dd3234f7228de7bc726a07b2baf5e332eebed6759f5",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/submitted-concurrent.json": "bfd69ee93f126fff8a4f3856549c154c124f5140158dd3afe241fa282d6f2dd6",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/negative-CAPABILITY.json": "317a260411c45c4b68a54ec757bccb6acdda1bb96a80e29e716e12570b91c902",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/submitted.json": "5a20d1078d5024b7545acf553dfee7f7f7c0a6b1e041ba8573b29d36cbcdcf63",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/negative-incomplete.json": "ab578479f20836229b92e0235e848445d4b29b10a4c7fce216c3f3d4f38fce19",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/missing-binary.json": "5d626e175c0406137221369ade0cd13f41858d1346bcccdbb0bc4b9d635e33f6",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/negative-AUTH.json": "4bb8f991df9dbaf77f141789d81240cfbeda2133b1b0dfc7c83cde559803dbc2",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/negative-NO_QA.json": "b99b72835edf8939d2d8b450446f89675f442134493acf3ddb9dec91a6b2aa4d",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/cancelled-concurrent.json": "6ee6d8f78b376528211d5ed3a9c667d77b6d915358554ec141a404be40264b8b",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/retry-delivery.json": "fa6b9ab1e60ff3f2f6dc9e32500e9cb27dbc9bfbdf0985684f566b2196c51a9f",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/opt-in-blocked.json": "1dc6fd06f9aa3e90e1a60cb91e68a586d1409bfb5f2a66fd3faa12e10429fd9e",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/skip-delivery.json": "a08c785d9b933acf39ed39f8a2c710f714d70077f0a9f69ebafbec83be8d088f",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-0fdd73fa-3353-43c0-8c42-ba342e78b155/rejected-concurrent.json": "0649697cfe3dddfd4b3aa45b08b7a43aa33507a38b311f54b53841d06a056ca0",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-25a95cd5-2e66-478d-88b1-409991531116/timeout-concurrent.json": "09d754a0355c74736892c26f0b2db824243de91e3e98968e0d07c3e9e4533463",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-25a95cd5-2e66-478d-88b1-409991531116/after-positive-closure.json": "527568369bfb4fb83bb068fe18065dfe72ededbe32fa76d99d78067ae3438731",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T20/run-25a95cd5-2e66-478d-88b1-409991531116/observer-timeout.json": "e7f6176cd802cb39b76f1d8e0114ca5c9249bf8bc3e96c3ceb6768805d114d83",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/namespace-closure-1.json": "e0385f6f37f02deaf8703aa777ca1e3ece49911a6c62096a903c5dced1a018ba",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/namespace-closure-2.json": "71f02a8c24c2ec9392c7cfef830adab32547f25a9d271f28cc16e40295d3292e",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/namespace-closure-3.json": "7110eef462372f5317905a8897645fb81216d0800e0290ddb840d46701be0b0d",
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T21/namespace-closure-4.json": "ae44d9392d97f0339fcca417c05f4ed7ea9dfdf7badef5083f12936e68fce0d1"
+  }
+}

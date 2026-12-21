@@ -67,7 +67,46 @@ function component(input: unknown): unknown {
 }
 
 /** Request, draft answers and response have independent sc1 budgets. The wrapper has none of them. */
+/** Bounded deterministic record facts, keyed by scope/version/identity AND the
+ * complete canonical descriptor-safe snapshot. This never caches a session's
+ * aggregate uniqueness/audit checks or any physical/ownership proof. */
+const recordFacts = new Map<string, { text: string; bytes: number }>();
+let recordFactBytes = 0;
 export function readQaRecord(input: unknown, scope: QaSessionScope, version: 1 | 2 = 1): QaRecord | undefined {
+  try {
+    const observedScope = { repoKey: scope.repoKey, sessionId: scope.sessionId };
+    if (typeof observedScope.repoKey !== 'string' || typeof observedScope.sessionId !== 'string') return undefined;
+    const reader = version === 2 ? 2 : 1;
+    const raw = fields(input, ['identity', 'request', 'revision', 'phase', 'draft'], ['terminal', 'delivery']);
+    if (!raw) return undefined;
+    const encoded = qaCanonicalJson(raw, true, 4 * 1024 * 1024);
+    if (!encoded.ok) return readQaRecordUncached(raw, observedScope, reader);
+    // Snapshot is private and contains exactly the previously validated bytes.
+    const snapshot = JSON.parse(encoded.value) as QaRecord;
+    const key = JSON.stringify([observedScope.repoKey, observedScope.sessionId, reader, snapshot.identity]);
+    const entry = recordFacts.get(key);
+    if (entry?.text === encoded.value) {
+      recordFacts.delete(key); recordFacts.set(key, entry);
+      return { identity: snapshot.identity, request: snapshot.request, revision: snapshot.revision,
+        phase: snapshot.phase, draft: { answers: snapshot.draft.answers, activeQuestionId: snapshot.draft.activeQuestionId },
+        ...(snapshot.terminal ? { terminal: { resolutionId: snapshot.terminal.resolutionId, at: snapshot.terminal.at, response: snapshot.terminal.response } } : {}),
+        ...(snapshot.delivery ? { delivery: snapshot.delivery } : {}) };
+    }
+    const record = readQaRecordUncached(snapshot, observedScope, reader);
+    if (!record) return undefined;
+    const bytes = Buffer.byteLength(encoded.value);
+    if (entry) { recordFactBytes -= entry.bytes; recordFacts.delete(key); }
+    if (bytes <= 2 * 1024 * 1024) {
+      recordFacts.set(key, { text: encoded.value, bytes }); recordFactBytes += bytes;
+      while (recordFacts.size > 256 || recordFactBytes > 8 * 1024 * 1024) {
+        const first = recordFacts.keys().next().value; if (first === undefined) break;
+        recordFactBytes -= recordFacts.get(first)!.bytes; recordFacts.delete(first);
+      }
+    }
+    return record;
+  } catch { return undefined; }
+}
+function readQaRecordUncached(input: unknown, scope: QaSessionScope, version: 1 | 2): QaRecord | undefined {
   try {
     const f = fields(input, ['identity', 'request', 'revision', 'phase', 'draft'], ['terminal', 'delivery']);
     const draft = fields(f?.['draft'], ['answers', 'activeQuestionId']);

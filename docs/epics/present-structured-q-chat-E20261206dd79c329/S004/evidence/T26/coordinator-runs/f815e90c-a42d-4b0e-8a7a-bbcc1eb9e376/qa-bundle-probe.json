@@ -1,0 +1,13 @@
+{
+  "result": "pass",
+  "widgetInputs": [
+    "vscode-plugin/src/chat/qa-widget-renderer.ts",
+    "vscode-plugin/src/chat/qa-widget-client.ts"
+  ],
+  "widgetHash": "bcc1b3add82a7539cd925136b8f500bcebadbc83f045527dbcd138546a79903f",
+  "historyInputs": [
+    "vscode-plugin/src/chat/qa-history-key.ts"
+  ],
+  "historyHash": "07fa8017350043b4bf9f520a03d48e0d4429d829536f50e7d6e18728ca353992",
+  "extensionOutputFingerprint": "22708013215b0ba7d53ee2ae7113ac37bbbec1bee9fe90e9fcd826d8f5d81abf"
+}

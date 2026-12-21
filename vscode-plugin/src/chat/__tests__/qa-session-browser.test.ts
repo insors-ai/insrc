@@ -6,7 +6,7 @@ import { qaBrowserFixture, until, click, key } from './qa-widget-browser-fixture
 import { nodeSessionFilesFs } from '../session-file-store.js';
 import type { SessionFilesFs } from '../session-file-store.js';
 const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
-const root='docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence';
+const root=process.env['INSRC_QA_S003_EVIDENCE_DIR']??'docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence';
 const textRequest={version:1 as const,id:'Disk',title:'Disk questions',questions:[{id:'a',title:'A',prompt:'Type',required:true,type:'text' as const},{id:'b',title:'B',prompt:'Optional',required:false,type:'text' as const}]};
 const saved=async(f:Awaited<ReturnType<typeof qaBrowserFixture>>)=>until(async()=>await f.evaluate('document.querySelector(".insrc-qa .qa-status")?.textContent.includes("Saved in this session")'),'durable browser acknowledgement');
 async function loadHistory(f:Awaited<ReturnType<typeof qaBrowserFixture>>){

@@ -502,7 +502,7 @@ const codexMcp = (over: Record<string, unknown>) => ({
   result: null, error: null, status: 'completed', ...over,
 });
 
-test('the pinned real Codex capture maps to exactly one tool-call event with present set to the declared documents, from the completed mcp_tool_call item and not the started one', async () => {
+test('the pinned real Codex capture maps to exactly one tool-call event with present set to the declared documents, though the CLI reports the mcp_tool_call on both its started and completed items', async () => {
   // A real `codex exec --json` run (codex-cli 0.162.1) that called an MCP tool named insrc_present.
   const lines = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'codex-mcp-tool-call.jsonl'), 'utf8')
     .split('\n')

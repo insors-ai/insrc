@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-acd65302-ae43-4685-a814-b3d520255bc9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.847Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Route host stores through verified generations",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ea29a98a74549c8a1a6c15d676362be6476ca26d217071b8a1b09928d6342383",
+        "at": "2026-12-20T08:48:57.852Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.854Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Route host stores through verified generations",
+    "summary": "Compose native pointer/receipt selection into extension queue/session/attachment/lock roots; guard restoration and new writers before provider association; retain safe ordinary legacy defaults before migration.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "One active generation per repo across profiles; ownership registration precedes writes and retired archives cannot become active merged stores.",
+      "Invalid/missing generation keeps drafts/composer/recovery usable with actionable status and no provider dispatch escape.",
+      "Profile visibility, committed-prefix checks, immutable decisions and independent tool/workflow permissions survive restoration.",
+      "Existing supported born/registered schema4 queues and unmigrated schema3 defaults retain original native verification behavior; no automatic generation downgrade."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Host routes only verified generation roots with profile isolation"
+      },
+      {
+        "level": "integration",
+        "name": "Legacy defaults born schema4 and retired-source refusal remain compatible"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

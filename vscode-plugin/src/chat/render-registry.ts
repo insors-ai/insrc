@@ -25,6 +25,7 @@
 import type { TranscriptEntry } from './session-store.js';
 import type { TurnEvent } from './stream-events.js';
 import { qaHistoryKey, qaHistoryKeySource } from './qa-history-key.js';
+import { qaRecoveryUiSource } from './qa-recovery-ui.js';
 import { qaWidgetClientSource } from './qa-widget-client.js';
 import { MARKER_CLASS } from './markers.js';
 import { COLLAPSED_LINES } from './diff-sections.js';
@@ -279,6 +280,11 @@ export const RENDER_REGISTRY_STYLE =
   // ISSUE-1163888072faa9f2: a tool row with its result attached stacks command / separator / output.
   // Doubled class so it outranks chat-panel's `.insrc-toolrow` rule, which is emitted AFTER this style.
   `.insrc-toolrow.insrc-toolrow--result{flex-direction:column;align-items:stretch;gap:0;}` +
+  // ISSUE-516707441b5dc636: a live tool row's running label (elapsed time ticks in the webview),
+  // replaced by the final duration when its result pairs, or 'no result' when the turn ends first.
+  `.insrc-toolrow__status{flex:0 0 auto;margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap;}` +
+  `.insrc-toolrow__status--running{color:var(--accent);}` +
+  `.insrc-toolrow.insrc-toolrow--result .insrc-toolrow__status{margin-left:0;padding:2px 0;}` +
   // S004: the in-chat permission-approval card (k6 i). Icon-only approve/deny buttons
   // (▹ green ✓ / red ✗); the whole card is bordered to read as an action, not prose.
   `.insrc-approval{border:1px solid var(--warn-border);border-radius:10px;background:var(--warn-bg);padding:11px 13px;margin:2px 0;display:flex;flex-direction:column;gap:9px;}` +
@@ -351,15 +357,20 @@ export function renderRegistryWebviewSource(options: { qa?: boolean } = {}): str
   return (
     `function(document,line){` +
     `var qaKey=(${qaHistoryKeySource()});` +
-    (options.qa ? `var qaEntries=new Map(),qaNoticeNode=null;var qaFactory=(${qaWidgetClientSource()});
-function qaAnchor(key){var e=qaEntries.get(key);if(e)return e;var node=line('Question history is not available in this view.','insrc-qa-anchor');e={node:node,client:null,revision:-1};qaEntries.set(key,e);return e;}
-function qaReset(){qaEntries.forEach(function(e){if(e.client)e.client.dispose();e.node.remove();});qaEntries.clear();if(qaNoticeNode)qaNoticeNode.remove();qaNoticeNode=null;}
+    (options.qa ? `var qaEntries=new Map(),qaNoticeNode=null,qaSource=null,qaSourceNode=null,qaUiOptions={};var qaFactory=(${qaWidgetClientSource()}),qaRecoveryFactory=(${qaRecoveryUiSource()});
+function qaAnchor(key){var e=qaEntries.get(key);if(e)return e;var node=line('Question history is not available in this view.','insrc-qa-anchor');e={node:node,client:null,recovery:null,revision:-1};qaEntries.set(key,e);return e;}
+function qaReset(){qaEntries.forEach(function(e){if(e.client)e.client.dispose();if(e.recovery)e.recovery.dispose();e.node.remove();});qaEntries.clear();if(qaNoticeNode)qaNoticeNode.remove();qaNoticeNode=null;if(qaSource)qaSource.dispose();qaSource=null;if(qaSourceNode)qaSourceNode.remove();qaSourceNode=null;}
+function qaOptions(value){qaUiOptions=value||{};}
+function qaRestoreSource(target,post){var saved=typeof qaUiOptions.retained==='function'?qaUiOptions.retained():qaUiOptions.retained;if(saved&&saved.text&&target.repoKey)qaSourceMessage({target:target},post);}
+function qaSnapshot(){return Array.from(qaEntries.values()).map(function(e){return e.client&&e.client.snapshot();}).filter(Boolean);}
+function qaSourceMessage(message,post){if(message.type==='qa-transfer-operations'&&!message.operations.length&&!qaSource)return;if(!qaSource){qaSourceNode=line('','insrc-qa-source');qaSourceNode.__qaPending=true;qaSource=qaRecoveryFactory(document,qaSourceNode,{target:message.target},post,qaUiOptions);}qaSource.receive(message);}
 function qaNotice(text){if(typeof text!=='string'||!text||text.length>512)return;if(!qaNoticeNode)qaNoticeNode=line('','insrc-qa-notice');qaNoticeNode.textContent=text;}
 function qaMessage(message,post){var target=message.type==='qa-state'?message.projection.target:message.target,key=qaKey(target),e=key&&qaEntries.get(key);if(!key)return;
-if(message.type==='qa-state'){var p=message.projection;if(e&&p.record.revision<e.revision)return;e=e||qaAnchor(key);e.revision=p.record.revision;e.node.__qaPending=p.record.phase==='pending'||p.record.phase==='preparing';
-if(!e.client){e.node.textContent='';e.client=qaFactory(document,e.node,p,post);}else e.client.receive(message);
-}else if(e&&e.client)e.client.receive(message);}
-function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.node)>=0){if(e.client)e.client.dispose();qaEntries.delete(key);}});}` : '') +
+if(message.type==='qa-state'){var p=message.projection;if(e&&p.record.revision<e.revision)return;e=e||qaAnchor(key);e.revision=p.record.revision;e.node.__qaPending=p.record.phase==='pending'||p.record.phase==='preparing'||!!(p.record.delivery&&['completed','skipped'].indexOf(p.record.delivery.state)<0);
+if(!e.client){e.node.textContent='';e.client=qaFactory(document,e.node,p,post);e.recovery=qaRecoveryFactory(document,e.node,p,post,Object.assign({},qaUiOptions,{openTransfer:function(){qaSourceMessage({target:p.target},post);qaSource.startTransfer();}}));var retained=typeof qaUiOptions.retained==='function'?qaUiOptions.retained():qaUiOptions.retained;if(retained&&retained.text&&!qaSource)qaSourceMessage({target:p.target},post);}else{e.client.receive(message);if(e.recovery)e.recovery.receive(message);}
+}else if(e&&e.client){e.client.receive(message);if(e.recovery)e.recovery.receive(message);}}
+function qaRecoveryMessage(message,post){if(message.type==='qa-recovery-state'){var e=qaEntries.get(qaKey(message.target));if(e&&e.recovery){if(message.recovery.status!=='available')e.node.__qaPending=true;e.recovery.receive(message);}}else if(message.type==='qa-preserve-text-state'){qaEntries.forEach(function(e){if(e.recovery)e.recovery.receive(message);});if(qaSource)qaSource.receive(message);}else qaSourceMessage(message,post);}
+function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.node)>=0){if(e.client)e.client.dispose();if(e.recovery)e.recovery.dispose();qaEntries.delete(key);}});}` : '') +
     `var REG={};` +
     `function register(kind,fn){REG[kind]={render:fn};}` +
     `function collapsible(el,opts){` +
@@ -550,7 +561,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // ISSUE-1163888072faa9f2: a turn's done/error marker (live or replayed) settles its tool rows, so a
     // call that never got a result can't absorb a later turn's result.
     `register('fallback',function(vm){var cc=vm&&vm.cssClass;` +
-    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)})PEND=[];` +
+    `if(cc===${JSON.stringify(MARKER_CLASS.done)}||cc===${JSON.stringify(MARKER_CLASS.error)}){if(!(vm&&vm.info)){PEND=[];endAllRuns();}}` +
     `return line(vm&&vm.text!=null?vm.text:'',cc);});` +
     // t4 renderers. user/assistant-text render the plain text through line() (the S003 story
     // adds role differentiation + collapse-by-default via the collapsible primitive). The
@@ -560,7 +571,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // content-type widgets by passing an inner node to msgRow.
     // ISSUE-1163888072faa9f2: a user row opens a new turn — settle any tool rows left pending (a
     // cancelled turn persists no done/error marker), so a replay never attaches across turns.
-    `register('user',function(vm,host){PEND=[];return msgRow(vm,host,'user');});` +
+    `register('user',function(vm,host){PEND=[];endAllRuns();return msgRow(vm,host,'user');});` +
     `register('assistant-text',function(vm,host){return msgRow(vm,host,'assistant',renderAssistantMd(vm&&vm.text));});` +
     // S001 (bugfix): tool-call surfaces the REAL command in the mock's bordered `.toolrow` under a
     // '\\u25b8 tool' role label, with a green `$` prompt (k5 ac3). textContent (k1).
@@ -568,6 +579,39 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // chevron; the row node itself is never a collapse wrapper. Each row is queued in PEND so its
     // tool-result attaches to it instead of drawing a second row that repeats the command.
     `var PEND=[];` +
+    // ISSUE-516707441b5dc636: running live tool rows. One shared 1-second interval repaints every
+    // running row's elapsed time and stops when none runs. Only a row drawn from a live turn-event
+    // (vm.meta.live) runs; a restored or paged row never does.
+    `var LIVE_RUNS=[],LIVE_TICK=null;` +
+    `function fmtDur(ms){var s=Math.max(0,Math.floor(ms/1000));var m=Math.floor(s/60);s=s%60;return m+':'+(s<10?'0':'')+s;}` +
+    `function paintRun(r){r.chip.textContent=(r.bg?'\\u25cc background \\u00b7 running \\u00b7 ':'\\u25cf running \\u00b7 ')+fmtDur(Date.now()-r.t0)+(r.desc?' \\u00b7 '+r.desc:'');}` +
+    `function stopTick(){if(LIVE_TICK!==null){clearInterval(LIVE_TICK);LIVE_TICK=null;}}` +
+    `function tickRuns(){if(LIVE_RUNS.length===0){stopTick();return;}for(var i=0;i<LIVE_RUNS.length;i++)paintRun(LIVE_RUNS[i]);}` +
+    `function endText(r,how){var t=fmtDur(Date.now()-r.t0);` +
+    `if(how==='done')return r.bg?'\\u2713 background done \\u00b7 '+t:'\\u2713 took '+t;` +
+    `if(how==='failed')return (r.bg?'\\u2715 background failed \\u00b7 ':'\\u2715 failed \\u00b7 ')+t;` +
+    `if(how==='stopped')return (r.bg?'\\u25cb background stopped \\u00b7 ':'\\u25cb stopped \\u00b7 ')+t;` +
+    `return r.bg?'\\u25cc background \\u00b7 still running when the turn ended \\u00b7 '+t:'\\u25cb no result \\u00b7 '+t;}` +
+    `function endRun(r,how){var i=LIVE_RUNS.indexOf(r);if(i<0)return;LIVE_RUNS.splice(i,1);` +
+    `r.chip.className='insrc-toolrow__status insrc-toolrow__status--'+how;r.chip.textContent=endText(r,how);if(LIVE_RUNS.length===0)stopTick();}` +
+    `function endAllRuns(){var all=LIVE_RUNS.slice();for(var i=0;i<all.length;i++)endRun(all[i],'ended');}` +
+    `function runChip(box,r){var chip=document.createElement('span');chip.className='insrc-toolrow__status insrc-toolrow__status--running';box.appendChild(chip);r.chip=chip;` +
+    `LIVE_RUNS.push(r);if(LIVE_RUNS.length>32)endRun(LIVE_RUNS[0],'ended');paintRun(r);if(LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);return r;}` +
+    // ISSUE-516707441b5dc636: recent live rows by call id (bounded), kept after pairing so a
+    // background task's later progress, even in a later turn, still reaches its row.
+    `var CALLS={},CALL_IDS=[];` +
+    `function startRun(wrap,box,cid){var r=runChip(box,{wrap:wrap,box:box,t0:Date.now(),desc:''});` +
+    `if(cid!==''){if(!CALLS[cid])CALL_IDS.push(cid);CALLS[cid]=r;if(CALL_IDS.length>64)delete CALLS[CALL_IDS.shift()];}return r;}` +
+    `function toolProgress(ev){if(!ev||typeof ev.callId!=='string')return;var r=CALLS[ev.callId];if(!r)return;` +
+    `var end=ev.state==='completed'?'done':ev.state;` +
+    `if(ev.background===true||r.bgRun){var b=r.bgRun;` +
+    `if(ev.state==='running'){if(!b||LIVE_RUNS.indexOf(b)<0){b=runChip(r.box,{wrap:r.wrap,box:r.box,t0:Date.now(),desc:'',bg:true});r.bgRun=b;}` +
+    `if(ev.description)b.desc=ev.description;if(typeof ev.elapsedMs==='number'&&ev.elapsedMs>=0)b.t0=Date.now()-ev.elapsedMs;paintRun(b);}` +
+    `else if(b){if(LIVE_RUNS.indexOf(b)<0)LIVE_RUNS.push(b);endRun(b,end);}return;}` +
+    // A row already paired or ended is never reopened by a foreground progress event.
+    `if(LIVE_RUNS.indexOf(r)<0)return;` +
+    `if(ev.state==='running'){if(ev.description)r.desc=ev.description;if(typeof ev.elapsedMs==='number'&&ev.elapsedMs>=0)r.t0=Date.now()-ev.elapsedMs;paintRun(r);}` +
+    `else endRun(r,end);}` +
     `function toolCmd(raw,host){` +
     `var cmd=document.createElement('span');cmd.className='insrc-toolrow__cmd';` +
     `var p=document.createElement('span');p.className='insrc-toolrow__prompt';p.textContent='$';cmd.appendChild(p);` +
@@ -580,7 +624,8 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `var box=document.createElement('div');box.className='insrc-toolrow';` +
     `var head=toolCmd(raw,host);box.appendChild(head);wrap.appendChild(box);` +
     `var cid=vm&&vm.meta&&vm.meta.callId!=null?String(vm.meta.callId):'';` +
-    `PEND.push({wrap:wrap,box:box,head:head,cmd:raw,id:cid});if(PEND.length>32)PEND.shift();return wrap;}` +
+    `var run=vm&&vm.meta&&vm.meta.live===true?startRun(wrap,box,cid):null;` +
+    `PEND.push({wrap:wrap,box:box,head:head,cmd:raw,id:cid,run:run});if(PEND.length>32)PEND.shift();return wrap;}` +
     `register('tool-command',function(vm,host){return toolRow(vm,host);});` +
     // S003 t4: tool results + inline diffs collapse to their caption header via the SAME sc1
     // chevron primitive (k6 c). A caption line stays visible; the body is default-collapsed.
@@ -608,7 +653,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `var cmd=meta.command!=null?String(meta.command):'';` +
     `var output=meta.output!=null?String(meta.output):'';` +
     `var pend=takePending(cmd,meta.callId!=null?String(meta.callId):'');` +
-    `if(pend){pend.box.className='insrc-toolrow insrc-toolrow--result';` +
+    `if(pend){if(pend.run)endRun(pend.run,'done');pend.box.className='insrc-toolrow insrc-toolrow--result';` +
     // A replayed row is labelled by tool name; show the real command once the result carries it.
     `if(cmd!==''&&cmd!==pend.cmd){pend.box.removeChild(pend.head);pend.box.appendChild(toolCmd(cmd,host));}` +
     `var ps=document.createElement('div');ps.className='insrc-toolresult__sep';pend.box.appendChild(ps);` +
@@ -789,15 +834,15 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // session-restored, so the fresh replay re-keys from an empty map.
     `var KEYS={};` +
     `function appendKeyed(vm,key){if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
-    `function resetKeys(){KEYS={};PEND=[];APOS={};DIFFS={};}` +
+    `function resetKeys(){KEYS={};PEND=[];APOS={};DIFFS={};LIVE_RUNS=[];CALLS={};CALL_IDS=[];stopTick();}` +
     // Story E20261012ddc4ede1:S001: the registry's part in paging the transcript. A row trimmed
     // from the view must render again when its page is reloaded, so its key is forgotten; an older
     // page renders with its own (empty) pending-tool list, so it never captures or loses a live
     // tool row; and a pending tool row whose node was trimmed is dropped, so a later result
     // renders as its own row instead of inside a node that is no longer shown.
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
-    `function withIsolatedPending(fn){var live=PEND;PEND=[];try{return fn();}finally{PEND=live;}}` +
-    `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
-    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice' : '') + `};}`
+    `function withIsolatedPending(fn){var live=PEND,runs=LIVE_RUNS;PEND=[];LIVE_RUNS=[];try{return fn();}finally{PEND=live;LIVE_RUNS=runs;if(LIVE_RUNS.length>0&&LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);}}` +
+    `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});LIVE_RUNS=LIVE_RUNS.filter(function(r){return nodes.indexOf(r.wrap)<0;});for(var c in CALLS){if(nodes.indexOf(CALLS[c].wrap)>=0)delete CALLS[c];}for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
+    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,toolProgress:toolProgress,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
   );
 }

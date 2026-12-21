@@ -1,0 +1,42 @@
+TAP version 13
+# (node:1187872) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers
+ok 1 - protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers
+  ---
+  duration_ms: 536.490246
+  type: 'test'
+  ...
+# Subtest: Q&A cutover refuses unproven old hosts and native processes
+ok 2 - Q&A cutover refuses unproven old hosts and native processes
+  ---
+  duration_ms: 571.194554
+  type: 'test'
+  ...
+# Subtest: schema4 lease constraints and no-child proof do not infer missing receipt safety
+ok 3 - schema4 lease constraints and no-child proof do not infer missing receipt safety
+  ---
+  duration_ms: 502.194316
+  type: 'test'
+  ...
+# Subtest: Q&A cutover rejects backup races and verifies complete persisted fencing
+ok 4 - Q&A cutover rejects backup races and verifies complete persisted fencing
+  ---
+  duration_ms: 488.736312
+  type: 'test'
+  ...
+# Subtest: schema4 interruption preserves schema3 and retained backup without downgrade repair
+ok 5 - schema4 interruption preserves schema3 and retained backup without downgrade repair
+  ---
+  duration_ms: 481.411373
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3027.323731

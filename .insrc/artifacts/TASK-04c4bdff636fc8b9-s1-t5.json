@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9cc7ee13-c5d9-40ed-b026-c142a38e1273",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.808Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Preserve attachment custody and historical references",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2dea8778ecb51d8737966e04987cd61ef3022e4b55099648b59b410e257e996f",
+        "at": "2026-12-20T08:48:57.813Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.815Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Preserve attachment custody and historical references",
+    "summary": "Copy verified blobs into generation-owned attachment storage and implement native exact-reference/content-hash alias resolution for immutable historical rows.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Historical transcript/Q&A bytes remain unchanged; no browser-controlled path resolver is added.",
+      "Fixture attachment reads succeed after source removal, with tampered/missing destination blobs refused.",
+      "Original assets and unresolved alternatives are retained; alias conflicts and outside-root traversal cannot redirect reads."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Generation attachment alias reads survive fixture source removal"
+      },
+      {
+        "level": "unit",
+        "name": "Alias hash tampering traversal and ownership conflicts are refused"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

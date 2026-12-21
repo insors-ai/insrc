@@ -1,0 +1,310 @@
+{
+  "platform": {
+    "node": "v22.22.1",
+    "os": "linux",
+    "kernel": "7.0.0-48-generic",
+    "filesystemType": 61267,
+    "browser": "Google Chrome 158.0.8127.107"
+  },
+  "cases": [
+    {
+      "label": "terminal-submitted",
+      "copyHash": "a65bc181410a26d0570855917bae4ee427666a704774fae4ecfe02184fa8ae53",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "01dbc3a1fd0ffaaf31c1da4383f6910f3d64a862d8021ce3951afdb0463a0dbf",
+      "kind": "submitted",
+      "terminalHash": "71f7afd3f7c4657a8f15b2aa53bfbe8b3ab3270f48b54e0d125ad09b0b10539b",
+      "savedTab": true,
+      "readonly": true
+    },
+    {
+      "label": "terminal-rejected",
+      "copyHash": "f7aaea14755893bac9be0f653081cbbc665331692f6a8bb4ed54a061f0131c8b",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "51588b542afe0827c72d0f38e1069516c2a129cae99ca1f37fe45617e96b947c",
+      "kind": "rejected",
+      "terminalHash": "d9e48972f5447b65e254fcaca8adebb0f922bda76c7cbdd0bc266e9f8de8e97d",
+      "savedTab": true,
+      "readonly": true
+    },
+    {
+      "label": "terminal-cancelled",
+      "copyHash": "87f7f9d1e0764a3bc38c1b154e54dd29804b63f16075ebc4bd5a96166dc57a88",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "eff46271f24d23880406629091bc5a6c78b42a93943bdfde4f83dacb8d152d18",
+      "kind": "cancelled",
+      "terminalHash": "f46ae84200d2c8e921a773c0682e004c3e8407dc490cbf3617dca9d333c8cff6",
+      "savedTab": true,
+      "readonly": true
+    },
+    {
+      "label": "blocked-failed",
+      "copyHash": "179a9707efff3505932262d56a67d0f2c3d7798344a6c47104156cb2192faf0c",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "797ee2c10ad979c11459169edc68b4783cd18908af24447cfd7ebd38bf4325e8",
+      "reason": "failed"
+    },
+    {
+      "label": "blocked-unsupported",
+      "copyHash": "467d04182cc02eed838dab8673088b7133d28c7a35fb369b5c25c8e0d3a880cf",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "95b635ec5ac7c92dd2f2b157a632ebbaf36c81daf173581d6676b2f48dbd63dc",
+      "reason": "unsupported"
+    },
+    {
+      "label": "blocked-delivery-unknown",
+      "copyHash": "27ee446028bd08ce6fdbcfaefe93ab1cfa40cbbc84eecd9e560810cca89eede7",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "f154e610a2eed089937fe3a4983218f6d6b9c05ea5503b9eb8f7d85e7146ec16",
+      "reason": "delivery-unknown"
+    },
+    {
+      "themes": [
+        {
+          "name": "dark",
+          "width": 360,
+          "path": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-f815e90c-a42d-4b0e-8a7a-bbcc1eb9e376/T19/recovery-dark-360.png"
+        },
+        {
+          "name": "light",
+          "width": 1100,
+          "path": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-f815e90c-a42d-4b0e-8a7a-bbcc1eb9e376/T19/recovery-light-1100.png"
+        },
+        {
+          "name": "high-contrast",
+          "width": 1100,
+          "path": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-f815e90c-a42d-4b0e-8a7a-bbcc1eb9e376/T19/recovery-high-contrast-1100.png"
+        }
+      ]
+    },
+    {
+      "label": "control-claimed",
+      "copyHash": "d4749f19c4b5275957035e3e57ed2f77e9ef56347714d0d5a6971023d15e85f2",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "7ce81b623b95a2d03c7923d37941e4d52b004efa4a637b95787df9687075533f",
+      "phase": "claimed",
+      "epoch": "d5b8b6fb-0bb4-4868-ae42-6159c320f3c9"
+    },
+    {
+      "label": "control-checking",
+      "copyHash": "97a9d4d0e81807dc5d13364289cad7375272de9a4c53806adf64d9687058e56e",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "d9f0d049e25cd1bc1d0b81f74105b04c5f753d25dfe6aa618d16ec79e4b27b49",
+      "phase": "checking",
+      "epoch": "1d2e5053-3629-4262-9a07-a89c26379d0d"
+    },
+    {
+      "label": "control-saving",
+      "copyHash": "da41ff860db3d37fb2287789e87a3608eaa5ac009a48acbc7cb4566f3b4a517b",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "06c6853f51319d2fc7866d23935554c3d12d2ab6def99c86b71dba2b572165e1",
+      "phase": "saving",
+      "epoch": "3cfeae65-a04a-45e5-840e-b1db0f0a8762"
+    },
+    {
+      "label": "control-stopping",
+      "copyHash": "e17a3fac0300eacb5ed3f60889cd2e2e8103cc9621120c561dc4f7fab081fb99",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "ca1442216ce464ba365229ebe4db70de1a022a713f49e362bd523b45b91a2fe4",
+      "phase": "stopping",
+      "epoch": "ec5b88e5-70b7-4bfa-a6d8-c0f9735ad8cd"
+    },
+    {
+      "label": "control-unknown",
+      "copyHash": "a0a2415714b6e8c2c236cbf7a4b767b04bade02eb9cd789d498a2f79477c1038",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "a85c88fc911a905289c13ab490845927ba8fcf027bc3d44260d39d79eacbbc8f",
+      "phase": "unknown",
+      "epoch": "6c34eaa6-1231-451f-bd22-a1a395b233f2"
+    },
+    {
+      "label": "control-failed",
+      "copyHash": "eae91cf00b8d948bbb51605876baf5ea43c524ef548f7227853d34bc58f5848c",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "5e101b86dd6e73daf7362f63df2dd164acbdac8df13f78b14a4005e73900a9ab",
+      "phase": "failed",
+      "epoch": "bdcf35f2-1517-40f5-8b0e-f3600029fde4"
+    },
+    {
+      "label": "initializer-unavailable",
+      "copyHash": "8bea58915dd1f41dee658972711bb1bfb7cc549eeff06d0bc795d0e5066f617a",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "7547896ae29f9e133f2c2022315442395b953e594bd783afd7b33252f93b8884",
+      "initializerUnavailable": true,
+      "fixtureAdapterCalls": 1,
+      "actualCliLaunches": 0,
+      "terminalHash": "465911f899480d60a180c130b780e3db273ef1e58fa498757c7ce73fd0b06118"
+    },
+    {
+      "label": "canonical-preparing",
+      "copyHash": "8f31edc7ce2e802bb074880998a6f80ff68ddb5827eaa401843a58db1dec0f81",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "6b4fd23cf1398f286c64c669393631b7b46bc379df0b0116e084321f27c558f3",
+      "phase": "preparing"
+    },
+    {
+      "label": "canonical-blocked",
+      "copyHash": "39cfbcefa008cf953e32dd53d386a0edc5fa487c7b0ecd3a1dfce05cf7434e7d",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "43162a281fbff70ba5032fce0756e689999c1268f8e17601b5500a4d014b0f18",
+      "phase": "blocked"
+    },
+    {
+      "nativeLifetime": {
+        "launchIntentObserved": true,
+        "nativeChildClosed": true,
+        "nativeReceipt": {
+          "pid": 3335,
+          "startedAt": 38684361,
+          "group": true,
+          "cursor": {
+            "sessionId": "chat",
+            "turnId": "qa-outcome-2f5c7d3e-0556-4f99-ab9c-46cc4decd04c",
+            "generation": 1,
+            "offset": 0
+          }
+        },
+        "launches": 1,
+        "exits": 1,
+        "processState": "departed",
+        "scopeHash": "5c425055c6099f2c6bdb53ef3d8a41899a4ccade15e970ccc35df044c33559a5",
+        "delivery": "running",
+        "terminalHash": "f9534883da970a18f887e222a5442b40001c145e9e2e5f3f103e90b9f4f28fa1"
+      },
+      "completed": false
+    },
+    {
+      "nativeLifetime": {
+        "launchIntentObserved": true,
+        "nativeChildClosed": true,
+        "nativeReceipt": {
+          "pid": 3551,
+          "startedAt": 38684427,
+          "group": true,
+          "cursor": {
+            "sessionId": "chat",
+            "turnId": "qa-outcome-b17b4f05-2daa-4a4b-ac37-79fe018b8fcb",
+            "generation": 1,
+            "offset": 0
+          }
+        },
+        "launches": 1,
+        "exits": 1,
+        "processState": "departed",
+        "scopeHash": "eab8b80d40ef147e6db8856a068aec32b193ab684c055468f9cee745a35c7f42",
+        "delivery": "completed",
+        "inputHash": "90975446e806127648c54f0b79780bd20820356088c26ffd030730d3652c4254",
+        "terminalHash": "92afa43713bf0b38a2ac453557a35e240f8fbd2d804c6cab414b99fb1257ce77"
+      },
+      "completed": true
+    },
+    {
+      "queueUnavailable": true,
+      "copy": true,
+      "independentEscape": true,
+      "headHash": "b3ec796d9fc25cea9c386f3d7fa4458437ecc40cb1c6bfca7bb79ac96a59ef8a"
+    },
+    {
+      "invalidProducer": true,
+      "live": false,
+      "actualSourceStop": false,
+      "quarantinedLease": "a00051e9-9ef8-4853-b799-1d80c5ac9f9e",
+      "noCanonicalQuestion": true,
+      "independentEscape": true,
+      "copyHash": "a7924634f95d22e2747d4417d54127ed94dea27a9da3ec5d8cf73f45805c0d40",
+      "headHash": "369d76c8a9f9d72ad584bad76840f53490f77b62f6f7fd4958c21985dc4b56dc"
+    },
+    {
+      "invalidProducer": true,
+      "live": true,
+      "actualSourceStop": true,
+      "quarantinedLease": "38d02110-0163-4f6e-abf8-8721f135fadc",
+      "noCanonicalQuestion": true,
+      "independentEscape": true,
+      "copyHash": "72a52ad2c5f3294b11c10670db415c6f089ab361fffd0c7ce2ec24fb267902f5",
+      "headHash": "eab540ff0fe4e0ff09a7f4e9a0e9fda7c98ab201b22d0804bba37bdefea0a9cc"
+    },
+    {
+      "label": "queue-full",
+      "copyHash": "40051789b3e9d86a47ada453c585ace1275716a98b96fc23622b8e7f428e8309",
+      "composerUsable": true,
+      "nativeQueueRows": 500,
+      "headHash": "db7fa650175d07f3b4403e998e8b48f60181fe0b46b8c60d0fd97994738b49fe",
+      "mode": "full",
+      "refusedTextRetained": true
+    },
+    {
+      "label": "queue-busy",
+      "copyHash": "2ee4d8c45139b8175f0ee43c100bff007a8d40f1c166bb8d0303ae94718d6fb1",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "c2eab21ead78ef652ad335fc7fbfdeec42d2ba6cad79c614bae28d6e6fc82945",
+      "mode": "busy",
+      "refusedTextRetained": true
+    },
+    {
+      "label": "storage-future",
+      "copyHash": "f7d0cb377a63166507d9da2e0a644ad0f0ce3843c24f1292afb62a8a95b7c3c7",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "291868687ca5545d740d75fbe3d4a4cc171b8b310a7c8e161cd7ac7d9fe2fefa",
+      "damage": "future"
+    },
+    {
+      "label": "storage-malformed",
+      "copyHash": "b4788538369cd9fd836370c52beefbfe9458de449118e348a34318df606a5f5b",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "0421f203a37c8fe4bae924e611271e4cc2bd860dea26d33608b25f80ea4af49e",
+      "damage": "malformed"
+    },
+    {
+      "label": "storage-orphan",
+      "copyHash": "5a43db4c9f7e82d91466eb57bd92d2e2a83ce8842bebe47245b9e15b20b63cb0",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "f602f1b790acd57fed335dfb75a8fa7785210f7c6e612f73d8e78ba6507b46ca",
+      "damage": "orphan"
+    },
+    {
+      "label": "storage-prefix",
+      "copyHash": "b3bcc1954d9750f540d9ce3a8570225b5c9e01b5264ac36df38f98529e8c6e4f",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "f3e50573e77b215e58e9d2890e045b8c2088fb7f725197fef9327d5346bc8ec4",
+      "damage": "prefix"
+    },
+    {
+      "label": "write-before",
+      "copyHash": "aa454e119a13ea944c17b15e8b91b6fa5b45e0d385eedfcf26d439b3e21da15e",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "a0ff73041bb78bb1217f7290d492876193f442f859e3f2f985d092b3d2103239",
+      "fault": "before"
+    },
+    {
+      "label": "write-after",
+      "copyHash": "e5d60e7fca9ce8431e61ef087098438dcb73a43ad610add4be758709b9e5dc06",
+      "composerUsable": true,
+      "nativeQueueRows": 1,
+      "headHash": "07babb681ba84bc31a8d22bb0009df516deec36b43810f54a1bfd47577b4d100",
+      "fault": "after"
+    }
+  ],
+  "scope": "Actual Chrome nonce shell, native v2 files and queue4; native process/provider delivery is separately qualified."
+}

@@ -1,0 +1,84 @@
+TAP version 13
+# Subtest: renderUxCompanion: ok → writes the sibling HTML + returns a ux-mock ref (ac1)
+ok 1 - renderUxCompanion: ok → writes the sibling HTML + returns a ux-mock ref (ac1)
+  ---
+  duration_ms: 2.656906
+  type: 'test'
+  ...
+# Subtest: renderUxCompanion: ofSectionId is carried onto the ref when supplied
+ok 2 - renderUxCompanion: ofSectionId is carried onto the ref when supplied
+  ---
+  duration_ms: 0.749021
+  type: 'test'
+  ...
+# Subtest: renderUxCompanion: needs no diagram runtime — it renders with the docgen (Mermaid) assets absent
+ok 3 - renderUxCompanion: needs no diagram runtime — it renders with the docgen (Mermaid) assets absent
+  ---
+  duration_ms: 0.857473
+  type: 'test'
+  ...
+# Subtest: renderUxCompanion: the page inlines only the pan/zoom runtime and references nothing remote
+ok 4 - renderUxCompanion: the page inlines only the pan/zoom runtime and references nothing remote
+  ---
+  duration_ms: 1.177938
+  type: 'test'
+  ...
+# Subtest: renderUxCompanion: DETERMINISM — rendering the same definition twice produces byte-identical files
+ok 5 - renderUxCompanion: DETERMINISM — rendering the same definition twice produces byte-identical files
+  ---
+  duration_ms: 1.785837
+  type: 'test'
+  ...
+# Subtest: renderUxCompanion: the key-elements table accompanies the mock, below it, numbered like its markers
+ok 6 - renderUxCompanion: the key-elements table accompanies the mock, below it, numbered like its markers
+  ---
+  duration_ms: 0.882349
+  type: 'test'
+  ...
+# Subtest: renderUxCompanion: an EMPTY card body still yields an openable page
+ok 7 - renderUxCompanion: an EMPTY card body still yields an openable page
+  ---
+  duration_ms: 0.913176
+  type: 'test'
+  ...
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-companion-niAmq1/ux-mock.html"
+#     [35mrelPath[39m: "ux-mock.html"
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-companion-0Uecqi/ux-mock.html"
+#     [35mrelPath[39m: "ux-mock.html"
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-companion-zj1nfT/ux-mock.html"
+#     [35mrelPath[39m: "ux-mock.html"
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-offline-hpU7yA/ux-mock.html"
+#     [35mrelPath[39m: "ux-mock.html"
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-det-IEVn3e/a.html"
+#     [35mrelPath[39m: "a.html"
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-det-IEVn3e/b.html"
+#     [35mrelPath[39m: "b.html"
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-prose-3UsBxJ/ux-mock.html"
+#     [35mrelPath[39m: "ux-mock.html"
+# [22:11:31] [32mINFO[39m: [36m[artifacts:companion:render] UX mock companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/ux-empty-M0K6ou/ux-mock.html"
+#     [35mrelPath[39m: "ux-mock.html"
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 293.658136

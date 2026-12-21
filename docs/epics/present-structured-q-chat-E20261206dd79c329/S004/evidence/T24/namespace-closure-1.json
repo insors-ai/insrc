@@ -1,0 +1,67 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-NUmAUE/closure.json",
+  "sha256": "d5206acbaec031569edf729adb65bf7116ba785777370b13e9c389c65341524c",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 2717,
+        "exitCode": 0
+      },
+      {
+        "pid": 2716,
+        "exitCode": 0
+      },
+      {
+        "pid": 3011,
+        "exitCode": 0
+      },
+      {
+        "pid": 3010,
+        "exitCode": 0
+      },
+      {
+        "pid": 2725,
+        "exitCode": 0
+      },
+      {
+        "pid": 2727,
+        "exitCode": 0
+      },
+      {
+        "pid": 2732,
+        "exitCode": 0
+      },
+      {
+        "pid": 2733,
+        "exitCode": 0
+      },
+      {
+        "pid": 2868,
+        "exitCode": 0
+      },
+      {
+        "pid": 2870,
+        "exitCode": 0
+      },
+      {
+        "pid": 2873,
+        "exitCode": 0
+      },
+      {
+        "pid": 3085,
+        "exitCode": 0
+      },
+      {
+        "pid": 2723,
+        "exitCode": 0
+      },
+      {
+        "pid": 2722,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "head": "1c3baeacc52e4c0f42be12d4ca767de852592736",
+  "headAfter": "1c3baeacc52e4c0f42be12d4ca767de852592736",
+  "operation": "Verify already-completed upstream integration via git merge --no-ff --no-commit origin/v2; no file rewrite expected.",
+  "exitCode": 0,
+  "output": "Already up to date.\n",
+  "baselineFiles": 635,
+  "changedFiles": [],
+  "preservationPassed": true,
+  "historicalGapRetained": true,
+  "baselineAuthorization": "User explicitly accepted the current merged checkout as new preservation baseline in chat on 2026-12-21."
+}

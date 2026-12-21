@@ -9,9 +9,7 @@
       "models": [
         { "id": "claude-opus-5-5", "aliases": ["opus"], "displayName": "Claude Opus 5.5", "efforts": ["low", "medium", "high", "xhigh", "max"] },
         { "id": "claude-sonnet-5-5", "aliases": ["sonnet"], "displayName": "Claude Sonnet 5.5", "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        { "id": "claude-sonnet-5", "displayName": "Claude Sonnet 5", "efforts": ["low", "medium", "high", "xhigh", "max"] },
         { "id": "claude-fable-5-2", "displayName": "Claude Fable 5.2", "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        { "id": "claude-fable-5-1", "displayName": "Claude Fable 5.1", "efforts": ["low", "medium", "high", "xhigh", "max"] },
         { "id": "claude-haiku-5-5", "aliases": ["haiku"], "displayName": "Claude Haiku 5.5", "efforts": ["low", "medium", "high", "xhigh", "max"], "inputLimit": { "unit": "tokens", "max": 1000000 } }
       ],
       "tierDefaults": {
@@ -26,18 +24,13 @@
       "cliKind": "codex",
       "displayName": "Codex CLI",
       "models": [
-        { "id": "gpt-6.2-astra", "displayName": "GPT-6.2 Astra", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
-        { "id": "gpt-6-astra", "displayName": "GPT-6 Astra", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
+        { "id": "gpt-6.3-astra", "displayName": "GPT-6.3 Astra", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
         { "id": "gpt-6.2-sol", "displayName": "GPT-6.2 Sol", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
-        { "id": "gpt-6.1-sol", "displayName": "GPT-6.1 Sol", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
-        { "id": "gpt-6-luna", "displayName": "GPT-6 Luna", "efforts": ["low", "medium", "high", "xhigh", "max"], "inputLimit": { "unit": "chars", "max": 1048576 } },
-        { "id": "gpt-6-sol", "displayName": "GPT-6 Sol", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
-        { "id": "gpt-5.6-sol", "displayName": "GPT-5.6 Sol", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
-        { "id": "gpt-5.6-terra", "displayName": "GPT-5.6 Terra", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
-        { "id": "gpt-5.6-luna", "displayName": "GPT-5.6 Luna", "efforts": ["low", "medium", "high", "xhigh", "max"], "inputLimit": { "unit": "chars", "max": 1048576 } }
+        { "id": "gpt-6.1-terra", "displayName": "GPT-6.1 Terra", "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"], "inputLimit": { "unit": "chars", "max": 1048576 } },
+        { "id": "gpt-6-luna", "displayName": "GPT-6 Luna", "efforts": ["low", "medium", "high", "xhigh", "max"], "inputLimit": { "unit": "chars", "max": 1048576 } }
       ],
       "tierDefaults": {
-        "core":  { "model": "gpt-6.2-astra" },
+        "core":  { "model": "gpt-6.3-astra" },
         "mid":   { "model": "gpt-6.2-sol" },
         "cheap": { "model": "gpt-6-luna" }
       },
@@ -48,15 +41,13 @@
       "cliKind": "vibe",
       "displayName": "Mistral Vibe CLI",
       "models": [
-        { "id": "mistral-large-4", "displayName": "Mistral Large 4 (versioned id)", "efforts": ["low", "medium", "high"] },
-        { "id": "mistral-large-4-0", "aliases": ["mistral-large-4-0-3"], "displayName": "Mistral Large 4", "efforts": ["low", "medium", "high"] },
-        { "id": "mistral-medium-latest", "aliases": ["mistral-vibe-cli-latest", "mistral-medium-3.5"], "displayName": "Mistral Medium 3.5 (Vibe default)", "efforts": ["off", "high"] },
+        { "id": "mistral-large-4-0", "aliases": ["mistral-large-4-0-3", "mistral-large-4"], "displayName": "Mistral Large 4", "efforts": ["low", "medium", "high"] },
         { "id": "zai-glm-5-3", "aliases": ["glm-5-3"], "displayName": "GLM 5.3 (Mistral-hosted)", "efforts": ["low", "high", "max"] },
         { "id": "zai-glm-5-3-flash", "displayName": "GLM 5.3 Flash (Mistral-hosted)", "efforts": ["low", "high", "max"] }
       ],
       "tierDefaults": {
         "core":  { "model": "mistral-large-4-0" },
-        "mid":   { "model": "mistral-medium-latest" },
+        "mid":   { "model": "mistral-large-4-0", "effort": "medium" },
         "cheap": { "model": "zai-glm-5-3-flash" }
       },
       "summariserModel": "zai-glm-5-3-flash"
@@ -65,10 +56,10 @@
       "id": "ollama",
       "displayName": "Ollama (local)",
       "models": [
-        { "id": "qwen3.6:27b", "displayName": "Qwen 3.6 27B", "efforts": [], "inputLimit": { "unit": "tokens", "max": 32768 }, "memoryMb": 14000 },
-        { "id": "qwen3.8:27b", "displayName": "Qwen 3.8 27B", "efforts": [], "inputLimit": { "unit": "tokens", "max": 32768 }, "memoryMb": 18000 }
+        { "id": "qwen3.8:27b", "displayName": "Qwen 3.8 27B", "efforts": [], "inputLimit": { "unit": "tokens", "max": 32768 }, "memoryMb": 18000 },
+        { "id": "qwen4:35b-a3b", "displayName": "Qwen 4 35B", "efforts": [], "inputLimit": { "unit": "tokens", "max": 32768 }, "memoryMb": 36000 }
       ],
-      "toolLoopModel": "qwen3.6:27b"
+      "toolLoopModel": "qwen3.8:27b"
     },
     {
       "id": "ollama-claude",
@@ -78,10 +69,10 @@
       "models": [
         { "id": "deepseek-v4-pro:cloud", "displayName": "DeepSeek V4 Pro", "efforts": [], "hosting": "cloud" },
         { "id": "deepseek-v4.1-flash:cloud", "displayName": "DeepSeek V4.1 Flash", "efforts": ["low", "high", "max"], "hosting": "cloud" },
-        { "id": "glm-5.3:cloud", "displayName": "GLM 5.3", "efforts": ["low", "high", "max"], "hosting": "cloud" },
+        { "id": "glm-5.4:cloud", "displayName": "GLM 5.4", "efforts": ["low", "high", "max"], "hosting": "cloud" },
         { "id": "glm-5.3-flash:cloud", "displayName": "GLM 5.3 Flash", "efforts": ["low", "high", "max"], "hosting": "cloud" },
         { "id": "mistral-large-4:cloud", "displayName": "Mistral Large 4", "efforts": [], "hosting": "cloud" },
-        { "id": "kimi-k3:cloud", "displayName": "Kimi K3", "efforts": ["low", "high", "max"], "hosting": "cloud" }
+        { "id": "kimi-k3.1-pro:cloud", "displayName": "Kimi K3.1 Pro", "efforts": ["low", "high", "max"], "hosting": "cloud" }
       ]
     }
   ]

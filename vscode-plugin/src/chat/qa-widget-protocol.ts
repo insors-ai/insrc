@@ -37,14 +37,14 @@ export const QA_ISSUE_BYTES = 32768;
 
 /** Descriptor-only bounded copy before any validator can read untrusted fields.
  * Component limits remain sc1's limits; this budget includes transport overhead. */
-export function copyQaWire(input: unknown, budget: number): unknown {
+export function copyQaWire(input: unknown, budget: number, maximumScalarBytes: number = QA_LIMITS.payloadBytes): unknown {
   let nodes = 16384;
   const charge = (n: number) => { budget -= n; if (budget < 0) throw new Error(); };
   const visit = (v: unknown, depth: number): unknown => {
     if (--nodes < 0 || depth > 16) throw new Error();
     if (v === undefined) return undefined; // Preserve keys for additionalProperties checks.
     if (v === null || typeof v !== 'object') {
-      const json = qaCanonicalJson(v); if (!json.ok) throw new Error();
+      const json = qaCanonicalJson(v, false, maximumScalarBytes); if (!json.ok) throw new Error();
       charge(encoder.encode(json.value).length); return JSON.parse(json.value);
     }
     const array = Array.isArray(v);

@@ -72,7 +72,9 @@ import { ScratchLockPreference } from './panels/scratch-editor-lock.js';
 import type { HostToWebview, WebviewToHost } from './chat/protocol.js';
 import { makeNonce } from './panels/html.js';
 import { createFileSessionLocks, defaultIsAlive, defaultProcessStartTime } from './chat/session-lock.js';
-import { chatIsOffered, createQueueFactory, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
+import { QA_AUTHORING_DISABLED } from './chat/qa-authoring-readiness.js';
+import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentityOf, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
+import { createQaStorageRegistration } from './chat/qa-storage-inventory.js';
 import type { SqliteDatabase } from './chat/chat-queue-store.js';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -397,6 +399,7 @@ export function activate(context: vscode.ExtensionContext): void {
       };
       return { ...webviewChannel(panel), onVisibility: listener => {
         panel.onDidChangeViewState(event => listener(event.webviewPanel.visible));
+        if (!panel.visible) listener(false); // attached while already hidden: no change event will say so
       } };
     },
   });
@@ -921,6 +924,7 @@ export function activate(context: vscode.ExtensionContext): void {
         reveal: (opts) => base.reveal(opts),
         dispose: () => base.dispose(),
         onDidDispose: (listener) => base.onDidDispose(listener),
+        onVisibility: (listener) => base.onVisibility?.(listener),
         onMessage: (listener) => {
           base.onMessage((m) => {
             // Route the six scratchpad intents to the scratch host router (declared below via
@@ -968,6 +972,8 @@ export function activate(context: vscode.ExtensionContext): void {
     // no direct path; everything below that turns the chat on is gated on the queue existing.
     const chatQueue = createQueueFactory({
       mode: 'session-leases',
+      qaAuthoring: QA_AUTHORING_DISABLED,
+      storageRegistration: createQaStorageRegistration({ insrcHome: PATHS.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context.globalStorageUri.fsPath }),
       path: queuePathOf(PATHS.insrc, repoKeyOf(chatCwd(), {
         gitTopLevel: (cwd) => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
         realpath: (p) => realpathSync(p),
@@ -1012,8 +1018,21 @@ export function activate(context: vscode.ExtensionContext): void {
         }),
       log: panelLog,
     });
+    // ISSUE-056392991699e275: this window's pid-bound identity, recorded beside its pid as the owner of
+    // turns and chat locks, and an owner check that compares identities, so a crashed window whose
+    // pid was later reused by another process no longer looks alive.
+    const chatHostStartedAt = captureOwnerIdentity(process.pid, (m) => panelLog.warn(m));
+    const chatOwnerIsAlive = processAliveCheck(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf);
     const chatHost = createChatPanelHost({
       qaRepoKey: chatRepoKey,
+      recoveryText: {
+        copy: async text => { await vscode.env.clipboard.writeText(text); },
+        export: async text => {
+          const destination = await vscode.window.showSaveDialog({ title: 'Export chat recovery text', saveLabel: 'Export', filters: { Text: ['txt'] } });
+          if (!destination) return false;
+          await vscode.workspace.fs.writeFile(destination, Buffer.from(text, 'utf8')); return true;
+        },
+      },
       links: linkOpener,
       sessionOutput: chatOutput, // E202611031bd72813:S001 t5: the detached-session observer's store
       attachments: {
@@ -1087,7 +1106,8 @@ export function activate(context: vscode.ExtensionContext): void {
       // E202611031bd72813:S001 t5: the detached-session observer needs this host's pid (to skip
       // its own turns) and a real liveness check (verified death is a transition condition).
       hostPid: process.pid,
-      isAlive: processAliveCheck(defaultIsAlive, defaultProcessStartTime),
+      ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}),
+      isAlive: chatOwnerIsAlive,
       // Run-config popup: the daemon's model definitions (per-family models + efforts),
       // refreshed independently of the webview and any active chat turn.
       definitions: chatModelDefinitions,
@@ -1103,7 +1123,7 @@ export function activate(context: vscode.ExtensionContext): void {
       // stops it only after insrc.chat.turnLockTimeoutMs.
       presenter: reviewPresenter,
       ...(chatQueue !== undefined ? { queue: chatQueue } : {}),
-      sessionLocks: createFileSessionLocks({ fs: nodeFsp, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, logger: panelLog }),
+      sessionLocks: createFileSessionLocks({ fs: nodeFsp, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog }),
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),
     });

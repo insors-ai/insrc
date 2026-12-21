@@ -1,0 +1,13 @@
+# T3 retained legacy snapshots
+
+Implements PLAN-04c4bdff636fc8b9-s1/t3. This private native helper is not wired to production migration or host routing.
+
+`captureQaLegacySnapshot` accepts captured native scopes, requires the primary scope, and derives queue, workspace, profile, global session, attachment, output, lock and known-session-ID paths. It never invokes repairing session readers. Native-visible scopes must be supplied by the later maintenance coordinator; this is not a historical completeness claim or an ownership/quiescence grant.
+
+Each SQLite source opens read-only, records schema/data-version and an exact typed logical digest with table counts, creates a verified VACUUM snapshot, and retains raw queue/WAL/SHM/journal bytes. Source application rows, schema and prior ownership evidence are unchanged. All connections and filesystem descriptors close on success/failure. No synthetic birth or registration is added.
+
+Raw heads, row segments, backups, checkpoints, drafts, orphan/torn/unknown bytes and sidecars are copied through descriptor-pinned, no-symlink traversal. Archives are private and file/directory writes are synchronized. Streaming hashes, bounded reference scans and content-addressed manifest chunks retain counts, paths and custody. Managed attachment references in recognized JSON/NDJSON and queue rows must resolve to copied assets of the exact size. Malformed/oversized/invalid-UTF8 records remain preserved with explicitly unresolved reference closure; they cannot silently certify publication.
+
+Repeated logical session claims across roots are ambiguous; foreign repositories/profiles and shared global roots retain read-only disposition. Captured roots and source/archive hashes are rechecked, including absent paths and directory membership. Missing/unreadable assets, source drift, symlinks and ambiguous ownership refuse safe publication. Failed/partial archives remain available rather than being deleted. Limits refuse rather than truncate (65536 files/directories, depth64, 16MiB reference record; T2 manifest bounds also apply).
+
+Local evidence: three native Node22 integration tests pass, covering raw schema3 queue order/attempts and old epoch retention, source byte equality, malformed/orphan bytes, exact manifest hashes, sidecar custody, foreign repository/profile scopes, primary-scope omission, conflicting owners, drift/new roots, missing/unreadable assets and dangling links. Extension TypeScript no-emit check passes. The public assertion verifies only process-local snapshot identity and unresolved/ambiguous blockers; later staging/publication must independently verify custody, current offline ownership and durable receipts. No real chat source was migrated or authoring enabled.

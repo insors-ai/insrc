@@ -1,0 +1,1 @@
+{"namespaceInitPid": 1, "rootExitCode": 0, "adopted": [{"pid": 644, "exitCode": 0}, {"pid": 691, "exitCode": 0}, {"pid": 645, "exitCode": 1}, {"pid": 2468, "exitCode": 0}, {"pid": 2469, "exitCode": 0}, {"pid": 2671, "exitCode": 1}, {"pid": 3986, "exitCode": 0}, {"pid": 3837, "exitCode": 0}, {"pid": 3836, "exitCode": 1}], "waitpidECHILD": true}

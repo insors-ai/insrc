@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-818483f7-d68e-4b4f-b227-c24f42cee76f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:47:09.783Z",
+    "epicCreatedAt": "2026-12-11T15:30:21.463Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ef5bf06eac921582",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Chat lock records and checks host identity",
+      "parent": {
+        "entityId": "STORY-ef5bf06eac921582-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ef5bf06eac921582-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "84d7c15e426a4b66e9f6e0c3814ce5bd141a8f73c8268d8f79393bbc3edbee13",
+        "at": "2026-12-11T15:47:09.787Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:47:09.788Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Chat lock records and checks host identity",
+    "summary": "createFileSessionLocks gains optional hostStartedAt and an identity-aware isAlive; the lock record writes hostStartedAt; the host-only holder check (cliPid null, vscode-plugin/src/chat/session-lock.ts:431) uses the identity when present and the bare probe for legacy locks.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "A host-only lock whose hostPid now carries a different identity is replaced as stale (ac3).",
+      "A legacy lock without hostStartedAt keeps the bare-probe behaviour (ac3)."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "session-lock: a host-only lock (cliPid null) whose hostPid now carries a different identity is replaced as stale"
+      },
+      {
+        "level": "unit",
+        "name": "session-lock: a legacy lock without hostStartedAt keeps the bare-probe behaviour and parses"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

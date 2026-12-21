@@ -384,6 +384,10 @@ export function viewerBootScript(opts: ViewerBootOpts): string {
   var root=document.querySelector('.insrc-viewer');
   var stage=document.querySelector('.insrc-viewer-diagram');
   var vp=document.getElementById('iv-vp')||document.querySelector('.iv-vp');
+  var original=stage&&stage.querySelector('pre.mermaid');
+  var SOURCE=original?original.textContent:'';
+  var drawing=Promise.resolve();
+  var sourcePane=document.getElementById('iv-src');if(sourcePane)sourcePane.textContent=SOURCE;
   var CONFIGS=${configsJson};
   var MIN_SCALE=${minScale};
   // pz adapter: the shells install window.insrcPz = {fit,reset,zoomTo,getT,setT}
@@ -404,7 +408,7 @@ export function viewerBootScript(opts: ViewerBootOpts): string {
     var t=document.getElementById('iv-theme');if(t)t.setAttribute('aria-pressed',m==='dark'?'true':'false');
     if(rerender)doRender();
   }
-  function src(){var p=stage&&stage.querySelector('pre.mermaid');return p?p.textContent:'';}
+  function src(){return SOURCE;}
   function setTransform(t){
     if(pz&&pz.setT){pz.setT(t);return;}
     if(!stage)return;
@@ -427,16 +431,24 @@ export function viewerBootScript(opts: ViewerBootOpts): string {
     setTransform({x:tx,y:ty,s:scale});
   }
   function doRender(){
-    var pre=stage&&stage.querySelector('pre.mermaid');
-    if(!pre||!window.mermaid)return;
-    var keep=getTransform();
-    window.mermaid.initialize(CONFIGS[mode]);
-    Promise.resolve(window.mermaid.run({querySelector:'.insrc-viewer-diagram pre.mermaid'})).then(function(){
-      var svg=stage.querySelector('svg');
-      if(svg){var vb=svg.viewBox&&svg.viewBox.baseVal;if(vb&&vb.width){svg.setAttribute('width',vb.width);svg.setAttribute('height',vb.height);svg.style.maxWidth='none';}}
-      frame(false);
-      if(keep&&pz&&pz.setT)pz.setT(keep); // theme switch: restore the reader's position (R9)
-      if(window.insrcMarkCodeRefs)window.insrcMarkCodeRefs();
+    var requestedMode=mode;
+    // Mermaid marks processed elements and replaces their text with SVG. Keep
+    // the authored source, reset that marker, and serialize theme renderings.
+    drawing=drawing.catch(function(){}).then(function(){
+      var pre=stage&&stage.querySelector('pre.mermaid');
+      if(!pre||!window.mermaid)return;
+      var keep=getTransform();
+      pre.removeAttribute('data-processed');pre.textContent=SOURCE;
+      window.mermaid.initialize(CONFIGS[requestedMode]);
+      return Promise.resolve(window.mermaid.run({querySelector:'.insrc-viewer-diagram pre.mermaid'})).then(function(){
+        var svg=stage.querySelector('svg');
+        if(svg){var vb=svg.viewBox&&svg.viewBox.baseVal;if(vb&&vb.width){svg.setAttribute('width',vb.width);svg.setAttribute('height',vb.height);svg.style.maxWidth='none';}}
+        frame(false);
+        if(keep&&pz&&pz.setT)pz.setT(keep); // theme switch: restore the reader's position (R9)
+        if(window.insrcMarkCodeRefs)window.insrcMarkCodeRefs();
+        pre.setAttribute('data-insrc-rendered-theme',requestedMode);
+        var e=document.getElementById('iv-err');if(e)e.textContent='';
+      });
     }).catch(function(err){
       var e=document.getElementById('iv-err');if(e)e.textContent='Diagram could not be drawn: '+err;
       var s=document.getElementById('iv-src');if(s)s.textContent=src();

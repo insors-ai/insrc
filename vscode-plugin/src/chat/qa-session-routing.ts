@@ -5,7 +5,7 @@ import { realpathSync } from 'node:fs';
 import { dirname, join, resolve, basename } from 'node:path';
 import type { QaHostStore, QaMemoryContext, QaMutationResult } from '../../../src/shared/chat-qa.js';
 import type { ChatSessionStore } from './session-store.js';
-import { isSession, ownsReplay, surplusRows } from './session-store.js';
+import { isSession, ownsReplay, surplusOf } from './session-store.js';
 import { hasQaState, parseQaProtectedHead, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
 import { inspectQaSession } from './qa-session-state.js';
 import type { QaSessionInspection, QaSessionScope } from './qa-session-state.js';
@@ -13,6 +13,19 @@ import { createQaFileBinding, createQaV2FileBinding } from './qa-session-store.j
 import type { QaFileBinding, QaFileBindingDeps } from './qa-session-store.js';
 import { hasQaDurability, syncQaHead, QaStorageRefused } from './qa-session-files.js';
 import { acquireSessionFileLock, waitForSessionFileLock } from './session-file-lock.js';
+import { qaHostWritesAllowed } from './qa-host-admission.js';
+
+const nativeWriteChecks = new WeakMap<QaSessionCapability, (scope: QaSessionScope) => boolean>();
+/** Current native root/write guards for the immediate pre-spawn hook. Full prefix inspection remains in readiness and writes. */
+export function nativeQaWritable(capability: QaSessionCapability, scope: QaSessionScope): boolean {
+  try { return nativeWriteChecks.get(capability)?.(scope) === true; } catch { return false; }
+}
+
+const nativeInspectors = new WeakMap<QaSessionCapability, (scope: QaSessionScope) => Promise<QaSessionInspection>>();
+/** Captured factory reader; an arbitrary callback or patched public inspect grants no authority. */
+export async function inspectNativeQaCapability(capability: QaSessionCapability, scope: QaSessionScope): Promise<QaSessionInspection | undefined> {
+  return nativeInspectors.get(capability)?.(scope);
+}
 
 type Presence = 'absent' | 'present' | 'unknown';
 export interface QaSessionCapability {
@@ -131,7 +144,7 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
     presence(id) { return qaCanonicalRoot(deps.root) === canonical ? deps.presence(id) : 'unknown'; },
     exists(id) { try { return qaCanonicalRoot(deps.root) !== canonical || deps.fs.stat(deps.paths(id).head) !== undefined; } catch { return true; } },
     supports(scope) { return deps.repoKey === scope.repoKey && !!deps.lockRoot && hasQaDurability(deps.fs); },
-    allowed(id) { try { return qaCanonicalRoot(deps.root) === canonical && (deps.writeGuard?.(id) ?? true); } catch { return false; } },
+    allowed(id) { try { return qaHostWritesAllowed(deps.lockRoot) && qaCanonicalRoot(deps.root) === canonical && (deps.writeGuard?.(id) ?? true); } catch { return false; } },
     snapshot(scope) {
       try {
         if (qaCanonicalRoot(deps.root) !== canonical) return unavailable('storage');
@@ -169,7 +182,10 @@ export function createQaFileCapability(deps: Omit<QaFileBindingDeps, 'context' |
     },
   };
   const capability = createQaRouter([source], () => source.key);
-  return { ...capability, canEvict: id => retentionAllowed([...retentionPeers], id), canWrite: peerWriteAllowed };
+  const result: QaSessionCapability = { ...capability, canEvict: id => retentionAllowed([...retentionPeers], id), canWrite: peerWriteAllowed };
+  nativeInspectors.set(result, nativeInspectors.get(capability)!);
+  nativeWriteChecks.set(result, nativeWriteChecks.get(capability)!);
+  return result;
 }
 
 export interface QaRouter extends QaSessionCapability {
@@ -255,7 +271,7 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
         if (!current) throw new QaStorageRefused('storage');
         for (const source of siblings) {
           const sibling = source.store().get(scope.sessionId);
-          if (!sibling || surplusRows(sibling.transcript, current.transcript).length || ownsReplay(sibling, current) && !ownsReplay(current, sibling)) throw new QaStorageRefused('storage');
+          if (!sibling || surplusOf(sibling, current).length || ownsReplay(sibling, current) && !ownsReplay(current, sibling)) throw new QaStorageRefused('storage');
         }
       }
     }
@@ -282,7 +298,7 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
       }
     });
   };
-  return {
+  const router: QaRouter = {
     presence, sources: () => all, home, inspect, canEvict: id => retentionAllowed(all, id),
     async bind(context) {
       const scope = { repoKey: context.identity.repoKey, sessionId: context.identity.sessionId }, bindings = new Map<string, QaFileBinding>();
@@ -319,4 +335,10 @@ function createQaRouter(all: readonly QaPhysicalSource[], preferred: (id: string
       if (route) withQaRouteSync(route.lockRoot, route.scope, run); else run();
     },
   };
+  nativeWriteChecks.set(router, scope => {
+    const source = select(scope, true, true), snapshot = source.snapshot(scope);
+    return snapshot.kind !== 'unsupported' && snapshot.capability.supportedVersion === 2 && snapshot.capability.safeToMutate;
+  });
+  nativeInspectors.set(router, inspect);
+  return router;
 }

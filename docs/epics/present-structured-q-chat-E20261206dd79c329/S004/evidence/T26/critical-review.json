@@ -1,0 +1,112 @@
+{
+  "scope": "S004 all T1-T25 plus final qualification and regenerated approved companions",
+  "findings": [
+    {
+      "id": "CR1",
+      "severity": "medium",
+      "status": "fixed",
+      "finding": "Shared Mermaid viewer reused a processed SVG across theme changes, leaving dark-theme sequence label colors on a light surface; source pane also read transformed SVG content.",
+      "fix": "Capture authored source before first render, serialize redraws, reset Mermaid processed marker/text per redraw, preserve pan/zoom, expose source safely, and mark completed render theme. Regenerated S004 companions from unchanged approved definitions/header.",
+      "evidence": "213/213 theme/companion checks in f4990c7b-f9b4-4522-9e5a-4b3bcb9fa9e2 including real Chrome computed light/dark text fill; inspected corrected sequence screenshot."
+    },
+    {
+      "id": "CR2",
+      "severity": "medium",
+      "status": "fixed in T25",
+      "finding": "Readiness had a second admission boundary: a delivery continuation may emit a new question group.",
+      "fix": "New chained groups consult authoring readiness after continuous protected reservation; denied candidates preserve actual staging/closure/gate while original delivery remains completed.",
+      "evidence": "Registered T25 all checks passed; independent native dispatcher regression covers disabled chain and safe discard."
+    },
+    {
+      "id": "CR3",
+      "severity": "low",
+      "status": "fixed in T25 test",
+      "finding": "The new unqualified-producer test removed its files while a retained producer lease correctly kept the recovery drain alive.",
+      "fix": "Explicitly cancel the staged source after positive no-child proof before teardown; refuse scheduling ordinary polls after disposal while retaining actual accepted recovery.",
+      "evidence": "Final 109/109 T25 canonical tests finish naturally; diagnostic interruptions remain incomplete with confirmed supervisor cleanup."
+    },
+    {
+      "id": "CR4",
+      "status": "fixed; qualify on frozen source",
+      "finding": "Repeated pure head/record validation dominated CPU and some latency runs exceeded500ms.",
+      "fix": "Bounded exact-current-text head facts and descriptor-safe canonical record facts. Read real head and keep envelope/committed-row/root/owner/CAS/fsync/native proofs fresh. Scope/reader/identity separated; aggregate duplicate/audit checks always run. Native surrogate scan keeps exact Unicode pair validation.",
+      "evidence": "Profile diagnostics inspection about23s->4.7s; final unprofiled release candidate437.99mutation/498.05fullHost. Unicode, tamper, accessor, copy, scope, reader, duplicates, crash and publication tests rerun."
+    },
+    {
+      "id": "CR5",
+      "status": "fixed in test harness",
+      "finding": "Malformed six-backtick Vibe output stayed inert, but the harness waited the observer deadline despite a completed, retired native turn.",
+      "fix": "Clarify exact3-backtick prompt and scope no-fence instruction to the later ACK. Missing pending question fails after actual native terminal/process closure plus lease/row retirement, including after an earlier completed group. Strict decoder unchanged.",
+      "evidence": "Native harness negatives and completed-then-no-QA regression pass. Original first-full malformed attempt retained as failed."
+    },
+    {
+      "id": "CR6",
+      "status": "fixed",
+      "finding": "Record cache hit normalized terminal field order differently from a miss, changing serialized preserved terminal bytes.",
+      "fix": "Reconstruct existing shallow wrapper/draft/terminal order on hit, reusing only newly parsed private snapshot data; no redundant large deep copy. Added cached/uncached serialization equality regression.",
+      "evidence": "Full native second-group assertions and original terminal hash checks; native harness regression pass."
+    },
+    {
+      "id": "CR7",
+      "status": "fixed in timing probe",
+      "finding": "Headless Chrome occasionally invoked successive rAF callbacks with identical frame timestamp.",
+      "fix": "Wait for a distinct second real frame timestamp. Keep original event start; all repeated-callback elapsed time stays in measurement. No discarded samples or relaxed p95.",
+      "evidence": "Trusted frames and minimum sample assertions pass in final unprofiled latency run."
+    }
+  ],
+  "checksReviewed": [
+    "Default-disabled host-only authoring and exact installed/source qualification boundary; no active production catalog/loader supplied before approval.",
+    "Private native queue/file/child proof capabilities, continuously held gate, protected generation/fences and per-launch ownership checks.",
+    "Immutable Submit/Reject/Cancel outcomes, ordered correction and no automatic uncertain resend; independent tool/workflow permissions.",
+    "Strict v1 compatibility/v2 audit migration, physical committed prefix, publication uncertainty, pinned storage home and retention.",
+    "Explicit recovery/status/Stop/retry/skip/restart/cancel/source recovery, actual closure before retry, incomplete initialization retained.",
+    "Atomic selected never-started-row transfer, independent destination/attachment custody and receipt reconciliation; no movement of live execution.",
+    "Immediate local typing/IME and retained unsaved overlays through delayed writes/stale views/reload; no fabricated Saved or completion.",
+    "Frozen final source/approved upstream hashes, serial actual provider matrices and exact native receipts; negatives remain role-labelled.",
+    "Companions from approved structured definitions, actual SVG/DOM comparison, real rendering and browser import/CSP boundaries."
+  ],
+  "limits": [
+    "No installed VS Code GUI or plugin activation/install performed.",
+    "No physical power-loss, universal-machine latency, builtin-tool allowlist or remote exactly-once claim.",
+    "Legacy chat-panel alone retains forced exit; supervisor closure does not prove natural disposal inside that legacy fixture.",
+    "Native policy denial does not prove host-sent Deny consumption after a provider has already ended its turn."
+  ],
+  "qualification": {
+    "runId": "2e017c7e-b5de-41a8-ba83-9a614ac7f729",
+    "tests": 1487,
+    "files": 117,
+    "pass": 1487,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0,
+    "mappedCases": 126,
+    "unchangedSourceFiles": 524,
+    "nativeLaunches": 96,
+    "verifiedNativeClosures": 96,
+    "namespaceClosures": 16
+  },
+  "performance": {
+    "finalRun": "2e017c7e-b5de-41a8-ba83-9a614ac7f729",
+    "profiled": false,
+    "p95Ms": {
+      "inputPaint": 31.19999998807907,
+      "tabPaint": 38.30000001192093,
+      "durableMutationToAck": 437.98681640625,
+      "fullHostToAck": 498.04736328125
+    },
+    "marginMs": 1.95263671875,
+    "limitations": "Reference-machine measurement, close to 500ms threshold. Earlier same-source targeted 048afb71 observed516.3125ms. Do not claim stable cross-run SLA; retain that failed run. No threshold relaxation, sample exclusion, or fresh authority/durability check removal."
+  },
+  "operationalRecovery": {
+    "interrupted": "44f7557d-cff3-46c4-80c8-2046145bcc94",
+    "retryStopped": "58149cb1-d2e8-4d7d-a3a1-dce9b12e4292",
+    "sender": "unknown",
+    "disposition": "Exact known native marker archived using matching owned close journal and namespace PID1 waitpidECHILD; zero native children in interrupted Cancel owner. No generic age/PID reclaim or product authority change.",
+    "proof": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/interrupted-owner-44f7557d.json"
+  },
+  "visualInspection": {
+    "runId": "2e017c7e-b5de-41a8-ba83-9a614ac7f729",
+    "note": "Final screenshot inspected below; earlier same frozen HTML source also inspected for ER/light, UX/dark and sequence/light. Browser checks assert all SVG labels, approved source/UX DOM equality and both theme renderings."
+  },
+  "buildDisposition": "The registered BUILD record and explicit human artifact approval remain authoritative. This self-check records local qualification, not approval."
+}

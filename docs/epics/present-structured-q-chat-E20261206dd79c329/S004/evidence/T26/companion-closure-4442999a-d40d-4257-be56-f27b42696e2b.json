@@ -1,0 +1,54 @@
+{
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 38,
+        "exitCode": 0
+      },
+      {
+        "pid": 39,
+        "exitCode": 0
+      },
+      {
+        "pid": 47,
+        "exitCode": 0
+      },
+      {
+        "pid": 49,
+        "exitCode": 0
+      },
+      {
+        "pid": 54,
+        "exitCode": 0
+      },
+      {
+        "pid": 55,
+        "exitCode": 0
+      },
+      {
+        "pid": 178,
+        "exitCode": 0
+      },
+      {
+        "pid": 183,
+        "exitCode": 0
+      },
+      {
+        "pid": 187,
+        "exitCode": 0
+      },
+      {
+        "pid": 44,
+        "exitCode": 0
+      },
+      {
+        "pid": 45,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/namespace-owner-k2A5WW/closure.json"
+}

@@ -1,0 +1,75 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-GdAHjX/closure.json",
+  "sha256": "76a916ef074b196a5fe277694f782c3f56cc80c332f6e8d6e4610051a7a8746b",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 54,
+        "exitCode": -13
+      },
+      {
+        "pid": 191,
+        "exitCode": -15
+      },
+      {
+        "pid": 170,
+        "exitCode": 143
+      },
+      {
+        "pid": 244,
+        "exitCode": -13
+      },
+      {
+        "pid": 359,
+        "exitCode": -13
+      },
+      {
+        "pid": 472,
+        "exitCode": -13
+      },
+      {
+        "pid": 609,
+        "exitCode": -15
+      },
+      {
+        "pid": 587,
+        "exitCode": 143
+      },
+      {
+        "pid": 663,
+        "exitCode": -13
+      },
+      {
+        "pid": 946,
+        "exitCode": -15
+      },
+      {
+        "pid": 923,
+        "exitCode": 143
+      },
+      {
+        "pid": 995,
+        "exitCode": -13
+      },
+      {
+        "pid": 1111,
+        "exitCode": -13
+      },
+      {
+        "pid": 1226,
+        "exitCode": -13
+      },
+      {
+        "pid": 1488,
+        "exitCode": -13
+      },
+      {
+        "pid": 1599,
+        "exitCode": -13
+      }
+    ],
+    "waitpidECHILD": true
+  }
+}

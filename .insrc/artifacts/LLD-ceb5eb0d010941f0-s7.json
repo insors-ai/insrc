@@ -1,20 +1,20 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1796560516785-u5w7ls",
+    "runId": "wf-1797069922438-qrkd5i",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-06T12:43:45.088Z",
+    "createdAt": "2026-12-12T10:15:11.129Z",
     "attribution": {
       "outputs": [
         {
           "role": "(client)",
           "tier": "core",
           "runner": "cli-claude",
-          "model": "claude-sonnet-5-5"
+          "model": "unknown"
         }
       ]
     },
-    "elapsedMs": 504224,
+    "elapsedMs": 584786,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-12-05T09:25:53.131Z",
@@ -22,18 +22,30 @@
     "epicSlug": "language-owned-coverage-foundation-reviews",
     "storyId": "s7",
     "hldBaseRunId": "wf-1796474811055-9c4l91",
-    "hldEffectiveHash": "f5839fc48dbc0d8f7725c5588871cf6256c76b0d870e7070ece2a56a8400cc0a",
+    "hldEffectiveHash": "71d88bcb48bba09f284abd36af03ab7b344981b04719db669487561f33f5a39f",
     "hldAmendmentsApplied": [
-      "AMD-ceb5eb0d010941f0-1"
+      "AMD-ceb5eb0d010941f0-1",
+      "AMD-ceb5eb0d010941f0-8",
+      "AMD-ceb5eb0d010941f0-2",
+      "AMD-ceb5eb0d010941f0-3",
+      "AMD-ceb5eb0d010941f0-4",
+      "AMD-ceb5eb0d010941f0-5",
+      "AMD-ceb5eb0d010941f0-7",
+      "AMD-ceb5eb0d010941f0-11",
+      "AMD-ceb5eb0d010941f0-12",
+      "AMD-ceb5eb0d010941f0-14",
+      "AMD-ceb5eb0d010941f0-15",
+      "AMD-ceb5eb0d010941f0-16",
+      "AMD-ceb5eb0d010941f0-17"
     ],
     "storyTitle": "Look up advisories for public packages only",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "3c36fb1167d8b321476d70c6ff9706fb46fe2f68a9d886ade1994b3e626ea054",
-        "at": "2026-12-06T12:43:46.440Z",
+        "number": 2,
+        "contentHash": "32677ca818375595a459a77ff6546076630b15dda6543f2927424345a9695728",
+        "at": "2026-12-12T10:15:12.864Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -42,11 +54,27 @@
       },
       "signoffs": []
     },
-    "revision": 1
+    "revision": 2,
+    "questionResolutions": {
+      "qf71afa81": {
+        "question": "Should the review report name the sources asked and their addresses? Each result now carries them; printing them belongs to Stories s9 and s5. Recommended: yes, since an address setting pointed somewhere else would otherwise be invisible.",
+        "status": "resolved",
+        "choice": "Yes: the review report names the advisory sources asked and their addresses (decision 69). S7's results carry them; S9 passes them on and S5 prints them.",
+        "rationale": "An address pointed somewhere else could make every package look clean; naming sources and addresses in the report makes that visible.",
+        "resolvedAt": "2026-12-12T16:33:20.264Z"
+      },
+      "qff1c0e32": {
+        "question": "An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.",
+        "status": "resolved",
+        "choice": "Refuse a bad private name pattern on save (S6), with the reason. Private name patterns are gitignore-style like every other list (decision 70); an already stored bad pattern still makes would-be lookups unavailable.",
+        "rationale": "Gitignore syntax is already familiar; neither git nor the ignore package rejects a broken pattern, so the check is our own and belongs where the pattern is typed.",
+        "resolvedAt": "2026-12-12T16:46:58.410Z"
+      }
+    }
   },
   "body": {
     "summary": {
-      "prose": "This Story builds the one path through which advisories are looked up. For each dependency of a language it first decides, from where the package comes from, the repository's declared registry mirrors and its private name patterns, whether anything about it may be sent; only public packages are then named to the OSV advisory service, by ecosystem and name and never with a version, and each advisory the service lists is read and matched against the installed version using that language's own version rules. Every dependency gets exactly one answer: matched, clean, the repository's own code, not checked (with the reason and, where declaring it would help, the registry host), unavailable, or version could not be compared. A failed, partial or unreadable lookup is never reported as clean, and a cancelled review sends nothing more.",
+      "prose": "This Story builds the one path through which advisories are looked up. It first decides, from where a package comes from, the repository's declared mirrors and its private name patterns, whether anything about it may be sent. Only public packages are then named, by ecosystem and name and never with a version, to every advisory source that is switched on; OSV is the first source and later releases can add others. The installed version is matched with the language's own version rules, and a dependency is clean only when every source that was asked answered and nothing any of them listed affects it.",
       "audience": "product"
     },
     "hldContextSlice": {
@@ -75,7 +103,7 @@
           "id": "sc1",
           "name": "Language unit and handlers",
           "purpose": "The one description of a language and the handlers it must implement, so every language decision is made by the language. Also the base types later Stories share: pattern sets, the read-only file view, tool probing, tooling sessions, the model service and the registry.",
-          "interfaceSketch": "interface PatternGroup { readonly groupId: string; readonly role: 'source' | 'manifest' | 'lockfile' | 'test' | 'other'; readonly defaults: readonly string[] }   // regular-expression sources over a repository-relative '/' path\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly graphTimeoutMs: number }\ninterface ReadableFormat { readonly fileKind: string; readonly versions: readonly string[] }\ninterface CommandDefault { readonly tool: string; readonly version: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }\ninterface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly patternGroups: readonly PatternGroup[];      // the 'test' role is the one statement of test-file naming\n  readonly neverEnteredFolders: readonly string[];      // folder names; apply inside this language's own projects only\n  readonly lockfileLookalikes: readonly string[];       // regular-expression sources over a file name\n  readonly readableFormats: readonly ReadableFormat[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly commandDefaults: readonly CommandDefault[];  // listed tool versions only\n  readonly versionScheme: VersionSchemeId;              // sc3\n}\ninterface GroupPatterns { readonly groupId: string; readonly patterns: readonly string[]; readonly origin: 'default' | 'generated' }\ninterface PatternSet { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface ChangeSet { readonly changed: readonly string[]; readonly removed: readonly string[] }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }\ninterface ToolProbe { machine(request: ToolingRequest): Promise<ToolingResult>; repository(directory: string): Promise<ToolingSession | ToolingRefusal> }   // machine runs outside the repository\ninterface InspectedTool { readonly name: string; readonly version: string | null; readonly from: 'machine' | 'pinned' | 'repository' }\ninterface ToolInspection { readonly directory: string; readonly toolVersionKey: string; readonly tools: readonly InspectedTool[] }\ninterface PatternModel { ask(prompt: string, responseSchema: object): Promise<unknown> }\ninterface GeneratedGroup { readonly groupId: string; readonly patterns: readonly string[] }\ninterface LanguageHandlers {\n  inspectTools(files: RepositoryFiles, probe: ToolProbe): Promise<readonly ToolInspection[]>;\n  generatePatterns(inspection: ToolInspection, defaults: readonly PatternGroup[], files: RepositoryFiles, model: PatternModel): Promise<readonly GeneratedGroup[] | null>;   // null: the defaults serve this version\n  searchPatterns(files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly { readonly groupId: string; readonly pattern: string }[]>;\n  relevantFiles(changes: ChangeSet, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly string[]>;\n  isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>;\n  claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>;\n  readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>;   // sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;   // required when a project kind's graphSource is 'tooling'\n  compareVersions?(a: string, b: string): VersionOrder;   // required when the version scheme is not one the framework provides\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly handlers: LanguageHandlers }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[]; refusals(): readonly RegistrationRefusal[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }",
+          "interfaceSketch": "interface PatternGroup { readonly groupId: string; readonly role: 'source' | 'manifest' | 'lockfile' | 'test' | 'other'; readonly defaults: readonly string[] }   // regular-expression sources over a repository-relative '/' path\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly graphTimeoutMs: number }\ninterface ReadableFormat { readonly fileKind: string; readonly versions: readonly string[] }\ninterface CommandDefault { readonly tool: string; readonly version: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }\ninterface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly patternGroups: readonly PatternGroup[];      // the 'test' role is the one statement of test-file naming\n  readonly neverEnteredFolders: readonly string[];      // folder names; apply inside this language's own projects only\n  readonly lockfileLookalikes: readonly string[];       // regular-expression sources over a file name\n  readonly readableFormats: readonly ReadableFormat[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly commandDefaults: readonly CommandDefault[];  // listed tool versions only\n  readonly versionScheme: VersionSchemeId;              // sc3\n}\ninterface GroupPatterns { readonly groupId: string; readonly patterns: readonly string[]; readonly origin: 'default' | 'generated' }\ninterface PatternSet { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface ChangeSet { readonly changed: readonly string[]; readonly removed: readonly string[] }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }\ninterface ToolProbe { machine(request: ToolingRequest): Promise<ToolingResult>; repository(directory: string): Promise<ToolingSession | ToolingRefusal> }   // machine runs outside the repository\ninterface InspectedTool { readonly name: string; readonly version: string | null; readonly from: 'machine' | 'pinned' | 'repository' }\ninterface ToolInspection { readonly directory: string; readonly toolVersionKey: string; readonly tools: readonly InspectedTool[] }\ninterface PatternModel { ask(prompt: string, responseSchema: object): Promise<unknown> }\ninterface GeneratedGroup { readonly groupId: string; readonly patterns: readonly string[] }\ninterface LanguageHandlers {\n  inspectTools(files: RepositoryFiles, probe: ToolProbe): Promise<readonly ToolInspection[]>;\n  generatePatterns(inspection: ToolInspection, defaults: readonly PatternGroup[], files: RepositoryFiles, model: PatternModel): Promise<readonly GeneratedGroup[] | null>;   // null: the defaults serve this version\n  searchPatterns(files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly { readonly groupId: string; readonly pattern: string }[]>;\n  relevantFiles(changes: ChangeSet, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly string[]>;\n  isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>;\n  claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>;\n  readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>;   // sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;   // required when a project kind's graphSource is 'tooling'\n  compareVersions?(a: string, b: string): VersionOrder;   // required when the version scheme is not one the framework provides\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly handlers: LanguageHandlers }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[]; refusals(): readonly RegistrationRefusal[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }\n  // + bootstrapVersion: number;  // On LanguageDescriptor: a non-negative integer, the security-bootstrap version at which this language's security data (its pattern groups, command defaults and anything else a bootstrap settles) last changed in a release. The daemon's bootstrap check compares it with the version a repository's entry stores; a repository needs a bootstrap when it has no stored version or when a language it uses declares a higher one. A language that did not change keeps its number, so a release that touches another language never triggers a bootstrap. (amend:AMD-ceb5eb0d010941f0-11)",
           "ownedByStory": "s1",
           "consumedByStories": [
             "s2",
@@ -96,7 +124,7 @@
           "id": "sc2",
           "name": "Coverage ledger vocabulary",
           "purpose": "The one set of states and causes every outcome is recorded in, including what was skipped, what is held for approval, what is unaccounted and which generated patterns were used.",
-          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }",
+          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }\n  // + approved-drop: a further SkipReason value;  // A file no language claims whose drop a person approved (decision 48): skipped, naming the language whose approval it is, so the report can say why. (amend:AMD-ceb5eb0d010941f0-15)",
           "ownedByStory": "s1",
           "consumedByStories": [
             "s2",
@@ -137,7 +165,7 @@
           "id": "sc4",
           "name": "Per-repository review settings",
           "purpose": "The one typed record of what a repository's owner has permitted, declared and approved, and of the patterns generated for it, with one writer. It is owned by the first Story because Stories in separate branches read and change it.",
-          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)",
+          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)\n  // + approvedDrops: readonly { readonly path: string; readonly approvedAt: string }[]   // on LanguagePatternRecord;  // Approval is per repository and language (decision 47). StoredPatternVersion loses approvedAt, and its state is no longer stored: the reader answers 'held' while a left-over path is not in approvedDrops. approve-patterns becomes { kind; languageId; files: readonly string[] } with no toolVersionKey and no shownGeneratedAt (this replaces AMD-ceb5eb0d010941f0-1), a sixth change undo-approval { kind; languageId; files: readonly string[] } is added, and put-patterns carries a version without state. (amend:AMD-ceb5eb0d010941f0-14)\n  // + undoneDrops: readonly { readonly path: string; readonly undoneAt: string }[]   // on LanguagePatternRecord;  // Remembers the files whose approval a person undid (decision 49). undo-approval moves a path from approvedDrops to undoneDrops; approve-patterns takes it out again; a path is never in both. (amend:AMD-ceb5eb0d010941f0-16)",
           "ownedByStory": "s1",
           "consumedByStories": [
             "s2",
@@ -147,7 +175,8 @@
             "s7",
             "s9",
             "s10",
-            "s11"
+            "s11",
+            "s12"
           ],
           "assumptions": [
             "c29",
@@ -243,7 +272,8 @@
             "sc4",
             "sc5",
             "sc6",
-            "sc8"
+            "sc8",
+            "sc7"
           ],
           "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
         },
@@ -308,11 +338,19 @@
             "sc7"
           ],
           "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        },
+        {
+          "storyId": "s12",
+          "owns": [],
+          "depends": [
+            "sc4"
+          ],
+          "internal": "Private implementation of s12: Security bootstrap on repository registration"
         }
       ],
       "rolloutPhase": "Phase B: independent services",
       "nonFunctional": {
-        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Gathering bounds each language's claim or relevance sweep at 120 seconds and each file read through its file view at 64 MiB; both are defaults, and the daemon's configuration can change either. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
         "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
         "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
         "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
@@ -323,12 +361,12 @@
       "api": [
         {
           "name": "AdvisoryClientFactory.create",
-          "signature": "create(parts: { readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }): AdvisoryClient",
+          "signature": "create(parts: { readonly sources: AdvisorySourceRegistry; readonly settings: () => AdvisorySettings | AdvisorySettingsProblem; readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }): AdvisoryClient",
           "parameters": [
             {
               "name": "parts",
-              "type": "{ readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }",
-              "purpose": "How requests are sent, how versions are ordered for a unit, and the clock the per-request time limit and its retry are measured with.",
+              "type": "{ readonly sources: AdvisorySourceRegistry; readonly settings: () => AdvisorySettings | AdvisorySettingsProblem; readonly transport: AdvisoryTransport; readonly comparers: VersionComparers; readonly now: () => number }",
+              "purpose": "Which sources exist, how the daemon-wide settings are read, how requests are sent, how versions are ordered and the clock for time limits.",
               "optional": false
             }
           ],
@@ -339,8 +377,8 @@
           "errors": [],
           "preconditions": [],
           "postconditions": [
-            "The service address is fixed in the client; no setting, parameter or environment variable changes it.",
-            "Two lookups on one client share nothing, so they may run in any order."
+            "The settings are read once at the start of each lookup, so a change applies to the next lookup without a restart.",
+            "No environment variable or per-repository setting changes which sources are asked or where."
           ]
         },
         {
@@ -374,7 +412,7 @@
           ],
           "returns": {
             "type": "Promise<readonly AdvisoryResult[]>",
-            "meaning": "One result per dependency, in the order given, each carrying exactly one outcome."
+            "meaning": "One result per dependency, in the order given, each carrying exactly one outcome and, for a dependency that was looked up, the sources asked with their addresses."
           },
           "errors": [
             {
@@ -386,30 +424,33 @@
             "The provenance is the readable ReviewSettings.provenance; an unreadable settings record is the caller's failure, not an input here."
           ],
           "postconditions": [
-            "Every failure of the service, of its answers, of a version comparison or of a stored pattern or host is an outcome of kind 'unavailable' or 'version-uncomparable'; nothing else is thrown.",
+            "Every failure of a source, of its answers, of a version comparison, of a setting or of a stored pattern is an outcome of kind 'unavailable' or 'version-uncomparable'; nothing else is thrown.",
             "A dependency is judged in this order. local-path and workspace are 'in-repository'. git-url and tarball-url are 'not-checked' with reasons 'git-url' and 'tarball-url'. undetermined is 'not-checked' with 'source-undetermined'. A name matching a private name pattern is 'not-checked' with 'source-not-accessible', whatever its source. A public-registry source is looked up. A declared-mirror or other-registry source whose host is declared as a mirror is looked up. A declared-mirror source whose host is not declared, or has no host, is 'not-checked' with 'undeclared-proxy'. Any other registry is 'not-checked' with 'source-not-accessible'.",
-            "Only a dependency that is looked up causes anything to be sent, and what is sent about it is its ecosystem and name, never its version, its source, its host or anything about the repository.",
+            "Only a dependency that is looked up causes anything to be sent, and a source is handed its ecosystem and name only, never its version, its source kind, its host or anything about the repository.",
             "A not-checked result carries the dependency's registry host exactly when declaring that host as a mirror would let the package be looked up, that is when no private pattern matches the name and the source is a registry; otherwise the returned dependency leaves the host out.",
-            "A stored private name pattern the client cannot match safely (empty, blank, containing a space or control character, longer than 256 characters, or holding no character other than '*') makes every dependency that would otherwise be looked up 'unavailable' with a detail naming the pattern; nothing is sent. Dependencies that are not looked up keep their own outcome.",
-            "A dependency is 'clean' only when its installed version can be ordered by the unit's comparer and every advisory the service listed for its package was read and found not to affect it. When several apply to one dependency the outcome is 'unavailable' before 'version-uncomparable' before 'matched' before 'clean'; the detail of the first two names any advisory already found to match.",
-            "Nothing is fetched from a dependency's own source or location.",
-            "The lookup writes no ledger entry and no setting."
+            "Every enabled source that covers the dependency's ecosystem is asked, one source at a time, in registry order; a source that does not declare the ecosystem is not asked for it.",
+            "A dependency to be looked up is 'unavailable', with the reason, and is never clean, when no source is enabled, when no enabled source covers its ecosystem, or when an enabled source is not in the registry.",
+            "A dependency is 'clean' only when every source asked for it answered and every advisory any of them listed was read and found not to affect the installed version. A package no source lists anything for is clean, whether or not its version could be ordered.",
+            "When several apply to one dependency the outcome is 'unavailable' before 'version-uncomparable' before 'matched' before 'clean'. The first two name the sources concerned in their detail and carry every match already found.",
+            "A match is reported once for each source and advisory id, with the source that listed it; matches from different sources are all kept.",
+            "An invalid advisory setting or an unusable stored private name pattern (empty, blank, containing a space or control character, longer than 256 characters, or holding no character other than '*') makes every dependency that would otherwise be looked up 'unavailable' naming it, and nothing is sent.",
+            "Nothing is fetched from a dependency's own source or location, and the lookup writes no ledger entry and no setting."
           ]
         },
         {
           "name": "AdvisoryTransport.send",
-          "signature": "send(url: string, init: { readonly method: 'GET' | 'POST'; readonly body?: string }, signal: AbortSignal): Promise<{ readonly status: number; readonly body: string }>",
+          "signature": "send(url: string, init: { readonly method: 'GET' | 'POST'; readonly body?: string; readonly maxAnswerBytes: number }, signal: AbortSignal): Promise<{ readonly status: number; readonly body: string }>",
           "parameters": [
             {
               "name": "url",
               "type": "string",
-              "purpose": "A service address the client built.",
+              "purpose": "A source's configured address joined with a path the source gave.",
               "optional": false
             },
             {
               "name": "init",
-              "type": "{ readonly method: 'GET' | 'POST'; readonly body?: string }",
-              "purpose": "The method and, for a batch, its JSON body.",
+              "type": "{ readonly method: 'GET' | 'POST'; readonly body?: string; readonly maxAnswerBytes: number }",
+              "purpose": "The method, a JSON body where the request has one, and the largest answer to read.",
               "optional": false
             },
             {
@@ -426,13 +467,12 @@
           "errors": [
             {
               "type": "Error",
-              "condition": "No answer was received: a network failure, an abort, or a body over the size limit."
+              "condition": "No answer was received: a network failure, an abort, or a body over maxAnswerBytes."
             }
           ],
           "preconditions": [],
           "postconditions": [
-            "Any status is returned as an answer; whether it is acceptable is the client's decision.",
-            "A stand-in transport needs no network, so the client is exercised end to end without one."
+            "Any status is returned as an answer; whether it is acceptable is the source's decision."
           ]
         },
         {
@@ -446,9 +486,91 @@
           "errors": [],
           "preconditions": [],
           "postconditions": [
-            "It uses undici, follows no redirect (a redirect status is returned as the answer), stops reading and rejects when the body passes 32 MiB, and sends a fixed generic client name, a JSON content type and nothing else: no cookie, no credential and nothing about the repository.",
-            "It honours the signal during connection and while reading the body.",
-            "It reads no environment variable and no setting."
+            "It uses undici, follows no redirect (a redirect status is returned as the answer), stops reading and rejects when the body passes maxAnswerBytes, and sends a fixed generic client name, a JSON content type and nothing else: no cookie, no credential and nothing about the repository.",
+            "It honours the signal during connection and while reading the body, and reads no environment variable and no setting."
+          ]
+        },
+        {
+          "name": "AdvisorySourceRegistry.register",
+          "signature": "register(source: AdvisorySource): SourceRegistrationOutcome",
+          "parameters": [
+            {
+              "name": "source",
+              "type": "AdvisorySource",
+              "purpose": "A source's description and its handler.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "SourceRegistrationOutcome",
+            "meaning": "Registered, or refused naming what is missing or inconsistent."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A source is refused when its id is not lower-case letters, digits and '-' starting with a letter or is already registered, its name is empty, its ecosystems are neither 'all' nor a non-empty list of names, its built-in address fails the address rule, or its lookup handler is missing.",
+            "A refused source is never asked and is listed by refusals().",
+            "The registry offers sources() in registration order, and a factory gives an empty registry and the shipped one, which holds OSV."
+          ]
+        },
+        {
+          "name": "AdvisorySource.handlers.lookup",
+          "signature": "lookup(packages: readonly AdvisoryPackage[], context: AdvisorySourceContext): Promise<readonly SourceAnswer[]>",
+          "parameters": [
+            {
+              "name": "packages",
+              "type": "readonly AdvisoryPackage[]",
+              "purpose": "Distinct public packages of ecosystems this source covers, as ecosystem and name.",
+              "optional": false
+            },
+            {
+              "name": "context",
+              "type": "AdvisorySourceContext",
+              "purpose": "The configured limits, the cancel signal and send(path, init), the only way to reach the source's service.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<readonly SourceAnswer[]>",
+            "meaning": "One answer per package, in order: 'listed' with its advisory records (none meaning the source lists nothing), or 'unavailable' with why and the records it did read."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "context.send joins the path to the source's configured address, applies the time limit with one retry for no answer, 429 and 5xx, applies the answer limit and honours cancellation; it refuses a path that does not start with a single '/'.",
+            "Once a request has had no usable answer after its retry, every later send of that source in the same lookup rejects at once without sending.",
+            "A handler that throws, or returns a different number of answers than packages, makes that source's packages unavailable."
+          ]
+        },
+        {
+          "name": "osvAdvisorySource",
+          "signature": "const osvAdvisorySource: AdvisorySource",
+          "parameters": [],
+          "returns": {
+            "type": "AdvisorySource",
+            "meaning": "The first shipped source: sourceId 'osv', ecosystems 'all', built-in address https://api.osv.dev."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "It posts /v1/querybatch with at most batchSize ecosystem and name pairs, follows at most maxPages pages per query, and reads each listed advisory once with /v1/vulns/{id}, one request at a time.",
+            "A redirect or other unexpected status, an unreadable or misshapen body, a result count that differs from the query count, a page chain over the limit or an advisory it cannot read makes the packages concerned unavailable, never listed as empty."
+          ]
+        },
+        {
+          "name": "readAdvisorySettings",
+          "signature": "readAdvisorySettings(): AdvisorySettings | AdvisorySettingsProblem",
+          "parameters": [],
+          "returns": {
+            "type": "AdvisorySettings | AdvisorySettingsProblem",
+            "meaning": "The ids of the enabled sources, each one's address and the four limits, or the first invalid setting with its key and the reason."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Reads the daemon's settings file at each call; an unset value takes its default and an empty address takes the source's built-in one.",
+            "An address is valid when it is an https URL, or an http URL whose host is loopback, with no user information, query or fragment.",
+            "A limit that is not a positive whole number within its allowed range is a problem, never clamped."
           ]
         },
         {
@@ -515,7 +637,7 @@
             {
               "name": "record",
               "type": "AdvisoryRecord",
-              "purpose": "One advisory as the service returned it and the shape check accepted it.",
+              "purpose": "One advisory in the common record form, whichever source listed it.",
               "optional": false
             },
             {
@@ -533,7 +655,7 @@
           ],
           "returns": {
             "type": "AdvisoryJudgement",
-            "meaning": "'not-affected', 'affected' with the matching range text, or 'uncomparable' with the value or reason."
+            "meaning": "'not-affected', 'affected' with the matching range text, 'uncomparable' with the value or reason, or 'malformed' when no affected entry names the package."
           },
           "errors": [],
           "preconditions": [],
@@ -542,7 +664,6 @@
             "An affected entry applies when its ecosystem is the coordinate's ecosystem name and its package name matches by the ecosystem's naming rule (PyPI normalisation, NuGet without case, crates.io without case and with '-' and '_' equal, exactly otherwise; a Maven entry naming the central repository counts as Maven).",
             "A version is affected when it is listed or lies in a SEMVER or ECOSYSTEM range whose events are ordered with the comparer: introduced '0' first, fixed and last_affected limits, '*' unbounded, a reintroduced version starting a new interval.",
             "An installed version the comparer cannot order, an event value it cannot order against the installed version, and an entry stating only commit ranges that does not list the version give 'uncomparable'.",
-            "An advisory with no affected entry for the package is a malformed record and is rejected by the shape check, not judged here.",
             "Pure: no request, no clock, no setting."
           ]
         }
@@ -552,8 +673,8 @@
       {
         "entity": "AdvisoryMatch, AdvisoryOutcome, AdvisoryResult, AdvisoryClient, AdvisoryTransport, AdvisoryClientFactory (sc10)",
         "change": "new",
-        "details": "The sc10 types exactly as the HLD sketches them, declared in a new types section of advisory-client.ts in the language-coverage folder; the factory is exported as advisoryClientFactory and the default transport as httpAdvisoryTransport, so the audit uses the real one and tests and the shared suite stand in their own. A match's severity is the service's own severity text when present, else the first score, else 'unknown'; its affectedRange is the text of the range or the listed version that matched; its advisoryDestination is the address the advisory was read from.",
-        "schemaDiff": "export const advisoryClientFactory: AdvisoryClientFactory; export const httpAdvisoryTransport: AdvisoryTransport",
+        "details": "The sc10 types with the amendment: AdvisoryMatch carries sourceId; 'unavailable' and 'version-uncomparable' carry the matches already found; AdvisoryResult carries askedSources (source id and address) for a looked-up dependency; the transport's init carries the answer limit. A match's severity is the source's own severity text when present, else the first score, else 'unknown'; its advisoryDestination is the configured address joined with the path the advisory was read from.",
+        "schemaDiff": "AdvisoryMatch { advisoryId; affectedRange; severity; advisoryDestination; sourceId }; { kind: 'unavailable' | 'version-uncomparable'; detail; matches: readonly AdvisoryMatch[] }; AdvisoryResult { dependency; outcome; askedSources?: readonly { sourceId; address }[] }",
         "callSites": [
           "src/workflow/language-coverage/coverage.ts",
           "src/workflow/language-coverage/graph.ts",
@@ -561,37 +682,48 @@
         ]
       },
       {
+        "entity": "AdvisorySource, its description, handler, context and registry",
+        "change": "new",
+        "details": "A source is a description plus a required handler, held in a registry with the same refuse-and-record behaviour as the language registry. The shipped list is written in one place; adding, replacing or removing a source in a release changes that list and its two settings rows, not the client.",
+        "schemaDiff": "AdvisorySourceDescriptor { sourceId; name; ecosystems: readonly string[] | 'all'; defaultAddress }; AdvisorySource { descriptor; handlers: { lookup } }; AdvisoryPackage { ecosystem; name }; SourceAnswer = { kind: 'listed'; records } | { kind: 'unavailable'; detail; records }; AdvisorySourceContext { limits; signal?; send(path, init) }; AdvisorySourceRegistry { register; sources; refusals }",
+        "callSites": [
+          "src/workflow/language-coverage/unit.ts"
+        ]
+      },
+      {
+        "entity": "AdvisoryRecord and AdvisoryJudgement",
+        "change": "new",
+        "details": "AdvisoryRecord is the common form every source converts to, the parsed subset of the OSV advisory format: id, path read from, withdrawn flag, severity text, and affected entries each with an ecosystem, a package name, listed versions and ranges.",
+        "schemaDiff": "interface AdvisoryRecord { readonly id: string; readonly path: string; readonly withdrawn: boolean; readonly severity: string; readonly affected: readonly AdvisoryAffected[] }; type AdvisoryJudgement = { kind: 'not-affected' } | { kind: 'affected'; range } | { kind: 'uncomparable'; detail } | { kind: 'malformed'; detail }",
+        "callSites": [
+          "src/workflow/language-coverage/version-comparers.ts"
+        ]
+      },
+      {
         "entity": "ProvenanceVerdict, PrivateNameMatcher, PatternProblem",
         "change": "new",
-        "details": "ProvenanceVerdict is { kind: 'look-up' } or { kind: 'settled', outcome: AdvisoryOutcome, keepHost: boolean }. PrivateNameMatcher has one function, matches(ecosystem, name), true when a private pattern covers the name. PatternProblem is { problem: string, pattern: string } for a stored pattern that cannot be matched safely. All three are internal to the module.",
+        "details": "Internal to the client: whether a dependency is looked up or what it is settled as, the compiled private names, and a stored pattern that cannot be matched safely.",
         "schemaDiff": "type ProvenanceVerdict = { readonly kind: 'look-up' } | { readonly kind: 'settled'; readonly outcome: AdvisoryOutcome; readonly keepHost: boolean }; interface PrivateNameMatcher { matches(ecosystem: string, name: string): boolean }; interface PatternProblem { readonly problem: string; readonly pattern: string }",
         "callSites": [
           "src/workflow/language-coverage/graph.ts"
         ]
       },
       {
-        "entity": "AdvisoryRecord and AdvisoryJudgement",
-        "change": "new",
-        "details": "AdvisoryRecord is the parsed subset of an OSV advisory this Story reads: id, withdrawn flag, severity text, and affected entries each with an ecosystem, a package name, listed versions and ranges (type, events). AdvisoryJudgement is { kind: 'not-affected' } | { kind: 'affected', range: string } | { kind: 'uncomparable', detail: string }. Both are internal to the module.",
-        "schemaDiff": "interface AdvisoryRecord { readonly id: string; readonly withdrawn: boolean; readonly severity: string; readonly affected: readonly AdvisoryAffected[] }; type AdvisoryJudgement = { readonly kind: 'not-affected' } | { readonly kind: 'affected'; readonly range: string } | { readonly kind: 'uncomparable'; readonly detail: string }",
+        "entity": "Daemon-wide advisory settings in the settings catalog",
+        "change": "field-add",
+        "details": "Rows in the existing catalog, so the settings screens show and change them with no new screen. The list of enabled sources is one on/off row per shipped source, because the catalog has no list type; OSV is on by default. The address default is empty, meaning the source's built-in address, so a later release can change it. The four limits replace the earlier constants. A test keeps exactly one on/off and one address row for every shipped source.",
+        "schemaDiff": "+ review.advisory.sources.osv.enabled (boolean, true); review.advisory.sources.osv.address (string, ''); review.advisory.requestTimeoutSeconds (number, 60); review.advisory.batchSize (number, 100, at most 1000); review.advisory.maxPages (number, 20); review.advisory.maxAnswerBytes (number, 33554432)",
         "callSites": [
-          "src/workflow/language-coverage/version-comparers.ts"
-        ]
-      },
-      {
-        "entity": "Lookup protocol constants",
-        "change": "new",
-        "details": "Fixed in the module and not configurable: the service address https://api.osv.dev, at most 100 queries per batch, at most 20 pages followed per query, 60 seconds per request in all with one retry, a 32 MiB answer limit. Requests are made one at a time, and logs record counts only.",
-        "schemaDiff": "BATCH_SIZE = 100; MAX_PAGES = 20; REQUEST_LIMIT_MS = 60000; MAX_BODY_BYTES = 33554432",
-        "callSites": [
-          "src/daemon/tools/builtins/http/index.ts"
+          "src/config/config-catalog.ts",
+          "src/config/review.ts",
+          "src/config/settings-catalog.ts"
         ]
       },
       {
         "entity": "Shared types file of the module",
         "change": "field-add",
-        "details": "The module's index of exports gains the sc10 names so Story s9 and the acceptance suite can import the client, the factory and the default transport from one place; no existing export changes.",
-        "schemaDiff": "+ export { advisoryClientFactory, httpAdvisoryTransport } and the sc10 types",
+        "details": "The module's exports gain the client, the registry factory, the OSV source, the default transport and their types, for Story s9 and the acceptance suite; no existing export changes.",
+        "schemaDiff": "+ export { advisoryClientFactory, advisorySourceRegistryFactory, osvAdvisorySource, httpAdvisoryTransport, readAdvisorySettings }",
         "callSites": [
           "src/workflow/language-coverage/unit.ts"
         ]
@@ -601,7 +733,7 @@
       {
         "contractId": "sc10",
         "role": "implements",
-        "howDetails": "Implements the client, the default transport and the factory exactly as sketched in the HLD, plus the pure provenance, private-name and advisory-evaluation functions behind them. It owns the source-to-outcome rules, how an undeclared registry is explained, version matching with the language's comparer, retry, timeout and cancellation; it writes no ledger entry."
+        "howDetails": "Implements the client, the source registry, the OSV source, the default transport and the factory as sketched in the HLD with the amendment above, plus the pure provenance, private-name and advisory-evaluation functions. It owns what may be sent, how sources are combined, version matching, retry, time limits and cancellation; it writes no ledger entry."
       },
       {
         "contractId": "sc1",
@@ -611,164 +743,182 @@
       {
         "contractId": "sc2",
         "role": "consumes",
-        "howDetails": "Answers with the sc2 NotCheckedReason values (source-not-accessible, git-url, tarball-url, undeclared-proxy, source-undetermined) and keeps a registry host on a not-checked result exactly where the report's per-host count should include it. Story s9 turns outcomes into ledger entries."
+        "howDetails": "Answers with the sc2 NotCheckedReason values and keeps a registry host on a not-checked result exactly where the report's per-host count should include it. Story s9 turns outcomes into ledger entries."
       },
       {
         "contractId": "sc3",
         "role": "consumes",
-        "howDetails": "Reads each dependency's coordinate, source and registry host, and orders every version with the comparer for the unit; a scheme the framework does not provide gives 'uncomparable' there, which this Story reports as version-uncomparable."
+        "howDetails": "Reads each dependency's coordinate, source and registry host and orders every version with the comparer for the unit; the coordinate's ecosystem name is the common one a source converts from."
       },
       {
         "contractId": "sc4",
         "role": "consumes",
-        "howDetails": "Receives ProvenanceSetting as a parameter of lookup and never reads or writes the review settings; because Story s1 stores each mirror host and private name pattern as a non-empty string only, this Story treats every stored string safely."
+        "howDetails": "Receives ProvenanceSetting as a parameter of lookup and never reads or writes the per-repository review settings; the advisory settings it reads are daemon-wide and are not part of that record."
       }
     ],
     "errorPaths": {
       "errorCases": [
         {
-          "scenario": "The advisory service gives no answer to a request: connection refused, DNS failure, reset, or the 60 second limit passes.",
-          "detection": "AdvisoryTransport.send rejects, or the client's own per-request timer aborts the signal it passed to send, and a single retry also gets no answer.",
-          "response": "The client retries once inside the same 60 seconds in all. If that also fails it sends nothing more for this lookup and returns 'unavailable' with the failure named for every dependency that was to be looked up and has no answer yet; answers already read stay as they are.",
-          "userImpact": "The report says these packages could not be checked and why; none is shown as clean.",
+          "scenario": "A source gives no answer to a request: connection refused, DNS failure, reset, or the request time limit passes.",
+          "detection": "AdvisoryTransport.send rejects, or the client's per-request timer aborts the signal it passed, and the single retry also gets no answer.",
+          "response": "The client retries once inside the same time limit. If that also fails, every later send of that source in this lookup rejects without sending, and its packages with no answer become unavailable naming the source. Other sources are still asked.",
+          "userImpact": "The report says which source could not be reached; findings from the other sources are still shown and no affected package is shown as clean.",
           "recoverable": true
         },
         {
-          "scenario": "The service answers 429 or a 5xx status.",
-          "detection": "send resolves with that status; the client checks the status before reading the body.",
-          "response": "Retried once inside the time limit, as for no answer. A second 429 or 5xx is treated as no answer: the rest of the lookup becomes 'unavailable' with the status in the detail.",
-          "userImpact": "Same as no answer: the package is listed as not checked for lack of an answer, with the status.",
+          "scenario": "A source answers 429 or a 5xx status.",
+          "detection": "send resolves with that status; the client checks it before the source reads the body.",
+          "response": "Retried once inside the time limit, as for no answer; a second such status is treated as no answer, with the status in the detail.",
+          "userImpact": "Same as no answer, with the status.",
           "recoverable": true
         },
         {
-          "scenario": "The service answers a redirect (3xx) or another unexpected status such as 400, 401, 403 or 404 for a batch.",
-          "detection": "send returns the status, which is not 200; the transport never follows a redirect.",
-          "response": "No retry for 3xx or 4xx other than 429. The batch's dependencies become 'unavailable' with the status. A 404 for one advisory read makes only the dependencies that advisory was listed for 'unavailable'.",
-          "userImpact": "Those packages are listed as not checked with the status; nothing is sent to any address the service redirected to.",
+          "scenario": "A source's service answers a redirect or another unexpected status such as 400, 401, 403 or 404 for a batch.",
+          "detection": "The status is not 200; the transport never follows a redirect.",
+          "response": "No retry. The source answers unavailable for the packages concerned; a 404 for one advisory read affects only the packages that advisory was listed for.",
+          "userImpact": "Those packages are listed as not checked with the source and status; nothing is sent to the address redirected to.",
           "recoverable": false
         },
         {
-          "scenario": "The body of an answer is not JSON, not the expected shape, or is larger than 32 MiB.",
-          "detection": "The transport rejects when the body passes the limit; the client parses with a shape check and any failure of parsing or of the shape check is caught at that boundary.",
-          "response": "Treated as an answer that cannot be used: the dependencies concerned are 'unavailable' with 'unreadable answer' and nothing in the body is used.",
-          "userImpact": "Those packages are listed as not checked; no partial reading is reported as clean.",
+          "scenario": "An answer is not JSON, not the expected shape, or larger than the configured limit.",
+          "detection": "The transport rejects past maxAnswerBytes; the source parses with a shape check and catches its failures.",
+          "response": "The packages concerned are unavailable with 'unreadable answer' and nothing in the body is used.",
+          "userImpact": "No partial reading is reported as clean.",
           "recoverable": false
         },
         {
-          "scenario": "A batch answer lists a different number of results than queries sent, or a result is missing its list of advisories.",
-          "detection": "After the shape check the client compares the count of results to the count of queries in that batch.",
-          "response": "The whole batch is 'unavailable' with 'answer did not match the question'; no result is matched to a query by position.",
-          "userImpact": "Those packages are listed as not checked; a mismatched answer is never read as clean for any of them.",
+          "scenario": "A batch answer has a different number of results than queries sent.",
+          "detection": "The source compares the count of results with the count of queries.",
+          "response": "The whole batch is unavailable with 'answer did not match the question'; nothing is matched by position.",
+          "userImpact": "Those packages are listed as not checked.",
           "recoverable": false
         },
         {
-          "scenario": "The service keeps returning a next page token for one query.",
-          "detection": "The client counts pages followed per query against the limit of 20.",
-          "response": "After 20 pages it stops following that query and marks its dependencies 'unavailable' with 'too many pages', since the list of advisories is incomplete.",
-          "userImpact": "The package is listed as not checked with the reason; it is not shown as clean on a partial list.",
+          "scenario": "A source keeps returning a next page token for one query.",
+          "detection": "The source counts pages per query against maxPages.",
+          "response": "It stops and answers unavailable with 'too many pages' for that package, keeping the records already read.",
+          "userImpact": "The package is not shown as clean on a partial list, and a match already read is still reported.",
           "recoverable": false
         },
         {
-          "scenario": "One advisory listed for a package cannot be read: no answer, 404, or an unreadable body.",
-          "detection": "The GET for that advisory fails after its retry, or fails the shape check.",
-          "response": "Every dependency that advisory was listed for becomes 'unavailable' naming the advisory id; a match already found for the same dependency is kept in the detail. Other advisories of the batch are still read.",
-          "userImpact": "The package is shown as not checked, with any advisory that did match named, never as clean.",
+          "scenario": "One listed advisory cannot be read, or has no affected entry for the package.",
+          "detection": "The read fails after its retry or fails the shape check, or evaluateAdvisory answers 'malformed'.",
+          "response": "Every package that advisory was listed for by that source becomes unavailable naming the source and the advisory id; other records are still judged and their matches kept.",
+          "userImpact": "The package is shown as not checked, with any advisory that did match, never as clean.",
           "recoverable": true
         },
         {
-          "scenario": "The installed version cannot be ordered: the unit's comparer answers 'uncomparable' (for pep440, maven, nuget and gem until a language provides a custom comparer), or an event value in an advisory cannot be ordered against it.",
-          "detection": "evaluateAdvisory receives 'uncomparable' from the comparer function, or finds an affected entry that states only commit ranges and does not list the version.",
-          "response": "The judgement is 'uncomparable' with the value or reason; the dependency's outcome is 'version-uncomparable' unless an advisory matched or an answer was missing, which rank higher.",
-          "userImpact": "The report says the version could not be compared, so the user knows the check was not made rather than being told the package is clean.",
+          "scenario": "A source's handler throws, or returns a different number of answers than packages.",
+          "detection": "The client catches around the handler and compares the lengths.",
+          "response": "All of that source's packages are unavailable naming the source; the failure is logged; other sources are still asked.",
+          "userImpact": "A defect in one source shows as that source not answering, not as a failed review step or a clean result.",
+          "recoverable": false
+        },
+        {
+          "scenario": "An advisory setting is invalid: an address that fails the address rule, or a limit that is not a positive whole number in range.",
+          "detection": "readAdvisorySettings returns a problem with the key and reason.",
+          "response": "Every dependency that would be looked up is unavailable naming the setting; nothing is sent.",
+          "userImpact": "The report names the setting to correct.",
+          "recoverable": true
+        },
+        {
+          "scenario": "No source is enabled, an enabled source is not in the registry (refused at registration), or no enabled source covers a dependency's ecosystem.",
+          "detection": "The client compares the enabled ids with registry.sources() and each source's ecosystems.",
+          "response": "The dependencies concerned are unavailable with that reason; nothing is sent for them.",
+          "userImpact": "Switching every source off cannot make a review pass as clean.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The installed version cannot be ordered, or an advisory's event value cannot be ordered against it.",
+          "detection": "evaluateAdvisory receives 'uncomparable' from the comparer, or finds only commit ranges without the version listed.",
+          "response": "The outcome is 'version-uncomparable' with the value and source, unless an answer was missing, which ranks higher; matches already found are carried.",
+          "userImpact": "The report says the version could not be compared.",
           "recoverable": false
         },
         {
           "scenario": "The caller cancels the lookup, or the signal is aborted before it starts.",
-          "detection": "The client checks signal.aborted before every send and passes a signal that is aborted by the caller's signal to the transport.",
-          "response": "The request in flight is ended, nothing further is sent, and lookup rejects with the signal's abort reason. No partial result list is returned.",
-          "userImpact": "The cancelled review stops at once; no half-finished advisory result reaches the report.",
+          "detection": "The client checks signal.aborted before every send and passes an abort to the request in flight.",
+          "response": "The request is ended, nothing further is sent to any source, and lookup rejects with the abort reason with no partial list.",
+          "userImpact": "The cancelled review stops at once.",
           "recoverable": true
         },
         {
-          "scenario": "A stored private name pattern, or a stored mirror host, is not usable: empty, blank, a space or control character, over 256 characters, only '*', or a host that is not a plain host and optional port.",
-          "detection": "compilePrivateNames returns a PatternProblem for an unusable pattern; classifyDependency compares a mirror value only if it is a plain host and optional port.",
-          "response": "An unusable pattern makes every dependency that would be looked up 'unavailable' naming the pattern, and nothing is sent. An unusable mirror value equals no host, so the dependency is 'not-checked' with 'undeclared-proxy', the safe side.",
-          "userImpact": "The report names the bad pattern so the owner can correct it in the review settings; no name is sent to the service while the privacy rules cannot be applied.",
-          "recoverable": true
-        },
-        {
-          "scenario": "A pattern is chosen to make matching slow, such as many '*' in a row against a long name.",
-          "detection": "The matcher is a bounded two-pointer match over the pattern and the name, with the pattern length limited to 256 characters.",
-          "response": "The match finishes in time bounded by the two lengths; no regular expression is built.",
-          "userImpact": "A hostile or careless pattern cannot stall the review.",
+          "scenario": "A stored private name pattern or mirror host is not usable.",
+          "detection": "compilePrivateNames returns a PatternProblem; a mirror value is compared only if it is a plain host and optional port.",
+          "response": "An unusable pattern makes every dependency that would be looked up unavailable naming it, and nothing is sent. An unusable mirror value equals no host, so the dependency is 'not-checked' with 'undeclared-proxy'.",
+          "userImpact": "No name leaves the machine while the privacy rules cannot be applied.",
           "recoverable": true
         }
       ],
       "edgeCases": [
         {
-          "input": "An empty list of dependencies.",
-          "expected": "An empty list of results, with no request sent."
+          "input": "An empty list of dependencies, or one with nothing to look up.",
+          "expected": "Results in input order with no request sent, whatever the sources' settings."
         },
         {
-          "input": "More than 100 dependencies to look up.",
-          "expected": "Sent in serial batches of at most 100, in order; results are returned in the order of the input."
+          "input": "More dependencies to look up than batchSize.",
+          "expected": "Sent in serial batches of at most batchSize; results in input order."
         },
         {
-          "input": "The same coordinate appears twice in the list (for example two paths of the graph).",
-          "expected": "Each entry gets its own result; the service is asked once per distinct ecosystem and name."
+          "input": "The same coordinate appears twice.",
+          "expected": "Each entry gets its own result; each source is asked once per distinct ecosystem and name."
         },
         {
-          "input": "A dependency is in-repository, git or tarball but its name matches a private pattern.",
-          "expected": "Source decides first for local-path, workspace, git and tarball; a private match decides for registry sources. A private match on a registry source is 'source-not-accessible' and its host is not kept."
+          "input": "A package that two sources both list the same advisory id for.",
+          "expected": "Two matches, one per source; merging them is the report's choice, not the client's."
         },
         {
-          "input": "A mirror host written as 'Registry.Example.com:8443' declared, and a dependency host 'registry.example.com:8443'.",
-          "expected": "They are equal (case ignored, port included); 'registry.example.com' without the port is not equal."
+          "input": "One source lists a matching advisory and another is unreachable.",
+          "expected": "'unavailable' naming the unreachable source, carrying the match."
         },
         {
-          "input": "A PyPI package named 'My_Package' with a private pattern 'my-package'.",
+          "input": "A source that declares only some ecosystems, beside OSV.",
+          "expected": "It is asked only for those; a dependency of another ecosystem is judged from the sources that cover it."
+        },
+        {
+          "input": "A local-path, workspace, git or tarball dependency whose name matches a private pattern.",
+          "expected": "Source decides first; a private match decides for registry sources, giving 'source-not-accessible' with no host kept."
+        },
+        {
+          "input": "A mirror declared as 'Registry.Example.com:8443' and a dependency host 'registry.example.com:8443'.",
+          "expected": "Equal (case ignored, port included); the same host without the port is not equal."
+        },
+        {
+          "input": "A PyPI package 'My_Package' with a private pattern 'my-package'.",
           "expected": "Both fold to 'my-package' and match, so it is not sent."
         },
         {
-          "input": "An advisory with the range introduced '0' and no fix.",
-          "expected": "Every version at or above zero is affected."
+          "input": "A range introduced '0' with no fix; an exact version listed with no range; a withdrawn advisory.",
+          "expected": "Every version affected; affected with the version as the range text; not affected and not mentioned."
         },
         {
-          "input": "An advisory listing the exact version in its versions list but no ranges.",
-          "expected": "Affected, with the version as the range text."
+          "input": "A package no source lists anything for, whose installed version cannot be ordered.",
+          "expected": "'clean': there is nothing to compare."
         },
         {
-          "input": "An advisory that is withdrawn.",
-          "expected": "Not affected and not mentioned in the outcome."
+          "input": "An address setting with a path, for a mirror served under a prefix.",
+          "expected": "The source's paths are appended to it, without a doubled '/'."
         },
         {
-          "input": "An advisory whose affected entry names another package or ecosystem than the one asked.",
-          "expected": "Ignored for this dependency; if no affected entry names the package the record is rejected as malformed and its dependency becomes 'unavailable' naming the advisory."
-        },
-        {
-          "input": "A package with no advisories listed at all.",
-          "expected": "'clean' only if the installed version was orderable for the comparer; with an unorderable version there is nothing to compare and it stays 'clean' because no advisory exists to compare against."
-        },
-        {
-          "input": "Two dependencies where one matched and the other was unavailable.",
-          "expected": "Each has its own outcome; ranking applies within one dependency only."
+          "input": "A setting changed while a lookup is running.",
+          "expected": "The running lookup keeps the values it read at its start; the next one uses the new ones."
         }
       ],
       "invariantsToPreserve": [
         {
-          "text": "Only the ecosystem and the name of a public package are ever sent to the service: never a version, a source, a host, a private name or anything about the repository.",
-          "source": "c10"
-        },
-        {
-          "text": "A failed, partial or unreadable lookup is never reported as clean; clean means every listed advisory was read and found not to affect an orderable installed version.",
-          "source": "c11"
-        },
-        {
-          "text": "Every dependency in the input has exactly one result, in the input's order, and nothing but cancellation makes lookup reject.",
+          "text": "A failed, partial or unreadable lookup is never reported as clean.",
           "source": "c7"
         },
         {
-          "text": "The client reads no setting and writes no ledger entry; outcomes are turned into entries by the caller, and the provenance arrives only as a parameter.",
+          "text": "Only a public package's ecosystem and name leave the machine; no version, private name or repository detail does.",
+          "source": "c10"
+        },
+        {
+          "text": "A dependency whose source cannot be determined is never assumed public.",
+          "source": "c11"
+        },
+        {
+          "text": "A name matching the repository's private patterns is never sent, even from a declared mirror.",
           "source": "c18"
         }
       ]
@@ -778,58 +928,62 @@
       "testLevels": [
         {
           "level": "unit",
-          "purpose": "Prove the pure rules in isolation: where a dependency comes from decides whether it is looked up, private name patterns match safely whatever the stored string, and an advisory's version rules are decided with the unit's comparer.",
+          "purpose": "Prove the pure rules in isolation: provenance, private names, advisory evaluation, source registration and settings reading.",
           "subjects": [
             "classifyDependency: every source kind, declared and undeclared hosts, host compared without case with the port included, an unusable mirror value",
-            "compilePrivateNames: '*' wildcard over the whole name, ecosystem name folding (PyPI, crates.io, NuGet), unusable patterns (empty, blank, space, control character, over 256 characters, only '*'), many '*' against a long name finishing quickly, no regular expression ever built",
-            "evaluateAdvisory: listed versions, SEMVER and ECOSYSTEM ranges, introduced '0', fixed and last_affected, reintroduced interval, withdrawn advisory, another package or ecosystem, commit-only ranges, an installed version or event value the comparer cannot order",
-            "outcome ranking within one dependency: unavailable over version-uncomparable over matched over clean"
+            "compilePrivateNames: '*' over the whole name, ecosystem name folding, unusable patterns, many '*' against a long name finishing quickly, no regular expression built",
+            "evaluateAdvisory: listed versions, SEMVER and ECOSYSTEM ranges, introduced '0', fixed and last_affected, reintroduced interval, withdrawn, malformed, commit-only ranges, a version or event value the comparer cannot order",
+            "AdvisorySourceRegistry: each refusal reason, duplicate id, registration order, the shipped registry holds OSV with no refusal",
+            "readAdvisorySettings: defaults, empty address takes the built-in one, https and loopback http accepted, other addresses and out-of-range limits are problems",
+            "the settings catalog has exactly one on/off and one address row for every shipped source, and none for a source that is not shipped"
           ],
           "fixturesNeeded": [
             "a builder for ResolvedDependency of every source kind in fixtures.ts",
-            "a set of OSV advisory records as plain objects, including withdrawn, commit-only and malformed ones",
-            "comparers stand-in that answers semver, custom and 'uncomparable' by scheme"
+            "advisory records as plain objects",
+            "comparers stand-in for semver, custom and 'uncomparable'",
+            "a temporary settings file"
           ]
         },
         {
           "level": "integration",
-          "purpose": "Run the whole client against a recording stand-in transport, so what is sent, in what order and what each dependency finally gets are checked without a network.",
+          "purpose": "Run the whole client with stand-in sources and a recording stand-in transport, so what is sent, how sources combine and what each dependency finally gets are checked without a network.",
           "subjects": [
-            "lookup with public, mirrored, private-pattern, git, tarball, local and undetermined dependencies: the recorded requests hold only ecosystem and name of the public ones, never a version, source, host or private name",
-            "serial batches of at most 100 in input order; one query per distinct ecosystem and name; results in input order, one per dependency",
-            "page following with next_page_token, stopped at 20 pages as unavailable",
-            "each listed advisory read once; one unreadable advisory makes only its dependencies unavailable and keeps an already found match in the detail",
-            "no answer, 429 or 5xx retried once inside 60 seconds on a controlled clock, then everything not yet answered unavailable and nothing more sent",
-            "redirect, 4xx, non-JSON, wrong shape and count-mismatch answers all unavailable, none clean",
-            "an unusable stored private pattern makes every would-be lookup unavailable and sends nothing",
-            "abort before and during a lookup: rejects with the abort reason, nothing sent afterwards, no partial list",
-            "a clean result only after every listed advisory was read and found not to affect the version"
+            "a stand-in source receives only ecosystem and name of public packages, never a version, source kind, host or private name",
+            "two sources: clean only when both list nothing affecting; a finding from either is reported; one unreachable gives 'unavailable' carrying the other's match",
+            "no source enabled, no covering source, an enabled source not registered, a handler that throws or miscounts: all unavailable, none clean",
+            "a source covering one ecosystem is asked only for it",
+            "context.send: joins the configured address, one retry for no answer, 429 and 5xx inside the time limit on a controlled clock, later sends of that source refused, other sources still asked, a path not starting with one '/' refused",
+            "OSV source: serial batches of at most batchSize, pages followed to maxPages, each advisory read once, unreadable advisory, redirect, 4xx, non-JSON, wrong shape and count mismatch",
+            "an invalid setting or unusable private pattern sends nothing",
+            "abort before and during a lookup rejects with the abort reason, nothing sent afterwards",
+            "a changed setting applies to the next lookup"
           ],
           "fixturesNeeded": [
-            "recording stand-in AdvisoryTransport that scripts answers per request and records every url, method and body",
-            "a fake clock for now()",
+            "recording stand-in AdvisoryTransport that scripts answers per request",
+            "stand-in advisory sources",
+            "a fake clock",
             "a scripted comparers part"
           ]
         },
         {
           "level": "integration",
-          "purpose": "Run the default transport against a real local HTTP server to prove it is a safe transport: no redirect followed, body limit, signal honoured, nothing extra sent.",
+          "purpose": "Run the default transport against a real local HTTP server.",
           "subjects": [
-            "httpAdvisoryTransport returns a 302 as the answer and makes no second request to the redirect target",
-            "httpAdvisoryTransport rejects once the body passes the 32 MiB limit and stops reading",
-            "httpAdvisoryTransport ends the request when the signal aborts during connection and while reading the body",
-            "httpAdvisoryTransport sends a fixed generic client name and JSON content type and no cookie, credential or repository detail",
-            "any status, including 500, is returned as an answer rather than thrown"
+            "a 302 is returned as the answer with no second request",
+            "a body over maxAnswerBytes rejects and reading stops",
+            "an abort ends the request during connection and while reading",
+            "a fixed generic client name and JSON content type, no cookie, credential or repository detail",
+            "a 500 is returned as an answer"
           ],
           "fixturesNeeded": [
-            "a node:http server on 127.0.0.1 in the style of the http transport test, started and closed per test"
+            "a node:http server on 127.0.0.1, started and closed per test"
           ]
         },
         {
           "level": "contract",
-          "purpose": "Pin the sc10 shapes so a later change cannot loosen them: outcome kinds are exhaustive, the result carries its dependency, the factory takes exactly its three parts.",
+          "purpose": "Pin the sc10 shapes so a later change cannot loosen them.",
           "subjects": [
-            "type-tests file advisory-client.typecheck.ts: an outcome kind that does not exist, a result without a dependency, a factory part missing, a lookup without provenance each fail to compile with @ts-expect-error",
+            "type tests: an unknown outcome kind, a result without a dependency, a match without sourceId, a factory part missing, a source without lookup each fail to compile",
             "an exhaustiveness check over AdvisoryOutcome kinds"
           ],
           "fixturesNeeded": [
@@ -838,9 +992,9 @@
         },
         {
           "level": "live",
-          "purpose": "Confirm against the real advisory service that a batch query by name without a version is accepted and that a known advisory is matched; skipped unless INSRC_LIVE_TESTS=1.",
+          "purpose": "Confirm against the real OSV service that a batch query by name without a version is accepted and a known advisory is matched; skipped unless INSRC_LIVE_TESTS=1.",
           "subjects": [
-            "a batch for a well-known public npm package with a known advisory is answered and the client reports a match for an affected version and clean for a fixed one",
+            "a well-known public npm package with a known advisory is matched for an affected version and clean for a fixed one",
             "a package name that does not exist is answered as clean, not as an error"
           ],
           "fixturesNeeded": [
@@ -852,29 +1006,25 @@
         {
           "criterionId": "ac37",
           "provingTests": [
-            "advisory-client.test.ts: only the ecosystem and name of public-registry dependencies are sent, in the recorded requests of a mixed list",
-            "advisory-client.test.ts: a recorded request never holds a version, a source, a host or a private name",
-            "advisory-client.test.ts: the service is asked once per distinct ecosystem and name",
+            "advisory-client.test.ts: a source receives only the ecosystem and name of public-registry dependencies from a mixed list",
+            "advisory-source-osv.test.ts: a recorded request never holds a version, a source kind, a host or a private name",
             "advisory-transport.test.ts: httpAdvisoryTransport sends a fixed generic client name and no cookie, credential or repository detail"
           ]
         },
         {
           "criterionId": "ac38",
           "provingTests": [
-            "advisory-client.test.ts: an other-registry source whose host is not declared is not-checked with source-not-accessible and nothing about it is sent",
-            "provenance.test.ts: classifyDependency settles an other-registry source as source-not-accessible with no host kept",
-            "advisory-client.test.ts: an unusable stored private pattern sends nothing and every would-be lookup is unavailable naming the pattern"
+            "advisory-client.test.ts: an other-registry source whose host is not declared is source-not-accessible and nothing about it is sent",
+            "provenance.test.ts: classifyDependency settles it with no host kept"
           ]
         },
         {
           "criterionId": "ac39",
           "provingTests": [
-            "advisory-client.test.ts: no answer is retried once and then every dependency not yet answered is unavailable and nothing more is sent",
-            "advisory-client.test.ts: 429 and 5xx are retried once and then unavailable with the status",
-            "advisory-client.test.ts: a redirect, a 4xx, a non-JSON body, a wrong shape and a count mismatch are each unavailable and never clean",
-            "advisory-client.test.ts: a stopped page chain at 20 pages is unavailable",
-            "advisory-client.test.ts: an unreadable advisory makes only its dependencies unavailable and keeps an already found match in the detail",
-            "advisory-client.live.test.ts: a package name that does not exist is answered as clean and not as an error"
+            "advisory-client.test.ts: no answer is retried once and the source's remaining packages are unavailable while other sources are still asked",
+            "advisory-client.test.ts: one unreachable source gives unavailable carrying another source's match",
+            "advisory-source-osv.test.ts: a redirect, a 4xx, a non-JSON body, a wrong shape, a count mismatch, too many pages and an unreadable advisory are each unavailable and never clean",
+            "advisory-client.test.ts: no source enabled, no covering source and a handler that throws are unavailable"
           ]
         },
         {
@@ -882,136 +1032,120 @@
           "provingTests": [
             "advisory-evaluate.test.ts: a SEMVER range decides with the comparer, including fixed, last_affected and a reintroduced interval",
             "advisory-evaluate.test.ts: an installed version or event value the comparer cannot order gives uncomparable with that value",
-            "advisory-client.test.ts: a unit whose scheme the framework cannot order gets version-uncomparable and never clean",
-            "advisory-client.test.ts: outcome ranking is unavailable over version-uncomparable over matched over clean",
-            "advisory-client.live.test.ts: a known advisory matches an affected version and not a fixed one"
+            "advisory-client.test.ts: that dependency's outcome is version-uncomparable naming the source"
           ]
         },
         {
           "criterionId": "ac41",
           "provingTests": [
-            "provenance.test.ts: git-url and tarball-url are not-checked with their own reasons and are never looked up",
-            "provenance.test.ts: local-path and workspace are in-repository",
-            "provenance.test.ts: undetermined is not-checked with source-undetermined and is never assumed public",
-            "advisory-client.test.ts: git, tarball, local and undetermined dependencies cause no request and fetch nothing from their locations"
+            "provenance.test.ts: git-url and tarball-url are not-checked with their reasons",
+            "provenance.test.ts: local-path and workspace are in-repository and undetermined is source-undetermined",
+            "advisory-client.test.ts: none of those reaches a source"
           ]
         },
         {
           "criterionId": "ac42",
           "provingTests": [
-            "provenance.test.ts: a declared-mirror source whose host is declared is looked up, with the host compared without case and with the port",
-            "provenance.test.ts: a declared-mirror source with an undeclared or missing host is not-checked with undeclared-proxy and keeps its host",
-            "provenance.test.ts: an unusable stored mirror value equals no host",
-            "advisory-client.test.ts: a package through a declared mirror is sent and one through an undeclared proxy is not"
+            "advisory-client.test.ts: a declared mirror's package is looked up",
+            "provenance.test.ts: an undeclared proxy is undeclared-proxy and keeps its host"
           ]
         },
         {
           "criterionId": "ac43",
           "provingTests": [
-            "private-names.test.ts: a name matching a pattern from a declared mirror is not-checked with source-not-accessible and its host is not kept",
-            "private-names.test.ts: the wildcard matches whole names only, after PyPI, crates.io and NuGet name folding",
-            "private-names.test.ts: unusable patterns and many '*' against a long name give a defined answer quickly and never build a regular expression",
-            "advisory-client.test.ts: a private-pattern package from a declared mirror causes no request"
+            "advisory-client.test.ts: a private-pattern name from a declared mirror is source-not-accessible and nothing about it is sent",
+            "private-names.test.ts: PyPI and crates.io folding make the pattern match"
           ]
         }
       ]
     },
     "migration": {
-      "stateBefore": "No code asks a public advisory service directly. The security review gets advisories by running each package manager's own audit in an isolated folder (src/workflow/security-review/collect-dependency-advisories.ts, called at handle-security-review-step.ts:353), nothing knows a declared mirror or a private name pattern, and no code reports 'not checked'. The language-coverage module holds the sc3 types and the version comparers (graph.ts, version-comparers.ts), and nothing outside the module imports them yet.",
-      "stateAfter": "The language-coverage module has one advisory client: a factory, a default undici transport, and the pure functions that decide where a dependency comes from, which names are private and which advisories affect an installed version. It is exported from the module index. Nothing calls it yet; Story s9 makes the review call it and removes the handler's call to the old collector. The old collector files are untouched here.",
+      "stateBefore": "The security review gets advisories through its own collector under the security-review folder (src/workflow/security-review/collect-dependency-advisories.ts and src/workflow/security-review/dependency-advisories.ts). Nothing knows a declared mirror or a private name pattern. The language-coverage module holds the graph types and version comparers (src/workflow/language-coverage/graph.ts, src/workflow/language-coverage/version-comparers.ts) and no advisory client. The settings catalog has no advisory settings.",
+      "stateAfter": "The language-coverage module has one advisory client over a shipped registry of sources holding OSV, a default transport and the pure provenance, private-name and evaluation functions, and the settings catalog has the advisory rows. Nothing calls the client yet; Story s9 makes the review call it. The old collector is untouched here.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Add the advisory-client file to the language-coverage folder with the sc10 types, the fixed protocol constants, the factory and the default transport.",
+          "action": "Add the advisory settings rows to the catalog and the reader for them.",
           "rollbackable": true
         },
         {
           "order": 2,
-          "action": "Add the pure provenance, private name and advisory evaluation functions beside it, each with its own tests, and the type-test file for the sc10 shapes.",
+          "action": "Add the source types, the registry and the common advisory record form.",
           "rollbackable": true
         },
         {
           "order": 3,
-          "action": "Add the new names to the module's index of exports; no existing export changes.",
+          "action": "Add the pure provenance, private-name and evaluation functions with their tests.",
           "rollbackable": true
         },
         {
           "order": 4,
+          "action": "Add the OSV source, the default transport and the client, with the type tests, and export them from the module.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
           "action": "Add the live test file, skipped unless INSRC_LIVE_TESTS=1, and run the full sweep once after the whole plan.",
           "rollbackable": true
         }
       ],
-      "backwardCompat": "Additive only. No existing file in the security review is edited, no existing export changes, no setting is read or written and no daemon method is added, so every existing caller behaves exactly as before. Until Story s9 calls the client the old per-manager collector remains the only source of advisories; s9 owns switching over. Language epics whose version scheme is pep440, maven, nuget or gem must give their own compareVersions with scheme 'custom' before their dependencies can be judged; until then those dependencies are reported as version-uncomparable, never clean.",
+      "backwardCompat": "Additive only. No existing export changes and no daemon method is added. The new settings take their defaults on the next daemon start and appear on the existing settings screens. A later release that removes a source leaves its two rows in a user's settings file unread, unless the release lists them as retired. A source whose service needs a credential cannot be added without a change to the client, which sends none. Language epics whose version scheme is pep440, maven, nuget or gem must give their own compareVersions before their dependencies can be judged; until then a package with advisories is reported as version-uncomparable, never clean.",
       "zeroDowntime": true,
       "dataRewriteRequired": false
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Ask OSV by package name, read each advisory, decide versions locally",
-        "oneLineSummary": "Judge each dependency's source first, send only the ecosystem and name of public packages in serial batches, read each listed advisory once and match versions with the language's own comparer.",
-        "approach": "One new module, advisory-client.ts, in the language-coverage folder holds the client (sc10), its factory and a default transport built on undici. lookup first gives every dependency a provenance verdict from its source kind, the repository's declared mirrors (host compared without case, port included) and its private name patterns (a plain '*' wildcard matched against the whole name after the ecosystem's own name folding, never compiled into a regular expression). Only dependencies from a public registry or a declared mirror, whose names match no pattern, are looked up. Their distinct ecosystem and name pairs, without versions, go to the OSV batch query in serial batches of at most 100, following each query's page token for at most 20 pages; each listed advisory is read once from the advisory endpoint. Every request has a 60 second limit, with one retry after no answer, status 429 or a server error inside that limit; once a request ends with no answer after its retry nothing more is sent and the rest are unavailable. Each installed version is decided from the advisory's listed versions and ranges using the comparer for the unit, an uncomparable version giving version-uncomparable, and a dependency is clean only when every advisory listed for its package was read and found not to affect it. Unavailable ranks over version-uncomparable over matched over clean. Every dependency gets one outcome in input order. The caller's signal ends the request in flight and rejects the call. The earlier design of this Story for the replaced Epic took the same shape and kept two settings rows and a reader that are now owned by Stories s1 and s6, so they are dropped.",
+        "name": "A source returns the advisories for a package name; the framework matches versions and combines",
+        "oneLineSummary": "Each source is a delegate with one handler that, given ecosystem and name only, answers each package with advisory records in one common form or with why it could not.",
+        "approach": "A shipped registry holds advisory sources, each a validated description (id, name, ecosystems covered, built-in address) plus one required handler. The handler receives only ecosystem and name, the address, the configured limits and a send function over the framework's transport, and returns for every package either its advisories in one common record form or an unavailable reason. The framework keeps the provenance rules, asks each enabled source that covers the ecosystem, matches every record with the language's comparer and combines strictly. Enabled sources, addresses and limits are settings-catalog entries read at each lookup.",
         "pros": [
-          "Only ecosystem and name of public packages leave the machine, never a version, a private name or a repository fact.",
-          "The language's own comparer decides what is affected, as ac40 requires, so a version the service cannot order cannot read as clean.",
-          "Provenance is decided before anything is sent, so a private name cannot be requested by mistake, and the pattern matcher cannot be turned into a match-everything or catastrophic expression by a stored string.",
-          "Already reviewed once in the replaced Epic, with a known protocol, limits and test list."
+          "The version of an installed package cannot reach a source, because the handler is never given it.",
+          "Version rules stay the language's, applied the same way to every source.",
+          "A new source writes only its protocol and the conversion to the common record."
         ],
         "cons": [
-          "Reading every listed advisory one at a time can be slow for a package with a long advisory history; the time is recorded by a live test and bounded by the per-request limit.",
-          "The client must implement the OSV range and version rules itself (SEMVER and ECOSYSTEM events, withdrawn, naming rules per ecosystem).",
-          "Pins the service to OSV in code, though the contract only says 'the advisory service'."
+          "A source whose service can only answer for an exact version has to fetch by name or cannot be added.",
+          "Every source must be able to express its data in the common record form."
         ],
-        "costEstimate": "L"
+        "costEstimate": "M"
       },
       {
         "id": "a2",
-        "name": "Send name and version and take the service's answer as the match",
-        "oneLineSummary": "Query each public coordinate with its version and treat every returned advisory id as a match, with no local range evaluation.",
-        "approach": "Provenance, private patterns, retry, time limit and cancellation are as in the first shape, but each lookable coordinate is sent with its installed version in the batch query, and every advisory id the service returns for it is a match. Advisory records are read only for severity and range text to fill AdvisoryMatch. The language's comparer is used only to check that the installed version can be ordered at all, so a version the comparer cannot order still gives version-uncomparable before anything is sent for it.",
+        "name": "A source returns verdicts for coordinates",
+        "oneLineSummary": "Each source is given ecosystem, name and version and answers which advisories affect it; the framework only combines the verdicts.",
+        "approach": "The registry and settings are as in the first shape, but the handler receives full coordinates and returns for each either the advisories that affect it, none, or an unavailable reason. Each service applies its own version matching, and the framework combines the verdicts strictly.",
         "pros": [
-          "Much less code: no range or event evaluation, no naming rules per ecosystem.",
-          "Fewer requests: no per-advisory read when severity is taken from the batch answer where present."
+          "Less matching code in the framework and in the OSV source.",
+          "Fits services that only answer for an exact version."
         ],
         "cons": [
-          "Installed versions leave the machine, which the HLD's 'only public-registry coordinates' allows but the stated user value of sending as little as possible does not need.",
-          "The service orders versions by its own rules, not the language's, so ac40 ('those rules decide') is not met, and a version the service cannot order can return nothing and read as clean.",
-          "The comparer only gates, so a range edge case is decided by someone other than the language."
+          "Sends installed versions out of the machine, which the Story's earlier design deliberately avoided.",
+          "The service's version rules decide instead of the language's, against the Story's matching criterion."
         ],
         "costEstimate": "M",
-        "reasonRejected": "It hands the decision about affected versions to the service, which ac40 forbids (the language's own rules must decide); it also sends installed versions nothing needs, and is partial on ac39 and sc3 because a version the service cannot order can come back empty and read as clean."
+        "reasonRejected": "It hands the decision about affected versions to each service, which ac40 forbids, and sends installed versions out of the machine."
       },
       {
         "id": "a3",
-        "name": "Download each ecosystem's advisory archive and match offline",
-        "oneLineSummary": "No name leaves the machine: fetch and cache whole advisory archives and evaluate the installed packages locally.",
-        "approach": "For each ecosystem present, the client downloads the service's full advisory archive, keeps it with its date and evaluates the installed packages with the language's comparer. Provenance and private patterns decide only which dependencies are evaluated; the transport fetches archives, not per-package queries.",
+        "name": "A source is only a description read by one generic client",
+        "oneLineSummary": "A source is data: address, request shape and a mapping from its answer to the common record, run by one client with no per-source code.",
+        "approach": "Each registered source declares its endpoints, batching and paging fields and a field mapping from its answer to the common advisory record. One client in the framework executes every description. A new source is a new description with no code.",
         "pros": [
-          "No package name leaves the machine at all, so the private name rule is trivially met.",
-          "One download serves many lookups and the lookup itself is fast."
+          "Every source behaves identically for retries, limits and errors."
         ],
         "cons": [
-          "It is not the online lookup the converged spec chose ('online lookups; only public-registry coordinates are sent'), and an archive of every advisory is large to download and store.",
-          "A cache can report clean from stale data, so unavailability, ac39 and the 'never clean' rule need a freshness rule nobody has asked for.",
-          "The transport contract in the HLD is a request for a url with a method and body, not an archive download, so sc10 would change."
+          "Advisory services differ in protocol and data model far more than a field mapping can express, so the description would grow into a language of its own.",
+          "Decision 61 asks for a description plus required handlers, as for a language."
         ],
         "costEstimate": "L",
-        "reasonRejected": "It is not the online lookup the spec chose (c7): it needs a cache and a change to the transport contract, so it violates sc10, and it is partial on ac39."
+        "reasonRejected": "A field mapping cannot express how advisory services differ, so partial answers would be judged badly (ac39), and decision 61 asks for a description plus required handlers."
       }
     ],
     "chosenAlternative": "a1",
-    "openQuestions": [
-      "ac40 says a version the language's rules cannot compare is 'unavailable with that reason', while the HLD's sc10 has a separate 'version-uncomparable' outcome. This design returns 'version-uncomparable' (ranked just below unavailable). Confirm that reading, and that Story s9 records it under its own ledger cause.",
-      "The sc3 comparers answer 'uncomparable' for pep440, maven, nuget and gem, so a language with one of those schemes must provide its own compareVersions with scheme 'custom', or all of its dependencies come back version-uncomparable. Flag this to the language epics.",
-      "Nobody checks the syntax of a stored mirror host or private name pattern (Story s1 stores non-empty strings, Story s6 does not check them). This Story treats an unusable pattern as making every would-be lookup of that repository unavailable, which is safe but means one bad pattern turns all of a repository's advisory results into 'unavailable'. Decide whether Story s6 should refuse such a pattern on save.",
-      "The test strategy and the contract differ on one point: the contract says a dependency is 'clean' only when its installed version can be ordered, while the edge case for a package with no advisories says it is clean even if the version cannot be ordered, because there is nothing to compare. The build should follow the edge case (nothing listed means clean); the contract wording needs that exception when the LLD is reviewed.",
-      "The service is pinned in the code as OSV at https://api.osv.dev and cannot be changed by a setting. The decisions file records as unverified the cost of reading each listed advisory one at a time; the live test measures it for a well-known package. Confirm that a fixed service is acceptable.",
-      "The four invariants cite the closest HLD assumptions (c10, c11, c7, c18) rather than an analyzer bundle, because the step schema takes only a cN id; their match is loose for the second to fourth.",
-      "Self-audit gaps (partial): cd1 (httpAdvisoryTransport, compilePrivateNames, classifyDependency and evaluateAdvisory are new internal names that appear in no HLD sketch), dm1 (the listed call sites are the files that hold the neighbouring types, because nothing imports the module yet) and ep3."
-    ],
     "sequenceDefinition": {
       "id": "seq-s7-lookup",
-      "narrative": "Shows the order of one lookup: each dependency is judged from where it comes from first, only public names are then asked of the service, and every listed advisory is read and decided locally with the language's comparer.",
+      "narrative": "Shows the order of one lookup: each dependency is judged from where it comes from first, only public names are then handed to each switched-on source in turn, and the framework matches the listed advisories with the language's comparer and combines the sources.",
       "participants": [
         {
           "id": "caller",
@@ -1021,7 +1155,12 @@
         {
           "id": "client",
           "label": "AdvisoryClient",
-          "description": "The sc10 client: judges provenance, batches, retries, decides versions and ranks outcomes."
+          "description": "The sc10 client: reads settings, judges provenance, asks the sources, decides versions and combines."
+        },
+        {
+          "id": "settings",
+          "label": "Advisory settings",
+          "description": "The daemon-wide catalog rows: enabled sources, addresses and limits."
         },
         {
           "id": "rules",
@@ -1029,14 +1168,19 @@
           "description": "classifyDependency and the private name matcher: pure functions, no request."
         },
         {
-          "id": "transport",
-          "label": "AdvisoryTransport",
-          "description": "Sends one request and returns status and body; the default one is undici without redirects."
+          "id": "source",
+          "label": "AdvisorySource (OSV first)",
+          "description": "A registered delegate that speaks one service's protocol."
         },
         {
-          "id": "osv",
-          "label": "OSV service",
-          "description": "The public advisory service at its fixed address."
+          "id": "transport",
+          "label": "AdvisoryTransport",
+          "description": "Sends one request without redirects and returns status and body."
+        },
+        {
+          "id": "service",
+          "label": "Source's service",
+          "description": "The service at the source's configured address."
         }
       ],
       "messages": [
@@ -1049,60 +1193,81 @@
         },
         {
           "from": "client",
+          "to": "settings",
+          "label": "read enabled sources, addresses, limits",
+          "kind": "call",
+          "description": "Once per lookup; an invalid value sends nothing."
+        },
+        {
+          "from": "client",
           "to": "rules",
           "label": "compile patterns, classify each dependency",
           "kind": "call",
-          "description": "Decides before anything is sent; an unusable stored pattern makes every would-be lookup unavailable."
+          "description": "Decides before anything is sent."
         },
         {
           "from": "rules",
           "to": "client",
           "label": "look-up, or settled outcome with the host to keep",
           "kind": "return",
-          "description": "In-repository, not-checked and undeclared-proxy dependencies are settled here and cause no request."
+          "description": "Settled dependencies cause no request."
+        },
+        {
+          "from": "client",
+          "to": "source",
+          "label": "lookup(ecosystem and name only, context)",
+          "kind": "call",
+          "note": "once per enabled source, serially",
+          "description": "Only packages of ecosystems the source covers."
+        },
+        {
+          "from": "source",
+          "to": "client",
+          "label": "context.send(path, init)",
+          "kind": "call",
+          "description": "The client joins the configured address and applies time limit, retry, size limit and cancellation."
         },
         {
           "from": "client",
           "to": "transport",
-          "label": "POST /v1/querybatch: ecosystem and name only, at most 100",
+          "label": "send(url, init, signal)",
           "kind": "call",
-          "note": "serial, 60 s limit, one retry",
-          "description": "Never a version, source, host or private name."
+          "description": "A batch of names, or one advisory by id."
         },
         {
           "from": "transport",
-          "to": "osv",
+          "to": "service",
           "label": "request",
           "kind": "call",
           "description": "No redirect is followed."
         },
         {
-          "from": "osv",
+          "from": "service",
           "to": "transport",
-          "label": "advisory ids per query, next_page_token",
+          "label": "answer",
           "kind": "return",
-          "description": "Pages are followed up to 20 per query."
+          "description": "Advisory ids with page tokens, or an advisory."
         },
         {
           "from": "transport",
           "to": "client",
           "label": "status and body",
           "kind": "return",
-          "description": "Any status is an answer; the client decides if it is usable."
+          "description": "Passed back to the source."
         },
         {
-          "from": "client",
-          "to": "transport",
-          "label": "GET /v1/vulns/{id} once per listed advisory",
-          "kind": "call",
-          "description": "An unreadable advisory makes only its dependencies unavailable."
+          "from": "source",
+          "to": "client",
+          "label": "per package: records listed, or unavailable with why",
+          "kind": "return",
+          "description": "Records are in the common form."
         },
         {
           "from": "client",
           "to": "client",
-          "label": "evaluate each advisory with the unit's comparer, rank outcomes",
+          "label": "evaluate records with the unit's comparer, combine sources",
           "kind": "recurse",
-          "description": "unavailable over version-uncomparable over matched over clean."
+          "description": "unavailable over version-uncomparable over matched over clean; matches are kept."
         },
         {
           "from": "client",
@@ -1113,6 +1278,13 @@
         }
       ]
     },
+    "openQuestions": [
+      "Should the review report name the sources asked and their addresses? Each result now carries them; printing them belongs to Stories s9 and s5. Recommended: yes, since an address setting pointed somewhere else would otherwise be invisible.",
+      "A source that declares it does not cover an ecosystem is not asked for it, and only when no enabled source covers it is the dependency unavailable. This reads 'a source that cannot answer' as one that failed, not one that does not serve that ecosystem.",
+      "An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.",
+      "A language whose version scheme is pep440, maven, nuget or gem must give its own compareVersions with scheme 'custom'; the language epics need to know.",
+      "Reading each listed advisory one at a time has an unmeasured cost; the live test measures it for a well-known package."
+    ],
     "companions": [
       {
         "kind": "diagram-mermaid",
@@ -1122,6 +1294,12 @@
     ]
   },
   "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:326",
+      "quotedText": "**Advisory sources are delegates, and fixed inputs are configurable**"
+    },
     {
       "id": "c7",
       "kind": "stakeholder",
@@ -1159,34 +1337,22 @@
       "quotedText": "A comparison never throws and never guesses; what it cannot order is 'uncomparable'."
     },
     {
-      "id": "c62",
-      "kind": "code",
-      "ref": "src/daemon/tools/builtins/http/index.ts:13",
-      "quotedText": "import { fetch as undiciFetch, FormData, WebSocket } from 'undici';"
-    },
-    {
       "id": "c63",
-      "kind": "code",
-      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:39",
-      "quotedText": "export interface SecurityAdvisoryMatch {"
-    },
-    {
-      "id": "c64",
       "kind": "code",
       "ref": "src/workflow/security-review/handle-security-review-step.ts:353",
       "quotedText": "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
     },
     {
-      "id": "c65",
-      "kind": "doc",
-      "ref": "docs/plans/language-coverage-decisions.md:138",
-      "quotedText": "The advisory service's batch query accepts a package name without a version"
+      "id": "c67",
+      "kind": "code",
+      "ref": "src/config/config-catalog.ts:37",
+      "quotedText": "readonly type:    'string' | 'number' | 'boolean' | 'enum';"
     },
     {
-      "id": "c66",
-      "kind": "doc",
-      "ref": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S005/LLD.md:185",
-      "quotedText": "Distinct packages go to POST /v1/querybatch of https://api.osv.dev as ecosystem and name without versions"
+      "id": "c68",
+      "kind": "code",
+      "ref": "src/config/review.ts:9",
+      "quotedText": "Invalid configured values fail explicitly instead of silently reducing a limit."
     }
   ]
 }

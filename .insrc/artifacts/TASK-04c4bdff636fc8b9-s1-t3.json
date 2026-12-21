@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3a5f7c03-bfc2-44ba-9916-64f02dcb02f9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.792Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Capture non-repairing legacy sources and reference closure",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ef31d0ec95a62594b1c3642732a1e5d2eb5566d5534f2cae4b429d21cd249f17",
+        "at": "2026-12-20T08:48:57.797Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.798Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Capture non-repairing legacy sources and reference closure",
+    "summary": "Discover currently native-visible queue/session/profile/global stores and every referenced asset; take synchronized SQLite snapshots and exact raw file copies without invoking source repair readers.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Snapshots retain queue order/state, heads, drafts, committed rows, checkpoints, orphan/torn/unknown bytes and attachments with count/hash manifests.",
+      "Source drift, unreadable/missing references, symlink ambiguity and conflicting owner claims refuse publication; no source bytes are repaired.",
+      "Cross-repo/profile shared sources retain read-only custody until ownership is explicit."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Non-repairing schema3 snapshots preserve every required source and reference"
+      },
+      {
+        "level": "integration",
+        "name": "Drift unreadable ambiguous cross-owner and missing attachment sources refuse publication"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

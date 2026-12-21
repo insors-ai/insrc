@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-fc44be70-b41e-4ccf-90d7-6a0c372a9b82",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:35:10.511Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Draw Codex tool rows at item.started",
+      "parent": {
+        "entityId": "STORY-516707441b5dc636-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-516707441b5dc636-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "1e1cce0a75b4d5c55e7698d6292b68de808da8655c000b2769d16c7c7e2c3e4b",
+        "at": "2026-12-12T10:35:10.511Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T10:35:10.512Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Draw Codex tool rows at item.started",
+    "summary": "In the Codex mapper, map item.started for command_execution / tool_call / mcp_tool_call to the existing tool-call (with present declared once) and record the id in startedCalls; item.completed for a started id emits only the result and removes the id; unstarted ids and file_change keep today's mapping. The Vibe effect mapping stays unchanged.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "item.started yields one tool-call with callId; the matching item.completed yields only the tool-result",
+      "item.completed without a prior start yields today's tool-call plus result",
+      "An mcp_tool_call insrc_present declaration is emitted once",
+      "A decoder restored with startedCalls emits no duplicate row",
+      "The Vibe effect mapping is unchanged: a completed effect still yields tool-call plus tool-result"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "codex item.started draws the tool-call and the matching item.completed yields only the result"
+      },
+      {
+        "level": "unit",
+        "name": "codex item.completed without a start, file_change and mcp present declaration keep their mapping"
+      },
+      {
+        "level": "unit",
+        "name": "codex decoder restored with startedCalls emits no duplicate row"
+      },
+      {
+        "level": "unit",
+        "name": "vibe completed effect still maps to tool-call plus tool-result"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

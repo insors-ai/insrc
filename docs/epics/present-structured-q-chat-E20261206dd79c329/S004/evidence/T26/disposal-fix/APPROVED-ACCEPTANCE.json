@@ -1,0 +1,333 @@
+{
+  "kind": "human-accepted-qualification-bridge",
+  "date": "2026-12-20",
+  "task": "dd79c32976299859/s4/t26",
+  "rawRunId": "4442999a-d40d-4257-be56-f27b42696e2b",
+  "rawResult": {
+    "tests": 1491,
+    "pass": 1490,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "fullHostToAckP95Ms": 503.7626953125,
+    "originalLimitMs": 500
+  },
+  "acceptedException": "Exact measured fullHostToAck failure accepted by Subho Ghosh on2026-12-20, now formalized by approved PLAN revision2. Original numeric failure remains preserved.",
+  "currentApprovedBindings": [
+    {
+      "id": "HLD-dd79c32976299859",
+      "revision": {
+        "number": 6,
+        "contentHash": "3ba2f8b1f135c8cde948eadc0456935cd6c3b2a4e08e2ae79b1c21f2a90b9eb1",
+        "at": "2026-12-11T05:53:20.712Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 6,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T05:55:52.050Z"
+      }
+    },
+    {
+      "id": "LLD-dd79c32976299859-s1",
+      "revision": {
+        "number": 2,
+        "contentHash": "35e46b0418895bc1b6ba0b88e6e72b314412879f82f26b65981712ee842c0dac",
+        "at": "2026-12-06T15:28:12.675Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:41:36.697Z"
+      }
+    },
+    {
+      "id": "PLAN-dd79c32976299859-s1",
+      "revision": {
+        "number": 1,
+        "contentHash": "46e79336b55f71c05562abea67752527681fef63bb230b8922a91ea8f87d220c",
+        "at": "2026-12-06T16:49:42.870Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:41.729Z"
+      }
+    },
+    {
+      "id": "LLD-dd79c32976299859-s2",
+      "revision": {
+        "number": 3,
+        "contentHash": "0b5ee2ad9959ca8867c09071a61c47b07fadf75441e492f51774d610a416780f",
+        "at": "2026-12-07T05:28:46.551Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:34:35.803Z"
+      }
+    },
+    {
+      "id": "PLAN-dd79c32976299859-s2",
+      "revision": {
+        "number": 1,
+        "contentHash": "c0ef199f61bbdc9a377d6577e5da943447cd12bf61d7258b3a8dc2d765344536",
+        "at": "2026-12-07T05:04:04.820Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T05:10:56.083Z"
+      }
+    },
+    {
+      "id": "LLD-dd79c32976299859-s3",
+      "revision": {
+        "number": 2,
+        "contentHash": "d2875857b8ae4a9f94ee31a46809111db0af53bb39a5632549e38703fa48c0f5",
+        "at": "2026-12-07T12:51:03.582Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:07:11.927Z",
+        "override": {
+          "reason": "Subho Ghosh explicitly approved the presented LLD-dd79c32976299859-s3 in chat in response to the request to approve with review override and proceed to planning. Automated design review is unavailable while being rewritten. Completed S001/S002 impact analysis, design self-check, generated sequence browser render and acceptance/scope checks; omitted inaccurate optional ER companion before final presentation."
+        }
+      }
+    },
+    {
+      "id": "PLAN-dd79c32976299859-s3",
+      "revision": {
+        "number": 1,
+        "contentHash": "331dbe89d846aa1e8065e59933c03da3ee01645a90e7fe15e65b1e37dd5e5e52",
+        "at": "2026-12-07T13:12:03.997Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T13:43:04.411Z"
+      }
+    },
+    {
+      "id": "LLD-dd79c32976299859-s4",
+      "revision": {
+        "number": 2,
+        "contentHash": "8af03dc326eb38deed894b1f1fa08d1f288b924b4e782d515f09219f021b5f28",
+        "at": "2026-12-11T06:16:52.868Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T07:10:01.174Z"
+      }
+    },
+    {
+      "id": "PLAN-dd79c32976299859-s4",
+      "revision": {
+        "number": 2,
+        "contentHash": "721c21da40faa4a19f79b6936acbfee46b597122cbda47312081fd053ed55293",
+        "at": "2026-12-20T05:19:19.796Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T05:30:40.669Z"
+      }
+    }
+  ],
+  "sourceBridge": {
+    "originalFiles": 525,
+    "matchingFiles": 524,
+    "implementationAndTestChanges": [],
+    "onlyChangedFrozenFiles": [
+      {
+        "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/PLAN.md",
+        "originalSha256": "bd2ad8f65312d9a734fcd8b5f3de06a16b4ecb1b6ee4df1a116590e857b130cd",
+        "currentSha256": "20f0cd7408642f8c56961f98e98b889fdb8ecdc62b967a3d5274dbe3a990fea5"
+      }
+    ]
+  },
+  "evidenceIndexHashesVerified": 575,
+  "nativeRuntimeArtifactHashesVerified": true,
+  "nativeMatrixProofs": [
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-322c705a-4fb9-4ef0-87ac-9f1883137f50/restart-session.json",
+      "sha256": "3f3e06d46eea126cc30f50672b48a07a82bbd4bb6b2c304b8138ffcb82dd0ded"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-322c705a-4fb9-4ef0-87ac-9f1883137f50/cancel-request.json",
+      "sha256": "2c34a96835c59c1bdbbef82b05f76eb405b99ce1623abece5dbb216d57a50d19"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-322c705a-4fb9-4ef0-87ac-9f1883137f50/independent-permission.json",
+      "sha256": "be7641e3ca1f4e7929c0c461b73e481e1baea55510a787542d450cc3ebcf402f"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-322c705a-4fb9-4ef0-87ac-9f1883137f50/retry-delivery.json",
+      "sha256": "910c36630b55a3a56711a93b49c3e0d93d950200e2b8ade7161e9e0c1ee89769"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-322c705a-4fb9-4ef0-87ac-9f1883137f50/skip-delivery.json",
+      "sha256": "d043b6a2b0d554c0c2d6c77e6a99d25c6950d68d93beb7120f361743c9e717aa"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-2cff055b-2856-4e56-8faf-cc3f6c1a4430/cancelled.json",
+      "sha256": "746b2aac250c2161be0bb20088efb67c7d6c641d765bb79ddede46878fdcc777"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-2cff055b-2856-4e56-8faf-cc3f6c1a4430/rejected.json",
+      "sha256": "5e78f15906c601b89051b088c9fcf8e66fb83cbbf356a37f7949f7dfd1625d19"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T21/run-2cff055b-2856-4e56-8faf-cc3f6c1a4430/submitted.json",
+      "sha256": "6af1aee21879d370139766a1bc6589f28aee2a1ccbde090307befa7a306a2d49"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-1ac32117-a2bd-42db-bd90-0ed3865f7e83/cancelled.json",
+      "sha256": "2c9221a6d53a088fd864b1f9772af44a2b7b665b3a13d2ad878468ad485506cb"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-1ac32117-a2bd-42db-bd90-0ed3865f7e83/rejected.json",
+      "sha256": "ca38e3997c8e16fe54bff5244ca29b75c3cc0dc46182215c0712e139c4ea72ae"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-1ac32117-a2bd-42db-bd90-0ed3865f7e83/submitted.json",
+      "sha256": "0b462997b3baeb4f525adc6c3db6e97c9613a421d23e6d8a13a94e37a7288b16"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-de82f644-19b8-4a22-a891-53053f73abec/restart-session.json",
+      "sha256": "014ca2be5a12cf8a53809da25bfa9ef502de953eeb3e621c786daf6a397d6472"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-de82f644-19b8-4a22-a891-53053f73abec/cancel-request.json",
+      "sha256": "5dcb64d83e9fa017ff70ca114cb86e3deb10d3a45e562314b6b213e7ef541160"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-de82f644-19b8-4a22-a891-53053f73abec/independent-permission.json",
+      "sha256": "1ed106cd26dbb0f6de5bb7d487126efa2c6f27ba948f58aa1aadb450ab03df08"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-de82f644-19b8-4a22-a891-53053f73abec/retry-delivery.json",
+      "sha256": "3b6e3a38e9416cc7fb7d29cc51cac07e1ccf5226c0fb602ee7f444ec4bf29a2d"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T22/run-de82f644-19b8-4a22-a891-53053f73abec/skip-delivery.json",
+      "sha256": "75c057525532d9fe69b085b0232d81c57eac27fddb18ffe4590e8c79ad5c41b7"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-c02a82ea-eef5-43f5-b98c-b3be5eda3eff/restart-session.json",
+      "sha256": "66326c7fcdd75085828b3cbe521b8cf0cc05a9c328462cc903f3b2a6d503be21"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-c02a82ea-eef5-43f5-b98c-b3be5eda3eff/cancel-request.json",
+      "sha256": "f2ebd2ba418e3b267d481fcc2166fcf987f97366a7da0ff054f5b5c8fe8a072f"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-c02a82ea-eef5-43f5-b98c-b3be5eda3eff/independent-permission.json",
+      "sha256": "285d010af4086b27d7f661461b87e52b5e62ea4e0058c2adec03835aa1b77341"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-c02a82ea-eef5-43f5-b98c-b3be5eda3eff/retry-delivery.json",
+      "sha256": "91eebf0aa069fa3b65379d51d5f173d4682229ce420a38224a10b43e12b9d320"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-c02a82ea-eef5-43f5-b98c-b3be5eda3eff/skip-delivery.json",
+      "sha256": "c5ebe9efed32f046a50a1ede4c725b96752108f05b8ee0f425a429ebb1b67021"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-98bcc1b3-0fdf-49b0-b56f-8fc93d25d4cc/cancelled.json",
+      "sha256": "b41d47e3891f638eeba8347f9f7ab3500d8b941bd26cf54db0007414e55bcda7"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-98bcc1b3-0fdf-49b0-b56f-8fc93d25d4cc/rejected.json",
+      "sha256": "0b1864f019a8f001b4d4f27550ada341a9322fdc75e941f92b75fe4196f40bfd"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-4442999a-d40d-4257-be56-f27b42696e2b/T23/run-98bcc1b3-0fdf-49b0-b56f-8fc93d25d4cc/submitted.json",
+      "sha256": "f7b314d88c4f5d540fc3e161ca1ef07b916933c606e9ccb808d032af5537c816"
+    }
+  ],
+  "disposition": "Submit existing complete run under the approved one-run exception. No rerun, test-code change, new numeric pass, future-budget change or production activation is claimed."
+}

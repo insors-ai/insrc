@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: d9f85b3c t3 — Header, Narrative, View and Description appear in that order
+ok 1 - d9f85b3c t3 — Header, Narrative, View and Description appear in that order
+  ---
+  duration_ms: 1.849546
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — the header table has the four rows: Work item, Source doc (linked), Date, User
+ok 2 - d9f85b3c t3 — the header table has the four rows: Work item, Source doc (linked), Date, User
+  ---
+  duration_ms: 0.559149
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — no http(s) URL appears: none in the shell markup, none at all on an HTML page
+ok 3 - d9f85b3c t3 — no http(s) URL appears: none in the shell markup, none at all on an HTML page
+  ---
+  duration_ms: 1.279588
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — both visuals get the toolbar, the pan/zoom runtime and its init
+ok 4 - d9f85b3c t3 — both visuals get the toolbar, the pan/zoom runtime and its init
+  ---
+  duration_ms: 1.133707
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — a Mermaid page inlines Mermaid and the branded theme boot drives the render
+ok 5 - d9f85b3c t3 — a Mermaid page inlines Mermaid and the branded theme boot drives the render
+  ---
+  duration_ms: 0.769469
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — the legend renders iff the mermaid source carries role classes (R4)
+ok 6 - d9f85b3c t3 — the legend renders iff the mermaid source carries role classes (R4)
+  ---
+  duration_ms: 1.032368
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — an HTML page inlines no Mermaid, fits on load and carries the visual and its CSS
+ok 7 - d9f85b3c t3 — an HTML page inlines no Mermaid, fits on load and carries the visual and its CSS
+  ---
+  duration_ms: 0.480252
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — an inlined runtime cannot close its script element early
+ok 8 - d9f85b3c t3 — an inlined runtime cannot close its script element early
+  ---
+  duration_ms: 0.366071
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — every header, narrative and table string is escaped
+ok 9 - d9f85b3c t3 — every header, narrative and table string is escaped
+  ---
+  duration_ms: 0.707504
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — a null cell renders as an em dash, and a tagged cell as its badge
+ok 10 - d9f85b3c t3 — a null cell renders as an em dash, and a tagged cell as its badge
+  ---
+  duration_ms: 0.819964
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — a missing narrative renders only the context line; a present one renders its paragraphs
+ok 11 - d9f85b3c t3 — a missing narrative renders only the context line; a present one renders its paragraphs
+  ---
+  duration_ms: 1.386005
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — the runtime loader reads the shipped assets: pan/zoom always, Mermaid for a Mermaid visual only
+ok 12 - d9f85b3c t3 — the runtime loader reads the shipped assets: pan/zoom always, Mermaid for a Mermaid visual only
+  ---
+  duration_ms: 8.487771
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t3 — a missing runtime asset raises DiagramGenerationError
+ok 13 - d9f85b3c t3 — a missing runtime asset raises DiagramGenerationError
+  ---
+  duration_ms: 0.805145
+  type: 'test'
+  ...
+# Subtest: companion/__tests__/shell.test.ts: the companion page carries class insrc-viewer, data-theme and the export CSS on the body
+ok 14 - companion/__tests__/shell.test.ts: the companion page carries class insrc-viewer, data-theme and the export CSS on the body
+  ---
+  duration_ms: 0.370498
+  type: 'test'
+  ...
+# Subtest: companion/__tests__/shell.test.ts: the companion layout rule targets the page inside the theme root
+ok 15 - companion/__tests__/shell.test.ts: the companion layout rule targets the page inside the theme root
+  ---
+  duration_ms: 0.315777
+  type: 'test'
+  ...
+# Subtest: companion/__tests__/shell.test.ts: the theme switch is a direct child of the body in the companion page, and the companion CSS has the max-width:480px rule for header.hdr and table.ref
+ok 16 - companion/__tests__/shell.test.ts: the theme switch is a direct child of the body in the companion page, and the companion CSS has the max-width:480px rule for header.hdr and table.ref
+  ---
+  duration_ms: 0.346724
+  type: 'test'
+  ...
+# Subtest: companion/__tests__/shell.test.ts: the export CSS attribute still carries the fonts and the diagram overrides unchanged
+ok 17 - companion/__tests__/shell.test.ts: the export CSS attribute still carries the fonts and the diagram overrides unchanged
+  ---
+  duration_ms: 0.31765
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 283.217263

@@ -1,0 +1,45 @@
+{
+  "runId": "55ce9135-54be-4cb7-99c2-265511d11c8c",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/review-round-2/dispose-repro.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/review-round-2/dispose-repro.test.ts",
+      "childId": "28441e06-7f5a-48d5-834b-df98edbe1d4b",
+      "log": ".insrc/tmp/test-harness/runs/55ce9135-54be-4cb7-99c2-265511d11c8c/0-docs_epics_present-structured-q-chat-E20261206dd79c329_S004_evidence_review-round-2_dispose-repro.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/55ce9135-54be-4cb7-99c2-265511d11c8c/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/55ce9135-54be-4cb7-99c2-265511d11c8c/cleanup.json",
+  "incomplete": false
+}

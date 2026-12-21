@@ -1,0 +1,325 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797841840255-pr8ra7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:32:12.848Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 87319,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "epicSlug": "two-vs-code-windows-can-open",
+    "storyId": "s1",
+    "lldRunId": "wf-1797840711914-q1thhw",
+    "lldEffectiveHash": "5fe8255c6aeec0fa8ec223311586ceeaf1a3909a91bfffb4abe81f2e5222812d",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "7ceeed51f0c5234d23d247163f61bfc636cc03a0c9aa364a5d23ec0d21c4af7a",
+        "at": "2026-12-21T08:32:14.593Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:35:22.542Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "2e9b54020269945a8eea08944da8c37d28d3cd15"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Add a chat lock held by one window, back it in the chat stores, then make the panel, queue and observer respect it. Other windows get a read-only view that follows the file and becomes writable once the chat is free."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Chat lock module",
+        "summary": "Add the non-blocking chat lock beside the turn lock: hold and drop by reason, heldElsewhere, dropAll, one lock file per chat.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Of two lock instances on one directory only one can hold a chat, and hold returns without waiting",
+          "The lock file remains while any reason is held and is removed when the last is dropped",
+          "A record of a dead or reused host pid is replaced, a live one is not, and an unreadable record counts as held only while it is a few seconds old",
+          "An unwritable lock directory makes hold return false and log, and the turn lock files are never touched"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "hold is exclusive between two lock instances and returns at once"
+          },
+          {
+            "level": "unit",
+            "name": "the lock stays while any reason remains and its file goes when the last is dropped"
+          },
+          {
+            "level": "unit",
+            "name": "a record of a dead or reused host pid is replaced; a live one never is"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Store guards and extension wiring",
+        "summary": "Build one ChatLocks per window in the extension and combine heldElsewhere into writeGuard, evictGuard and repairOnRead of every chat store.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Saving a chat held by another instance is refused and leaves both its files unchanged",
+          "Cap eviction keeps a chat held by another instance",
+          "Reading a chat held by another instance does not truncate a torn last line",
+          "The checks the local store already applies still apply"
+        ],
+        "derivedFrom": [
+          "c4",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "the store refuses to save, evict or repair a chat another instance holds"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Lock the shown chat and refuse changes on a read-only one",
+        "summary": "The panel takes the 'shown' reason when it shows a chat, drops the previous one, tells the webview when the chat is read-only, and refuses every chat-changing message for such a chat.",
+        "size": "L",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "A second panel showing a held chat is marked read-only with the reason",
+          "Each chat-changing webview message is refused for a read-only chat and the chat files are unchanged",
+          "Scrolling, loading older rows, opening attachments, links and diffs, and starting a new chat still work",
+          "Switching chats or closing the tab drops the 'shown' reason, and hiding the tab does not"
+        ],
+        "derivedFrom": [
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "a second window shows a held chat read-only and every changing message is refused with both files unchanged"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Queued, running and observed work respect the chat lock",
+        "summary": "Hold 'queued' from send or resend until the message is finished and 'running' around the turn lease, take them again after a reload, and let the detached-turn observer act only on a chat it can hold.",
+        "size": "L",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Switching away keeps the lock while a turn runs or a message is queued and releases it afterwards, including after cancel, failure or dismissal",
+          "A reloaded window holds the chats of its pending messages again",
+          "Resending into a chat another window holds is refused and nothing enters the queue",
+          "A turn is not started and the user is told when the chat is held elsewhere",
+          "The observer leaves a chat held elsewhere untouched",
+          "The turn lock and queue order behave as before"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "switching away keeps the lock while a turn runs or a message is queued, then releases it"
+          },
+          {
+            "level": "integration",
+            "name": "the detached-turn observer and a queued run act only on a chat the window holds"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Read-only view in the webview",
+        "summary": "While read-only, show the open-in-another-window line and disable the composer and every control that changes the chat.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "The notice shows and the composer and chat-changing controls are disabled while read-only",
+          "The controls return when the chat becomes writable",
+          "The view uses the VS Code theme colours like the rest of the chat"
+        ],
+        "derivedFrom": [
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "the webview shows the notice and disables chat-changing controls while read-only and restores them"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Viewer follows the holder and takes over when free",
+        "summary": "A read-only chat is re-read on a short timer and becomes writable once its lock can be taken; finish with the two-window check by hand.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t4",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "New rows written by the holder appear in the viewer without any action",
+          "After the holder releases, the viewer becomes writable with the latest rows, and only one of several viewers does",
+          "The timer stops when the viewer switches chats, becomes the holder or is disposed",
+          "In two real VS Code windows the second is read-only and becomes writable after the first switches away; this is reported by hand"
+        ],
+        "derivedFrom": [
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "a viewer follows the holder's new rows and becomes writable after the holder releases"
+          },
+          {
+            "level": "smoke",
+            "name": "open the same chat in two windows: the second is read-only, then writable after the first switches away"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "hold is exclusive between two lock instances and returns at once",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "the lock stays while any reason remains and its file goes when the last is dropped",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "a record of a dead or reused host pid is replaced; a live one never is",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "the store refuses to save, evict or repair a chat another instance holds",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "a viewer follows the holder's new rows and becomes writable after the holder releases",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "the detached-turn observer and a queued run act only on a chat the window holds",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "open the same chat in two windows: the second is read-only, then writable after the first switches away",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails createChatLocks"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails acquireSessionLease"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModel queued, observed and background work"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 contractDetails createFileChatSessionStore"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 showSession, webview session state and host message handling"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 dataModel chat lock record and extension wiring"
+    }
+  ]
+}

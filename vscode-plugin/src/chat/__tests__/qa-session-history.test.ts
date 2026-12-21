@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { qaHistoryKey, qaHistoryKeySource } from '../qa-history-key.js';
 import { qaHistoryRows, qaHistoryProjections, unavailableQaHistory, QA_HISTORY_UNAVAILABLE } from '../qa-session-history.js';
+import { qaRecoveryTextSource } from '../qa-recovery-ui.js';
 import { parseQaHostMessage } from '../qa-widget-protocol.js';
 import { inspectQaSession } from '../qa-session-state.js';
 import type { QaTranscriptRef } from '../qa-session-state.js';
@@ -47,10 +48,14 @@ test('canonical terminal history and unsupported reference fallback remain nonac
  const pending=qaPending(),resolved=qaResolved(pending),ref=reference(pending),inspection=inspectQaSession({id:qaScope.sessionId,qaState:qaState([resolved])},qaScope);
  const canonical=qaHistoryProjections([ref],qaScope,inspection,2);assert.equal(canonical[0]?.record.phase,'resolved');assert.equal(canonical[0]?.editable,false);
  const v=view();v.project(canonical[0]);assert.match(text(v.root),/Outcome recorded/);
- assert.ok(walk(v.root).filter(n=>n.tagName==='BUTTON').every(n=>n.hidden||n.disabled||n.attrs.role==='tab'));
+ const answers=walk(v.root).find(n=>n.className==='insrc-qa');assert.ok(answers);
+ assert.ok(walk(answers).filter(n=>n.tagName==='BUTTON').every(n=>n.hidden||n.disabled||n.attrs.role==='tab'),'accepted answers remain nonactionable');
+ const recovery=walk(v.root).find(n=>n.className==='insrc-qa-recovery');assert.ok(recovery);
+ const visible=(n:QaTestNode):boolean=>{let at:QaTestNode|undefined=n;while(at){if(at.hidden)return false;at=at.parent;}return true;};
+ assert.deepEqual(walk(recovery).filter(n=>n.tagName==='BUTTON'&&!n.disabled&&visible(n)).map(n=>n.attrs['aria-label']).sort(),['Copy recovery text','Export recovery text','Recover in a new chat','Show retained recovery text'].sort(),'only separate observational or independent escape controls are initially available');
  assert.deepEqual(v.post,[]);
  const unsupported=unavailableQaHistory();for(const row of [ref,reference(resolved)]){
-   const p=qaHistoryProjections([row],qaScope,unsupported,2);assert.equal(p[0]?.editable,false);const fallback=view();fallback.project(p[0]);assert.match(text(fallback.root),/Question snapshot/);assert.doesNotMatch(text(fallback.root),/Outcome recorded|Saved in this session/);assert.deepEqual(fallback.post,[]);fallback.reg.qaReset();
+   const p=qaHistoryProjections([row],qaScope,unsupported,2);assert.equal(p[0]?.editable,false);const fallback=view();fallback.project(p[0]);assert.match(text(fallback.root),/Question snapshot/);assert.doesNotMatch(text(fallback.root),/Outcome recorded|Saved in this session/);const formatter=new Function('return ('+qaRecoveryTextSource()+')')();const recoveryCopy=formatter({questions:fallback.reg.qaSnapshot()});assert.match(recoveryCopy,/Unverified saved snapshot/);assert.doesNotMatch(recoveryCopy,/Recorded outcome:|Delivery: (completed|skipped)/,'export must not promote an unverified snapshot to current authority');assert.deepEqual(fallback.post,[]);fallback.reg.qaReset();
  }
  const bad={...ref,requestSnapshot:{...ref.requestSnapshot,title:'<img src=x onerror=alert(1)>'}},wrong={...ref,identity:{...ref.identity,sessionId:'other'}};
  for(const row of [bad,wrong,{...ref,unexpected:'raw secret'}]){

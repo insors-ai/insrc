@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c61ab2a2-1421-4fce-8036-228bcb5c10b7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.881Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prepare current installed runtime before each launch",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2d1517dee40308ffe39b4a5fa714760ec1c0a70774cf1edd09ccf8e4b3cbd3ad",
+        "at": "2026-12-20T08:48:57.886Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.889Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prepare current installed runtime before each launch",
+    "summary": "Implement owned asynchronous launcher/executable/interpreted-package hashing and exact provider/model/effort/permission tuple preparation; synchronous readiness consumes scoped identity/invalidation checks.",
+    "size": "M",
+    "order": 12,
+    "acceptanceChecks": [
+      "Every actual launch rechecks preparation scope and detects replaced launchers/packages/path identity; --version-only and cross-launch stale caches cannot qualify.",
+      "Full hashing/probes stay off typing and synchronous current() paths; failures retain current producer recovery after reservation.",
+      "No atomic external-filesystem immutability or native tool allowlist guarantee is invented; existing independent permissions remain intact."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Launch-scoped installed artifact preparation detects replaced launcher or package"
+      },
+      {
+        "level": "integration",
+        "name": "Owned async full-runtime probe stays outside input current and rendering hot paths"
+      }
+    ],
+    "planTaskId": "t12"
+  },
+  "citations": []
+}

@@ -1,0 +1,72 @@
+{
+  "guard": {
+    "runId": "293312c4-caa9-41fb-b866-6f8544d4fa89",
+    "domain": "{\"namespace\":\"pid:[4026533878]\",\"boot\":\"5caa1f02-d2e0-456b-ae9c-71a658647d04\",\"uid\":1000}",
+    "evidencePath": "/home/subho/work/dev/insors/insrc/docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/run-44f7557d-cff3-46c4-80c8-2046145bcc94/T21/run-cc373c8c-56f3-4ff9-b292-96b119394beb/cancelled.json",
+    "pid": 8
+  },
+  "guardSha256": "d0595b7a89696f0db4011b8e554d80ddae605aa42c182d671db94ab3319ffff7",
+  "knownCoordinatorRun": "44f7557d-cff3-46c4-80c8-2046145bcc94",
+  "confirmedCleanup": {
+    "confirmedClosed": true,
+    "interrupted": true,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "fileClose": {
+    "childId": "aa68ac35-6457-4cd5-b5f1-b336fac665a6",
+    "log": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/44f7557d-cff3-46c4-80c8-2046145bcc94/57-vscode-plugin_src_chat___tests___qa-claude-native-qualification.test.ts.log",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "launchError": null,
+    "closedAt": "2026-12-12T22:13:12.870Z"
+  },
+  "namespaceClosurePath": ".insrc/tmp/qa-native/namespace-owner-oz9V4M/closure.json",
+  "namespaceClosure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 1,
+    "adopted": [
+      {
+        "pid": 58,
+        "exitCode": -13
+      },
+      {
+        "pid": 171,
+        "exitCode": -13
+      },
+      {
+        "pid": 284,
+        "exitCode": -13
+      },
+      {
+        "pid": 682,
+        "exitCode": -13
+      },
+      {
+        "pid": 806,
+        "exitCode": -13
+      },
+      {
+        "pid": 922,
+        "exitCode": -13
+      },
+      {
+        "pid": 1035,
+        "exitCode": -13
+      },
+      {
+        "pid": 1150,
+        "exitCode": -13
+      },
+      {
+        "pid": 8,
+        "exitCode": -15
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "reason": "Deliberate recovery of this exact known interrupted test owner using owned coordinator closure and PID1 waitpid ECHILD, following T20 recovery precedent. No generic PID/age reclaim. Original native attempt remains incomplete. The guard fixture had launched zero native children; earlier outcome fixtures completed before this owner.",
+  "retryInterruptedDeliberately": "58149cb1-d2e8-4d7d-a3a1-dce9b12e4292"
+}

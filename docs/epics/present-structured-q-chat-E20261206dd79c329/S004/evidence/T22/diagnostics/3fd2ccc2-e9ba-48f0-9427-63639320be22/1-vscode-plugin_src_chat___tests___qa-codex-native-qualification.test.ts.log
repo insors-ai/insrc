@@ -1,0 +1,73 @@
+TAP version 13
+# (node:205288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Codex native Q&A outcomes and recovery resume the exact originating session
+ok 1 - Codex native Q&A outcomes and recovery resume the exact originating session
+  ---
+  duration_ms: 184952.174411
+  type: 'test'
+  ...
+# Subtest: Codex native interrupted recovery preserves ordering process proof and independent permissions
+not ok 2 - Codex native interrupted recovery preserves ordering process proof and independent permissions
+  ---
+  duration_ms: 135380.670427
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-native-provider-matrix.ts:1:1262'
+  failureType: 'testCodeFailure'
+  error: |-
+    TAP version 13
+    # (node:8) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+    # (Use `node --trace-warnings ...` to show where the warning was created)
+    # Subtest: Codex native interrupted recovery preserves ordering process proof and independent permissions
+    not ok 1 - Codex native interrupted recovery preserves ordering process proof and independent permissions
+      ---
+      duration_ms: 134842.072339
+      type: 'test'
+      location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-native-provider-matrix.ts:1:10254'
+      failureType: 'testCodeFailure'
+      error: 'Native qualification blocked: independent-native-permission-denial-unverified'
+      code: 'ERR_TEST_FAILURE'
+      stack: |-
+        block (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts:117:121)
+        Object.denyNativePermissionProbe (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts:259:126)
+        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-native-provider-matrix.ts:135:7)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..1
+    # tests 1
+    # suites 0
+    # pass 0
+    # fail 1
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 135337.141402
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-native-provider-matrix.ts:26:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 321161.347315

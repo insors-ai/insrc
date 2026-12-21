@@ -1,0 +1,42 @@
+TAP version 13
+# Subtest: renderErCompanion: ok → writes the sibling HTML + returns a diagram-mermaid ref (ac2/ac4)
+ok 1 - renderErCompanion: ok → writes the sibling HTML + returns a diagram-mermaid ref (ac2/ac4)
+  ---
+  duration_ms: 32.02021
+  type: 'test'
+  ...
+# Subtest: renderErCompanion: ofSectionId is carried onto the ref when supplied
+ok 2 - renderErCompanion: ofSectionId is carried onto the ref when supplied
+  ---
+  duration_ms: 16.460978
+  type: 'test'
+  ...
+# Subtest: renderErCompanion: a non-ok DocGenOutcome → DiagramGenerationError + no file written
+ok 3 - renderErCompanion: a non-ok DocGenOutcome → DiagramGenerationError + no file written
+  ---
+  duration_ms: 0.733903
+  type: 'test'
+  ...
+# Subtest: renderErCompanion: a failed write is a DiagramGenerationError, so finalize skips the companion instead of aborting
+ok 4 - renderErCompanion: a failed write is a DiagramGenerationError, so finalize skips the companion instead of aborting
+  ---
+  duration_ms: 10.703493
+  type: 'test'
+  ...
+# [05:28:12] [32mINFO[39m: [36m[artifacts:companion:render] ER companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/er-companion-CwhROp/er-model.html"
+#     [35mrelPath[39m: "er-model.html"
+# [05:28:12] [32mINFO[39m: [36m[artifacts:companion:render] ER companion rendered[39m
+#     [35mmodule[39m: "artifacts:companion:render"
+#     [35mdestPath[39m: "/tmp/er-companion-VHkSuE/er-model.html"
+#     [35mrelPath[39m: "er-model.html"
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 293.358076

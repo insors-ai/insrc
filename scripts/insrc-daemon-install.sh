@@ -685,7 +685,7 @@ Embedder: Ollama (at $OLLAMA_HOST_URL).
 If Ollama's embedding model isn't installed yet, pull it once:
 
 ollama pull qwen3-embedding:0.6b     # ~700 MB
-ollama pull qwen3-coder:latest       # ~10 GB (optional; used by the indexer's summariser)
+ollama pull qwen3.8:27b              # ~20 GB (optional; runs the local tool loop)
 
 To switch to embedded ONNX later (no Ollama needed):
 - Update ~/.insrc/config.json embeddingModel to 'nomic-ai/nomic-embed-text-v1.5' and embeddingDim to 768.

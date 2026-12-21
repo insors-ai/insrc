@@ -1,0 +1,10 @@
+{
+  "source": ".insrc/tmp/qa-native/namespace-owner-I6UEq8/closure.json",
+  "sha256": "764105cf85c9beefa4cddb8c2de8adf143ab1d373e46b914a855fd2b947f7643",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [],
+    "waitpidECHILD": true
+  }
+}

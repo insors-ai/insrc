@@ -1,0 +1,11 @@
+{
+  "projectName": "INSRC",
+  "workItemId": "STORY-dd79c32976299859-s4",
+  "sourceDoc": {
+    "id": "LLD-dd79c32976299859-s4",
+    "href": "./LLD.md"
+  },
+  "date": "2026-12-11 11:46",
+  "user": "Subho Ghosh",
+  "contextLine": "Story S004 of Epic present-structured-q-chat \u00b7 Continue the agent without overlapping queued chat \u2014 Users can keep sending messages while answering questions without interrupting the Q&A or causing simultaneous agent work."
+}

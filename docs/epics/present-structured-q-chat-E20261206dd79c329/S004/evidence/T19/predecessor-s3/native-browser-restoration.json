@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "kind": "submitted",
+      "draftRestored": true,
+      "terminalImmutable": true,
+      "correctionIsSeparate": true,
+      "filesystemType": 61267,
+      "browser": "Google Chrome 158.0.8127.107"
+    },
+    {
+      "kind": "rejected",
+      "draftRestored": true,
+      "terminalImmutable": true,
+      "correctionIsSeparate": true,
+      "filesystemType": 61267,
+      "browser": "Google Chrome 158.0.8127.107"
+    },
+    {
+      "kind": "cancelled",
+      "draftRestored": true,
+      "terminalImmutable": true,
+      "correctionIsSeparate": true,
+      "filesystemType": 61267,
+      "browser": "Google Chrome 158.0.8127.107"
+    }
+  ],
+  "futureStatePreserved": true,
+  "scope": "Real Chrome nonce shell and normal native file binding; no memory QA injection or native-provider delivery."
+}

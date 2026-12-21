@@ -1,0 +1,25 @@
+{
+  "runId": "36d1252f-f6df-4662-8b72-7e1a0e99cf2f",
+  "canonicalRoot": "/home/subho/work/dev/insors/insrc",
+  "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-13T04:53:48.530Z",
+  "inputFingerprint": "2a0935d25dc4cc98406e398b5af74085d1c0d1b85acd075cb095e24c5a3f79ac",
+  "outputFingerprint": "23a55f50a990ec4b0f27f52984643f4229c25858acdabe5ca733d5a0cd4d8ee1",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js",
+    "vscode-plugin/out/extension.js",
+    "vscode-plugin/out/uninstall.js",
+    "vscode-plugin/out/scratch-editor/editor.js"
+  ]
+}

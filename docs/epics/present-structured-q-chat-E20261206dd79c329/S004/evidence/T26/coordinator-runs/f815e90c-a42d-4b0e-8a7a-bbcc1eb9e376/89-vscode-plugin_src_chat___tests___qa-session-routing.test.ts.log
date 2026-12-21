@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: all session wrappers forward or refuse Q&A capability without generic-save fallback
+ok 1 - all session wrappers forward or refuse Q&A capability without generic-save fallback
+  ---
+  duration_ms: 89.34426
+  type: 'test'
+  ...
+# Subtest: Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories
+ok 2 - Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories
+  ---
+  duration_ms: 57.649559
+  type: 'test'
+  ...
+# Subtest: native completed retention preserves unsupported live and unreadable Q&A homes
+ok 3 - native completed retention preserves unsupported live and unreadable Q&A homes
+  ---
+  duration_ms: 57.43502
+  type: 'test'
+  ...
+# Subtest: retention cannot resolve conflicting Q&A authority in any physical root pair
+ok 4 - retention cannot resolve conflicting Q&A authority in any physical root pair
+  ---
+  duration_ms: 88.563178
+  type: 'test'
+  ...
+# Subtest: root retargeting cannot hide acknowledged Q&A or redirect publication cleanup
+ok 5 - root retargeting cannot hide acknowledged Q&A or redirect publication cleanup
+  ---
+  duration_ms: 39.065651
+  type: 'test'
+  ...
+# Subtest: repeated native inspections re-read bytes ownership and physical rows without exposing inspection objects
+ok 6 - repeated native inspections re-read bytes ownership and physical rows without exposing inspection objects
+  ---
+  duration_ms: 34.108483
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 946.242885

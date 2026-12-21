@@ -1,0 +1,33 @@
+{
+  "head": "a938aafa94364aea56ef08d8b1efc69e448e2f07",
+  "upstream": "99b9de227557785ae99e93f61e72b17d0681bcbd",
+  "upstreamIncorporated": true,
+  "actualMergeCommit": "d81389cb8",
+  "actualMergeParents": [
+    "b4e6aff1a1fc3ccba764c1294ac7c56f6ead7a2c",
+    "99b9de227557785ae99e93f61e72b17d0681bcbd"
+  ],
+  "originalIsolatedMerge": "5405621df",
+  "originalMergeAncestor": false,
+  "sourceChecks": {
+    "vscode-plugin/src/chat/render-registry.ts": {
+      "matchesIsolatedMerge": true,
+      "currentSha256": "cc2a50dd091a8b2b040ef2274591aca0ebb95d6994208c2b52fea51c37e2f30c"
+    },
+    "vscode-plugin/src/chat/__tests__/session-lock.test.ts": {
+      "matchesIsolatedMerge": true,
+      "currentSha256": "523c32bdc87e0fbcfa008dc9e3644b077808efb8f4bc4d5c8fba00534bdd2a35"
+    },
+    "vscode-plugin/src/chat/turn-lifecycle.ts": {
+      "matchesIsolatedMerge": true,
+      "currentSha256": "eeab53e69d15cf5a7525fca34e682efea6181f1ae0195aeed099803dffc39787"
+    },
+    "vscode-plugin/src/extension.ts": {
+      "matchesIsolatedMerge": false,
+      "currentSha256": "9e9f4eec43406e571a128de8e97c61bb676642a09858e5ddbaef6f3735108526"
+    }
+  },
+  "installerDirty": false,
+  "trackerException": "User-authorized defer automatic publication under ISSUE-467db7a3ef5e87a1; no config disable or synthetic Define.",
+  "note": "User completed merge separately. Same upstream and prior local heads are incorporated; lock/renderer/turn-lifecycle resolutions match isolated merge exactly. Extension has later unrelated host-buffer wiring; revalidate current source. No edits to unrelated work performed by rollout agent on resume."
+}

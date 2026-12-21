@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: d9f85b3c t6 — the sequenceDiagram is autonumbered, labels every message, dashes returns and keeps the notes
+ok 1 - d9f85b3c t6 — the sequenceDiagram is autonumbered, labels every message, dashes returns and keeps the notes
+  ---
+  duration_ms: 1.122635
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t6 — the participants and messages tables, in call order with kind tags
+ok 2 - d9f85b3c t6 — the participants and messages tables, in call order with kind tags
+  ---
+  duration_ms: 0.324162
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t6 — awkward participant ids are aliased; no truncations block when there are none
+ok 3 - d9f85b3c t6 — awkward participant ids are aliased; no truncations block when there are none
+  ---
+  duration_ms: 0.278096
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t6 — the component flowchart has one box per component and one arrow per dependency
+ok 4 - d9f85b3c t6 — the component flowchart has one box per component and one arrow per dependency
+  ---
+  duration_ms: 0.485892
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t6 — the components table lists path, depends-on and description, null when absent
+ok 5 - d9f85b3c t6 — the components table lists path, depends-on and description, null when absent
+  ---
+  duration_ms: 0.190293
+  type: 'test'
+  ...
+# Subtest: d9f85b3c t6 — component labels with quotes, pipes or markup cannot break the flowchart
+ok 6 - d9f85b3c t6 — component labels with quotes, pipes or markup cannot break the flowchart
+  ---
+  duration_ms: 0.145781
+  type: 'test'
+  ...
+# Subtest: ISSUE-a3d8c9e9f195e620 — an edge label containing parentheses is emitted double-quoted, so the flowchart parses
+ok 7 - ISSUE-a3d8c9e9f195e620 — an edge label containing parentheses is emitted double-quoted, so the flowchart parses
+  ---
+  duration_ms: 0.175466
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.820734

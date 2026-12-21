@@ -10,10 +10,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Script, createContext } from 'node:vm';
 import { createChatPanelHost, latestAssistantPin, runCatalogView, type ChatPanelChannel, type ChatEditGovernanceDeps } from '../chat-panel.js';
+import { history, scanPage, scanPin } from './transcript-fixtures.js';
 import { providerIcon } from '../provider-icons.js';
 import { transcriptPagerWebviewSource } from '../transcript-pager.js';
 import { createInMemoryChatSessionStore, readTurnProgress } from '../session-store.js';
 import { createFileChatSessionStore, ROWS_SUFFIX } from '../session-file-store.js';
+import { boundLog } from '../session-index.js';
+import type { SegmentedLog } from '../segmented-log.js';
 import { fakeSessionFs } from './fake-session-fs.js';
 import { createAttachmentStore, MAX_ATTACHMENT_BYTES, type AttachmentStore } from '../attachment-store.js';
 import { fakeAttachmentFs, type FakeAttachmentFs } from './fake-attachment-fs.js';
@@ -28,7 +31,7 @@ import type { TranscriptEntry } from '../session-store.js';
 import { createReviewPresenter, type DeclaredOutcome, type ReviewPresenter } from '../review-presenter.js';
 import { createChatQueueStore, type SqliteDatabase } from '../chat-queue-store.js';
 import { createChatQueueWorker, type QueuedTurnRunner } from '../chat-queue-worker.js';
-import { createQueueFactory } from '../chat-queue-setup.js';
+import { createQueueFactory, formatOwnerIdentity, processAliveCheck } from '../chat-queue-setup.js';
 import { DatabaseSync } from 'node:sqlite';
 import { appendFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9440,4 +9443,353 @@ test('optional QA checkpoint round trips preserve legacy session behavior', asyn
       } finally { alive = false; handoff.dispose(); await out.endTurn(s.id, turnId, { code: 0, signal: null }); }
     }
   } finally { await rmrf(root); }
+});
+
+// ---- Story E20261211a21e8a34:S001 t2: the host reads the transcript through the log ----
+
+test('chat host: restore, load-older, attachment lookup and the pinned reply give the same results as a scan of the full array', async () => {
+  for (const seed of [3, 11, 29]) {
+    const h = attachHarness();
+    const rows = history(seed, 450);
+    const s = h.sessions.draft('claude');
+    s.transcript.push(...rows);
+    h.sessions.save(s);
+    await h.sendAndWait('open-chat', { chatId: s.id });
+
+    // Restore: the latest window, the total and the pinned reply.
+    const restored = posted(h.fc, 'session-restored').at(-1)!;
+    const latest = scanPage(rows, rows.length);
+    assert.equal(restored['sessionId'], s.id);
+    assert.equal(restored['firstIndex'], latest.firstIndex);
+    assert.deepEqual(restored['transcript'], latest.rows);
+    assert.equal(restored['total'], rows.length);
+    assert.deepEqual(restored['pin'], scanPin(rows));
+
+    // Load-older: every page back to the start.
+    let before = latest.firstIndex;
+    while (before > 0) {
+      const n = posted(h.fc, 'transcript-page').length;
+      h.fc.send(env('load-older', { sessionId: s.id, before }));
+      const pages = posted(h.fc, 'transcript-page');
+      assert.equal(pages.length, n + 1);
+      const page = pages.at(-1)!;
+      const want = scanPage(rows, before);
+      assert.deepEqual([page['before'], page['firstIndex'], page['total']], [before, want.firstIndex, rows.length]);
+      assert.deepEqual(page['rows'], want.rows);
+      before = want.firstIndex;
+    }
+
+    // Attachment lookup: each sent attachment opens at its own path, an unknown id opens nothing.
+    for (const row of rows) {
+      if (row.role !== 'user') continue;
+      for (const a of row.attachments ?? []) {
+        h.opened.length = 0;
+        h.fc.send(env('open-attachment', { attachmentId: a.id }));
+        assert.deepEqual(h.opened, [a.path]);
+      }
+    }
+    h.opened.length = 0;
+    h.fc.send(env('open-attachment', { attachmentId: 'no-such-id' }));
+    assert.deepEqual(h.opened, []);
+    h.host.dispose();
+  }
+});
+
+// ---- Story E20261211a21e8a34:S001 t7: a hidden chat tab keeps only its current buffer ----
+
+test('a chat tab that is hidden keeps only its chat\'s current buffer, and holds older segments again when shown', async () => {
+  const fake = fakeSessionFs();
+  const store = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const draft = store.draft('claude');
+  for (const row of history(6, 1_200)) draft.transcript.push(row);
+  store.save(draft);
+  const fresh = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const fc = fakeChannel();
+  let visibility: ((visible: boolean) => void) | undefined;
+  fc.channel.onVisibility = (l) => { visibility = l; };
+  const adapter = scriptedAdapter([{ kind: 'done', turnId: 't', ok: true }]);
+  createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store: fresh, cwd: () => '/repo' }).open();
+  fc.send(env('open-chat', { chatId: draft.id }));
+  const log = boundLog(fresh.get(draft.id)!.transcript) as SegmentedLog;
+  assert.ok(log !== undefined, 'the opened chat is read by segment');
+  for (const at of [0, 150, 250, 350]) log.row(at);
+  assert.ok(log.heldSegments().length > 2);
+  assert.ok(visibility !== undefined, 'the host listens for the tab being hidden');
+  visibility(false);
+  assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
+  log.row(0);
+  assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'reading while hidden keeps nothing older');
+  visibility(true);
+  log.row(0); log.row(150);
+  assert.ok(log.heldSegments().length > 1);
+});
+
+// ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t5): a crashed window's turn whose owner pid was reused.
+const CRASH_OWNER = 999;
+const CRASH_CLI = 1234;
+/** A detached claude turn left by a crash: a segment with partial output and NO turn-end marker. */
+async function crashedTurn(root: string, ownerIdentity: string | undefined, lastActivityAt: number) {
+  const out = createSessionOutput({ root, pollMs: 5 });
+  const store = createInMemoryChatSessionStore();
+  const s = store.create('claude' as never);
+  const seg = await out.beginTurn(s.id, 't-crash');
+  appendFileSync(seg.outPath, JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'partial answer' }] } }) + '\n');
+  store.setStatus(s.id, 'working');
+  const cur = store.get(s.id)!;
+  cur.lastActivityAt = lastActivityAt;
+  cur.liveTurn = { cursor: { turnId: 't-crash', generation: seg.cursor.generation, offset: 0 }, ownerHostPid: CRASH_OWNER, ...(ownerIdentity !== undefined ? { ownerHostStartedAt: ownerIdentity } : {}), pid: CRASH_CLI, startedAt: 1 };
+  cur.observerCheckpoint = { turnId: 'an-older-turn', generation: seg.cursor.generation, offset: 0, selectionSeq: 0, sawTerminal: true };
+  store.save(cur);
+  // the CLI is dead (the adapter's own liveness check), so its resume drains to the synthetic end
+  const adapter = createProviderRegistry({ spawn: (() => { throw new Error('no spawn'); }) as never, isInstalled: () => true, sessionOutput: out, livenessPollMs: 5, isAlive: () => false, processStartTime: () => 1 }).get('claude');
+  return { out, store, id: s.id, adapter };
+}
+/** Every pid is present (a bare probe says alive); the CLI's start time changed (it was reused), and
+ *  the owner pid now carries `ownerNow` as its identity. */
+const crashAlive = (ownerNow: string | undefined) => processAliveCheck(() => true, (pid) => (pid === CRASH_CLI ? 2 : undefined), (pid) => (pid === CRASH_OWNER ? ownerNow : undefined));
+const OWNER_THEN = formatOwnerIdentity(CRASH_OWNER, 'linux:old-boot:3200038');
+
+test('chat-panel observer: finalizes a detached turn whose owner pid is held by a different live identity (status done, liveTurn cleared, checkpoint advanced)', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash1-'));
+  try {
+    const t = await crashedTurn(root, OWNER_THEN, Date.now());
+    const host = createChatPanelHost({ createPanel: () => fakeChannel().channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs: 20, hostPid: 77, isAlive: crashAlive('linux:this-boot:4667') });
+    host.open();
+    await waitFor(() => t.store.get(t.id)?.liveTurn === undefined, 5000, 'the crashed turn is finalized');
+    assert.equal(t.store.get(t.id)?.status, 'done');
+    assert.equal(t.store.get(t.id)?.observerCheckpoint?.turnId, 't-crash', 'the checkpoint advanced to the crashed turn');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+test('chat-panel observer: leaves a detached turn alone while its owner identity still matches', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash2-'));
+  try {
+    // long idle, dead CLI: only the owner's matching identity keeps the observer away
+    const t = await crashedTurn(root, OWNER_THEN, 0);
+    const host = createChatPanelHost({ createPanel: () => fakeChannel().channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs: 20, hostPid: 77, isAlive: crashAlive('linux:old-boot:3200038') });
+    host.open();
+    await new Promise((r) => setTimeout(r, 250)); // many observer passes
+    assert.ok(t.store.get(t.id)?.liveTurn !== undefined, 'a live owner keeps its turn');
+    assert.equal(t.store.get(t.id)?.status, 'working');
+    assert.equal(t.store.get(t.id)?.observerCheckpoint?.turnId, 'an-older-turn', 'the observer never read it');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+test('chat-panel observer: a legacy liveTurn (no ownerHostStartedAt) with a verifiably dead CLI is finalized only after the grace period, not before', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash3-'));
+  try {
+    const observerTimerMs = 150; // grace = 2 x 150 ms of inactivity
+    const t = await crashedTurn(root, undefined, Date.now());
+    const host = createChatPanelHost({ createPanel: () => fakeChannel().channel, providers: registry({ claude: t.adapter }, ['claude']), store: t.store, cwd: () => '/repo', sessionOutput: t.out, observerTimerMs, hostPid: 77, isAlive: crashAlive(undefined) });
+    const opened = Date.now();
+    host.open();
+    await new Promise((r) => setTimeout(r, 200));
+    assert.ok(t.store.get(t.id)?.liveTurn !== undefined, 'inside the grace period the legacy owner (bare probe: alive) still blocks');
+    await waitFor(() => t.store.get(t.id)?.liveTurn === undefined, 5000, 'finalized once idle past the grace period');
+    assert.ok(Date.now() - opened >= 2 * observerTimerMs, 'not before 2 x observerTimerMs of inactivity');
+    assert.equal(t.store.get(t.id)?.status, 'done');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+test("chat-panel Stop: a detached turn with a departed owner identity and dead CLI ends without the 'Could not confirm' loop", async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-crash4-'));
+  try {
+    // Seed a placeholder first so the store/output exist, then open the host and let its one
+    // immediate observer pass run BEFORE the crashed turn exists: the observer cannot close it.
+    const out = createSessionOutput({ root, pollMs: 5 });
+    const store = createInMemoryChatSessionStore();
+    const adapter = createProviderRegistry({ spawn: (() => { throw new Error('no spawn'); }) as never, isInstalled: () => true, sessionOutput: out, livenessPollMs: 5, isAlive: () => false, processStartTime: () => 1 }).get('claude');
+    const fc = fakeChannel();
+    const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store, cwd: () => '/repo', sessionOutput: out, observerTimerMs: 1_000_000, hostPid: 77, hostStartedAt: formatOwnerIdentity(77, 'linux:this-boot:77'), isAlive: crashAlive('linux:this-boot:4667') });
+    host.open();
+    await new Promise((r) => setTimeout(r, 50)); // the immediate observer pass on attach has finished
+    const s = store.create('claude' as never);
+    const seg = await out.beginTurn(s.id, 't-crash');
+    appendFileSync(seg.outPath, JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'partial answer' }] } }) + '\n');
+    store.setStatus(s.id, 'working');
+    const cur = store.get(s.id)!;
+    cur.lastActivityAt = Date.now();
+    cur.liveTurn = { cursor: { turnId: 't-crash', generation: seg.cursor.generation, offset: 0 }, ownerHostPid: CRASH_OWNER, ownerHostStartedAt: OWNER_THEN, pid: CRASH_CLI, startedAt: 1 };
+    cur.observerCheckpoint = { turnId: 'an-older-turn', generation: seg.cursor.generation, offset: 0, selectionSeq: 0, sawTerminal: true };
+    store.save(cur);
+    fc.send(env('open-chat', { chatId: s.id }));
+    fc.send(env('cancel-turn'));
+    await waitFor(() => store.get(s.id)?.status !== 'working', 5000, 'the turn ends');
+    assert.equal(store.get(s.id)?.liveTurn, undefined, 'the saved turn is cleared');
+    assert.equal(store.get(s.id)?.observerCheckpoint?.turnId, 'an-older-turn', 'ended by opening the chat and Stop, not by the observer');
+    const stuck = turnEvents(fc).filter((e) => e.kind === 'error' && /Could not confirm that the process stopped/.test(e.message));
+    assert.deepEqual(stuck, [], "no 'Could not confirm' loop");
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+test('ISSUE-516707441b5dc636: a tool-progress event is live-only — rowForEvent writes no transcript row for it', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  const evs: TurnEvent[] = [
+    { kind: 'tool-call', turnId: 't1', tool: 'Bash', command: 'sleep 600', callId: 'toolu_1' },
+    { kind: 'tool-progress', turnId: 't1', callId: 'toolu_1', state: 'running', elapsedMs: 30_000, description: 'Load the model' },
+    { kind: 'tool-progress', turnId: 't1', callId: 'toolu_1', state: 'running', elapsedMs: 60_000, description: 'Load the model' },
+    { kind: 'tool-result', turnId: 't1', callId: 'toolu_1', command: 'sleep 600', output: 'ok' },
+    { kind: 'done', turnId: 't1', ok: true },
+  ];
+  const host = createChatPanelHost({
+    createPanel: () => fc.channel,
+    providers: registry({ claude: scriptedAdapter(evs) }, ['claude']),
+    store,
+    cwd: () => '/repo',
+  });
+  host.open();
+  fc.send(env('submit-turn', { text: 'x' }));
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  assert.equal(turnEvents(fc).filter((e) => e.kind === 'tool-progress').length, 2, 'both progress events are posted live');
+  const transcript = store.get(store.list()[0]!.id)!.transcript;
+  assert.equal(JSON.stringify(transcript).includes('Load the model'), false, 'no transcript row carries the progress');
+  assert.deepEqual(transcript.filter((r) => r.role !== 'user').map((r) => r.role), ['marker', 'tool-result', 'marker'], 'only the tool-call marker, the result and the done marker are persisted');
+});
+
+test('ISSUE-516707441b5dc636 t2: the detached observer checkpoint carries startedCalls and taskCalls across a resumed pass like toolCommands', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-obs-progress-'));
+  try {
+    const out = createSessionOutput({ root, pollMs: 5 });
+    const fc = fakeChannel();
+    const store = createInMemoryChatSessionStore();
+    const adapter = createProviderRegistry({ spawn: (() => { throw new Error('no spawn in this test'); }) as never, isInstalled: () => true, sessionOutput: out, livenessPollMs: 5, isAlive: () => false }).get('claude');
+    const host = createChatPanelHost({
+      createPanel: () => fc.channel,
+      providers: registry({ claude: adapter }, ['claude']),
+      store,
+      cwd: () => '/repo',
+      sessionOutput: out,
+      observerTimerMs: 20,
+      hostPid: 1,
+      isAlive: () => false,
+    });
+    host.open();
+    const s = store.create('claude' as never);
+    const seg = await out.beginTurn(s.id, 't-pg');
+    const textLine = JSON.stringify({ type: 'assistant', message: { id: 'm1', content: [{ type: 'text', text: 'working' }] } }) + '\n';
+    const doneLine = JSON.stringify({ type: 'result', subtype: 'success', is_error: false, session_id: 's-pg' }) + '\n';
+    appendFileSync(seg.outPath, textLine + doneLine);
+    await out.endTurn(s.id, 't-pg', { code: 0, signal: null });
+    store.append(s.id, { role: 'user', text: 'go', at: '2026-01-01T00:00:00.000Z' });
+    store.setStatus(s.id, 'working');
+    const cur = store.get(s.id)!;
+    cur.liveTurn = { cursor: { turnId: 't-pg', generation: seg.cursor.generation, offset: 0 }, ownerHostPid: 999, pid: 1234, startedAt: 1 };
+    // a previous pass persisted the started-row and task correlations with the checkpoint
+    cur.observerCheckpoint = { turnId: 't-pg', generation: seg.cursor.generation, offset: seg.cursor.offset, selectionSeq: 0, toolCommands: { 'call-1': 'make x' }, startedCalls: ['item_7'], taskCalls: { bu1: 'call-1' } };
+    store.save(cur);
+    fc.send(env('open-chat', { chatId: s.id }));
+    await waitFor(() => store.get(s.id)?.liveTurn === undefined, 5000, 'the pass caught up through the terminal');
+    const cpAfter = store.get(s.id)?.observerCheckpoint;
+    assert.deepEqual(cpAfter?.toolCommands, { 'call-1': 'make x' }, 'toolCommands still carried (unchanged behaviour)');
+    assert.deepEqual(cpAfter?.startedCalls, ['item_7'], 'startedCalls carried across the resumed pass');
+    assert.deepEqual(cpAfter?.taskCalls, { bu1: 'call-1' }, 'taskCalls carried across the resumed pass');
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
+/** ISSUE-516707441b5dc636: an adapter the test feeds one event at a time. */
+function pushAdapter(): { adapter: StreamAdapter; push: (ev: TurnEvent) => void } {
+  const queue: TurnEvent[] = [];
+  let wake: (() => void) | undefined;
+  return {
+    push: (ev) => { queue.push(ev); wake?.(); },
+    adapter: {
+      async *run(): AsyncIterable<TurnEvent> {
+        for (;;) {
+          while (queue.length === 0) await new Promise<void>((r) => { wake = r; });
+          const ev = queue.shift()!;
+          yield ev;
+          if (ev.kind === 'done') return;
+        }
+      },
+      cancel: () => {},
+      decide: () => ({ delivered: true }),
+      capabilities: { resume: true },
+    },
+  };
+}
+
+function progressPosts(fc: ReturnType<typeof fakeChannel>): { label?: string }[] {
+  return fc.posted.filter((m) => m.payload.type === 'turn-progress').map((m) => ((m.payload as { progress?: { label?: string } | null }).progress ?? {}));
+}
+
+test('ISSUE-516707441b5dc636 t5: chat-panel tool-progress adds no transcript row and same-description heartbeats save once', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  let saves = 0;
+  const save = store.save.bind(store);
+  store.save = (s, opts) => { saves++; save(s, opts); };
+  const fed = pushAdapter();
+  const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: fed.adapter }, ['claude']), store, cwd: () => '/repo' });
+  host.open();
+  fc.send(env('submit-turn', { text: 'x' }));
+  const tp = (elapsedMs: number): TurnEvent => ({ kind: 'tool-progress', turnId: 't1', callId: 'toolu_1', state: 'running', elapsedMs, description: 'Load the model' });
+  fed.push({ kind: 'tool-call', turnId: 't1', tool: 'Bash', command: 'sleep 600', callId: 'toolu_1' });
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'tool-call'));
+  fed.push(tp(30_000));
+  await waitFor(() => progressPosts(fc).some((p) => p.label === 'Load the model'));
+  const id = store.list()[0]!.id;
+  const rowsBefore = store.get(id)!.transcript.length;
+  const savesAfterFirst = saves;
+  fed.push(tp(60_000));
+  fed.push(tp(90_000));
+  await waitFor(() => turnEvents(fc).filter((e) => e.kind === 'tool-progress').length === 3);
+  assert.equal(saves, savesAfterFirst, 'a heartbeat repeating the description saves nothing');
+  assert.equal(progressPosts(fc).filter((p) => p.label === 'Load the model').length, 1, 'and posts no further turn-progress');
+  assert.equal(store.get(id)!.transcript.length, rowsBefore, 'no transcript row is added for progress');
+  assert.equal(JSON.stringify(store.get(id)!.progress).includes('90000'), false, 'elapsed time never enters SessionProgress');
+  fed.push({ kind: 'done', turnId: 't1', ok: true });
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+});
+
+test('ISSUE-516707441b5dc636 t5: chat-panel new tool description updates the turn progress label', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  const fed = pushAdapter();
+  const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: fed.adapter }, ['claude']), store, cwd: () => '/repo' });
+  host.open();
+  fc.send(env('submit-turn', { text: 'x' }));
+  fed.push({ kind: 'tool-progress', turnId: 't1', callId: 'a', state: 'running', description: 'Download the model' });
+  await waitFor(() => progressPosts(fc).some((p) => p.label === 'Download the model'));
+  fed.push({ kind: 'tool-progress', turnId: 't1', callId: 'b', state: 'running', description: 'Measure memory use' });
+  await waitFor(() => progressPosts(fc).some((p) => p.label === 'Measure memory use'));
+  const id = store.list()[0]!.id;
+  assert.equal(readTurnProgress(store.get(id)!)?.label, 'Measure memory use', 'the saved turn label follows the latest description');
+  assert.equal(readTurnProgress(store.get(id)!)?.phase, 'working');
+  fed.push({ kind: 'tool-progress', turnId: 't1', callId: 'b', state: 'completed' });
+  fed.push({ kind: 'done', turnId: 't1', ok: true });
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  assert.equal(progressPosts(fc).filter((p) => p.label === 'Measure memory use').length, 1, 'a completed progress does not change the label');
+});
+
+test('a panel attached while already hidden keeps only its chat\'s current buffer', async () => {
+  const fake = fakeSessionFs();
+  const store = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const draft = store.draft('claude');
+  for (const row of history(6, 1_200)) draft.transcript.push(row);
+  store.save(draft);
+  const fresh = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const fc = fakeChannel();
+  fc.channel.onVisibility = (l) => { l(false); };
+  const adapter = scriptedAdapter([{ kind: 'done', turnId: 't', ok: true }]);
+  createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store: fresh, cwd: () => '/repo' }).open();
+  fc.send(env('open-chat', { chatId: draft.id }));
+  const log = boundLog(fresh.get(draft.id)!.transcript) as SegmentedLog;
+  for (const at of [0, 150, 250, 350]) log.row(at);
+  assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
 });

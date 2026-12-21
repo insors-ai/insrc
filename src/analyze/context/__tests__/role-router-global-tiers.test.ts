@@ -49,15 +49,15 @@ after(() => {
 function config(models: Record<string, unknown> = {}): AnalyzeConfig {
 	return assembleConfig(parseTiering({
 		tiers: {
-			core:  { runner: 'cli-codex',  model: 'gpt-6.1-sol', effort: 'high' },
+			core:  { runner: 'cli-codex',  model: 'gpt-6.2-sol', effort: 'high' },
 			mid:   { runner: 'cli-claude', model: 'sonnet',      effort: 'low' },
-			cheap: { runner: 'ollama',     model: 'qwen3.6:27b' },
+			cheap: { runner: 'ollama',     model: 'qwen3.8:27b' },
 		},
 		byRepo: {
 			[REPO]: {
 				tasks: { [PERIPHERAL]: 'cheap', [CRITICAL]: 'mid' },
 				coreFloor: 'core',
-				tiers: { cheap: { runner: 'cli-claude', model: 'opus' }, core: { runner: 'ollama', model: 'qwen3.6:27b' } },
+				tiers: { cheap: { runner: 'cli-claude', model: 'opus' }, core: { runner: 'ollama', model: 'qwen3.8:27b' } },
 			},
 		},
 		...models,
@@ -67,13 +67,13 @@ function config(models: Record<string, unknown> = {}): AnalyzeConfig {
 test("role-router-global-tiers.test.ts: a repo's tasks choice picks the tier while runner, model and effort come from the global tier; byRepo coreFloor still clamps", () => {
 	const cfg = config();
 	// Without the repo: the taxonomy default tier, global models.
-	assert.deepEqual(resolveRole(PERIPHERAL, cfg, undefined), { role: PERIPHERAL, tier: 'mid', runner: 'cli-claude', model: 'claude-sonnet-5', effort: 'low', clampedByFloor: false });
+	assert.deepEqual(resolveRole(PERIPHERAL, cfg, undefined), { role: PERIPHERAL, tier: 'mid', runner: 'cli-claude', model: 'claude-sonnet-5-5', effort: 'low', clampedByFloor: false });
 
 	// The repo's tasks pick cheap; the cheap tier is the GLOBAL one (ollama), not the repo's stale tiers block.
-	assert.deepEqual(resolveRole(PERIPHERAL, cfg, REPO), { role: PERIPHERAL, tier: 'cheap', runner: 'ollama', model: 'qwen3.6:27b', clampedByFloor: false });
+	assert.deepEqual(resolveRole(PERIPHERAL, cfg, REPO), { role: PERIPHERAL, tier: 'cheap', runner: 'ollama', model: 'qwen3.8:27b', clampedByFloor: false });
 
 	// The repo assigns a critical role to mid; the repo's coreFloor (core) clamps it back up, to the global core tier.
-	assert.deepEqual(resolveRole(CRITICAL, cfg, REPO), { role: CRITICAL, tier: 'core', runner: 'cli-codex', model: 'gpt-6.1-sol', effort: 'high', clampedByFloor: true });
+	assert.deepEqual(resolveRole(CRITICAL, cfg, REPO), { role: CRITICAL, tier: 'core', runner: 'cli-codex', model: 'gpt-6.2-sol', effort: 'high', clampedByFloor: true });
 
 	// The constructed providers agree with the record.
 	const router = createRoleRouter({});
@@ -81,12 +81,12 @@ test("role-router-global-tiers.test.ts: a repo's tasks choice picks the tier whi
 	assert.equal(cheap.provider.constructor.name, 'OllamaProvider');
 	const core = router.resolveProviderForRole(CRITICAL, cfg, REPO);
 	assert.equal(core.provider.constructor.name, 'CliProvider');
-	assert.equal((core.provider as unknown as { defaultModel?: string }).defaultModel, 'gpt-6.1-sol');
+	assert.equal((core.provider as unknown as { defaultModel?: string }).defaultModel, 'gpt-6.2-sol');
 });
 
 test('role-router-global-tiers.test.ts: the RoleResolution keeps role, tier, runner, model, effort, clampedByFloor and adds fallback; active workflow labels unchanged while retired review delegates to unavailable', () => {
 	// A tier set to an unlisted model falls back to the tier default and the record says so.
-	const fell = config({ tiers: { core: { runner: 'cli-claude', model: 'claude-retired', effort: 'high' }, cheap: { runner: 'ollama', model: 'qwen3.6:27b' } } });
+	const fell = config({ tiers: { core: { runner: 'cli-claude', model: 'claude-retired', effort: 'high' }, cheap: { runner: 'ollama', model: 'qwen3.8:27b' } } });
 	const r = resolveRole(CRITICAL, fell, undefined);
 	assert.deepEqual(Object.keys(r).sort(), ['clampedByFloor', 'fallback', 'model', 'role', 'runner', 'tier']);
 	assert.deepEqual(r.fallback, { reason: 'unlisted-model', requested: 'claude-retired' });
@@ -101,9 +101,9 @@ test('role-router-global-tiers.test.ts: the RoleResolution keeps role, tier, run
 	const cli = resolveRole(CRITICAL, cfg, undefined);
 	const local = resolveRole(PERIPHERAL, cfg, REPO);
 	const stamps = [cli, local].map(x => ({ role: x.role, tier: x.tier, runner: x.runner, model: x.model }));   // workflow-rpc providerFor
-	assert.deepEqual(stamps.map(s => `${s.runner}:${s.model}`), ['cli-codex:gpt-6.1-sol', 'ollama:qwen3.6:27b']);   // historical attribution label
-	assert.equal(modelSummary({ attribution: { outputs: [stamps[0]!] } } as never), 'cli-codex:gpt-6.1-sol');
-	assert.equal(modelSummary({ attribution: { outputs: stamps } } as never), 'mixed(2: cli-codex:gpt-6.1-sol, ollama:qwen3.6:27b)');
+	assert.deepEqual(stamps.map(s => `${s.runner}:${s.model}`), ['cli-codex:gpt-6.2-sol', 'ollama:qwen3.8:27b']);   // historical attribution label
+	assert.equal(modelSummary({ attribution: { outputs: [stamps[0]!] } } as never), 'cli-codex:gpt-6.2-sol');
+	assert.equal(modelSummary({ attribution: { outputs: stamps } } as never), 'mixed(2: cli-codex:gpt-6.2-sol, ollama:qwen3.8:27b)');
 	const rpc = readFileSync(join(SRC, 'daemon', 'workflow-rpc.ts'), 'utf8');
 	assert.match(rpc, /stampByOutput\.set\(outputKey, \{ role: r\.role, tier: r\.tier, runner: r\.runner, model: r\.model \}\)/);
 	const review = readFileSync(join(SRC, 'daemon', 'workflow-review-rpc.ts'), 'utf8');

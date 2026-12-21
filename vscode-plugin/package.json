@@ -494,7 +494,7 @@
           },
           "insrc.models.local.coreModel": {
             "type": "string",
-            "default": "qwen3.6:27b",
+            "default": "qwen3.8:27b",
             "markdownDescription": "local core / summariser model id used by the indexer embedder",
             "scope": "machine"
           },
@@ -959,8 +959,7 @@
               "high",
               "xhigh",
               "max",
-              "ultra",
-              "off"
+              "ultra"
             ]
           }
         }

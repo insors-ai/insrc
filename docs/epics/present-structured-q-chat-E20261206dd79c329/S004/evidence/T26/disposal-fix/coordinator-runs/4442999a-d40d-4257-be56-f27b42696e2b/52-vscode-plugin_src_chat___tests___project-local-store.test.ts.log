@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: projectChatSessionsRoot is <project>/.insrc/chat-sessions
+ok 1 - projectChatSessionsRoot is <project>/.insrc/chat-sessions
+  ---
+  duration_ms: 0.627465
+  type: 'test'
+  ...
+# Subtest: chatSessionsExcludePattern is anchored to the repo root and names ONLY the chat-session dir
+ok 2 - chatSessionsExcludePattern is anchored to the repo root and names ONLY the chat-session dir
+  ---
+  duration_ms: 0.117207
+  type: 'test'
+  ...
+# Subtest: ensureGitInfoExclude writes the anchored pattern; tracked .insrc/artifacts stays addable, chat-sessions ignored (real git)
+ok 3 - ensureGitInfoExclude writes the anchored pattern; tracked .insrc/artifacts stays addable, chat-sessions ignored (real git)
+  ---
+  duration_ms: 34.384873
+  type: 'test'
+  ...
+# Subtest: ensureGitInfoExclude is idempotent and preserves existing lines
+ok 4 - ensureGitInfoExclude is idempotent and preserves existing lines
+  ---
+  duration_ms: 0.391648
+  type: 'test'
+  ...
+# Subtest: ensureGitInfoExclude walks up: a workspace on a repo SUBDIRECTORY gets the subdir-anchored pattern at the repo root
+ok 5 - ensureGitInfoExclude walks up: a workspace on a repo SUBDIRECTORY gets the subdir-anchored pattern at the repo root
+  ---
+  duration_ms: 20.116197
+  type: 'test'
+  ...
+# Subtest: ensureGitInfoExclude follows a worktree gitdir file + RELATIVE commondir
+ok 6 - ensureGitInfoExclude follows a worktree gitdir file + RELATIVE commondir
+  ---
+  duration_ms: 0.526678
+  type: 'test'
+  ...
+# Subtest: ensureGitInfoExclude honours an ABSOLUTE commondir path (not nested under the worktree gitdir)
+ok 7 - ensureGitInfoExclude honours an ABSOLUTE commondir path (not nested under the worktree gitdir)
+  ---
+  duration_ms: 0.421312
+  type: 'test'
+  ...
+# Subtest: ensureGitInfoExclude is a no-op outside a git repo and never throws
+ok 8 - ensureGitInfoExclude is a no-op outside a git repo and never throws
+  ---
+  duration_ms: 0.12959
+  type: 'test'
+  ...
+# Subtest: resolveProjectSessionsRoot: project-local path when git verifiably ignores it
+ok 9 - resolveProjectSessionsRoot: project-local path when git verifiably ignores it
+  ---
+  duration_ms: 31.399968
+  type: 'test'
+  ...
+# Subtest: resolveProjectSessionsRoot: a tracked .gitignore negation that overrides info/exclude falls back to the private root
+ok 10 - resolveProjectSessionsRoot: a tracked .gitignore negation that overrides info/exclude falls back to the private root
+  ---
+  duration_ms: 26.743468
+  type: 'test'
+  ...
+# Subtest: resolveProjectSessionsRoot: a head-only ignore leaves transcripts stageable -> private fallback
+ok 11 - resolveProjectSessionsRoot: a head-only ignore leaves transcripts stageable -> private fallback
+  ---
+  duration_ms: 30.500547
+  type: 'test'
+  ...
+# Subtest: resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole rename source) is stageable -> private fallback
+ok 12 - resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole rename source) is stageable -> private fallback
+  ---
+  duration_ms: 35.452736
+  type: 'test'
+  ...
+# Subtest: a stageable replay recovery file refuses project-local writes
+ok 13 - a stageable replay recovery file refuses project-local writes
+  ---
+  duration_ms: 24.769491
+  type: 'test'
+  ...
+# Subtest: a filename-specific gitignore exception evades the random probes but is caught by the write-time guard on the REAL names
+ok 14 - a filename-specific gitignore exception evades the random probes but is caught by the write-time guard on the REAL names
+  ---
+  duration_ms: 39.833664
+  type: 'test'
+  ...
+# Subtest: resolveProjectSessionsRoot: a root with ALREADY-TRACKED transcripts is unsafe -> private fallback
+ok 15 - resolveProjectSessionsRoot: a root with ALREADY-TRACKED transcripts is unsafe -> private fallback
+  ---
+  duration_ms: 39.189207
+  type: 'test'
+  ...
+# Subtest: resolveProjectSessionsRoot: when the anchored info/exclude install FAILS, the private fallback is used even though check-ignore probes pass via .gitignore
+ok 16 - resolveProjectSessionsRoot: when the anchored info/exclude install FAILS, the private fallback is used even though check-ignore probes pass via .gitignore
+  ---
+  duration_ms: 19.537132
+  type: 'test'
+  ...
+# Subtest: isLocalRootContractHeld: re-checked per write — false the moment the anchored rule is removed or a transcript becomes tracked (no 30 s cache lag)
+ok 17 - isLocalRootContractHeld: re-checked per write — false the moment the anchored rule is removed or a transcript becomes tracked (no 30 s cache lag)
+  ---
+  duration_ms: 33.222754
+  type: 'test'
+  ...
+# Subtest: resolveProjectSessionsRoot: outside a git repo the PRIVATE FALLBACK is used (the exclusion cannot be verified)
+ok 18 - resolveProjectSessionsRoot: outside a git repo the PRIVATE FALLBACK is used (the exclusion cannot be verified)
+  ---
+  duration_ms: 0.159136
+  type: 'test'
+  ...
+# Subtest: known session ids: a FAILED append marks the registry unhealthy (the durable record must not be trusted while incomplete)
+ok 19 - known session ids: a FAILED append marks the registry unhealthy (the durable record must not be trusted while incomplete)
+  ---
+  duration_ms: 0.831264
+  type: 'test'
+  ...
+# Subtest: known session ids: one failed append is NOT masked by a later successful one (per-id tracking)
+ok 20 - known session ids: one failed append is NOT masked by a later successful one (per-id tracking)
+  ---
+  duration_ms: 0.373564
+  type: 'test'
+  ...
+# Subtest: known session ids: note() appends once per id, persists, and a new instance reads them back
+ok 21 - known session ids: note() appends once per id, persists, and a new instance reads them back
+  ---
+  duration_ms: 0.329803
+  type: 'test'
+  ...
+# Subtest: known session ids: a FAILED append is retried on the next note, not skipped
+ok 22 - known session ids: a FAILED append is retried on the next note, not skipped
+  ---
+  duration_ms: 0.325194
+  type: 'test'
+  ...
+# Subtest: known session ids: ids() re-reads the file, so another window's LATER note is visible without a restart
+ok 23 - known session ids: ids() re-reads the file, so another window's LATER note is visible without a restart
+  ---
+  duration_ms: 0.227943
+  type: 'test'
+  ...
+# Subtest: known session ids: a failed FRESH read marks unhealthy but keeps previously discovered ids cached
+ok 24 - known session ids: a failed FRESH read marks unhealthy but keeps previously discovered ids cached
+  ---
+  duration_ms: 0.295519
+  type: 'test'
+  ...
+# Subtest: known session ids: an unreadable registry at startup is unhealthy (keep a partial keep-set out of sweeps)
+ok 25 - known session ids: an unreadable registry at startup is unhealthy (keep a partial keep-set out of sweeps)
+  ---
+  duration_ms: 0.219187
+  type: 'test'
+  ...
+# Subtest: known session ids: a missing file starts empty and healthy, and a note failure only warns
+ok 26 - known session ids: a missing file starts empty and healthy, and a note failure only warns
+  ---
+  duration_ms: 0.405684
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 717.200449

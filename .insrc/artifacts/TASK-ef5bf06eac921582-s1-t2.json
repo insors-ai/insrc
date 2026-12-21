@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-28627507-a707-420d-8be2-0b156f1176bc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:47:09.770Z",
+    "epicCreatedAt": "2026-12-11T15:30:21.463Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ef5bf06eac921582",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add identity fields to LiveTurn and LockFileRecord",
+      "parent": {
+        "entityId": "STORY-ef5bf06eac921582-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ef5bf06eac921582-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "79b294743a53f805572144f6d5e8385531d7d5da5fa001696707ac939614dc62",
+        "at": "2026-12-11T15:47:09.774Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:47:09.775Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add identity fields to LiveTurn and LockFileRecord",
+    "summary": "Add optional LiveTurn.ownerHostStartedAt (vscode-plugin/src/chat/session-store.ts) and LockFileRecord.hostStartedAt (vscode-plugin/src/chat/session-lock.ts); parseRecord accepts presence or absence (absent -> null).",
+    "size": "S",
+    "order": 2,
+    "acceptanceChecks": [
+      "A lock file without hostStartedAt parses with hostStartedAt null; one with a string round-trips.",
+      "Typecheck passes with exactOptionalPropertyTypes; existing heads without the field still load."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "session-lock: parseRecord accepts a lock without hostStartedAt (null) and round-trips one with it"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

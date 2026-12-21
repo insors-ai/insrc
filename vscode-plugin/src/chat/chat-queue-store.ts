@@ -1,3 +1,11 @@
+import { createQaTransferLedger, qaMessageClaimKey } from './qa-transfer-ledger.js';
+import { createQaSourceRecovery } from './qa-source-recovery.js';
+import type { QaSourceRecoveryPort } from './qa-source-recovery.js';
+import type { QaTransferLedger } from './qa-transfer-ledger.js';
+import { createQaDispatchLedger } from './qa-dispatch-ledger.js';
+import type { QaDispatchLedger } from './qa-dispatch-ledger.js';
+import { createQaProducerLedger } from './qa-producer-ledger.js';
+import type { QaProducerLedger } from './qa-producer-ledger.js';
 /**
  * Epic E20261014613abdb3 Story S001 — the repository's chat queue store.
  *
@@ -11,15 +19,30 @@
  * (node:sqlite's DatabaseSync in the extension), so tests use a temp file.
  */
 
-import { mkdirSync, rmSync } from 'node:fs';
+import { createQaProducerDiscard } from './qa-producer-discard.js';
+import type { QaProducerDiscardPort } from './qa-producer-discard.js';
+import { createQaRecoveryLedger } from './qa-recovery-ledger.js';
+import type { QaRecoveryLedger } from './qa-recovery-ledger.js';
+import { createQaQueueControls } from './qa-queue-controls.js';
+import type { QaQueueControlPort } from './qa-queue-controls.js';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { dirname } from 'node:path';
+import { basename, dirname } from 'node:path';
 import type { AttachmentRef } from './attachment-store.js';
 import type { ChatPanelLogger } from './chat-panel.js';
 import { isRetryableCause, MAX_INFRA_RETRIES, RETRY_DELAYS_MS } from './chat-failure.js';
 import { observeProcess, processDeparted, type ProcessObservation } from './session-lock.js';
 import { prepareQaQueueCutover, verifyQaQueueV4, QA_QUEUE_SCHEMA_VERSION } from './qa-queue-schema.js';
 import type { QaPreparedCutover, QaQueueCutover } from './qa-queue-schema.js';
+import { nativeQaDomain } from './qa-cutover-census.js';
+import { hasQaStorageCoverage, recordQaStorageHost, registerQaStorageFunction } from './qa-storage-inventory.js';
+import type { QaStorageRegistration } from './qa-storage-inventory.js';
+import { createQaQueueOutcomes } from './qa-queue-outcomes.js';
+import type { QaQueueOutcomePort } from './qa-queue-outcomes.js';
+import { qaMetadataHash, qaMetadataJson, readQaProducerIntent, readQaOriginBinding } from './qa-origin-binding.js';
+import type { QaProducerIntent } from './qa-origin-binding.js';
+import { qaGateHash, qaGateId, qaGateIdentity, projectQaGateStatus, readQaSessionGate, sameQaGateIdentity } from './qa-queue-gates.js';
+import type { QaGateStatus, QaProducerSettlement, QaQueueGatePort, QaSessionGate } from './qa-queue-gates.js';
 
 /** At most this many rows live in a repository's queue; done rows are deleted at once. */
 export const QUEUE_RECORD_BOUND = 500;
@@ -191,33 +214,58 @@ export interface TurnExitProof {
   readonly cli: ProcessExitProof | { readonly noChild: true };
 }
 
-export type FinishResult = { readonly kind: 'applied'; readonly row?: QueuedMessage | undefined } | { readonly kind: 'stale' };
+export type FinishResult = { readonly kind: 'applied'; readonly row?: QueuedMessage | undefined } | { readonly kind: 'stale' | 'gated' };
 
-export type SessionQueueWait = 'same-session' | 'retry-delay' | 'origin-unavailable' | 'capacity';
+export type SessionQueueWait = 'same-session' | 'retry-delay' | 'origin-unavailable' | 'capacity' | 'qa-producer' | 'qa-pending' | 'qa-delivery' | 'qa-blocked' | 'qa-recovering';
 
 export interface SessionQueueSnapshot {
   readonly at: number;
   readonly rows: readonly QueuedMessage[];
   readonly leases: readonly SessionLease[];
   readonly presence: readonly WindowPresence[];
+  readonly qaGates?: readonly QaGateStatus[] | undefined;
+  readonly stagedDestinations?: readonly string[] | undefined;
+  readonly internalLeases?: readonly { readonly sessionId: string }[] | undefined;
 }
 
 export function sessionQueueWait(row: QueuedMessage, snapshot: SessionQueueSnapshot): SessionQueueWait | undefined {
-  if (snapshot.leases.some((lease) => lease.sessionId === row.sessionId) ||
+  if (snapshot.stagedDestinations?.includes(row.sessionId)) return 'qa-recovering';
+  const gate = snapshot.qaGates?.find(gate => gate.sessionId === row.sessionId);
+  if (gate) return gate.stage === 'needs-attention' || gate.stage === 'unknown' ? 'qa-blocked' : `qa-${gate.stage}`;
+  if (snapshot.internalLeases?.some(lease => lease.sessionId === row.sessionId) || snapshot.leases.some((lease) => lease.sessionId === row.sessionId) ||
       snapshot.rows.some((older) => older.sessionId === row.sessionId && older.seq < row.seq &&
         (older.state === 'queued' || older.state === 'retrying' || older.state === 'processing'))) return 'same-session';
   if (row.state === 'retrying' && (row.nextAttemptAt ?? 0) > snapshot.at) return 'retry-delay';
   if (!snapshot.presence.some((p) => p.windowKey === row.windowKey && snapshot.at - p.heartbeatAt <= PRESENCE_GRACE_MS)) return 'origin-unavailable';
-  if (snapshot.leases.length >= REPO_TURN_CAPACITY) return 'capacity';
+  if (snapshot.leases.length + (snapshot.internalLeases?.length ?? 0) >= REPO_TURN_CAPACITY) return 'capacity';
   return undefined;
+}
+
+const nativeQaQueues = new WeakMap<SessionQueueStore, () => { generation: string; repoKey: string }>();
+/** Fresh protected-generation proof from the native constructor, never caller metadata. */
+export function nativeQaQueueGeneration(store: SessionQueueStore): string | undefined {
+  try { return nativeQaQueues.get(store)?.().generation; } catch { return undefined; }
+}
+
+export function nativeQaQueueRepoKey(store: SessionQueueStore): string | undefined {
+  try { return nativeQaQueues.get(store)?.().repoKey; } catch { return undefined; }
 }
 
 export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknowledge' | 'finish' | 'markWaiting' | 'markNotDeliveredIfHead'>,
   Pick<ChatQueueLeases, 'presence' | 'leave' | 'windowAlive' | 'presenceOf'> {
   readonly mode: 'session-leases';
+  readonly qa?: QaQueueGatePort | undefined;
+  readonly qaOutcomes?: QaQueueOutcomePort | undefined;
+  readonly qaControls?: QaQueueControlPort | undefined;
+  readonly qaDispatch?: QaDispatchLedger | undefined;
+  readonly qaTransfers?: QaTransferLedger | undefined;
+  readonly qaProducer?: QaProducerLedger | undefined;
+  readonly qaRecovery?: QaRecoveryLedger | undefined;
+  readonly qaDiscard?: QaProducerDiscardPort | undefined;
+  readonly qaSourceRecovery?: QaSourceRecoveryPort | undefined;
   snapshot(at: number): SessionQueueSnapshot;
   head(windowKey: string, at: number): QueuedMessage | undefined;
-  acknowledge(seq: number, claim: LeaseClaim): LeaseToken | undefined;
+  acknowledge(seq: number, claim: LeaseClaim, producerBindingHash?: string): LeaseToken | undefined;
   finish(token: LeaseToken, outcome: TurnOutcome): FinishResult;
   markWaiting(token: LeaseToken, on: QueuedMessage['waitingOn']): boolean;
   markNotDeliveredIfHead(seq: number, proof?: ProcessExitProof): boolean;
@@ -258,6 +306,8 @@ export interface SessionQueueStoreDeps extends ChatQueueStoreDeps {
   readonly protectLegacyWriters?: boolean | undefined;
   /** Explicit host capability, never inferred from a setting or empty presence rows. */
   readonly qa?: QaQueueCutover | undefined;
+  /** Native activation footprint; never retrospectively certifies an untracked queue. */
+  readonly storageRegistration?: QaStorageRegistration | undefined;
 }
 
 /** The store cannot be used: the database could not be opened, or another plugin made a newer schema. */
@@ -400,6 +450,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   const sessionConfig = 'mode' in deps ? deps : undefined;
   const qaConfig = sessionConfig?.qa;
   const expectedSchema = qaConfig ? QA_QUEUE_SCHEMA_VERSION : sessionConfig === undefined ? SCHEMA_VERSION : SESSION_LEASE_SCHEMA_VERSION;
+  const newQueueFile = !existsSync(deps.path);
   let db: SqliteDatabase;
   try {
     mkdirSync(dirname(deps.path), { recursive: true });
@@ -509,6 +560,9 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     if (sessionConfig !== undefined) {
       if (protectedCutover && db.function === undefined) throw new StoreUnavailable('this VS Code SQLite runtime cannot safely upgrade the chat queue');
       db.function?.('insrc_queue_v3_writer', () => 1);
+      if (sessionConfig.storageRegistration) registerQaStorageFunction(db, deps.path, sessionConfig.storageRegistration);
+      if (hasTable('meta') && hasQaStorageCoverage(db) && !sessionConfig.storageRegistration)
+        throw new StoreUnavailable('the chat queue requires a newer plugin with native storage registration');
       if (qaConfig) {
         db.function!('insrc_queue_v4_writer', () => 1);
         if (db.prepare('SELECT insrc_queue_v4_writer() AS qualified').get()?.['qualified'] !== 1)
@@ -542,12 +596,19 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
         throw new StoreUnavailable(`the chat queue was made by a newer plugin (schema ${version}); reload or update this window`);
       }
       if (qaConfig) {
-        if (version === QA_QUEUE_SCHEMA_VERSION) verifyQaQueueV4(db);
+        if (version === QA_QUEUE_SCHEMA_VERSION) {
+          if (sessionConfig?.storageRegistration) recordQaStorageHost(db, deps.path, sessionConfig.storageRegistration, false);
+          verifyQaQueueV4(db, deps.path);
+          const domain = nativeQaDomain();
+          if (db.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()?.['value'] !== domain)
+            db.prepare("UPDATE meta SET value=? WHERE key='qa_native_domain'").run(domain);
+        }
         else if (version === SESSION_LEASE_SCHEMA_VERSION && qaPrepared) qaPrepared.apply();
         else throw new StoreUnavailable('Q&A queue changed before protected cutover');
         return;
       }
       if (version === SESSION_LEASE_SCHEMA_VERSION) {
+        if (sessionConfig?.storageRegistration) recordQaStorageHost(db, deps.path, sessionConfig.storageRegistration, false);
         if (protectedCutover) protectWrites();
         return;
       }
@@ -557,12 +618,14 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       for (const sql of SCHEMA.slice(1)) db.exec(sql);
       if (version === undefined) {
         db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('created_by', ?)`).run(deps.pluginVersion);
+        db.prepare(`INSERT INTO meta (key,value) VALUES ('qa_native_domain',?)`).run(nativeQaDomain());
       } else if (version < SCHEMA_VERSION) {
         // Epic E20261014613abdb3 Story S002: version 1 -> 2 adds waiting_on; its rows are kept.
         if (version < 2) db.exec(`ALTER TABLE messages ADD COLUMN waiting_on TEXT`);
       }
       if (sessionConfig !== undefined) upgradeSessionLeases();
       db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)`).run(String(expectedSchema));
+      if (version === undefined && newQueueFile && sessionConfig?.storageRegistration) recordQaStorageHost(db, deps.path, sessionConfig.storageRegistration, true);
       if (protectedCutover) protectWrites();
     });
     qaPrepared?.finish();
@@ -858,20 +921,27 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
 
   const readLease = (sessionId: string): SessionLease | undefined => {
     const row = db.prepare('SELECT * FROM session_leases WHERE session_id = ?').get(sessionId);
-    return row === undefined ? undefined : rowToSessionLease(row);
+    return row === undefined || row['seq'] == null ? undefined : rowToSessionLease(row);
+  };
+  const gateRow = (sessionId: string): Record<string, unknown> | undefined => qaConfig ?
+    db.prepare('SELECT * FROM qa_gates WHERE session_id=?').get(sessionId) : undefined;
+  const readGate = (sessionId: string): QaSessionGate | undefined => {
+    const row = gateRow(sessionId); return row ? readQaSessionGate(row) : undefined;
   };
   const matchesToken = (lease: SessionLease | undefined, token: LeaseToken): lease is SessionLease =>
     lease !== undefined && lease.seq === token.seq && lease.epoch === token.epoch;
   const readSnapshot = (at: number): SessionQueueSnapshot => ({
     at,
     rows: legacy.list(),
-    leases: db.prepare('SELECT * FROM session_leases ORDER BY seq').all().map(rowToSessionLease),
+    leases: db.prepare('SELECT * FROM session_leases WHERE seq IS NOT NULL ORDER BY seq').all().map(rowToSessionLease),
+    ...(qaConfig ? { stagedDestinations: db.prepare("SELECT to_session_id FROM qa_transfers WHERE state='prepared'").all().map(r => String(r['to_session_id'])), internalLeases: db.prepare('SELECT session_id FROM session_leases WHERE seq IS NULL').all().map(r => ({ sessionId: String(r['session_id']) })) } : {}),
     presence: db.prepare('SELECT window_key, pid, pid_started_at, heartbeat_at FROM presence').all().map((row) => ({
       windowKey: String(row['window_key']),
       pid: num(row['pid']) ?? 0,
       pidStartedAt: num(row['pid_started_at']),
       heartbeatAt: num(row['heartbeat_at']) ?? 0,
     })),
+    ...(qaConfig ? { qaGates: db.prepare('SELECT session_id,stage,origin_turn_id,producer_epoch,provider_binding_hash,identity_json FROM qa_gates ORDER BY session_id').all().map(projectQaGateStatus) } : {}),
   });
   const eligibleHead = (windowKey: string, snapshot: SessionQueueSnapshot): QueuedMessage | undefined =>
     snapshot.rows.find((row) => row.windowKey === windowKey && (row.state === 'queued' || row.state === 'retrying') &&
@@ -887,10 +957,88 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     return presence !== undefined && presence.pid === claim.pid && presence.pidStartedAt === claim.pidStartedAt &&
       at - presence.heartbeatAt <= PRESENCE_GRACE_MS;
   };
+  const reserveProducer = (token: LeaseToken, binding: string): boolean => {
+    if (!qaConfig || !qaGateHash(binding) || !matchesToken(readLease(token.sessionId), token)) return false;
+    const message = bySeq(token.seq); if (!message || !qaGateId(message.turnId) || !qaGateId(token.sessionId) || !qaGateId(token.epoch) || message.sessionId !== token.sessionId || message.state !== 'processing') return false;
+    const existing = readGate(token.sessionId);
+    if (existing) return existing.stage === 'producer' && existing.producerEpoch === token.epoch && existing.originTurnId === message.turnId && existing.providerBindingHash === binding;
+    db.prepare("INSERT INTO qa_gates(session_id,origin_turn_id,producer_epoch,provider_binding_hash,stage,updated_at) VALUES (?,?,?,?,'producer',?)")
+      .run(token.sessionId, message.turnId, token.epoch, binding, now());
+    return true;
+  };
+  const qa: QaQueueGatePort | undefined = qaConfig ? Object.freeze({
+    read: readGate,
+    captureOrigin: (token: LeaseToken, input: QaProducerIntent) => write(() => {
+      const intent = readQaProducerIntent(input), lease = readLease(token.sessionId), gate = readGate(token.sessionId);
+      if (!intent || !matchesToken(lease, token) || lease.cliPid !== undefined || !gate || gate.stage !== 'producer' ||
+          gate.producerEpoch !== token.epoch || gate.providerBindingHash !== qaMetadataHash(intent)) return false;
+      const old = gateRow(token.sessionId)?.['origin_intent_json'], json = qaMetadataJson(intent);
+      if (old != null) return old === json;
+      db.prepare('UPDATE qa_gates SET origin_intent_json=? WHERE session_id=?').run(json, token.sessionId); return true;
+    }),
+    reserveProducer: (token: LeaseToken, binding: string) => write(() => reserveProducer(token, binding)),
+    settleProducer: (token: import('./qa-queue-gates.js').QaProducerToken, binding: string, settlement: QaProducerSettlement) => write(() => {
+      if (!('seq' in token)) {
+        const held = db.prepare('SELECT * FROM session_leases WHERE session_id=?').get(token.sessionId), gate = readGate(token.sessionId), row = gateRow(token.sessionId), owner = observeProcess(process.pid);
+        const old = db.prepare('SELECT launch_stage,claim_epoch FROM qa_continuations WHERE key=?').get(token.continuationKey);
+        if (settlement.kind !== 'pending' || !gate || !row || row['control_epoch'] != null || row['producer_issue'] != null || !row['producer_proof_json'] ||
+            !held || held['epoch'] !== token.epoch || held['continuation_key'] !== token.continuationKey || owner.kind !== 'present' || held['pid'] !== process.pid || held['pid_started_at'] !== owner.startedAt ||
+            old?.['launch_stage'] !== 'completed' || old['claim_epoch'] !== token.epoch || gate.producerEpoch !== token.epoch || gate.originTurnId !== token.originTurnId || gate.providerBindingHash !== binding ||
+            !['producer','pending'].includes(gate.stage) || !qaGateIdentity(settlement.identity) || settlement.identity.originTurnId !== token.originTurnId || settlement.identity.sessionId !== token.sessionId || settlement.identity.repoKey !== basename(deps.path, '.sqlite') ||
+            settlement.proof.originTurnId !== token.originTurnId || !settlement.proof.terminalObserved || !settlement.proof.processExitVerified || settlement.terminal.kind !== 'done' || !settlement.terminal.ok || settlement.terminal.replayUnsafe ||
+            settlement.terminal.turnId !== token.originTurnId || settlement.terminal.sessionId !== settlement.proof.nativeSessionId) return false;
+        const origin = readQaOriginBinding({ intent: readQaProducerIntent(JSON.parse(String(row['origin_intent_json']))), nativeSessionId: settlement.proof.nativeSessionId, producerEpoch: token.epoch, cursor: settlement.cursor });
+        if (!origin || qaMetadataHash(origin.intent) !== binding || row['origin_binding_json'] != null && row['origin_binding_json'] !== qaMetadataJson(origin) || gate.identity && !sameQaGateIdentity(gate.identity, settlement.identity)) return false;
+        db.prepare("UPDATE qa_gates SET stage='pending',identity_json=?,origin_binding_json=?,updated_at=? WHERE session_id=? AND producer_epoch=?").run(qaMetadataJson(settlement.identity), qaMetadataJson(origin), now(), token.sessionId, token.epoch); return true;
+      }
+      const lease = readLease(token.sessionId), gate = readGate(token.sessionId), message = bySeq(token.seq);
+      if (gateRow(token.sessionId)?.['control_epoch'] != null) return false;
+      if (!matchesToken(lease, token) || !gate || gate.producerEpoch !== token.epoch || gate.providerBindingHash !== binding ||
+          !message || message.state !== 'processing' || gate.originTurnId !== message.turnId || settlement.proof.originTurnId !== message.turnId ||
+          !qaGateId(settlement.proof.nativeSessionId) || settlement.proof.terminalObserved !== true || settlement.proof.processExitVerified !== true ||
+          settlement.terminal.kind !== 'done' || settlement.terminal.ok !== true || settlement.terminal.replayUnsafe === true ||
+          settlement.terminal.turnId !== message.turnId || settlement.terminal.sessionId !== settlement.proof.nativeSessionId ||
+          lease.cliPid === undefined || !processDeparted((sessionConfig?.observe ?? observeProcess)(lease.cliPid), lease.cliStartedAt)) return false;
+      if (gateRow(token.sessionId)?.['producer_proof_json'] == null && db.prepare('SELECT process_scope_json FROM session_leases WHERE session_id=?').get(token.sessionId)?.['process_scope_json'] != null) return false;
+      if (settlement.kind === 'no-request') {
+        if (gate.stage !== 'producer' || gate.identity || gate.hasCandidate || gateRow(token.sessionId)?.['producer_issue'] != null) return false;
+        db.prepare('DELETE FROM qa_gates WHERE session_id=? AND producer_epoch=? AND provider_binding_hash=?')
+          .run(token.sessionId, token.epoch, binding);
+        finishMessage(token.seq, { kind: 'done' }); release(token);
+        return true;
+      }
+      const identity = qaGateIdentity(settlement.identity);
+      if (!identity || identity.sessionId !== token.sessionId || identity.originTurnId !== gate.originTurnId || identity.repoKey !== basename(deps.path, '.sqlite')) return false;
+      if (gate.identity && !sameQaGateIdentity(gate.identity, identity)) return false;
+      const row = gateRow(token.sessionId)!;
+      let origin: string | undefined;
+      if (row['origin_intent_json'] != null) {
+        const intent = readQaProducerIntent(JSON.parse(String(row['origin_intent_json'])));
+        const bound = readQaOriginBinding({ intent, nativeSessionId: settlement.proof.nativeSessionId, producerEpoch: token.epoch, cursor: settlement.cursor });
+        if (!bound || bound.cursor.sessionId !== token.sessionId || bound.cursor.turnId !== gate.originTurnId || qaMetadataHash(bound.intent) !== binding) return false;
+        origin = qaMetadataJson(bound);
+        if (row['origin_binding_json'] != null && row['origin_binding_json'] !== origin) return false;
+      }
+      if (gate.stage === 'pending') return sameQaGateIdentity(gate.identity, identity);
+      if (gate.stage !== 'producer' || row['producer_issue'] != null) return false;
+      db.prepare("UPDATE qa_gates SET stage='pending',identity_json=?,origin_binding_json=?,updated_at=? WHERE session_id=? AND producer_epoch=? AND stage='producer'")
+        .run(qaMetadataJson(identity), origin ?? null, now(), token.sessionId, token.epoch);
+      return true;
+    }),
+  }) : undefined;
 
+  const qaControls = qaConfig ? createQaQueueControls(db, basename(deps.path, '.sqlite'), write, key => legacy.presenceOf(key)) : undefined;
+  const qaOutcomes = qaConfig ? createQaQueueOutcomes(db, basename(deps.path, '.sqlite'), now, write) : undefined;
+  const qaRecovery = qaControls && qaOutcomes ? createQaRecoveryLedger(db, qaControls, qaOutcomes, now, write) : undefined;
+  const qaDiscard = qa ? createQaProducerDiscard(db, basename(deps.path, '.sqlite'), now, write, token => {
+    if ('seq' in token) { finishMessage(token.seq, { kind: 'stopped', reason: 'Invalid Q&A staging discarded after verified producer closure' }); release(token); }
+    else db.prepare('DELETE FROM session_leases WHERE session_id=? AND epoch=? AND continuation_key=?').run(token.sessionId, token.epoch, token.continuationKey);
+  }) : undefined;
+  const qaSourceRecovery = qaControls && qaRecovery && qaDiscard ? createQaSourceRecovery(db, basename(deps.path, '.sqlite'), write, qaControls, qaRecovery, qaDiscard) : undefined;
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
+    ...(qa ? { qa, ...(sessionConfig?.storageRegistration ? { qaTransfers: createQaTransferLedger(db, deps.path, basename(deps.path, '.sqlite'), sessionConfig.storageRegistration, now, write) } : {}), qaDispatch: createQaDispatchLedger(db, basename(deps.path, '.sqlite'), now, write), qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard, qaSourceRecovery } : {}),
     snapshot(at) {
       db.exec('BEGIN');
       try {
@@ -905,23 +1053,39 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     head(windowKey, at) {
       return eligibleHead(windowKey, store.snapshot(at));
     },
-    acknowledge(seq, claim) {
+    acknowledge(seq, claim, producerBindingHash) {
       return write(() => {
+        if (producerBindingHash !== undefined && (!qaConfig || !qaGateHash(producerBindingHash))) return undefined;
         const at = now();
         if (!claimsWindow(claim, at)) return undefined;
         const head = eligibleHead(claim.windowKey, readSnapshot(at));
         if (head?.seq !== seq) return undefined;
+        // The projection can be stale; this native predicate and the lease/FIFO/
+        // capacity checks above share the authoritative BEGIN IMMEDIATE transaction.
+        if (gateRow(head.sessionId)) return undefined;
         const token = tokenOf(head.sessionId, seq);
         db.prepare(`INSERT INTO session_leases (session_id, seq, epoch, window_key, pid, pid_started_at, heartbeat_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)`).run(...tokenParams(token), claim.windowKey, claim.pid, claim.pidStartedAt ?? null, at);
         const changed = db.prepare("UPDATE messages SET state = 'processing', updated_at = ? WHERE seq = ? AND state IN ('queued', 'retrying')").run(at, seq);
         if (Number(changed.changes) !== 1) throw new Error(`message ${seq} changed while it was acknowledged`);
+        if (qaConfig) {
+          db.prepare("DELETE FROM meta WHERE key GLOB 'qa_message_claim/*' AND CAST(substr(key,18) AS INTEGER) NOT IN (SELECT seq FROM messages)").run();
+          db.prepare('INSERT OR IGNORE INTO meta(key,value) VALUES (?,?)').run(qaMessageClaimKey(seq, head.key), JSON.stringify({ seq, key: head.key, epoch: token.epoch, at }));
+        }
+        if (producerBindingHash !== undefined && !reserveProducer(token, producerBindingHash)) throw Error('Q&A producer reservation was refused');
         return token;
       });
     },
     finish(token, outcome) {
       return write(() => {
-        if (!matchesToken(readLease(token.sessionId), token)) return { kind: 'stale' };
+        const lease = readLease(token.sessionId);
+        if (!matchesToken(lease, token)) return { kind: 'stale' };
+        if (qaConfig && db.prepare("SELECT recovery_id FROM qa_controls WHERE current_session_id=? AND state NOT IN ('settled','failed')").get(token.sessionId)) return { kind: 'gated' };
+        const gate = readGate(token.sessionId);
+        if (gate && lease && db.prepare('SELECT process_scope_json FROM session_leases WHERE session_id=?').get(token.sessionId)?.['process_scope_json'] != null && gateRow(token.sessionId)?.['producer_proof_json'] == null) return { kind: 'gated' };
+        const producer = gate ? bySeq(token.seq) : undefined;
+        if (gate && (gate.stage === 'producer' || !gate.identity || gate.producerEpoch !== token.epoch || producer?.state !== 'processing' || gate.originTurnId !== producer.turnId || outcome.kind !== 'done' ||
+            lease.cliPid === undefined || !processDeparted((sessionConfig?.observe ?? observeProcess)(lease.cliPid), lease.cliStartedAt))) return { kind: 'gated' };
         const row = finishMessage(token.seq, outcome);
         release(token);
         return { kind: 'applied', ...(row !== undefined ? { row } : {}) };
@@ -944,17 +1108,22 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
     lease: readLease,
     leases() {
-      return db.prepare('SELECT * FROM session_leases ORDER BY seq').all().map(rowToSessionLease);
+      return db.prepare('SELECT * FROM session_leases WHERE seq IS NOT NULL ORDER BY seq').all().map(rowToSessionLease);
     },
     heartbeat(token) {
       return write(() => Number(db.prepare(`UPDATE session_leases SET heartbeat_at = ? WHERE ${fence}`).run(now(), ...tokenParams(token)).changes) === 1);
     },
     attachCli(token, cli) {
-      return write(() => Number(db.prepare(`UPDATE session_leases SET cli_pid = ?, cli_started_at = ? WHERE ${fence}`)
-        .run(cli.pid ?? null, cli.startedAt ?? null, ...tokenParams(token)).changes) === 1);
+      return write(() => {
+        const gate = readGate(token.sessionId);
+        if (gate && (gate.stage !== 'producer' || gate.producerEpoch !== token.epoch)) return false;
+        return Number(db.prepare(`UPDATE session_leases SET cli_pid = ?, cli_started_at = ? WHERE ${fence}`)
+          .run(cli.pid ?? null, cli.startedAt ?? null, ...tokenParams(token)).changes) === 1;
+      });
     },
     reclaim(token, claim, proof) {
       return write(() => {
+        if (gateRow(token.sessionId)) return undefined;
         const lease = readLease(token.sessionId);
         if (!matchesToken(lease, token) || lease.windowKey !== claim.windowKey ||
             !claimsWindow(claim, now()) || !matchingExit(proof, lease.pid, lease.pidStartedAt)) return undefined;
@@ -966,6 +1135,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
     takeOver(token, claim, proof) {
       return write(() => {
+        if (gateRow(token.sessionId)) return false;
         const lease = readLease(token.sessionId);
         const at = now();
         if (!matchesToken(lease, token) || !claimsWindow(claim, at) ||
@@ -980,5 +1150,9 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       });
     },
   };
+  if (qaConfig) nativeQaQueues.set(store, () => {
+    verifyQaQueueV4(db, deps.path);
+    return { generation: String(db.prepare("SELECT value FROM meta WHERE key='qa_generation'").get()?.['value']), repoKey: basename(deps.path, '.sqlite') };
+  });
   return store;
 }

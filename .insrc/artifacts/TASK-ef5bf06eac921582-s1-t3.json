@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b9f75de5-1f46-4ccf-b7fc-a75c2105463b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:47:09.776Z",
+    "epicCreatedAt": "2026-12-11T15:30:21.463Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ef5bf06eac921582",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Turn lifecycle writes owner identity and follows by identity",
+      "parent": {
+        "entityId": "STORY-ef5bf06eac921582-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ef5bf06eac921582-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "17e1406c001d1a2cf0489bf9824793b045b0c028f578fddd464c1c038a76b621",
+        "at": "2026-12-11T15:47:09.780Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:47:09.782Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Turn lifecycle writes owner identity and follows by identity",
+    "summary": "Add hostStartedAt to TurnLifecycleDeps and widen its isAlive to accept the identity argument; write ownerHostStartedAt with ownerHostPid at turn start (vscode-plugin/src/chat/turn-lifecycle.ts:471) and follow claim (vscode-plugin/src/chat/turn-lifecycle.ts:619), always overwriting any stale identity; drop it at both detach sites that orphan the turn (vscode-plugin/src/chat/turn-lifecycle.ts:529 and vscode-plugin/src/chat/turn-lifecycle.ts:772); make the follow refusal (vscode-plugin/src/chat/turn-lifecycle.ts:607) pass the recorded identity so a reused owner pid no longer blocks follow.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Follow takes over a turn whose owner pid now carries a different identity (ac2).",
+      "Follow still skips a turn whose owner identity matches a live window (ac2).",
+      "Start and follow claim write pid and this window's identity together, overwriting any stale identity.",
+      "An orphaned liveTurn (ownerHostPid 0) never carries ownerHostStartedAt after either detach path."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "turn-lifecycle: follow takes over a turn whose owner pid now carries a different identity"
+      },
+      {
+        "level": "unit",
+        "name": "turn-lifecycle: follow still skips a turn whose owner identity matches a live window"
+      },
+      {
+        "level": "unit",
+        "name": "turn-lifecycle: start and follow claim write ownerHostPid with this window's identity, overwriting a stale one"
+      },
+      {
+        "level": "unit",
+        "name": "turn-lifecycle: detach orphans the turn without ownerHostStartedAt"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

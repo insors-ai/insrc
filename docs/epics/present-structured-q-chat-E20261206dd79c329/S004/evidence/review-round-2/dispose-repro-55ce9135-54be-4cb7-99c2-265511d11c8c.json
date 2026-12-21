@@ -1,0 +1,73 @@
+{
+  "diagnosticOnly": true,
+  "confirmsDefect": true,
+  "calls": 1,
+  "ordinaryCalls": 0,
+  "queuedState": "queued",
+  "actualNativeState": "departed",
+  "terminalReceipts": [
+    {
+      "event": {
+        "kind": "done",
+        "ok": true,
+        "sessionId": "actual-native",
+        "turnId": "qa-outcome-1834b4b6-1fdd-41c7-9de6-eb5031b6092a"
+      },
+      "source": {
+        "cursor": {
+          "generation": 1,
+          "offset": 0,
+          "sessionId": "chat",
+          "turnId": "qa-outcome-1834b4b6-1fdd-41c7-9de6-eb5031b6092a"
+        },
+        "group": true,
+        "pid": 29,
+        "startedAt": 41230162
+      }
+    }
+  ],
+  "before": {
+    "attemptId": "150ea929-deb7-4401-89f2-4ab96f3639b8",
+    "continuationTurnId": "qa-outcome-1834b4b6-1fdd-41c7-9de6-eb5031b6092a",
+    "pid": 29,
+    "resolutionId": "decision",
+    "startedAt": 41230162,
+    "state": "running"
+  },
+  "afterDispose": {
+    "attemptId": "150ea929-deb7-4401-89f2-4ab96f3639b8",
+    "continuationTurnId": "qa-outcome-1834b4b6-1fdd-41c7-9de6-eb5031b6092a",
+    "pid": 29,
+    "resolutionId": "decision",
+    "startedAt": 41230162,
+    "state": "running"
+  },
+  "afterReplacement": {
+    "attemptId": "150ea929-deb7-4401-89f2-4ab96f3639b8",
+    "continuationTurnId": "qa-outcome-1834b4b6-1fdd-41c7-9de6-eb5031b6092a",
+    "pid": 29,
+    "resolutionId": "decision",
+    "startedAt": 41230162,
+    "state": "running"
+  },
+  "gate": {
+    "sessionId": "chat",
+    "stage": "delivery",
+    "originTurnId": "origin",
+    "producerEpoch": "70a7579c-9997-462e-a730-d0eec1697026",
+    "providerBindingHash": "00a02d1fc69261dfbb9e98b300332f9c90ba0d0e9090c36788940b95f7ed4829",
+    "identity": {
+      "originTurnId": "origin",
+      "repoKey": "e49cade17d555e50",
+      "requestHash": "78c25723cb8b9057e8c8c70c72ea49265fec4757f6fe5674021030e1dcc546d6",
+      "requestId": "request",
+      "sessionId": "chat"
+    },
+    "hasCandidate": false
+  },
+  "internalLeases": [
+    {
+      "sessionId": "chat"
+    }
+  ]
+}

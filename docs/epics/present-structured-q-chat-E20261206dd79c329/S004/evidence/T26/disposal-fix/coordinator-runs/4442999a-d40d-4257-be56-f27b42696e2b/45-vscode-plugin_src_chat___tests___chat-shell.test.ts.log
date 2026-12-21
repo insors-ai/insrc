@@ -1,0 +1,376 @@
+TAP version 13
+# Subtest: the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works
+ok 1 - the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works
+  ---
+  duration_ms: 32.885037
+  type: 'test'
+  ...
+# Subtest: the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request
+ok 2 - the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request
+  ---
+  duration_ms: 27.501366
+  type: 'test'
+  ...
+# Subtest: shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits
+ok 3 - shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits
+  ---
+  duration_ms: 13.142173
+  type: 'test'
+  ...
+# Subtest: shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged
+ok 4 - shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged
+  ---
+  duration_ms: 6.518268
+  type: 'test'
+  ...
+# Subtest: webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)
+ok 5 - webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)
+  ---
+  duration_ms: 9.443912
+  type: 'test'
+  ...
+# Subtest: shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared
+ok 6 - shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared
+  ---
+  duration_ms: 5.294846
+  type: 'test'
+  ...
+# Subtest: transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing
+ok 7 - transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing
+  ---
+  duration_ms: 38.03335
+  type: 'test'
+  ...
+# Subtest: transcript-row: a marker row appends the same line a restored marker row draws
+ok 8 - transcript-row: a marker row appends the same line a restored marker row draws
+  ---
+  duration_ms: 4.792782
+  type: 'test'
+  ...
+# Subtest: diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget
+ok 9 - diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget
+  ---
+  duration_ms: 3.790751
+  type: 'test'
+  ...
+# Subtest: chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running
+ok 10 - chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running
+  ---
+  duration_ms: 12.579828
+  type: 'test'
+  ...
+# Subtest: a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq
+ok 11 - a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq
+  ---
+  duration_ms: 2.055228
+  type: 'test'
+  ...
+# Subtest: chat shell: the queued panel sits above the chat input — the outbox band (with details\#insrc-obpanel inside) precedes .inputbar in the shell
+ok 12 - chat shell: the queued panel sits above the chat input — the outbox band (with details\#insrc-obpanel inside) precedes .inputbar in the shell
+  ---
+  duration_ms: 1.980168
+  type: 'test'
+  ...
+# Subtest: chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback
+ok 13 - chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback
+  ---
+  duration_ms: 2.081417
+  type: 'test'
+  ...
+# Subtest: chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy
+ok 14 - chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy
+  ---
+  duration_ms: 2.344946
+  type: 'test'
+  ...
+# Subtest: chat shell: the progress bar shows the current prompt and the outbox next is queued-only
+ok 15 - chat shell: the progress bar shows the current prompt and the outbox next is queued-only
+  ---
+  duration_ms: 2.168638
+  type: 'test'
+  ...
+# Subtest: chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row
+ok 16 - chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row
+  ---
+  duration_ms: 2.246333
+  type: 'test'
+  ...
+# Subtest: chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation
+ok 17 - chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation
+  ---
+  duration_ms: 4.894833
+  type: 'test'
+  ...
+# Subtest: chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored
+ok 18 - chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored
+  ---
+  duration_ms: 2.317625
+  type: 'test'
+  ...
+# Subtest: session restore uses stored phase and elapsed time without another provider event
+ok 19 - session restore uses stored phase and elapsed time without another provider event
+  ---
+  duration_ms: 2.117734
+  type: 'test'
+  ...
+# Subtest: chat shell binds Stop to a pending run before the provider spawns
+ok 20 - chat shell binds Stop to a pending run before the provider spawns
+  ---
+  duration_ms: 2.018419
+  type: 'test'
+  ...
+# Subtest: chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do
+ok 21 - chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do
+  ---
+  duration_ms: 2.263275
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): \#insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }
+ok 22 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): \#insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }
+  ---
+  duration_ms: 2.440684
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat
+ok 23 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat
+  ---
+  duration_ms: 2.951833
+  type: 'test'
+  ...
+# Subtest: history run-config restores provider model and effort across sessions and legacy defaults in the executable shell
+ok 24 - history run-config restores provider model and effort across sessions and legacy defaults in the executable shell
+  ---
+  duration_ms: 2.335207
+  type: 'test'
+  ...
+# Subtest: new-session model and effort controls open and apply selections in the executable shell
+ok 25 - new-session model and effort controls open and apply selections in the executable shell
+  ---
+  duration_ms: 2.493502
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads "no active work"
+ok 26 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads "no active work"
+  ---
+  duration_ms: 2.206258
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat
+ok 27 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat
+  ---
+  duration_ms: 2.18
+  type: 'test'
+  ...
+# Subtest: ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll
+ok 28 - ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll
+  ---
+  duration_ms: 2.048375
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list
+ok 29 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list
+  ---
+  duration_ms: 2.121151
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)
+ok 30 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)
+  ---
+  duration_ms: 4.754652
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session
+ok 31 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session
+  ---
+  duration_ms: 2.317605
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)
+ok 32 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)
+  ---
+  duration_ms: 2.284023
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes
+ok 33 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes
+  ---
+  duration_ms: 2.282901
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)
+ok 34 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)
+  ---
+  duration_ms: 2.180099
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive
+ok 35 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive
+  ---
+  duration_ms: 1.994595
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex
+ok 36 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex
+  ---
+  duration_ms: 1.985539
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the \#insrc-newchat button posts new-chat carrying that provider
+ok 37 - E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the \#insrc-newchat button posts new-chat carrying that provider
+  ---
+  duration_ms: 1.954891
+  type: 'test'
+  ...
+# Subtest: composer: Enter submits and prevents the line break
+ok 38 - composer: Enter submits and prevents the line break
+  ---
+  duration_ms: 2.111593
+  type: 'test'
+  ...
+# Subtest: composer: Enter while a turn is running still submits
+ok 39 - composer: Enter while a turn is running still submits
+  ---
+  duration_ms: 2.117132
+  type: 'test'
+  ...
+# Subtest: composer: Enter on an empty box sends nothing and adds no line break
+ok 40 - composer: Enter on an empty box sends nothing and adds no line break
+  ---
+  duration_ms: 1.960492
+  type: 'test'
+  ...
+# Subtest: composer: Ctrl+Enter inserts a line at the caret and does not submit
+ok 41 - composer: Ctrl+Enter inserts a line at the caret and does not submit
+  ---
+  duration_ms: 1.938921
+  type: 'test'
+  ...
+# Subtest: composer: Ctrl+Enter replaces a selection with one line
+ok 42 - composer: Ctrl+Enter replaces a selection with one line
+  ---
+  duration_ms: 4.613711
+  type: 'test'
+  ...
+# Subtest: composer: Cmd+Enter inserts a line and does not submit
+ok 43 - composer: Cmd+Enter inserts a line and does not submit
+  ---
+  duration_ms: 2.202391
+  type: 'test'
+  ...
+# Subtest: composer: Ctrl+Shift+Enter is a new line, never a send
+ok 44 - composer: Ctrl+Shift+Enter is a new line, never a send
+  ---
+  duration_ms: 1.928302
+  type: 'test'
+  ...
+# Subtest: composer: Shift+Enter does not submit and leaves the browser's line break
+ok 45 - composer: Shift+Enter does not submit and leaves the browser's line break
+  ---
+  duration_ms: 1.980309
+  type: 'test'
+  ...
+# Subtest: composer: an Enter confirming an IME composition does not submit
+ok 46 - composer: an Enter confirming an IME composition does not submit
+  ---
+  duration_ms: 1.942679
+  type: 'test'
+  ...
+# Subtest: composer: the placeholders state the new keys
+ok 47 - composer: the placeholders state the new keys
+  ---
+  duration_ms: 1.983034
+  type: 'test'
+  ...
+# Subtest: shell: the jump button sits outside the transcript and a click returns focus to the prompt
+ok 48 - shell: the jump button sits outside the transcript and a click returns focus to the prompt
+  ---
+  duration_ms: 1.983755
+  type: 'test'
+  ...
+# Subtest: picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn
+ok 49 - picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn
+  ---
+  duration_ms: 20.75774
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)
+ok 50 - 37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)
+  ---
+  duration_ms: 2.426547
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall
+ok 51 - 37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall
+  ---
+  duration_ms: 7.632959
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing
+ok 52 - 37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing
+  ---
+  duration_ms: 2.080254
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history
+ok 53 - 37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history
+  ---
+  duration_ms: 7.916045
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset
+ok 54 - 37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset
+  ---
+  duration_ms: 2.244439
+  type: 'test'
+  ...
+# Subtest: chat shell: the pinned band sits between \#insrc-termwrap and \#insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)
+ok 55 - chat shell: the pinned band sits between \#insrc-termwrap and \#insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)
+  ---
+  duration_ms: 2.522145
+  type: 'test'
+  ...
+# Subtest: chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped
+ok 56 - chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped
+  ---
+  duration_ms: 5.17341
+  type: 'test'
+  ...
+# Subtest: chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it
+ok 57 - chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it
+  ---
+  duration_ms: 4.166119
+  type: 'test'
+  ...
+# Subtest: chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper
+ok 58 - chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper
+  ---
+  duration_ms: 2.604458
+  type: 'test'
+  ...
+# Subtest: chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or \#insrc-termwrap; expansion resets on session switch
+ok 59 - chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or \#insrc-termwrap; expansion resets on session switch
+  ---
+  duration_ms: 3.20294
+  type: 'test'
+  ...
+# Subtest: chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls
+ok 60 - chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls
+  ---
+  duration_ms: 8.01537
+  type: 'test'
+  ...
+# Subtest: 37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)
+ok 61 - 37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)
+  ---
+  duration_ms: 2.599659
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 828.669462

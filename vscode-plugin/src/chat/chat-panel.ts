@@ -1,3 +1,14 @@
+import { createHash } from 'node:crypto';
+import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
+import { qaMetadataJson, qaMetadataHash } from './qa-origin-binding.js';
+import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
+import type { QaTransferCommand } from './qa-transfer-ledger.js';
+import { initializeQaRestart } from './qa-restart-initializer.js';
+import { parseQaTransferQuery, parseQaRecoveryTextAction, parseQaRecoverAction, parseQaRecoveryState, parseQaTransferAction, parseQaTransferState, parseQaSourceRecoverAction, parseQaSourceRecoveryState } from './qa-recovery-protocol.js';
+import type { QaSourceRecoveryObservation } from './qa-source-recovery.js';
+import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
+import { sameQaTarget } from './qa-widget-protocol.js';
+import type { QaProducerHooks } from './qa-producer-coordinator.js';
 /**
  * Story E20260925edb76e2e:S003 / t3 — the terminal chat panel host.
  *
@@ -16,6 +27,7 @@ import type { DiffSection } from './diff-sections.js';
 import { createQaWidgetController, type QaWidgetController } from './qa-widget-controller.js';
 import { parseQaEnvelope, parseQaTarget, type QaViewTarget } from './qa-widget-protocol.js';
 import { qaHistoryRows, qaHistoryProjections, qaHistoryNotice, unavailableQaHistory } from './qa-session-history.js';
+import { QA_RECOVERY_STYLE, qaRecoveryTextSource } from './qa-recovery-ui.js';
 import { QA_WIDGET_STYLE } from './qa-widget-renderer.js';
 import type { QaIdentity, QaRecord, QaStore } from '../../../src/shared/chat-qa.js';
 import { renderRegistryWebviewSource, RENDER_REGISTRY_STYLE } from './render-registry.js';
@@ -31,10 +43,13 @@ import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, t
 import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type QaAdapterCheckpoint, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
+import { activateRows, appendRow, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
+import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
+import { parseOwnerIdentity } from './chat-queue-setup.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
-import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
+import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, LiveTurn, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
 import { readTurnProgress, setTurnProgress } from './session-store.js';
 import type { ModelDefinitions } from '../models/definitions.js';
 import { providerIcon, PROVIDER_ICON_SVGS } from './provider-icons.js';
@@ -67,6 +82,8 @@ export interface ChatPanelChannel {
   postMessage(message: unknown): void;
   onMessage(listener: (message: unknown) => void): void;
   onDidDispose(listener: () => void): void;
+  /** Optional: told when the panel is hidden (false) or shown (true). */
+  onVisibility?(listener: (visible: boolean) => void): void;
   /** Story E20261013e62a9269:S001: with preserveFocus the panel is shown without taking keyboard focus. */
   reveal(opts?: { readonly preserveFocus?: boolean | undefined }): void;
   dispose(): void;
@@ -180,45 +197,29 @@ export interface AssistantPin {
   readonly lastRowIndex: number;
 }
 
-export function latestAssistantPin(transcript: readonly TranscriptEntry[]): AssistantPin | null {
-  let last = -1;
-  for (let i = transcript.length - 1; i >= 0; i--) {
-    const row = transcript[i]!;
-    if (row.role === 'assistant' && row.info !== true) { last = i; break; }
-  }
-  if (last < 0) return null;
-  const lastRow = transcript[last]!;
-  if (lastRow.role !== 'assistant') return null;
-  if (lastRow.turnId === undefined) {
-    // Legacy fallback: trailing consecutive assistant run. Stamped info rows are ALWAYS excluded
-    // (the guarantee applies to stamped rows): the run stops at a stamped notice, and the join
-    // skips info rows. The run ALSO stops at any row carrying a turnId (ISSUE-02093787aa320050):
-    // a stamped row belongs to a different response, so joining it would APPEND the previous
-    // response into the pin instead of showing only the latest one. Unstamped legacy notices
-    // have no provenance and may be selected (disclosed).
-    let first = last;
-    while (first > 0) {
-      const prev = transcript[first - 1]!;
-      if (prev.role !== 'assistant' || prev.info === true || prev.turnId !== undefined) break;
-      first--;
-    }
-    const parts: string[] = [];
-    for (let i = first; i <= last; i++) {
-      const row = transcript[i]!;
-      if (row.role === 'assistant' && row.info !== true) parts.push(row.text);
-    }
-    return { text: parts.join(''), at: lastRow.at, lastRowIndex: last };
-  }
-  const turnId = lastRow.turnId;
+export function latestAssistantPin(source: readonly TranscriptEntry[] | TranscriptLog): AssistantPin | null {
+  const log = asLog(source);
+  const rows = log.index.pinnedRows;
+  const last = rows.at(-1);
+  if (last === undefined) return null;
+  const lastRow = log.row(last);
+  if (lastRow?.role !== 'assistant') return null;
+  // The index holds the rows of the response: for a stamped one every row of its turn up to the
+  // latest, for a legacy one the trailing run of unstamped assistant rows (it stops at a stamped
+  // row, and info rows are never in it).
   const parts: string[] = [];
-  for (let i = 0; i <= last; i++) {
-    const row = transcript[i]!;
-    if (row.role === 'assistant' && row.info !== true && row.turnId === turnId) parts.push(row.text);
+  for (const at of rows) {
+    const row = log.row(at);
+    if (row?.role === 'assistant' && row.info !== true) parts.push(row.text);
   }
-  return { text: parts.join(''), at: lastRow.at, turnId, lastRowIndex: last };
+  return lastRow.turnId === undefined
+    ? { text: parts.join(''), at: lastRow.at, lastRowIndex: last }
+    : { text: parts.join(''), at: lastRow.at, turnId: lastRow.turnId, lastRowIndex: last };
 }
 
 export interface ChatPanelHostDeps {
+  /** Explicit user text preservation; no provider/workflow authority. */
+  readonly recoveryText?: { copy(text: string): Promise<void>; export(text: string): Promise<boolean> } | undefined;
   /** Canonical queue/store repository scope; does not enable admission or delivery. */
   readonly qaRepoKey?: string | undefined;
   /** S002 private development/test seam. Production constructors never supply it.
@@ -253,10 +254,14 @@ export interface ChatPanelHostDeps {
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
   readonly hostPid?: number | undefined;
+  /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), recorded beside
+   * hostPid as a turn's owner; undefined when it could not be read (records stay legacy). */
+  readonly hostStartedAt?: string | undefined;
   /** A pid's process start time, recorded with the cursor so a reused pid is never followed. */
   readonly processStartTime?: ((pid: number) => number | undefined) | undefined;
-  /** Whether a pid is alive (another window's extension host owning a saved cursor). */
-  readonly isAlive?: ((pid: number, startedAt?: number) => boolean) | undefined;
+  /** Whether a pid is alive (another window's extension host owning a saved cursor). With an owner
+   * `identity` (processAliveCheck) a host pid reused by another process reads as departed. */
+  readonly isAlive?: ((pid: number, startedAt?: number, identity?: string) => boolean) | undefined;
   /**
    * Story E2026101259da3204:S001: pasting images and attaching documents. The store keeps the
    * files; `pickFiles` (the file dialog, resolving with the chosen paths, none when dismissed)
@@ -328,6 +333,9 @@ export interface ChatAttachmentDeps {
 export { DEFAULT_TURN_LOCK_TIMEOUT_MS };
 
 export interface ChatPanelHost {
+  /** Trusted host recovery command. Browser authorization/projection is layered
+   * above this port; a committed receipt is required before changing the view. */
+  recoverQueuedChat(input: { repoKey: string; sessionId: string; viewGeneration: number; recoveryId: string; selected: QaTransferCommand['selected'] }): Promise<QaTransferDestinationResult | undefined>;
   open(): void;
   /**
    * S001 (bugfix): adopt an EXTERNALLY-supplied channel — a VS-Code-restored WebviewPanel
@@ -392,13 +400,80 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   let qaBoundTarget: QaViewTarget | undefined;
   let qaDeferredIdentity: QaIdentity | undefined;
   let qaRestoring: Promise<void> = Promise.resolve();
+  let qaRecoveryPort: QaRecoveryHostPort | undefined;
+  let qaTransferViewOperation = 0, qaStatusPublication = 0;
+  const qaTextOperations = new Map<string, { fingerprint: string; settled: boolean; work: Promise<{ status: 'copied' | 'exported' | 'cancelled' | 'unavailable'; message: string }> }>();
+  let qaSourceView: { epoch: string; generation: number; operation: number } | undefined;
+  const publishQaSource = (observed?: QaSourceRecoveryObservation): void => {
+    if (!session || !deps.qaRepoKey || !channel || disposed) return;
+    const state = worker?.sourceRecoveryStatus?.(deps.qaRepoKey, session.id, qaSourceView?.epoch);
+    const value = observed?.kind === 'stale' ? state ?? observed : observed && (!state || state.sourceEpoch === observed.sourceEpoch) ? observed : state;
+    if (!value) return;
+    if (qaSourceView?.epoch !== value.sourceEpoch || qaSourceView.generation !== viewGeneration) qaSourceView = { epoch: value.sourceEpoch, generation: viewGeneration, operation: 0 };
+    const message = parseQaSourceRecoveryState({ type: 'qa-source-recovery-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, sourceEpoch: value.sourceEpoch,
+      recovery: { status: value.kind === 'settled' ? 'available' : ['unknown','canonical','stale'].includes(value.kind) ? 'failed' : ['stopping','forward'].includes(value.kind) ? 'stopping' : 'available',
+        actions: value.cleared || ['canonical','stale'].includes(value.kind) ? ['check-status','recover-new-chat'] : ['check-status','stop-and-recover','cancel-request','recover-new-chat'],
+        message: value.kind === 'stale' ? 'This request is no longer current. Saved data is retained. Check status or recover queued text in an independent chat.' : value.kind === 'canonical' ? 'Saved question data needs attention. It is retained; recover queued text in an independent chat to continue.' : value.cleared ? 'The invalid request was discarded. Your queued text is retained.' : value.kind === 'settled' ? 'Owned work is closed. You can discard the invalid request or recover text in an independent chat.' : value.kind === 'forward' ? 'The recovery request is queued for the original host. Your text is retained.' : value.kind === 'unknown' ? 'Request recovery is unconfirmed. Retain your text, check status, or recover in an independent chat.' : 'The question request could not be verified. Check status, stop owned work, discard the request after verified closure, or recover in an independent chat.',
+        ...(value.recoveryId ? { recoveryId: value.recoveryId } : {}), ...(value.controlEpoch ? { controlEpoch: value.controlEpoch } : {}) } });
+    if (message) post(message);
+  };
+  const publishQaTransferOperations = (afterCursor?: number): void => {
+    if (!session || !deps.qaRepoKey || !channel || disposed) return;
+    try { const result = worker?.recoveryOperations?.(deps.qaRepoKey, session.id, afterCursor); if (result) post({ type: 'qa-transfer-operations', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, ...result }); }
+    catch { /* independent escape and text preservation do not depend on catalog availability */ }
+  };
+  const publishQaTransferSelection = (recoveryId?: string): void => {
+    if (!session || !deps.qaRepoKey || !channel || disposed) return;
+    try {
+      const prior = recoveryId ? worker?.recoveryTransferStatus?.(deps.qaRepoKey, session.id, recoveryId) : undefined;
+      if (prior) {
+        const message = parseQaTransferState({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, recoveryId,
+          stage: prior.kind === 'committed' ? 'committed' : 'retained', candidates: [], destinationSessionId: prior.destinationSessionId,
+          ...(prior.kind === 'prepared' ? { selection: prior.command.selected, canResume: prior.canResume === true } : {}),
+          message: prior.kind === 'committed' ? 'The transfer committed. Open the independently recovered chat to continue.' : prior.canResume ? 'An existing recovery is retained with its captured configuration. Resume its exact selection, or open an independent chat without moving messages.' : 'Another live host owns this recovery. Check status or open an independent chat without moving messages.' });
+        if (message) post(message); return;
+      }
+      const candidates = worker?.recoverySelection?.(deps.qaRepoKey, session.id);
+      const message = parseQaTransferState({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration },
+        stage: candidates ? recoveryId ? 'selecting' : 'available' : 'unavailable', candidates: candidates ?? [], ...(recoveryId ? { recoveryId } : {}),
+        message: candidates ? 'Choose which never-started queued messages to move. Submit an explicit empty selection to keep all messages here.' : 'Recovery storage is unavailable. Your text is retained; you can copy it or open an independent chat.' });
+      if (message) post(message);
+    } catch {
+      post({ type: 'qa-transfer-state', target: { repoKey: deps.qaRepoKey, sessionId: session.id, viewGeneration }, stage: 'unavailable', candidates: [], ...(recoveryId ? { recoveryId } : {}), message: 'Recovery storage is unavailable. Copy/export your retained text or open an independent chat without moving messages.' });
+    }
+  };
+  const qaRecoveryViews = new Map<string, { target: QaViewTarget; record: QaRecord; publication: number }>();
+  const publishQaRecovery = async (target: QaViewTarget): Promise<void> => {
+    const key = qaMetadataJson(target), view = qaRecoveryViews.get(key); if (!view || !qaRecoveryPort) return;
+    const publication = ++view.publication;
+    let message: ReturnType<typeof parseQaRecoveryState>;
+    try { message = await qaRecoveryPort.project(target); } catch { /* explicit unavailable projection below */ }
+    if (disposed || !channel || session?.id !== target.sessionId || viewGeneration !== target.viewGeneration || qaRecoveryViews.get(key) !== view || view.publication !== publication) return;
+    if (!message) {
+      post({ type: 'qa-recovery-state', target, expectedRevision: view.record.revision, recovery: { status: 'failed', actions: ['check-status','recover-new-chat'], message: 'The displayed question can no longer be verified. Saved data is unchanged. Check status or recover queued text in an independent chat.' } });
+      publishQaTransferSelection();
+      return;
+    }
+    if (message.expectedRevision !== view.record.revision) {
+      // A native write may already be durable while its acknowledgement still
+      // owns the controller's serial tail. Reconcile through that same tail;
+      // restoring the whole pane here would discard local overlays and focus.
+      if (qaController && qaBoundTarget && sameQaTarget(qaBoundTarget, target)) await qaController.show();
+      else refreshQaSession(target.sessionId);
+      return;
+    }
+    post(message);
+  };
   const disposeQaView = (): void => {
     qaController?.dispose(); qaController = undefined;
     qaBoundTarget = undefined; qaDeferredIdentity = undefined;
     qaRestoring = Promise.resolve();
+    qaRecoveryViews.clear();
+    ++qaTransferViewOperation;
+    qaSourceView = undefined;
   };
   const needsQaRestore = (s: ChatSession): boolean => {
-    if(s.transcript.some(row=>row.role==='qa'))return true;
+    if(logOver(s.transcript).index.hasQa)return true;
     try{return deps.store.qa !== undefined && deps.store.qa.presence(s.id)!=='absent';}
     catch{return true;}
   };
@@ -419,6 +494,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     locks: sessionLocks,
     lockTimeoutMs: () => deps.turnLockTimeoutMs?.() ?? DEFAULT_TURN_LOCK_TIMEOUT_MS,
     hostPid: deps.hostPid ?? process.pid,
+    ...(deps.hostStartedAt !== undefined ? { hostStartedAt: deps.hostStartedAt } : {}),
     processStartTime: deps.processStartTime ?? defaultProcessStartTime,
     isAlive: deps.isAlive ?? defaultIsAlive,
     isOpen: () => !disposed,
@@ -509,9 +585,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // Epic E20261014613abdb3 Story S001: the queued message this window is running, and what its
   // turns (the message's own and its continuations) have reported so far.
   interface QueuedRun {
-    readonly message: QueuedMessage;
+    readonly message: QueuedMessage | { readonly kind: 'qa-continuation'; readonly key: string; readonly sessionId: string; readonly turnId: string; readonly attempts: 0; readonly seq?: undefined };
     readonly session: ChatSession;
     readonly onSpawn: (cli: QueuedCliIdentity) => void;
+    readonly producer?: QaProducerHooks | undefined;
     /** Story S002: tells the worker the card this message waits on, so every window's outbox can say so. */
     readonly onWaiting: ((on: WaitingOn) => void) | undefined;
     /** The card last reported. */
@@ -541,6 +618,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     startingTurns: number;
     pendingTurnId?: string | undefined;
     queued?: QueuedRun | undefined;
+    producer?: QaProducerHooks | undefined;
     shownApproval?: string | undefined;
     shownTotal: number;
     restored: boolean;
@@ -571,6 +649,16 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const readyWaiters: Array<() => void> = [];
 
   const post = (msg: HostToWebview): void => {
+    if (msg.type === 'qa-recovery-state' || msg.type === 'qa-source-recovery-state' || msg.type === 'qa-transfer-state' || msg.type === 'qa-transfer-operations') msg = { ...msg, publication: ++qaStatusPublication };
+    if (msg.type === 'qa-state' && msg.projection.target.repoKey === deps.qaRepoKey && msg.projection.target.sessionId === session?.id && msg.projection.target.viewGeneration === viewGeneration) {
+      const target = msg.projection.target, key = qaMetadataJson(target), prior = qaRecoveryViews.get(key);
+      const complete = msg.projection.record.delivery?.state === 'completed' || msg.projection.record.delivery?.state === 'skipped';
+      if (complete && !worker?.hasUnsettledQaRecovery?.(target)) qaRecoveryViews.delete(key);
+      else {
+        qaRecoveryViews.set(key, { target: { ...target }, record: structuredClone(msg.projection.record), publication: (prior?.publication ?? 0) + 1 });
+        void publishQaRecovery(target).catch(() => {});
+      }
+    }
     if (disposed || channel === undefined) return;
     channel.postMessage(envelope(msg));
   };
@@ -654,12 +742,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const findAttachment = (s: ChatSession, attachmentId: string): AttachmentRef | undefined => {
     const pending = (pendingAttachments.get(s.id) ?? []).find((p) => p.ref.id === attachmentId);
     if (pending !== undefined) return pending.ref;
-    for (const row of s.transcript) {
-      if (row.role !== 'user' || row.attachments === undefined) continue;
-      const hit = row.attachments.find((a) => a.id === attachmentId);
-      if (hit !== undefined) return hit;
-    }
-    return undefined;
+    return sentAttachment(logOver(s.transcript), attachmentId);
   };
 
   // S006: the EditGovernor. The CHAT surface is host-internal (each changed section of a turn is
@@ -689,8 +772,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
   /** Push a row the event path did not write, and post it while its session is the one shown. */
   const pushRow = (dt: DiffTurn, row: TranscriptEntry): void => {
-    dt.session.transcript.push(row);
-    const rowIndex = dt.session.transcript.length - 1;
+    const rowIndex = appendRow(dt.session.transcript, row);
     if (!disposed && session === dt.session) post({ type: 'transcript-row', rowIndex, row, target: { sessionId: dt.session.id, viewGeneration } });
   };
   const pushMarker = (dt: DiffTurn, text: string): void => pushRow(dt, { role: 'marker', text, cssClass: MARKER_CLASS.edit, at: now() });
@@ -846,6 +928,22 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       return true;
     }
   };
+  /**
+   * ISSUE-056392991699e275: whether another window still owns a detached turn. An owner identity bound
+   * to ownerHostPid decides by identity (a pid reused by another process, or after a reboot, is
+   * departed). A record without a usable identity (written before it existed, by a pre-fix window, or
+   * by a host that could not read its identity) keeps the bare probe — except that once its CLI is
+   * verifiably gone and the chat has been idle for two observer intervals, the owner no longer blocks
+   * the turn, so a dead legacy owner cannot hold a turn at 'working' forever.
+   */
+  const ownerStillLive = (isAlive: NonNullable<ChatPanelHostDeps['isAlive']>, s: ChatSession, live: LiveTurn): boolean => {
+    const bound = parseOwnerIdentity(live.ownerHostStartedAt);
+    if (bound !== undefined && bound.pid === live.ownerHostPid) return isAlive(live.ownerHostPid, undefined, live.ownerHostStartedAt);
+    if (!isAlive(live.ownerHostPid)) return false;
+    const cliGone = live.pid !== undefined && live.startedAt != null && !isAlive(live.pid, live.startedAt);
+    const idleMs = Date.now() - (s.lastActivityAt ?? 0);
+    return !(cliGone && idleMs >= 2 * (deps.observerTimerMs ?? 60_000));
+  };
   const observeDetached = async (): Promise<void> => {
     const out = deps.sessionOutput;
     if (out === undefined) return;
@@ -861,7 +959,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const live = s?.liveTurn;
       if (s === undefined || live === undefined) continue;
       if (live.ownerHostPid === hostPid) continue; // this host's own live/followed turn: the lifecycle owns it
-      if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && deps.isAlive(live.ownerHostPid)) continue; // another live window owns it
+      if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && ownerStillLive(deps.isAlive, s, live)) continue; // another live window owns it
       const turnId = live.cursor.turnId;
       // The checkpoint is turn-scoped: a checkpoint of ANOTHER turn is never reused. With no valid
       // checkpoint the observer re-anchors to the TURN'S START (recoverTurn), never to the advanced
@@ -898,13 +996,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         } catch { /* fall back below */ }
         // Fallback: the liveTurn cursor PAIRED WITH the lifecycle's own decoder state for this turn —
         // never the advanced offset with an empty decoder (that would lose a split-marker prefix).
-        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
+        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.startedCalls !== undefined ? { startedCalls: [...live.decoder.startedCalls] } : {}), ...(live.decoder?.taskCalls !== undefined ? { taskCalls: { ...live.decoder.taskCalls } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
       }
       // AFTER the anchor is known: the persisted rows below this cut are kept; everything the pass
       // re-reads past the anchor is collected as pending rows and REPLACES the persisted rows above
       // the cut at save time — so replays never duplicate already-persisted rows, and the cached
       // record's transcript is never mutated mid-pass.
-      const baseLen = s.transcript.length;
+      const baseLen = logOver(s.transcript).totalRows;
       let replayCut = anchorLen() ?? baseLen;
       let pendingRows: TranscriptEntry[] = [];
       let ad;
@@ -937,10 +1035,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         watchdog.unref?.();
         // seed the decoder-carried fields from the checkpoint: an idle, budget-aborted pass gets no
         // onDecoderState callback, and the checkpoint write below must not drop what the previous pass captured
-        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
+        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, startedCalls: cp.startedCalls !== undefined ? [...cp.startedCalls] : undefined as string[] | undefined, taskCalls: cp.taskCalls !== undefined ? { ...cp.taskCalls } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
         try {
           const events = resume(
-            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
+            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(cp.startedCalls !== undefined ? { startedCalls: [...cp.startedCalls] } : {}), ...(cp.taskCalls !== undefined ? { taskCalls: { ...cp.taskCalls } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
             {
               drain: true, // read the WHOLE segment, past the terminal event — caught-up means drained
               signal: ctl.signal,
@@ -963,6 +1061,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
                 // tool_use and tool_result cannot drop them
                 if (ds.toolCommands !== undefined) st.toolCommands = { ...ds.toolCommands };
                 if (ds.editPaths !== undefined) st.editPaths = { ...ds.editPaths };
+                if (ds.startedCalls !== undefined) st.startedCalls = [...ds.startedCalls];
+                if (ds.taskCalls !== undefined) st.taskCalls = { ...ds.taskCalls };
               },
             },
           );
@@ -977,6 +1077,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
             if ((ev.kind === 'done' || (ev.kind === 'error' && ev.observationFailure !== true)) && st.preTerminal === undefined) {
               st.preTerminal = { generation: st.last.generation, offset: st.last.offset, seq: st.seq, buf: st.buf, qa: st.qa !== undefined ? structuredClone(st.qa) : undefined, qaMode: st.qaMode, rows: pendingRows.length };
             }
+            runtimes.get(s.id)?.producer?.event(ev);
             // collect the event's transcript row exactly like the live path maps it (rowForEvent), so
             // an observer-completed detached chat reopens with its output, not an empty transcript.
             // Observation failures are transient read errors, not durable output — never persisted.
@@ -1110,12 +1211,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // Merge without ever mutating the cached record mid-pass: keep the fresh record's rows below
         // the replay cut, then this pass's collected rows, then any rows another window appended
         // during ingestion (beyond what this pass fetched at its start). Nothing is discarded.
-        const cut = Math.min(replayCut, fresh.transcript.length);
-        const concurrentSuffix = fresh.transcript.length > baseLen ? fresh.transcript.slice(baseLen) : [];
-        const merged = [...fresh.transcript.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
+        const freshLog = logOver(fresh.transcript);
+        const cut = Math.min(replayCut, freshLog.totalRows);
+        const concurrentSuffix = freshLog.totalRows > baseLen ? freshLog.slice(baseLen, freshLog.totalRows) : [];
+        const merged = [...freshLog.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
         const toSave: ChatSession = { ...fresh, transcript: merged };
         if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
-        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
+        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.startedCalls !== undefined ? { startedCalls: [...pass.startedCalls] } : {}), ...(pass.taskCalls !== undefined ? { taskCalls: { ...pass.taskCalls } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
         // A replay cut marker persists and only ever moves to the EARLIEST cut: the discarded
         // region is cumulative ([minCut, ...) is authoritative), so a later replay at a larger
         // cut must not widen the window into previously discarded rows.
@@ -1189,6 +1291,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
 
   const postLive = (s: ChatSession | undefined, event: TurnEvent, rowIndex: number | undefined, projectTurn = true, info = false): void => {
+    // All native observation paths share this boundary, including foreground follow
+    // after a detach and late callbacks after the producer reference is retired.
+    if (event.kind === 'qa-request-candidate' || event.kind === 'qa-diagnostic') return;
     if (s !== session) return;
     post({ type: 'turn-event', event, ...(rowIndex !== undefined ? { rowIndex } : {}), ...(info ? { info: true } : {}),
       ...(s !== undefined ? { target: { sessionId: s.id, viewGeneration, ...(projectTurn ? { turnId: event.turnId } : {}) } } : {}) });
@@ -1203,13 +1308,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // assistant who-labels compose from it at render time, so the restore must not render
     // rows under the previous session's identity. ([run-config, session-restored] order.)
     postRunConfig(s);
-    const window = latestWindow(s.transcript);
+    const rowsLog = logOver(s.transcript);
+    const window = latestWindow(rowsLog);
     viewGeneration += 1;
     disposeQaView();
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
-    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length, pin: latestAssistantPin(s.transcript) });
+    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
     if (deps.qaMemoryBinding) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -1252,12 +1358,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           }
         }
         if(!current())return;
-        const notice=qaHistoryNotice(inspection);if(notice)post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:notice});
+        const notice=qaHistoryNotice(inspection);if(notice){post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:notice});publishQaTransferSelection();}
         for(const projection of qaHistoryProjections(window.rows,scope,inspection,generation,{includeUnresolved:true,deferIdentity:qaDeferredIdentity}))post({type:'qa-state',projection});
         await qaController?.show();
-      })().catch(()=>{if(current())post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:'Question state is unavailable. The saved data has been left unchanged.'});});
+      })().catch(()=>{if(current()){post({type:'qa-history-notice',sessionId:s.id,viewGeneration:generation,text:'Question state is unavailable. The saved data has been left unchanged.'});publishQaTransferSelection();}});
     }
     postOutbox(); // Epic E20261014613abdb3 Story S002: each chat shows its own outbox
+    try { publishQaSource(); } catch { publishQaTransferSelection(); }
+    publishQaTransferOperations();
   };
 
   /** Echo the session's run config to the bottom-right buttons ('' = CLI default). */
@@ -1308,8 +1416,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story E20261012ddc4ede1:S001: write the row first, so the event carries its row index.
     let rowIndex: number | undefined;
     if (s !== undefined) {
-      s.transcript.push({ role: 'permission-outcome', toolName, decision, at: now() });
-      rowIndex = s.transcript.length - 1;
+      rowIndex = appendRow(s.transcript, { role: 'permission-outcome', toolName, decision, at: now() });
     }
     postLive(s, { kind: 'permission-outcome', turnId: `perm-${requestId}`, toolName, decision }, rowIndex, false);
     if (s !== undefined) trySave(s);
@@ -2109,8 +2216,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story E20261012ddc4ede1:S001: write the row first, so the event carries its row index.
     let rowIndex: number | undefined;
     if (session !== undefined) {
-      session.transcript.push({ role: 'selection-outcome', chosen: [...chosen], at: now() });
-      rowIndex = session.transcript.length - 1;
+      rowIndex = appendRow(session.transcript, { role: 'selection-outcome', chosen: [...chosen], at: now() });
     }
     postLive(session, { kind: 'selection-outcome', turnId: `sel-${requestId}`, chosen }, rowIndex, false);
     if (session !== undefined) trySave(session);
@@ -2221,10 +2327,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     let shown: PresentedTurn | undefined;
     rt.turns.follow(s, {
       onEvent: (ev) => {
+        rt.producer?.event(ev);
         const cp = s.observerCheckpoint, live = s.liveTurn;
         const terminal = ev.kind === 'done' || ev.kind === 'error' && ev.observationFailure !== true;
         const alreadyStored = terminal && live?.decoder?.qaMode !== undefined && cp?.turnId === ev.turnId && cp.sawTerminal === true && cp.rewound !== true &&
-          Number.isSafeInteger(cp.transcriptLen) && cp.transcriptLen! > 0 && cp.transcriptLen! <= s.transcript.length &&
+          Number.isSafeInteger(cp.transcriptLen) && cp.transcriptLen! > 0 && cp.transcriptLen! <= logOver(s.transcript).totalRows &&
           live.cursor.turnId === cp.turnId && live.cursor.generation === cp.generation && live.cursor.offset === cp.offset;
         if (alreadyStored) {
           // The adapter verified this terminal in the source prefix and waited for departure.
@@ -2291,6 +2398,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // A DRAFT session (in-memory, not persisted): opening the chat does not save an empty session
     // to history; it enters the store only on the first turn (runTurn's save).
     if (session === undefined) session = deps.store.draft(available[0]!);
+    markOnScreen(session);
     permissionMode = modeOf(session); // S001 (bugfix): adopt the active session's persisted mode
     postRestored(session);
     postPending(session.id); // the rebuilt webview gets the chips it had
@@ -2630,7 +2738,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // The ground and text are set here too: the shared sheet's `.insrc-term-diff` rule would paint them.
       `.insrc-term-diff{border:1px solid var(--border-lit);border-radius:6px;margin:6px 0;overflow:hidden;background:var(--panel);color:var(--fg);}` +
       // S001 sc1: the shared collapse/chevron primitive styles (icon-only chevron + 3-line clamp, k6 a/b).
-      RENDER_REGISTRY_STYLE + (qaEnabled ? QA_WIDGET_STYLE : '') +
+      RENDER_REGISTRY_STYLE + (qaEnabled ? QA_WIDGET_STYLE + QA_RECOVERY_STYLE : '') +
       // S001 (bugfix) — full mock parity (k5, docs/epics/…/mocks.html): the .msg card system.
       // A message is a column of a `.insrc-who` role label above a bordered `.insrc-bubble`
       // (user = right-aligned blue card; assistant = magenta-left-border card). Reuses the sc1
@@ -2742,7 +2850,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `var pv=obSpan('outbox__preview',sn);pv.setAttribute('title',text);row.appendChild(pv);` +
         `if(r.attachments>0)row.appendChild(obSpan('outbox__files','\\ud83d\\udcce'+r.attachments));` +
         `if(r.error){var er=obSpan('outbox__err',String(r.error));er.setAttribute('title',String(r.error));row.appendChild(er);}` +
-        `var reason=({'same-session':'waiting for this chat’s earlier message','origin-unavailable':'waiting for the sending window','capacity':'waiting for a free chat slot','approval':'waiting for approval','selection':'waiting for a choice'})[r.waitReason];if(reason)row.appendChild(obSpan('outbox__attempt',reason));` +
+        `var reason=({'same-session':'waiting for this chat’s earlier message','origin-unavailable':'waiting for the sending window','capacity':'waiting for a free chat slot','approval':'waiting for approval','selection':'waiting for a choice','qa-producer':'waiting for this chat’s current response','qa-pending':'waiting for your answers','qa-delivery':'waiting to deliver your decision','qa-blocked':'waiting for Q&A recovery','qa-recovering':'recovering this chat’s Q&A'})[r.waitReason];if(reason)row.appendChild(obSpan('outbox__attempt',reason));` +
         `var lbl=function(a){return a+' message '+place+': '+sn;};var mkBtn=function(g,l,t){var b=obBtn(g,l,t,r.seq);b.setAttribute('aria-describedby','insrc-obfull-'+r.seq);return b;};if(r.state==='retrying'){row.appendChild(obSpan('outbox__attempt','attempt '+String(r.attempt||1)+' of 3'));var cd=obSpan('outbox__countdown','');row.appendChild(cd);if(typeof r.nextAttemptAt==='number')obCounts.push({el:cd,at:r.nextAttemptAt});row.appendChild(mkBtn('\u25b6',lbl('retry now'),'outbox-retry-now'));}` +
         `if(r.state==='queued'||r.state==='retrying'){row.appendChild(mkBtn('\u2715',lbl('cancel'),'outbox-cancel'));}` +
         `else if(r.state==='failed'||r.state==='not-delivered'){row.appendChild(mkBtn('\u21bb',lbl('resend'),'outbox-resend'));row.appendChild(mkBtn('\u2715',lbl('dismiss'),'outbox-dismiss'));}` +
@@ -2842,7 +2950,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // line() is pre-registered as the 'fallback' renderer; t4/S003/S004 register the concrete row renderers.
       `const reg=(${renderRegistryWebviewSource({qa:qaEnabled})})(document,line);` +
       `pager.attach(reg);` +
-      (qaEnabled ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(m.type==='qa-history-notice'&&m.sessionId===cur&&m.viewGeneration===viewGen)reg.qaNotice(m.text);var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
+      (qaEnabled ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(['qa-recovery-state','qa-source-recovery-state','qa-transfer-state','qa-transfer-operations','qa-preserve-text-state'].indexOf(m.type)>=0&&m.target&&m.target.sessionId===cur&&m.target.viewGeneration===viewGen)reg.qaRecoveryMessage(m,function(a){vs.postMessage({v:1,payload:a});});if(m.type==='qa-history-notice'&&m.sessionId===cur&&m.viewGeneration===viewGen)reg.qaNotice(m.text);var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
       // S004 ac2: the approval card's approve/deny buttons post a permission-decision the host
       // relays to the live turn's CLI (adapter.decide). Wired once via the sc1 decision sink.
       `reg.onApprovalDecision(function(requestId,decision,target){vs.postMessage({v:1,payload:{type:'permission-decision',requestId:requestId,decision:decision,target:target}});});` +
@@ -3037,11 +3145,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // transcript row — rapid phase changes update the one widget in place. assistant-delta/tool-call
       // still render via the sc1 view-model (S001); other markers still append. done/error hides the
       // widget + returns the button to ▶ (ac2). The host status-skip is untouched (lc1/k4).
-      `window.addEventListener('message',e=>{const m=e.data&&e.data.payload;if(!m||(m.target&&!matchesTarget(m.target)))return;if(m.type==='turn-event'){const ev=m.event;pinEvent(m,ev);pager.track(m.rowIndex,function(){if(ev&&ev.kind==='status'){var mkp=markerFor(ev);if(running&&mkp)setProgress(mkp.label,activeProgress?(activeProgress.startedAt??null):undefined);}else if(ev&&(ev.kind==='assistant-delta'||ev.kind==='tool-call'||ev.kind==='tool-result'||ev.kind==='permission-outcome'||ev.kind==='selection-request'||ev.kind==='selection-outcome')){var vm=reg.toViewModel(ev);if(ev.kind==='selection-request')vm.meta.target=decisionTarget(ev);reg.renderRow(vm);}` +
+      `window.addEventListener('message',e=>{const m=e.data&&e.data.payload;if(!m||(m.target&&!matchesTarget(m.target)))return;if(m.type==='turn-event'){const ev=m.event;pinEvent(m,ev);pager.track(m.rowIndex,function(){if(ev&&ev.kind==='status'){var mkp=markerFor(ev);if(running&&mkp)setProgress(mkp.label,activeProgress?(activeProgress.startedAt??null):undefined);}else if(ev&&(ev.kind==='assistant-delta'||ev.kind==='tool-call'||ev.kind==='tool-result'||ev.kind==='permission-outcome'||ev.kind==='selection-request'||ev.kind==='selection-outcome')){var vm=reg.toViewModel(ev);if(ev.kind==='selection-request')vm.meta.target=decisionTarget(ev);if(ev.kind==='tool-call'){vm.meta=vm.meta||{};vm.meta.live=true;}reg.renderRow(vm);}` +
       // S004 ac1: a live approval-request renders the in-chat approve/deny card (the renderer
       // builds a detached node, so the handler appends it) — never a silent block.
+      `else if(ev&&ev.kind==='tool-progress'){reg.toolProgress(ev);}` +
       `else if(ev&&ev.kind==='approval-request'){var _c=reg.renderRow({kind:'approval',text:ev.title,collapsible:false,meta:{requestId:ev.requestId,title:ev.title,detail:ev.detail,toolName:ev.toolName,position:ev.position,total:ev.total,target:decisionTarget(ev)}});if(_c){pager.append(_c);}}` +
-      `else{const mk=markerFor(ev);if(mk)reg.renderRow({kind:'fallback',text:mk.label,cssClass:mk.cssClass});}});` +
+      `else{const mk=markerFor(ev);if(mk)reg.renderRow(m.info?{kind:'fallback',text:mk.label,cssClass:mk.cssClass,info:true}:{kind:'fallback',text:mk.label,cssClass:mk.cssClass});}});` +
       `if(ev&&(ev.kind==='done'||(ev.kind==='error'&&!ev.observationFailure))&&!m.info){setRunning(false);setIdle();}}` +
       // ISSUE-6a811b8a: more requests queued behind the shown card — update its '1 of N' in place.
       `else if(m.type==='approval-position'){reg.approvalPosition(m.requestId,m.position,m.total);}` +
@@ -3073,6 +3182,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // positioning — the band takes layout space, so the pager's bottom anchor must account for it.
       `setRunning(false);setIdle();pendingTurn=m.pendingTurnId||null;if(m.progress){projectProgress(m.progress);}else if(pendingTurn){setRunning(true);setProgress('starting…',null);}pinEvent(m,null);pager.reset(cur,_first,_total);` +
       `_rows.forEach(function(x,i){pager.track(_first+i,function(){reg.appendKeyed(reg.toViewModel(x),'r'+(_first+i));});});reconcile();` +
+      (qaEnabled ? `reg.qaRestoreSource({repoKey:${JSON.stringify(deps.qaRepoKey??'').replace(/</g,'\\u003c')},sessionId:cur,viewGeneration:viewGen},function(a){vs.postMessage({v:1,payload:a});});` : '') +
       // S001 (bugfix): reflect the session's persisted mode in the mode control (follows the session).
       `if(m.mode&&pm){pmode=m.mode;pm.value=m.mode;updatePermSeg();}` +
       `}` +
@@ -3106,6 +3216,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `box.focus();histPos=promptHist.length;}` : '') +
       `});` +
       `const box=document.getElementById('insrc-input');` +
+      (qaEnabled ? `var qaOutbox=[],qaRetained={},qaTextFormatter=(${qaRecoveryTextSource()});try{qaRetained=vs.getState&&vs.getState()||{};}catch{}reg.qaOptions({current:function(target){return target.sessionId===cur&&target.viewGeneration===viewGen;},snapshot:function(){return qaTextFormatter({composer:box.value,questions:reg.qaSnapshot(),queue:qaOutbox});},preview:function(seq){var row=qaOutbox.find(function(r){return r.seq===seq;});return row?row.text+(row.attachments?' ('+row.attachments+' attachments)':''):'';},retain:function(value){var copies=Array.isArray(qaRetained.copies)?qaRetained.copies.slice():qaRetained.text?[qaRetained.text]:[];if(typeof value.text==='string'&&copies.indexOf(value.text)<0)copies.push(value.text);var transfers=Object.assign({},qaRetained.transfers||{});if(value.transfer)transfers[value.transfer.recoveryId]=value.transfer;var combined=copies.length===1?copies[0]:copies.map(function(s,i){return 'Recovery copy '+(i+1)+'\\n\\n'+s;}).join('\\n\\n---\\n\\n');qaRetained={text:combined,copies:copies,transfers:transfers};try{if(vs.setState)vs.setState(qaRetained);}catch{reg.qaNotice('Local recovery storage could not be confirmed. Export your text before closing this pane.');}return combined;},retained:function(){return qaRetained;},freshChat:function(){vs.postMessage({v:1,payload:{type:'new-chat',provider:curProv||''}});}});window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(m&&m.type==='session-restored')qaOutbox=[];if(m&&m.type==='outbox'&&m.view&&m.view.sessionId===cur)qaOutbox=m.view.rows;});` : '') +
+
       // S002 ac2: submit converges on ONE path (Enter and the leading '>' prompt control); it
       // posts submit-turn + marks running. The '>' prompt posts cancel-turn while running.
       // Guard on non-empty (matches the host runTurn no-op) so an empty submit never marks running
@@ -3293,13 +3405,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const s = opts?.session ?? session; // t6: a follow-up fallback may target a non-selected chat
     if ((typed === '' && files.length === 0) || s === undefined) return; // empty submit is a no-op
     const rt = runtimeOf(s);
-    if (!runCatalogReady && (s.model || s.effort)) {
+    const source = rt.queued?.producer?.intent;
+    if (!source && !runCatalogReady && (s.model || s.effort)) {
       const message = 'Model catalog unavailable. Reopen the model picker to retry or choose the default model.';
       if (rt.queued !== undefined) rt.queued.error = message;
       postLive(s, { kind: 'error', turnId: pendingTurnId, message }, undefined, false);
       return;
     }
-    const runCfg = reconcileSessionConfig(s);
+    const runCfg = source?.runConfig ?? reconcileSessionConfig(s);
     if (s === session) postRunConfig(s);
     const governor = rt.governor;
     // The stored row keeps the user's own words; the paths are named only in what the CLI is sent.
@@ -3308,7 +3421,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story S004: a retried message already has its user row from the first attempt, so the retry
     // sends the prompt to the CLI but writes no second row, echo, title or save here.
     if (opts?.skipUserRow !== true) {
-      s.transcript.push(files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] });
+      const userRow = appendRow(s.transcript, files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] });
       // S001 ac1/lc1: echo the user's prompt LIVE so it appears during the turn (not only on a
       // later session-restored replay). ONE append is both the durable row and the live echo —
       // its key is the row's transcript index, so the live row and its replay reconcile to a
@@ -3319,13 +3432,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (opts?.suppressEcho !== true && session === s) {
         // Story e4ce70ad1ae43d31/s1: the live echo carries the persisted row's `at` so its
         // who-row time matches the replayed row.
-        const at = s.transcript[s.transcript.length - 1]?.at;
+        const at = logOver(s.transcript).row(userRow)?.at;
         post({
           type: 'user-row',
           target: { sessionId: s.id, viewGeneration },
           text: typed,
-          key: `r${s.transcript.length - 1}`,
-          rowIndex: s.transcript.length - 1,
+          key: `r${userRow}`,
+          rowIndex: userRow,
           ...(files.length > 0 ? { attachments: [...files] } : {}),
           ...(at !== undefined ? { at } : {}),
         });
@@ -3333,7 +3446,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S005: name the chat from its FIRST user prompt (clipped) so the history dropdown
       // rows are distinguishable; a whitespace-only prompt is already rejected above, so
       // the clip is non-empty. Later turns keep the established title.
-      if (s.transcript.filter((r) => r.role === 'user').length === 1) {
+      if (logOver(s.transcript).index.userRows === 1) {
         // A first message with no text is named from its first attachment.
         const derived = (typed !== '' ? typed : (files[0]?.name ?? '')).replace(/\s+/g, ' ').trim().slice(0, 60);
         if (derived !== '') s.title = derived;
@@ -3350,7 +3463,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // The session's attachments directory is readable on this turn and on every later one (a grant
     // re-run and a selection continuation too), so the assistant can read a file again.
     const readable =
-      att !== undefined && s.transcript.some((r) => r.role === 'user' && r.attachments !== undefined && r.attachments.length > 0)
+      att !== undefined && logOver(s.transcript).index.hasAttachments
         ? { readDirs: [att.store.dirOf(s.id)] }
         : {};
     // Story E20261013e62a9269:S001: this turn as the review presenter sees it, begun once the
@@ -3368,7 +3481,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         q.waitTimer = undefined;
       }
     }
-    const req = s.nativeSessionId !== undefined
+    if (source && source.provider !== s.provider) throw Error('Q&A producer provider changed before native launch');
+    const sourceResume = q?.spawned ? s.nativeSessionId : source?.resumeSessionId;
+    const req = source ? { provider: source.provider, prompt, cwd: source.cwd, permissionMode: source.permissionMode, ...source.runConfig, ...grant, ...readable,
+      ...(sourceResume ? { resume: { provider: source.provider, nativeSessionId: sourceResume } } : {}),
+      ...(!q?.spawned ? { qa: { version: 1 as const, originTurnId: q!.producer!.originTurnId, ...('kind' in q!.message ? { stdin: true as const } : {}) } } : q && 'kind' in q.message ? { qa: { version: 1 as const, stdin: true as const } } : {}) }
+      : s.nativeSessionId !== undefined
       ? { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable, resume: { provider: s.provider, nativeSessionId: s.nativeSessionId } }
       : { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable };
 
@@ -3378,8 +3496,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     let spawned = false;
     const releaseWriter = (): void => { if (rt.writer === writer) rt.writer = undefined; };
     const sink: TurnSink = {
+      ...(q?.producer ? { waitOnly: true } : {}),
       // MR3: checked by the lifecycle immediately before the CLI spawns; false ends the turn without spawning
-      ...(opts?.shouldSpawn !== undefined ? { shouldSpawn: opts.shouldSpawn } : {}),
+      ...((opts?.shouldSpawn || q?.producer) ? { shouldSpawn: (turnId?: string) => (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
       onSpawn: (cli) => {
         spawned = true;
         void cli.exited.then(releaseWriter);
@@ -3432,6 +3551,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         dt = active ? openDiffTurn(s) : undefined;
       },
       onEvent: (ev) => {
+        q?.producer?.event(ev);
+        if (q?.producer && (ev.kind === 'qa-request-candidate' || ev.kind === 'qa-diagnostic')) return;
         ensureRealTurnProgress(s, ev);
         // a pending follow-up run produced a non-error event: it started, so its decisions were
         // delivered (adapters that never call onSpawn are covered here; onSpawn covers spawn-only).
@@ -3595,8 +3716,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /** After a live-path appendEvent, record the persisted transcript length on the liveTurn, so a
    * later observer replay from an earlier cursor truncates instead of duplicating these rows. */
   function stampLiveTranscriptLen(s: ChatSession): void {
-    if (s.liveTurn !== undefined && s.liveTurn.transcriptLen !== s.transcript.length) {
-      s.liveTurn = { ...s.liveTurn, transcriptLen: s.transcript.length };
+    const rows = logOver(s.transcript).totalRows;
+    if (s.liveTurn !== undefined && s.liveTurn.transcriptLen !== rows) {
+      s.liveTurn = { ...s.liveTurn, transcriptLen: rows };
     }
   }
 
@@ -3635,6 +3757,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   function appendEvent(s: ChatSession, ev: TurnEvent, info = false): number | undefined {
     const progress = readTurnProgress(s);
+    // ISSUE-516707441b5dc636: a running tool's description becomes the turn label. setTurnProgress
+    // reports no change for a repeated description, so a heartbeat neither saves nor posts again;
+    // its elapsed time never enters SessionProgress (the webview times each row itself).
+    if (progress?.turnId === ev.turnId && ev.kind === 'tool-progress' && ev.state === 'running' && ev.description !== undefined && ev.description !== '') {
+      if (setTurnProgress(s, { ...progress, phase: 'working', label: ev.description, turnEpoch: s.progressTurnEpoch ?? 0 })) {
+        trySave(s);
+        if (s === session) post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: ev.turnId }, progress: readTurnProgress(s) ?? null });
+      }
+    }
     if (progress?.turnId === ev.turnId && (ev.kind === 'status' || ev.kind === 'approval-request' || ev.kind === 'selection-request')) {
       const phase = ev.kind === 'status' ? 'working' : ev.kind === 'approval-request' ? 'waiting-approval' : 'waiting-choice';
       const label = ev.kind === 'status' ? markerFor(ev)?.label : undefined;
@@ -3645,8 +3776,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     const row = rowForEvent(ev, info);
     if (row === undefined) return undefined;
-    s.transcript.push(row);
-    return s.transcript.length - 1;
+    return appendRow(s.transcript, row);
   }
 
   function handleMessage(message: unknown): void {
@@ -3658,6 +3788,69 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const msg = env.payload as WebviewToHost;
     const rt = selected();
     switch (msg.type) {
+      case 'qa-transfer-query': {
+        const action = parseQaTransferQuery(msg);
+        if (!action || disposed || !channel || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        publishQaTransferOperations(action.afterCursor);
+        if (action.afterCursor === undefined) publishQaTransferSelection(action.recoveryId); return;
+      }
+      case 'qa-preserve-text': {
+        const action = parseQaRecoveryTextAction(msg);
+        if (!action || disposed || !channel || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        const fingerprint = qaMetadataHash({ scope: { repoKey: action.target.repoKey, sessionId: action.target.sessionId }, kind: action.kind, textHash: createHash('sha256').update(action.text).digest('hex') });
+        let entry = qaTextOperations.get(action.operationId);
+        const unavailable = { status: 'unavailable' as const, message: 'Text preservation could not be confirmed. Your recovery copy remains available for manual copying.' };
+        if (entry?.fingerprint !== undefined && entry.fingerprint !== fingerprint) { post({ type: 'qa-preserve-text-state', target: action.target, operationId: action.operationId, ...unavailable }); return; }
+        if (!entry) {
+          if (qaTextOperations.size >= 16) for (const [id, prior] of qaTextOperations) if (prior.settled) { qaTextOperations.delete(id); break; }
+          if (qaTextOperations.size >= 16) { post({ type: 'qa-preserve-text-state', target: action.target, operationId: action.operationId, ...unavailable }); return; }
+          const work = (async () => {
+            try {
+              if (!deps.recoveryText) return unavailable;
+              if (action.kind === 'copy') { await deps.recoveryText.copy(action.text); return { status: 'copied' as const, message: 'Recovery text copied.' }; }
+              const saved = await deps.recoveryText.export(action.text);
+              return saved ? { status: 'exported' as const, message: 'Recovery text exported.' } : { status: 'cancelled' as const, message: 'Export cancelled. Your recovery copy is retained.' };
+            } catch { return unavailable; }
+          })();
+          entry = { fingerprint, work, settled: false }; qaTextOperations.set(action.operationId, entry);
+          const retained = entry; void work.finally(() => { retained.settled = true; }).catch(() => {});
+        }
+        void entry.work.then(result => { if (!disposed && channel && session?.id === action.target.sessionId && viewGeneration === action.target.viewGeneration) post({ type: 'qa-preserve-text-state', target: action.target, operationId: action.operationId, ...result }); });
+        return;
+      }
+      case 'qa-recover': {
+        const action = parseQaRecoverAction(msg), view = action ? qaRecoveryViews.get(qaMetadataJson(action.target)) : undefined;
+        if (!action || !view || action.expectedRevision !== view.record.revision || !qaRecoveryPort || !channel || disposed || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        ++view.publication;
+        const source = session;
+        const selection = source ? { provider: source.provider, cwd: deps.cwd(), permissionMode: source.mode ?? 'manual', runConfig: { ...(source.model !== undefined ? { model: source.model } : {}), ...(source.effort !== undefined ? { effort: source.effort } : {}) } } : undefined;
+        void qaRecoveryPort.request(action, selection).then(result => {
+          if (result.status === 'settled' && action.action === 'recover-new-chat' && session === source && viewGeneration === action.target.viewGeneration) publishQaTransferSelection(action.recoveryId);
+          return publishQaRecovery(action.target);
+        }).catch(() => { void publishQaRecovery(action.target).catch(() => {}); });
+        return;
+      }
+      case 'qa-source-recover': {
+        const action = parseQaSourceRecoverAction(msg);
+        if (!action || !channel || disposed || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration || action.sourceEpoch !== qaSourceView?.epoch) return;
+        const view = qaSourceView; ++view.operation;
+        try { publishQaSource(worker?.recoverSource?.(action)); } catch { publishQaTransferSelection(); }
+        return;
+      }
+      case 'qa-transfer': {
+        const action = parseQaTransferAction(msg);
+        if (!action || !channel || disposed || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
+        if (!worker?.recoverNewChat) { post({ type: 'qa-transfer-state', target: action.target, recoveryId: action.recoveryId, stage: 'unavailable', candidates: [], message: 'Recovery storage is unavailable. Your text is retained; copy it or open an independent chat.' }); return; }
+        const operation = qaTransferViewOperation + 1, generation = viewGeneration;
+        const current = () => operation === qaTransferViewOperation && !disposed && channel && session?.id === action.target.sessionId && viewGeneration === generation;
+        post({ type: 'qa-transfer-state', target: action.target, recoveryId: action.recoveryId, stage: 'preparing', candidates: [], message: 'Preparing an independent chat. Source messages and files remain retained.' });
+        void recoverQueuedChat({ ...action.target, recoveryId: action.recoveryId, selected: action.selected }).then(result => {
+          if (!current()) return;
+          post({ type: 'qa-transfer-state', target: action.target, recoveryId: action.recoveryId, stage: result?.kind === 'committed' ? 'committed' : result ? 'retained' : 'unavailable', candidates: [],
+            ...(result ? { destinationSessionId: result.destinationSessionId } : {}), message: result?.kind === 'committed' ? 'Recovery transfer committed.' : 'Recovery is unconfirmed. Source messages and staged files are retained. Retry this operation or open an independent chat.' });
+        }).catch(() => { if (current()) post({ type: 'qa-transfer-state', target: action.target, recoveryId: action.recoveryId, stage: 'unavailable', candidates: [], message: 'Recovery storage is unavailable. Your text is retained; copy it or open an independent chat.' }); });
+        return;
+      }
       case 'qa-draft':
       case 'qa-resolve': {
         const action=parseQaEnvelope(message);
@@ -3759,7 +3952,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // refused (the popup disables those entries once the session has rows; this is the
         // host-side backstop). A same-provider new-chat is the 'new…' flow and always passes,
         // as does any provider switch while the active session is still an empty draft.
-        if (session !== undefined && session.transcript.length > 0 && msg.provider !== session.provider) {
+        if (session !== undefined && logOver(session.transcript).totalRows > 0 && msg.provider !== session.provider) {
           log.warn(`[chat] new-chat: provider change refused on started session ${session.id} (${session.provider} -> ${msg.provider})`);
           postRunConfig(session);
           return;
@@ -3774,7 +3967,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           if (session !== undefined) postRunConfig(session);
           return;
         }
+        if (session !== undefined) releaseRows(session.transcript); // the chat leaving the screen keeps only its current buffer
         session = deps.store.draft(msg.provider, reconcileRunConfig(msg.provider, proposed, runCatalog));
+        markOnScreen(session);
         permissionMode = modeOf(session);
         postRestored(session);
         postPending(session.id);
@@ -3815,11 +4010,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // a session that is no longer the active one (the user switched chats) is ignored.
         if (typeof msg.sessionId !== 'string' || !Number.isInteger(msg.before)) return;
         if (session === undefined || session.id !== msg.sessionId) return;
-        const page = pageBefore(session.transcript, msg.before);
-        const before = Math.min(Math.max(0, msg.before), session.transcript.length);
+        const sessionLog = logOver(session.transcript);
+        const page = pageBefore(sessionLog, msg.before);
+        const before = Math.min(Math.max(0, msg.before), sessionLog.totalRows);
         const active=session,generation=viewGeneration,repoKey=deps.qaRepoKey;
         const scope=repoKey?{repoKey,sessionId:active.id}:undefined;
-        post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(page.rows,scope) : [...page.rows], total: active.transcript.length });
+        post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(page.rows,scope) : [...page.rows], total: sessionLog.totalRows });
         if(scope&&!deps.qaMemoryBinding&&needsQaRestore(active))void(async()=>{
           await qaRestoring;
           if(disposed||session!==active||viewGeneration!==generation)return;
@@ -4119,8 +4315,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   /** Shows a stored chat in the panel, as opening it from the history does. */
   const showSession = (candidate: ChatSession): void => {
+    if (candidate.recoveryOrigin && (candidate.recoveryOrigin.repoKey !== deps.qaRepoKey || !worker?.canShowRecovery?.(candidate.id, candidate.recoveryOrigin))) return;
     const s = runtimeOf(candidate).session;
+    // The chat leaving the screen keeps only its current buffer; the rest is read from its file when it is shown again.
+    if (session !== undefined && session !== s) releaseRows(session.transcript);
     session = s;
+    markOnScreen(s);
     permissionMode = modeOf(s);
     postRestored(s);
     restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview
@@ -4129,6 +4329,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     followLiveTurn(s);
   };
 
+  /** True while the chat tab is hidden: its chat keeps only its current buffer, whatever is refreshed or selected. */
+  let panelHidden = false;
+  /** The chat now displayed may hold its older segments, unless the tab is hidden. Every other chat stays off screen. */
+  const markOnScreen = (s: ChatSession): void => { if (!panelHidden) activateRows(s.transcript); };
   /** Resolves once the panel's webview has posted 'ready'. */
   const whenReady = (): Promise<void> => (webviewReady ? Promise.resolve() : new Promise<void>((r) => void readyWaiters.push(r)));
 
@@ -4139,7 +4343,55 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * click), and starts the turn as a typed message would; it resolves once that turn and its
    * continuations have ended.
    */
+  const refreshQaSession = (sessionId: string): void => {
+    const rt = runtimes.get(sessionId); if (!rt || disposed) return;
+    const fresh = deps.store.get(sessionId); if (fresh) { if (boundLog(fresh.transcript) !== undefined) { rt.session.transcript = fresh.transcript; } else { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; } if (session === rt.session) markOnScreen(rt.session); }
+    if (session === rt.session) postRestored(rt.session);
+  };
   const queueRunner: QueuedTurnRunner = {
+    initializeQaRestart: permit => initializeQaRestart(deps.providers, permit),
+    qaCanonicalChanged: refreshQaSession,
+    qaProducerFinished(sessionId, turnId) { const rt = runtimes.get(sessionId); if (rt?.producer?.originTurnId === turnId) rt.producer = undefined; },
+    runQa(packet, hooks) {
+      const grant = takeQaDispatchGrant(packet);
+      if (!grant?.current()) return Promise.resolve({ kind: 'failed', error: 'Q&A outcome has no current native dispatch grant', acted: true });
+      const { data } = grant, { binding, token, item, record } = data;
+      const intent = { ...binding.intent, resumeSessionId: binding.nativeSessionId };
+      if (hooks.originTurnId !== token.turnId || qaMetadataJson(hooks.intent) !== qaMetadataJson(intent)) return Promise.resolve({ kind: 'failed', error: 'Q&A source binding conflict', acted: true });
+      const producer: QaProducerHooks = Object.freeze({ ...hooks, intent: Object.freeze({ ...intent, runConfig: Object.freeze({ ...intent.runConfig }) }), shouldSpawn: (turnId?: string) => grant.current() && hooks.shouldSpawn(turnId) });
+      return new Promise<TurnOutcome>(resolve => {
+        let rt: SessionRuntime | undefined;
+        void (async () => {
+          if (channel === undefined) hostOpen(); await whenReady();
+          if (!grant.current()) return resolve({ kind: 'stopped', reason: 'Q&A execution ownership changed' });
+          const saved = runtimes.get(token.sessionId)?.session ?? deps.store.get(token.sessionId);
+          if (!saved) return resolve({ kind: 'failed', error: 'The Q&A chat is unavailable', acted: true });
+          rt = runtimeOf(saved);
+          if (rt.queued || rt.turns.busy()) return resolve({ kind: 'failed', error: 'This chat already owns execution work', acted: true });
+          // Replacement-family bindings can only come from the separately verified
+          // explicit restart receipt. Browser model controls cannot provide one.
+          if (rt.session.provider !== intent.provider) {
+            const prior = rt;
+            const replacement: ChatSession = { ...prior.session, provider: intent.provider, model: intent.runConfig.model, effort: intent.runConfig.effort, nativeSessionId: binding.nativeSessionId };
+            deps.store.save(replacement); prior.turns.invalidate(); runtimes.delete(token.sessionId); rt = runtimeOf(replacement);
+            if (session === prior.session) { session = rt.session; markOnScreen(rt.session); postRunConfig(rt.session); }
+          }
+          if (rt.approvals.head() || rt.pendingSelections.size) return resolve({ kind: 'failed', error: 'A prior permission interaction still needs attention', acted: true });
+          rt.approvals.clear(); persistQueueSnapshot(rt); // no per-turn grant chain crosses into a Q&A response
+          rt.session.nativeSessionId = binding.nativeSessionId;
+          rt.producer = producer;
+          rt.queued = { message: { kind: 'qa-continuation', key: item.key, sessionId: token.sessionId, turnId: token.turnId, attempts: 0 }, session: rt.session, producer,
+            onSpawn: cli => producer.spawn(cli), onWaiting: undefined, waiting: undefined, turns: 0, spawned: false, lastCli: undefined, terminal: undefined, error: undefined, acted: false, stopped: false, viewLost: false, waitTimer: undefined, resolve };
+          const prompt = 'User response to the structured question group (data, not a tool permission or artifact approval):\n' + qaMetadataJson({ version: 1, kind: 'insrc:qa-response', request: record.request, response: item.response });
+          await runTurn(prompt, undefined, { session: rt.session, suppressEcho: true, skipUserRow: true });
+          if (rt.queued?.message.turnId === token.turnId && rt.queued.turns === 0 && !rt.queued.spawned && rt.queued.terminal === undefined) settleQueued(rt);
+        })().catch(error => { if (rt?.queued?.message.turnId === token.turnId) rt.queued = undefined; resolve({ kind: 'failed', error: error instanceof Error ? error.message : String(error), acted: true }); });
+      });
+    },
+    qaFinished(message) { const rt = runtimes.get(message.sessionId); if (rt?.producer?.originTurnId === message.turnId) rt.producer = undefined; },
+    qaPending(message) {
+      refreshQaSession(message.sessionId);
+    },
     recoverCli(lease) {
       const live = deps.store.get(lease.sessionId)?.liveTurn;
       if (live?.pid === undefined || (live.ownerHostPid !== 0 && live.ownerHostPid !== lease.pid)) return undefined;
@@ -4149,7 +4401,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (disposed || session === undefined || session.id !== message.sessionId) return log.warn(`[chat-queue] note for ${message.key} not shown (its chat is not open): ${text}`);
       postInfo(`queue-giveup-${message.turnId}`, text); // live only: it is about the queue, not the conversation
     },
-    run(message, onSpawn, onWaiting) {
+    run(message, onSpawn, onWaiting, producer) {
       return new Promise<TurnOutcome>((resolve) => {
         let rt: SessionRuntime | undefined;
         void (async (): Promise<void> => {
@@ -4165,7 +4417,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
               postInfo(`queue-note-${message.turnId}`, `Running your queued message in "${s.title}".`);
             }
             if (rt.queued !== undefined) return resolve({ kind: 'failed', error: 'this chat already owns a queue run', acted: false });
-            rt.queued = { message, session: s, onSpawn, onWaiting, waiting: undefined, turns: 0, spawned: false, lastCli: undefined, terminal: undefined, error: undefined, acted: false, stopped: false, viewLost: false, waitTimer: undefined, resolve };
+            rt.producer = producer;
+            rt.queued = { message, session: s, onSpawn, onWaiting, producer, waiting: undefined, turns: 0, spawned: false, lastCli: undefined, terminal: undefined, error: undefined, acted: false, stopped: false, viewLost: false, waitTimer: undefined, resolve };
             const retried = message.attempts > 0;
             if (retried) {
               const cause = classifyFailure(message.error ?? '');
@@ -4189,10 +4442,18 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   // Epic E20261014613abdb3 Story S001: this window's queue worker, when the queue is available.
   const worker = deps.queue?.(queueRunner);
+  qaRecoveryPort = worker?.bindQaRecovery?.(identity => {
+    if (disposed || !channel || session?.id !== identity.sessionId || identity.repoKey !== deps.qaRepoKey) return undefined;
+    for (const view of qaRecoveryViews.values()) if (sameQaTarget(view.target, { ...identity, viewGeneration })) return view.target;
+    return undefined;
+  });
   // Story S002: the outbox follows every change to the queue, in this window or another.
   worker?.onChange((rows) => {
     outboxRows = rows;
     postOutbox();
+    for (const view of qaRecoveryViews.values()) void publishQaRecovery(view.target).catch(() => {});
+    try { publishQaSource(); } catch { publishQaTransferSelection(); }
+    publishQaTransferOperations();
   });
 
   /** Story S002: an outbox action on one of the shown chat's rows; a refusal is said in the outbox. */
@@ -4248,11 +4509,20 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     disposed = false;
     channel = ch;
     webviewReady = false; // until this channel's webview posts 'ready'
+    panelHidden = false;
+    // A hidden chat tab keeps only the current buffer of its chat; shown again, it may hold older segments.
+    ch.onVisibility?.((visible) => {
+      if (channel !== ch) return;
+      panelHidden = !visible;
+      if (session === undefined) return;
+      if (visible) activateRows(session.transcript); else releaseRows(session.transcript);
+    });
     channel.onDidDispose(() => {
       if (channel !== ch) return;
       resetCatalogBinding();
       if (!superseding) detachRuntimes();
       markViewGone();
+      if (session !== undefined) releaseRows(session.transcript);
       disposed = true;
       channel = undefined;
       if (activeTimer !== undefined) {
@@ -4274,7 +4544,22 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     void runObserverPass(); // one immediate pass on attach
   };
 
+  const recoverQueuedChat: ChatPanelHost['recoverQueuedChat'] = async input => {
+      if (disposed || !channel || !session || !deps.qaRepoKey || input.repoKey !== deps.qaRepoKey || input.sessionId !== session.id || input.viewGeneration !== viewGeneration || !worker?.recoverNewChat) return undefined;
+      const source = session, generation = viewGeneration, operation = ++qaTransferViewOperation;
+      const result = await worker.recoverNewChat(deps.qaRepoKey, { sourceSessionId: source.id, recoveryId: input.recoveryId, selected: input.selected,
+        intent: { provider: source.provider, cwd: deps.cwd(), permissionMode: source.mode ?? 'manual', runConfig: {
+          ...(source.model !== undefined ? { model: source.model } : {}), ...(source.effort !== undefined ? { effort: source.effort } : {}),
+        } } });
+      if (result?.kind === 'committed' && result.repoKey === deps.qaRepoKey && result.sourceSessionId === source.id && result.recoveryId === input.recoveryId && operation === qaTransferViewOperation && !disposed && channel && session === source && viewGeneration === generation) {
+        const destination = deps.store.get(result.destinationSessionId), origin = destination?.recoveryOrigin;
+        if (destination && origin?.repoKey === result.repoKey && origin.sessionId === source.id && origin.recoveryId === result.recoveryId) showSession(destination);
+      }
+      return result;
+  };
+
   return {
+    recoverQueuedChat,
     open(): void {
       hostOpen();
     },
@@ -4307,10 +4592,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       return res.ok ? 'queued' : { kind: 'unavailable', note: res.note };
     },
     dispose(): void {
+      qaRecoveryPort?.dispose();
       worker?.dispose();
       detachRuntimes();
       markViewGone();
       resetCatalogBinding();
+      if (session !== undefined) releaseRows(session.transcript);
       disposed = true;
       channel?.dispose();
       channel = undefined;

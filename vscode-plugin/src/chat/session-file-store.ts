@@ -1,3 +1,4 @@
+import { qaTransferEvictionSnapshot, withQaTransferHeadRemoval } from './qa-transfer-retention.js';
 /**
  * Story E20261012c96a97a2:S001 (ISSUE-c96a97a2) — the file-backed chat session store.
  *
@@ -22,8 +23,18 @@
  * Reads never throw (a missing or damaged session reads as absent); a save that cannot write
  * throws, as trySaveSession expects.
  */
-import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
-import { headDigest, backupRows, readRowsBackup } from './session-row-backup.js';
+import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync, writeSync } from 'node:fs';
+import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead, headDigest } from './session-row-backup.js';
+import { eachLine, scanRows } from './session-row-reader.js';
+import type { RowPosition, RowScan } from './session-row-reader.js';
+import type { HistoryFile } from './session-merge.js';
+import { openSegmentedLog } from './segmented-log.js';
+import type { SegmentedLog } from './segmented-log.js';
+import { activateRows, boundLog, isShown, logOver } from './session-index.js';
+import type { TranscriptLog } from './session-index.js';
+import { SEGMENT_ROWS } from './transcript-segments.js';
+import { checkpointHolds, hashRange, lastRowHashOf, rowHash } from './session-checkpoint.js';
+import type { Checkpoint } from './session-checkpoint.js';
 import { hasQaCommittedRows } from './qa-session-rows.js';
 import { isDeepStrictEqual } from 'node:util';
 import { acquireSessionFileLock } from './session-file-lock.js';
@@ -31,6 +42,7 @@ import { hasQaDurability, publishQaHead, syncQaHead } from './qa-session-files.j
 import { hasQaState, parseQaProtectedHead, protectedQaState, qaMayEvict, QaSessionWriteRefused } from './qa-session-guards.js';
 import { createQaFileCapability, withQaRouteSync, qaCanonicalRoot } from './qa-session-routing.js';
 import { inspectQaSession, readQaTranscriptRef, qaIdentityKey } from './qa-session-state.js';
+import { qaHostWritesAllowed } from './qa-host-admission.js';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
@@ -62,6 +74,17 @@ export interface SessionFilesFs {
   mkdir(dir: string): void;
   /** The file's text; undefined when it does not exist. */
   readText(path: string): string | undefined;
+  /**
+   * Up to `length` bytes of the file from byte `offset`, as a new buffer: fewer at the end of the
+   * file, none past it; undefined when the file does not exist. Chunked reads are repeated calls.
+   */
+  readBytes(path: string, offset: number, length: number): Uint8Array | undefined;
+  /**
+   * Add bytes `from` up to but not including `to` (default: the end) of `source` to the end of
+   * `dest`, creating `dest` when it is missing; returns the bytes added. Throws when `source` does
+   * not exist. Neither file is ever held whole.
+   */
+  copyRange(source: string, dest: string, from: number, to?: number): number;
   writeText(path: string, data: string): void;
   appendText(path: string, data: string): void;
   rename(from: string, to: string): void;
@@ -89,6 +112,53 @@ export const nodeSessionFilesFs: SessionFilesFs = {
     } catch (e) {
       if (errCode(e) === 'ENOENT') return undefined;
       throw e;
+    }
+  },
+  readBytes: (path, offset, length) => {
+    let fd: number;
+    try {
+      fd = openSync(path, 'r');
+    } catch (e) {
+      if (errCode(e) === 'ENOENT') return undefined;
+      throw e;
+    }
+    try {
+      const buffer = Buffer.allocUnsafe(length);
+      let got = 0;
+      while (got < length) {
+        const n = readSync(fd, buffer, got, length - got, offset + got);
+        if (n === 0) break;
+        got += n;
+      }
+      return got === length ? buffer : buffer.subarray(0, got);
+    } finally {
+      closeSync(fd);
+    }
+  },
+  copyRange: (source, dest, from, to) => {
+    const input = openSync(source, 'r');
+    try {
+      const output = openSync(dest, 'a');
+      try {
+        const buffer = Buffer.allocUnsafe(1 << 20);
+        let at = from;
+        let copied = 0;
+        for (;;) {
+          const want = Math.min(buffer.length, (to ?? Number.POSITIVE_INFINITY) - at);
+          if (!(want > 0)) break;
+          const n = readSync(input, buffer, 0, want, at);
+          if (n === 0) break;
+          let written = 0;
+          while (written < n) written += writeSync(output, buffer, written, n - written);
+          at += n;
+          copied += n;
+        }
+        return copied;
+      } finally {
+        closeSync(output);
+      }
+    } finally {
+      closeSync(input);
     }
   },
   writeText: (path, data) => writeFileSync(path, data, 'utf8'),
@@ -192,6 +262,8 @@ export type SessionHead = Omit<ChatSession, 'transcript'> & {
   readonly updatedAt: string;
   /** The transcript's length at the save: a record only, a read takes its rows from the rows file. */
   readonly rows: number;
+  /** How far the rows file held this session's rows at the save (additive: older heads have none). */
+  readonly checkpoint?: Checkpoint | undefined;
   /** When the head was written: the order sessions are evicted in. */
   readonly savedAt: string;
 };
@@ -224,6 +296,74 @@ const rowLines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `
  * collision-free (the pid distinguishes windows), and git verification can probe that exact
  * name shape (an incrementing per-call seq could not be probed ahead of the write).
  */
+/** The lines of some rows, and the hash of the last one, each row serialized once. */
+function linesOf(rows: readonly TranscriptEntry[]): { text: string; lastRowHash: string | undefined } {
+  const lines = rows.map((r) => JSON.stringify(r));
+  return { text: lines.map((l) => `${l}\n`).join(''), lastRowHash: lines.length === 0 ? undefined : rowHash(lines[lines.length - 1]!) };
+}
+
+/**
+ * Where a replay cut begins in the rows file: after its first `cut` rows. Their bytes are kept;
+ * only what follows is written from memory. The row just before the cut, which the caller holds, is
+ * checked against the file by hash, so a file that does not hold the caller's rows is never
+ * trusted. undefined when it does not (the caller then writes every row from memory).
+ */
+function replayPrefix(fs: SessionFilesFs, path: string, cut: number, rows: readonly TranscriptEntry[]): { offset: number; lastRowHash: string } | undefined {
+  if (!Number.isSafeInteger(cut) || cut < 0 || cut > rows.length) return undefined;
+  if (cut === 0) return { offset: 0, lastRowHash: '' };
+  let good = 0;
+  let boundary: RowPosition | undefined;
+  eachLine((offset, length) => fs.readBytes(path, offset, length), 0, (line, at) => {
+    try { JSON.parse(line.toString('utf8')); } catch { return; }
+    if (++good < cut) return;
+    boundary = at;
+    return true;
+  });
+  if (boundary === undefined) return undefined;
+  const lastRowHash = hashRange(fs, path, boundary.byte, boundary.length);
+  return lastRowHash === rowHash(JSON.stringify(rows[cut - 1])) ? { offset: boundary.byte + boundary.length + 1, lastRowHash } : undefined;
+}
+
+/** Replace the rows file with its first `offset` bytes followed by `text`: a new file, then a rename. */
+function replaceRowsAfter(fs: SessionFilesFs, rows: string, offset: number, text: string): void {
+  const tmp = `${rows}.${process.pid}.tmp`;
+  try {
+    fs.writeText(tmp, '');
+    if (offset > 0) fs.copyRange(rows, tmp, 0, offset);
+    if (text !== '') fs.appendText(tmp, text);
+    fs.rename(tmp, rows);
+  } catch (err) {
+    try { fs.remove(tmp); } catch { /* the write's own error is the one to report */ }
+    throw err;
+  }
+}
+
+/** The rows a backup holds, written as the rows file; the backup is left for the caller to remove. */
+function restoreRowsFromBackup(fs: SessionFilesFs, backup: string, rows: string): void {
+  const tmp = `${rows}.${process.pid}.tmp`;
+  try {
+    fs.writeText(tmp, '');
+    fs.copyRange(backup, tmp, BACKUP_ROWS_FROM);
+    fs.rename(tmp, rows);
+  } catch (err) {
+    try { fs.remove(tmp); } catch { /* the write's own error is the one to report */ }
+    throw err;
+  }
+}
+
+/** A backup of the rows file: the head's digest, a newline, then a copy of the rows file's bytes. */
+function writeBackup(fs: SessionFilesFs, backup: string, digest: string, rows: string): void {
+  const tmp = `${backup}.${process.pid}.tmp`;
+  try {
+    fs.writeText(tmp, `${digest}\n`);
+    if (fs.stat(rows) !== undefined) fs.copyRange(rows, tmp, 0);
+    fs.rename(tmp, backup);
+  } catch (err) {
+    try { fs.remove(tmp); } catch { /* the write's own error is the one to report */ }
+    throw err;
+  }
+}
+
 export function writeWhole(fs: SessionFilesFs, path: string, data: string): void {
   const tmp = `${path}.${process.pid}.tmp`;
   try {
@@ -252,11 +392,12 @@ export function headOf(s: ChatSession, savedAt: string, rowsOnDisk?: number): Se
 /** Serialize storage-owned Q&A independently of caller descriptors or custom serializers.
  * Migration has no Q&A authority and supplies no canonical state. */
 function serializeSessionHead(session: ChatSession, savedAt: string, rowsOnDisk?: number,
-  canonicalQa?: import('./qa-session-state.js').QaSessionStateV1 | import('./qa-session-state.js').QaSessionStateV2): string {
-  const head = Object.assign(Object.create(null) as Record<string, unknown>, headOf(session, savedAt, rowsOnDisk));
+  canonicalQa?: import('./qa-session-state.js').QaSessionStateV1 | import('./qa-session-state.js').QaSessionStateV2, checkpoint?: Checkpoint): string {
+  const head: Record<string, unknown> = Object.assign(Object.create(null) as Record<string, unknown>, headOf(session, savedAt, rowsOnDisk));
   delete head['toJSON'];
   delete head['qaState'];
   if (canonicalQa !== undefined) head['qaState'] = canonicalQa;
+  if (checkpoint !== undefined) head['checkpoint'] = checkpoint;
   return JSON.stringify(head);
 }
 
@@ -292,8 +433,8 @@ function parseHead(text: string | undefined): SessionHead | undefined {
  * tail is still left OUT of `rows`, but the file is NOT cut back — a read-only view of a root that
  * must not be mutated (a project-local dir that failed git verification).
  */
-export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number; parsed: number } {
-  const result = parseRows(fs.readText(path), path, log);
+export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number; parsed: number; last: RowPosition | undefined } {
+  const result = readRowsUnrepaired(fs, path, log);
   if (repair && result.torn) {
     log?.warn(`[chat] ${path}: an incomplete last line was dropped`);
     fs.truncate(path, result.bytes);
@@ -301,44 +442,61 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   return result;
 }
 
-function parseRows(text: string | undefined, path: string, log?: FileStoreLogger): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean } {
-  if (text === undefined) return { rows: [], bytes: 0, parsed: 0, torn: false };
-  const lines = text.split('\n');
-  const tail = lines.pop() ?? ''; // what follows the last newline: '' for a file that ends on one
-  const rows: TranscriptEntry[] = [];
-  let parsed = 0; // complete lines parsed, duplicates INCLUDED — compared with head.rows
-  let lastLineTorn = false;
-  lines.forEach((line, i) => {
-    try {
-      const r = JSON.parse(line) as TranscriptEntry;
-      parsed++;
-      // Multiplicity is PRESERVED on reads: two identical stream chunks (same text/turnId/ms)
-      // are two rows, in file order — a legacy file with repeated rows reads back exactly as
-      // written. Only a torn tail / non-JSON middle line is skipped.
-      rows.push(r);
-    } catch {
-      if (i === lines.length - 1) lastLineTorn = true;
-      else log?.warn(`[chat] ${path}: line ${i + 1} is not a transcript row; skipped`);
-    }
+/** The rows of a file, read in chunks, with the file left as it is. */
+function readRowsUnrepaired(fs: SessionFilesFs, path: string, log?: FileStoreLogger, fromByte = 0, keep = Number.POSITIVE_INFINITY): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean; last: RowPosition | undefined; overflow: boolean } {
+  let rows: TranscriptEntry[] = [];
+  let overflow = false;
+  const scan = parseRows(fs, path, { fromByte }, (row) => {
+    if (overflow) return;
+    if (rows.length >= keep) { overflow = true; rows = []; return; } // too long to hold: only counted from here
+    rows.push(row);
+  }, { log });
+  return { rows, bytes: scan.bytes, parsed: scan.rows, torn: scan.torn, last: scan.last, overflow };
+}
+
+/** A history longer than this many rows, or bigger than this many bytes, is read by segment. */
+const SEGMENTED_FROM_ROWS = SEGMENT_ROWS;
+const SEGMENTED_FROM_BYTES = 16 * 1024 * 1024;
+
+/**
+ * Read the rows of a history file from `range.fromByte` (a line boundary) to `range.toByte` or the
+ * end, in chunks, handing each row and its position to `onRow`. The file is left as it is: a torn
+ * tail is reported, not cut. `bytes` is where the complete rows end.
+ */
+export function parseRows(
+  fs: SessionFilesFs,
+  path: string,
+  range: { readonly fromByte: number; readonly toByte?: number | undefined },
+  onRow: (row: TranscriptEntry, at: RowPosition) => void,
+  options: { readonly log?: FileStoreLogger | undefined; readonly chunkBytes?: number | undefined } = {},
+): RowScan {
+  return scanRows((offset, length) => fs.readBytes(path, offset, length), range.fromByte, onRow, {
+    toByte: range.toByte,
+    chunkBytes: options.chunkBytes,
+    onSkip: (at, line) => options.log?.warn(`[chat] ${path}: ${range.fromByte === 0 ? `line ${line}` : `the line at byte ${at.byte}`} is not a transcript row; skipped`),
   });
-  let keep = text.length - tail.length;
-  if (lastLineTorn) keep -= (lines[lines.length - 1] ?? '').length + 1;
-  // `bytes` is the LOGICAL size (the complete rows): with repair off the file keeps its torn tail,
-  // so the on-disk size no longer matches and the next read re-reads instead of trusting a cache
-  // built over the un-repaired file (a later safe-mode read repairs, never appends past the tear).
-  const bytes = keep === text.length ? byteLength(text) : byteLength(text.slice(0, keep));
-  return { rows, bytes, parsed, torn: keep !== text.length };
 }
 
 /** The session a head and its rows make: the head's own fields without what the store added. */
 function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
   // savedAt is KEPT on the session: it is the persisted write-order signal (ISSUE-b16c94b48deb035a).
-  const { v: _v, updatedAt: _updatedAt, rows: _rows, ...fields } = head;
+  const { v: _v, updatedAt: _updatedAt, rows: _rows, checkpoint: _checkpoint, ...fields } = head;
   return { ...fields, transcript: rows };
 }
 
-export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean } {
-  const fs = deps.fs ?? nodeSessionFilesFs;
+export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined } {
+  const rawFs = deps.fs ?? nodeSessionFilesFs;
+  const admit = () => { if (!qaHostWritesAllowed(deps.lockRoot)) throw new QaSessionWriteRefused(); };
+  const fs: SessionFilesFs = { ...rawFs,
+    mkdir(path) { admit(); rawFs.mkdir(path); },
+    writeText(path, text) { admit(); rawFs.writeText(path, text); },
+    appendText(path, text) { admit(); rawFs.appendText(path, text); },
+    rename(from, to) { admit(); rawFs.rename(from, to); },
+    remove(path) { admit(); rawFs.remove(path); },
+    truncate(path, length) { admit(); rawFs.truncate(path, length); },
+    copyRange(source, dest, from, to) { admit(); return rawFs.copyRange(source, dest, from, to); },
+    ...(rawFs.writeExclusive ? { writeExclusive(path: string, text: string) { admit(); rawFs.writeExclusive!(path, text); } } : {}),
+  };
   const log = deps.logger;
   const now = deps.now ?? (() => new Date().toISOString());
   const genId = deps.genId ?? (() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
@@ -357,7 +515,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
    * changes it, so the object only ever appends its own new rows — and the fast path can tell
    * "no external writer since this object's last write" from "someone else appended".
    */
-  const tracked = new WeakMap<ChatSession, { count: number; diskRows: number; bytes: number; mtimeMs: number }>();
+  // lastRowHash: the hash of the last row in the file when this object last wrote or read it ('' with no rows,
+  // undefined when not known): with diskRows and bytes it is the object's checkpoint in the file.
+  const tracked = new WeakMap<ChatSession, { count: number; diskRows: number; bytes: number; mtimeMs: number; lastRowHash: string | undefined }>();
   /** Per id: the object get() hands out, and the head's modification time when it was read or written. */
   const cache = new Map<string, { session: ChatSession; headMtimeMs: number; headBytes: number }>();
   /** Per id: the rows file's size as this store last left or read it (after its own cut-back too). */
@@ -376,6 +536,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // and keeping the old object cached would make every later get() re-read the transcript.
     const headStat = fs.stat(p.head);
     cache.set(s.id, { session: s, headMtimeMs: headStat?.mtimeMs ?? 0, headBytes: headStat?.size ?? 0 });
+  };
+
+  /**
+   * A transcript read by segment asks for a save when unsaved rows would pass its limit. A save already
+   * running is not entered again; a failed save leaves the rows held and the next ask retries.
+   */
+  const pressured = new WeakSet<ChatSession>();
+  const pressureSave = (target: ChatSession): void => {
+    if (pressured.has(target)) return;
+    pressured.add(target);
+    try { store.save(target); } catch (err) { log?.warn(`[chat] session ${target.id} could not be saved under memory pressure: ${err instanceof Error ? err.message : String(err)}`); } finally { pressured.delete(target); }
   };
 
   const get = (id: string, retry = true): ChatSession | undefined => {
@@ -400,18 +571,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         cache.delete(id);
         return undefined;
       }
-      const prior = backupRows(fs.readText(p.backup), headText);
+      const prior = backupMatchesHead(fs, p.backup, headText);
       const rowStat = fs.stat(p.rows);
-      const rowText = prior === undefined ? fs.readText(p.rows) : undefined;
-      const disk = prior === undefined ? parseRows(rowText, p.rows, log) : undefined;
+      const disk = prior ? undefined : readRowsUnrepaired(fs, p.rows, log, 0, (rowStat?.size ?? 0) > SEGMENTED_FROM_BYTES ? 0 : SEGMENTED_FROM_ROWS);
       // A concurrent replacement can start after the first sidecar read. Recheck the sidecar and
       // the head before accepting the canonical rows, so a cold reader sees one complete revision.
-      const previous = prior ?? backupRows(fs.readText(p.backup), headText);
+      const previous = prior || backupMatchesHead(fs, p.backup, headText);
       if (fs.readText(p.head) !== headText) return retry ? get(id, false) : undefined;
       // Tail rows cannot compensate for malformed/missing rows in the committed prefix.
       // Check before tail repair can truncate any damaged evidence. Legacy parsing is unchanged.
-      if (hasQaState(head) && !hasQaCommittedRows(previous ?? rowText, head.rows ?? 0)) return undefined;
-      const { rows, bytes, parsed, torn } = previous === undefined ? disk! : parseRows(previous, p.backup, log);
+      if (hasQaState(head) && !hasQaCommittedRows(fs, previous ? p.backup : p.rows, previous ? BACKUP_ROWS_FROM : 0, head.rows ?? 0)) return undefined;
+      let { rows, bytes, parsed, torn, last, overflow } = previous ? { ...readRowsUnrepaired(fs, p.backup, log, BACKUP_ROWS_FROM), overflow: false } : disk!;
       let qaRepairAllowed = !hasQaState(head);
       if (!qaRepairAllowed && deps.repoKey !== undefined && deps.lockRoot !== undefined && hasQaDurability(fs)) {
         try {
@@ -420,7 +590,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
             inspectQaSession(raw, { repoKey: deps.repoKey, sessionId: id }, 2).kind === 'supported';
         } catch { /* preserve unsupported raw state */ }
       }
-      if (previous === undefined && torn && qaRepairAllowed && qaCapability.canWrite?.(id) === true && (deps.repairOnRead?.(id) ?? true)) {
+      if (!previous && torn && qaRepairAllowed && qaCapability.canWrite?.(id) === true && (deps.repairOnRead?.(id) ?? true)) {
         const release = acquire(id, 0);
         try {
           if (release !== undefined && fs.stat(p.backup) === undefined && fs.readText(p.head) === headText &&
@@ -443,15 +613,29 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (parsed < (head.rows ?? 0)) {
         if (!warnedHeads.has(p.head)) {
           warnedHeads.add(p.head);
-          log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} holds only ${rows.length}; the session is treated as damaged`);
+          log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} holds only ${parsed}; the session is treated as damaged`);
         }
         cache.delete(id);
         return undefined;
       }
-      const session = sessionOf(head, rows);
-      if (previous !== undefined) return session; // the canonical file may hold an uncommitted replacement
+      // A long history is read by segment: only its newest rows are held, the rest is read from the file when asked for.
+      let opened: SegmentedLog | undefined;
+      if (overflow) {
+        const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
+        if (reread.scan.rows === parsed && reread.scan.bytes === bytes) opened = reread.log;
+        else rows = readRowsUnrepaired(fs, p.rows, log).rows; // the file changed between the two reads: hold it whole
+      }
+      const session = sessionOf(head, opened !== undefined ? opened.rows : rows);
+      // A chat on screen stays on screen when another writer's change makes it be read again.
+      const earlier = cache.get(id)?.session;
+      if (earlier !== undefined && earlier !== session && isShown(earlier.transcript)) activateRows(session.transcript);
+      if (opened !== undefined) opened.onPressure = () => pressureSave(session);
+      if (previous) return session; // the canonical file may hold an uncommitted replacement
       const rowsStat2 = fs.stat(p.rows);
-      tracked.set(session, { count: rows.length, diskRows: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1 });
+      // The head's checkpoint, when it describes exactly what was read, saves reading the last row again.
+      const recorded = head.checkpoint;
+      const lastRowHash = last === undefined ? '' : recorded?.rows === parsed && recorded.bytes === bytes ? recorded.lastRowHash : hashRange(fs, p.rows, last.byte, last.length);
+      tracked.set(session, { count: parsed, diskRows: parsed, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1, lastRowHash });
       rowsSeen.set(id, bytes);
       rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
       if (!hasQaState(head)) cache.set(id, { session, headMtimeMs: headStat.mtimeMs, headBytes: headStat.size });
@@ -468,7 +652,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
    * evictable; the list may stay over the cap meanwhile).
    */
   const evictableHeads = (keepId: string): SessionHead[] => {
-    const heads: SessionHead[] = [];
+    const heads: SessionHead[] = [], mayEvictTransfer = qaTransferEvictionSnapshot(deps.lockRoot);
     for (const name of fs.list(qaRoot)) {
       if (!name.endsWith(HEAD_SUFFIX)) continue;
       const text = fs.readText(`${qaRoot}/${name}`);
@@ -483,7 +667,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
     }
     return heads
-      .filter((h) => h.id !== keepId)
+      .filter((h) => h.id !== keepId && mayEvictTransfer(h.id))
       .filter((h) => (h.status === undefined || h.status === 'done') && !(h.pendingRequests ?? []).some((r) => !r.resolved))
       .filter(h => qaMayEvict(h, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: h.id }, deps.qaRetentionGuard?.(h.id)))
       .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id < b.id ? -1 : 1));
@@ -512,7 +696,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     }
   };
 
-  const evict = (head: SessionHead): void => {
+  const evict = (head: SessionHead): void => withQaTransferHeadRemoval(deps.lockRoot, head.id, () => evictOwned(head));
+  const evictOwned = (head: SessionHead): void => {
     if (!qaMayEvict(head, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: head.id }, deps.qaRetentionGuard?.(head.id))) throw new QaSessionWriteRefused();
     const p = paths(head.id);
     if (hasQaState(head)) {
@@ -566,6 +751,13 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     else persist();
   };
 
+  /** Append rows to a rows file, each serialized once; the hash of the last one. */
+  const appendRows = (path: string, rows: readonly TranscriptEntry[]): string => {
+    const written = linesOf(rows);
+    fs.appendText(path, written.text);
+    return written.lastRowHash!;
+  };
+
   const saveLocked = (incoming: ChatSession, opts?: SaveOptions): void => {
     if (qaCapability.canWrite?.(incoming.id) !== true) throw new QaSessionWriteRefused();
     // Q&A authority is independent of legacy activity timestamps and mutable cached objects.
@@ -578,29 +770,47 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const raw = qaExisting as Record<string, unknown>;
       if (core === undefined || core.id !== incoming.id || raw['v'] !== 1 || typeof raw['rows'] !== 'number' || !Number.isSafeInteger(raw['rows']) || raw['rows'] < 0) throw new QaSessionWriteRefused();
       const p = paths(incoming.id);
-      const oldRows = backupRows(fs.readText(p.backup), qaBefore) ?? fs.readText(p.rows);
-      if (!hasQaCommittedRows(oldRows, raw['rows'])) throw new QaSessionWriteRefused();
+      const fromBackup = backupMatchesHead(fs, p.backup, qaBefore);
+      if (!hasQaCommittedRows(fs, fromBackup ? p.backup : p.rows, fromBackup ? BACKUP_ROWS_FROM : 0, raw['rows'])) throw new QaSessionWriteRefused();
     }
     const qa = protectedQaState(incoming, qaExisting, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: incoming.id });
     if (qa !== undefined && deps.repoKey !== undefined) {
-      const p = paths(incoming.id), old = backupRows(fs.readText(p.backup), qaBefore) ?? fs.readText(p.rows);
-      const diskRows = parseRows(old, p.rows).rows;
-      const references = diskRows.filter(row => row?.role === 'qa');
+      const p = paths(incoming.id), fromBackup = backupMatchesHead(fs, p.backup, qaBefore);
+      // Only the Q&A rows are kept while the history is read in chunks; every other row is dropped as soon as it is read.
+      const historyFile = fromBackup ? p.backup : p.rows, historyFrom = fromBackup ? BACKUP_ROWS_FROM : 0;
+      const references: TranscriptEntry[] = [];
+      parseRows(fs, historyFile, { fromByte: historyFrom }, (row) => { if (row?.role === 'qa') references.push(row); });
       // A stale ordinary snapshot may predate admission. Never remove its now-committed
       // anchor, introduce a new one or alter an existing immutable snapshot.
       const protectedRefs = references.filter(row => {
         const ref = readQaTranscriptRef(row, { repoKey: deps.repoKey!, sessionId: incoming.id });
         return ref && qa.records.some(record => qaIdentityKey(record.identity) === qaIdentityKey(ref.identity) && record.identity.requestHash === ref.identity.requestHash);
       });
-      const incomingRows = incoming.transcript.map(row => {
-        if (row?.role !== 'qa') return row;
+      // A transcript read by segment stays that view when nothing is restored: a Q&A row is replaced by its
+      // stored original only when they are equal, so the content is the same and the rows are not copied again.
+      const view = boundLog(incoming.transcript);
+      const wasShown = isShown(incoming.transcript);
+      const incomingRows: TranscriptEntry[] = [];
+      const present = new Set<TranscriptEntry>();
+      for (let i = 0; i < incoming.transcript.length; i++) {
+        const row = incoming.transcript[i]!;
+        if (row?.role !== 'qa') { if (view === undefined) incomingRows.push(row); continue; }
         const original = references.find(ref => isDeepStrictEqual(ref, row));
         if (!original) throw new QaSessionWriteRefused();
-        return structuredClone(original);
-      });
-      const missing = protectedRefs.some(ref => !incomingRows.some(row => isDeepStrictEqual(ref, row)));
+        present.add(original);
+        if (view === undefined) incomingRows.push(structuredClone(original));
+      }
+      const missing = protectedRefs.some(ref => !present.has(ref));
       if (missing && opts?.replaceFrom !== undefined) throw new QaSessionWriteRefused();
-      incoming.transcript = missing ? unionRows(diskRows, incomingRows) : incomingRows;
+      // Restoring a dropped anchor needs the rows in their file order: only then is the whole history read.
+      if (missing) {
+        const rest = view === undefined ? incomingRows : Array.from({ length: incoming.transcript.length }, (_, i) => incoming.transcript[i]!);
+        incoming.transcript = unionRows(readRowsUnrepaired(fs, historyFile, undefined, historyFrom).rows, rest);
+        if (wasShown) activateRows(incoming.transcript);
+      } else if (view === undefined) {
+        incoming.transcript = incomingRows;
+        if (wasShown) activateRows(incoming.transcript); // the chat on screen stays so with its new array
+      }
     }
     if (qa !== undefined) {
       if (deps.lockRoot === undefined || !hasQaDurability(fs) || qaBefore === undefined) throw new QaSessionWriteRefused();
@@ -634,10 +844,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const existingHead = parseHead(existingHeadText);
     const interrupted = fs.stat(p0.backup);
     if (interrupted !== undefined) {
-      if(qa!==undefined&&!readRowsBackup(fs.readText(p0.backup)??''))throw new QaSessionWriteRefused();
-      const previous = backupRows(fs.readText(p0.backup), existingHeadText);
-      if (previous !== undefined) {
-        writeWhole(fs, p0.rows, previous);
+      if(qa!==undefined&&backupHeadHash(fs, p0.backup)===undefined)throw new QaSessionWriteRefused();
+      if (backupMatchesHead(fs, p0.backup, existingHeadText)) {
+        restoreRowsFromBackup(fs, p0.backup, p0.rows);
         if (qa !== undefined) { fs.syncFile!(p0.rows); fs.syncDirectory!(qaRoot); }
         cache.delete(incoming.id);
       }
@@ -709,8 +918,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         ? headStat !== undefined || rowsStat !== undefined
         : s.transcript.length < t.count ||
           opts?.replaceFrom !== undefined || // any explicit replay cut whole-writes: disk may hold rows another writer appended beyond the cut
-          (t.count > 0 && (headStat === undefined || onDisk < seen)));
+          (t.count > 0 && (headStat === undefined || rowsStat === undefined || (onDisk < seen && onDisk === 0))));
+    // A rows file that exists but is SHORTER than this store left it was rewritten by another writer
+    // (a replay cut): the object's rows are reconciled against it below, never written over it.
     let rowsOnDisk: number;
+    let lastRowHash: string | undefined; // the hash of the last row in the file once this save has written
     let headPublished = false;
     let matchesDisk = false;
     if (whole) {
@@ -718,14 +930,21 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // covers untracked whole writes that shorten or reorder a session without replaceFrom.
       rowsOnDisk = s.transcript.length;
       const savedAt = now();
-      const replacementHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa);
+      // A replay cut keeps the old file's bytes up to the cut row and writes only the rows after
+      // it; any other whole write, and a cut whose boundary row the file does not hold, writes
+      // every row from memory.
+      const kept = opts?.replaceFrom === undefined ? undefined : replayPrefix(fs, p.rows, Math.trunc(opts.replaceFrom), s.transcript);
+      const written = linesOf(kept === undefined ? s.transcript : s.transcript.slice(Math.trunc(opts!.replaceFrom!)));
+      lastRowHash = written.lastRowHash ?? kept?.lastRowHash ?? '';
+      const wholeBytes = (kept?.offset ?? 0) + Buffer.byteLength(written.text, 'utf8');
+      const replacementHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa, { rows: rowsOnDisk, bytes: wholeBytes, lastRowHash });
       cache.delete(s.id);
       if (existingHeadText !== undefined && existingHead !== undefined) {
-        const previous = fs.readText(p.rows) ?? '';
-        writeWhole(fs, p.backup, `${headDigest(existingHeadText)}\n${previous}`);
+        writeBackup(fs, p.backup, headDigest(existingHeadText), p.rows);
         if (qa !== undefined) { fs.syncFile!(p.backup); fs.syncDirectory!(qaRoot); }
       }
-      writeWhole(fs, p.rows, rowLines(s.transcript));
+      if (kept === undefined) writeWhole(fs, p.rows, written.text);
+      else replaceRowsAfter(fs, p.rows, kept.offset, written.text);
       // Two same-millisecond revisions can have identical metadata. Whitespace changes the
       // commit identity without modifying the persisted fields or the write-order timestamp.
       const nextHead = replacementHead === existingHeadText ? replacementHead + '\n' : replacementHead;
@@ -755,7 +974,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // (diskRows — the object's own count may be SHORTER after a stale reconcile) plus the
         // object's new rows, so head.rows never undercounts the physical file.
         rowsOnDisk = t.diskRows + fresh.length;
-        if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
+        lastRowHash = fresh.length > 0 ? appendRows(p.rows, fresh) : t.lastRowHash;
         matchesDisk = true;
       } else {
         // A rows file longer than THIS OBJECT last wrote/read (t.bytes): another writer appended
@@ -764,37 +983,97 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // external append and this save refreshes rowsSeen but must not mask the divergence.
         // External change = the rows file grew beyond this object's last write OR its mtime
         // changed (an equal-byte replacement rewrites content without changing size).
+        const wasStale = stale.has(s);
         if (t !== undefined && (onDisk > t.bytes || (rowsStat !== undefined && rowsStat.mtimeMs !== t.mtimeMs))) {
           stale.add(s);
           if (cache.get(s.id)?.session === s) cache.delete(s.id);
         }
-        // Reconcile the WHOLE object against the disk content by OCCURRENCE COUNT (not a set):
+        // CHECKPOINT PATH: this object matched the file row for row when it last wrote or read it
+        // ({diskRows, bytes, lastRowHash}), and the row ending at that point is still the one it
+        // recorded, so the file only GREW: what follows the checkpoint is other writers' rows (or a
+        // half-written one). Only those are read; the object's rows after its own count are
+        // appended unless a writer already added them. No earlier row is read or compared.
+        const checkpoint: Checkpoint | undefined =
+          t !== undefined && !wasStale && t.lastRowHash !== undefined && t.count === t.diskRows
+            ? { rows: t.diskRows, bytes: t.bytes, lastRowHash: t.lastRowHash }
+            : undefined;
+        // A new session whose rows are another store's history file, copied byte for byte.
+        const copy = opts?.copyHistoryFrom;
+        if (copy !== undefined && t === undefined && rowsStat === undefined && copy.file.fs === rawFs && copy.scan.rows === s.transcript.length && copy.scan.clean &&
+            fs.copyRange(copy.file.path, p.rows, 0, copy.scan.bytes) === copy.scan.bytes) {
+          rowsOnDisk = copy.scan.rows;
+          lastRowHash = copy.scan.lastRowHash;
+          fresh = [];
+          matchesDisk = true;
+        } else if (checkpoint !== undefined && checkpointHolds(fs, p.rows, checkpoint)) {
+          const others: TranscriptEntry[] = [];
+          const tail = parseRows(fs, p.rows, { fromByte: checkpoint.bytes }, (row) => { others.push(row); }, { log });
+          if (tail.torn) {
+            // A last row that was only half written is not counted; it is cut before the next append.
+            log?.warn(`[chat] ${p.rows}: an incomplete last line was dropped`);
+            fs.truncate(p.rows, tail.bytes);
+          }
+          fresh = surplusRows(fresh, others);
+          rowsOnDisk = checkpoint.rows + tail.rows + fresh.length;
+          const appended = fresh.length > 0 ? appendRows(p.rows, fresh) : undefined;
+          lastRowHash = appended ?? (tail.last === undefined ? checkpoint.lastRowHash : hashRange(fs, p.rows, tail.last.byte, tail.last.length));
+          // In order: the object's rows after its count are the others' rows, then its own appended ones.
+          matchesDisk =
+            count + others.length + fresh.length === s.transcript.length &&
+            others.every((r, i) => sameRow(r, s.transcript[count + i]!)) &&
+            fresh.every((r, i) => sameRow(r, s.transcript[count + others.length + i]!));
+          if (matchesDisk) stale.delete(s);
+        } else {
+        // The file was rewritten by another writer, or this object is not known to match it: read it
+        // afresh. Reconcile the WHOLE object against the disk content by OCCURRENCE COUNT (not a set):
         // append only the object's rows the file does not already hold — a row another writer
         // persisted is not duplicated (idempotent), while a held object that legitimately gained
         // another identical row (disk [r,x], object [r,r]) still persists its second occurrence.
         const disk = readRows(fs, p.rows, log);
-        fresh = surplusRows(s.transcript, disk.rows);
+        // A view over the rewritten file gives only the rows it can still read: the ones it dropped
+        // were saved, and the file as the other writer left it is what stands for them.
+        const view = boundLog(s.transcript) as SegmentedLog | undefined;
+        const mine = view === undefined ? s.transcript : s.transcript.slice();
+        fresh = surplusRows(mine, disk.rows);
         // head.rows records the PHYSICAL lines on disk (repeats included), so losing a physical
         // line later is always detected as damage — not masked by content counting.
         rowsOnDisk = disk.parsed + fresh.length;
-        if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
+        const appended = fresh.length > 0 ? appendRows(p.rows, fresh) : undefined;
+        lastRowHash = appended ?? (disk.last === undefined ? '' : hashRange(fs, p.rows, disk.last.byte, disk.last.length));
         // Once the object matches disk ROW-FOR-ROW IN ORDER after the append (not just as a
         // multiset — order is what replay cut indices refer to), it is current again — un-stale
         // it so remember() may cache it and later saves keep the incremental fast path.
         const after = [...disk.rows, ...fresh];
-        matchesDisk = after.length === s.transcript.length && after.every((r, i) => sameRow(r, s.transcript[i]!));
+        if (view !== undefined) view.reload(); // every row is on disk now: index the file as it is
+        matchesDisk = view !== undefined || (after.length === s.transcript.length && after.every((r, i) => sameRow(r, s.transcript[i]!)));
         if (matchesDisk) stale.delete(s);
+        }
       }
     }
     // Advanced as soon as the rows are on disk: a head write that fails below must not make the
     // next save write them again.
     const rowsStatAfter = fs.stat(p.rows);
-    tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1 });
+    tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
+    // A transcript read by segment learns what is on disk now: saved rows may be dropped, and a rewritten file is indexed again.
+    const segmented = boundLog(s.transcript) as SegmentedLog | undefined;
+    if (segmented !== undefined) {
+      if (whole) segmented.reload();
+      else if (matchesDisk && rowsOnDisk === s.transcript.length) segmented.markSaved(rowsOnDisk);
+    } else if ((s.transcript.length > SEGMENTED_FROM_ROWS || (rowsStatAfter?.size ?? 0) > SEGMENTED_FROM_BYTES) && matchesDisk && rowsOnDisk === s.transcript.length) {
+      // A session that grew past the limit in memory and is fully saved: from here its older rows are read from the file.
+      const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
+      if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {
+        if (isShown(s.transcript)) activateRows(reread.log.rows);
+        s.transcript = reread.log.rows;
+        reread.log.onPressure = () => pressureSave(s);
+        tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
+      }
+    }
     if (markerCut) {
       // Advance the CALLER's baseline too: its rows were saved once (the cut clone carried the
       // fresh suffix to disk), so on a LATER save they must not be classified as fresh again — a
       // subsequent replay may have discarded them, and re-appending would resurrect them.
-      tracked.set(incoming, { count: incoming.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1 });
+      tracked.set(incoming, { count: incoming.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
       stale.add(incoming);
     }
     rowsSeen.set(s.id, rowsStatAfter?.size ?? 0);
@@ -803,7 +1082,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
     if (!headPublished) {
       const savedAt = now();
-      const nextHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa);
+      const nextHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa, lastRowHash === undefined ? undefined : { rows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, lastRowHash });
       if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: fs.stat(p.rows) === undefined ? [] : [p.rows], owns: () => qaCapability.canWrite?.(s.id) === true && qaCanonicalRoot(deps.root) === qaRoot && (deps.writeGuard?.(s.id) ?? true) });
       else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
@@ -826,6 +1105,15 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     }
   };
 
+  /** Where this session's rows are kept, when the store holds the session. */
+  const historyFile = (id: string): HistoryFile | undefined => {
+    const { rows: path, backup } = paths(id);
+    // A backup beside the rows file means a replay cut was interrupted: what the head committed is
+    // in the backup, and this file holds the replacement that never committed. Not a history to copy.
+    if (fs.stat(backup) !== undefined) return undefined;
+    return fs.stat(path) === undefined ? undefined : { fs: rawFs, path, read: (offset, length) => fs.readBytes(path, offset, length) };
+  };
+
   const draft = (provider: ProviderId, run?: RunConfig): ChatSession => {
     const session: ChatSession = {
       id: genId(), provider, createdAt: now(), title: 'new chat', editMode: 'auto', mode: 'manual',
@@ -833,7 +1121,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       ...(run?.effort !== undefined ? { effort: run.effort } : {}),
       transcript: [],
     };
-    tracked.set(session, { count: 0, diskRows: 0, bytes: 0, mtimeMs: -1 });
+    tracked.set(session, { count: 0, diskRows: 0, bytes: 0, mtimeMs: -1, lastRowHash: '' });
     return session;
   };
 
@@ -868,7 +1156,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return core !== undefined && core.id === id ? 'absent' : 'unknown';
       } catch { return 'unknown'; }
     } });
-  const store: ChatSessionStore & { hasHead(id: string): boolean } = {
+  const store: ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined } = {
     qa: qaCapability,
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
@@ -903,6 +1191,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
     },
     listHeads,
+    historyFile,
+    /** A session's rows as a log: older rows are read from the history file by segment when the session is long. */
+    log(id: string): TranscriptLog | undefined {
+      const session = get(id);
+      return session === undefined ? undefined : logOver(session.transcript);
+    },
     list(): ReadonlyArray<ChatSummary> {
       return listHeads().map(chatSummary).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
     },

@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: a turn's segment is the lines between its turn-start and turn-end markers; tail yields only complete CLI lines with the cursor after each, skips marker lines, holds back a half-written line until its newline, and follows growth until the writer finishes
+ok 1 - a turn's segment is the lines between its turn-start and turn-end markers; tail yields only complete CLI lines with the cursor after each, skips marker lines, holds back a half-written line until its newline, and follows growth until the writer finishes
+  ---
+  duration_ms: 68.073164
+  type: 'test'
+  ...
+# Subtest: tailing again from a yielded cursor resumes exactly after that line; a segment without a turn-end marker ends at the next turn-start or once the writer is finished
+ok 2 - tailing again from a yielded cursor resumes exactly after that line; a segment without a turn-end marker ends at the next turn-start or once the writer is finished
+  ---
+  duration_ms: 9.43798
+  type: 'test'
+  ...
+# Subtest: the err log keeps only the current turn, and errTail returns its end
+ok 3 - the err log keeps only the current turn, and errTail returns its end
+  ---
+  duration_ms: 2.483583
+  type: 'test'
+  ...
+# Subtest: the file rolls over at a turn start once past maxBytes, keeping one previous generation, and a cursor in the previous generation is still read from <sessionId>.1.ndjson
+ok 4 - the file rolls over at a turn start once past maxBytes, keeping one previous generation, and a cursor in the previous generation is still read from <sessionId>.1.ndjson
+  ---
+  duration_ms: 9.423033
+  type: 'test'
+  ...
+# Subtest: remove deletes a session's files; sweep removes old files of sessions not in keep and leaves the rest; one session uses one file pair however many turns it runs
+ok 5 - remove deletes a session's files; sweep removes old files of sessions not in keep and leaves the rest; one session uses one file pair however many turns it runs
+  ---
+  duration_ms: 63.842436
+  type: 'test'
+  ...
+# Subtest: bounded prefix selects only requested turn and complete pre-checkpoint lines
+ok 6 - bounded prefix selects only requested turn and complete pre-checkpoint lines
+  ---
+  duration_ms: 3.382363
+  type: 'test'
+  ...
+# Subtest: bounded prefix terminates while writer lives; abort, rotated generation and missing marker
+ok 7 - bounded prefix terminates while writer lives; abort, rotated generation and missing marker
+  ---
+  duration_ms: 8.858073
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a registered cursor pins its generation across rollover (archived, not discarded); unregister drops it; oldestRetainedGeneration reflects it
+ok 8 - E202611031bd72813:S001 t5: a registered cursor pins its generation across rollover (archived, not discarded); unregister drops it; oldestRetainedGeneration reflects it
+  ---
+  duration_ms: 17.553436
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a pinned generation replays its payload losslessly after rollover, and recoverTurn re-anchors a lost turn into it
+ok 9 - E202611031bd72813:S001 t5: a pinned generation replays its payload losslessly after rollover, and recoverTurn re-anchors a lost turn into it
+  ---
+  duration_ms: 7.689583
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: pinned archives are discovered from disk by a RECREATED store (lossless recovery across reloads)
+ok 10 - E202611031bd72813:S001 t5: pinned archives are discovered from disk by a RECREATED store (lossless recovery across reloads)
+  ---
+  duration_ms: 12.636372
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: an in-progress pinned reader follows a rollover rename (re-resolves its generation every read) and never switches generations mid-read
+ok 11 - E202611031bd72813:S001 t5: an in-progress pinned reader follows a rollover rename (re-resolves its generation every read) and never switches generations mid-read
+  ---
+  duration_ms: 602.860048
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: a registered cursor writes a durable pin marker, so a RECREATED WRITER also archives the pinned generation instead of discarding it
+ok 12 - E202611031bd72813:S001 t5: a registered cursor writes a durable pin marker, so a RECREATED WRITER also archives the pinned generation instead of discarding it
+  ---
+  duration_ms: 4.637124
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: pins are refcounted PER READER — one unregister keeps another reader's archive alive
+ok 13 - E202611031bd72813:S001 t5: pins are refcounted PER READER — one unregister keeps another reader's archive alive
+  ---
+  duration_ms: 11.922385
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: register -> unregister -> register keeps the durable pin — the queued deletion cannot erase the new marker, and a recreated writer still archives the generation
+ok 14 - E202611031bd72813:S001 t5: register -> unregister -> register keeps the durable pin — the queued deletion cannot erase the new marker, and a recreated writer still archives the generation
+  ---
+  duration_ms: 205.900425
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: rollover NEVER discards — an UNPINNED outgoing generation is archived too (lossless by construction, no registration race); sweep later prunes old unpinned archives of kept sessions but keeps pinned ones
+ok 15 - E202611031bd72813:S001 t5: rollover NEVER discards — an UNPINNED outgoing generation is archived too (lossless by construction, no registration race); sweep later prunes old unpinned archives of kept sessions but keeps pinned ones
+  ---
+  duration_ms: 12.902326
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: registerCursor takes the session lock around its marker write (bounded spin) and the marker is durable before it returns even when the lock is held by a live holder
+ok 16 - E202611031bd72813:S001 t5: registerCursor takes the session lock around its marker write (bounded spin) and the marker is durable before it returns even when the lock is held by a live holder
+  ---
+  duration_ms: 108.139987
+  type: 'test'
+  ...
+# Subtest: s3/t8: parseMarker's turn-end case extracting code, signal, unknown, vibeDispatchState and vibeOutcome
+ok 17 - s3/t8: parseMarker's turn-end case extracting code, signal, unknown, vibeDispatchState and vibeOutcome
+  ---
+  duration_ms: 0.353567
+  type: 'test'
+  ...
+# Subtest: s3/t8: endTurn threads TurnExit.vibeDispatchState/vibeOutcome through to the written marker when present, and omits them when absent (claude/codex)
+ok 18 - s3/t8: endTurn threads TurnExit.vibeDispatchState/vibeOutcome through to the written marker when present, and omits them when absent (claude/codex)
+  ---
+  duration_ms: 2.876403
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1326.301885

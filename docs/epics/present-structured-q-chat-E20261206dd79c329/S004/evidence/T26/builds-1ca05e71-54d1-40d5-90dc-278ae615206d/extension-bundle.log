@@ -1,0 +1,9 @@
+
+> insrc-vscode@0.5.24 bundle
+> npm run sync-assets && node esbuild.mjs
+
+
+> insrc-vscode@0.5.24 sync-assets
+> node ../scripts/sync-client-runtime-assets.mjs vscode
+
+bundled -> out/extension.js and out/uninstall.js (CJS)

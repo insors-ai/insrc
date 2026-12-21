@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: draft(): an in-memory session NOT persisted until saved (no empty chats in history)
+ok 1 - draft(): an in-memory session NOT persisted until saved (no empty chats in history)
+  ---
+  duration_ms: 2.617813
+  type: 'test'
+  ...
+# Subtest: ISSUE-0d3939248a956860: hasMessages is true only for a stored session with a transcript row
+ok 2 - ISSUE-0d3939248a956860: hasMessages is true only for a stored session with a transcript row
+  ---
+  duration_ms: 0.671707
+  type: 'test'
+  ...
+# Subtest: round-trip: create/append/save then get/list reflect it
+ok 3 - round-trip: create/append/save then get/list reflect it
+  ---
+  duration_ms: 0.297422
+  type: 'test'
+  ...
+# Subtest: corrupt/missing entry degrades to undefined / [] (no throw)
+ok 4 - corrupt/missing entry degrades to undefined / [] (no throw)
+  ---
+  duration_ms: 0.278978
+  type: 'test'
+  ...
+# Subtest: append to a missing session is a no-op (never throws)
+ok 5 - append to a missing session is a no-op (never throws)
+  ---
+  duration_ms: 0.146483
+  type: 'test'
+  ...
+# Subtest: k3: writes go ONLY to the injected memento, under the insrc.chat.* namespace
+ok 6 - k3: writes go ONLY to the injected memento, under the insrc.chat.* namespace
+  ---
+  duration_ms: 0.259001
+  type: 'test'
+  ...
+# Subtest: list sorts by updatedAt descending
+ok 7 - list sorts by updatedAt descending
+  ---
+  duration_ms: 0.41444
+  type: 'test'
+  ...
+# Subtest: S005: save() with maxSessions=N keeps at most N; oldest evicted, blob gone
+ok 8 - S005: save() with maxSessions=N keeps at most N; oldest evicted, blob gone
+  ---
+  duration_ms: 0.445167
+  type: 'test'
+  ...
+# Subtest: S005: eviction never removes the id being saved / active session even when oldest
+ok 9 - S005: eviction never removes the id being saved / active session even when oldest
+  ---
+  duration_ms: 0.434086
+  type: 'test'
+  ...
+# Subtest: S005: unset maxSessions preserves the unbounded S003 behaviour
+ok 10 - S005: unset maxSessions preserves the unbounded S003 behaviour
+  ---
+  duration_ms: 1.4588
+  type: 'test'
+  ...
+# Subtest: S005: an updated (first-prompt) title round-trips through get()/list()
+ok 11 - S005: an updated (first-prompt) title round-trips through get()/list()
+  ---
+  duration_ms: 0.259653
+  type: 'test'
+  ...
+# Subtest: S005: maxSessions <= 0 is treated as unbounded (never wipes the active session)
+ok 12 - S005: maxSessions <= 0 is treated as unbounded (never wipes the active session)
+  ---
+  duration_ms: 0.18303
+  type: 'test'
+  ...
+# Subtest: S008: a marker row cssClass round-trips through append/save -> get() (ac2)
+ok 13 - S008: a marker row cssClass round-trips through append/save -> get() (ac2)
+  ---
+  duration_ms: 0.200132
+  type: 'test'
+  ...
+# Subtest: S008: an older session whose marker rows lack cssClass still validates + restores unchanged (ac3, no migration)
+ok 14 - S008: an older session whose marker rows lack cssClass still validates + restores unchanged (ac3, no migration)
+  ---
+  duration_ms: 0.180725
+  type: 'test'
+  ...
+# Subtest: S008: user/assistant rows never carry a cssClass
+ok 15 - S008: user/assistant rows never carry a cssClass
+  ---
+  duration_ms: 0.170226
+  type: 'test'
+  ...
+# Subtest: S001 (ux polish): a tool-result row (command + output) round-trips through the memento store intact
+ok 16 - S001 (ux polish): a tool-result row (command + output) round-trips through the memento store intact
+  ---
+  duration_ms: 0.213717
+  type: 'test'
+  ...
+# Subtest: S001 (ux polish): a command-less tool-result row round-trips (command absent) in the in-memory store
+ok 17 - S001 (ux polish): a command-less tool-result row round-trips (command absent) in the in-memory store
+  ---
+  duration_ms: 0.145901
+  type: 'test'
+  ...
+# Subtest: S001 (ux polish): a tool-result row does not disturb a mixed transcript replay (order + other rows intact)
+ok 18 - S001 (ux polish): a tool-result row does not disturb a mixed transcript replay (order + other rows intact)
+  ---
+  duration_ms: 0.171108
+  type: 'test'
+  ...
+# Subtest: S003 (ux polish): a permission-outcome row (toolName + decision) round-trips through the memento store intact
+ok 19 - S003 (ux polish): a permission-outcome row (toolName + decision) round-trips through the memento store intact
+  ---
+  duration_ms: 0.153495
+  type: 'test'
+  ...
+# Subtest: S003 (ux polish): a rejected permission-outcome round-trips through the in-memory store
+ok 20 - S003 (ux polish): a rejected permission-outcome round-trips through the in-memory store
+  ---
+  duration_ms: 0.127507
+  type: 'test'
+  ...
+# Subtest: S003 (ux polish): a permission-outcome row does not disturb a mixed transcript replay (order intact)
+ok 21 - S003 (ux polish): a permission-outcome row does not disturb a mixed transcript replay (order intact)
+  ---
+  duration_ms: 0.16127
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): a selection-outcome row (chosen labels) round-trips through the memento store intact
+ok 22 - S004 (ux polish): a selection-outcome row (chosen labels) round-trips through the memento store intact
+  ---
+  duration_ms: 0.20465
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): a single-choice selection-outcome round-trips through the in-memory store
+ok 23 - S004 (ux polish): a single-choice selection-outcome round-trips through the in-memory store
+  ---
+  duration_ms: 0.190083
+  type: 'test'
+  ...
+# Subtest: S004 (ux polish): a selection-outcome row does not disturb a mixed transcript replay (order intact)
+ok 24 - S004 (ux polish): a selection-outcome row does not disturb a mixed transcript replay (order intact)
+  ---
+  duration_ms: 0.162201
+  type: 'test'
+  ...
+# Subtest: S006: editMode defaults to auto on create and a review update round-trips through save()/get()
+ok 25 - S006: editMode defaults to auto on create and a review update round-trips through save()/get()
+  ---
+  duration_ms: 0.138438
+  type: 'test'
+  ...
+# Subtest: liveTurn round-trips through the store, a session without it loads unchanged, and eviction calls onEvict with the evicted id
+ok 26 - liveTurn round-trips through the store, a session without it loads unchanged, and eviction calls onEvict with the evicted id
+  ---
+  duration_ms: 0.297493
+  type: 'test'
+  ...
+# Subtest: INDEX_KEY, SESSION_PREFIX, isSession and updatedAtOf are exported from session-store.ts and are the keys and checks the memento store itself uses
+ok 27 - INDEX_KEY, SESSION_PREFIX, isSession and updatedAtOf are exported from session-store.ts and are the keys and checks the memento store itself uses
+  ---
+  duration_ms: 11.139561
+  type: 'test'
+  ...
+# Subtest: run config: draft/create carry model+effort; save/get round-trips them; absent stays absent (back-compat)
+ok 28 - run config: draft/create carry model+effort; save/get round-trips them; absent stays absent (back-compat)
+  ---
+  duration_ms: 0.304566
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t1: setStatus persists status+lastActivityAt; old rows without them load unchanged (back-compat)
+ok 29 - E202611031bd72813:S001 t1: setStatus persists status+lastActivityAt; old rows without them load unchanged (back-compat)
+  ---
+  duration_ms: 0.358156
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t3: activeChats lists working/waiting always, done only within the 30-min purge window; purge is a pure read
+ok 30 - E202611031bd72813:S001 t3: activeChats lists working/waiting always, done only within the 30-min purge window; purge is a pure read
+  ---
+  duration_ms: 0.429548
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t3: capped store never evicts an active/waiting session or one with unresolved requests
+ok 31 - E202611031bd72813:S001 t3: capped store never evicts an active/waiting session or one with unresolved requests
+  ---
+  duration_ms: 0.297292
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 662.538339

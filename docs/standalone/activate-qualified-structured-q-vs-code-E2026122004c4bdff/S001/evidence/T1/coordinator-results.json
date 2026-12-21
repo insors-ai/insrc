@@ -1,0 +1,152 @@
+{
+  "runId": "fd0639a9-c5e2-4a4e-bb61-2cc235168c69",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+    "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
+    "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+    "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
+    "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+    "vscode-plugin/src/chat/__tests__/session-lock.test.ts"
+  ],
+  "requestedConcurrency": 2,
+  "effectiveConcurrency": 2,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
+      "childId": "ae5703fa-66b1-42ff-9230-2c7114d5cf74",
+      "log": ".insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/0-vscode-plugin_src_chat___tests___chat-queue-setup.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc-rollout-04c4bdff-integration/.insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 18,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+      "childId": "64a0fb45-8f36-46f0-bbee-b9d1e3505749",
+      "log": ".insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/1-vscode-plugin_src_chat___tests___extension-chat-wiring.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc-rollout-04c4bdff-integration/.insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 100,
+          "pass": 100,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
+      "childId": "e50c3db6-19f9-4a9c-9d65-a3bc229c309f",
+      "log": ".insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/2-vscode-plugin_src_chat___tests___qa-authoring-readiness.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc-rollout-04c4bdff-integration/.insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+      "childId": "1e36cbf9-e325-428b-97b2-56bc7103a3a8",
+      "log": ".insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/3-vscode-plugin_src_chat___tests___render-registry.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc-rollout-04c4bdff-integration/.insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 91,
+          "pass": 91,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
+      "childId": "36a2c2a9-64aa-4139-9d54-29707133c009",
+      "log": ".insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/4-vscode-plugin_src_chat___tests___session-lock.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc-rollout-04c4bdff-integration/.insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 22,
+          "pass": 22,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+      "childId": "2ee1525c-c601-4f96-a575-e94f3596d437",
+      "log": ".insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/0-vscode-plugin_src_chat___tests___chat-panel.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc-rollout-04c4bdff-integration/.insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/child-results.jsonl",
+      "code": null,
+      "signal": null,
+      "interrupted": true,
+      "coverageIncomplete": true,
+      "coverage": {
+        "status": "unavailable",
+        "counts": {}
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/fd0639a9-c5e2-4a4e-bb61-2cc235168c69/cleanup.json",
+  "incomplete": true,
+  "error": {
+    "code": "harness-interrupted",
+    "message": "Interrupted/deadline: validation is incomplete."
+  }
+}

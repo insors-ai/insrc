@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-49d912c8-3667-466f-a7f9-deff13b01c55",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:35:10.513Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Project tool descriptions into the turn progress label",
+      "parent": {
+        "entityId": "STORY-516707441b5dc636-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-516707441b5dc636-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "555c9d255a693fbc3ef4fe41d01cb3b04fd6cf88c30ba6c40f6b04a1a7e181b9",
+        "at": "2026-12-12T10:35:10.513Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T10:35:10.514Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Project tool descriptions into the turn progress label",
+    "summary": "In appendEvent, a running tool-progress with a description sets SessionProgress to {phase:'working', label: description} via setTurnProgress (saving and posting only on change); tool-progress never becomes a transcript row and elapsed time never enters SessionProgress.",
+    "size": "S",
+    "order": 5,
+    "acceptanceChecks": [
+      "A tool-progress adds no transcript row",
+      "Repeated heartbeats with the same description cause one progress change and one save",
+      "A new description updates the label and posts turn-progress"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "chat-panel tool-progress adds no transcript row and same-description heartbeats save once"
+      },
+      {
+        "level": "integration",
+        "name": "chat-panel new tool description updates the turn progress label"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

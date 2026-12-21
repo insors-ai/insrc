@@ -1,0 +1,232 @@
+TAP version 13
+# Subtest: start waits for the session lease, reports waiting, runs, and releases the lease when the process exits
+ok 1 - start waits for the session lease, reports waiting, runs, and releases the lease when the process exits
+  ---
+  duration_ms: 32.100832
+  type: 'test'
+  ...
+# Subtest: a start made while another waits for its lease runs after it instead of dropping it
+ok 2 - a start made while another waits for its lease runs after it instead of dropping it
+  ---
+  duration_ms: 15.385785
+  type: 'test'
+  ...
+# Subtest: a turn being read when another start is made keeps reporting to its end and clears its cursor
+ok 3 - a turn being read when another start is made keeps reporting to its end and clears its cursor
+  ---
+  duration_ms: 16.253488
+  type: 'test'
+  ...
+# Subtest: a lease granted after the turn stopped being current is released
+ok 4 - a lease granted after the turn stopped being current is released
+  ---
+  duration_ms: 11.389972
+  type: 'test'
+  ...
+# Subtest: a lock failure and a missing adapter are reported through onError
+ok 5 - a lock failure and a missing adapter are reported through onError
+  ---
+  duration_ms: 0.585668
+  type: 'test'
+  ...
+# Subtest: a beforeRun failure is reported, the session saved and the lease released
+ok 6 - a beforeRun failure is reported, the session saved and the lease released
+  ---
+  duration_ms: 15.411764
+  type: 'test'
+  ...
+# Subtest: the cursor is saved on spawn, throttled on progress and cleared before onTerminal
+ok 7 - the cursor is saved on spawn, throttled on progress and cleared before onTerminal
+  ---
+  duration_ms: 535.898577
+  type: 'test'
+  ...
+# Subtest: invalidate and a closed panel suppress all sink calls; live names the turn being read
+ok 8 - invalidate and a closed panel suppress all sink calls; live names the turn being read
+  ---
+  duration_ms: 33.347567
+  type: 'test'
+  ...
+# Subtest: a panel closed while a turn is read is told nothing more
+ok 9 - a panel closed while a turn is read is told nothing more
+  ---
+  duration_ms: 6.390483
+  type: 'test'
+  ...
+# Subtest: stop cancels the provider turn and stops the live process; idempotent with nothing running
+ok 10 - stop cancels the provider turn and stops the live process; idempotent with nothing running
+  ---
+  duration_ms: 11.483466
+  type: 'test'
+  ...
+# Subtest: stop and detach drop a turn waiting for its lease
+ok 11 - stop and detach drop a turn waiting for its lease
+  ---
+  duration_ms: 132.712341
+  type: 'test'
+  ...
+# Subtest: detach leaves a session-file turn running with its cursor saved and stops a pipe turn
+ok 12 - detach leaves a session-file turn running with its cursor saved and stops a pipe turn
+  ---
+  duration_ms: 26.660463
+  type: 'test'
+  ...
+# Subtest: stop continues past a failing cancel or process stop
+ok 13 - stop continues past a failing cancel or process stop
+  ---
+  duration_ms: 11.182226
+  type: 'test'
+  ...
+# Subtest: follow skips a running turn, a turn already followed and a turn owned by a live host
+ok 14 - follow skips a running turn, a turn already followed and a turn owned by a live host
+  ---
+  duration_ms: 36.230864
+  type: 'test'
+  ...
+# Subtest: follow takes ownership from a dead host, reports every event, clears the cursor and calls onEnd
+ok 15 - follow takes ownership from a dead host, reports every event, clears the cursor and calls onEnd
+  ---
+  duration_ms: 6.000799
+  type: 'test'
+  ...
+# Subtest: a failing resume keeps the cursor saved
+ok 16 - a failing resume keeps the cursor saved
+  ---
+  duration_ms: 11.075248
+  type: 'test'
+  ...
+# Subtest: stop ends a followed turn's process; detach leaves it running
+ok 17 - stop ends a followed turn's process; detach leaves it running
+  ---
+  duration_ms: 21.418484
+  type: 'test'
+  ...
+# Subtest: unverified resumed Stop preserves the saved cursor and reattaches
+ok 18 - unverified resumed Stop preserves the saved cursor and reattaches
+  ---
+  duration_ms: 5.364006
+  type: 'test'
+  ...
+# Subtest: a detached session-file turn is resumed by follow
+ok 19 - a detached session-file turn is resumed by follow
+  ---
+  duration_ms: 16.202533
+  type: 'test'
+  ...
+# Subtest: trySaveSession logs a failing save and never throws
+ok 20 - trySaveSession logs a failing save and never throws
+  ---
+  duration_ms: 0.384655
+  type: 'test'
+  ...
+# Subtest: a generator whose cleanup throws when the turn finishes it is not an unhandled rejection
+ok 21 - a generator whose cleanup throws when the turn finishes it is not an unhandled rejection
+  ---
+  duration_ms: 20.174794
+  type: 'test'
+  ...
+# Subtest: a start made while beforeRun runs waits for that turn; a turn stopped while beforeRun runs starts no CLI
+ok 22 - a start made while beforeRun runs waits for that turn; a turn stopped while beforeRun runs starts no CLI
+  ---
+  duration_ms: 46.332994
+  type: 'test'
+  ...
+# Subtest: a turn's end with another start waiting saves its cleared cursor and keeps its native session; Stop drops the waiting start
+ok 23 - a turn's end with another start waiting saves its cleared cursor and keeps its native session; Stop drops the waiting start
+  ---
+  duration_ms: 10.324883
+  type: 'test'
+  ...
+# Subtest: a throwing onTerminal is logged, still finishes the generator and is not a turn error
+ok 24 - a throwing onTerminal is logged, still finishes the generator and is not a turn error
+  ---
+  duration_ms: 11.042616
+  type: 'test'
+  ...
+# Subtest: an aborted follow unwinding late does not drop the next follow's process, so Stop still ends it
+ok 25 - an aborted follow unwinding late does not drop the next follow's process, so Stop still ends it
+  ---
+  duration_ms: 11.218964
+  type: 'test'
+  ...
+# Subtest: a throwing onEvent is reported and the turn's generator is finished
+ok 26 - a throwing onEvent is reported and the turn's generator is finished
+  ---
+  duration_ms: 10.977296
+  type: 'test'
+  ...
+# Subtest: a failing onError report is logged and start never rejects
+ok 27 - a failing onError report is logged and start never rejects
+  ---
+  duration_ms: 0.644408
+  type: 'test'
+  ...
+# Subtest: a failing follow onEvent is logged and the follow still ends the turn
+ok 28 - a failing follow onEvent is logged and the follow still ends the turn
+  ---
+  duration_ms: 4.981365
+  type: 'test'
+  ...
+# Subtest: a turn whose output ends without a done or error event ends as an error
+ok 29 - a turn whose output ends without a done or error event ends as an error
+  ---
+  duration_ms: 25.165065
+  type: 'test'
+  ...
+# Subtest: turn lifecycle: busy is true while a started turn waits, sets up or is read and while a follow is read; false after the terminal event is handed over, after a follow ends, after stop and detach, and when follow returns without following; a chained turn keeps it true
+ok 30 - turn lifecycle: busy is true while a started turn waits, sets up or is read and while a follow is read; false after the terminal event is handed over, after a follow ends, after stop and detach, and when follow returns without following; a chained turn keeps it true
+  ---
+  duration_ms: 145.179244
+  type: 'test'
+  ...
+# Subtest: turn lifecycle: a follow whose resume fails calls its end callback exactly once, and busy is false when it is called
+ok 31 - turn lifecycle: a follow whose resume fails calls its end callback exactly once, and busy is false when it is called
+  ---
+  duration_ms: 83.002333
+  type: 'test'
+  ...
+# Subtest: turn lifecycle: busy is false when a turn's error is reported
+ok 32 - turn lifecycle: busy is false when a turn's error is reported
+  ---
+  duration_ms: 0.792973
+  type: 'test'
+  ...
+# Subtest: turn lifecycle: a second start runs after the first ends instead of superseding it, and a start waiting in that chain is dropped by Stop and by detach and never spawns; onSpawn reports the CLI with an exit promise for a live and a followed turn, also after detach
+ok 33 - turn lifecycle: a second start runs after the first ends instead of superseding it, and a start waiting in that chain is dropped by Stop and by detach and never spawns; onSpawn reports the CLI with an exit promise for a live and a followed turn, also after detach
+  ---
+  duration_ms: 123.794643
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t2: an output-read failure ends the follow as observation-failed and keeps the cursor
+ok 34 - E202611031bd72813:S001 t2: an output-read failure ends the follow as observation-failed and keeps the cursor
+  ---
+  duration_ms: 5.962137
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: starting a new turn clears the observer checkpoint (it is turn-scoped)
+ok 35 - E202611031bd72813:S001 t5: starting a new turn clears the observer checkpoint (it is turn-scoped)
+  ---
+  duration_ms: 5.695743
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: detach orphans the saved turn (ownerHostPid 0) so the background observer reconciles it
+ok 36 - E202611031bd72813:S001 t5: detach orphans the saved turn (ownerHostPid 0) so the background observer reconciles it
+  ---
+  duration_ms: 4.683371
+  type: 'test'
+  ...
+# Subtest: E202611031bd72813:S001 t5: follow() restores the follow cursor's OWN decoder state into the resume and saves it back as it advances (reattach between marker fragments loses nothing)
+ok 37 - E202611031bd72813:S001 t5: follow() restores the follow cursor's OWN decoder state into the resume and saves it back as it advances (reattach between marker fragments loses nothing)
+  ---
+  duration_ms: 9.995861
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1904.819637

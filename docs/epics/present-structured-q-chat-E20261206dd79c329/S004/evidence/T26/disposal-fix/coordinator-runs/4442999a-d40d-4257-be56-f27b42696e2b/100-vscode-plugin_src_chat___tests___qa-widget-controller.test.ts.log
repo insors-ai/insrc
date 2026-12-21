@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: serialized drafts acknowledge committed revisions and deduplicate identical edits
+ok 1 - serialized drafts acknowledge committed revisions and deduplicate identical edits
+  ---
+  duration_ms: 106.066696
+  type: 'test'
+  ...
+# Subtest: explicit group outcomes preserve validation immutability and resolution identity
+ok 2 - explicit group outcomes preserve validation immutability and resolution identity
+  ---
+  duration_ms: 23.088427
+  type: 'test'
+  ...
+# Subtest: reject and cancel bypass answer completeness without delivery or approval side effects
+ok 3 - reject and cancel bypass answer completeness without delivery or approval side effects
+  ---
+  duration_ms: 20.752366
+  type: 'test'
+  ...
+# Subtest: foreign stale failed and conflicting draft mutations leave records unchanged
+ok 4 - foreign stale failed and conflicting draft mutations leave records unchanged
+  ---
+  duration_ms: 72.538192
+  type: 'test'
+  ...
+# Subtest: queued actions and identical retries cannot outlive a read-only refusal
+ok 5 - queued actions and identical retries cannot outlive a read-only refusal
+  ---
+  duration_ms: 13.685367
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 570.358751

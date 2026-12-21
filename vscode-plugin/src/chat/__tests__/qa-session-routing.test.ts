@@ -46,10 +46,10 @@ function fixture(home: 'local' | 'fallback' = 'local', cap?: number) {
   const patch = (expectedRevision: number) => ({ kind: 'patch-draft' as const, target: { identity: record.identity, expectedRevision, viewGeneration: 1 }, questionId: 'q', answer: { questionId: 'q', value: { type: 'boolean' as const, value: false } }, activeQuestionId: 'q' });
   saves = 0;
   return { ...stores, local, fallback, global, note, compose, roots, lockRoot, context, record, proof, initial, port, admit, bytes, patch, promoted, evictionLog,
-    set evictionGuard(guard: (id: string) => boolean) { evictionGuard = guard; },
-    set safe(value: boolean) { safe = value; }, get saves() { return saves; }, get notes() { return notes; }, close: () => rmSync(dir, { recursive: true, force: true }) };
+    get evictionGuard(){return evictionGuard;}, set evictionGuard(guard: (id: string) => boolean) { evictionGuard = guard; },
+    get safe(){return safe;}, set safe(value: boolean) { safe = value; }, get saves() { return saves; }, get notes() { return notes; }, close: () => rmSync(dir, { recursive: true, force: true }) };
 }
-function saved(result: QaMutationResult): QaRecord { assert.equal(result.ok, true); if (!result.ok) throw new Error(result.code); return result.record; }
+function saved(result: QaMutationResult): QaRecord { assert.equal(result.ok, true); return result.record; }
 function refused(result: QaMutationResult, code: string) { assert.equal(result.ok, false); if (!result.ok) assert.equal(result.code, code); }
 
 test('all session wrappers forward or refuse Q&A capability without generic-save fallback', async () => {
@@ -257,4 +257,29 @@ test('root retargeting cannot hide acknowledged Q&A or redirect publication clea
       assert.equal(notes, 0);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
+});
+
+
+test('repeated native inspections re-read bytes ownership and physical rows without exposing inspection objects', async () => {
+  const f=fixture();
+  try {
+    const port=await f.admit(),qa=f.merged.qa!,paths=sessionPaths(f.roots.local,f.initial.id);
+    const original=readFileSync(paths.head,'utf8'),rows=readFileSync(paths.rows,'utf8');
+    const first=await qa.inspect!(qaScope);assert.equal(first.capability.safeToMutate,true);
+    (first.records[0]!.request as {title:string}).title='caller mutation';
+    const second=await qa.inspect!(qaScope);assert.equal(second.records[0]!.request.title,f.record.request.title);
+    f.safe=false;assert.equal((await qa.inspect!(qaScope)).capability.safeToMutate,false);f.safe=true;
+    assert.equal((await qa.inspect!(qaScope)).capability.safeToMutate,true);
+    const answer={questionId:f.record.request.questions[0]!.id,value:{type:'boolean' as const,value:false}};
+    saved(await port.mutate({kind:'patch-draft',target:{identity:f.record.identity,viewGeneration:1,expectedRevision:1},questionId:answer.questionId,answer,activeQuestionId:answer.questionId}));
+    assert.equal((await qa.inspect!(qaScope)).records[0]!.revision,2);
+    writeFileSync(paths.head,original);assert.equal((await qa.inspect!(qaScope)).records[0]!.revision,1,'fresh exact bytes win over an older parsed value');
+    writeFileSync(paths.head,original.replace('"qaState":','"qaState":{},"qaState":'));
+    assert.equal((await qa.inspect!(qaScope)).capability.safeToMutate,false,'duplicate keys are still rejected');
+    writeFileSync(paths.head,original);assert.equal((await qa.inspect!(qaScope)).capability.safeToMutate,true);
+    writeFileSync(paths.rows,'{"broken":\n'+rows.slice(rows.indexOf('\n')+1));
+    assert.equal((await qa.inspect!(qaScope)).capability.safeToMutate,false,'unchanged head cannot mask damaged committed rows');
+    writeFileSync(paths.rows,rows);assert.equal((await qa.inspect!(qaScope)).capability.safeToMutate,true);
+    unlinkSync(paths.head);assert.equal((await qa.inspect!(qaScope)).capability.safeToMutate,false,'parsed observations never replace a missing physical head');
+  } finally {f.close();}
 });

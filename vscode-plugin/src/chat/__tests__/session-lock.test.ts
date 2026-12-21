@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fsp from 'node:fs/promises';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -28,6 +28,7 @@ import {
   type SessionLease,
 } from '../session-lock.js';
 import { fakeLiveProc, tick, waitFor } from './fixtures.js';
+import { formatOwnerIdentity, processAliveCheck } from '../chat-queue-setup.js';
 
 
 function logs(): { warn: string[]; error: string[]; logger: { warn(m: string): void; error(m: string): void } } {
@@ -242,7 +243,7 @@ test('a lock file from another window is honoured while its pid is alive, and a 
   // Window A holds the session with a live CLI process.
   const a = await windowA.acquire('s1', { timeoutMs: 60_000 });
   const created = readLock(dir, 's1');
-  assert.deepEqual({ ...created, token: undefined }, { sessionId: 's1', cliPid: null, hostPid: 1, startedAt: null, token: undefined, output: null }, 'created at grant');
+  assert.deepEqual({ ...created, token: undefined }, { sessionId: 's1', cliPid: null, hostPid: 1, hostStartedAt: null, startedAt: null, token: undefined, output: null }, 'created at grant');
   assert.equal(typeof created?.token, 'string', 'carries its lease token');
   table.set(500, 7);
   const proc = fakeLiveProc(500);
@@ -589,6 +590,42 @@ test('the lock file is never rewritten after it is created; holder details live 
   assert.deepEqual(l.error, [], 'no false error');
 });
 
+test('Q&A wait-only acquisition never stops or steals a holder on deadline', async () => {
+  const memory = createMemorySessionLocks(), holder = await memory.acquire('qa', { timeoutMs: 60000 }), process = fakeLiveProc(8800, 'never');
+  holder.attach(process);
+  await assert.rejects(memory.acquire('qa', { timeoutMs: 10, waitOnly: true }), LockWaitAborted);
+  assert.deepEqual(process.signals, []);
+  const waiting = track(memory.acquire('qa', { timeoutMs: 1000, waitOnly: true }));
+  await tick(15); assert.equal(waiting.state(), 'pending');
+  process.exitNow(); await waitFor(() => waiting.state() === 'granted'); waiting.value()!.release();
+
+  const dir = lockDir(), table = procTable();
+  const locks = createFileSessionLocks({ fs: fsp, lockDir: dir, hostPid: 2, pollMs: 2, ...table.deps });
+  try {
+    for (const record of ['damaged', JSON.stringify({ sessionId: 'qa', cliPid: 9911, hostPid: 9922, startedAt: 1 })]) {
+      const file = join(dir, 'qa.lock'); writeFileSync(file, record);
+      await assert.rejects(locks.acquire('qa', { timeoutMs: 10, waitOnly: true }), LockWaitAborted);
+      assert.equal(readFileSync(file, 'utf8'), record, 'absence from a process table is not authority to erase lock evidence');
+      assert.deepEqual(table.signals, []);
+      await fsp.unlink(file);
+    }
+    const free = await locks.acquire('qa', { timeoutMs: 100, waitOnly: true }); free.release();
+    await waitFor(() => !existsSync(join(dir, 'qa.lock')));
+  } finally { await fsp.rm(dir, { recursive: true, force: true }); }
+});
+
+test('Q&A wait-only file locking fails closed instead of falling back to memory', async () => {
+  const dir = lockDir(), blocker = join(dir, 'blocked'); writeFileSync(blocker, '');
+  try {
+    const locks = createFileSessionLocks({ fs: fsp, lockDir: join(blocker, 'locks'), hostPid: 2 });
+    await assert.rejects(locks.acquire('qa', { timeoutMs: 10, waitOnly: true }));
+    // A failed strict attempt must also retire its unissued local reservation.
+    await fsp.unlink(blocker); await fsp.mkdir(blocker);
+    const admitted = await locks.acquire('qa', { timeoutMs: 100, waitOnly: true }); admitted.release();
+    await waitFor(() => !existsSync(join(blocker, 'locks', 'qa.lock')));
+  } finally { await fsp.rm(dir, { recursive: true, force: true }); }
+});
+
 // ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t2): the lock's host identity field.
 test('session-lock: parseRecord accepts a lock without hostStartedAt (null) and round-trips one with it', () => {
   const legacy = { sessionId: 's1', cliPid: null, hostPid: 9576, startedAt: null, token: '9576-a-0-x', output: null };
@@ -599,4 +636,37 @@ test('session-lock: parseRecord accepts a lock without hostStartedAt (null) and 
   assert.equal(rec?.hostStartedAt, identity);
   assert.deepEqual(parseRecord(JSON.stringify(rec)), rec, 'round-trips');
   assert.equal(parseRecord(JSON.stringify({ sessionId: 's1' })), undefined, 'still requires a numeric hostPid');
+});
+
+// ISSUE-056392991699e275 (LLD-ef5bf06eac921582-s1 t4): the host-only holder check uses the host identity.
+test('session-lock: a host-only lock (cliPid null) whose hostPid now carries a different identity is replaced as stale', async () => {
+  const dir = lockDir();
+  // pid 9576 is present (the bare probe says alive) but now belongs to another process
+  const identities = new Map<number, string>([[9576, 'linux:this-boot:4667'], [2, 'linux:this-boot:2']]);
+  const isAlive = processAliveCheck(() => true, () => undefined, (pid) => identities.get(pid));
+  const window = createFileSessionLocks({ fs: fsp, lockDir: dir, hostPid: 2, hostStartedAt: formatOwnerIdentity(2, 'linux:this-boot:2'), pollMs: 5, isAlive, processStartTime: () => undefined });
+  writeFileSync(join(dir, 's1.lock'), JSON.stringify({ sessionId: 's1', cliPid: null, hostPid: 9576, hostStartedAt: formatOwnerIdentity(9576, 'linux:old-boot:3200038'), startedAt: null, token: 'old', output: null }));
+  const lease = track(window.acquire('s1', { timeoutMs: 60_000 }));
+  await waitFor(() => lease.state() === 'granted');
+  const rec = readLock(dir, 's1');
+  assert.equal(rec?.hostPid, 2, 'the dead host\'s lock was replaced at once');
+  assert.equal(rec?.hostStartedAt, formatOwnerIdentity(2, 'linux:this-boot:2'), 'and the new record carries this host\'s identity');
+  (lease.value() as SessionLease).release();
+});
+
+test('session-lock: a legacy lock without hostStartedAt keeps the bare-probe behaviour and parses', async () => {
+  const dir = lockDir();
+  let identityReads = 0;
+  const isAlive = processAliveCheck((pid) => pid === 9576, () => undefined, () => { identityReads += 1; return 'linux:x:1'; });
+  const window = createFileSessionLocks({ fs: fsp, lockDir: dir, hostPid: 2, pollMs: 5, isAlive, processStartTime: () => undefined });
+  writeFileSync(join(dir, 's1.lock'), JSON.stringify({ sessionId: 's1', cliPid: null, hostPid: 9576, startedAt: null, token: 'legacy', output: null }));
+  const waiting = track(window.acquire('s1', { timeoutMs: 60_000 }));
+  await tick(40);
+  assert.equal(waiting.state(), 'pending', 'a legacy lock whose host pid is present is honoured (bare probe)');
+  assert.equal(identityReads, 0, 'no identity is consulted for a legacy record');
+  // the bare probe then reports the host gone: the stale legacy lock is replaced as before
+  rmSync(join(dir, 's1.lock'));
+  writeFileSync(join(dir, 's1.lock'), JSON.stringify({ sessionId: 's1', cliPid: null, hostPid: 4242, startedAt: null, token: 'legacy2', output: null }));
+  await waitFor(() => waiting.state() === 'granted');
+  (waiting.value() as SessionLease).release();
 });

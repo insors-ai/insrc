@@ -1,0 +1,2870 @@
+{
+  "at": "2026-12-12T14:12:50.810Z",
+  "node": "v22.22.1",
+  "reference": {
+    "os": "linux",
+    "release": "7.0.0-48-generic",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+    "logicalCpus": 32,
+    "ramBytes": 65501913088,
+    "vscode": "1.149.0\nfd90a6deb021003d28f232fd2199a70348aa3d28\nx64"
+  },
+  "sources": {
+    "src/shared/chat-qa.ts": "66c066b8048a03a61db6b05ee2c22909ff4e529357da2aba660c2d86b70c1cfa",
+    "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+    "src/shared/chat-qa-state.ts": "8f4e7f68483ee0a64fabddc28cb6844c58ba4880f14a6d1c4421d55231ec7579",
+    "src/shared/chat-qa-validation.ts": "e0fe5ae67e8cd44f338ae265ef89ff82e2dd407db7df8a9c3a581a455d426843",
+    "vscode-plugin/src/chat/qa-widget-protocol.ts": "c1538a3b51ec5303c92a3c6540d2091ba95e6ad04478fff942b3a533315b2514",
+    "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+    "vscode-plugin/src/chat/qa-widget-renderer.ts": "c717b2608a54cace7651945667a4249739882f391b630b15b0c45abc8ae65ca3",
+    "vscode-plugin/src/chat/qa-widget-client.ts": "3c2a26dcdbdff66b985ab06f06dad6dc2c95def5be594652d5a5875e9adbfd52",
+    "vscode-plugin/src/chat/chat-panel.ts": "baff6ad9745b93d0203ba301a2c207842f8634cafa726e0183073e138c628916",
+    "vscode-plugin/src/chat/render-registry.ts": "d284180443a6cac8dd4237e8c880f438265165edeadaca407f0807a972679ace",
+    "vscode-plugin/src/chat/protocol.ts": "b2ae7b9c31b32b539f82108b892be79d04bd5c1ff3f5367a0863ca7a6b4dfe5e",
+    "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts": "2f50bde3c1d4fa5fcbe805adb398f55e416a173bdc650a99dcf6fede46a136ec",
+    "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts": "d10b62eb825d574d796eff36a81c6bd080c2707d4c4e0bfdbb6a6db36ddcfc23",
+    "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts": "c937882f15a684422ecd1081c246b6164c0d5c0aa4c3673f3eab9e97c0112e2f",
+    "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts": "013d3a4e2e9905c19981c240d69e2526bc2f4a9b2ca19f979abd0343bd7b820a",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts": "cb72607d293a3b6b304c29382012a8f0d8fb8a8e7d57d809a31d32a321edb724",
+    "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts": "0d556f712d67a1204b8014e83b4c2be2e2f17861b2202be9f706b80fed05488a",
+    "vscode-plugin/src/chat/__tests__/qa-widget-dom-fixture.ts": "cdc01d6c534a74bc32218cbe5e81f5ebc5c4366e043d2de1353363b671ec75a4",
+    "vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts": "61e83c54df5223120786db622f5d382e0456145633e382683cbb7c366f0f82b9",
+    "vscode-plugin/src/chat/__tests__/qa-widget-evidence.ts": "c21a9473dc88dafb82c80610a641b4c3fb7b399ce31ac6364d3d8cb8479fed02"
+  },
+  "result": "pass",
+  "browser": "Google Chrome 158.0.8127.107",
+  "requestBytes": 262144,
+  "questions": 32,
+  "optionsPerChoice": 32,
+  "warmup": {
+    "edits": 10,
+    "tabs": 2
+  },
+  "definition": "Trusted native input/click capture to the second real requestAnimationFrame after the event; port mutation start to the matching browser-received qa-ack using same-machine epoch-aligned performance clocks.",
+  "percentile": "nearest rank: sorted[ceil(0.95*n)-1]",
+  "budgetsMs": {
+    "inputPaint": 100,
+    "tabPaint": 150,
+    "mutationToAck": 500
+  },
+  "p95Ms": {
+    "inputPaint": 30.700000047683716,
+    "tabPaint": 34,
+    "mutationToAck": 33.028076171875
+  },
+  "raw": {
+    "inputs": [
+      {
+        "ms": 27.69999998807907,
+        "frame1": 916.7,
+        "frame2": 933.3,
+        "trusted": true
+      },
+      {
+        "ms": 19.30000001192093,
+        "frame1": 966.7,
+        "frame2": 983.4,
+        "trusted": true
+      },
+      {
+        "ms": 30.700000047683716,
+        "frame1": 1033.4,
+        "frame2": 1050,
+        "trusted": true
+      },
+      {
+        "ms": 18.599999964237213,
+        "frame1": 1083.332,
+        "frame2": 1100,
+        "trusted": true
+      },
+      {
+        "ms": 19.600000023841858,
+        "frame1": 1133.332,
+        "frame2": 1150,
+        "trusted": true
+      },
+      {
+        "ms": 19.19999998807907,
+        "frame1": 1183.4,
+        "frame2": 1200.1,
+        "trusted": true
+      },
+      {
+        "ms": 17.600000023841858,
+        "frame1": 1233.432,
+        "frame2": 1250,
+        "trusted": true
+      },
+      {
+        "ms": 17.80000001192093,
+        "frame1": 1300.066,
+        "frame2": 1316.7,
+        "trusted": true
+      },
+      {
+        "ms": 20.100000023841858,
+        "frame1": 1366.7,
+        "frame2": 1383.4,
+        "trusted": true
+      },
+      {
+        "ms": 18.5,
+        "frame1": 1416.732,
+        "frame2": 1433.3,
+        "trusted": true
+      },
+      {
+        "ms": 17.900000035762787,
+        "frame1": 1466.7,
+        "frame2": 1483.3,
+        "trusted": true
+      },
+      {
+        "ms": 22.200000047683716,
+        "frame1": 1533.366,
+        "frame2": 1550,
+        "trusted": true
+      },
+      {
+        "ms": 18.900000035762787,
+        "frame1": 1583.332,
+        "frame2": 1599.9,
+        "trusted": true
+      },
+      {
+        "ms": 19.700000047683716,
+        "frame1": 1633.3,
+        "frame2": 1650,
+        "trusted": true
+      },
+      {
+        "ms": 19.400000035762787,
+        "frame1": 1683.332,
+        "frame2": 1700,
+        "trusted": true
+      },
+      {
+        "ms": 19.700000047683716,
+        "frame1": 1733.332,
+        "frame2": 1750,
+        "trusted": true
+      },
+      {
+        "ms": 21.700000047683716,
+        "frame1": 1783.332,
+        "frame2": 1800,
+        "trusted": true
+      },
+      {
+        "ms": 17.600000023841858,
+        "frame1": 1833.332,
+        "frame2": 1850,
+        "trusted": true
+      },
+      {
+        "ms": 18.299999952316284,
+        "frame1": 1900,
+        "frame2": 1916.7,
+        "trusted": true
+      },
+      {
+        "ms": 20.5,
+        "frame1": 1950.032,
+        "frame2": 1966.6,
+        "trusted": true
+      },
+      {
+        "ms": 30.399999976158142,
+        "frame1": 2016.7,
+        "frame2": 2033.3,
+        "trusted": true
+      },
+      {
+        "ms": 16.19999998807907,
+        "frame1": 2066.7,
+        "frame2": 2083.3,
+        "trusted": true
+      },
+      {
+        "ms": 27.100000023841858,
+        "frame1": 2150,
+        "frame2": 2166.6,
+        "trusted": true
+      },
+      {
+        "ms": 18.399999976158142,
+        "frame1": 2199.932,
+        "frame2": 2216.6,
+        "trusted": true
+      },
+      {
+        "ms": 20.30000001192093,
+        "frame1": 2250,
+        "frame2": 2266.6,
+        "trusted": true
+      },
+      {
+        "ms": 19,
+        "frame1": 2300,
+        "frame2": 2316.6,
+        "trusted": true
+      },
+      {
+        "ms": 20.100000023841858,
+        "frame1": 2349.932,
+        "frame2": 2366.6,
+        "trusted": true
+      },
+      {
+        "ms": 18.700000047683716,
+        "frame1": 2399.932,
+        "frame2": 2416.6,
+        "trusted": true
+      },
+      {
+        "ms": 25.399999976158142,
+        "frame1": 2466.6,
+        "frame2": 2483.3,
+        "trusted": true
+      },
+      {
+        "ms": 27.399999976158142,
+        "frame1": 2533.3,
+        "frame2": 2550,
+        "trusted": true
+      },
+      {
+        "ms": 28.19999998807907,
+        "frame1": 2600,
+        "frame2": 2616.6,
+        "trusted": true
+      },
+      {
+        "ms": 17.600000023841858,
+        "frame1": 2649.932,
+        "frame2": 2666.7,
+        "trusted": true
+      },
+      {
+        "ms": 18,
+        "frame1": 2716.7,
+        "frame2": 2733.3,
+        "trusted": true
+      },
+      {
+        "ms": 22.5,
+        "frame1": 2766.632,
+        "frame2": 2783.3,
+        "trusted": true
+      },
+      {
+        "ms": 19.799999952316284,
+        "frame1": 2816.632,
+        "frame2": 2833.3,
+        "trusted": true
+      },
+      {
+        "ms": 20.19999998807907,
+        "frame1": 2866.632,
+        "frame2": 2883.3,
+        "trusted": true
+      },
+      {
+        "ms": 22.5,
+        "frame1": 2916.632,
+        "frame2": 2933.2,
+        "trusted": true
+      },
+      {
+        "ms": 19.5,
+        "frame1": 2966.6,
+        "frame2": 2983.2,
+        "trusted": true
+      },
+      {
+        "ms": 17.5,
+        "frame1": 3016.6,
+        "frame2": 3033.2,
+        "trusted": true
+      },
+      {
+        "ms": 25.30000001192093,
+        "frame1": 3100,
+        "frame2": 3116.6,
+        "trusted": true
+      },
+      {
+        "ms": 15.700000047683716,
+        "frame1": 3150,
+        "frame2": 3166.6,
+        "trusted": true
+      },
+      {
+        "ms": 27.700000047683716,
+        "frame1": 3233.3,
+        "frame2": 3249.9,
+        "trusted": true
+      },
+      {
+        "ms": 16.5,
+        "frame1": 3283.3,
+        "frame2": 3299.9,
+        "trusted": true
+      },
+      {
+        "ms": 23.900000035762787,
+        "frame1": 3349.9,
+        "frame2": 3366.6,
+        "trusted": true
+      },
+      {
+        "ms": 18.900000035762787,
+        "frame1": 3399.932,
+        "frame2": 3416.5,
+        "trusted": true
+      },
+      {
+        "ms": 18.399999976158142,
+        "frame1": 3449.9,
+        "frame2": 3466.6,
+        "trusted": true
+      },
+      {
+        "ms": 15.300000011920929,
+        "frame1": 3499.932,
+        "frame2": 3516.6,
+        "trusted": true
+      },
+      {
+        "ms": 17.69999998807907,
+        "frame1": 3566.598,
+        "frame2": 3583.3,
+        "trusted": true
+      },
+      {
+        "ms": 21.400000035762787,
+        "frame1": 3649.966,
+        "frame2": 3666.6,
+        "trusted": true
+      },
+      {
+        "ms": 29.899999976158142,
+        "frame1": 3716.6,
+        "frame2": 3733.2,
+        "trusted": true
+      },
+      {
+        "ms": 17.799999952316284,
+        "frame1": 3766.6,
+        "frame2": 3783.2,
+        "trusted": true
+      },
+      {
+        "ms": 22.099999964237213,
+        "frame1": 3833.266,
+        "frame2": 3849.9,
+        "trusted": true
+      },
+      {
+        "ms": 17.299999952316284,
+        "frame1": 3883.232,
+        "frame2": 3899.9,
+        "trusted": true
+      },
+      {
+        "ms": 21.400000035762787,
+        "frame1": 3949.966,
+        "frame2": 3966.5,
+        "trusted": true
+      },
+      {
+        "ms": 19.899999976158142,
+        "frame1": 3999.9,
+        "frame2": 4016.6,
+        "trusted": true
+      },
+      {
+        "ms": 18.899999976158142,
+        "frame1": 4049.932,
+        "frame2": 4066.6,
+        "trusted": true
+      },
+      {
+        "ms": 17.399999976158142,
+        "frame1": 4099.932,
+        "frame2": 4116.6,
+        "trusted": true
+      },
+      {
+        "ms": 31.400000035762787,
+        "frame1": 4183.266,
+        "frame2": 4199.9,
+        "trusted": true
+      },
+      {
+        "ms": 25.19999998807907,
+        "frame1": 4249.9,
+        "frame2": 4266.5,
+        "trusted": true
+      },
+      {
+        "ms": 17.399999976158142,
+        "frame1": 4299.832,
+        "frame2": 4316.5,
+        "trusted": true
+      },
+      {
+        "ms": 17.5,
+        "frame1": 4366.566,
+        "frame2": 4383.3,
+        "trusted": true
+      },
+      {
+        "ms": 19.69999998807907,
+        "frame1": 4433.298,
+        "frame2": 4449.8,
+        "trusted": true
+      },
+      {
+        "ms": 18.399999976158142,
+        "frame1": 4483.2,
+        "frame2": 4499.9,
+        "trusted": true
+      },
+      {
+        "ms": 21.399999976158142,
+        "frame1": 4533.232,
+        "frame2": 4549.9,
+        "trusted": true
+      },
+      {
+        "ms": 19,
+        "frame1": 4583.232,
+        "frame2": 4599.8,
+        "trusted": true
+      },
+      {
+        "ms": 18.399999976158142,
+        "frame1": 4633.2,
+        "frame2": 4649.9,
+        "trusted": true
+      },
+      {
+        "ms": 29.30000001192093,
+        "frame1": 4699.9,
+        "frame2": 4716.5,
+        "trusted": true
+      },
+      {
+        "ms": 31.19999998807907,
+        "frame1": 4766.566,
+        "frame2": 4783.2,
+        "trusted": true
+      },
+      {
+        "ms": 29.30000001192093,
+        "frame1": 4833.2,
+        "frame2": 4849.9,
+        "trusted": true
+      },
+      {
+        "ms": 25.69999998807907,
+        "frame1": 4899.898,
+        "frame2": 4916.5,
+        "trusted": true
+      },
+      {
+        "ms": 18.80000001192093,
+        "frame1": 4949.9,
+        "frame2": 4966.5,
+        "trusted": true
+      },
+      {
+        "ms": 20.80000001192093,
+        "frame1": 4999.9,
+        "frame2": 5016.5,
+        "trusted": true
+      },
+      {
+        "ms": 18.5,
+        "frame1": 5049.9,
+        "frame2": 5066.5,
+        "trusted": true
+      },
+      {
+        "ms": 21.80000001192093,
+        "frame1": 5099.832,
+        "frame2": 5116.5,
+        "trusted": true
+      },
+      {
+        "ms": 29.599999964237213,
+        "frame1": 5166.6,
+        "frame2": 5183.2,
+        "trusted": true
+      },
+      {
+        "ms": 18.69999998807907,
+        "frame1": 5216.532,
+        "frame2": 5233.2,
+        "trusted": true
+      },
+      {
+        "ms": 20.5,
+        "frame1": 5266.532,
+        "frame2": 5283.1,
+        "trusted": true
+      },
+      {
+        "ms": 18,
+        "frame1": 5316.5,
+        "frame2": 5333.2,
+        "trusted": true
+      },
+      {
+        "ms": 21.299999952316284,
+        "frame1": 5366.532,
+        "frame2": 5383.2,
+        "trusted": true
+      },
+      {
+        "ms": 17.69999998807907,
+        "frame1": 5416.532,
+        "frame2": 5433.2,
+        "trusted": true
+      },
+      {
+        "ms": 18.200000047683716,
+        "frame1": 5483.2,
+        "frame2": 5499.8,
+        "trusted": true
+      },
+      {
+        "ms": 19.599999964237213,
+        "frame1": 5533.2,
+        "frame2": 5549.8,
+        "trusted": true
+      },
+      {
+        "ms": 19.400000035762787,
+        "frame1": 5583.132,
+        "frame2": 5599.8,
+        "trusted": true
+      },
+      {
+        "ms": 21.099999964237213,
+        "frame1": 5633.2,
+        "frame2": 5649.8,
+        "trusted": true
+      },
+      {
+        "ms": 18.69999998807907,
+        "frame1": 5683.132,
+        "frame2": 5699.8,
+        "trusted": true
+      },
+      {
+        "ms": 18.200000047683716,
+        "frame1": 5733.2,
+        "frame2": 5749.9,
+        "trusted": true
+      },
+      {
+        "ms": 20.5,
+        "frame1": 5783.232,
+        "frame2": 5799.8,
+        "trusted": true
+      },
+      {
+        "ms": 17.599999964237213,
+        "frame1": 5833.2,
+        "frame2": 5849.8,
+        "trusted": true
+      },
+      {
+        "ms": 21.399999976158142,
+        "frame1": 5899.8,
+        "frame2": 5916.4,
+        "trusted": true
+      },
+      {
+        "ms": 30.900000035762787,
+        "frame1": 5966.5,
+        "frame2": 5983.2,
+        "trusted": true
+      },
+      {
+        "ms": 31.69999998807907,
+        "frame1": 6033.198,
+        "frame2": 6049.9,
+        "trusted": true
+      },
+      {
+        "ms": 30.5,
+        "frame1": 6099.898,
+        "frame2": 6116.4,
+        "trusted": true
+      },
+      {
+        "ms": 17.600000023841858,
+        "frame1": 6149.8,
+        "frame2": 6166.4,
+        "trusted": true
+      },
+      {
+        "ms": 25,
+        "frame1": 6233.166,
+        "frame2": 6249.8,
+        "trusted": true
+      },
+      {
+        "ms": 31.5,
+        "frame1": 6299.8,
+        "frame2": 6316.5,
+        "trusted": true
+      },
+      {
+        "ms": 18.100000023841858,
+        "frame1": 6349.832,
+        "frame2": 6366.5,
+        "trusted": true
+      },
+      {
+        "ms": 19.299999952316284,
+        "frame1": 6416.498,
+        "frame2": 6433.2,
+        "trusted": true
+      },
+      {
+        "ms": 18.69999998807907,
+        "frame1": 6466.532,
+        "frame2": 6483.2,
+        "trusted": true
+      },
+      {
+        "ms": 21.5,
+        "frame1": 6516.532,
+        "frame2": 6533.2,
+        "trusted": true
+      },
+      {
+        "ms": 19,
+        "frame1": 6566.532,
+        "frame2": 6583.1,
+        "trusted": true
+      }
+    ],
+    "tabs": [
+      {
+        "ms": 19,
+        "frame1": 6616.5,
+        "frame2": 6633.1,
+        "trusted": true
+      },
+      {
+        "ms": 19.80000001192093,
+        "frame1": 6683.1,
+        "frame2": 6699.7,
+        "trusted": true
+      },
+      {
+        "ms": 18.100000023841858,
+        "frame1": 6749.8,
+        "frame2": 6766.5,
+        "trusted": true
+      },
+      {
+        "ms": 19.700000047683716,
+        "frame1": 6816.498,
+        "frame2": 6833.1,
+        "trusted": true
+      },
+      {
+        "ms": 19.69999998807907,
+        "frame1": 6883.166,
+        "frame2": 6899.7,
+        "trusted": true
+      },
+      {
+        "ms": 34.39999997615814,
+        "frame1": 6966.5,
+        "frame2": 6983.1,
+        "trusted": true
+      },
+      {
+        "ms": 30.600000023841858,
+        "frame1": 7033.1,
+        "frame2": 7049.7,
+        "trusted": true
+      },
+      {
+        "ms": 20.5,
+        "frame1": 7083.1,
+        "frame2": 7099.8,
+        "trusted": true
+      },
+      {
+        "ms": 19.19999998807907,
+        "frame1": 7133.132,
+        "frame2": 7149.8,
+        "trusted": true
+      },
+      {
+        "ms": 34.19999998807907,
+        "frame1": 7216.466,
+        "frame2": 7233.1,
+        "trusted": true
+      },
+      {
+        "ms": 18,
+        "frame1": 7266.5,
+        "frame2": 7283.1,
+        "trusted": true
+      },
+      {
+        "ms": 34,
+        "frame1": 7349.766,
+        "frame2": 7366.4,
+        "trusted": true
+      },
+      {
+        "ms": 20.799999952316284,
+        "frame1": 7399.8,
+        "frame2": 7416.4,
+        "trusted": true
+      },
+      {
+        "ms": 20,
+        "frame1": 7449.8,
+        "frame2": 7466.5,
+        "trusted": true
+      },
+      {
+        "ms": 29.200000047683716,
+        "frame1": 7533.164,
+        "frame2": 7549.7,
+        "trusted": true
+      },
+      {
+        "ms": 19.5,
+        "frame1": 7583.1,
+        "frame2": 7599.8,
+        "trusted": true
+      },
+      {
+        "ms": 19.400000035762787,
+        "frame1": 7649.8,
+        "frame2": 7666.4,
+        "trusted": true
+      },
+      {
+        "ms": 21.899999976158142,
+        "frame1": 7716.4,
+        "frame2": 7733,
+        "trusted": true
+      },
+      {
+        "ms": 18.899999976158142,
+        "frame1": 7766.5,
+        "frame2": 7783,
+        "trusted": true
+      },
+      {
+        "ms": 33.5,
+        "frame1": 7849.732,
+        "frame2": 7866.4,
+        "trusted": true
+      },
+      {
+        "ms": 23.400000035762787,
+        "frame1": 7916.4,
+        "frame2": 7933,
+        "trusted": true
+      },
+      {
+        "ms": 17.900000035762787,
+        "frame1": 7966.4,
+        "frame2": 7983,
+        "trusted": true
+      },
+      {
+        "ms": 20.19999998807907,
+        "frame1": 8033.1,
+        "frame2": 8049.8,
+        "trusted": true
+      },
+      {
+        "ms": 19,
+        "frame1": 8083.132,
+        "frame2": 8099.7,
+        "trusted": true
+      },
+      {
+        "ms": 32.30000001192093,
+        "frame1": 8166.4,
+        "frame2": 8183,
+        "trusted": true
+      },
+      {
+        "ms": 20.19999998807907,
+        "frame1": 8216.4,
+        "frame2": 8233,
+        "trusted": true
+      },
+      {
+        "ms": 18.30000001192093,
+        "frame1": 8266.4,
+        "frame2": 8283.1,
+        "trusted": true
+      },
+      {
+        "ms": 20.400000035762787,
+        "frame1": 8333.098,
+        "frame2": 8349.7,
+        "trusted": true
+      },
+      {
+        "ms": 33.5,
+        "frame1": 8399.766,
+        "frame2": 8416.4,
+        "trusted": true
+      },
+      {
+        "ms": 24.599999964237213,
+        "frame1": 8466.4,
+        "frame2": 8483,
+        "trusted": true
+      },
+      {
+        "ms": 26.19999998807907,
+        "frame1": 8533.1,
+        "frame2": 8549.7,
+        "trusted": true
+      },
+      {
+        "ms": 18.099999964237213,
+        "frame1": 8583.032,
+        "frame2": 8599.7,
+        "trusted": true
+      },
+      {
+        "ms": 19.900000035762787,
+        "frame1": 8649.7,
+        "frame2": 8666.4,
+        "trusted": true
+      },
+      {
+        "ms": 25.80000001192093,
+        "frame1": 8733.066,
+        "frame2": 8749.7,
+        "trusted": true
+      },
+      {
+        "ms": 25,
+        "frame1": 8799.7,
+        "frame2": 8816.4,
+        "trusted": true
+      },
+      {
+        "ms": 24.899999976158142,
+        "frame1": 8866.398,
+        "frame2": 8883,
+        "trusted": true
+      },
+      {
+        "ms": 18.100000023841858,
+        "frame1": 8916.332,
+        "frame2": 8933,
+        "trusted": true
+      },
+      {
+        "ms": 22.400000035762787,
+        "frame1": 8983,
+        "frame2": 8999.7,
+        "trusted": true
+      },
+      {
+        "ms": 27.900000035762787,
+        "frame1": 9049.7,
+        "frame2": 9066.4,
+        "trusted": true
+      },
+      {
+        "ms": 17.700000047683716,
+        "frame1": 9099.732,
+        "frame2": 9116.4,
+        "trusted": true
+      }
+    ],
+    "acks": [
+      {
+        "editId": "ff9ccb5b-6769-461f-9398-67c047e1b4d3",
+        "receivedEpoch": 1797084762607.3
+      },
+      {
+        "editId": "66af40b7-f5f1-44a6-807c-f43480de5ea6",
+        "receivedEpoch": 1797084762661.4001
+      },
+      {
+        "editId": "c4430269-0c68-46f3-8fef-cf39453ef020",
+        "receivedEpoch": 1797084762724.6
+      },
+      {
+        "editId": "9a1ce0ec-9c34-4659-af6e-cb500d93e3f4",
+        "receivedEpoch": 1797084762773.6
+      },
+      {
+        "editId": "acd658e7-560b-4dc6-a5c5-683892d4d4bd",
+        "receivedEpoch": 1797084762824
+      },
+      {
+        "editId": "b57bbd0d-5bfe-49e0-acc9-e66d908d141d",
+        "receivedEpoch": 1797084762875.7
+      },
+      {
+        "editId": "73c89f5e-bbf4-497b-8d54-a39ae6d9c67a",
+        "receivedEpoch": 1797084762925.3
+      },
+      {
+        "editId": "3846503c-2040-465d-909e-f410f93c3cd5",
+        "receivedEpoch": 1797084762989.9001
+      },
+      {
+        "editId": "c8d1b487-de29-455b-bd60-a407d32afb20",
+        "receivedEpoch": 1797084763058.1
+      },
+      {
+        "editId": "9362ea7c-e03a-4112-b454-fe802893204d",
+        "receivedEpoch": 1797084763108.3
+      },
+      {
+        "editId": "9715d4c3-1c83-4260-bea4-3113e6c9ac84",
+        "receivedEpoch": 1797084763155.5
+      },
+      {
+        "editId": "80d6752c-84ee-40db-84fb-8a779367372a",
+        "receivedEpoch": 1797084763224.2
+      },
+      {
+        "editId": "5611aea4-183e-41ab-b3db-c34d371dbf62",
+        "receivedEpoch": 1797084763273.5
+      },
+      {
+        "editId": "6e287bd3-01ac-4244-8cf6-db4859da8000",
+        "receivedEpoch": 1797084763323.7
+      },
+      {
+        "editId": "e244737f-4e2a-48df-8210-0bcd3fa96dec",
+        "receivedEpoch": 1797084763373.5
+      },
+      {
+        "editId": "e5a80b00-d92f-474a-8aa4-9716958d4731",
+        "receivedEpoch": 1797084763421.3
+      },
+      {
+        "editId": "120e44fb-a7ec-4f71-b005-be24a081f81d",
+        "receivedEpoch": 1797084763475.5
+      },
+      {
+        "editId": "fcf90bf0-b697-4af3-a2ad-a72c44ad1b34",
+        "receivedEpoch": 1797084763525
+      },
+      {
+        "editId": "0521e2e2-41b2-4320-b99c-58808a14f9f7",
+        "receivedEpoch": 1797084763589.2
+      },
+      {
+        "editId": "fba38034-3069-4c40-9b0f-17ca7f028838",
+        "receivedEpoch": 1797084763646.2
+      },
+      {
+        "editId": "b5278bc6-81ee-43e6-b508-4ab8c765339e",
+        "receivedEpoch": 1797084763709.1
+      },
+      {
+        "editId": "86d61789-6535-42c3-9111-b2267f98034b",
+        "receivedEpoch": 1797084763767.7
+      },
+      {
+        "editId": "13a030e4-7be5-424f-9d7c-a26bc0406931",
+        "receivedEpoch": 1797084763841.4001
+      },
+      {
+        "editId": "5a1348ee-f89f-4d85-948c-ef070ac71191",
+        "receivedEpoch": 1797084763889.3
+      },
+      {
+        "editId": "8439442c-dde2-4d1d-b3ea-3e86f33c51ac",
+        "receivedEpoch": 1797084763940.9001
+      },
+      {
+        "editId": "55719979-92cd-44c6-a647-bf4b25e35bc8",
+        "receivedEpoch": 1797084763989.7
+      },
+      {
+        "editId": "6cfcfe44-5597-4f7f-9252-2ce6373cacfd",
+        "receivedEpoch": 1797084764041
+      },
+      {
+        "editId": "7665aa50-7ff4-4e84-919f-851c3fe44842",
+        "receivedEpoch": 1797084764101.1
+      },
+      {
+        "editId": "6041d729-b4a6-4ffe-a83b-70893735c0df",
+        "receivedEpoch": 1797084764165.4001
+      },
+      {
+        "editId": "9dac3138-0b8b-4952-80e0-1d8e12730fa7",
+        "receivedEpoch": 1797084764231.4001
+      },
+      {
+        "editId": "869e8bcf-32cf-4372-a849-0962b53f313b",
+        "receivedEpoch": 1797084764289.5
+      },
+      {
+        "editId": "ebb7d26a-0af0-43cc-9b1b-b428494f4600",
+        "receivedEpoch": 1797084764342.7
+      },
+      {
+        "editId": "d4dd990f-bc91-4351-9511-54f48905c18d",
+        "receivedEpoch": 1797084764403.9001
+      },
+      {
+        "editId": "89974a8e-cbbe-4041-bd55-3d8fff27a284",
+        "receivedEpoch": 1797084764456.7
+      },
+      {
+        "editId": "949d97dd-f50b-431d-a3f2-a25b0ae706c5",
+        "receivedEpoch": 1797084764506.4001
+      },
+      {
+        "editId": "b69cb6e6-6d90-41a4-b4e7-4d801d59a4f7",
+        "receivedEpoch": 1797084764554.2
+      },
+      {
+        "editId": "2715b059-3b07-4347-8615-c4232de44129",
+        "receivedEpoch": 1797084764606.9001
+      },
+      {
+        "editId": "59de0499-a546-44cf-8ce9-9bf7034e857a",
+        "receivedEpoch": 1797084764658.8
+      },
+      {
+        "editId": "65038b71-4310-4172-b7e1-b5955d5146bf",
+        "receivedEpoch": 1797084764722.1
+      },
+      {
+        "editId": "9aff17c2-be38-4f79-b66b-9181a91fee94",
+        "receivedEpoch": 1797084764794.3
+      },
+      {
+        "editId": "cda9368c-bb15-470d-bf16-4da5ee60c9a3",
+        "receivedEpoch": 1797084764848.9001
+      },
+      {
+        "editId": "fa996522-5784-4bd1-a7ce-fa3f998d5481",
+        "receivedEpoch": 1797084764926.4001
+      },
+      {
+        "editId": "1519ebc2-35d0-4254-b1e5-5016836e0977",
+        "receivedEpoch": 1797084764970.5
+      },
+      {
+        "editId": "cae80876-104e-4660-b835-67f7094fac1b",
+        "receivedEpoch": 1797084765040.9001
+      },
+      {
+        "editId": "1e899de3-5a72-4ebb-9ffd-68ecee904d8e",
+        "receivedEpoch": 1797084765091.6
+      },
+      {
+        "editId": "9e1c724a-1f50-4228-9734-ca511b4158a1",
+        "receivedEpoch": 1797084765144.2
+      },
+      {
+        "editId": "de8c70fa-09ad-4aea-84a4-98447164787d",
+        "receivedEpoch": 1797084765193.1
+      },
+      {
+        "editId": "56d4e11b-ee04-4308-8092-210a2a70b42a",
+        "receivedEpoch": 1797084765274.9001
+      },
+      {
+        "editId": "ec95d837-d254-40d4-9e89-7c077e5064e1",
+        "receivedEpoch": 1797084765346.6
+      },
+      {
+        "editId": "f9ee1dea-4d43-420c-8594-0ab202146586",
+        "receivedEpoch": 1797084765408.7
+      },
+      {
+        "editId": "fb9f14e9-4377-4c70-8660-b69449824149",
+        "receivedEpoch": 1797084765455.5
+      },
+      {
+        "editId": "ad8d4221-30b1-4bfc-8a60-62068bc888dc",
+        "receivedEpoch": 1797084765525.6
+      },
+      {
+        "editId": "49ad716c-2688-4546-8b9c-cceda1ec9cd7",
+        "receivedEpoch": 1797084765572
+      },
+      {
+        "editId": "b1c93add-54c5-4483-a983-297bc1c20105",
+        "receivedEpoch": 1797084765640.2
+      },
+      {
+        "editId": "1503522d-6886-4edc-978d-96f4cf978c55",
+        "receivedEpoch": 1797084765691
+      },
+      {
+        "editId": "322880c4-f544-4c25-8a73-03420e8769c9",
+        "receivedEpoch": 1797084765739.8
+      },
+      {
+        "editId": "93c51b8f-ada7-407e-b309-8e31ce75aa07",
+        "receivedEpoch": 1797084765796.1
+      },
+      {
+        "editId": "d296caec-77b2-44a9-9e11-0994386bf655",
+        "receivedEpoch": 1797084765884.5
+      },
+      {
+        "editId": "29ff3de0-e774-4b59-89c9-ec73be805807",
+        "receivedEpoch": 1797084765942.3
+      },
+      {
+        "editId": "2dedbe77-8317-44f6-b987-04075a3cba3c",
+        "receivedEpoch": 1797084765993.7
+      },
+      {
+        "editId": "6634c762-e9f8-4cc9-9ea6-f8b1a341fa5e",
+        "receivedEpoch": 1797084766056.8
+      },
+      {
+        "editId": "f9475c9d-94e8-4953-8432-14ca14376453",
+        "receivedEpoch": 1797084766124.9001
+      },
+      {
+        "editId": "6489d7a6-e5ab-45e1-8a98-bd4068310ea2",
+        "receivedEpoch": 1797084766171.9001
+      },
+      {
+        "editId": "c614a95d-3b4c-4f1a-bbd0-62dbf8015e07",
+        "receivedEpoch": 1797084766224.2
+      },
+      {
+        "editId": "1c6964c9-b6f4-4b04-b5f4-927a0256d929",
+        "receivedEpoch": 1797084766275.1
+      },
+      {
+        "editId": "eed5cd46-097b-46ab-a6f6-0372ed76e00e",
+        "receivedEpoch": 1797084766330.6
+      },
+      {
+        "editId": "c42897a2-a87e-45a6-9f59-26af00b7f90d",
+        "receivedEpoch": 1797084766395.5
+      },
+      {
+        "editId": "e346ac02-8671-49e9-9d80-f5379a3f07fa",
+        "receivedEpoch": 1797084766464
+      },
+      {
+        "editId": "d7ebb20a-22c7-46d6-a96e-399f8bc63ed1",
+        "receivedEpoch": 1797084766534.2
+      },
+      {
+        "editId": "17984567-5d99-4f90-a495-510dc0264ead",
+        "receivedEpoch": 1797084766591.2
+      },
+      {
+        "editId": "a509e316-eb68-4897-b252-a96ee0856d3a",
+        "receivedEpoch": 1797084766639.1
+      },
+      {
+        "editId": "d3904f6b-3437-4b35-b562-ac7630c2ba5d",
+        "receivedEpoch": 1797084766691.3
+      },
+      {
+        "editId": "65e46dde-92cc-4b89-89ca-db64fff8fcaf",
+        "receivedEpoch": 1797084766738.1
+      },
+      {
+        "editId": "c7f44b46-20bd-458f-9182-63e1e2c85ef5",
+        "receivedEpoch": 1797084766796.9001
+      },
+      {
+        "editId": "de2cb6b6-73af-4e5b-9f90-817f6f9cc84b",
+        "receivedEpoch": 1797084766858.1
+      },
+      {
+        "editId": "68fc14fc-3336-437c-b975-c79be57eae6a",
+        "receivedEpoch": 1797084766905.8
+      },
+      {
+        "editId": "a1660bcb-9aec-454b-bad3-d5b52926e3fc",
+        "receivedEpoch": 1797084766958.5
+      },
+      {
+        "editId": "71fddacb-c8fd-47d5-8249-ae7d68591c45",
+        "receivedEpoch": 1797084767005.3
+      },
+      {
+        "editId": "dcc0adde-2204-4ee9-b095-2c3bb329191d",
+        "receivedEpoch": 1797084767058.8
+      },
+      {
+        "editId": "63b07d09-a622-4bf1-8328-a9d63bc98bab",
+        "receivedEpoch": 1797084767109.3
+      },
+      {
+        "editId": "1d0792f8-3c63-4ccf-b54a-abc74f7ce26c",
+        "receivedEpoch": 1797084767173.4001
+      },
+      {
+        "editId": "5d2e2b12-7566-4e80-a3db-4eb2409f6f78",
+        "receivedEpoch": 1797084767223.8
+      },
+      {
+        "editId": "e4fbbd92-2215-4eed-98e1-dfdc1fd879e1",
+        "receivedEpoch": 1797084767272.2
+      },
+      {
+        "editId": "9815edba-fef4-40f2-8304-25fc80a9f4ef",
+        "receivedEpoch": 1797084767324.5
+      },
+      {
+        "editId": "c88ec897-7fae-4a96-b0c2-0ce949a2e9d6",
+        "receivedEpoch": 1797084767375
+      },
+      {
+        "editId": "ac4aa8aa-d3a1-480a-b75b-f4ab6d6dd10a",
+        "receivedEpoch": 1797084767422.7
+      },
+      {
+        "editId": "2704f8b2-88fb-4e9c-9101-526079e49df2",
+        "receivedEpoch": 1797084767475.4001
+      },
+      {
+        "editId": "528793a0-cae6-4ae7-b618-8523e2e914ed",
+        "receivedEpoch": 1797084767522.1
+      },
+      {
+        "editId": "caafe05e-0130-4b4e-93bc-e03f1a3a0512",
+        "receivedEpoch": 1797084767596.4001
+      },
+      {
+        "editId": "f5f279e2-5012-468d-ace9-01aeaeca9f44",
+        "receivedEpoch": 1797084767662.3
+      },
+      {
+        "editId": "2590e601-2c8a-4bd1-bd23-cf81c5963a86",
+        "receivedEpoch": 1797084767730.4001
+      },
+      {
+        "editId": "5d55ac54-fece-4588-96dd-92da46bddb19",
+        "receivedEpoch": 1797084767792.8
+      },
+      {
+        "editId": "9e944f93-d59f-4b45-9867-96789046807e",
+        "receivedEpoch": 1797084767854.3
+      },
+      {
+        "editId": "0fc2aa23-b9a5-4b86-a1d4-cff4068789d8",
+        "receivedEpoch": 1797084767928.8
+      },
+      {
+        "editId": "e1250591-04eb-4749-9a8c-5cbf937dc715",
+        "receivedEpoch": 1797084767992.2
+      },
+      {
+        "editId": "d8fcfe74-6c76-4dac-afed-3a55fdca4742",
+        "receivedEpoch": 1797084768039.3
+      },
+      {
+        "editId": "a6208814-4f3e-4cc4-8ff9-de4e1873fae1",
+        "receivedEpoch": 1797084768108.4001
+      },
+      {
+        "editId": "0be1aff3-9620-4457-8cb2-77d4967ad3ed",
+        "receivedEpoch": 1797084768155.5
+      },
+      {
+        "editId": "bcf6bc83-fc75-4559-bcd5-794d9f279d6c",
+        "receivedEpoch": 1797084768208.3
+      },
+      {
+        "editId": "57a09ed0-02ce-447f-ac5b-b671ce88223e",
+        "receivedEpoch": 1797084768257.8
+      },
+      {
+        "editId": "452545ae-973a-40a2-b558-0ff6d1c2b500",
+        "receivedEpoch": 1797084768307
+      },
+      {
+        "editId": "7a45aac9-a7f5-4db2-8136-0b8b3c16aaf6",
+        "receivedEpoch": 1797084768375.9001
+      },
+      {
+        "editId": "a5e074ce-8218-424c-bc3c-2612b310e6e6",
+        "receivedEpoch": 1797084768440.9001
+      },
+      {
+        "editId": "9dae0ad3-b737-4ff0-b21b-fd2ed78c7f2e",
+        "receivedEpoch": 1797084768507.5
+      },
+      {
+        "editId": "010b2480-5d9c-4fb0-b7ef-46a38552ed4c",
+        "receivedEpoch": 1797084768576.3
+      },
+      {
+        "editId": "67ad1e80-1c50-4d36-a6dc-94199f880c9b",
+        "receivedEpoch": 1797084768661
+      },
+      {
+        "editId": "d926bac4-7e5a-441b-a271-640b1c9ea8a4",
+        "receivedEpoch": 1797084768723.2
+      },
+      {
+        "editId": "468e4e14-217e-4639-9748-ffa771628482",
+        "receivedEpoch": 1797084768774.1
+      },
+      {
+        "editId": "f3be4596-4d50-4f80-9067-2e4a59fa6c9a",
+        "receivedEpoch": 1797084768825.3
+      },
+      {
+        "editId": "88ee373c-1603-4831-bd88-9d98c06de522",
+        "receivedEpoch": 1797084768908.7
+      },
+      {
+        "editId": "07026c55-d744-48ef-bd7d-8f78af7e653c",
+        "receivedEpoch": 1797084768959.9001
+      },
+      {
+        "editId": "98ae343d-3e77-4cfc-85ef-2c9f08670b66",
+        "receivedEpoch": 1797084769039.2
+      },
+      {
+        "editId": "2aeb7173-b9e9-4170-ae99-d937e530ea14",
+        "receivedEpoch": 1797084769090.3
+      },
+      {
+        "editId": "b39d04d4-fff1-4064-acbb-7bda261e022b",
+        "receivedEpoch": 1797084769147.3
+      },
+      {
+        "editId": "71453c07-7799-48b5-bf90-9609c3ceb573",
+        "receivedEpoch": 1797084769223.6
+      },
+      {
+        "editId": "bb0683c9-9124-465f-8b35-dfcfc490a122",
+        "receivedEpoch": 1797084769274.5
+      },
+      {
+        "editId": "31dae4f7-8ac2-4348-a3e3-97e7d26a3678",
+        "receivedEpoch": 1797084769338.6
+      },
+      {
+        "editId": "8838c401-6047-4b89-8e14-6a504ba92d4f",
+        "receivedEpoch": 1797084769408
+      },
+      {
+        "editId": "4c1368bb-21d2-4486-9552-3e24b469f3c3",
+        "receivedEpoch": 1797084769459.4001
+      },
+      {
+        "editId": "e0873424-4ce5-4152-97de-eb20f5a660ab",
+        "receivedEpoch": 1797084769552.5
+      },
+      {
+        "editId": "52e88727-538c-430f-ab65-f74fcd255215",
+        "receivedEpoch": 1797084769608.6
+      },
+      {
+        "editId": "9215e91e-6ac7-43fd-b7a2-98ef31b0dd65",
+        "receivedEpoch": 1797084769657.1
+      },
+      {
+        "editId": "db1c57d0-8286-411d-ab2e-c63302d357c6",
+        "receivedEpoch": 1797084769724.6
+      },
+      {
+        "editId": "db55206e-bb24-4a20-bfa0-002f1daf8fb5",
+        "receivedEpoch": 1797084769777.7
+      },
+      {
+        "editId": "2483d97f-5cd3-4668-8531-df6ff8abb997",
+        "receivedEpoch": 1797084769856.3
+      },
+      {
+        "editId": "06360ffb-856b-45e9-b6dd-88ffa99c0f0a",
+        "receivedEpoch": 1797084769908.1
+      },
+      {
+        "editId": "a34bfeef-9e81-4c08-a6dc-56ff4f997089",
+        "receivedEpoch": 1797084769956.8
+      },
+      {
+        "editId": "b28cf8d0-42b9-4fd6-bfba-256fc4957ff1",
+        "receivedEpoch": 1797084770026.2
+      },
+      {
+        "editId": "d5104b32-857f-4aa7-9fd5-8b52df95b8be",
+        "receivedEpoch": 1797084770102.2
+      },
+      {
+        "editId": "1bf15c19-656e-4b56-b344-8af1911e4009",
+        "receivedEpoch": 1797084770167.1
+      },
+      {
+        "editId": "15709ce7-d84f-4bea-8a22-87d3ac4f19bd",
+        "receivedEpoch": 1797084770225.5
+      },
+      {
+        "editId": "548238aa-dab4-4eaf-a96f-cad2bf736b18",
+        "receivedEpoch": 1797084770274.5
+      },
+      {
+        "editId": "b0c5d7f4-a7b1-4892-9c31-43098cdc4e81",
+        "receivedEpoch": 1797084770351.2
+      },
+      {
+        "editId": "7353594a-1f48-4551-8e0d-89eb92f5bbc1",
+        "receivedEpoch": 1797084770435.3
+      },
+      {
+        "editId": "b8d56e71-3ead-4f38-9c2e-0670fa96fd5e",
+        "receivedEpoch": 1797084770501.8
+      },
+      {
+        "editId": "4d38ce96-feaa-4ae1-9937-5700862589a9",
+        "receivedEpoch": 1797084770558.3
+      },
+      {
+        "editId": "e9ec426e-77d6-45f2-8fd1-502c9d833169",
+        "receivedEpoch": 1797084770605.4001
+      },
+      {
+        "editId": "2b3f70d8-80de-4856-9bbf-7227369b29a2",
+        "receivedEpoch": 1797084770682.5
+      },
+      {
+        "editId": "e064740b-4b81-4ac3-8c6f-14ccf6fd9dd9",
+        "receivedEpoch": 1797084770742.2
+      },
+      {
+        "editId": "19db6c8b-56fc-4ed3-9d34-9258d5d396ac",
+        "receivedEpoch": 1797084770790
+      }
+    ],
+    "mutationToAck": [
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 13,
+        "editId": "ff9ccb5b-6769-461f-9398-67c047e1b4d3",
+        "startEpoch": 1797084762582.4802,
+        "elapsedMs": 1.085305999999946,
+        "failed": false,
+        "receivedEpoch": 1797084762607.3,
+        "ms": 24.81982421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 14,
+        "editId": "66af40b7-f5f1-44a6-807c-f43480de5ea6",
+        "startEpoch": 1797084762630.3955,
+        "elapsedMs": 1.64478599999984,
+        "failed": false,
+        "receivedEpoch": 1797084762661.4001,
+        "ms": 31.004638671875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 15,
+        "editId": "c4430269-0c68-46f3-8fef-cf39453ef020",
+        "startEpoch": 1797084762699.367,
+        "elapsedMs": 1.0415750000001935,
+        "failed": false,
+        "receivedEpoch": 1797084762724.6,
+        "ms": 25.233154296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 16,
+        "editId": "9a1ce0ec-9c34-4659-af6e-cb500d93e3f4",
+        "startEpoch": 1797084762748.731,
+        "elapsedMs": 1.038579000000027,
+        "failed": false,
+        "receivedEpoch": 1797084762773.6,
+        "ms": 24.869140625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 17,
+        "editId": "acd658e7-560b-4dc6-a5c5-683892d4d4bd",
+        "startEpoch": 1797084762796.648,
+        "elapsedMs": 1.1539040000002387,
+        "failed": false,
+        "receivedEpoch": 1797084762824,
+        "ms": 27.35205078125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 18,
+        "editId": "b57bbd0d-5bfe-49e0-acc9-e66d908d141d",
+        "startEpoch": 1797084762849.8867,
+        "elapsedMs": 1.0762800000002244,
+        "failed": false,
+        "receivedEpoch": 1797084762875.7,
+        "ms": 25.813232421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 19,
+        "editId": "73c89f5e-bbf4-497b-8d54-a39ae6d9c67a",
+        "startEpoch": 1797084762898.2314,
+        "elapsedMs": 1.6595140000003994,
+        "failed": false,
+        "receivedEpoch": 1797084762925.3,
+        "ms": 27.068603515625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 20,
+        "editId": "3846503c-2040-465d-909e-f410f93c3cd5",
+        "startEpoch": 1797084762966.3442,
+        "elapsedMs": 1.0476260000000366,
+        "failed": false,
+        "receivedEpoch": 1797084762989.9001,
+        "ms": 23.555908203125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 21,
+        "editId": "c8d1b487-de29-455b-bd60-a407d32afb20",
+        "startEpoch": 1797084763031.188,
+        "elapsedMs": 1.0381790000001274,
+        "failed": false,
+        "receivedEpoch": 1797084763058.1,
+        "ms": 26.912109375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 22,
+        "editId": "9362ea7c-e03a-4112-b454-fe802893204d",
+        "startEpoch": 1797084763081.6453,
+        "elapsedMs": 1.0388400000001639,
+        "failed": false,
+        "receivedEpoch": 1797084763108.3,
+        "ms": 26.65478515625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 23,
+        "editId": "9715d4c3-1c83-4260-bea4-3113e6c9ac84",
+        "startEpoch": 1797084763131.1587,
+        "elapsedMs": 1.0130619999999908,
+        "failed": false,
+        "receivedEpoch": 1797084763155.5,
+        "ms": 24.34130859375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 24,
+        "editId": "80d6752c-84ee-40db-84fb-8a779367372a",
+        "startEpoch": 1797084763198.2305,
+        "elapsedMs": 1.5874590000003082,
+        "failed": false,
+        "receivedEpoch": 1797084763224.2,
+        "ms": 25.969482421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 25,
+        "editId": "5611aea4-183e-41ab-b3db-c34d371dbf62",
+        "startEpoch": 1797084763249.0022,
+        "elapsedMs": 1.0218380000001162,
+        "failed": false,
+        "receivedEpoch": 1797084763273.5,
+        "ms": 24.497802734375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 26,
+        "editId": "6e287bd3-01ac-4244-8cf6-db4859da8000",
+        "startEpoch": 1797084763298.3042,
+        "elapsedMs": 1.0765799999999217,
+        "failed": false,
+        "receivedEpoch": 1797084763323.7,
+        "ms": 25.395751953125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 27,
+        "editId": "e244737f-4e2a-48df-8210-0bcd3fa96dec",
+        "startEpoch": 1797084763347.281,
+        "elapsedMs": 1.0313160000000607,
+        "failed": false,
+        "receivedEpoch": 1797084763373.5,
+        "ms": 26.218994140625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 28,
+        "editId": "e5a80b00-d92f-474a-8aa4-9716958d4731",
+        "startEpoch": 1797084763396.8672,
+        "elapsedMs": 1.0573840000001837,
+        "failed": false,
+        "receivedEpoch": 1797084763421.3,
+        "ms": 24.432861328125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 29,
+        "editId": "120e44fb-a7ec-4f71-b005-be24a081f81d",
+        "startEpoch": 1797084763447.939,
+        "elapsedMs": 1.5998429999999644,
+        "failed": false,
+        "receivedEpoch": 1797084763475.5,
+        "ms": 27.56103515625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 30,
+        "editId": "fcf90bf0-b697-4af3-a2ad-a72c44ad1b34",
+        "startEpoch": 1797084763499.8147,
+        "elapsedMs": 1.0472159999999349,
+        "failed": false,
+        "receivedEpoch": 1797084763525,
+        "ms": 25.185302734375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 31,
+        "editId": "0521e2e2-41b2-4320-b99c-58808a14f9f7",
+        "startEpoch": 1797084763564.5312,
+        "elapsedMs": 1.021096999999827,
+        "failed": false,
+        "receivedEpoch": 1797084763589.2,
+        "ms": 24.668701171875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 32,
+        "editId": "fba38034-3069-4c40-9b0f-17ca7f028838",
+        "startEpoch": 1797084763614.407,
+        "elapsedMs": 1.0189729999997326,
+        "failed": false,
+        "receivedEpoch": 1797084763646.2,
+        "ms": 31.79296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 33,
+        "editId": "b5278bc6-81ee-43e6-b508-4ab8c765339e",
+        "startEpoch": 1797084763681.6257,
+        "elapsedMs": 1.0878410000000258,
+        "failed": false,
+        "receivedEpoch": 1797084763709.1,
+        "ms": 27.474365234375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 34,
+        "editId": "86d61789-6535-42c3-9111-b2267f98034b",
+        "startEpoch": 1797084763738.2139,
+        "elapsedMs": 1.9727050000001327,
+        "failed": false,
+        "receivedEpoch": 1797084763767.7,
+        "ms": 29.486083984375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 35,
+        "editId": "13a030e4-7be5-424f-9d7c-a26bc0406931",
+        "startEpoch": 1797084763816.551,
+        "elapsedMs": 1.0341809999999896,
+        "failed": false,
+        "receivedEpoch": 1797084763841.4001,
+        "ms": 24.84912109375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 36,
+        "editId": "5a1348ee-f89f-4d85-948c-ef070ac71191",
+        "startEpoch": 1797084763863.5554,
+        "elapsedMs": 1.0454930000000786,
+        "failed": false,
+        "receivedEpoch": 1797084763889.3,
+        "ms": 25.74462890625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 37,
+        "editId": "8439442c-dde2-4d1d-b3ea-3e86f33c51ac",
+        "startEpoch": 1797084763914.071,
+        "elapsedMs": 1.028150000000096,
+        "failed": false,
+        "receivedEpoch": 1797084763940.9001,
+        "ms": 26.8291015625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 38,
+        "editId": "55719979-92cd-44c6-a647-bf4b25e35bc8",
+        "startEpoch": 1797084763963.7363,
+        "elapsedMs": 1.0406240000002072,
+        "failed": false,
+        "receivedEpoch": 1797084763989.7,
+        "ms": 25.963623046875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 39,
+        "editId": "6cfcfe44-5597-4f7f-9252-2ce6373cacfd",
+        "startEpoch": 1797084764013.6846,
+        "elapsedMs": 1.7525160000000142,
+        "failed": false,
+        "receivedEpoch": 1797084764041,
+        "ms": 27.3154296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 40,
+        "editId": "7665aa50-7ff4-4e84-919f-851c3fe44842",
+        "startEpoch": 1797084764066.7275,
+        "elapsedMs": 1.042185999999674,
+        "failed": false,
+        "receivedEpoch": 1797084764101.1,
+        "ms": 34.37255859375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 41,
+        "editId": "6041d729-b4a6-4ffe-a83b-70893735c0df",
+        "startEpoch": 1797084764139.6128,
+        "elapsedMs": 1.0469749999997475,
+        "failed": false,
+        "receivedEpoch": 1797084764165.4001,
+        "ms": 25.787353515625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 42,
+        "editId": "9dac3138-0b8b-4952-80e0-1d8e12730fa7",
+        "startEpoch": 1797084764199.0989,
+        "elapsedMs": 1.0429680000002008,
+        "failed": false,
+        "receivedEpoch": 1797084764231.4001,
+        "ms": 32.30126953125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 43,
+        "editId": "869e8bcf-32cf-4372-a849-0962b53f313b",
+        "startEpoch": 1797084764264.3733,
+        "elapsedMs": 1.1277549999999792,
+        "failed": false,
+        "receivedEpoch": 1797084764289.5,
+        "ms": 25.126708984375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 44,
+        "editId": "ebb7d26a-0af0-43cc-9b1b-b428494f4600",
+        "startEpoch": 1797084764314.8662,
+        "elapsedMs": 1.0476959999996325,
+        "failed": false,
+        "receivedEpoch": 1797084764342.7,
+        "ms": 27.833740234375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 45,
+        "editId": "d4dd990f-bc91-4351-9511-54f48905c18d",
+        "startEpoch": 1797084764379.6018,
+        "elapsedMs": 1.047335999999632,
+        "failed": false,
+        "receivedEpoch": 1797084764403.9001,
+        "ms": 24.29833984375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 46,
+        "editId": "89974a8e-cbbe-4041-bd55-3d8fff27a284",
+        "startEpoch": 1797084764429.9941,
+        "elapsedMs": 1.4678470000003472,
+        "failed": false,
+        "receivedEpoch": 1797084764456.7,
+        "ms": 26.705810546875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 47,
+        "editId": "949d97dd-f50b-431d-a3f2-a25b0ae706c5",
+        "startEpoch": 1797084764481.5269,
+        "elapsedMs": 1.072983000000022,
+        "failed": false,
+        "receivedEpoch": 1797084764506.4001,
+        "ms": 24.873291015625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 48,
+        "editId": "b69cb6e6-6d90-41a4-b4e7-4d801d59a4f7",
+        "startEpoch": 1797084764529.9219,
+        "elapsedMs": 1.0756979999996474,
+        "failed": false,
+        "receivedEpoch": 1797084764554.2,
+        "ms": 24.278076171875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 49,
+        "editId": "2715b059-3b07-4347-8615-c4232de44129",
+        "startEpoch": 1797084764580.0808,
+        "elapsedMs": 1.0764099999996688,
+        "failed": false,
+        "receivedEpoch": 1797084764606.9001,
+        "ms": 26.8193359375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 50,
+        "editId": "59de0499-a546-44cf-8ce9-9bf7034e857a",
+        "startEpoch": 1797084764632.7263,
+        "elapsedMs": 1.0978289999998196,
+        "failed": false,
+        "receivedEpoch": 1797084764658.8,
+        "ms": 26.07373046875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 51,
+        "editId": "65038b71-4310-4172-b7e1-b5955d5146bf",
+        "startEpoch": 1797084764683.1138,
+        "elapsedMs": 1.5614610000002358,
+        "failed": false,
+        "receivedEpoch": 1797084764722.1,
+        "ms": 38.986328125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 52,
+        "editId": "9aff17c2-be38-4f79-b66b-9181a91fee94",
+        "startEpoch": 1797084764768.8342,
+        "elapsedMs": 1.1681900000003225,
+        "failed": false,
+        "receivedEpoch": 1797084764794.3,
+        "ms": 25.4658203125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 53,
+        "editId": "cda9368c-bb15-470d-bf16-4da5ee60c9a3",
+        "startEpoch": 1797084764821.9607,
+        "elapsedMs": 1.0405530000007275,
+        "failed": false,
+        "receivedEpoch": 1797084764848.9001,
+        "ms": 26.939453125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 54,
+        "editId": "fa996522-5784-4bd1-a7ce-fa3f998d5481",
+        "startEpoch": 1797084764899.0872,
+        "elapsedMs": 1.0573240000003352,
+        "failed": false,
+        "receivedEpoch": 1797084764926.4001,
+        "ms": 27.31298828125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 55,
+        "editId": "1519ebc2-35d0-4254-b1e5-5016836e0977",
+        "startEpoch": 1797084764946.7341,
+        "elapsedMs": 1.0052980000000389,
+        "failed": false,
+        "receivedEpoch": 1797084764970.5,
+        "ms": 23.765869140625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 56,
+        "editId": "cae80876-104e-4660-b835-67f7094fac1b",
+        "startEpoch": 1797084765014.0574,
+        "elapsedMs": 1.0462240000006204,
+        "failed": false,
+        "receivedEpoch": 1797084765040.9001,
+        "ms": 26.8427734375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 57,
+        "editId": "1e899de3-5a72-4ebb-9ffd-68ecee904d8e",
+        "startEpoch": 1797084765065.644,
+        "elapsedMs": 1.0542889999996987,
+        "failed": false,
+        "receivedEpoch": 1797084765091.6,
+        "ms": 25.9560546875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 58,
+        "editId": "9e1c724a-1f50-4228-9734-ca511b4158a1",
+        "startEpoch": 1797084765117.5066,
+        "elapsedMs": 1.064817999999832,
+        "failed": false,
+        "receivedEpoch": 1797084765144.2,
+        "ms": 26.693359375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 59,
+        "editId": "de8c70fa-09ad-4aea-84a4-98447164787d",
+        "startEpoch": 1797084765166.9126,
+        "elapsedMs": 1.009114999999838,
+        "failed": false,
+        "receivedEpoch": 1797084765193.1,
+        "ms": 26.1875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 60,
+        "editId": "56d4e11b-ee04-4308-8092-210a2a70b42a",
+        "startEpoch": 1797084765238.4783,
+        "elapsedMs": 1.0335000000004584,
+        "failed": false,
+        "receivedEpoch": 1797084765274.9001,
+        "ms": 36.421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 61,
+        "editId": "ec95d837-d254-40d4-9e89-7c077e5064e1",
+        "startEpoch": 1797084765313.572,
+        "elapsedMs": 1.552824000000328,
+        "failed": false,
+        "receivedEpoch": 1797084765346.6,
+        "ms": 33.028076171875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 62,
+        "editId": "f9ee1dea-4d43-420c-8594-0ab202146586",
+        "startEpoch": 1797084765383.0972,
+        "elapsedMs": 1.0677040000000488,
+        "failed": false,
+        "receivedEpoch": 1797084765408.7,
+        "ms": 25.602783203125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 63,
+        "editId": "fb9f14e9-4377-4c70-8660-b69449824149",
+        "startEpoch": 1797084765430.3215,
+        "elapsedMs": 1.0384790000007342,
+        "failed": false,
+        "receivedEpoch": 1797084765455.5,
+        "ms": 25.178466796875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 64,
+        "editId": "ad8d4221-30b1-4bfc-8a60-62068bc888dc",
+        "startEpoch": 1797084765497.4229,
+        "elapsedMs": 1.0414049999999406,
+        "failed": false,
+        "receivedEpoch": 1797084765525.6,
+        "ms": 28.17724609375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 65,
+        "editId": "49ad716c-2688-4546-8b9c-cceda1ec9cd7",
+        "startEpoch": 1797084765547.5874,
+        "elapsedMs": 1.0363849999994272,
+        "failed": false,
+        "receivedEpoch": 1797084765572,
+        "ms": 24.41259765625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 66,
+        "editId": "b1c93add-54c5-4483-a983-297bc1c20105",
+        "startEpoch": 1797084765613.515,
+        "elapsedMs": 1.0212270000001809,
+        "failed": false,
+        "receivedEpoch": 1797084765640.2,
+        "ms": 26.68505859375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 67,
+        "editId": "1503522d-6886-4edc-978d-96f4cf978c55",
+        "startEpoch": 1797084765665.6743,
+        "elapsedMs": 1.0818300000000818,
+        "failed": false,
+        "receivedEpoch": 1797084765691,
+        "ms": 25.32568359375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 68,
+        "editId": "322880c4-f544-4c25-8a73-03420e8769c9",
+        "startEpoch": 1797084765713.3508,
+        "elapsedMs": 1.0683150000004389,
+        "failed": false,
+        "receivedEpoch": 1797084765739.8,
+        "ms": 26.44921875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 69,
+        "editId": "93c51b8f-ada7-407e-b309-8e31ce75aa07",
+        "startEpoch": 1797084765765.0977,
+        "elapsedMs": 1.0469649999995454,
+        "failed": false,
+        "receivedEpoch": 1797084765796.1,
+        "ms": 31.00244140625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 70,
+        "editId": "d296caec-77b2-44a9-9e11-0994386bf655",
+        "startEpoch": 1797084765856.2637,
+        "elapsedMs": 1.080246999999872,
+        "failed": false,
+        "receivedEpoch": 1797084765884.5,
+        "ms": 28.236328125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 71,
+        "editId": "29ff3de0-e774-4b59-89c9-ec73be805807",
+        "startEpoch": 1797084765914.7058,
+        "elapsedMs": 1.0410240000001068,
+        "failed": false,
+        "receivedEpoch": 1797084765942.3,
+        "ms": 27.59423828125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 72,
+        "editId": "2dedbe77-8317-44f6-b987-04075a3cba3c",
+        "startEpoch": 1797084765966.3442,
+        "elapsedMs": 1.140849000000344,
+        "failed": false,
+        "receivedEpoch": 1797084765993.7,
+        "ms": 27.355712890625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 73,
+        "editId": "6634c762-e9f8-4cc9-9ea6-f8b1a341fa5e",
+        "startEpoch": 1797084766030.5771,
+        "elapsedMs": 1.0531369999998788,
+        "failed": false,
+        "receivedEpoch": 1797084766056.8,
+        "ms": 26.222900390625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 74,
+        "editId": "f9475c9d-94e8-4953-8432-14ca14376453",
+        "startEpoch": 1797084766097.6484,
+        "elapsedMs": 1.047154999999293,
+        "failed": false,
+        "receivedEpoch": 1797084766124.9001,
+        "ms": 27.251708984375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 75,
+        "editId": "6489d7a6-e5ab-45e1-8a98-bd4068310ea2",
+        "startEpoch": 1797084766147.1042,
+        "elapsedMs": 1.0410739999997531,
+        "failed": false,
+        "receivedEpoch": 1797084766171.9001,
+        "ms": 24.7958984375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 76,
+        "editId": "c614a95d-3b4c-4f1a-bbd0-62dbf8015e07",
+        "startEpoch": 1797084766196.924,
+        "elapsedMs": 1.5611100000005536,
+        "failed": false,
+        "receivedEpoch": 1797084766224.2,
+        "ms": 27.27587890625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 77,
+        "editId": "1c6964c9-b6f4-4b04-b5f4-927a0256d929",
+        "startEpoch": 1797084766249.6355,
+        "elapsedMs": 1.0319369999997434,
+        "failed": false,
+        "receivedEpoch": 1797084766275.1,
+        "ms": 25.464599609375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 78,
+        "editId": "eed5cd46-097b-46ab-a6f6-0372ed76e00e",
+        "startEpoch": 1797084766303.2664,
+        "elapsedMs": 1.0441900000005262,
+        "failed": false,
+        "receivedEpoch": 1797084766330.6,
+        "ms": 27.333740234375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 79,
+        "editId": "c42897a2-a87e-45a6-9f59-26af00b7f90d",
+        "startEpoch": 1797084766367.26,
+        "elapsedMs": 1.0751870000003692,
+        "failed": false,
+        "receivedEpoch": 1797084766395.5,
+        "ms": 28.239990234375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 80,
+        "editId": "e346ac02-8671-49e9-9d80-f5379a3f07fa",
+        "startEpoch": 1797084766438.5527,
+        "elapsedMs": 1.021998999999596,
+        "failed": false,
+        "receivedEpoch": 1797084766464,
+        "ms": 25.447265625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 81,
+        "editId": "d7ebb20a-22c7-46d6-a96e-399f8bc63ed1",
+        "startEpoch": 1797084766497.9456,
+        "elapsedMs": 1.7632260000000315,
+        "failed": false,
+        "receivedEpoch": 1797084766534.2,
+        "ms": 36.25439453125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 82,
+        "editId": "17984567-5d99-4f90-a495-510dc0264ead",
+        "startEpoch": 1797084766565.8462,
+        "elapsedMs": 1.059468000000379,
+        "failed": false,
+        "receivedEpoch": 1797084766591.2,
+        "ms": 25.353759765625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 83,
+        "editId": "a509e316-eb68-4897-b252-a96ee0856d3a",
+        "startEpoch": 1797084766613.831,
+        "elapsedMs": 1.0415750000001935,
+        "failed": false,
+        "receivedEpoch": 1797084766639.1,
+        "ms": 25.26904296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 84,
+        "editId": "d3904f6b-3437-4b35-b562-ac7630c2ba5d",
+        "startEpoch": 1797084766664.7773,
+        "elapsedMs": 1.0648379999993267,
+        "failed": false,
+        "receivedEpoch": 1797084766691.3,
+        "ms": 26.522705078125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 85,
+        "editId": "65e46dde-92cc-4b89-89ca-db64fff8fcaf",
+        "startEpoch": 1797084766714.0142,
+        "elapsedMs": 1.0092050000002928,
+        "failed": false,
+        "receivedEpoch": 1797084766738.1,
+        "ms": 24.0859375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 86,
+        "editId": "c7f44b46-20bd-458f-9182-63e1e2c85ef5",
+        "startEpoch": 1797084766767.9312,
+        "elapsedMs": 1.655134999999973,
+        "failed": false,
+        "receivedEpoch": 1797084766796.9001,
+        "ms": 28.968994140625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 87,
+        "editId": "de2cb6b6-73af-4e5b-9f90-817f6f9cc84b",
+        "startEpoch": 1797084766833.0774,
+        "elapsedMs": 1.0217680000005203,
+        "failed": false,
+        "receivedEpoch": 1797084766858.1,
+        "ms": 25.022705078125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 88,
+        "editId": "68fc14fc-3336-437c-b975-c79be57eae6a",
+        "startEpoch": 1797084766880.4526,
+        "elapsedMs": 1.030894999999873,
+        "failed": false,
+        "receivedEpoch": 1797084766905.8,
+        "ms": 25.347412109375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 89,
+        "editId": "a1660bcb-9aec-454b-bad3-d5b52926e3fc",
+        "startEpoch": 1797084766931.4468,
+        "elapsedMs": 1.0329289999999673,
+        "failed": false,
+        "receivedEpoch": 1797084766958.5,
+        "ms": 27.05322265625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 90,
+        "editId": "71fddacb-c8fd-47d5-8249-ae7d68591c45",
+        "startEpoch": 1797084766980.3418,
+        "elapsedMs": 1.0847249999997075,
+        "failed": false,
+        "receivedEpoch": 1797084767005.3,
+        "ms": 24.958251953125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 91,
+        "editId": "dcc0adde-2204-4ee9-b095-2c3bb329191d",
+        "startEpoch": 1797084767031.3103,
+        "elapsedMs": 1.769506999999976,
+        "failed": false,
+        "receivedEpoch": 1797084767058.8,
+        "ms": 27.48974609375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 92,
+        "editId": "63b07d09-a622-4bf1-8328-a9d63bc98bab",
+        "startEpoch": 1797084767083.256,
+        "elapsedMs": 1.0753779999995459,
+        "failed": false,
+        "receivedEpoch": 1797084767109.3,
+        "ms": 26.0439453125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 93,
+        "editId": "1d0792f8-3c63-4ccf-b54a-abc74f7ce26c",
+        "startEpoch": 1797084767148.6174,
+        "elapsedMs": 1.0963769999998476,
+        "failed": false,
+        "receivedEpoch": 1797084767173.4001,
+        "ms": 24.78271484375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 94,
+        "editId": "5d2e2b12-7566-4e80-a3db-4eb2409f6f78",
+        "startEpoch": 1797084767197.1748,
+        "elapsedMs": 1.050822000000153,
+        "failed": false,
+        "receivedEpoch": 1797084767223.8,
+        "ms": 26.625244140625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 95,
+        "editId": "e4fbbd92-2215-4eed-98e1-dfdc1fd879e1",
+        "startEpoch": 1797084767247.533,
+        "elapsedMs": 1.0639869999995426,
+        "failed": false,
+        "receivedEpoch": 1797084767272.2,
+        "ms": 24.6669921875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 96,
+        "editId": "9815edba-fef4-40f2-8304-25fc80a9f4ef",
+        "startEpoch": 1797084767297.3718,
+        "elapsedMs": 1.0395509999998467,
+        "failed": false,
+        "receivedEpoch": 1797084767324.5,
+        "ms": 27.128173828125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 97,
+        "editId": "c88ec897-7fae-4a96-b0c2-0ce949a2e9d6",
+        "startEpoch": 1797084767349.2007,
+        "elapsedMs": 1.0448010000000068,
+        "failed": false,
+        "receivedEpoch": 1797084767375,
+        "ms": 25.79931640625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 98,
+        "editId": "ac4aa8aa-d3a1-480a-b75b-f4ab6d6dd10a",
+        "startEpoch": 1797084767398.1184,
+        "elapsedMs": 1.0409739999995509,
+        "failed": false,
+        "receivedEpoch": 1797084767422.7,
+        "ms": 24.58154296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 99,
+        "editId": "2704f8b2-88fb-4e9c-9101-526079e49df2",
+        "startEpoch": 1797084767448.1816,
+        "elapsedMs": 1.0418259999996735,
+        "failed": false,
+        "receivedEpoch": 1797084767475.4001,
+        "ms": 27.218505859375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 100,
+        "editId": "528793a0-cae6-4ae7-b618-8523e2e914ed",
+        "startEpoch": 1797084767497.3203,
+        "elapsedMs": 1.058947999999873,
+        "failed": false,
+        "receivedEpoch": 1797084767522.1,
+        "ms": 24.77978515625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 101,
+        "editId": "caafe05e-0130-4b4e-93bc-e03f1a3a0512",
+        "startEpoch": 1797084767565.1106,
+        "elapsedMs": 1.813068000000385,
+        "failed": false,
+        "receivedEpoch": 1797084767596.4001,
+        "ms": 31.28955078125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 102,
+        "editId": "f5f279e2-5012-468d-ace9-01aeaeca9f44",
+        "startEpoch": 1797084767633.473,
+        "elapsedMs": 1.0112589999998818,
+        "failed": false,
+        "receivedEpoch": 1797084767662.3,
+        "ms": 28.8271484375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 103,
+        "editId": "2590e601-2c8a-4bd1-bd23-cf81c5963a86",
+        "startEpoch": 1797084767700.0132,
+        "elapsedMs": 1.111374000000069,
+        "failed": false,
+        "receivedEpoch": 1797084767730.4001,
+        "ms": 30.386962890625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 104,
+        "editId": "5d55ac54-fece-4588-96dd-92da46bddb19",
+        "startEpoch": 1797084767765.9268,
+        "elapsedMs": 1.0432080000000497,
+        "failed": false,
+        "receivedEpoch": 1797084767792.8,
+        "ms": 26.873291015625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 105,
+        "editId": "9e944f93-d59f-4b45-9867-96789046807e",
+        "startEpoch": 1797084767823.531,
+        "elapsedMs": 1.1404990000000907,
+        "failed": false,
+        "receivedEpoch": 1797084767854.3,
+        "ms": 30.76904296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 106,
+        "editId": "0fc2aa23-b9a5-4b86-a1d4-cff4068789d8",
+        "startEpoch": 1797084767899.4639,
+        "elapsedMs": 2.072860999999648,
+        "failed": false,
+        "receivedEpoch": 1797084767928.8,
+        "ms": 29.336181640625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 107,
+        "editId": "e1250591-04eb-4749-9a8c-5cbf937dc715",
+        "startEpoch": 1797084767966.9675,
+        "elapsedMs": 1.1527420000002166,
+        "failed": false,
+        "receivedEpoch": 1797084767992.2,
+        "ms": 25.232421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 108,
+        "editId": "d8fcfe74-6c76-4dac-afed-3a55fdca4742",
+        "startEpoch": 1797084768014.245,
+        "elapsedMs": 1.02565500000037,
+        "failed": false,
+        "receivedEpoch": 1797084768039.3,
+        "ms": 25.054931640625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 109,
+        "editId": "a6208814-4f3e-4cc4-8ff9-de4e1873fae1",
+        "startEpoch": 1797084768081.9492,
+        "elapsedMs": 1.036485999999968,
+        "failed": false,
+        "receivedEpoch": 1797084768108.4001,
+        "ms": 26.450927734375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 110,
+        "editId": "0be1aff3-9620-4457-8cb2-77d4967ad3ed",
+        "startEpoch": 1797084768131.072,
+        "elapsedMs": 1.0648280000004888,
+        "failed": false,
+        "receivedEpoch": 1797084768155.5,
+        "ms": 24.427978515625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 111,
+        "editId": "bcf6bc83-fc75-4559-bcd5-794d9f279d6c",
+        "startEpoch": 1797084768181.1533,
+        "elapsedMs": 1.957937000000129,
+        "failed": false,
+        "receivedEpoch": 1797084768208.3,
+        "ms": 27.146728515625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 112,
+        "editId": "57a09ed0-02ce-447f-ac5b-b671ce88223e",
+        "startEpoch": 1797084768232.8135,
+        "elapsedMs": 1.1477029999996375,
+        "failed": false,
+        "receivedEpoch": 1797084768257.8,
+        "ms": 24.986572265625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 113,
+        "editId": "452545ae-973a-40a2-b558-0ff6d1c2b500",
+        "startEpoch": 1797084768282.3755,
+        "elapsedMs": 0.9949979999992138,
+        "failed": false,
+        "receivedEpoch": 1797084768307,
+        "ms": 24.62451171875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 114,
+        "editId": "7a45aac9-a7f5-4db2-8136-0b8b3c16aaf6",
+        "startEpoch": 1797084768349.1587,
+        "elapsedMs": 1.0417859999997745,
+        "failed": false,
+        "receivedEpoch": 1797084768375.9001,
+        "ms": 26.741455078125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 115,
+        "editId": "a5e074ce-8218-424c-bc3c-2612b310e6e6",
+        "startEpoch": 1797084768415.953,
+        "elapsedMs": 0.9952990000001591,
+        "failed": false,
+        "receivedEpoch": 1797084768440.9001,
+        "ms": 24.947265625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 116,
+        "editId": "9dae0ad3-b737-4ff0-b21b-fd2ed78c7f2e",
+        "startEpoch": 1797084768480.8853,
+        "elapsedMs": 1.8333160000001953,
+        "failed": false,
+        "receivedEpoch": 1797084768507.5,
+        "ms": 26.61474609375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 117,
+        "editId": "010b2480-5d9c-4fb0-b7ef-46a38552ed4c",
+        "startEpoch": 1797084768550.3108,
+        "elapsedMs": 1.0319570000001477,
+        "failed": false,
+        "receivedEpoch": 1797084768576.3,
+        "ms": 25.9892578125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 118,
+        "editId": "67ad1e80-1c50-4d36-a6dc-94199f880c9b",
+        "startEpoch": 1797084768632.4924,
+        "elapsedMs": 1.0377889999999752,
+        "failed": false,
+        "receivedEpoch": 1797084768661,
+        "ms": 28.507568359375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 119,
+        "editId": "d926bac4-7e5a-441b-a271-640b1c9ea8a4",
+        "startEpoch": 1797084768698.096,
+        "elapsedMs": 1.0596489999998084,
+        "failed": false,
+        "receivedEpoch": 1797084768723.2,
+        "ms": 25.10400390625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 120,
+        "editId": "468e4e14-217e-4639-9748-ffa771628482",
+        "startEpoch": 1797084768747.0168,
+        "elapsedMs": 1.6215019999990545,
+        "failed": false,
+        "receivedEpoch": 1797084768774.1,
+        "ms": 27.083251953125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 121,
+        "editId": "f3be4596-4d50-4f80-9067-2e4a59fa6c9a",
+        "startEpoch": 1797084768799.7485,
+        "elapsedMs": 1.096718000000692,
+        "failed": false,
+        "receivedEpoch": 1797084768825.3,
+        "ms": 25.551513671875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 122,
+        "editId": "88ee373c-1603-4831-bd88-9d98c06de522",
+        "startEpoch": 1797084768881.9165,
+        "elapsedMs": 1.0593789999984438,
+        "failed": false,
+        "receivedEpoch": 1797084768908.7,
+        "ms": 26.783447265625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 123,
+        "editId": "07026c55-d744-48ef-bd7d-8f78af7e653c",
+        "startEpoch": 1797084768932.461,
+        "elapsedMs": 1.0035349999998289,
+        "failed": false,
+        "receivedEpoch": 1797084768959.9001,
+        "ms": 27.439208984375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 124,
+        "editId": "98ae343d-3e77-4cfc-85ef-2c9f08670b66",
+        "startEpoch": 1797084769014.9114,
+        "elapsedMs": 1.0036739999995916,
+        "failed": false,
+        "receivedEpoch": 1797084769039.2,
+        "ms": 24.28857421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 125,
+        "editId": "2aeb7173-b9e9-4170-ae99-d937e530ea14",
+        "startEpoch": 1797084769063.9421,
+        "elapsedMs": 1.0066299999998591,
+        "failed": false,
+        "receivedEpoch": 1797084769090.3,
+        "ms": 26.35791015625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 126,
+        "editId": "b39d04d4-fff1-4064-acbb-7bda261e022b",
+        "startEpoch": 1797084769119.4312,
+        "elapsedMs": 1.0225899999986723,
+        "failed": false,
+        "receivedEpoch": 1797084769147.3,
+        "ms": 27.868896484375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 127,
+        "editId": "71453c07-7799-48b5-bf90-9609c3ceb573",
+        "startEpoch": 1797084769199.025,
+        "elapsedMs": 1.0028730000012729,
+        "failed": false,
+        "receivedEpoch": 1797084769223.6,
+        "ms": 24.5751953125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 128,
+        "editId": "bb0683c9-9124-465f-8b35-dfcfc490a122",
+        "startEpoch": 1797084769247.7412,
+        "elapsedMs": 1.003683999999339,
+        "failed": false,
+        "receivedEpoch": 1797084769274.5,
+        "ms": 26.7587890625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 129,
+        "editId": "31dae4f7-8ac2-4348-a3e3-97e7d26a3678",
+        "startEpoch": 1797084769313.9119,
+        "elapsedMs": 1.007061000000249,
+        "failed": false,
+        "receivedEpoch": 1797084769338.6,
+        "ms": 24.688232421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 130,
+        "editId": "8838c401-6047-4b89-8e14-6a504ba92d4f",
+        "startEpoch": 1797084769380.217,
+        "elapsedMs": 1.0064299999994546,
+        "failed": false,
+        "receivedEpoch": 1797084769408,
+        "ms": 27.782958984375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 131,
+        "editId": "4c1368bb-21d2-4486-9552-3e24b469f3c3",
+        "startEpoch": 1797084769433.8682,
+        "elapsedMs": 1.0500210000009247,
+        "failed": false,
+        "receivedEpoch": 1797084769459.4001,
+        "ms": 25.531982421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 132,
+        "editId": "e0873424-4ce5-4152-97de-eb20f5a660ab",
+        "startEpoch": 1797084769515.346,
+        "elapsedMs": 1.0094960000005813,
+        "failed": false,
+        "receivedEpoch": 1797084769552.5,
+        "ms": 37.154052734375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 133,
+        "editId": "52e88727-538c-430f-ab65-f74fcd255215",
+        "startEpoch": 1797084769581.195,
+        "elapsedMs": 1.0143349999998463,
+        "failed": false,
+        "receivedEpoch": 1797084769608.6,
+        "ms": 27.405029296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 134,
+        "editId": "9215e91e-6ac7-43fd-b7a2-98ef31b0dd65",
+        "startEpoch": 1797084769631.7961,
+        "elapsedMs": 1.0153769999997166,
+        "failed": false,
+        "receivedEpoch": 1797084769657.1,
+        "ms": 25.303955078125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 135,
+        "editId": "db1c57d0-8286-411d-ab2e-c63302d357c6",
+        "startEpoch": 1797084769696.713,
+        "elapsedMs": 1.019734999999855,
+        "failed": false,
+        "receivedEpoch": 1797084769724.6,
+        "ms": 27.88720703125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 136,
+        "editId": "db55206e-bb24-4a20-bfa0-002f1daf8fb5",
+        "startEpoch": 1797084769751.079,
+        "elapsedMs": 1.0806869999996707,
+        "failed": false,
+        "receivedEpoch": 1797084769777.7,
+        "ms": 26.620849609375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 137,
+        "editId": "2483d97f-5cd3-4668-8531-df6ff8abb997",
+        "startEpoch": 1797084769831.3625,
+        "elapsedMs": 1.0400719999997818,
+        "failed": false,
+        "receivedEpoch": 1797084769856.3,
+        "ms": 24.9375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 138,
+        "editId": "06360ffb-856b-45e9-b6dd-88ffa99c0f0a",
+        "startEpoch": 1797084769880.635,
+        "elapsedMs": 1.0237419999994017,
+        "failed": false,
+        "receivedEpoch": 1797084769908.1,
+        "ms": 27.465087890625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 139,
+        "editId": "a34bfeef-9e81-4c08-a6dc-56ff4f997089",
+        "startEpoch": 1797084769931.2964,
+        "elapsedMs": 1.0507219999999506,
+        "failed": false,
+        "receivedEpoch": 1797084769956.8,
+        "ms": 25.503662109375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 140,
+        "editId": "b28cf8d0-42b9-4fd6-bfba-256fc4957ff1",
+        "startEpoch": 1797084769997.8684,
+        "elapsedMs": 1.0264069999993808,
+        "failed": false,
+        "receivedEpoch": 1797084770026.2,
+        "ms": 28.33154296875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 141,
+        "editId": "d5104b32-857f-4aa7-9fd5-8b52df95b8be",
+        "startEpoch": 1797084770073.949,
+        "elapsedMs": 1.0669319999997242,
+        "failed": false,
+        "receivedEpoch": 1797084770102.2,
+        "ms": 28.2509765625
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 142,
+        "editId": "1bf15c19-656e-4b56-b344-8af1911e4009",
+        "startEpoch": 1797084770140.9165,
+        "elapsedMs": 1.053968000000168,
+        "failed": false,
+        "receivedEpoch": 1797084770167.1,
+        "ms": 26.18359375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 143,
+        "editId": "15709ce7-d84f-4bea-8a22-87d3ac4f19bd",
+        "startEpoch": 1797084770197.9458,
+        "elapsedMs": 1.0182409999997617,
+        "failed": false,
+        "receivedEpoch": 1797084770225.5,
+        "ms": 27.55419921875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 144,
+        "editId": "548238aa-dab4-4eaf-a96f-cad2bf736b18",
+        "startEpoch": 1797084770249.8303,
+        "elapsedMs": 1.0792249999994965,
+        "failed": false,
+        "receivedEpoch": 1797084770274.5,
+        "ms": 24.669677734375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 145,
+        "editId": "b0c5d7f4-a7b1-4892-9c31-43098cdc4e81",
+        "startEpoch": 1797084770323.8608,
+        "elapsedMs": 1.647210000000996,
+        "failed": false,
+        "receivedEpoch": 1797084770351.2,
+        "ms": 27.339111328125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 146,
+        "editId": "7353594a-1f48-4551-8e0d-89eb92f5bbc1",
+        "startEpoch": 1797084770399.893,
+        "elapsedMs": 1.0138439999991533,
+        "failed": false,
+        "receivedEpoch": 1797084770435.3,
+        "ms": 35.406982421875
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 147,
+        "editId": "b8d56e71-3ead-4f38-9c2e-0670fa96fd5e",
+        "startEpoch": 1797084770465.609,
+        "elapsedMs": 1.0265569999992294,
+        "failed": false,
+        "receivedEpoch": 1797084770501.8,
+        "ms": 36.191162109375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 148,
+        "editId": "4d38ce96-feaa-4ae1-9937-5700862589a9",
+        "startEpoch": 1797084770530.9058,
+        "elapsedMs": 1.024674000000232,
+        "failed": false,
+        "receivedEpoch": 1797084770558.3,
+        "ms": 27.394287109375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 149,
+        "editId": "e9ec426e-77d6-45f2-8fd1-502c9d833169",
+        "startEpoch": 1797084770580.893,
+        "elapsedMs": 1.025274999999965,
+        "failed": false,
+        "receivedEpoch": 1797084770605.4001,
+        "ms": 24.507080078125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 150,
+        "editId": "2b3f70d8-80de-4856-9bbf-7227369b29a2",
+        "startEpoch": 1797084770654.979,
+        "elapsedMs": 1.0435990000005404,
+        "failed": false,
+        "receivedEpoch": 1797084770682.5,
+        "ms": 27.52099609375
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 151,
+        "editId": "e064740b-4b81-4ac3-8c6f-14ccf6fd9dd9",
+        "startEpoch": 1797084770716.2827,
+        "elapsedMs": 1.0657899999987421,
+        "failed": false,
+        "receivedEpoch": 1797084770742.2,
+        "ms": 25.917236328125
+      },
+      {
+        "kind": "patch-draft",
+        "expectedRevision": 152,
+        "editId": "19db6c8b-56fc-4ed3-9d34-9258d5d396ac",
+        "startEpoch": 1797084770765.0127,
+        "elapsedMs": 1.0224799999996321,
+        "failed": false,
+        "receivedEpoch": 1797084770790,
+        "ms": 24.9873046875
+      }
+    ]
+  },
+  "limits": [
+    "Memory binding only; no filesystem durability/storage latency or native-provider delivery qualification.",
+    "Recorded reference machine and browser; no claim of universal hardware performance."
+  ]
+}

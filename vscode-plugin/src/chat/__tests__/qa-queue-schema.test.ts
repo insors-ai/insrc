@@ -1,36 +1,88 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createChatQueueStore, StoreUnavailable } from '../chat-queue-store.js';
 import type { NewMessage, SqliteDatabase } from '../chat-queue-store.js';
-import type { QaCutoverAuthority, QaCutoverInventory } from '../qa-queue-schema.js';
+import type { QaCutoverAuthority } from '../qa-queue-schema.js';
+import { createQaColdStartAuthority, nativeQaDomain } from '../qa-cutover-census.js';
 import { observeProcess } from '../session-lock.js';
 import { createQueueFactory } from '../chat-queue-setup.js';
-import { qaNativeTemp } from './qa-native-temp.js';
+import { qaQueueFixture as fixture } from './qa-queue-fixture.js';
+import { createFileChatSessionStore, nodeSessionFilesFs, sessionPaths } from '../session-file-store.js';
+import { createQaFileBinding } from '../qa-session-store.js';
+import { qaPending } from './qa-session-fixture.js';
+import { createQaStorageRegistration, registerQaStorageFunction } from '../qa-storage-inventory.js';
+import { projectChatSessionsRoot } from '../project-local-store.js';
+import { createHash } from 'node:crypto';
 
 const open = (path: string): SqliteDatabase => new DatabaseSync(path) as unknown as SqliteDatabase;
 const message = (id: string): NewMessage => ({ key: id + '::' + id, sessionId: id, turnId: id, windowKey: 'old', origin: 'typed', text: 'message-' + id, attachments: [] });
-function fixture() {
-  const dir = qaNativeTemp('queue-v4-'), path = join(dir, 'queue.sqlite');
-  const deps = { path, openDatabase: open, now: () => 1000, pluginVersion: 'test', mode: 'session-leases' as const, protectLegacyWriters: true };
-  const legacy = createChatQueueStore(deps);
-  const inventory: QaCutoverInventory = { queuePath: path, generation: 'fixture-cold-start', mode: 'controlled-cold-start',
-    hostRegistryProof: 'owned-host-census', sessionLockProof: 'owned-session-lock-census', headWriterProof: 'owned-head-writer-census', writers: [], noChildProofs: [] };
-  let held = true;
-  const authority: QaCutoverAuthority = { capture: () => structuredClone(inventory), holds: value => held && value.generation === inventory.generation };
-  return { dir, path, deps, legacy, inventory, authority, upgrade: () => createChatQueueStore({ ...deps, qa: { authority } }),
-    set held(v: boolean) { held = v; }, close: () => { legacy.close(); rmSync(dir, { recursive: true, force: true }); } };
-}
 
-test('protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers', () => {
+const titles = [
+  'protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers',
+  'Q&A cutover refuses unproven old hosts and native processes',
+  'schema4 lease constraints and no-child proof do not infer missing receipt safety',
+  'Q&A cutover rejects backup races and verifies complete persisted fencing',
+  'schema4 interruption preserves schema3 and retained backup without downgrade repair',
+];
+if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
+  // A real kernel PID namespace provides complete native cold-start coverage
+  // without stopping or hiding any host IDE/CLI session. No fake census callbacks.
+  for (const title of titles) test(title, () => {
+    const env = { ...process.env, INSRC_QA_CUTOVER_NAMESPACE: '1' };
+    delete env['NODE_TEST_CONTEXT'];
+    const result = spawnSync('unshare', ['-Urpf', '--mount-proc', '--kill-child=SIGKILL', process.execPath,
+      '--import', 'tsx', '--test', '--test-reporter=tap', '--test-name-pattern=' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), fileURLToPath(import.meta.url)],
+      { env, encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024 });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /# fail 0/);
+  });
+} else {
+
+test('protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers', async () => {
   const f = fixture(); const old = new DatabaseSync(f.path); old.function('insrc_queue_v3_writer', () => 1);
   try {
+    assert.throws(() => old.prepare('DELETE FROM presence').run(), /insrc_queue_inventory_writer/, 'pre-feature writers cannot enter a queue tracked from birth');
+    registerQaStorageFunction(old as unknown as SqliteDatabase, f.path, f.storageRegistration);
+    assert.equal(old.prepare('PRAGMA synchronous').get()!['synchronous'], 2, 'native registration is durable before physical head writes');
+    // Neither caller-selected roots nor a hash-only census can authorize cutover.
+    // Every updated head writer must honor the same exclusive admission fence.
+    const lockRoot = join(f.home, 'chat-file-locks');
+    const stores = [f.localRoot, f.fallbackRoot].map((root, index) => {
+      const id = 'root-' + index, repoKey = '/repo';
+      const store = createFileChatSessionStore({ root, lockRoot, repoKey, genId: () => id });
+      const session = store.create('codex'), paths = sessionPaths(root, id);
+      const pending = qaPending({ repoKey, sessionId: id });
+      const proof = { originTurnId: pending.identity.originTurnId, nativeSessionId: id, terminalObserved: true, processExitVerified: true };
+      const binding = createQaFileBinding({ root, lockRoot, paths, fs: nodeSessionFilesFs,
+        context: { identity: pending.identity, currentViewGeneration: () => 1, owns: () => true, verifiesProducer: () => true } });
+      return { store, session, paths, binding, command: { kind: 'admit' as const, identity: pending.identity, request: pending.request, proof } };
+    });
+    const inventory = f.authority.capture(f.path); assert.ok(f.authority.holds(inventory));
+    try {
+      assert.throws(() => createChatQueueStore(f.deps), /storage inventory coverage/, 'a new host cannot register while maintenance owns the global fence');
+      for (const entry of stores) {
+        const before = readFileSync(entry.paths.head, 'utf8');
+        assert.throws(() => entry.store.save({ ...entry.session, title: 'must not publish' }));
+        const refused = await entry.binding.commitHost(entry.command); assert.ok(!refused.ok && refused.code === 'storage');
+        assert.equal(readFileSync(entry.paths.head, 'utf8'), before);
+      }
+      const late = createFileChatSessionStore({ root: join(f.dir, 'late'), lockRoot, repoKey: '/repo', genId: () => 'late' });
+      assert.throws(() => late.create('codex'), 'new writers cannot enter during cutover');
+    } finally { f.authority.release?.(); }
+    assert.equal(f.authority.holds(inventory), false, 'a released permit never authorizes an old census');
+    for (const entry of stores) {
+      entry.store.save({ ...entry.session, title: 'released' });
+      assert.ok((await entry.binding.commitHost(entry.command)).ok, 'ordinary and conditional writes resume after fence release');
+    }
     assert.ok(f.legacy.enqueue(message('first')).ok); assert.ok(f.legacy.enqueue(message('second')).ok);
-    old.exec("UPDATE messages SET state='retrying',attempts=2,next_attempt_at=1234,error='retained' WHERE session_id='first'");
+    const writer = new DatabaseSync(f.path); writer.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(writer as unknown as SqliteDatabase, f.path, f.storageRegistration);
+    try { writer.exec("UPDATE messages SET state='retrying',attempts=2,next_attempt_at=1234,error='retained' WHERE session_id='first'"); } finally { writer.close(); }
     const before = old.prepare('SELECT * FROM messages ORDER BY seq').all();
     const prepared = old.prepare("INSERT INTO presence(window_key,pid,heartbeat_at) VALUES ('stale',1000000000,1)");
     const upgraded = f.upgrade();
@@ -50,8 +102,13 @@ test('protected Q&A schema4 migration preserves ordinary rows and fences open v3
     } finally { upgraded.close(); }
     const reopened = createChatQueueStore({ ...f.deps, qa: {} });
     try { assert.equal(reopened.list().length, 3); } finally { reopened.close(); }
+    const domainDb = new DatabaseSync(f.path); domainDb.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(domainDb as unknown as SqliteDatabase, f.path, f.storageRegistration); domainDb.function('insrc_queue_v4_writer', () => 1);
+    const currentDomain = nativeQaDomain(), previous = { ...JSON.parse(currentDomain), boot: '00000000-0000-0000-0000-000000000000' };
+    try { domainDb.prepare("UPDATE meta SET value=? WHERE key='qa_native_domain'").run(JSON.stringify(previous)); } finally { domainDb.close(); }
+    const afterBoot = createChatQueueStore({ ...f.deps, qa: {} }); afterBoot.close();
+    assert.equal(old.prepare("SELECT value FROM meta WHERE key='qa_native_domain'").get()!['value'], currentDomain, 'verified new boot refreshes the persisted native domain');
     assert.throws(() => createChatQueueStore(f.deps), StoreUnavailable, 'older queue cannot silently reopen schema4');
-    const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v3_writer', () => 1); raw.function('insrc_queue_v4_writer', () => 1);
+    const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(raw as unknown as SqliteDatabase, f.path, f.storageRegistration); raw.function('insrc_queue_v4_writer', () => 1);
     try { raw.exec('DROP TRIGGER queue_v4_messages_insert'); } finally { raw.close(); }
     assert.throws(() => createChatQueueStore({ ...f.deps, qa: {} }), /incomplete schema4/);
   } finally { old.close(); f.close(); }
@@ -65,9 +122,39 @@ test('Q&A cutover refuses unproven old hosts and native processes', async () => 
     await once(child.stdout!, 'data'); assert.ok(child.pid);
     const observation = observeProcess(child.pid); assert.equal(observation.kind, 'present');
     if (observation.kind !== 'present') throw Error('native start identity unavailable');
-    const physical: QaCutoverAuthority = { ...f.authority, capture: path => ({ ...f.inventory, queuePath: path,
-      writers: [{ kind: 'head-writer', reference: 'owned-head-writer', pid: child.pid!, startedAt: observation.startedAt }] }) };
-    assert.throws(() => createChatQueueStore({ ...f.deps, qa: { authority: physical } }), /positive exit proof/);
+    const headLocks = join(f.home, 'chat-file-locks'); mkdirSync(headLocks, { recursive: true });
+    const headWriter = join(headLocks, 'owned-head-writer');
+    writeFileSync(headWriter, JSON.stringify({ pid: child.pid, token: 'owned', acquiredAt: Date.now() }));
+    assert.throws(f.upgrade, /positive exit proof/);
+    rmSync(headWriter);
+    // A second native workspace/profile keeps its footprint after its connection closes.
+    // None of these checkpoints has SQL or global-lock receipts to mask missing root coverage.
+    const sibling = join(f.workspaceRoot, 'nested'), secondProfile = join(f.dir, 'second-profile');
+    mkdirSync(sibling, { recursive: true });
+    const secondRegistration = createQaStorageRegistration({ insrcHome: f.home, workspaceRoot: sibling, globalStorageRoot: secondProfile });
+    assert.equal(secondRegistration.queuePath, f.path);
+    createChatQueueStore({ ...f.deps, storageRegistration: secondRegistration }).close();
+    const catalogue = new DatabaseSync(f.path); catalogue.function('insrc_queue_v3_writer', () => 1);
+    registerQaStorageFunction(catalogue as unknown as SqliteDatabase, f.path, f.storageRegistration);
+    try {
+      assert.throws(() => catalogue.exec("DELETE FROM meta WHERE key GLOB 'qa_storage_host/*'"), /immutable storage inventory/);
+      assert.throws(() => catalogue.exec("UPDATE meta SET value='{}' WHERE key GLOB 'qa_storage_host/*'"), /immutable storage inventory/);
+      const entry = catalogue.prepare("SELECT key,value FROM meta WHERE key GLOB 'qa_storage_host/*' LIMIT 1").get()!;
+      assert.throws(() => catalogue.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(entry['key'] as string, '{}'), /immutable storage inventory/, 'REPLACE must not bypass deletion protection when recursive triggers are off');
+      assert.throws(() => catalogue.prepare("UPDATE OR REPLACE meta SET key=?,value='{}' WHERE key='created_by'").run(entry['key'] as string), /immutable storage inventory/, 'an unrelated key cannot replace a registered footprint');
+      assert.equal(catalogue.prepare('SELECT value FROM meta WHERE key=?').get(entry['key'] as string)!['value'], entry['value']);
+    } finally { catalogue.close(); }
+    const roots = [f.localRoot, f.fallbackRoot, projectChatSessionsRoot(sibling), join(secondProfile, 'chat-sessions', createHash('sha256').update(sibling).digest('hex').slice(0, 16))];
+    for (const root of roots) {
+      mkdirSync(root, { recursive: true }); const head = join(root, 'unproven.head.json');
+      const missing = JSON.stringify({ v: 1, id: 'unproven', liveTurn: { ownerHostPid: 1000000000 } });
+      writeFileSync(head, missing);
+      assert.throws(f.upgrade, /no verified CLI lifetime receipt/, root);
+      assert.equal(readFileSync(head, 'utf8'), missing, 'qualification preserves the uncertain checkpoint');
+      writeFileSync(head, JSON.stringify({ v: 1, id: 'unproven', liveTurn: { ownerHostPid: 1000000000, pid: child.pid, startedAt: observation.startedAt } }));
+      assert.throws(f.upgrade, /positive exit proof/, root);
+      rmSync(head);
+    }
     f.legacy.presence({ windowKey: 'old', pid: 1000000000, pidStartedAt: 1 });
     const enqueued = f.legacy.enqueue(message('owned')); assert.ok(enqueued.ok);
     const lease = f.legacy.acknowledge(enqueued.message.seq, { windowKey: 'old', pid: 1000000000, pidStartedAt: 1 }); assert.ok(lease);
@@ -75,6 +162,12 @@ test('Q&A cutover refuses unproven old hosts and native processes', async () => 
     assert.throws(f.upgrade, /positive exit proof/);
     assert.equal(f.legacy.list().length, 1, 'failed pre-cutover qualification keeps ordinary schema3 usable');
     child.kill('SIGTERM'); await closed;
+    const unregistered = spawn(process.execPath, ['-e', "process.stdout.write('ready');setInterval(()=>{},10000)", '--', '--type=extensionHost'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const hostClosed = once(unregistered, 'close');
+    try {
+      await once(unregistered.stdout!, 'data');
+      assert.throws(f.upgrade, /positive exit proof/, 'unregistered native IDE hosts are included without SQL or lock receipts');
+    } finally { unregistered.kill('SIGTERM'); await hostClosed; }
     const upgraded = f.upgrade(); upgraded.close();
   } finally {
     if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); await closed; f.close();
@@ -86,12 +179,29 @@ test('Q&A cutover refuses unproven old hosts and native processes', async () => 
       const claim = { windowKey: 'old', pid: 1000000000, pidStartedAt: 1 }; missing.legacy.presence(claim);
       assert.throws(() => createChatQueueStore({ ...missing.deps, observe, qa: { authority: missing.authority } }), /positive exit proof/);
     }
-    missing.held = false; assert.throws(missing.upgrade, /complete current/);
-    missing.held = true;
-    const incomplete: QaCutoverAuthority = { ...missing.authority, capture: path => ({ ...missing.inventory, queuePath: path, headWriterProof: '' }) };
-    assert.throws(() => createChatQueueStore({ ...missing.deps, qa: { authority: incomplete } }), /complete current/);
+    const incomplete: QaCutoverAuthority = { capture: path => ({ queuePath: path, generation: 'fake', mode: 'controlled-cold-start', hostRegistryProof: 'fake', sessionLockProof: 'fake', headWriterProof: 'fake', writers: [] }), holds: () => true };
+    assert.throws(() => createChatQueueStore({ ...missing.deps, qa: { authority: incomplete } }), /verified native census/);
+    const locks = join(missing.home, 'chat-file-locks'); mkdirSync(locks, { recursive: true });
+    const damaged = join(locks, 'damaged'); writeFileSync(damaged, '<absent>');
+    assert.throws(missing.upgrade, /damaged physical lock/, 'file text cannot masquerade as an absent census entry'); rmSync(damaged);
+    const heads = join(missing.home, 'chat-sessions'); mkdirSync(heads, { recursive: true });
+    const uncertain = join(heads, 'uncertain.head.json'); writeFileSync(uncertain, JSON.stringify({ v: 1, id: 'uncertain', liveTurn: { ownerHostPid: 1000000000 } }));
+    assert.throws(missing.upgrade, /no verified CLI lifetime receipt/); rmSync(uncertain);
+    const raw = new DatabaseSync(missing.path); raw.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(raw as unknown as SqliteDatabase, missing.path, missing.storageRegistration);
+    try { raw.prepare("UPDATE meta SET value='outside-pid-domain' WHERE key='qa_native_domain'").run(); }
+    finally { raw.close(); }
+    assert.throws(missing.upgrade, /PID domain/, 'an isolated census cannot qualify an outside queue');
     assert.ok(missing.legacy.enqueue(message('still-available')).ok);
   } finally { missing.close(); }
+  const legacy = fixture(false);
+  try {
+    assert.ok(legacy.legacy.enqueue(message('ordinary-legacy')).ok);
+    // Even a genuine registration today cannot certify old, unregistered history.
+    createChatQueueStore({ ...legacy.deps, storageRegistration: legacy.storageRegistration }).close();
+    assert.throws(() => createChatQueueStore({ ...legacy.deps, storageRegistration: legacy.storageRegistration, qa: { authority: legacy.authority } }), /storage inventory coverage/);
+    assert.equal(legacy.legacy.list().length, 1);
+    assert.ok(legacy.legacy.enqueue(message('still-ordinary')).ok);
+  } finally { legacy.close(); }
 });
 
 test('schema4 lease constraints and no-child proof do not infer missing receipt safety', () => {
@@ -100,20 +210,26 @@ test('schema4 lease constraints and no-child proof do not infer missing receipt 
     const claim = { windowKey: 'old', pid: 1000000000, pidStartedAt: 1 };
     f.legacy.presence(claim); const message = f.legacy.enqueue({ key: 'old::turn', sessionId: 'old', turnId: 'turn', windowKey: 'old', origin: 'typed', text: 'retained', attachments: [] });
     assert.ok(message.ok); const token = f.legacy.acknowledge(message.message.seq, claim); assert.ok(token);
-    assert.throws(f.upgrade, /no complete CLI\/no-child proof/);
-    const authority: QaCutoverAuthority = { ...f.authority, capture: path => ({ ...f.inventory, queuePath: path,
-      noChildProofs: [{ epoch: token.epoch, reference: 'owned-lifetime-no-child' }] }) };
-    const upgraded = createChatQueueStore({ ...f.deps, qa: { authority } });
+    assert.throws(f.upgrade, /no complete CLI lifetime proof/);
+    const fake: QaCutoverAuthority = { ...f.authority, capture: path => ({ ...f.authority.capture(path), noChildProofs: [{ epoch: token.epoch, reference: 'arbitrary' }] }) };
+    assert.throws(() => createChatQueueStore({ ...f.deps, qa: { authority: fake } }), /verified native census/);
+  } finally { f.close(); }
+  const constraints = fixture();
+  try {
+    const queued = constraints.legacy.enqueue(message('constraint')); assert.ok(queued.ok);
+    const upgraded = constraints.upgrade();
     try {
-      const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v3_writer', () => 1); raw.function('insrc_queue_v4_writer', () => 1);
+      const raw = new DatabaseSync(constraints.path); raw.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(raw as unknown as SqliteDatabase, constraints.path, constraints.storageRegistration); raw.function('insrc_queue_v4_writer', () => 1);
       try {
         assert.equal(raw.prepare('PRAGMA journal_mode').get()!['journal_mode'], 'wal');
+        raw.prepare('INSERT INTO session_leases(session_id,seq,epoch,window_key,pid,heartbeat_at) VALUES (?,?,?,?,?,?)')
+          .run('constraint', queued.message.seq, 'qualified-v4', 'new', process.pid, 1);
         assert.throws(() => raw.prepare('UPDATE session_leases SET seq=NULL,continuation_key=NULL').run(), /CHECK/);
         assert.throws(() => raw.prepare("UPDATE session_leases SET continuation_key='both'").run(), /CHECK/);
-        const old = raw.prepare('SELECT * FROM session_leases').get()!; assert.equal(old['seq'], token.seq); assert.equal(old['continuation_key'], null);
+        const old = raw.prepare('SELECT * FROM session_leases').get()!; assert.equal(old['seq'], queued.message.seq); assert.equal(old['continuation_key'], null);
       } finally { raw.close(); }
     } finally { upgraded.close(); }
-  } finally { f.close(); }
+  } finally { constraints.close(); }
   const ordinary = fixture();
   try {
     const notifications: string[] = [];
@@ -143,7 +259,7 @@ test('Q&A cutover rejects backup races and verifies complete persisted fencing',
     assert.throws(() => createChatQueueStore({ ...f.deps, openDatabase: raced, qa: { authority: f.authority } }), /queue changed during Q&A backup/);
     assert.equal(f.legacy.list().length, 2);
     const upgraded = f.upgrade(); upgraded.close();
-    const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v3_writer', () => 1); raw.function('insrc_queue_v4_writer', () => 1);
+    const raw = new DatabaseSync(f.path); raw.function('insrc_queue_v3_writer', () => 1); registerQaStorageFunction(raw as unknown as SqliteDatabase, f.path, f.storageRegistration); raw.function('insrc_queue_v4_writer', () => 1);
     try {
       raw.exec('DROP TRIGGER queue_v4_messages_insert');
       raw.exec('CREATE TRIGGER queue_v4_messages_insert BEFORE INSERT ON messages BEGIN SELECT insrc_queue_v4_writer() WHERE 0; END');
@@ -167,7 +283,7 @@ test('schema4 interruption preserves schema3 and retained backup without downgra
     };
     assert.throws(() => createChatQueueStore({ ...f.deps, openDatabase: faulty, qa: { authority: f.authority } }), /owned migration fault/);
     assert.equal(f.legacy.list().length, 1);
-    assert.ok(readdirSync(f.dir).some(name => name.includes('.pre-v4-')), 'failed migration backup remains evidence');
+    assert.ok(readdirSync(join(f.home, 'chat-queue')).some(name => name.includes('.pre-v4-')), 'failed migration backup remains evidence');
     const raw = new DatabaseSync(f.path);
     try { assert.equal(raw.prepare("SELECT value FROM meta WHERE key='schema_version'").get()!['value'], '3'); assert.equal(raw.prepare("SELECT 1 FROM sqlite_schema WHERE name='qa_gates'").get(), undefined); }
     finally { raw.close(); }
@@ -175,3 +291,4 @@ test('schema4 interruption preserves schema3 and retained backup without downgra
     assert.throws(() => createChatQueueStore({ ...f.deps, qa: {}, openDatabase: path => { const db = open(path); return { exec: sql => db.exec(sql), prepare: sql => db.prepare(sql), close: () => db.close() }; } }), /runtime cannot safely/);
   } finally { f.close(); }
 });
+}

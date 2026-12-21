@@ -8,7 +8,7 @@
 import type { SessionFilesFs } from '../session-file-store.js';
 
 export interface FsCall {
-  readonly op: 'mkdir' | 'readText' | 'writeText' | 'appendText' | 'rename' | 'remove' | 'truncate' | 'stat' | 'list';
+  readonly op: 'mkdir' | 'readText' | 'readBytes' | 'copyRange' | 'writeText' | 'appendText' | 'rename' | 'remove' | 'truncate' | 'stat' | 'list';
   readonly path: string;
   /** writeText / appendText: the text written. */
   readonly data?: string;
@@ -58,6 +58,20 @@ export function fakeSessionFs(): FakeSessionFs {
     readText: (path) => {
       record({ op: 'readText', path });
       return files.get(path);
+    },
+    readBytes: (path, offset, length) => {
+      record({ op: 'readBytes', path });
+      const data = files.get(path);
+      return data === undefined ? undefined : Buffer.from(Buffer.from(data, 'utf8').subarray(offset, offset + length));
+    },
+    copyRange: (source, dest, from, to) => {
+      record({ op: 'copyRange', path: source, to: dest });
+      const data = files.get(source);
+      if (data === undefined) throw new Error(`ENOENT: ${source}`);
+      const part = Buffer.from(data, 'utf8').subarray(from, to).toString('utf8');
+      files.set(dest, (files.get(dest) ?? '') + part);
+      touch(dest);
+      return Buffer.byteLength(part, 'utf8');
     },
     writeText: (path, data) => {
       record({ op: 'writeText', path, data });

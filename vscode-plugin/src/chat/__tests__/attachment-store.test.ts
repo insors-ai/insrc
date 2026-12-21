@@ -1,7 +1,10 @@
 /**
  * Story E2026101259da3204:S001 / t1 — the attachment store over a fake file seam.
  */
-import { test } from 'node:test';
+import { test, after } from 'node:test';
+import { rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { qaNativeTemp } from './qa-native-temp.js';
 import assert from 'node:assert/strict';
 import {
   AttachmentRefused,
@@ -13,7 +16,10 @@ import {
 import { createInMemoryChatSessionStore } from '../session-store.js';
 import { fakeAttachmentFs } from './fake-attachment-fs.js';
 
-const ROOT = '/root/chat-attachments';
+// The byte seam is virtual; native retention probes must use a writable owned
+// home, rather than the real root user's inaccessible /root directory.
+const ROOT = join(qaNativeTemp('attachment-unit-'), 'chat-attachments');
+after(() => rmSync(dirname(ROOT), { recursive: true, force: true }));
 const bytes = (n: number, fill = 7): Uint8Array => new Uint8Array(n).fill(fill);
 
 function setup(now?: () => number) {
@@ -126,6 +132,9 @@ test("attachment store: remove ignores an id that is not a plain file name in th
 
   // A removed session starts numbering again.
   assert.equal((await store.addBytes('s', { name: 'c.png', mime: 'image/png', bytes: bytes(1) })).id, '1-c.png');
+  fake.failOn = c => c.op === 'rm' ? new Error('delete denied') : undefined;
+  await assert.rejects(() => store.removeSession('s'), /delete denied/, 'a native discovery guard must not swallow the actual storage error');
+  fake.failOn = undefined;
 });
 
 test('attachment store: sweep removes only directories of sessions not kept whose files are all older than the age', async () => {

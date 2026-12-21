@@ -100,11 +100,12 @@ export function parseQaMigrationJournal(raw: string, scope: QaGenerationScope, s
     const identity = JSON.stringify([s['queuePath'], s['workspaceRoot'], s['globalStorageRoot']]); if (queues.has(identity)) return refused(); queues.add(identity);
     for (const writer of list(s['writers'], QA_MIGRATION_LIMITS.writersPerSource)) {
       const w = record(writer, 'pid,startedAt,state');
-      if (!integer(w['pid']) || w['pid'] === 0 || !(w['startedAt'] === null || text(w['startedAt'], 256)) || !['present','absent','unknown'].includes(String(w['state']))) return refused();
+      if (!integer(w['pid']) || w['pid'] === 0 || !(w['startedAt'] === null || text(w['startedAt'], 256)) || typeof w['state'] !== 'string' || !['present','absent','unknown'].includes(w['state'])) return refused();
     }
   }
   const stages = ['discovered','backed-up','staged','source-retired','published','verified'];
-  const stage = String(r['stage']), index = stages.indexOf(stage);
+  if (typeof r['stage'] !== 'string') return refused();
+  const stage = r['stage'], index = stages.indexOf(stage);
   if (index < 0 && stage !== 'aborted') return refused();
   for (const field of ['stageReceipt','retirementReceipt','publicationReceipt','abortProof']) if (r[field] !== null && !hash(r[field])) return refused();
   if (stage === 'aborted') {
@@ -128,7 +129,7 @@ export async function* readQaMigrationManifest(manifestValue: QaMigrationManifes
     const keys = new Set<string>();
     for (const item of items) {
       const i = record(item, 'key,source,destination,sha256,bytes,disposition');
-      if (!text(i['key']) || keys.has(i['key']) || !itemPath(i['source']) || !itemPath(i['destination']) || !hash(i['sha256']) || !integer(i['bytes']) || !['held','read-only'].includes(String(i['disposition']))) return refused();
+      if (!text(i['key']) || keys.has(i['key']) || !itemPath(i['source']) || !itemPath(i['destination']) || !hash(i['sha256']) || !integer(i['bytes']) || typeof i['disposition'] !== 'string' || !['held','read-only'].includes(i['disposition'])) return refused();
       keys.add(i['key']);
     }
     yield freeze(items as unknown as QaMigrationItem[]);

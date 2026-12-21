@@ -56,6 +56,13 @@ test('generation metadata refuses forged scope, malformed journals and incomplet
     assert.throws(() => parseQaMigrationJournal(raw.slice(0, -1), f.scope), QaGenerationRefused);
     assert.throws(() => parseQaMigrationJournal(' '.repeat(QA_MIGRATION_LIMITS.metadataBytes + 1), f.scope), QaGenerationRefused);
     assert.throws(() => parseQaMigrationJournal(raw.replace('"version":1', '"version":2,"version":1'), f.scope), QaGenerationRefused);
+    for (const stage of [['discovered'], ['published'], {}, 0, null, true, 'unknown']) {
+      assert.throws(() => parseQaMigrationJournal(JSON.stringify({ ...f.journal, stage }), f.scope), QaGenerationRefused);
+    }
+    for (const state of [['unknown'], ['absent'], {}, 0, null, true, 'departed']) {
+      const source = { ...f.journal.sources[0], writers: [{ pid: 123, startedAt: null, state }] };
+      assert.throws(() => parseQaMigrationJournal(JSON.stringify({ ...f.journal, sources: [source] }), f.scope), QaGenerationRefused);
+    }
     assert.throws(() => parseQaGenerationPointer(JSON.stringify({ ...JSON.parse(f.pointer(f.journal)), root: '/forged' }), f.scope), QaGenerationRefused);
     assert.throws(() => parseQaMigrationJournal(raw, f.scope, [{ ...f.scope }]), QaGenerationRefused);
     const foreignRoot = join(f.root, 'foreign'); mkdirSync(foreignRoot);
@@ -67,6 +74,10 @@ test('generation metadata refuses forged scope, malformed journals and incomplet
     const item = { key: 'ordinary/draft', source: 'snapshot/draft.json', destination: 'chat-sessions/draft.json', sha256: sha('draft'), bytes: 5, disposition: 'held' };
     const contents = JSON.stringify({ version: 1, items: [item] }), m = chunk(contents);
     assert.deepEqual(await consume(m, async () => contents), [item]);
+    for (const disposition of [['held'], ['read-only'], {}, 0, null, true, 'delivered']) {
+      const bad = JSON.stringify({ version: 1, items: [{ ...item, disposition }] });
+      await assert.rejects(consume(chunk(bad), async () => bad), QaGenerationRefused);
+    }
     await assert.rejects(consume(m, async () => contents.slice(0, -1)), QaGenerationRefused);
     await assert.rejects(consume({ ...m, items: 2 }, async () => contents), QaGenerationRefused);
     const badCount = chunk(contents, 2); await assert.rejects(consume(badCount, async () => contents), QaGenerationRefused);

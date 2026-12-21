@@ -62,7 +62,7 @@ export interface QueuedCliIdentity {
 
 /** Runs one acknowledged message in this window (the chat host's runQueued, HLD sc3). */
 export interface QueuedTurnRunner {
-  initializeQaRestart?(permit: QaRestartPermit): Promise<QaFreshBinding>;
+  initializeQaRestart?(permit: QaRestartPermit, runtime?: import('./qa-restart-initializer.js').QaRestartRuntimeGate): Promise<QaFreshBinding>;
   /**
    * Story S002 (AMD-8): `onWaiting` is called when the message's first approval or selection card
    * appears, and with undefined once none of its cards waits; the worker records it on the message.
@@ -172,6 +172,7 @@ export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store
     readonly canSpawn?: ((token: QaProducerToken, intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
     readonly dispatchReady?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent) => Promise<boolean>) | undefined;
     readonly dispatchCanSpawn?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
+    readonly restartRuntime?: import('./qa-restart-initializer.js').QaRestartRuntimeGate | undefined;
   } | undefined;
 }
 
@@ -561,7 +562,8 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
   const migrationPreparer = store.qaMigration && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
   const recoveryBridge = deps.qaAdmission && store.qaControls ? createQaRecoveryBridge({ store, capability: deps.qaAdmission.capability, owner: claim,
-    initializeRestart: runner.initializeQaRestart?.bind(runner), changed: (sessionId, canonical) => { if (canonical) runner.qaCanonicalChanged?.(sessionId); schedule(0); } }) : undefined;
+    initializeRestart: runner.initializeQaRestart ? permit => runner.initializeQaRestart!(permit, deps.qaAdmission?.restartRuntime) : undefined,
+    changed: (sessionId, canonical) => { if (canonical) runner.qaCanonicalChanged?.(sessionId); schedule(0); } }) : undefined;
 
   const proofFor = (pid: number, startedAt?: number): ProcessExitProof =>
     ({ pid, recordedStartedAt: startedAt, observation: observe(pid) });

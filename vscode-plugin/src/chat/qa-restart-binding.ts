@@ -18,7 +18,7 @@ const permits = new WeakMap<QaRestartPermit, Permit>(), bindings = new WeakMap<Q
 /** Inspect before launching: a structural permit cannot even start a CLI. */
 export function readQaRestartPermit(token: QaRestartPermit) {
   const p = permits.get(token);
-  return p && p.owns() ? { intent: structuredClone(p.intent), sessionId: p.sessionId, turnId: p.turnId, current: p.owns } : undefined;
+  return p && p.owns() ? { intent: structuredClone(p.intent), sessionId: p.sessionId, turnId: p.turnId, epoch: p.epoch(), current: p.owns } : undefined;
 }
 const rank = { manual: 0, 'edit-auto': 1, auto: 2 } as const;
 export function qaWithinPermissionCeiling(intent: QaProducerIntent, original: QaProducerIntent): boolean {

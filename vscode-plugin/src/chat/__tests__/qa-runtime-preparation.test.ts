@@ -19,6 +19,9 @@ import { qaMetadataHash } from '../qa-origin-binding.js';
 import { qaWait } from './qa-session-panel-fixture.js';
 import { qaOutcomeFixture } from './qa-outcome-fixture.js';
 import { captureQaNativeChild } from '../qa-native-child.js';
+import { createProviderRegistry, nodeSpawner } from '../cli-adapter.js';
+import { createSessionOutput } from '../session-output.js';
+import { initializeQaRestart } from '../qa-restart-initializer.js';
 
 const titles = ['Launch-scoped installed artifact preparation detects replaced launcher or package',
   'Owned async full-runtime probe stays outside input current and rendering hot paths'];
@@ -29,7 +32,7 @@ async function fixture() {
   await writeFile(join(pkg, 'large-data'), Buffer.alloc(8 * 1024 * 1024, 42), { mode: 0o600 });
   // An actual owned Node child, not a provider/authentication qualification.
   // Its native PID is observed after close; no invented process identity.
-  const script = `import fs from 'node:fs'; fs.appendFileSync(${JSON.stringify(runs)}, JSON.stringify({pid:process.pid,ppid:process.ppid})+'\\n'); setTimeout(()=>process.stdout.write('fixture-cli 1\\n'), 120);`;
+  const script = `import fs from 'node:fs'; import {randomUUID} from 'node:crypto'; if(process.argv.includes('--version')) {fs.appendFileSync(${JSON.stringify(runs)}, JSON.stringify({pid:process.pid,ppid:process.ppid})+'\\n');setTimeout(()=>process.stdout.write('fixture-cli 1\\n'),120);}else{process.stdin.resume();process.stdin.on('data',()=>{});process.stdin.on('end',()=>process.stdout.write(JSON.stringify({type:'thread.started',thread_id:randomUUID()})+'\\n'+JSON.stringify({type:'turn.completed'})+'\\n'));}`;
   await writeFile(launcher, script, { mode: 0o600 }); await symlink(launcher, alias);
   const intent: QaProducerIntent = { provider: 'codex', cwd: root, permissionMode: 'manual', runConfig: { model: 'fixture', effort: 'high' } };
   const spec: QaRuntimeSpec = { tuple: { provider: intent.provider, binaryPath: launcher, version: 'fixture-cli 1',
@@ -170,6 +173,46 @@ test(titles[1]!, async () => {
         assert.equal(calls, allow ? 1 : 0); assert.equal(preparations, 1); assert.equal(normal, 0, 'runtime refusal never ordinary-reruns an answer');
         assert.equal(qaMetadataHash((await d.bind.read(d.identity))!.terminal), terminal, 'qualification cannot rewrite the saved answer');
       } finally { dispatchWorker?.dispose(); await new Promise(r => setTimeout(r, 50)); d.close(); }
+    }
+    // Explicit fresh-context initialization is the third process-producing
+    // route. Exercise the actual worker → host runner → initializer → adapter
+    // chain with a genuine broker permit, never a forged structural permit.
+    for (const allow of [true, false]) {
+      const d = await qaOutcomeFixture(); let restartWorker: typeof worker;
+      let port: ReturnType<NonNullable<NonNullable<typeof worker>['bindQaRecovery']>> | undefined;
+      try {
+        let starts = 0, prepares = 0, normal = 0, calls = 0;
+        const source = 'c'.repeat(64), policy = { enabled: () => false, sourceHash: () => source,
+          qualifications: () => [{ tuple: f.spec.tuple, sourceHash: source, qualificationHash: 'd'.repeat(64), humanBuildApproval: 'restart-fixture-only' }],
+          installed: (i: QaProducerIntent, t?: unknown) => f.preparer.installed(t, i),
+          async prepare(t: unknown, i: QaProducerIntent) { prepares++; return f.preparer.prepare(t, i, allow ? f.spec : {
+            ...f.spec, tuple: { ...f.spec.tuple, artifactHashes: { ...f.spec.tuple.artifactHashes, launcher: 'f'.repeat(64) } } }); },
+          claimLaunch: (t: unknown, i: QaProducerIntent) => !!f.preparer.claimLaunch(t, i) };
+        const providers = createProviderRegistry({ isInstalled: id => id === 'codex', sessionOutput: createSessionOutput({ root: join(d.dir, 'runtime-restart-output'), pollMs: 5 }),
+          spawn(_bin, args, options) { starts++; return nodeSpawner(f.actualNode, [f.launcher, ...args], options); } });
+        const factory = createQueueFactory({ ...d.deps, qa: {}, claim: d.claim, isAlive: () => true, qaAuthoring: policy,
+          qaAdmission: { capability: d.sessions.qa!, intent: () => undefined }, log: { warn() {}, error() {} }, notify(m) { assert.fail(m); } }); assert.ok(factory);
+        restartWorker = factory({ async run() { normal++; return { kind: 'done' }; },
+          initializeQaRestart(permit, runtime) { calls++; assert.ok(runtime, 'native runtime gate forwarded through worker'); return initializeQaRestart(providers, permit, runtime); } });
+        const target = { ...d.identity, viewGeneration: 1 }; port = restartWorker.bindQaRecovery?.(() => target); assert.ok(port);
+        const initial = await port.project(target); assert.ok(initial); assert.ok(initial.recovery.actions.includes('restart-session'));
+        const terminal = qaMetadataHash((await d.bind.read(d.identity))!.terminal);
+        const command = { type: 'qa-recover', target, expectedRevision: initial.expectedRevision, recoveryId: 'runtime-restart-'+allow, action: 'restart-session',
+          resolutionId: d.record.terminal!.resolutionId, ...(initial.expectedAttemptId ? { expectedAttemptId: initial.expectedAttemptId } : {}) };
+        const result = await port.request(command, { ...f.intent, cwd: d.workspaceRoot });
+        assert.equal(calls, 1); assert.equal(prepares, 1); assert.equal(starts, allow ? 1 : 0); assert.equal(normal, 0);
+        assert.equal(result.status, allow ? 'settled' : 'unknown');
+        if (!allow) {
+          const retained = await port.project(target); assert.ok(retained); assert.ok(retained.recovery.actions.includes('stop-and-recover'));
+          const control = d.a.qaControls!.read('chat'); assert.ok(control);
+          const stopped = await port.request({ type: 'qa-recover', target, expectedRevision: retained.expectedRevision, recoveryId: 'stop-refused-runtime-restart', action: 'stop-and-recover',
+            resolutionId: d.record.terminal!.resolutionId, expectedRecovery: { recoveryId: control.token.recoveryId, controlEpoch: control.token.epoch },
+            ...(retained.expectedAttemptId ? { expectedAttemptId: retained.expectedAttemptId } : {}) });
+          assert.equal(stopped.status, 'settled', 'unissued ticket has native no-child closure after explicit Stop');
+        }
+        assert.equal(d.a.snapshot(Date.now()).internalLeases?.length, 0, 'initializer scope really retired');
+        assert.equal(qaMetadataHash((await d.bind.read(d.identity))!.terminal), terminal);
+      } finally { port?.dispose(); restartWorker?.dispose(); await new Promise(r => setTimeout(r, 50)); d.close(); }
     }
     const count = await f.count(), pending = f.preparer.prepare({ ...token, epoch: 'cancelled-probe' }, intent, f.spec);
     await qaWait(async () => await f.count() > count, 'owned version child actually started before cancellation');

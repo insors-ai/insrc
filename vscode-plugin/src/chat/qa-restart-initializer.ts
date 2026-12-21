@@ -5,9 +5,14 @@ import type { QaRestartPermit, QaFreshBinding } from './qa-restart-binding.js';
 import { readQaRestartPermit, registerQaRestartChild, completeQaRestartBinding } from './qa-restart-binding.js';
 import type { TurnEvent } from './stream-events.js';
 import { qaNativeChildStatus, stopQaNativeChild } from './qa-native-child.js';
+export interface QaRestartRuntimeGate {
+  ready(permit: QaRestartPermit): Promise<boolean>;
+  beforeSpawn(permit: QaRestartPermit, turnId: string): boolean;
+}
 
-export async function initializeQaRestart(providers: ProviderRegistry, permit: QaRestartPermit): Promise<QaFreshBinding> {
+export async function initializeQaRestart(providers: ProviderRegistry, permit: QaRestartPermit, runtime?: QaRestartRuntimeGate): Promise<QaFreshBinding> {
   const grant = readQaRestartPermit(permit); if (!grant) throw Error('Fresh initialization requires a native permit');
+  if (runtime && !await runtime.ready(permit) || !grant.current()) throw Error('Fresh initialization runtime is unavailable; recovery is retained');
   const adapter = providers.get(grant.intent.provider);
   let process: TurnProcess | undefined, terminal: Extract<TurnEvent, { kind: 'done' }> | undefined;
   try {
@@ -15,7 +20,8 @@ export async function initializeQaRestart(providers: ProviderRegistry, permit: Q
       permissionMode: grant.intent.permissionMode, ...grant.intent.runConfig,
       prompt: 'Initialize a fresh empty conversation context. Do not inspect files, execute tools, change anything, or ask questions. Reply READY.',
       qa: { version: 1, originTurnId: grant.turnId, stdin: true },
-    }, { sessionId: grant.sessionId, shouldSpawn: turnId => grant.current() && turnId === grant.turnId && permit.shouldSpawn(), onSpawn(child) {
+    }, { sessionId: grant.sessionId, shouldSpawn: turnId => grant.current() && turnId === grant.turnId &&
+      (runtime?.beforeSpawn(permit, turnId) ?? true) && permit.shouldSpawn(), onSpawn(child) {
       if (process || !child.qaChild) throw Error('Fresh initialization has no independent native child');
       process = child; registerQaRestartChild(permit, child.qaChild);
     } })) {

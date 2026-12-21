@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { linuxProcessStart } from '../../../src/shared/daemon-process.js';
 import type { QaQueueCutover } from './qa-queue-schema.js';
-import { createQaAuthoringReadiness, createQaOutcomeReadiness } from './qa-authoring-readiness.js';
+import { createQaAuthoringReadiness, createQaOutcomeReadiness, createQaRestartReadiness } from './qa-authoring-readiness.js';
 import type { QaAuthoringPolicy } from './qa-authoring-readiness.js';
 import { readQaOwnedGeneration } from './qa-generation-ownership.js';
 import type { QaOwnedGeneration } from './qa-generation-ownership.js';
@@ -243,6 +243,7 @@ export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurn
           ready: async (token, intent) => await readiness.ready(token, intent) && (await admission.ready?.(token, intent) ?? true),
           canSpawn: (token, intent, turnId) => (admission.canSpawn?.(token, intent, turnId) ?? true) && readiness.beforeSpawn(token, intent, turnId),
           ...(outcomeReadiness ? { dispatchReady: outcomeReadiness.ready, dispatchCanSpawn: outcomeReadiness.beforeSpawn } : {}),
+          ...(deps.qaAuthoring ? { restartRuntime: createQaRestartReadiness(deps.qaAuthoring) } : {}),
         } : undefined });
     }
     const store = createChatQueueStore({ path: deps.path, openDatabase: deps.openDatabase, now: deps.now, pluginVersion: deps.pluginVersion, log: deps.log });

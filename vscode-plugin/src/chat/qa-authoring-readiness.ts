@@ -2,6 +2,9 @@
 import type { SessionQueueStore } from './chat-queue-store.js';
 import type { QaProducerToken } from './qa-queue-gates.js';
 import type { QaDispatchToken } from './qa-dispatch-ledger.js';
+import { readQaRestartPermit } from './qa-restart-binding.js';
+import type { QaRestartPermit } from './qa-restart-binding.js';
+import type { QaRestartRuntimeGate } from './qa-restart-initializer.js';
 import { nativeQaQueueGeneration, nativeQaQueueRepoKey } from './chat-queue-store.js';
 import { qaMetadataHash } from './qa-origin-binding.js';
 import type { QaProducerIntent } from './qa-origin-binding.js';
@@ -23,16 +26,18 @@ export interface QaAuthoringQualification {
   readonly qualificationHash: string;
   readonly humanBuildApproval: string;
 }
+export interface QaRestartLaunchToken { readonly kind: 'qa-restart'; readonly sessionId: string; readonly turnId: string; readonly epoch: string }
+export type QaRuntimeToken = QaProducerToken | QaDispatchToken | QaRestartLaunchToken;
 export interface QaAuthoringPolicy {
   enabled(): boolean;
   sourceHash(): string;
   qualifications(): readonly QaAuthoringQualification[];
   /** Fresh installed runtime inspection, not a cached --version string. */
-  installed(intent: QaProducerIntent, token?: QaProducerToken | QaDispatchToken): QaInstalledTuple | undefined;
+  installed(intent: QaProducerIntent, token?: QaRuntimeToken): QaInstalledTuple | undefined;
   /** Optional only for existing fixture/disabled policies. The trusted native
    * production policy supplies both preparation and single-launch consumption. */
-  prepare?(token: QaProducerToken | QaDispatchToken, intent: QaProducerIntent): Promise<boolean>;
-  claimLaunch?(token: QaProducerToken | QaDispatchToken, intent: QaProducerIntent, turnId: string): boolean;
+  prepare?(token: QaRuntimeToken, intent: QaProducerIntent): Promise<boolean>;
+  claimLaunch?(token: QaRuntimeToken, intent: QaProducerIntent, turnId: string): boolean;
 }
 /** Deliberately no active qualification catalog before final S004 approval. */
 export const QA_AUTHORING_DISABLED: QaAuthoringPolicy = Object.freeze({
@@ -41,13 +46,38 @@ export const QA_AUTHORING_DISABLED: QaAuthoringPolicy = Object.freeze({
 const hash = (s: string): boolean => /^[a-f0-9]{64}$/.test(s);
 /** Shared exact runtime/release comparison. Outcome delivery is independent of
  * the new-authoring enabled flag, but never independent of runtime qualification. */
-function qualified(policy: QaAuthoringPolicy, token: QaProducerToken | QaDispatchToken, intent: QaProducerIntent): boolean {
+function qualified(policy: QaAuthoringPolicy, token: QaRuntimeToken, intent: QaProducerIntent): boolean {
   const tuple = policy.installed(intent, token), source = policy.sourceHash();
   if (!tuple || !hash(source) || tuple.provider !== intent.provider || tuple.permissionMode !== intent.permissionMode ||
       qaMetadataHash(tuple.runConfig) !== qaMetadataHash(intent.runConfig) || !tuple.binaryPath.startsWith('/') || !tuple.version ||
       Object.keys(tuple.artifactHashes).length === 0 || !Object.values(tuple.artifactHashes).every(hash)) return false;
   return policy.qualifications().some(q => q.sourceHash === source && hash(q.qualificationHash) &&
     q.humanBuildApproval.trim().length > 0 && qaMetadataHash(q.tuple) === qaMetadataHash(tuple));
+}
+/** Restart uses its own real broker permit and epoch; a structural browser
+ * object cannot start preparation, consume a launch or acquire an old handle. */
+export function createQaRestartReadiness(policy: QaAuthoringPolicy): QaRestartRuntimeGate {
+  const scope = (permit: Parameters<QaRestartRuntimeGate['ready']>[0]) => {
+    const grant = readQaRestartPermit(permit);
+    if (!grant || !grant.epoch || !grant.current()) return undefined;
+    return { grant, token: { kind: 'qa-restart' as const, sessionId: grant.sessionId, turnId: grant.turnId, epoch: grant.epoch } };
+  };
+  return Object.freeze({
+    async ready(permit: QaRestartPermit) {
+      try {
+        const s = scope(permit); if (!s || !policy.prepare || !policy.claimLaunch || !await policy.prepare(s.token, s.grant.intent)) return false;
+        const actual = scope(permit);
+        return !!actual && qaMetadataHash(actual.token) === qaMetadataHash(s.token) && qualified(policy, actual.token, actual.grant.intent);
+      } catch { return false; }
+    },
+    beforeSpawn(permit: QaRestartPermit, turnId: string) {
+      try {
+        const s = scope(permit);
+        return !!s && turnId === s.grant.turnId && !!policy.prepare && !!policy.claimLaunch && qualified(policy, s.token, s.grant.intent) &&
+          policy.claimLaunch(s.token, s.grant.intent, turnId);
+      } catch { return false; }
+    },
+  });
 }
 /** Native dispatch ledger guards the original attempt; no ordinary row or
  * fabricated producer token is used to prepare an outcome launch. */

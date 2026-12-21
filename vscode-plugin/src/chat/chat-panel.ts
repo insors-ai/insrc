@@ -4710,10 +4710,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {
-    initializeQaRestart: permit => {
+    initializeQaRestart: (permit, runtime) => {
       const grant = readQaRestartPermit(permit);
       if (!grant || !mayExecuteImported(grant.sessionId)) return Promise.reject(Error('Imported execution is held'));
-      return initializeQaRestart(deps.providers, permit);
+      return initializeQaRestart(deps.providers, permit, runtime);
     },
     qaCanonicalChanged: refreshQaSession,
     qaProducerFinished(sessionId, turnId) { const rt = runtimes.get(sessionId); if (rt?.producer?.originTurnId === turnId) rt.producer = undefined; },

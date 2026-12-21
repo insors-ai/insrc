@@ -155,3 +155,21 @@ test('a short session is still held as an array', () => {
     assert.equal(opened.transcript.length, 50);
   });
 });
+
+test('a history of exactly one buffer (100 rows) is an array, and one row more is read by segment', () => {
+  withRoot((root) => {
+    for (const [count, segmented] of [[100, false], [101, true]] as const) {
+      const store = createFileChatSessionStore({ root });
+      const s = store.draft('claude');
+      for (const row of history(count, count)) s.transcript.push(row);
+      store.save(s);
+      const opened = createFileChatSessionStore({ root }).get(s.id)!;
+      assert.equal(opened.transcript.length, count);
+      assert.equal(boundLog(opened.transcript) !== undefined, segmented, `${count} rows`);
+      if (segmented) {
+        releaseRows(opened.transcript);
+        assert.deepEqual((boundLog(opened.transcript) as SegmentedLog).heldSegments(), [(boundLog(opened.transcript) as SegmentedLog).segmentCount - 1]);
+      }
+    }
+  });
+});

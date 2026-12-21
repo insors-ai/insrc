@@ -455,7 +455,7 @@ function readRowsUnrepaired(fs: SessionFilesFs, path: string, log?: FileStoreLog
 }
 
 /** A history longer than this many rows, or bigger than this many bytes, is read by segment. */
-const SEGMENTED_FROM_ROWS = SEGMENT_ROWS + 1;
+const SEGMENTED_FROM_ROWS = SEGMENT_ROWS;
 const SEGMENTED_FROM_BYTES = 16 * 1024 * 1024;
 
 /**
@@ -1048,7 +1048,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     if (segmented !== undefined) {
       if (whole) segmented.reload();
       else if (matchesDisk && rowsOnDisk === s.transcript.length) segmented.markSaved(rowsOnDisk);
-    } else if (s.transcript.length >= SEGMENTED_FROM_ROWS && matchesDisk && rowsOnDisk === s.transcript.length) {
+    } else if (s.transcript.length > SEGMENTED_FROM_ROWS && matchesDisk && rowsOnDisk === s.transcript.length) {
       // A session that grew past the limit in memory and is fully saved: from here its older rows are read from the file.
       const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
       if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {

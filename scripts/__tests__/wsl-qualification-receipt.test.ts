@@ -85,3 +85,23 @@ with tempfile.TemporaryFile() as oversized:
   assert.ifError(child.error);
   assert.equal(child.status, 0, child.stderr);
 });
+
+const powershell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
+const powershellAvailable = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-Command', 'exit 0']).status === 0;
+
+test('Windows receipt confirmation validates durable evidence and refuses incomplete runs', {
+  skip: powershellAvailable ? false : 'PowerShell required for the Windows controller contract',
+}, () => {
+  const testScript = 'scripts/__tests__/fixtures/wsl-qualification-receipt-check.ps1';
+  const controller = 'scripts/__tests__/fixtures/wsl-qualification-export-controller.ps1';
+  const child = spawnSync(powershell, [
+    '-NoProfile', '-NonInteractive', '-File', testScript, '-Controller', controller,
+  ], { encoding: 'utf8', timeout: 30000 });
+  assert.ifError(child.error);
+  assert.equal(child.status, 0, child.stderr);
+  assert.deepEqual(child.stdout.trim().split(/\r?\n/), [
+    'failed closure', 'missing receipt', 'unexpected receipt fields', 'missing acknowledgement',
+    'wrong case count', 'wrong terminal digest', 'wrong pre-disposal digest', 'changed saved evidence',
+    'missing saved evidence', 'durable final confirmation',
+  ]);
+});

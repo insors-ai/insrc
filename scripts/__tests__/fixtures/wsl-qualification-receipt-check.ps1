@@ -1,0 +1,76 @@
+# Copyright (c) Procix Software India. Licensed under the MIT License.
+param([Parameter(Mandatory)][string]$Controller)
+$ErrorActionPreference = 'Stop'
+$tokens = $null
+$parseErrors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($Controller, [ref]$tokens, [ref]$parseErrors)
+if ($parseErrors) { throw ($parseErrors | Out-String) }
+foreach ($name in @('Digest','Save-Verified','Save-ConfirmedReceipt')) {
+    $function = $ast.Find({
+        param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq $name
+    }, $false)
+    if (!$function) { throw "Missing controller function $name" }
+    . ([ScriptBlock]::Create($function.Extent.Text))
+}
+
+$utf8 = New-Object Text.UTF8Encoding($false, $true)
+$EvidenceRoot = Join-Path ([IO.Path]::GetTempPath()) ('qf-receipt-test-' + [guid]::NewGuid())
+$null = [IO.Directory]::CreateDirectory($EvidenceRoot)
+try {
+    $pre = [ordered]@{
+        phase='pre-disposal'
+        plan=@{cases=@(@{id='case-a'},@{id='case-b'})}
+        results=@(
+            @{id='case-a';result='pass';observed=('x' * (6MB))}
+            @{id='case-b';result='pass'}
+        )
+    }
+    $terminal = @{deletionConfirmed=$false;settlementPending=$true;removedEntries=2}
+    $exports = [ordered]@{
+        'pre-disposal'=Save-Verified 'pre-disposal.json' ($utf8.GetBytes(($pre | ConvertTo-Json -Depth 6 -Compress)))
+        terminal=Save-Verified 'terminal.json' ($utf8.GetBytes(($terminal | ConvertTo-Json -Compress)))
+    }
+    $receipt = [ordered]@{
+        qualification=$false;phase='passed';caseCount=2;deletionConfirmed=$true
+        preDisposalEvidenceSha256=$exports['pre-disposal'];terminalEvidenceSha256=$exports.terminal
+    }
+    $goodLine = $receipt | ConvertTo-Json -Compress
+    $finalPath = Join-Path $EvidenceRoot 'controller-result.json'
+    function Refuse([string]$Label, [string]$Line, [System.Collections.IDictionary]$Evidence, [bool]$Closed, [string]$Reason) {
+        $rejected = $false
+        try { $null = Save-ConfirmedReceipt $Line $Evidence $Closed }
+        catch {
+            if ($_.Exception.Message -notlike "*$Reason*") { throw }
+            $rejected = $true
+        }
+        if (!$rejected -or [IO.File]::Exists($finalPath)) { throw "Unexpected confirmation $Label" }
+        Write-Output $Label
+    }
+    Refuse 'failed closure' $goodLine $exports $false 'did not close'
+    Refuse 'missing receipt' '' $exports $true 'receipt unavailable'
+    Refuse 'unexpected receipt fields' '{"phase":"passed"}' $exports $true 'Invalid qualification'
+    Refuse 'missing acknowledgement' $goodLine ([ordered]@{terminal=$exports.terminal}) $true 'digests differ'
+    $receipt.caseCount = 1
+    Refuse 'wrong case count' ($receipt | ConvertTo-Json -Compress) $exports $true 'count or provisional'
+    $receipt.caseCount = 2
+    $receipt.terminalEvidenceSha256 = '0' * 64
+    Refuse 'wrong terminal digest' ($receipt | ConvertTo-Json -Compress) $exports $true 'digests differ'
+    $receipt.terminalEvidenceSha256 = $exports.terminal
+    $receipt.preDisposalEvidenceSha256 = '0' * 64
+    Refuse 'wrong pre-disposal digest' ($receipt | ConvertTo-Json -Compress) $exports $true 'digests differ'
+    $receipt.preDisposalEvidenceSha256 = $exports['pre-disposal']
+    $terminalPath = Join-Path $EvidenceRoot 'terminal.json'
+    $terminalBytes = [IO.File]::ReadAllBytes($terminalPath)
+    [IO.File]::WriteAllBytes($terminalPath, [byte[]]@(0))
+    Refuse 'changed saved evidence' $goodLine $exports $true 'changed after acknowledgement'
+    [IO.File]::Delete($terminalPath)
+    Refuse 'missing saved evidence' $goodLine $exports $true 'Could not find file'
+    if (![IO.File]::Exists((Join-Path $EvidenceRoot 'pre-disposal.json'))) { throw 'Pre-disposal evidence lost' }
+    $null = Save-Verified 'terminal.json' $terminalBytes
+    $digest = Save-ConfirmedReceipt $goodLine $exports $true
+    if ((Digest ([IO.File]::ReadAllBytes($finalPath))) -cne $digest) { throw 'Final confirmation digest mismatch' }
+    Write-Output 'durable final confirmation'
+} finally {
+    [IO.Directory]::Delete($EvidenceRoot, $true)
+}

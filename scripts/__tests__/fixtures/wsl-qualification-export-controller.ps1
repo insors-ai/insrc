@@ -32,6 +32,52 @@ function Save-Verified([string]$Name, [byte[]]$Bytes) {
     return $digest
 }
 
+function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$Exported, [bool]$SupervisorClosed) {
+    if (!$SupervisorClosed) { throw 'Qualification supervisor did not close cleanly' }
+    if (!$Line -or $utf8.GetByteCount($Line) -gt 256KB) { throw 'Qualification terminal receipt unavailable' }
+    $receipt = ConvertFrom-Json -InputObject $Line
+    $fields = @('qualification','phase','caseCount','deletionConfirmed','preDisposalEvidenceSha256','terminalEvidenceSha256')
+    if ($receipt -isnot [PSCustomObject] -or @($receipt.PSObject.Properties).Count -ne $fields.Count) {
+        throw 'Invalid qualification terminal receipt'
+    }
+    foreach ($field in $fields) {
+        if ($receipt.PSObject.Properties.Name -cnotcontains $field) { throw 'Invalid qualification terminal receipt' }
+    }
+    if ($receipt.qualification -isnot [bool] -or $receipt.qualification -or $receipt.phase -cne 'passed' -or
+        $receipt.deletionConfirmed -isnot [bool] -or !$receipt.deletionConfirmed -or
+        ($receipt.caseCount -isnot [int] -and $receipt.caseCount -isnot [long]) -or $receipt.caseCount -le 0) {
+        throw 'Invalid qualification terminal receipt'
+    }
+    if ($Exported.Count -ne 2 -or $receipt.preDisposalEvidenceSha256 -cnotmatch '\A[a-f0-9]{64}\z' -or
+        $receipt.terminalEvidenceSha256 -cnotmatch '\A[a-f0-9]{64}\z' -or
+        $receipt.preDisposalEvidenceSha256 -cne $Exported['pre-disposal'] -or
+        $receipt.terminalEvidenceSha256 -cne $Exported['terminal']) {
+        throw 'Qualification receipt evidence digests differ'
+    }
+    [byte[]]$preBytes = [IO.File]::ReadAllBytes((Join-Path $EvidenceRoot 'pre-disposal.json'))
+    [byte[]]$terminalBytes = [IO.File]::ReadAllBytes((Join-Path $EvidenceRoot 'terminal.json'))
+    if ((Digest $preBytes) -cne $Exported['pre-disposal'] -or (Digest $terminalBytes) -cne $Exported['terminal']) {
+        throw 'Saved qualification evidence changed after acknowledgement'
+    }
+    $pre = ConvertFrom-Json -InputObject ($utf8.GetString($preBytes))
+    $terminal = ConvertFrom-Json -InputObject ($utf8.GetString($terminalBytes))
+    if ($pre.phase -cne 'pre-disposal' -or $pre.results -isnot [array] -or $pre.plan.cases -isnot [array] -or
+        $pre.results.Count -ne $receipt.caseCount -or $pre.plan.cases.Count -ne $receipt.caseCount -or
+        $terminal.deletionConfirmed -isnot [bool] -or $terminal.deletionConfirmed -or
+        $terminal.settlementPending -isnot [bool] -or !$terminal.settlementPending) {
+        throw 'Qualification result count or provisional disposition differs'
+    }
+    $ids = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    for ($index = 0; $index -lt $pre.results.Count; $index++) {
+        $case = $pre.results[$index]
+        if ($case.id -isnot [string] -or !$case.id -or $case.id -cne $pre.plan.cases[$index].id -or
+            $case.result -cne 'pass' -or !$ids.Add($case.id)) {
+            throw 'Qualification case evidence differs from the plan'
+        }
+    }
+    return Save-Verified 'controller-result.json' ($utf8.GetBytes($Line))
+}
+
 [byte[]]$capsule = [IO.File]::ReadAllBytes($CapsulePath)
 if ($capsule.Length -eq 0 -or $capsule.Length -gt 4MB -or (Digest $capsule) -cne $CapsuleSha256) {
     throw 'The fixed qualification capsule does not match its pinned bytes'
@@ -106,13 +152,11 @@ try {
     }
     $process.StandardInput.Close()
     $final = $process.StandardOutput.ReadLineAsync()
-    if (!$final.Wait(30000) -or !$final.Result -or $final.Result.Length -gt 1MB) {
+    if (!$final.Wait(30000) -or !$final.Result -or $final.Result.Length -gt 256KB) {
         throw 'Qualification terminal receipt unavailable'
     }
-    if (!$process.WaitForExit(10000) -or $process.ExitCode -ne 0 -or !$errors.Wait(1000)) {
-        throw 'Qualification supervisor did not close cleanly'
-    }
-    $finalDigest = Save-Verified 'controller-result.json' ($utf8.GetBytes($final.Result))
+    $closed = $process.WaitForExit(10000) -and $process.ExitCode -eq 0 -and $errors.Wait(1000)
+    $finalDigest = Save-ConfirmedReceipt $final.Result $exported $closed
     [ordered]@{exports=$exported;resultSha256=$finalDigest;readinessSha256=$readinessDigest;supervisorClosed=$true}
 } finally {
     try {

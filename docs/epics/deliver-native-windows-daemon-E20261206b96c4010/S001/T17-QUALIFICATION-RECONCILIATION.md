@@ -1,0 +1,7 @@
+# S1 T17 qualification reconciliation
+
+The [original T17 verdict](evidence/s1-t17-native-2026-12-12/registered-verdict.json) accepted all four technical and scope checks. Its fifth check withheld the task pass because human approval of the cumulative S1 BUILD was pending. The [S1 approval cadence](../evidence/s1-build-approval-cadence-2026-12-07.json) requires all 17 tasks to validate before the cumulative BUILD is presented for human approval. The task validation and the subsequent human approval are separate stages. The latter is required for story completion.
+
+The [approved receipt fix and sequence 25 run](../../../standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/S001/evidence/README.md) add live confirmation on exact cold-built candidate `2f6b693a5`. The run retains all 70 planned passing cases, owner and supervisor closure, both durable exports, and the final verified receipt with 9,607 ms remaining in the signed interval. Linux confirmed removal of the original synthetic run fixture. That evidence applies to the measured candidate before the upstream sync merge.
+
+The original T17 evidence retains the exact runtime, native inventory and build logs, the measured LanceDB operations, the altered-native and missing-keytar refusals and restoration, and the affected Linux and macOS checks. Those runs apply to their recorded revisions. The T17 reports cover private development qualification. S8 owns release qualification and activation. Any later release candidate requires the applicable native reruns.

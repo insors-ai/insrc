@@ -87,11 +87,11 @@ test('a session that grows past the limit while it is open is read by segment on
   withRoot((root) => {
     const store = createFileChatSessionStore({ root });
     const s = store.draft('claude');
-    for (const row of history(4, 120)) s.transcript.push(row);
+    for (const row of history(4, 20)) s.transcript.push(row);
     store.save(s);
     assert.equal(boundLog(s.transcript), undefined, 'a short session is an array');
     const rows = history(4, 1_500);
-    for (const row of rows.slice(120)) s.transcript.push(row);
+    for (const row of rows.slice(20)) s.transcript.push(row);
     store.save(s);
     const log = boundLog(s.transcript) as SegmentedLog | undefined;
     assert.ok(log !== undefined, 'the saved session is now read by segment');
@@ -148,10 +148,10 @@ test('a short session is still held as an array', () => {
   withRoot((root) => {
     const store = createFileChatSessionStore({ root });
     const s = store.draft('claude');
-    for (const row of history(2, 150)) s.transcript.push(row);
+    for (const row of history(2, 50)) s.transcript.push(row);
     store.save(s);
     const opened = createFileChatSessionStore({ root }).get(s.id)!;
     assert.equal(boundLog(opened.transcript), undefined);
-    assert.equal(opened.transcript.length, 150);
+    assert.equal(opened.transcript.length, 50);
   });
 });

@@ -62,7 +62,7 @@ test('an existing history file opens unchanged and every row can be read back eq
 
       // Opened by a new store: the same session, rows equal and in order.
       const opened = createFileChatSessionStore({ root }).get(draft.id)!;
-      assert.deepEqual(opened.transcript, rows);
+      assert.deepEqual([...opened.transcript], rows);
       assert.deepEqual([readFileSync(file), readFileSync(head), statSync(file).mtimeMs], before, 'opening changes neither file');
 
       // Every row, read back alone from the position given for it, equals the row in the file.

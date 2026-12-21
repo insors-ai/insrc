@@ -455,7 +455,7 @@ function readRowsUnrepaired(fs: SessionFilesFs, path: string, log?: FileStoreLog
 }
 
 /** A history longer than this many rows, or bigger than this many bytes, is read by segment. */
-const SEGMENTED_FROM_ROWS = 2 * SEGMENT_ROWS;
+const SEGMENTED_FROM_ROWS = SEGMENT_ROWS + 1;
 const SEGMENTED_FROM_BYTES = 16 * 1024 * 1024;
 
 /**

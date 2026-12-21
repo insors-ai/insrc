@@ -9,6 +9,8 @@ import { captureQaGenerationScope, readQaGenerationScope } from '../qa-generatio
 import { queuePathOf } from '../chat-queue-identity.js';
 import { captureQaLegacySnapshot, assertQaLegacySnapshotUnambiguous, QaLegacySnapshotRefused } from '../qa-legacy-snapshot.js';
 import { readQaMigrationManifest } from '../qa-migration-metadata.js';
+import { createChatQueueStore } from '../chat-queue-store.js';
+import type { SqliteDatabase } from '../chat-queue-store.js';
 const hash = (b: string | Uint8Array) => createHash('sha256').update(b).digest('hex');
 function fixture() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'qa-legacy-snapshot-')));
@@ -19,14 +21,15 @@ function fixture() {
   const attachments = join(input.insrcHome, 'chat-attachments', 's'); mkdirSync(attachments, { recursive: true });
   const asset = join(attachments, 'image.bin'); writeFileSync(asset, Buffer.from([0, 1, 2, 255]));
   const refs = [{ id: 'image.bin', name: 'image.bin', kind: 'file', size: 4, path: asset }];
+  createChatQueueStore({ path: queue, mode: 'session-leases', now: () => 1000, pluginVersion: 'test', openDatabase: p => new DatabaseSync(p) as unknown as SqliteDatabase }).close();
   const db = new DatabaseSync(queue);
-  db.exec("CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL); INSERT INTO meta VALUES('schema_version','3'); CREATE TABLE messages(seq INTEGER PRIMARY KEY,text TEXT,attachments_json TEXT,state TEXT,attempts INTEGER); CREATE TABLE presence(window_key TEXT,pid INTEGER); CREATE TABLE session_leases(session_id TEXT,epoch TEXT);");
-  db.prepare('INSERT INTO messages VALUES(?,?,?,?,?)').run(7, 'draft queued text', JSON.stringify(refs), 'retrying', 2);
-  db.prepare('INSERT INTO messages VALUES(?,?,?,?,?)').run(2, 'earlier queued text', '[]', 'queued', 0);
-  db.exec("INSERT INTO presence VALUES('old',123); INSERT INTO session_leases VALUES('s','old-epoch')"); db.close();
+  const insert = db.prepare('INSERT INTO messages(seq,key,session_id,turn_id,window_key,origin,text,attachments_json,state,attempts,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)');
+  insert.run(7, 's::later', 's', 'later', 'old', 'typed', 'draft queued text', JSON.stringify(refs), 'retrying', 2, 1, 2);
+  insert.run(2, 's::first', 's', 'first', 'old', 'typed', 'earlier queued text', '[]', 'queued', 0, 1, 1);
+  db.exec("INSERT INTO presence(window_key,pid,heartbeat_at) VALUES('old',123,1); INSERT INTO session_leases(session_id,seq,epoch,window_key,pid,heartbeat_at) VALUES('s',7,'old-epoch','old',123,1)"); db.close();
   const sessions = join(input.workspaceRoot, '.insrc', 'chat-sessions'); mkdirSync(sessions, { recursive: true });
   const head = join(sessions, 's.head.json'), rows = join(sessions, 's.rows.ndjson');
-  writeFileSync(head, JSON.stringify({ v: 1, id: 's', provider: 'codex', title: 'kept', draft: 'unsent', qaState: { version: 99, unknown: 'retained' }, observerCheckpoint: { old: true } }));
+  writeFileSync(head, JSON.stringify({ v: 1, id: 's', provider: 'codex', rows: 1, title: 'kept', draft: 'unsent', qaState: { version: 99, unknown: 'retained' }, observerCheckpoint: { old: true } }));
   writeFileSync(rows, JSON.stringify({ role: 'user', text: 'kept', attachments: refs }) + '\n');
   writeFileSync(join(sessions, 'orphan.rows.previous.ndjson'), 'torn raw bytes\0\xff');
   writeFileSync(join(sessions, 'invalid.rows.ndjson'), Buffer.from([255, 0]));
@@ -69,6 +72,9 @@ test('foreign native repository and profile sources remain read-only without pri
     assert.equal(snapshot.queues.find(q => q.repoKey === foreign.identity.repoKey)?.disposition, 'read-only');
     assert.equal(snapshot.roots.find(r => r.path === foreign.sessions)?.disposition, 'read-only');
     assert.equal(snapshot.roots.find(r => r.path === sessions)?.disposition, 'read-only');
+    assert.equal(snapshot.roots.find(r => r.path === f.sessions)?.disposition, 'read-only');
+    const reversed = await captureQaLegacySnapshot(f.scope, randomUUID(), { sourceScopes: [otherProfile, f.scope, foreign.scope] });
+    assert.equal(reversed.roots.find(r => r.path === f.sessions)?.disposition, 'read-only', 'source order cannot assign shared custody');
     assert.deepEqual(snapshot.ambiguousSessions, ['s']);
     assert.throws(() => assertQaLegacySnapshotUnambiguous(snapshot), /ambiguous-owner/);
     await assert.rejects(captureQaLegacySnapshot(f.scope, randomUUID(), { sourceScopes: [foreign.scope] }), /primary-source-missing/);
@@ -76,12 +82,16 @@ test('foreign native repository and profile sources remain read-only without pri
   } finally { f.done(); foreign.done(); }
 });
 test('drift, missing assets, ambiguous owners and links refuse safe publication', async () => {
-  for (const fault of ['drift','missing','link','unreadable','new-root','ambiguous'] as const) {
+  for (const fault of ['drift','missing','link','unreadable','new-root','ambiguous','missing-session','missing-rows','temporary-reference','temporary-unknown'] as const) {
     const f = fixture();
     try {
       if (fault === 'missing') rmSync(f.asset);
       if (fault === 'link') { rmSync(f.asset); symlinkSync(join(f.root, 'absent'), f.asset); }
       if (fault === 'unreadable') chmodSync(f.asset, 0);
+      if (fault === 'missing-session') rmSync(f.head);
+      if (fault === 'missing-rows') rmSync(f.rows);
+      if (fault === 'temporary-reference') writeFileSync(join(f.sessions, 's.head.json.123.tmp'), JSON.stringify({ id: 's', provider: 'codex', attachments: [{ id: 'missing', size: 1, path: join(f.root, 'missing') }] }));
+      if (fault === 'temporary-unknown') writeFileSync(join(f.sessions, 'unrecognized.tmp'), 'unknown recovery bytes');
       if (fault === 'ambiguous') {
         const global = join(f.input.insrcHome, 'chat-sessions'); mkdirSync(global);
         writeFileSync(join(global, 's.head.json'), JSON.stringify({ id: 's', provider: 'codex', title: 'foreign/shared copy' }));
@@ -91,7 +101,11 @@ test('drift, missing assets, ambiguous owners and links refuse safe publication'
         if (fault === 'drift') writeFileSync(f.head, 'changed independently');
         if (fault === 'new-root') { const p = join(f.input.insrcHome, 'chat-output'); mkdirSync(p); writeFileSync(join(p, 'new'), 'new'); }
       } });
-      if (fault === 'ambiguous') {
+      if (fault === 'temporary-unknown') {
+        const snapshot = await work;
+        assert.ok(snapshot.unresolvedSources.includes(join(f.sessions, 'unrecognized.tmp')));
+        assert.throws(() => assertQaLegacySnapshotUnambiguous(snapshot), QaLegacySnapshotRefused);
+      } else if (fault === 'ambiguous') {
         const snapshot = await work;
         assert.deepEqual(snapshot.ambiguousSessions, ['s']);
         assert.ok(snapshot.readOnlyRoots.includes(join(f.input.insrcHome, 'chat-sessions')));

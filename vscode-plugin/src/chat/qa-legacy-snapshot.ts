@@ -160,10 +160,10 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
   if (!identities.some(n => n.insrcHome === primary.insrcHome && n.workspaceRoot === primary.workspaceRoot && n.globalStorageRoot === primary.globalStorageRoot)) throw new QaLegacySnapshotRefused('primary-source-missing', '');
   const archive = join(primary.insrcHome, 'chat-migrations', primary.repoKey, migrationId, 'snapshots', randomUUID());
   const fs = new Files(), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
-  const sessions = new Map<string, Set<string>>(), refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
+  const sessions = new Map<string, Set<string>>(), queueSessions = new Set<string>(), refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
   const addRoot = (path: string, kind: string, repo: string, disposition: Root['disposition']) => {
     const prior = roots.get(path);
-    if (prior) { prior.repoKeys.add(repo); return; }
+    if (prior) { prior.repoKeys.add(repo); if (disposition === 'read-only') roots.set(path, { ...prior, disposition }); return; }
     roots.set(path, { id: digest(path), path, kind, repoKeys: new Set([repo]), disposition });
   };
   for (const n of identities) {
@@ -190,18 +190,25 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
   };
   const inspect = (entry: FileEntry) => {
     if (entry.root.kind === 'chat-attachments') return;
-    if (!entry.relative.endsWith('.json') && !entry.relative.endsWith('.ndjson')) return;
+    const sessionRoot = ['workspace', 'profile', 'chat-sessions'].includes(entry.root.kind);
+    const isRows = /\.ndjson(?:\.|$)/.test(entry.relative), isJson = /\.json(?:\.|$)/.test(entry.relative);
+    if (!isJson && !isRows) {
+      if (sessionRoot && entry.relative !== '.promoted.txt') unresolved.add(entry.original);
+      return;
+    }
     // Invalid/torn/orphan records are preserved byte-for-byte as read-only
     // evidence. Their parser never repairs a head, segment or checkpoint.
     let lines: Iterable<string>;
-    if (entry.relative.endsWith('.ndjson')) lines = fs.lines(entry.stored);
+    if (isRows) lines = fs.lines(entry.stored);
     else { if (entry.bytes > MAX_JSON) { unresolved.add(entry.original); return; } lines = [new TextDecoder('utf-8', { fatal: true }).decode(fs.read(entry.stored, MAX_JSON))]; }
     for (const line of lines) {
       if (!line) continue;
       let value: unknown; try { value = JSON.parse(line); } catch { unresolved.add(entry.original); continue; }
       collectRefs(value);
-      if (entry.relative.endsWith('.json') && value && typeof value === 'object' && typeof (value as Record<string, unknown>)['id'] === 'string' && typeof (value as Record<string, unknown>)['provider'] === 'string') {
+      if (sessionRoot && entry.relative.endsWith('.json') && value && typeof value === 'object' && typeof (value as Record<string, unknown>)['id'] === 'string' && typeof (value as Record<string, unknown>)['provider'] === 'string') {
         const id = (value as { id: string }).id;
+        const head = value as Record<string, unknown>;
+        if (entry.relative.endsWith('.head.json') && typeof head['rows'] === 'number' && head['rows'] > 0 && !files.some(f => f.original === entry.original.replace(/\.head\.json$/, '.rows.ndjson'))) throw Error('missing-row-reference');
         const set = sessions.get(id) ?? new Set<string>(); set.add(entry.original); sessions.set(id, set);
       }
     }
@@ -273,7 +280,9 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
           try { lstatSync(fs.path(path)); } catch (e) { if (missing(e) && suffix) { absent.add(path); continue; } throw e; }
           copy(path, join(archive, 'roots', root.id, 'raw' + suffix + '.sqlite'), root, 'raw' + suffix + '.sqlite');
         }
-        for (const row of db.prepare('SELECT attachments_json FROM messages ORDER BY seq').iterate()) {
+        for (const row of db.prepare('SELECT session_id,attachments_json FROM messages ORDER BY seq').iterate()) {
+          if (typeof row['session_id'] !== 'string' || !row['session_id']) throw Error('queue-session-reference');
+          queueSessions.add(row['session_id']);
           const attachments: unknown = JSON.parse(String(row['attachments_json'])); collectRefs({ attachments });
         }
         if (Number(db.prepare('PRAGMA data_version').get()?.['data_version']) !== dataVersion || logical(db).hash !== before.hash) throw Error('queue-drift');
@@ -297,6 +306,7 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
         else throw e;
       }
     }
+    for (const session of queueSessions) if (!sessions.has(session)) throw Error('missing-session-reference');
     for (const ref of refs) {
       const item = files.find(f => f.original === ref.path && f.root.kind === 'chat-attachments');
       if (!item || item.bytes !== ref.size) throw Error('missing-attachment-reference');

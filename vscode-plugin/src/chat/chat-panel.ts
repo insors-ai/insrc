@@ -637,8 +637,6 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     };
     rt.governor = makeGovernor(rt);
     runtimes.set(s.id, rt);
-    // A chat loaded in the background (a queued message) is not on screen: it keeps only its current buffer.
-    if (s !== session || panelHidden) releaseRows(s.transcript);
     return rt;
   };
   const selected = (): SessionRuntime | undefined => session === undefined ? undefined : runtimeOf(session);
@@ -2400,6 +2398,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // A DRAFT session (in-memory, not persisted): opening the chat does not save an empty session
     // to history; it enters the store only on the first turn (runTurn's save).
     if (session === undefined) session = deps.store.draft(available[0]!);
+    markOnScreen(session);
     permissionMode = modeOf(session); // S001 (bugfix): adopt the active session's persisted mode
     postRestored(session);
     postPending(session.id); // the rebuilt webview gets the chips it had
@@ -3970,6 +3969,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         }
         if (session !== undefined) releaseRows(session.transcript); // the chat leaving the screen keeps only its current buffer
         session = deps.store.draft(msg.provider, reconcileRunConfig(msg.provider, proposed, runCatalog));
+        markOnScreen(session);
         permissionMode = modeOf(session);
         postRestored(session);
         postPending(session.id);
@@ -4320,7 +4320,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // The chat leaving the screen keeps only its current buffer; the rest is read from its file when it is shown again.
     if (session !== undefined && session !== s) releaseRows(session.transcript);
     session = s;
-    if (panelHidden) releaseRows(s.transcript); else activateRows(s.transcript);
+    markOnScreen(s);
     permissionMode = modeOf(s);
     postRestored(s);
     restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview
@@ -4331,6 +4331,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   /** True while the chat tab is hidden: its chat keeps only its current buffer, whatever is refreshed or selected. */
   let panelHidden = false;
+  /** The chat now displayed may hold its older segments, unless the tab is hidden. Every other chat stays off screen. */
+  const markOnScreen = (s: ChatSession): void => { if (!panelHidden) activateRows(s.transcript); };
   /** Resolves once the panel's webview has posted 'ready'. */
   const whenReady = (): Promise<void> => (webviewReady ? Promise.resolve() : new Promise<void>((r) => void readyWaiters.push(r)));
 
@@ -4343,7 +4345,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    */
   const refreshQaSession = (sessionId: string): void => {
     const rt = runtimes.get(sessionId); if (!rt || disposed) return;
-    const fresh = deps.store.get(sessionId); if (fresh) { if (boundLog(fresh.transcript) !== undefined) { rt.session.transcript = fresh.transcript; if (session !== rt.session || panelHidden) releaseRows(rt.session.transcript); } else { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; } }
+    const fresh = deps.store.get(sessionId); if (fresh) { if (boundLog(fresh.transcript) !== undefined) { rt.session.transcript = fresh.transcript; } else { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; } if (session === rt.session) markOnScreen(rt.session); }
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {
@@ -4372,7 +4374,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
             const prior = rt;
             const replacement: ChatSession = { ...prior.session, provider: intent.provider, model: intent.runConfig.model, effort: intent.runConfig.effort, nativeSessionId: binding.nativeSessionId };
             deps.store.save(replacement); prior.turns.invalidate(); runtimes.delete(token.sessionId); rt = runtimeOf(replacement);
-            if (session === prior.session) { session = rt.session; postRunConfig(rt.session); }
+            if (session === prior.session) { session = rt.session; markOnScreen(rt.session); postRunConfig(rt.session); }
           }
           if (rt.approvals.head() || rt.pendingSelections.size) return resolve({ kind: 'failed', error: 'A prior permission interaction still needs attention', acted: true });
           rt.approvals.clear(); persistQueueSnapshot(rt); // no per-turn grant chain crosses into a Q&A response
@@ -4507,6 +4509,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     disposed = false;
     channel = ch;
     webviewReady = false; // until this channel's webview posts 'ready'
+    panelHidden = false;
     // A hidden chat tab keeps only the current buffer of its chat; shown again, it may hold older segments.
     ch.onVisibility?.((visible) => {
       if (channel !== ch) return;

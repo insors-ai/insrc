@@ -55,6 +55,7 @@ const lineBytes = (row: TranscriptEntry): number => Buffer.byteLength(JSON.strin
 
 export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}): OpenedLog {
   let cache = new SegmentCache(limits);
+  cache.release(); // off screen until shown: only the current buffer is held
   let index = createIndex();
   let endByte = 0;
   let fileScan = { rows: 0, bytes: 0, torn: false, lastRowHash: '' };
@@ -188,7 +189,12 @@ function makeView(log: SegmentedLog): TranscriptEntry[] {
   return new Proxy([] as TranscriptEntry[], {
     get(_target, prop) {
       if (prop === 'length') return log.totalRows;
-      if (isIndex(prop)) return log.row(Number(prop));
+      if (isIndex(prop)) {
+        const row = log.row(Number(prop));
+        // A row the file no longer holds where it was indexed is never handed out as a hole: a writer would save it.
+        if (row === undefined && Number(prop) < log.totalRows) throw new Error('a segmented transcript row can no longer be read from its file');
+        return row;
+      }
       if (typeof prop === 'string' && prop in own) return own[prop as keyof typeof own];
       return Reflect.get(Array.prototype, prop);
     },

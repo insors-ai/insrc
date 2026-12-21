@@ -9,6 +9,7 @@ import { appendFileSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFileChatSessionStore, HEAD_SUFFIX, nodeSessionFilesFs, REPLAY_BACKUP_SUFFIX, ROWS_SUFFIX, type SessionFilesFs } from '../session-file-store.js';
+import { activateRows } from '../session-index.js';
 import { rowHash } from '../session-checkpoint.js';
 import { sessionFileName } from '../session-output.js';
 import type { ChatSession, TranscriptEntry } from '../session-store.js';
@@ -238,6 +239,7 @@ test('a file rewritten by another writer is detected and re-indexed', () => {
     const stored = many(300);
     s.transcript.push(...stored);
     store.save(s);
+    activateRows(s.transcript); // a chat on screen still holds the segment before its current one
     const f = filesOf(root, s);
 
     // Another writer replaces the rows file: the last row is different, and another row follows it.
@@ -319,5 +321,23 @@ test('an interrupted replay cut restores from the backup', () => {
     assert.throws(() => readFileSync(f.backup), /ENOENT/);
     const checkpoint = headOn(f.head).checkpoint!;
     assert.deepEqual([checkpoint.rows, checkpoint.bytes], [201, statSync(f.rows).size]);
+  });
+});
+
+test('an off-screen chat whose file another writer rewrote saves no hole, only the rows it still holds', () => {
+  withRoot((root) => {
+    const store = createFileChatSessionStore({ root });
+    const s = store.draft('claude');
+    const stored = many(300);
+    s.transcript.push(...stored);
+    store.save(s);
+    const f = filesOf(root, s);
+    const rewritten = [...stored.slice(0, 299), say('rewritten last row ' + 'y'.repeat(80)), say('added by the other writer')];
+    writeFileSync(f.rows, lines(rewritten));
+    s.transcript.push(say('mine'));
+    store.save(s);
+    assert.equal(readFileSync(f.rows, 'utf8'), lines([...rewritten, say('mine')]));
+    assert.deepEqual([...s.transcript.slice(295)], [...rewritten, say('mine')].slice(295), 'the view reads the file as it is now');
+    assert.equal(createFileChatSessionStore({ root }).get(s.id)!.transcript.length, 302);
   });
 });

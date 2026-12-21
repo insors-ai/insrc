@@ -49,7 +49,8 @@ test('a long session is read by segment: few rows held, the rest read on request
     assert.ok(segmented !== undefined, 'a long history is read by segment');
     assert.equal(opened.transcript.length, 1_730);
     assert.equal(segmented.segmentCount, 18);
-    assert.deepEqual(segmented.heldSegments(), [16, 17]);
+    assert.deepEqual(segmented.heldSegments(), [17], 'a log starts off screen');
+    activateRows(opened.transcript);
     // Scrolling to the start works and holds at most five segments.
     let before = segmented.totalRows;
     while (before > 0) {

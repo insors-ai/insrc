@@ -85,10 +85,11 @@ test('at most four older segments are held', () => {
   const rows = history(11, 2_650);
   withFile(rows, (file) => {
     const { log } = openSegmentedLog(file);
+    log.activate();
     assert.equal(log.totalRows, 2_650);
     assert.equal(log.segmentCount, 27);
-    // Opening holds the current buffer and the one before it.
-    assert.deepEqual(log.heldSegments(), [25, 26]);
+    // Opening holds the current buffer only: a log starts off screen.
+    assert.deepEqual(log.heldSegments(), [26]);
     // Read every row, from the start, then back: never more than the current buffer and four older ones.
     for (let i = 0; i < log.totalRows; i += 7) {
       assert.deepEqual(log.row(i), rows[i]);
@@ -123,6 +124,7 @@ test('older segments count unsaved ones too, and a hidden session stays hidden a
   const rows = history(9, 1_000);
   withFile(rows, (file, path) => {
     const { log } = openSegmentedLog(file);
+    log.activate();
     const added: TranscriptEntry[] = [];
     for (let i = 0; i < 101; i++) { const r = say(`n${i}`); added.push(r); log.append(r); }
     // 1,000 saved rows plus 101 unsaved: the unsaved sealed segment counts; saved ones are dropped to fit.
@@ -156,8 +158,9 @@ test('the diff-version index shows the latest version even when it is in an unlo
   rows[820] = diffRow({ replaces: 'sec-2', added: 77, withdrawn: true });
   withFile(rows, (file) => {
     const { log } = openSegmentedLog(file);
+    log.activate();
     assert.equal(log.segmentCount, 10);
-    assert.deepEqual(log.heldSegments(), [8, 9], 'the segments of rows 403 and 820 are not both held');
+    assert.deepEqual(log.heldSegments(), [9], 'the segments of rows 403 and 820 are not both held');
     assert.equal(log.index.latestDiff('sec-1'), 403);
     assert.equal(log.index.latestDiff('sec-2'), 820);
     assert.equal(log.index.diffWithdrawn('sec-2'), true);
@@ -179,6 +182,7 @@ test('a long history read by segment answers paging, the pinned reply, attachmen
     const rows = history(seed, 1_900 + seed);
     withFile(rows, (file) => {
       const { log } = openSegmentedLog(file);
+      log.activate();
       const reference = logOver(rows);
       assert.equal(log.totalRows, reference.totalRows);
       assert.equal(log.index.userRows, reference.index.userRows);
@@ -209,6 +213,7 @@ test('rows appended to a segmented log are held until saved and read back as an 
   const rows = history(5, 450);
   withFile(rows, (file, path) => {
     const { log } = openSegmentedLog(file);
+    log.activate();
     const view = log.rows;
     assert.equal(view.length, 450);
     assert.ok(Array.isArray(view));

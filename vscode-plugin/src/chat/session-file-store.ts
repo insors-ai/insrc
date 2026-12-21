@@ -30,7 +30,7 @@ import type { RowPosition, RowScan } from './session-row-reader.js';
 import type { HistoryFile } from './session-merge.js';
 import { openSegmentedLog } from './segmented-log.js';
 import type { SegmentedLog } from './segmented-log.js';
-import { boundLog, isReleased, logOver, releaseRows } from './session-index.js';
+import { activateRows, boundLog, isShown, logOver } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { SEGMENT_ROWS } from './transcript-segments.js';
 import { checkpointHolds, hashRange, lastRowHashOf, rowHash } from './session-checkpoint.js';
@@ -626,9 +626,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         else rows = readRowsUnrepaired(fs, p.rows, log).rows; // the file changed between the two reads: hold it whole
       }
       const session = sessionOf(head, opened !== undefined ? opened.rows : rows);
-      // A chat that was off screen stays off screen when another writer's change makes it be read again.
+      // A chat on screen stays on screen when another writer's change makes it be read again.
       const earlier = cache.get(id)?.session;
-      if (earlier !== undefined && earlier !== session && isReleased(earlier.transcript)) releaseRows(session.transcript);
+      if (earlier !== undefined && earlier !== session && isShown(earlier.transcript)) activateRows(session.transcript);
       if (opened !== undefined) opened.onPressure = () => pressureSave(session);
       if (previous) return session; // the canonical file may hold an uncommitted replacement
       const rowsStat2 = fs.stat(p.rows);
@@ -789,7 +789,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // A transcript read by segment stays that view when nothing is restored: a Q&A row is replaced by its
       // stored original only when they are equal, so the content is the same and the rows are not copied again.
       const view = boundLog(incoming.transcript);
-      const wasReleased = isReleased(incoming.transcript);
+      const wasShown = isShown(incoming.transcript);
       const incomingRows: TranscriptEntry[] = [];
       const present = new Set<TranscriptEntry>();
       for (let i = 0; i < incoming.transcript.length; i++) {
@@ -806,10 +806,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (missing) {
         const rest = view === undefined ? incomingRows : Array.from({ length: incoming.transcript.length }, (_, i) => incoming.transcript[i]!);
         incoming.transcript = unionRows(readRowsUnrepaired(fs, historyFile, undefined, historyFrom).rows, rest);
-        if (wasReleased) releaseRows(incoming.transcript);
+        if (wasShown) activateRows(incoming.transcript);
       } else if (view === undefined) {
         incoming.transcript = incomingRows;
-        if (wasReleased) releaseRows(incoming.transcript); // a hidden chat stays hidden with its new array
+        if (wasShown) activateRows(incoming.transcript); // the chat on screen stays so with its new array
       }
     }
     if (qa !== undefined) {
@@ -1030,7 +1030,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // persisted is not duplicated (idempotent), while a held object that legitimately gained
         // another identical row (disk [r,x], object [r,r]) still persists its second occurrence.
         const disk = readRows(fs, p.rows, log);
-        fresh = surplusRows(s.transcript, disk.rows);
+        // A view over the rewritten file gives only the rows it can still read: the ones it dropped
+        // were saved, and the file as the other writer left it is what stands for them.
+        const view = boundLog(s.transcript) as SegmentedLog | undefined;
+        const mine = view === undefined ? s.transcript : s.transcript.slice();
+        fresh = surplusRows(mine, disk.rows);
         // head.rows records the PHYSICAL lines on disk (repeats included), so losing a physical
         // line later is always detected as damage — not masked by content counting.
         rowsOnDisk = disk.parsed + fresh.length;
@@ -1040,7 +1044,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // multiset — order is what replay cut indices refer to), it is current again — un-stale
         // it so remember() may cache it and later saves keep the incremental fast path.
         const after = [...disk.rows, ...fresh];
-        matchesDisk = after.length === s.transcript.length && after.every((r, i) => sameRow(r, s.transcript[i]!));
+        if (view !== undefined) view.reload(); // every row is on disk now: index the file as it is
+        matchesDisk = view !== undefined || (after.length === s.transcript.length && after.every((r, i) => sameRow(r, s.transcript[i]!)));
         if (matchesDisk) stale.delete(s);
         }
       }
@@ -1058,7 +1063,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // A session that grew past the limit in memory and is fully saved: from here its older rows are read from the file.
       const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
       if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {
-        if (isReleased(s.transcript)) releaseRows(reread.log.rows);
+        if (isShown(s.transcript)) activateRows(reread.log.rows);
         s.transcript = reread.log.rows;
         reread.log.onPressure = () => pressureSave(s);
         tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });

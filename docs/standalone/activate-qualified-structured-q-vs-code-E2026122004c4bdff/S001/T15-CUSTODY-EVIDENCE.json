@@ -45,66 +45,90 @@
         "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
         "bytes": 131
       }
+    },
+    {
+      "runId": "d307e271-2c18-4d08-90f2-b2877b42a819",
+      "pass": 2,
+      "results": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/d307e271-2c18-4d08-90f2-b2877b42a819/results.json",
+        "sha256": "4ddd5b8c914e6e42fa1112faa9d42fe5a5023339b12e711dadb9d2050a11ae61",
+        "bytes": 1389
+      },
+      "cleanup": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/d307e271-2c18-4d08-90f2-b2877b42a819/cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+        "bytes": 131
+      }
     }
   ],
   "nativeFixtures": [
     {
-      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo",
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-7VPWEb",
       "records": [
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo/concurrent.json",
-          "sha256": "ab8d385915a8a20f07dcd7846e836635458c343e4ef4f35a041ef17cdbe07eca",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-7VPWEb/concurrent.json",
+          "sha256": "cbd7aad9f3e15fa062341f014c88e31301daedc6e9c602d1ddc070d9c7d63acd",
           "bytes": 762
         },
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo/owner-A.json",
-          "sha256": "4f41be924fb14fca206be8807adb1ef702c148dd60423ddf095637ca75b5140f",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-7VPWEb/owner-A.json",
+          "sha256": "08bfd689a4af56c81382f68564e842299d9a0b0d65a6566e5427d372956383bf",
           "bytes": 688
         },
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo/owner-B.json",
-          "sha256": "80967a6bf23cdba239f1aaf06c365a89841b1fcdcef7619ea7a6680006a9da56",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-7VPWEb/owner-B.json",
+          "sha256": "673a95211a1de51466ae4b957b95500ce590840bd5470a7a7335cd338ec68211",
           "bytes": 676
         }
       ]
     },
     {
-      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe",
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-TgZIP9",
       "records": [
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe/owner-A.json",
-          "sha256": "0d4252c18fff51379645f98e41e5488f4f2a06ece0ecbf86b8b4caeebac39267",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-TgZIP9/owner-A.json",
+          "sha256": "76ef52ae5973a68ea815b20774820f99045f9660ecd05322fa37764cd820d6c5",
           "bytes": 669
         },
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe/owner-B.json",
-          "sha256": "b0225914ca927af331d9c450d8489dff9937096a9b4fca0fece2af86497433a3",
-          "bytes": 676
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-TgZIP9/owner-B.json",
+          "sha256": "2384a24ec2ecfdc5887db45c7b7abf8d28521e8762c87021319e5862c3a43068",
+          "bytes": 677
         },
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe/uncertainty.json",
-          "sha256": "dbf77b690f89f24af9db12e9c0f9a4fa0b74f9d8bb4f937b04c09faaf6e7489a",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-TgZIP9/uncertainty.json",
+          "sha256": "e9bd37aa57b4ae43aad08d2b850eed4c84c7d03bc97155e809854dcbf8ffc690",
           "bytes": 251
         }
       ]
     },
     {
-      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV",
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-6AeMoZ",
       "records": [
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV/owner-A.json",
-          "sha256": "a3b2d0fad698d37345553baa2b1fe40dca6fbf455c367405611af301173277a9",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-6AeMoZ/owner-A.json",
+          "sha256": "438c9d7927913e4ad3fd697ad59895c36861e7e6303425dcb816300c00f0cdfc",
           "bytes": 670
         },
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV/owner-B.json",
-          "sha256": "f3873e206a8ddf971e77ff2e15dd6656e56724c7e955aca6ad1a7353b00fea57",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-6AeMoZ/owner-B.json",
+          "sha256": "916a1909749c24ee2319c1b6cefa18611b58cfc82381b27705522a30d744d670",
           "bytes": 677
         },
         {
-          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV/uncertainty.json",
-          "sha256": "6d8c7f66bac51d1b0c50ba6142ecfdcdd352c26a5e70eb3d68ec44ee5daf6408",
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-6AeMoZ/uncertainty.json",
+          "sha256": "4478315edf47385327adf39ebeec318d55efe795c2dccfdc117c230de166ebd3",
           "bytes": 256
+        }
+      ]
+    },
+    {
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-unknown-owner-Nk3rYa",
+      "records": [
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-unknown-owner-Nk3rYa/unknown-owner.json",
+          "sha256": "a692866c9a0371d346e7d18426d74876e4042df9b700f85bae6b8598f0a59c0b",
+          "bytes": 285
         }
       ]
     }
@@ -127,8 +151,8 @@
     },
     {
       "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
-      "sha256": "b80e1316b3a38bd54442d928b0c342e3bd0efe05b5a0118fc3e35e6608495f7a",
-      "bytes": 17413
+      "sha256": "8b19893d21b0794659dfb5317a9ec72c5dfe850f4808d083001c57e6d534ca39",
+      "bytes": 20515
     },
     {
       "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
@@ -136,5 +160,6 @@
       "bytes": 22019
     }
   ],
-  "initialRegisteredVerdict": "fail: coverage gaps; corrected replay does not itself claim a registered pass"
+  "initialRegisteredVerdict": "fail: coverage gaps; corrected replay does not itself claim a registered pass",
+  "secondRegisteredVerdict": "fail: missing processing uncertainty case; added held orphan-processing and refusal of unverifiable owner lifetime"
 }

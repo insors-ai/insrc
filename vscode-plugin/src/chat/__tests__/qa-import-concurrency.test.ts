@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -28,15 +28,31 @@ import {runNativeQualificationFile} from './qa-native-qualification-harness.js';
 import {qaTransferEvictionSnapshot} from '../qa-transfer-retention.js';
 import type {QaMigrationAction,QaMigrationProjection,QaMigrationResult} from '../qa-migration-recovery.js';
 const titles=['Competing native profile claims and stale imported actions preserve no-overlap custody','Unknown attempted work never auto-reattaches retries or gains permissions'];
-async function fixture(){
+async function fixture(unknownProcessing=false){
  const parent=qaNativeTemp('import-concurrency-'),domain=createQaCandidateDomain(parent),roots=readQaCandidateDomain(domain),f=qaOfflineSourceFixture(domain,{retainEvidence:true});
+ // Historical processing without a surviving owner receipt is uncertain, not
+ // proof of either delivery or process exit. The native census remains real.
+ if(unknownProcessing)f.old.prepare("UPDATE messages SET state='processing' WHERE seq=7").run();
  const head=JSON.parse(readFileSync(f.head,'utf8'));Object.assign(head,{mode:'auto',editMode:'auto',nativeSessionId:'unverified-historical-handle',queueSnapshot:{waiting:[],batches:[],ended:[],grants:['shell_exec']}});writeFileSync(f.head,JSON.stringify(head));
  const snapshot=await captureQaLegacySnapshot(f.scope,randomUUID()),stage=await stageQaGeneration(f.scope,randomUUID(),snapshot);await installQaImportedExecutionGuards(stage);const aliases=await prepareQaAttachmentAliases(stage);await publishQaGeneration(stage,snapshot,aliases);
  const selected=await selectQaHostGeneration(f.scope);if(selected.kind!=='generation')throw Error('Native publication unavailable');const {paths}=readQaCreatedGeneration(stage.generation);
  const queue=createChatQueueStore({generation:selected.generation,path:paths.queuePath,mode:'session-leases',qa:{},storageRegistration:createQaStorageRegistration({...f.input,generation:selected.generation}),pluginVersion:'native-concurrency-parent',now:()=>Date.now(),openDatabase:p=>new DatabaseSync(p) as unknown as SqliteDatabase});
  const profileB=join(roots.root,'second-profile');mkdirSync(profileB,{mode:0o700});
  const original=new DatabaseSync(paths.queuePath,{readOnly:true});const receipts=JSON.stringify(original.prepare('SELECT * FROM qa_import_queue ORDER BY seq').all());original.close();
- return {...f,parent,roots,paths,queue,generation:selected.generation,profileB,receipts,headDigest:digest(readFileSync(f.head)),close(){queue.close();f.close();}};
+ return {...f,original:JSON.stringify(f.old.prepare('SELECT * FROM messages ORDER BY seq').all()),parent,roots,paths,queue,generation:selected.generation,profileB,receipts,headDigest:digest(readFileSync(f.head)),close(){queue.close();f.close();}};
+}
+async function unknownProcessingWriterRefusesPublication(){
+ const parent=qaNativeTemp('import-unknown-owner-'),domain=createQaCandidateDomain(parent),f=qaOfflineSourceFixture(domain,{retainEvidence:true});
+ try{
+  f.old.exec("UPDATE messages SET state='processing' WHERE seq=7; INSERT INTO presence(window_key,pid,heartbeat_at) VALUES('unverifiable',123,1); INSERT INTO session_leases(session_id,seq,epoch,window_key,pid,heartbeat_at) VALUES('s',7,'unverified-historical-epoch','unverifiable',123,1)");
+  const before=JSON.stringify(f.old.prepare('SELECT * FROM messages ORDER BY seq').all()),leases=JSON.stringify(f.old.prepare('SELECT * FROM session_leases').all());
+  assert.equal(f.old.prepare('SELECT pid_started_at FROM session_leases').get()?.['pid_started_at'],null,'historical PID has no verified lifetime');
+  const snapshot=await captureQaLegacySnapshot(f.scope,randomUUID()),stage=await stageQaGeneration(f.scope,randomUUID(),snapshot);await installQaImportedExecutionGuards(stage);const aliases=await prepareQaAttachmentAliases(stage),{paths}=readQaCreatedGeneration(stage.generation);
+  await assert.rejects(publishQaGeneration(stage,snapshot,aliases),/unknown-writer-lifetime/);
+  assert.equal(existsSync(paths.activePointer),false);assert.equal(JSON.stringify(f.old.prepare('SELECT * FROM messages ORDER BY seq').all()),before);assert.equal(JSON.stringify(f.old.prepare('SELECT * FROM session_leases').all()),leases);
+  const raw=new DatabaseSync(paths.queuePath,{readOnly:true});try{assert.equal(raw.prepare('SELECT state FROM messages WHERE seq=7').get()?.['state'],'processing');assert.equal(raw.prepare('SELECT state FROM qa_import_rows WHERE seq=7').get()?.['state'],'held');assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM session_leases').get()?.['n'],0);assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM qa_import_sessions WHERE context_verified<>0").get()?.['n'],0);}finally{raw.close();}
+  durable(join(parent,'unknown-owner.json'),{passed:true,sourceState:'processing',historicalOwner:'unverifiable',publication:'refused',sourceRowsHash:digest(Buffer.from(before)),sourceLeasesHash:digest(Buffer.from(leases)),retained:true});
+ }finally{f.close();}
 }
 async function actor(f:Awaited<ReturnType<typeof fixture>>,windowKey:string,profile:string){
  const child=spawn(process.execPath,['--import','tsx',fileURLToPath(new URL('./qa-import-profile-child.ts',import.meta.url)),JSON.stringify({...f.input,globalStorageRoot:profile,windowKey})],{stdio:['ignore','pipe','pipe','ipc']});
@@ -102,10 +118,14 @@ if(process.env['INSRC_QA_CUTOVER_NAMESPACE']!=='1'){
   }finally{const closed=await Promise.allSettled([a?.close(),b?.close()]);f.close();for(const r of closed)if(r.status==='rejected')throw r.reason;}
  });
  test(titles[1]!,async()=>{
+ await unknownProcessingWriterRefusesPublication();
  for(const driftMode of ['source','destination'] as const){
-  const f=await fixture();let a:Awaited<ReturnType<typeof actor>>|undefined,b:typeof a;
+  const f=await fixture(true);let a:Awaited<ReturnType<typeof actor>>|undefined,b:typeof a;
   try{
    a=await actor(f,'A',f.input.globalStorageRoot);b=await actor(f,'B',f.profileB);
+   assert.equal(f.queue.list().find(row=>row.seq===7)?.state,'processing','orphan processing remains historical processing, not a fabricated failure');
+   assert.equal(f.queue.leases().length,0,'unverifiable source processing has no inherited native owner');
+   for(const profile of [a,b]){const held=await profile.call('held');assert.equal(held.ack,null);assert.equal(held.retry,false);assert.equal(held.resend.ok,false);assert.equal(held.attach,false);assert.equal(held.leases.length,0);}
    const view=await a.call('project') as QaMigrationProjection,uncertain=view.rows.filter(r=>r.kind==='uncertain').map(({seq,hash})=>({seq,hash}));assert.equal(uncertain.length,1);
    assert.equal((await a.call('execute',{action:command(view,'resume',uncertain)})).kind,'stale');
    const warn=command(view,'review-resend',uncertain),warning=await a.call('execute',{action:warn});assert.equal(warning.kind,'warning');

@@ -9776,3 +9776,20 @@ test('ISSUE-516707441b5dc636 t5: chat-panel new tool description updates the tur
   await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
   assert.equal(progressPosts(fc).filter((p) => p.label === 'Measure memory use').length, 1, 'a completed progress does not change the label');
 });
+
+test('a panel attached while already hidden keeps only its chat\'s current buffer', async () => {
+  const fake = fakeSessionFs();
+  const store = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const draft = store.draft('claude');
+  for (const row of history(6, 1_200)) draft.transcript.push(row);
+  store.save(draft);
+  const fresh = createFileChatSessionStore({ root: '/sessions', fs: fake.fs });
+  const fc = fakeChannel();
+  fc.channel.onVisibility = (l) => { l(false); };
+  const adapter = scriptedAdapter([{ kind: 'done', turnId: 't', ok: true }]);
+  createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store: fresh, cwd: () => '/repo' }).open();
+  fc.send(env('open-chat', { chatId: draft.id }));
+  const log = boundLog(fresh.get(draft.id)!.transcript) as SegmentedLog;
+  for (const at of [0, 150, 250, 350]) log.row(at);
+  assert.deepEqual(log.heldSegments(), [log.segmentCount - 1]);
+});

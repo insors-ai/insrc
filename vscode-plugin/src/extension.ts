@@ -399,6 +399,7 @@ export function activate(context: vscode.ExtensionContext): void {
       };
       return { ...webviewChannel(panel), onVisibility: listener => {
         panel.onDidChangeViewState(event => listener(event.webviewPanel.visible));
+        if (!panel.visible) listener(false); // attached while already hidden: no change event will say so
       } };
     },
   });

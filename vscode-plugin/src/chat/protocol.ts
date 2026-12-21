@@ -169,6 +169,9 @@ export type HostToWebview =
       readonly rows: TranscriptEntry[];
       readonly total: number;
     }
+  // Story E20261211a21e8a34:S001: the answer to 'expand-row'. `row` is absent when the row can no
+  // longer be found; `note` says that it was cut for display.
+  | { readonly type: 'row-expanded'; readonly sessionId: string; readonly rowIndex: number; readonly row?: TranscriptEntry | undefined; readonly note?: string | undefined }
   | { readonly type: 'history-list'; readonly chats: ChatSummary[] }
   /** E202611031bd72813:S001 t3/t4: the active-chats dropdown — computed by store.activeChats() (purge included), posted on change and on a 60 s timer. */
   | { readonly type: 'active-list'; readonly chats: readonly ActiveChatEntry[] }
@@ -393,6 +396,8 @@ export type WebviewToHost =
   // Story E20261012ddc4ede1:S001: the webview asks for the page of rows that ends just before
   // absolute transcript index `before` (its first held row). Answered with 'transcript-page'.
   | { readonly type: 'load-older'; readonly sessionId: string; readonly before: number }
+  // Story E20261211a21e8a34:S001: show the whole of one saved diff or command row.
+  | { readonly type: 'expand-row'; readonly sessionId: string; readonly rowIndex: number }
   // Story E2026101259da3204:S001: attachments. No message carries a file path: a pasted image
   // travels as base64, a document is chosen in the host's own file dialog, and an attachment is
   // afterwards named only by the id the host issued. `clientId` lets the webview match the chip
@@ -464,6 +469,7 @@ export const HOST_TO_WEBVIEW_TYPES = [
   'scratch-list',
   'insert-into-input',
   'save-blocked',
+  'row-expanded',
 ] as const;
 
 export const WEBVIEW_TO_HOST_TYPES = [
@@ -490,6 +496,7 @@ export const WEBVIEW_TO_HOST_TYPES = [
   'ready',
   'open-run-picker',
   'load-older',
+  'expand-row',
   'attach-image',
   'pick-attachments',
   'remove-attachment',

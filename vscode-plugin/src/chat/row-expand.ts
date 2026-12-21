@@ -1,0 +1,94 @@
+/**
+ * Story E20261211a21e8a34:S001 t8 — one expanded diff or command at a time.
+ *
+ * The host reads the one row asked for, cuts it to what the view may take, and keeps nothing.
+ * The view holds at most one expansion: showing another removes the one before it.
+ */
+
+import { latestDiffVersions } from './transcript-window.js';
+import { boundLog } from './session-index.js';
+import type { SegmentedLog } from './segmented-log.js';
+import type { TranscriptEntry } from './session-store.js';
+
+/** How much of a command's output is shown; the history file keeps all of it. */
+export const EXPANDED_OUTPUT_BYTES = 16 * 1024 * 1024;
+export const EXPANDED_COMMAND_BYTES = 1024 * 1024;
+/** No expansion is larger than this, measured as sent. */
+export const EXPANSION_BYTES = 128 * 1024 * 1024;
+
+export interface Expansion {
+  /** Absent when the row can no longer be found. */
+  readonly row?: TranscriptEntry | undefined;
+  readonly note?: string | undefined;
+}
+
+/** The first `max` bytes of `text`, never splitting a character. */
+function cutText(text: string, max: number): string {
+  if (Buffer.byteLength(text, 'utf8') <= max) return text;
+  const bytes = Buffer.from(text.slice(0, max), 'utf8'); // a character is at least one byte
+  let end = Math.min(max, bytes.length);
+  while (end > 0 && end < bytes.length && (bytes[end]! & 0xc0) === 0x80) end--;
+  return bytes.toString('utf8', 0, end);
+}
+
+const sentBytes = (value: unknown): number => Buffer.byteLength(JSON.stringify(value) ?? '', 'utf8');
+
+/** The row at `rowIndex` (a diff: its section's latest version), read without being held. */
+function readRow(transcript: readonly TranscriptEntry[], rowIndex: number): TranscriptEntry | undefined {
+  if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= transcript.length) return undefined;
+  const log = boundLog(transcript) as SegmentedLog | undefined;
+  if (log === undefined) {
+    const row = transcript[rowIndex];
+    if (row?.role !== 'diff' || row.sid === undefined) return row;
+    for (let i = transcript.length - 1; i > rowIndex; i--) {
+      const later = transcript[i]!;
+      if (later.role === 'diff' && later.replaces === row.sid) return later;
+    }
+    return row;
+  }
+  const peeked = { totalRows: log.totalRows, index: log.index, row: (i: number) => log.peek(i), slice: (a: number, b: number) => { const r = log.peek(a); return r === undefined || b <= a ? [] : [r]; } };
+  return latestDiffVersions(peeked, rowIndex, rowIndex + 1)[0];
+}
+
+export function expandRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit: number = EXPANSION_BYTES): Expansion {
+  const row = readRow(transcript, rowIndex);
+  if (row?.role === 'tool-result') {
+    const output = cutText(row.output, EXPANDED_OUTPUT_BYTES);
+    const command = row.command === undefined ? undefined : cutText(row.command, EXPANDED_COMMAND_BYTES);
+    const cut = output !== row.output || command !== row.command;
+    return {
+      row: { ...row, output, ...(command === undefined ? {} : { command }) },
+      ...(cut ? { note: 'Only the first 16 MB of the output are shown. The history file keeps all of it.' } : {}),
+    };
+  }
+  if (row?.role === 'diff' && row.withdrawn !== true) {
+    let size = sentBytes({ ...row, lines: [] });
+    let kept = 0;
+    while (kept < row.lines.length) {
+      size += sentBytes(row.lines[kept]) + 1;
+      if (size > limit) break;
+      kept++;
+    }
+    if (kept === row.lines.length) return { row };
+    return { row: { ...row, lines: row.lines.slice(0, kept) }, note: 'The rest of this diff is too large to show here.' };
+  }
+  return {};
+}
+
+/**
+ * The view's side: `show(message)` removes the expansion on screen, if any, and draws this one
+ * under the row it belongs to (at the end of the chat when that row is not drawn).
+ */
+export function rowExpandWebviewSource(): string {
+  return `function(host){var box=null;` +
+    `function add(cls,text){var e=document.createElement('pre');e.className=cls;e.textContent=text;box.appendChild(e);}` +
+    `function clear(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null;}` +
+    `function show(m){clear();box=document.createElement('div');box.className='insrc-expanded';var r=m.row;` +
+    `if(!r){add('insrc-expanded__note','This row is no longer available.');}` +
+    `else if(r.role==='diff'){add('insrc-expanded__head',String(r.path));add('insrc-expanded__body',(r.lines||[]).join('\\n'));if(r.omitted>0)add('insrc-expanded__note',r.omitted+' more line'+(r.omitted===1?'':'s')+' not saved');}` +
+    `else{if(r.command!=null)add('insrc-expanded__head',String(r.command));add('insrc-expanded__body',String(r.output));}` +
+    `if(m.note)add('insrc-expanded__note',m.note);` +
+    `var at=host.querySelector?host.querySelector('[data-row="'+Number(m.rowIndex)+'"]'):null;` +
+    `if(at&&at.parentNode)at.parentNode.insertBefore(box,at.nextSibling);else host.appendChild(box);}` +
+    `return {show:show,clear:clear};}`;
+}

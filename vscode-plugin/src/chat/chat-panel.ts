@@ -50,6 +50,7 @@ import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type 
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
 import { createSaveGate, rowBytes } from './save-gate.js';
+import { expandRow, rowExpandWebviewSource } from './row-expand.js';
 import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
 import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
@@ -414,7 +415,7 @@ export const UNLOCKABLE_NOTICE = 'This chat could not be locked for this window,
 /** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
 const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
   'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained',
-  'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'open-attachment', 'open-link', 'open-code-ref',
+  'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'expand-row', 'open-attachment', 'open-link', 'open-code-ref',
   'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
 ]);
 /** Story E20261211a21e8a34:S001 t7: why a chat that is waiting for a save takes nothing new. */
@@ -2791,6 +2792,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `.insrc-term__marker--done{color:var(--muted);}.insrc-term__marker--done::before{color:var(--accent)!important;margin-right:.55em;}` +
       `.insrc-term__marker--error{color:var(--red);}.insrc-term__marker--error::before{color:var(--red)!important;margin-right:.55em;}` +
       // Bottom-pinned input bar (mock .inputbar): a full-width band with a top border + inset ground.
+      `.insrc-expanded{border:1px solid var(--border-lit);background:var(--bg-inset);margin:4px 0;padding:4px 10px;max-height:60vh;overflow:auto;font-size:11.5px;}` +
+      `.insrc-expanded pre{white-space:pre-wrap;margin:2px 0;}.insrc-expanded__note{color:var(--warn);}` +
       `.ro-note{padding:6px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--warn);font-size:11.5px;flex:0 0 auto;}` +
       `.ro-note[hidden]{display:none;}` +
       `[inert],button:disabled,select:disabled,textarea:disabled,input:disabled{opacity:.5;cursor:default;}` +
@@ -3192,7 +3195,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // Story E20261012ddc4ede1:S001: the transcript pager, single-sourced with transcript-pager.ts.
       // Every node joins the transcript through pager.append, which follows to the bottom only
       // when the view was already there; nothing else writes the transcript's scroll position.
-      `const pager=(${transcriptPagerWebviewSource()})(t,{bar:document.getElementById('insrc-older'),jump:document.getElementById('insrc-jump'),post:function(p){vs.postMessage({v:1,payload:p});}});` +
+      `const expander=(${rowExpandWebviewSource()})(t),pager=(${transcriptPagerWebviewSource()})(t,{bar:document.getElementById('insrc-older'),jump:document.getElementById('insrc-jump'),post:function(p){vs.postMessage({v:1,payload:p});}});` +
       `function line(s,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=s;return pager.append(d);}` +
       // S004: the marker mapper, single-sourced with the host markerFor (markers.ts), embedded in THIS one nonce'd script.
       `const markerFor=${markerWebviewSource()};` +
@@ -3472,6 +3475,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // active selection — see the LLD errorCases[1]).
       `else if(m.type==='history-list'){histEntries=m.chats||[];reconcile();}` +
       `else if(m.type==='save-blocked'){if(m.sessionId===cur)setSaveBlocked(m.blocked);}` +
+      `else if(m.type==='row-expanded'){if(m.sessionId===cur)expander.show(m);}` +
       // E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list repopulates the left
       // dropdown; each row carries a status dot (red/yellow/green) + the provider icon + title; the
       // chip glyph shows the most urgent status. reconcile() settles BOTH triggers against cur.
@@ -4362,6 +4366,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           return;
         }
         showSession(s);
+        return;
+      }
+      case 'expand-row': {
+        // Story E20261211a21e8a34:S001 t8: the one row is read, sent and not kept.
+        if (session === undefined || session.id !== msg.sessionId) return;
+        post({ type: 'row-expanded', sessionId: session.id, rowIndex: msg.rowIndex, ...expandRow(session.transcript, msg.rowIndex) });
         return;
       }
       case 'load-older': {

@@ -35,6 +35,8 @@ export interface SegmentedLog extends TranscriptLog {
   sealsNext(bytes: number): boolean;
   /** A session off screen keeps only its current buffer, until it is shown again. */
   release(): void;
+  /** One row by position, read from the file without its segment being held. */
+  peek(index: number): TranscriptEntry | undefined;
   /** The session is on screen again. */
   activate(): void;
   /** Called before a buffer holding unsaved rows would be sealed: the owner should save. */
@@ -123,6 +125,17 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
     get savedRows() { return cache.savedRows; },
     get segmentCount() { return cache.spans.length; },
     row: rowAt,
+    peek(i) {
+      const segment = cache.segmentOf(i);
+      if (segment === undefined) return undefined;
+      const span = cache.spans[segment]!;
+      const held = cache.held(segment);
+      if (held !== undefined) return held[i - span.first];
+      let n = span.first;
+      let found: TranscriptEntry | undefined;
+      scanRows((offset, length) => file.read(offset, length), span.byteStart, (row) => { if (n++ === i) found = row; }, { toByte: span.byteEnd });
+      return n - span.first === span.rows ? found : undefined;
+    },
     slice(from, end) {
       const out: TranscriptEntry[] = [];
       const stop = Math.min(end, cache.totalRows);

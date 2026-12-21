@@ -1,0 +1,122 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { createChatPanelHost, type ChatPanelChannel } from '../chat-panel.js';
+import { createFileChatSessionStore } from '../session-file-store.js';
+import { EXPANDED_OUTPUT_BYTES, expandRow, rowExpandWebviewSource } from '../row-expand.js';
+import { boundLog } from '../session-index.js';
+import type { SegmentedLog } from '../segmented-log.js';
+import type { ChatSession, TranscriptEntry } from '../session-store.js';
+
+type Posted = { type: string; [key: string]: unknown };
+
+const output = (i: number): TranscriptEntry => ({ role: 'tool-result', command: `cmd ${i}`, output: `out ${i}`, at: 't' });
+
+/** A saved chat of `rows`, opened in a panel. */
+function panel(rows: readonly TranscriptEntry[]) {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'row-expand-'));
+  const options = { root: path.join(base, 'chats'), lockRoot: path.join(base, 'locks') };
+  const seed = createFileChatSessionStore(options);
+  const chat: ChatSession = { ...seed.create('claude'), title: 'long', transcript: [...rows] };
+  seed.save(chat);
+  const store = createFileChatSessionStore(options);
+  const posted: Posted[] = [];
+  let receive: (m: unknown) => void = () => {};
+  const channel: ChatPanelChannel = {
+    setHtml: () => {},
+    postMessage: (m: unknown) => { posted.push((m as { payload: Posted }).payload); },
+    onMessage: (listener: (m: unknown) => void) => { receive = listener; },
+    onDidDispose: () => {}, reveal: () => {}, dispose: () => {},
+  };
+  const host = createChatPanelHost({
+    createPanel: () => channel, providers: { available: ['claude'], get: () => ({ async *run() {}, cancel: () => {} }) as never },
+    store, cwd: () => base, logger: { info: () => {}, warn: () => {}, error: () => {} },
+  });
+  host.open();
+  receive({ v: 1, payload: { type: 'ready' } });
+  receive({ v: 1, payload: { type: 'open-chat', chatId: chat.id } });
+  return {
+    chat, store, posted,
+    send: (type: string, payload: object) => receive({ v: 1, payload: { type, ...payload } }),
+    close: () => { host.dispose(); fs.rmSync(base, { recursive: true, force: true }); },
+  };
+}
+
+/** The part of the DOM the expansion uses. */
+class Node_ {
+  children: Node_[] = [];
+  parentNode: Node_ | null = null;
+  className = '';
+  textContent = '';
+  appendChild(n: Node_): Node_ { n.parentNode = this; this.children.push(n); return n; }
+  removeChild(n: Node_): Node_ { this.children.splice(this.children.indexOf(n), 1); n.parentNode = null; return n; }
+  text(): string { return this.textContent + this.children.map((c) => c.text()).join('|'); }
+}
+
+function view(): { host: Node_; show: (m: unknown) => void } {
+  const document = { createElement: () => new Node_() };
+  const host = new Node_();
+  const make = new Function('document', `return (${rowExpandWebviewSource()});`)(document) as (h: Node_) => { show: (m: unknown) => void };
+  return { host, show: make(host).show };
+}
+
+test('opening a second expansion removes the first', () => {
+  const w = panel(Array.from({ length: 450 }, (_, i) => output(i)));
+  try {
+    const log = boundLog(w.store.get(w.chat.id)!.transcript) as SegmentedLog;
+    assert.ok(log !== undefined, 'held by segment');
+    const held = log.heldSegments();
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 3 });
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 120 });
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 9999 });
+    w.send('expand-row', { sessionId: 'another', rowIndex: 3 });
+    const answers = w.posted.filter((m) => m.type === 'row-expanded');
+    assert.deepEqual(answers.map((m) => (m['row'] as { output?: string } | undefined)?.output), ['out 3', 'out 120', undefined]);
+    assert.deepEqual(log.heldSegments(), held, 'the host keeps no copy');
+
+    const v = view();
+    v.show(answers[0]);
+    v.show(answers[1]);
+    assert.equal(v.host.children.length, 1);
+    assert.match(v.host.text(), /out 120/);
+    assert.doesNotMatch(v.host.text(), /out 3(?!\d)/);
+    v.show(answers[2]);
+    assert.equal(v.host.children.length, 1);
+    assert.match(v.host.text(), /no longer available/);
+  } finally {
+    w.close();
+  }
+});
+
+test('expanded command output over 16 MB is cut with a note', () => {
+  const long = 'é'.repeat(EXPANDED_OUTPUT_BYTES / 2 + 10);
+  const w = panel([{ role: 'tool-result', command: 'cat big', output: `a${long}`, at: 't' }, output(1)]);
+  try {
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 0 });
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 1 });
+    const [big, small] = w.posted.filter((m) => m.type === 'row-expanded');
+    const shown = (big!['row'] as { output: string }).output;
+    assert.ok(Buffer.byteLength(shown) <= EXPANDED_OUTPUT_BYTES && Buffer.byteLength(shown) > EXPANDED_OUTPUT_BYTES - 4);
+    assert.ok(`a${long}`.startsWith(shown), 'no character is split');
+    assert.match(String(big!['note']), /first 16 MB/);
+    assert.equal(small!['note'], undefined);
+    assert.equal((w.store.get(w.chat.id)!.transcript[0] as { output: string }).output.length, long.length + 1, 'the chat keeps all of it');
+  } finally {
+    w.close();
+  }
+});
+
+test('a diff expands to its latest version and is cut at the expansion limit', () => {
+  const diff = (extra: object, lines: string[]): TranscriptEntry =>
+    ({ role: 'diff', path: 'a.ts', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 0, lines, at: 't', ...extra }) as TranscriptEntry;
+  const rows = [diff({ sid: 's1' }, ['+old']), output(1), diff({ replaces: 's1' }, ['+new', '+more'])];
+  assert.deepEqual((expandRow(rows, 0).row as { lines: string[] }).lines, ['+new', '+more']);
+  const latest = expandRow(rows, 0).row as { lines: string[] };
+  const cut = expandRow(rows, 0, JSON.stringify({ ...latest, lines: [] }).length + 10);
+  assert.deepEqual((cut.row as { lines: string[] }).lines, ['+new']);
+  assert.match(String(cut.note), /too large/);
+  assert.deepEqual(expandRow([...rows, diff({ replaces: 's1', withdrawn: true }, [])], 0), {});
+  assert.deepEqual(expandRow([{ role: 'user', text: 'hi', at: 't' }], 0), {});
+});

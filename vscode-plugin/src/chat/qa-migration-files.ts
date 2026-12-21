@@ -104,5 +104,22 @@ export class QaNativeFiles {
       return { hash: hash.digest('hex'), bytes };
     } finally { if (output !== undefined) closeSync(output); closeSync(input); }
   }
+  verifiedRange(path: string, expectedHash: string, expectedBytes: number, offset: number, length: number): Buffer {
+    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const before = fstatSync(fd, { bigint: true });
+      if (!before.isFile() || before.nlink !== 1n || !process.getuid || before.uid !== BigInt(process.getuid()) || before.size !== BigInt(expectedBytes) || offset > expectedBytes) throw Error('Retained custody changed');
+      const buffer = Buffer.alloc(256 * 1024), result = Buffer.alloc(Math.min(length, expectedBytes - offset)), hash = createHash('sha256'); let bytes = 0;
+      for (;;) {
+        const n = readSync(fd, buffer, 0, buffer.length, bytes); if (!n) break;
+        hash.update(buffer.subarray(0, n));
+        const from = Math.max(offset, bytes), to = Math.min(offset + result.length, bytes + n);
+        if (to > from) buffer.copy(result, from - offset, from - bytes, to - bytes);
+        bytes += n;
+      }
+      if (bytes !== expectedBytes || hash.digest('hex') !== expectedHash || !same(before, fstatSync(fd, { bigint: true })) || !same(before, lstatSync(this.path(path), { bigint: true }))) throw Error('Retained custody changed');
+      this.check(); return result;
+    } finally { closeSync(fd); }
+  }
   close(): void { for (const { fd } of [...this.dirs.values()].reverse()) closeSync(fd); this.dirs.clear(); }
 }

@@ -17,7 +17,7 @@ import type { QaLegacySnapshot } from './qa-legacy-snapshot.js';
 import { QA_MIGRATION_LIMITS, readQaMigrationManifest } from './qa-migration-metadata.js';
 import type { QaMigrationItem } from './qa-migration-metadata.js';
 import { QaNativeFiles } from './qa-migration-files.js';
-import { inspectQaSession } from './qa-session-state.js';
+import { inspectQaSession, readQaTranscriptRef } from './qa-session-state.js';
 import { parseQaProtectedHead } from './qa-session-guards.js';
 import { sessionFileName } from './session-output.js';
 
@@ -27,6 +27,7 @@ export interface QaStagedGeneration {
   readonly kind: 'unpublished-chat-generation'; readonly migrationId: string;
   readonly generation: QaCreatedGeneration; readonly itemCount: number; readonly queueRows: number;
   readonly recoveryItems: number; readonly ledgerHash: string;
+  readonly publicationReady: false; readonly recoveryVisibility: 'unverified';
 }
 const stages = new WeakSet<QaStagedGeneration>();
 export function readQaStagedGeneration(stage: QaStagedGeneration): QaStagedGeneration {
@@ -102,6 +103,22 @@ export async function stageQaGeneration(scope: QaGenerationScope, generationId: 
       const destination = root.kind === 'workspace' ? paths.workspaceSessions : paths.profileSessions;
       const stem = relative.slice(0, -'.head.json'.length);
       if (stem !== sessionFileName(head['id'])) continue;
+      let supportedRows = true;
+      for (const rows of items.filter(i => i.source === root.id + '/' + encodeURIComponent(stem + '.rows.ndjson') || i.source === root.id + '/' + encodeURIComponent(stem + '.rows.previous.ndjson'))) {
+        try {
+          for (const line of fs.lines(join(paths.chatHome, 'migration', 'retained', rows.key))) {
+            const row: unknown = JSON.parse(line);
+            if (!row || typeof row !== 'object' || Array.isArray(row)) { supportedRows = false; break; }
+            const r = row as Record<string, unknown>;
+            // Conservatively leave non-text legacy widgets in exact read-only
+            // recovery until their own renderer/type contract is qualified.
+            if (r['role'] === 'qa') { if (!readQaTranscriptRef(row, { repoKey: native.repoKey, sessionId: head['id'] })) supportedRows = false; }
+            else if (!['user','assistant','marker'].includes(String(r['role'])) || typeof r['role'] !== 'string' || typeof r['text'] !== 'string' || typeof r['at'] !== 'string') supportedRows = false;
+            if (!supportedRows) break;
+          }
+        } catch { supportedRows = false; }
+      }
+      if (!supportedRows) continue;
       active.set(root.id + '/' + stem, destination);
       db.prepare('INSERT OR IGNORE INTO qa_import_holds VALUES(?,?,?)').run(head['id'], snapshot.migrationId, 'held');
     }
@@ -138,11 +155,11 @@ export async function stageQaGeneration(scope: QaGenerationScope, generationId: 
     readQaStorageCoverage(db as unknown as SqliteDatabase, paths.queuePath);
     const ledgerHash = hash(JSON.stringify(db.prepare('SELECT * FROM qa_import_items ORDER BY key').all()));
     const recoveryItems = Number(db.prepare("SELECT COUNT(*) AS n FROM qa_import_items WHERE disposition='read-only'").get()?.['n']);
-    db.prepare("INSERT INTO meta(key,value) VALUES('qa_migration_staged_receipt',?)").run(JSON.stringify({ migrationId: snapshot.migrationId, generationId, ledgerHash, items: items.length, queueRows, recoveryItems, sourceLogicalHash: sourceQueue.logicalHash, sourceSnapshotHash: provenance.hash }));
+    db.prepare("INSERT INTO meta(key,value) VALUES('qa_migration_staged_receipt',?)").run(JSON.stringify({ migrationId: snapshot.migrationId, generationId, ledgerHash, items: items.length, queueRows, recoveryItems, sourceLogicalHash: sourceQueue.logicalHash, sourceSnapshotHash: provenance.hash, publicationReady: false, recoveryVisibility: 'unverified' }));
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); db = undefined;
     const fd = openSync(fs.path(paths.queuePath), constants.O_RDONLY | constants.O_NOFOLLOW); try { fsyncSync(fd); } finally { closeSync(fd); }
     fsyncSync(fs.directory(dirname(paths.queuePath)));
-    const result: QaStagedGeneration = Object.freeze({ kind: 'unpublished-chat-generation', migrationId: snapshot.migrationId, generation, itemCount: items.length, queueRows, recoveryItems, ledgerHash });
+    const result: QaStagedGeneration = Object.freeze({ kind: 'unpublished-chat-generation', migrationId: snapshot.migrationId, generation, itemCount: items.length, queueRows, recoveryItems, ledgerHash, publicationReady: false, recoveryVisibility: 'unverified' });
     stages.add(result); return result;
   } finally { db?.close(); fs.close(); } // Every partial stage remains owned evidence.
 }
@@ -158,4 +175,17 @@ export async function listQaStagedRecovery(stage: QaStagedGeneration, offset = 0
     if (hash(JSON.stringify(db.prepare('SELECT * FROM qa_import_items ORDER BY key').all())) !== stage.ledgerHash) throw Error('Staged custody ledger changed');
     return db.prepare("SELECT key,source,sha256,bytes,disposition FROM qa_import_items WHERE disposition='read-only' ORDER BY key LIMIT 256 OFFSET ?").all(offset);
   } finally { db.close(); }
+}
+
+/** Content export uses only a native retained item key, never a UI file path. */
+export async function readQaStagedRecoveryContent(stage: QaStagedGeneration, key: string, offset = 0, length = 256 * 1024): Promise<Buffer> {
+  readQaStagedGeneration(stage);
+  if (!/^[a-f0-9]{64}$/.test(key) || !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 1 || length > 256 * 1024) throw Error('Invalid recovery read');
+  const { paths } = readQaCreatedGeneration(stage.generation), { DatabaseSync } = await import('node:sqlite'), db = new DatabaseSync(paths.queuePath, { readOnly: true }), fs = new QaNativeFiles();
+  try {
+    if (hash(JSON.stringify(db.prepare('SELECT * FROM qa_import_items ORDER BY key').all())) !== stage.ledgerHash) throw Error('Staged custody ledger changed');
+    const item = db.prepare('SELECT sha256,bytes FROM qa_import_items WHERE key=?').get(key);
+    if (!item || typeof item['sha256'] !== 'string' || typeof item['bytes'] !== 'number') throw Error('Unknown retained item');
+    return fs.verifiedRange(join(paths.chatHome, 'migration', 'retained', key), item['sha256'], item['bytes'], offset, length);
+  } finally { db.close(); fs.close(); }
 }

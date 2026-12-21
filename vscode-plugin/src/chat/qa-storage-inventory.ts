@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import type { SqliteDatabase } from './chat-queue-store.js';
 import { queuePathOf, repoKeyOf } from './chat-queue-identity.js';
 import { projectChatSessionsRoot } from './project-local-store.js';
@@ -25,7 +25,7 @@ import { nativeQaDomain, verifyQaCensusDomain } from './qa-native-domain.js';
 import { qaHostWritesAllowed } from './qa-host-admission.js';
 import { readQaCreatedGeneration } from './qa-generation-ownership.js';
 import type { QaCreatedGeneration } from './qa-generation-ownership.js';
-import { captureQaGenerationScope, qaGenerationPaths } from './qa-generation-paths.js';
+import { captureQaGenerationScope, qaGenerationId, qaGenerationPaths } from './qa-generation-paths.js';
 
 export interface QaStorageRegistration { readonly kind: 'native-storage-registration'; readonly queuePath: string }
 interface Footprint { readonly workspaceRoot: string; readonly globalStorageRoot: string; readonly version?: 2; readonly generationId?: string; readonly insrcHome?: string }
@@ -36,6 +36,8 @@ const fail = (): never => { throw Error('Q&A storage inventory coverage is unava
 
 /** Only activation's native paths enter here, never a browser/model roots array or completeness bit. */
 export function createQaStorageRegistration(input: { insrcHome: string; workspaceRoot: string; globalStorageRoot: string; generation?: QaCreatedGeneration | undefined }): QaStorageRegistration {
+  const home = qaCanonicalRoot(input.insrcHome);
+  if (!input.generation && basename(dirname(dirname(home))) === 'chat-generations' && /^[a-f0-9]{16}$/.test(basename(dirname(home))) && qaGenerationId(basename(home))) return fail();
   let footprint: Footprint = { workspaceRoot: qaCanonicalRoot(input.workspaceRoot), globalStorageRoot: qaCanonicalRoot(input.globalStorageRoot) };
   const repo = repoKeyOf(footprint.workspaceRoot, {
     gitTopLevel: cwd => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),

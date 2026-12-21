@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { legacySnapshotFixture } from './qa-legacy-fixture.js';
 import { captureQaLegacySnapshot } from '../qa-legacy-snapshot.js';
-import { stageQaGeneration, listQaStagedRecovery, readQaStagedGeneration } from '../qa-generation-stage.js';
+import { stageQaGeneration, listQaStagedRecovery, readQaStagedGeneration, readQaStagedRecoveryContent } from '../qa-generation-stage.js';
 import { createQaGenerationDirectory, readQaCreatedGeneration } from '../qa-generation-ownership.js';
 import { createQaStorageRegistration, readQaStorageCoverage } from '../qa-storage-inventory.js';
 import { createChatQueueStore } from '../chat-queue-store.js';
@@ -16,11 +16,11 @@ import type { SqliteDatabase } from '../chat-queue-store.js';
 import { qaPending, qaResolved, qaState } from './qa-session-fixture.js';
 import { qaGenerationPaths } from '../qa-generation-paths.js';
 const hash = (v: Uint8Array) => createHash('sha256').update(v).digest('hex');
-const titles = ['genuine destination birth and schema4 cutover preserve source provenance', 'immutable decisions remain exact and unsupported records retain native recovery custody', 'changed snapshot leaves a fenced incomplete stage without publication'];
+const titles = ['genuine destination birth and schema4 cutover preserve source provenance', 'immutable decisions remain exact and unsupported records retain native recovery custody', 'changed snapshot leaves a fenced incomplete stage without publication', 'unsupported transcript records remain read-only and block publication readiness'];
 if (process.env['INSRC_QA_STAGE_NAMESPACE'] !== '1') {
   for (const title of titles) test(title, () => {
     const env = { ...process.env, INSRC_QA_STAGE_NAMESPACE: '1' }; delete env['NODE_TEST_CONTEXT'];
-    const child = spawnSync('unshare', ['-Urpf','--mount-proc','--kill-child=SIGKILL',process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,fileURLToPath(import.meta.url)], { env, encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024 });
+    const child = spawnSync('unshare', ['-U','--map-current-user','-pf','--mount-proc','--kill-child=SIGKILL',process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,fileURLToPath(import.meta.url)], { env, encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024 });
     assert.equal(child.status, 0, child.stdout + child.stderr); assert.match(child.stdout, /# fail 0/);
   });
 } else for (const title of titles) test(title, async () => {
@@ -30,8 +30,9 @@ if (process.env['INSRC_QA_STAGE_NAMESPACE'] !== '1') {
     const head = JSON.parse(readFileSync(f.head, 'utf8'));
     const record = qaResolved(qaPending({ repoKey: f.identity.repoKey, sessionId: 's' })); head.qaState = qaState([record]);
     writeFileSync(f.head, JSON.stringify(head, null, 2));
-    const immutable = JSON.stringify({ role: 'qa', at: 'now', identity: record.identity, requestSnapshot: record.request, terminalSnapshot: record.terminal });
+    const immutable = JSON.stringify({ role: 'qa', at: '2026-12-07T00:00:00.000Z', identity: record.identity, requestSnapshot: record.request, terminalSnapshot: record.terminal });
     writeFileSync(f.rows, immutable + '\n');
+    if (title === titles[3]) writeFileSync(f.rows, immutable + '\n' + JSON.stringify({ role: 'future-widget', executable: 'untrusted' }) + '\n');
     const unknown = join(f.sessions, 'unknown.head.json'); writeFileSync(unknown, JSON.stringify({ v: 1, id: 'unknown', provider: 'codex', qaState: { version: 999 } }));
     const originalHead = readFileSync(f.head), originalRows = readFileSync(f.rows), originalQueue = hash(readFileSync(f.queue));
     const migrationId = randomUUID(), snapshot = await captureQaLegacySnapshot(f.scope, migrationId);
@@ -49,6 +50,16 @@ if (process.env['INSRC_QA_STAGE_NAMESPACE'] !== '1') {
       return;
     }
     const stage = await stageQaGeneration(f.scope, randomUUID(), snapshot), { paths } = readQaCreatedGeneration(stage.generation);
+    assert.equal(stage.publicationReady, false); assert.equal(stage.recoveryVisibility, 'unverified');
+    if (title === titles[3]) {
+      assert.equal(existsSync(join(paths.workspaceSessions, 's.head.json')), false);
+      const recovery = await listQaStagedRecovery(stage), row = recovery.find(r => r['sha256'] === hash(originalRows));
+      assert.ok(row); assert.deepEqual(await readQaStagedRecoveryContent(stage, String(row['key'])), originalRows);
+      const state = new DatabaseSync(paths.queuePath, { readOnly: true });
+      try { assert.equal(state.prepare('SELECT COUNT(*) AS n FROM messages').get()?.['n'], 0); }
+      finally { state.close(); }
+      return;
+    }
     assert.equal(hash(readFileSync(f.queue)), originalQueue);
     assert.deepEqual(readFileSync(f.head), originalHead); assert.deepEqual(readFileSync(f.rows), originalRows);
     assert.equal(existsSync(paths.activePointer), false, 'staging does not publish routing');
@@ -76,7 +87,13 @@ if (process.env['INSRC_QA_STAGE_NAMESPACE'] !== '1') {
       const retainedUnknown = destination.prepare('SELECT retained FROM qa_import_items WHERE sha256=?').get(hash(readFileSync(unknown)))?.['retained'];
       assert.equal(typeof retainedUnknown, 'string'); assert.deepEqual(readFileSync(String(retainedUnknown)), readFileSync(unknown));
       const recovery = await listQaStagedRecovery(stage); assert.ok(recovery.some(i => i['sha256'] === hash(readFileSync(unknown))));
+      const unknownItem = recovery.find(i => i['sha256'] === hash(readFileSync(unknown)))!;
+      assert.deepEqual(await readQaStagedRecoveryContent(stage, String(unknownItem['key'])), readFileSync(unknown));
+      await assert.rejects(readQaStagedRecoveryContent(stage, '../unknown'), /Invalid/);
+      writeFileSync(String(retainedUnknown), 'tampered recovery');
+      await assert.rejects(readQaStagedRecoveryContent(stage, String(unknownItem['key'])), /custody changed/);
       const registration = createQaStorageRegistration({ ...f.input, generation: stage.generation });
+      assert.throws(() => createQaStorageRegistration({ ...f.input, insrcHome: paths.chatHome }), 'generation layout cannot mint an ordinary legacy registration');
       assert.throws(() => createQaStorageRegistration({ ...f.input, generation: { ...stage.generation } }), 'serialized generation cannot grant native registration');
       assert.throws(() => createQaStorageRegistration({ ...f.input, globalStorageRoot: f.input.insrcHome, generation: stage.generation }), 'native profile identity remains bound');
       assert.throws(() => createChatQueueStore({ path: paths.queuePath, mode: 'session-leases', qa: {}, storageRegistration: registration, pluginVersion: 'test', now: () => 1, openDatabase: p => new DatabaseSync(p) as unknown as SqliteDatabase }), /staging_writer/);

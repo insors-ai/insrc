@@ -121,5 +121,15 @@ export class QaNativeFiles {
       this.check(); return result;
     } finally { closeSync(fd); }
   }
+  sync(path: string): void {
+    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const before = fstatSync(fd, { bigint: true });
+      if (!before.isFile() || before.nlink !== 1n || !process.getuid || before.uid !== BigInt(process.getuid())) throw Error('independent-file-required');
+      fsyncSync(fd);
+      if (!same(before, fstatSync(fd, { bigint: true })) || !same(before, lstatSync(this.path(path), { bigint: true }))) throw Error('file-changed');
+      fsyncSync(this.directory(dirname(path))); this.check();
+    } finally { closeSync(fd); }
+  }
   close(): void { for (const { fd } of [...this.dirs.values()].reverse()) closeSync(fd); this.dirs.clear(); }
 }

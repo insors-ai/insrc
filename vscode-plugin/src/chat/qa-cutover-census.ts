@@ -43,8 +43,8 @@ function files(root: string, list: FileEntry[]): void {
     if (list.length > 100000) fail('inventory too large to establish complete coverage');
   }
 }
-interface NativeProcess { readonly pid: number; readonly group: number; readonly startedAt: number; readonly command: string }
-function processes(): NativeProcess[] {
+export interface NativeProcess { readonly pid: number; readonly group: number; readonly startedAt: number; readonly command: string }
+export function captureQaNativeProcesses(): NativeProcess[] {
   if (process.platform !== 'linux' || !process.getuid) return fail('native process census is unavailable on this runtime');
   const ownUid = process.getuid(), entries: NativeProcess[] = [];
   for (const name of readdirSync('/proc').filter(name => /^[0-9]+$/.test(name)).sort()) {
@@ -64,6 +64,7 @@ function processes(): NativeProcess[] {
   }
   return entries;
 }
+export const isQaPotentialWriter = (command: string): boolean => /(?:^|[ /])(?:code(?:-insiders)?|codium|electron|claude|codex|vibe)(?:[ /]|$)|--type=extensionHost|extensionHostProcess/i.test(command);
 /** No injected "complete" boolean or caller-supplied proof labels are accepted. */
 export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAuthority {
   const queuePath = canonical(input.queuePath);
@@ -74,7 +75,7 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
   const inspect = (queuePath: string): QaCutoverInventory => {
     if (canonical(queuePath) !== scope.queuePath) return fail('queue scope mismatch');
     if (!admission?.holds()) return fail('exclusive head-writer admission is not held');
-    const census = processes(), locks: FileEntry[] = [], heads: FileEntry[] = [];
+    const census = captureQaNativeProcesses(), locks: FileEntry[] = [], heads: FileEntry[] = [];
     files(join(scope.insrcHome, 'chat-locks'), locks);
     files(join(scope.insrcHome, 'chat-file-locks'), locks);
     const storage = captureQaStorageCoverage(queuePath);
@@ -88,7 +89,7 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
     for (const entry of census) {
       // A cold start closes every potential IDE/CLI writer for this user. It never
       // signals unrelated sessions or assumes an unregistered host is harmless.
-      if (/(?:^|[ /])(?:code(?:-insiders)?|codium|electron|claude|codex|vibe)(?:[ /]|$)|--type=extensionHost|extensionHostProcess/i.test(entry.command))
+      if (isQaPotentialWriter(entry.command))
         writer('host', 'native-process:' + entry.pid, entry.pid, entry.startedAt);
     }
     for (const [path, kind, text] of locks) {

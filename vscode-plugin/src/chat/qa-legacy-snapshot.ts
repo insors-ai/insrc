@@ -46,7 +46,7 @@ export function readQaCapturedSnapshot(value: QaLegacySnapshot): QaLegacySnapsho
 
 
 const quote = (name: string) => '"' + name.replaceAll('"', '""') + '"';
-function logical(db: DatabaseSync): { hash: string; counts: Record<string, number> } {
+export function qaLegacyLogicalDigest(db: DatabaseSync): { hash: string; counts: Record<string, number> } {
   const schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name COLLATE BINARY").all();
   if (schema.length > 256) throw Error('queue-schema-capacity');
   const hash = createHash('sha256'), counts: Record<string, number> = Object.create(null);
@@ -206,14 +206,14 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
         const dataVersion = Number(db.prepare('PRAGMA data_version').get()?.['data_version']);
         const schemaVersion = Number(db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value']);
         if (![3,4].includes(schemaVersion) || !Number.isSafeInteger(dataVersion)) throw Error('queue-version');
-        const before = logical(db), backup = join(archive, 'roots', root.id, 'snapshot.sqlite');
+        const before = qaLegacyLogicalDigest(db), backup = join(archive, 'roots', root.id, 'snapshot.sqlite');
         db.prepare('VACUUM INTO ?').run(fs.path(backup));
         const backupFd = openSync(fs.path(backup), constants.O_RDONLY | constants.O_NOFOLLOW); try { fchmodSync(backupFd, 0o600); fsyncSync(backupFd); } finally { closeSync(backupFd); }
         fsyncSync(fs.directory(dirname(backup)));
         const saved = new Database(fs.path(backup), { readOnly: true });
         try {
           const integrity = saved.prepare('PRAGMA integrity_check').all();
-          if (integrity.length !== 1 || integrity[0]?.['integrity_check'] !== 'ok' || logical(saved).hash !== before.hash) throw Error('queue-snapshot-integrity');
+          if (integrity.length !== 1 || integrity[0]?.['integrity_check'] !== 'ok' || qaLegacyLogicalDigest(saved).hash !== before.hash) throw Error('queue-snapshot-integrity');
         } finally { saved.close(); }
         copy(backup, backup, root, 'snapshot.sqlite');
         for (const suffix of ['', '-wal', '-shm', '-journal']) {
@@ -228,7 +228,7 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
           if (queueSessions.length > MAX_FILES) throw Error('session-reference-capacity');
           const attachments: unknown = JSON.parse(String(row['attachments_json'])); collectRefs({ attachments });
         }
-        if (Number(db.prepare('PRAGMA data_version').get()?.['data_version']) !== dataVersion || logical(db).hash !== before.hash) throw Error('queue-drift');
+        if (Number(db.prepare('PRAGMA data_version').get()?.['data_version']) !== dataVersion || qaLegacyLogicalDigest(db).hash !== before.hash) throw Error('queue-drift');
         queues.push(Object.freeze({ repoKey: n.repoKey, source: queue, snapshot: backup, schemaVersion, dataVersion, logicalHash: before.hash, rowCounts: Object.freeze(before.counts), disposition: root.disposition }));
       } finally { db.close(); }
     }

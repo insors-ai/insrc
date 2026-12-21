@@ -147,3 +147,22 @@ export async function readQaHistoricalAttachment(catalog: QaAttachmentAliases, v
     return fs.verifiedRange(blob, row['content_hash'], ref.size, offset, length);
   } finally { db.close(); fs.close(); }
 }
+
+/** Native publication rechecks every independent blob and the closed receipt.
+ * A serialized alias catalog is never a publication capability. */
+export async function verifyQaAttachmentAliases(stage: QaStagedGeneration, catalog: QaAttachmentAliases): Promise<void> {
+  if (catalogs.get(catalog) !== stage) return fail();
+  const db=await database(stage,false), files=new QaNativeFiles();
+  try {
+    const receipt=JSON.stringify({version:1,migrationId:stage.migrationId,ledgerHash:stage.ledgerHash,count:catalog.count,sha256:catalog.sha256});
+    if(catalogHash(db)!==catalog.sha256 || db.prepare("SELECT value FROM meta WHERE key='qa_migration_attachment_receipt'").get()?.['value']!==receipt) return fail();
+    const {paths}=readQaCreatedGeneration(stage.generation), rows=db.prepare('SELECT * FROM qa_attachment_aliases ORDER BY ref_hash').all();
+    if(rows.length!==catalog.count) return fail();
+    for(const row of rows){
+      const {ref,key,text}=reference(JSON.parse(String(row['ref_json'])));
+      if(key!==row['ref_hash'] || text!==row['ref_json'] || ref.size!==row['bytes'] || typeof row['content_hash']!=='string' || !/^[a-f0-9]{64}$/.test(row['content_hash']))return fail();
+      const blob=join(paths.attachmentRoot,QA_ATTACHMENT_ALIAS_DIRECTORY,key,row['content_hash']);
+      files.verifiedRange(blob,row['content_hash'],ref.size,0,0); files.sync(blob);
+    }
+  } finally {db.close();files.close();}
+}

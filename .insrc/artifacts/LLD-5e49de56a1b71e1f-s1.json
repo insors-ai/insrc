@@ -1,0 +1,374 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797827987694-7xfthv",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-21T04:40:17.207Z",
+    "epicCreatedAt": "2026-12-20T09:53:42.313Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 29249,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "5e49de56a1b71e1f",
+    "epicSlug": "fix-packaged-jetbrains-startup-inspection-timeout",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797827987694-7xfthv",
+    "hldEffectiveHash": "31f663feaff7a82e6d12a906bb45e19e60c4bd4b52ddd57e17589eaac5b99032",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Fix packaged JetBrains startup inspection timeout on macOS",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "35e46fa5ac3a0a4c78ea230d9990f506e38563461bda8f022570217b2626514d",
+        "at": "2026-12-21T04:40:17.308Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T05:17:08.604Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "17abbabfce3d674c3f65ee2144e8f397463de3ee"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "The JetBrains startup inspector timed out while an independently observed predecessor was ready. The shared POSIX inspection invokes runtime verification in both the packaged inspector and installed manager. Bound the file reads in each published-runtime verification and measure how much time it saves under IDE startup. Acceptance requires the exact packaged offer and native terminal within the existing deadline, followed by a ready successor and confirmed graceful teardown."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Fix packaged JetBrains startup inspection timeout on macOS"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "summary": {
+        "audience": "technical",
+        "prose": "The JetBrains startup inspector timed out while an independently observed predecessor was ready. The shared POSIX inspection invokes runtime verification in both the packaged inspector and installed manager. Bound the file reads in each published-runtime verification and measure how much time it saves under IDE startup. Acceptance requires the exact packaged offer and native terminal within the existing deadline, followed by a ready successor and confirmed graceful teardown."
+      },
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "verifyRuntimeEntry",
+          "signature": "verifyRuntimeEntry(root: string, identityInput: RuntimeIdentity, external?: AbortSignal, protection?: RuntimeProtection): Promise<void>",
+          "parameters": [
+            {
+              "name": "root",
+              "type": "string",
+              "purpose": "Canonical runtime verification root bound by the caller",
+              "optional": false
+            },
+            {
+              "name": "identityInput",
+              "type": "RuntimeIdentity",
+              "purpose": "Pinned Node version, platform and archive identity",
+              "optional": false
+            },
+            {
+              "name": "external",
+              "type": "AbortSignal",
+              "purpose": "Existing parent cancellation signal",
+              "optional": true
+            },
+            {
+              "name": "protection",
+              "type": "RuntimeProtection",
+              "purpose": "Existing lane for published, staged or protection-transition verification",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Resolves once the complete runtime proof and all admitted file closes are confirmed."
+          },
+          "errors": [
+            {
+              "type": "InstallerError",
+              "condition": "Inventory, ownership, link, mode, size, byte or identity validation fails, or a file close is uncertain."
+            },
+            {
+              "type": "AbortSignal.reason",
+              "condition": "The parent cancels or the existing verification deadline expires."
+            }
+          ],
+          "preconditions": [
+            "Preserve existing canonical root and target checks. For published POSIX runtimes, allow at most four regular-file verifications in flight within one walk. Directory membership and directory completion remain owned by the walk."
+          ],
+          "postconditions": [
+            "Verify the complete pinned inventory with the existing no-follow, ownership, protection, identity, size and digest checks, including the npm and headers evidence.",
+            "Observe cancellation between admissions. Stop admission on failure or cancellation, settle admitted reads, and recheck their enclosing directory before accepting. When a read cannot confirm close, preserve its resource-close-uncertain result.",
+            "The canonical inspector and installed manager retain their independent verified observations. The existing 15-second JetBrains observation and 30-second discovery deadlines apply."
+          ]
+        }
+      ],
+      "dataModel": [],
+      "interactionWithShared": []
+    },
+    "dataModelChanges": [],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A runtime file is missing, replaced, misprotected or has a different digest",
+          "detection": "Retain complete inventory membership and existing same-open-file, mode, ownership, byte and digest validation for each admitted file. Recheck each visited directory after its descendant work settles.",
+          "response": "Stop further admission after the error, cancel sibling work cooperatively, drain owned closes and return the existing invalid or uncertain result.",
+          "userImpact": "The IDE withholds the upgrade offer when exact selection cannot be verified.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The read window expires or a file close cannot be confirmed",
+          "detection": "Check the operation AbortSignal during admission and reads and retain a resource-close-uncertain outcome from any active reader.",
+          "response": "Stop admitting reads and settle the bounded active group. Report the existing cancellation or verifier failure. If any close is uncertain, preserve that result.",
+          "userImpact": "The IDE shows its existing timeout or uncertainty behavior and can retry on the next observation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The selected controller or daemon changes during observation",
+          "detection": "The existing observer compares selected receipt and endpoint identity, live lifecycle status and current controller snapshot before accepting the reply.",
+          "response": "Discard the observation. Require a fresh verified owner and selection before exposing an offer.",
+          "userImpact": "The IDE waits for an observation that matches the current installation.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "One large executable or fewer files than the read bound",
+          "expected": "Run only the existing file content validation required by the inventory and preserve size and buffer bounds."
+        },
+        {
+          "input": "An older selected manager, pre-selection install, busy operation or graceful drain",
+          "expected": "Keep each existing typed compatibility and owner observation path, including exact retry and drain proof."
+        },
+        {
+          "input": "An unpublished protection transition or a Windows runtime",
+          "expected": "Continue the current verification lane and outcome. Apply bounded parallelism only to the published POSIX read lane."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Published runtime resolution checks the complete pinned inventory and closes admitted handles before exposing a verified result.",
+          "source": "c4"
+        },
+        {
+          "text": "The canonical packaged inspector and installed manager independently verify the selected control and runtime and bind a live daemon to the current receipt, release and snapshot.",
+          "source": "c3"
+        },
+        {
+          "text": "The JetBrains subprocess budget and fixture discovery deadline retain their existing bounds, and upgrade work begins through accepted native terminal consent.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Node 22.22.1 test coordinator with node:test and TypeScript fixtures, focused JetBrains Gradle/JUnit tests, and the isolated exact UTM JetBrains harness.",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Verify the published runtime reader's concurrency, complete coverage and cancellation contract.",
+          "subjects": [
+            "Published runtime verification bounds file reads and checks all pinned entries",
+            "Verification closes every admitted reader on corruption or cancellation and preserves uncertain closure"
+          ],
+          "fixturesNeeded": [
+            "An owned protected runtime fixture instrumented to count admitted asynchronous reads and close completion without wall-clock thresholds.",
+            "Inventory tamper, absent or extra entries, link and owner/mode violations, and changed file or directory identity."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Run the ordinary packaged inspection path and verify exact live selection and compatibility.",
+          "subjects": [
+            "Canonical POSIX installer discovery preserves exact bundle and dev readiness and rejects invalid owner evidence",
+            "JetBrains upgrade discovery preserves the shared deadline, exact selection and terminal admission"
+          ],
+          "fixturesNeeded": [
+            "Use the existing canonical installer discovery and focused JetBrains installer tests."
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Prove the startup timeout is resolved under the failing workload before claiming qualification.",
+          "subjects": [
+            "macOS UTM packaged JetBrains dev install and upgrade after runtime verification change"
+          ],
+          "fixturesNeeded": [
+            "Same USB-backed UTM profile, OrbStack stopped, separately sealed predecessor and successor, UI startup timing evidence, exact offer and terminal within 30 seconds, normal IDE connection to a distinct ready successor and graceful receipt plus actor and transport closure. Report comparable cold and warm inspection durations."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "JetBrains upgrade discovery preserves the shared deadline, exact selection and terminal admission",
+            "macOS UTM packaged JetBrains dev install and upgrade after runtime verification change"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Published runtime verification bounds file reads and checks all pinned entries",
+            "Verification closes every admitted reader on corruption or cancellation and preserves uncertain closure",
+            "Canonical POSIX installer discovery preserves exact bundle and dev readiness and rejects invalid owner evidence"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "macOS UTM packaged JetBrains dev install and upgrade after runtime verification change"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The analyzed packaged inspector and installed manager each resolve the canonical installed control and pinned runtime before accepting exact readiness.",
+      "stateAfter": "The published POSIX runtime verifier overlaps bounded regular-file reads while keeping the same verification result, closure and process boundaries.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Ship the verifier through the ordinary build and packaging path. Existing receipts, runtimes, owner frames and installed selections are read through their current contracts.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Existing managers, adapters and runtime inventories continue to use their current request, receipt and projection formats. A rollback uses the prior installer package and can still read the same verified state.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Bound concurrent runtime verification",
+        "oneLineSummary": "Keep the two verified observations and shorten their runtime file reads.",
+        "approach": "Retain the shell, bundled discovery, and installed-manager sequence. Use bounded concurrency within each independent set of regular files in the shared pinned-runtime verifier while retaining full membership, byte, protection and identity checks.",
+        "pros": [
+          "Preserves the existing process boundary, installed-version compatibility and fresh verification.",
+          "Targets the measured runtime verifier in both inspection passes.",
+          "Requires no durable cache or IPC change."
+        ],
+        "cons": [
+          "Cold startup improvement and exact end-to-end time need measurement.",
+          "Cancellation must drain every admitted file read and preserve ownership errors."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Single-process selected observation",
+        "oneLineSummary": "Consolidate verification and lifecycle projection in the packaged inspector.",
+        "approach": "Move the selected lifecycle observation into the packaged process for supported installations. The new boundary would still validate the selected manager, native binding, runtime, controller revision and daemon frame and retain compatibility for older managers.",
+        "pros": [
+          "Avoids duplicate verification and one process startup."
+        ],
+        "cons": [
+          "Changes which release interprets the installed controller and live lifecycle state.",
+          "Requires broader compatibility and native binding review."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Can avoid repeated runtime reads, with broader changes to the trusted observer and compatibility behavior."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "The approved issue is a standalone Story.",
+      "storiesCovered": [],
+      "findings": "The existing JetBrains fixture and owner contracts are inputs to the standalone design.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/standalone/unblock-packaged-jetbrains-upgrade-discovery-macos-E20261220828c56c9/S001/evidence/macos-jetbrains-rerun.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "ISSUE-5e49de56a1b71e1f"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/installer/discovery-entry.ts:102-133"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/installer/runtime-store.ts:82-142"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControl.kt:14-38"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/installer/manager-observation.ts:101-178"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "design.story s1 published runtime verifier and test seams"
+    },
+    {
+      "id": "c8",
+      "kind": "doc",
+      "ref": "/Users/subhagho/work/projects/insors/.insrc-qualification-archives/jetbrains-macos-20261220/inspection-design-substeps.jsonl"
+    },
+    {
+      "id": "c9",
+      "kind": "doc",
+      "ref": "/Users/subhagho/work/projects/insors/.insrc-qualification-archives/jetbrains-macos-20261220/inspection-design-shell-stages.jsonl"
+    },
+    {
+      "id": "c10",
+      "kind": "doc",
+      "ref": "/Users/subhagho/work/projects/insors/.insrc-qualification-archives/jetbrains-macos-20261220/inspection-design-baseline.jsonl"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/installer/__tests__/runtime-store.test.ts:81"
+    }
+  ]
+}

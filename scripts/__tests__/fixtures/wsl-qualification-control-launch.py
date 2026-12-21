@@ -6,6 +6,7 @@ import errno
 import hashlib
 import json
 import os
+import re
 import resource
 import shutil
 import signal
@@ -120,6 +121,29 @@ def stage_qualification_control(trusted):
         shutil.rmtree(root)
 
 
+CONTROL_OUTPUT_LIMIT = 256 * 1024
+
+
+def read_qualification_receipt(state, status, output):
+    if state != "settled" or status != 0:
+        raise ValueError("qualification did not settle or its control worker failed")
+    output.seek(0)
+    data = output.read(CONTROL_OUTPUT_LIMIT + 1)
+    if not data or len(data) > CONTROL_OUTPUT_LIMIT:
+        raise ValueError("qualification receipt missing or oversized")
+    receipt = json.loads(data)
+    if (not isinstance(receipt, dict) or set(receipt) != {
+            "qualification", "phase", "caseCount", "deletionConfirmed",
+            "preDisposalEvidenceSha256", "terminalEvidenceSha256"}
+            or receipt["qualification"] is not False or receipt["phase"] != "passed"
+            or receipt["deletionConfirmed"] is not True
+            or type(receipt["caseCount"]) is not int or receipt["caseCount"] <= 0
+            or any(not isinstance(receipt[key], str) or not re.fullmatch(r"[a-f0-9]{64}", receipt[key])
+                   for key in ("preDisposalEvidenceSha256", "terminalEvidenceSha256"))):
+        raise ValueError("invalid qualification receipt")
+    return receipt
+
+
 def run_qualification_control(trusted, admission_request, export_to_host):
     """Launch the single frozen enrolled control worker, then own its channel."""
     if os.getresuid() != (0,0,0) or trusted["uid"] <= 0 or trusted["gid"] <= 0:
@@ -137,7 +161,8 @@ def run_qualification_control(trusted, admission_request, export_to_host):
     if len(payload)>65536:
         raise ValueError("qualification control request too large")
     controller, peer = qualification_socketpair()
-    with controller,peer,tempfile.TemporaryFile() as input_file,tempfile.TemporaryFile() as output:
+    with (controller, peer, tempfile.TemporaryFile() as input_file,
+          tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as diagnostics):
         input_file.write(payload)
         input_file.seek(0)
         parent = os.getpid()
@@ -155,7 +180,7 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                 # Duplicate the inputs before changing fd 3, which could
                 # otherwise replace one of the original inherited handles.
                 inherited = [os.dup(fd) for fd in (
-                    input_file.fileno(),output.fileno(),output.fileno(),peer.fileno())]
+                    input_file.fileno(),output.fileno(),diagnostics.fileno(),peer.fileno())]
                 for target,source in enumerate(inherited):
                     os.dup2(source,target,inheritable=True)
                 if libc.close_range(ctypes.c_uint(4),ctypes.c_uint(-1),ctypes.c_uint(0)):
@@ -171,7 +196,7 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                 if libc.prctl(1,signal.SIGKILL,0,0,0) or os.getppid()!=parent:
                     raise RuntimeError("qualification controller parent unavailable")
                 os.chdir("/")
-                resource.setrlimit(resource.RLIMIT_FSIZE,(256*1024,256*1024))
+                resource.setrlimit(resource.RLIMIT_FSIZE,(CONTROL_OUTPUT_LIMIT,CONTROL_OUTPUT_LIMIT))
                 node = trusted["controlNode"]
                 environment = {**trusted["controlEnvironment"],
                                "WSL_INTEROP":os.environ.get("WSL_INTEROP", "")}
@@ -199,10 +224,7 @@ def run_qualification_control(trusted, admission_request, export_to_host):
                 release_worker=True)
             status=wait_for_control_child(child, 5)
             reaped=True
-            if state!="settled" or status!=0:
-                raise ValueError("qualification did not settle or its control worker failed")
-            output.seek(0)
-            return json.loads(output.read(256*1024+1))
+            return read_qualification_receipt(state, status, output)
         finally:
             if not reaped:
                 try:

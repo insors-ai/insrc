@@ -2,8 +2,8 @@
 // Bundled developer fixture only: fixed public policy, fixed observations and
 // exact installer/qualification grants. Not a shipped CLI or S3 gateway.
 import assert from 'node:assert/strict';
-import { createHash,createPublicKey,randomUUID } from 'node:crypto';
-import { readFileSync,realpathSync,writeFileSync } from 'node:fs';
+import { createHash,createPublicKey } from 'node:crypto';
+import { readFileSync,realpathSync } from 'node:fs';
 import { dirname,join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -17,7 +17,7 @@ import { decodeWslHostProbeData } from '../../../out/shared/wsl-host-observation
 import { wslBootstrapAdmissionPolicy,wslBootstrapEnvironmentInput } from '../../../out/shared/wsl-bootstrap-policy.js';
 import { fingerprintWslEnvironmentV1,fingerprintWslExecutionV1 } from '../../../out/shared/wsl-evidence.js';
 import { inventoryWslTools,verifyWslCandidateProjection } from '../../wsl-native-inventory.mjs';
-import { wslNativeExecutionSubject,runWslNativeSuite } from '../../wsl-native-suite.mjs';
+import { wslNativeExecutionSubject,runWslNativeSuite,protectedWslReceipt } from '../../wsl-native-suite.mjs';
 import { createWslProtectedOwner } from '../../wsl-native-protected-owner.mjs';
 import { runtimeInventory } from '../../node-runtime-store.mjs';
 import { planWslNativeCases } from '../../wsl-native-case-plan.mjs';
@@ -147,10 +147,6 @@ try{
    finally{process.stderr.write('QUALIFICATION_SUITE_TIMING '+JSON.stringify(timings)+'\n');}
   }
  }
- if(input.operation==='run'){
-  const output=join(config.work,'native-result-'+randomUUID()+'.json'),bytes=JSON.stringify(result);
-  writeFileSync(output,bytes,{flag:'wx',mode:0o600});
-  process.stdout.write(JSON.stringify({qualification:false,phase:result.phase,output,sha256:hash(bytes),caseCount:result.results.length,
-   deletionConfirmed:result.settlement?.deletionConfirmed===true,terminalEvidenceSha256:result.settlement?.terminalEvidenceSha256}));
- }else process.stdout.write(JSON.stringify({qualification:false,...result}));
+ if(input.operation==='run') process.stdout.write(protectedWslReceipt(result));
+ else process.stdout.write(JSON.stringify({qualification:false,...result}));
 }finally{floors.close();}

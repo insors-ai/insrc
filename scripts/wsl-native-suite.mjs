@@ -77,3 +77,20 @@ export async function runWslNativeSuite({verifier,request,record,owner,onTiming}
  const settlement=await measure('settlement',()=>owner.settle(scope,pending));
  return {...pending,phase:'passed',fixtureDisposition:'verified-disposed',settlement};
 }
+
+// The full result is exported by the protected owner during settlement.
+export function protectedWslReceipt(result){
+ const settlement=result.settlement;
+ if(result.phase!=='passed' || !settlement || settlement.deletionConfirmed!==true ||
+    settlement.terminalExportVerified!==true || settlement.actorsClosed!==true ||
+    result.results.length===0 || result.results.length!==result.plan.cases.length ||
+    typeof settlement.preDisposalEvidenceSha256!=='string' ||
+    !/^[a-f0-9]{64}$/.test(settlement.preDisposalEvidenceSha256) || settlement.preDisposalEvidenceSha256.length!==64 ||
+    typeof settlement.terminalEvidenceSha256!=='string' ||
+    !/^[a-f0-9]{64}$/.test(settlement.terminalEvidenceSha256) || settlement.terminalEvidenceSha256.length!==64){
+  throw new Error('verified qualification settlement receipt unavailable');
+ }
+ return JSON.stringify({qualification:false,phase:'passed',caseCount:result.results.length,
+  deletionConfirmed:true,preDisposalEvidenceSha256:settlement.preDisposalEvidenceSha256,
+  terminalEvidenceSha256:settlement.terminalEvidenceSha256});
+}

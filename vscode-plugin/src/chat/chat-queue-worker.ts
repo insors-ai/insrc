@@ -169,7 +169,7 @@ export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store
   readonly qaAdmission?: { readonly intent: (message: QueuedMessage) => QaProducerIntent | undefined; readonly capability: QaSessionCapability;
     /** Host readiness affects only new producers, never restoration/recovery. */
     readonly ready?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
-    readonly canSpawn?: ((token: QaProducerToken, intent: QaProducerIntent) => boolean) | undefined;
+    readonly canSpawn?: ((token: QaProducerToken, intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
   } | undefined;
 }
 
@@ -609,7 +609,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     active.set(token.sessionId, run);
     const isCurrent = () => !disposed && active.get(token.sessionId) === run;
     try {
-      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId, changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); }, canSpawn: () => deps.qaAdmission?.canSpawn?.(token, intent) ?? true });
+      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId, changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); }, canSpawn: turnId => deps.qaAdmission?.canSpawn?.(token, intent, turnId) ?? true });
       if (intent && deps.qaAdmission?.ready && !await deps.qaAdmission.ready(token, intent)) {
         store.qaProducer?.attention(token, 'authoring-unavailable');
         throw Error('New Q&A authoring is unavailable; saved questions and recovery remain available.');

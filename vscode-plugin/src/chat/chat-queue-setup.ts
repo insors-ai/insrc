@@ -237,7 +237,7 @@ export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurn
         qaAdmission: admission && readiness ? { ...admission,
           intent: message => readiness.enabled() ? admission.intent(message) : undefined,
           ready: async (token, intent) => await readiness.ready(token, intent) && (await admission.ready?.(token, intent) ?? true),
-          canSpawn: (token, intent) => readiness.current(token, intent) && (admission.canSpawn?.(token, intent) ?? true),
+          canSpawn: (token, intent, turnId) => (admission.canSpawn?.(token, intent, turnId) ?? true) && readiness.beforeSpawn(token, intent, turnId),
         } : undefined });
     }
     const store = createChatQueueStore({ path: deps.path, openDatabase: deps.openDatabase, now: deps.now, pluginVersion: deps.pluginVersion, log: deps.log });

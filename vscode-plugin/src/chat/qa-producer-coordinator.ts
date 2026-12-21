@@ -26,7 +26,7 @@ export interface QaProducerCoordinator {
 }
 export function createQaProducerCoordinator(input: {
   readonly store: SessionQueueStore; readonly token: QaProducerToken; readonly intent: QaProducerIntent;
-  readonly capability: QaSessionCapability; readonly originTurnId: string; readonly canSpawn?: (() => boolean) | undefined; readonly scope?: QaExecutionScope | undefined;
+  readonly capability: QaSessionCapability; readonly originTurnId: string; readonly canSpawn?: ((turnId?: string) => boolean) | undefined; readonly scope?: QaExecutionScope | undefined;
   readonly observed?: { child: QaNativeChild; candidate: Extract<TurnEvent,{kind:'qa-request-candidate'}>; terminal: Extract<TurnEvent,{kind:'done'}> } | undefined; readonly changed?: (() => void) | undefined;
 }): QaProducerCoordinator {
   const { store, token, originTurnId, capability } = input, producer = store.qaProducer, gates = store.qa;
@@ -37,7 +37,7 @@ export function createQaProducerCoordinator(input: {
   let flight: Promise<'waiting' | 'pending' | 'cleared' | 'attention'> | undefined;
   const hooks: QaProducerHooks = Object.freeze({ intent, originTurnId,
     shouldSpawn(turnId?: string) {
-      if (!producer.current(token) || input.canSpawn?.() === false) return false;
+      if (!producer.current(token) || input.canSpawn?.(turnId) === false) return false;
       if (turnId === undefined) return !scope.snapshot().sealed;
       let ticket = tickets.get(turnId); if (!ticket) { ticket = scope.reserveLaunch(turnId); if (!ticket) return false; tickets.set(turnId, ticket); }
       return scope.shouldSpawn(ticket);

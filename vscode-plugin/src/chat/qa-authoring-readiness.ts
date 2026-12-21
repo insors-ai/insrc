@@ -27,7 +27,11 @@ export interface QaAuthoringPolicy {
   sourceHash(): string;
   qualifications(): readonly QaAuthoringQualification[];
   /** Fresh installed runtime inspection, not a cached --version string. */
-  installed(intent: QaProducerIntent): QaInstalledTuple | undefined;
+  installed(intent: QaProducerIntent, token?: QaProducerToken): QaInstalledTuple | undefined;
+  /** Optional only for existing fixture/disabled policies. The trusted native
+   * production policy supplies both preparation and single-launch consumption. */
+  prepare?(token: QaProducerToken, intent: QaProducerIntent): Promise<boolean>;
+  claimLaunch?(token: QaProducerToken, intent: QaProducerIntent, turnId: string): boolean;
 }
 /** Deliberately no active qualification catalog before final S004 approval. */
 export const QA_AUTHORING_DISABLED: QaAuthoringPolicy = Object.freeze({
@@ -43,7 +47,7 @@ export function createQaAuthoringReadiness(store: SessionQueueStore, capability:
       if (!enabled() || !generation || nativeQaQueueGeneration(store) !== generation || !store.qaProducer?.current(token)) return false;
       const repoKey = nativeQaQueueRepoKey(store);
       if (!repoKey || !nativeQaWritable(capability, { repoKey, sessionId: token.sessionId })) return false;
-      const tuple = policy.installed(intent), source = policy.sourceHash();
+      const tuple = policy.installed(intent, token), source = policy.sourceHash();
       if (!tuple || !hash(source) || tuple.provider !== intent.provider || tuple.permissionMode !== intent.permissionMode ||
           qaMetadataHash(tuple.runConfig) !== qaMetadataHash(intent.runConfig) || !tuple.binaryPath.startsWith('/') || !tuple.version ||
           Object.keys(tuple.artifactHashes).length === 0 || !Object.values(tuple.artifactHashes).every(hash)) return false;
@@ -52,9 +56,17 @@ export function createQaAuthoringReadiness(store: SessionQueueStore, capability:
     } catch { return false; }
   };
   return Object.freeze({ enabled, current,
-    async ready(token: QaProducerToken, intent: QaProducerIntent): Promise<boolean> {
+    beforeSpawn(token: QaProducerToken, intent: QaProducerIntent, turnId?: string): boolean {
       if (!current(token, intent)) return false;
+      try { return turnId === undefined || (policy.claimLaunch?.(token, intent, turnId) ?? true); } catch { return false; }
+    },
+    async ready(token: QaProducerToken, intent: QaProducerIntent): Promise<boolean> {
       try {
+        if (!enabled() || !generation || nativeQaQueueGeneration(store) !== generation || !store.qaProducer?.current(token)) return false;
+        const key = nativeQaQueueRepoKey(store);
+        if (!key || !nativeQaWritable(capability, { repoKey: key, sessionId: token.sessionId })) return false;
+        if (policy.prepare && !await policy.prepare(token, intent)) return false;
+        if (!current(token, intent)) return false;
         const repoKey = nativeQaQueueRepoKey(store); if (!repoKey) return false;
         const head = await inspectNativeQaCapability(capability, { repoKey, sessionId: token.sessionId });
         return !!head && head.kind !== 'unsupported' && head.capability.supportedVersion === 2 && head.capability.safeToMutate && current(token, intent);

@@ -1,0 +1,139 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile, rm, copyFile, rename, symlink, chmod, unlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { qaRuntimeArtifactHash, createQaRuntimePreparer } from '../qa-runtime-preparation.js';
+import type { QaRuntimeSpec } from '../qa-runtime-preparation.js';
+import type { QaProducerIntent } from '../qa-origin-binding.js';
+import { observeProcess } from '../session-lock.js';
+import { runNativeQualificationFile } from './qa-native-qualification-harness.js';
+import { qaQueueFixture } from './qa-queue-fixture.js';
+import { createQueueFactory } from '../chat-queue-setup.js';
+import { createFileChatSessionStore } from '../session-file-store.js';
+import { createQaAuthoringReadiness } from '../qa-authoring-readiness.js';
+import { qaMetadataHash } from '../qa-origin-binding.js';
+import { qaWait } from './qa-session-panel-fixture.js';
+import { qaOutcomeFixture } from './qa-outcome-fixture.js';
+
+const titles = ['Launch-scoped installed artifact preparation detects replaced launcher or package',
+  'Owned async full-runtime probe stays outside input current and rendering hot paths'];
+async function fixture() {
+  const root = await mkdtemp(join(tmpdir(), 'insrc-runtime-')), pkg = join(root, 'package'), actualNode = join(root, 'node'), alias = join(root, 'fixture-cli'), launcher = join(root, 'launcher.mjs'), runs = join(root, 'runs');
+  await mkdir(pkg, { mode: 0o700 }); await copyFile(process.execPath, actualNode); await chmod(actualNode, 0o755);
+  await writeFile(join(pkg, 'library.js'), 'export const fixture = true;', { mode: 0o600 });
+  await writeFile(join(pkg, 'large-data'), Buffer.alloc(8 * 1024 * 1024, 42), { mode: 0o600 });
+  // An actual owned Node child, not a provider/authentication qualification.
+  // Its native PID is observed after close; no invented process identity.
+  const script = `import fs from 'node:fs'; fs.appendFileSync(${JSON.stringify(runs)}, JSON.stringify({pid:process.pid,ppid:process.ppid})+'\\n'); setTimeout(()=>process.stdout.write('fixture-cli 1\\n'), 120);`;
+  await writeFile(launcher, script, { mode: 0o600 }); await symlink(launcher, alias);
+  const intent: QaProducerIntent = { provider: 'codex', cwd: root, permissionMode: 'manual', runConfig: { model: 'fixture', effort: 'high' } };
+  const spec: QaRuntimeSpec = { tuple: { provider: intent.provider, binaryPath: launcher, version: 'fixture-cli 1',
+    artifactHashes: { launcher: await qaRuntimeArtifactHash(alias, 'file'), executable: await qaRuntimeArtifactHash(actualNode, 'file'), 'interpreted-package': await qaRuntimeArtifactHash(pkg, 'tree') },
+    runConfig: intent.runConfig, permissionMode: intent.permissionMode },
+    artifacts: { launcher: { path: alias, kind: 'file' }, executable: { path: actualNode, kind: 'file' }, 'interpreted-package': { path: pkg, kind: 'tree' } },
+    commandArtifact: 'executable', argsPrefix: [launcher] };
+  const preparer = createQaRuntimePreparer();
+  const count = async () => { try { return (await readFile(runs, 'utf8')).trim().split('\n').filter(Boolean).length; } catch { return 0; } };
+  return { root, pkg, launcher, alias, actualNode, runs, script, intent, spec, preparer, count,
+    async close() { preparer.dispose(); await preparer.settled(); await rm(root, { recursive: true, force: true }); } };
+}
+if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
+  for (const title of titles) test(title, () => {
+    const { result, closure } = runNativeQualificationFile(fileURLToPath(import.meta.url), title);
+    assert.equal(result.status, 0, result.stdout + result.stderr); assert.equal(closure?.waitpidECHILD, true); assert.equal(closure?.rootExitCode, 0);
+  });
+} else {
+test(titles[0]!, async () => {
+  const f = await fixture(); const scope = { sessionId: 'actual-scope', epoch: 'first' };
+  try {
+    assert.equal(f.preparer.installed(scope, f.intent), undefined);
+    assert.equal(await f.preparer.prepare(scope, f.intent, f.spec), true);
+    assert.deepEqual(f.preparer.installed(scope, f.intent), f.spec.tuple);
+    assert.equal(f.preparer.installed({ ...scope, epoch: 'other' }, f.intent), undefined);
+    assert.equal(f.preparer.installed(scope, { ...f.intent, permissionMode: 'auto' }), undefined);
+    const first = f.preparer.claimLaunch(scope, f.intent); assert.ok(first); assert.equal(first.command, f.actualNode); assert.deepEqual(first.argsPrefix, [f.launcher]);
+    assert.equal(f.preparer.claimLaunch(scope, f.intent), undefined, 'cannot reuse one preparation for another launch');
+    assert.equal(await f.preparer.prepare(scope, f.intent, f.spec), true); assert.equal(await f.count(), 2, 'each launch has a fresh version child after full hashing');
+    await writeFile(join(f.pkg, 'library.js'), 'changed package bytes');
+    await new Promise(r => setTimeout(r, 30)); assert.equal(f.preparer.installed(scope, f.intent), undefined);
+    assert.equal(await f.preparer.prepare(scope, f.intent, f.spec), false); assert.equal(await f.count(), 2, 'unknown package not executed for version');
+    await writeFile(join(f.pkg, 'library.js'), 'export const fixture = true;');
+    assert.equal(await f.preparer.prepare(scope, f.intent, f.spec), true);
+    const replacement = join(f.root, 'replacement.mjs'); await writeFile(replacement, f.script); await unlink(f.alias); await symlink(replacement, f.alias);
+    assert.equal(f.preparer.installed(scope, f.intent), undefined, 'path identity changes despite matching bytes');
+    assert.equal(await f.preparer.prepare(scope, f.intent, f.spec), false);
+    await unlink(f.alias); await symlink(f.launcher, f.alias);
+    assert.equal(await f.preparer.prepare(scope, f.intent, f.spec), true);
+    await copyFile(f.actualNode, join(f.root, 'node-replacement')); await chmod(join(f.root, 'node-replacement'), 0o755); await rename(join(f.root, 'node-replacement'), f.actualNode);
+    assert.equal(f.preparer.claimLaunch(scope, f.intent), undefined, 'executable inode replacement invalidates current launch');
+    const before = await f.count(); const unknown = { ...f.spec, tuple: { ...f.spec.tuple, artifactHashes: { ...f.spec.tuple.artifactHashes, launcher: 'a'.repeat(64) } } };
+    assert.equal(await f.preparer.prepare(scope, f.intent, unknown), false); assert.equal(await f.count(), before);
+    assert.equal(await f.preparer.prepare(scope, f.intent, { ...f.spec, argsPrefix: ['-e', 'process.exit(0)'] }), false, 'qualified executable cannot authorize an unrelated injected program');
+    assert.equal(await f.count(), before);
+    // Two same-scope requests cannot install an older in-flight preparation.
+    const p1 = f.preparer.prepare(scope, f.intent, f.spec), p2 = f.preparer.prepare(scope, f.intent, f.spec);
+    assert.equal(await p1, false); assert.equal(await p2, true); assert.ok(f.preparer.claimLaunch(scope, f.intent));
+    const observations = (await readFile(f.runs, 'utf8')).trim().split('\n').map(s => JSON.parse(s));
+    for (const o of observations) { assert.equal(o.ppid, process.pid); assert.equal(observeProcess(o.pid).kind, 'absent', 'owned version child really closed'); }
+    await symlink(f.launcher, join(f.pkg, 'external-link')); await assert.rejects(qaRuntimeArtifactHash(f.pkg, 'tree'), /Unsafe runtime artifact/);
+  } finally { await f.close(); }
+});
+test(titles[1]!, async () => {
+  const f = await fixture(), q = qaQueueFixture(); const queue = q.upgrade();
+  let worker: ReturnType<NonNullable<ReturnType<typeof createQueueFactory>>> | undefined;
+  let recovery: Awaited<ReturnType<typeof qaOutcomeFixture>> | undefined;
+  try {
+    const native = observeProcess(process.pid); assert.equal(native.kind, 'present'); if (native.kind !== 'present') throw Error('Native owner unavailable');
+    const claim = { windowKey: 'runtime-window', pid: process.pid, pidStartedAt: native.startedAt }; queue.presence(claim);
+    const repoKey = basename(q.path, '.sqlite'); let created = 0;
+    const sessions = createFileChatSessionStore({ root: q.localRoot, lockRoot: join(q.home, 'locks'), repoKey,
+      genId: () => created++ === 0 ? 'runtime-chat' : 'fresh-runtime-chat' }); sessions.create('codex');
+    const intent = { ...f.intent, cwd: q.workspaceRoot };
+    const row = queue.enqueue({ key: 'origin-runtime', sessionId: 'runtime-chat', turnId: 'origin', windowKey: claim.windowKey, origin: 'typed', text: 'fixture', attachments: [] }); assert.ok(row.ok);
+    const token = queue.acknowledge(row.message.seq, claim, qaMetadataHash(intent)); assert.ok(token); assert.ok(queue.qa!.captureOrigin(token, intent));
+    let preparations = 0, launches = 0;
+    const policy = { enabled: () => true, sourceHash: () => 'c'.repeat(64),
+      qualifications: () => [{ tuple: f.spec.tuple, sourceHash: 'c'.repeat(64), qualificationHash: 'd'.repeat(64), humanBuildApproval: 'pure-fixture-only' }],
+      installed: (i: QaProducerIntent, t?: unknown) => f.preparer.installed(t, i),
+      async prepare(t: unknown, i: QaProducerIntent) { preparations++; return f.preparer.prepare(t, i, f.spec); },
+      claimLaunch(t: unknown, i: QaProducerIntent) { if (!f.preparer.claimLaunch(t, i)) return false; launches++; return true; } };
+    const ready = createQaAuthoringReadiness(queue, sessions.qa!, policy); let ticks = 0;
+    const interval = setInterval(() => ticks++, 1);
+    try { assert.equal(await ready.ready(token, intent), true); } finally { clearInterval(interval); }
+    assert.ok(ticks > 10, 'event loop remains available during full hashes and real version child');
+    const before = await f.count(), initial = preparations;
+    for (let i = 0; i < 100; i++) assert.equal(ready.current(token, intent), true);
+    assert.equal(preparations, initial); assert.equal(await f.count(), before, 'current() never hashes or probes');
+    assert.equal(ready.beforeSpawn(token, intent), true, 'observer check does not consume');
+    assert.equal(ready.beforeSpawn(token, intent, 'actual-turn'), true); assert.equal(launches, 1);
+    assert.equal(ready.beforeSpawn(token, intent, 'another-turn'), false);
+    // Preparation refusal after real reservation must leave the producer gate
+    // recoverable; use a separate native domain, not the readiness-only fixture's
+    // intentionally unlaunched producer reservation.
+    recovery = await qaOutcomeFixture({ resolve: false }); const r = recovery;
+    const fresh = r.sessions.create('codex'); let runs = 0;
+    const factory = createQueueFactory({ ...r.deps, qa: {}, claim: r.claim, isAlive: () => true,
+      qaAuthoring: { ...policy, async prepare(t, i) { return f.preparer.prepare(t, i, { ...f.spec,
+        tuple: { ...f.spec.tuple, artifactHashes: { ...f.spec.tuple.artifactHashes, launcher: 'f'.repeat(64) } } }); } },
+      qaAdmission: { capability: r.sessions.qa!, intent: () => ({ ...intent, cwd: r.workspaceRoot }) },
+      log: { warn() {}, error() {} }, notify(message) { assert.fail(message); } }); assert.ok(factory);
+    worker = factory({ async run() { runs++; return { kind: 'done' }; } });
+    assert.ok(worker.submit({ sessionId: fresh.id, text: 'retained on probe refusal', origin: 'typed', attachments: [] }).ok);
+    await qaWait(() => r.a.qa!.read(fresh.id)?.stage === 'needs-attention', 'preparation refusal retains producer recovery');
+    assert.equal(runs, 0); const epoch = r.a.qa!.read(fresh.id)!.producerEpoch;
+    await qaWait(() => worker!.sourceRecoveryStatus?.(r.identity.repoKey, fresh.id)?.processState === 'no-child', 'actual no-child closure after preparation failure');
+    assert.ok(worker.recoverSource?.({ type: 'qa-source-recover', target: { repoKey: r.identity.repoKey, sessionId: fresh.id, viewGeneration: 1 }, sourceEpoch: epoch,
+      recoveryId: 'cancel-runtime-preparation', action: 'cancel-request' }));
+    await qaWait(() => r.a.qa!.read(fresh.id) === undefined, 'explicit cancellation clears refused producer without dispatch');
+    await qaWait(() => worker!.sourceRecoveryStatus?.(r.identity.repoKey, fresh.id, epoch)?.kind === 'settled', 'accepted native recovery really settled');
+    assert.equal(runs, 0);
+    const count = await f.count(), pending = f.preparer.prepare({ ...token, epoch: 'cancelled-probe' }, intent, f.spec);
+    await qaWait(async () => await f.count() > count, 'owned version child actually started before cancellation');
+    f.preparer.dispose(); assert.equal(await pending, false); await f.preparer.settled();
+    const last = JSON.parse((await readFile(f.runs, 'utf8')).trim().split('\n').at(-1)!);
+    assert.equal(observeProcess(last.pid).kind, 'absent', 'cancellation waits for actual probe child closure');
+  } finally { worker?.dispose(); await new Promise(r => setTimeout(r, 50)); recovery?.close(); queue.close(); q.close(); await f.close(); }
+});
+}

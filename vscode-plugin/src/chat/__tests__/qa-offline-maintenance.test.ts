@@ -79,18 +79,34 @@ test(titles[1]!,async()=>{
     const result=await reconcileQaOfflineGeneration(first.scope,first.generationId,'abort');assert.equal(result.state,'aborted');assert.deepEqual(await reconcileQaOfflineGeneration(first.scope,first.generationId,'abort'),result);
     assert.equal(existsSync(first.paths.activePointer),false);assert.deepEqual(readFileSync(join(first.paths.chatHome,'migration','source-snapshot.json')),filesBefore);
     await assert.rejects(reconcileQaOfflineGeneration(first.scope,first.generationId,'resume'),/aborted/);
+    const fileStore=createFileChatSessionStore({root:first.paths.workspaceSessions,lockRoot:first.paths.fileLocks,genId:()=> 'after-abort'});fileStore.create('codex');
+    await assert.rejects(reconcileQaOfflineGeneration(first.scope,first.generationId,'abort'),/destination-file-used/,'repeat abort must reprove absence of file-only use');
+    assert.equal(existsSync(join(first.paths.workspaceSessions,'after-abort.head.json')),true);
   }finally{first.close();}
-  for(const mode of ['used','retired-used','advanced','published'] as const){
+  for(const mode of ['used','retired-used','file-used','profile-file-used','temp-file-used','retired-file-used','advanced','published'] as const){
     const f=await qaOfflineFixture();try{
       if(mode==='published')await publishQaGeneration(f.stage,f.snapshot,f.aliases);
-      else await assert.rejects(publishQaGeneration(f.stage,f.snapshot,f.aliases,{checkpoint(point){if(point===(mode==='retired-used'?'source-retired':'stage-synced'))throw Error('owned pause');}}),/owned pause/);
+      else await assert.rejects(publishQaGeneration(f.stage,f.snapshot,f.aliases,{checkpoint(point){if(point===(mode.startsWith('retired-')?'source-retired':'stage-synced'))throw Error('owned pause');}}),/owned pause/);
+      let newFile:string|undefined,newBytes:Buffer|undefined;
+      if(['file-used','profile-file-used','retired-file-used'].includes(mode)){
+        let root=f.paths.workspaceSessions;
+        if(mode==='profile-file-used'){
+          const profile=join(f.root,'unregistered-profile');mkdirSync(profile);
+          const nativeProfile=captureQaGenerationScope({...f.input,globalStorageRoot:profile});root=qaGenerationPaths(nativeProfile,f.paths.chatHome.split('/').pop()!).profileSessions;
+        }
+        const fileStore=createFileChatSessionStore({root,lockRoot:f.paths.fileLocks,genId:()=> 'file-only-draft'}),chat=fileStore.create('codex');chat.draft='keep this file-only draft';fileStore.save(chat);
+        newFile=join(root,'file-only-draft.head.json');newBytes=readFileSync(newFile);
+        const db=new DatabaseSync(f.paths.queuePath,{readOnly:true});try{assert.equal(db.prepare("SELECT value FROM meta WHERE key='qa_generation_used'").get(),undefined,'the refusal cannot rely on a future use marker');assert.equal(db.prepare('SELECT COUNT(*) n FROM messages').get()?.['n'],2,'all SQL message rows remain the original imported rows');}finally{db.close();}
+      }
+      if(mode==='temp-file-used'){newFile=join(f.paths.workspaceSessions,'pending-draft.head.json.tmp');newBytes=Buffer.from('retained partial draft bytes');writeFileSync(newFile,newBytes);}
       if(mode==='advanced')f.prepared.run('advanced source text');
       if(mode==='used'||mode==='retired-used'){
         const queue=createChatQueueStore({path:f.paths.queuePath,mode:'session-leases',qa:{},now:()=>1000,pluginVersion:'native-unused-test',storageRegistration:createQaStorageRegistration({...f.input,generation:f.stage.generation}),openDatabase(path){const db=new DatabaseSync(path);registerQaGenerationStagingWriter(db as unknown as SqliteDatabase,f.stage.generation);return db as unknown as SqliteDatabase;}});
         try{assert.ok(queue.enqueue({key:'fresh::new',sessionId:'fresh',turnId:'new',windowKey:'A',origin:'typed',text:'keep destination write',attachments:[]}).ok);}finally{queue.close();}
       }
-      await assert.rejects(reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,mode==='retired-used'?'resume':'abort'),/used|advanced|forward-recovery/);
+      await assert.rejects(reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,mode.startsWith('retired-')?'resume':'abort'),/used|advanced|forward-recovery/);
       if(mode==='used'||mode==='retired-used'){const db=new DatabaseSync(f.paths.queuePath,{readOnly:true});try{assert.equal(db.prepare("SELECT text FROM messages WHERE key='fresh::new'").get()?.['text'],'keep destination write');}finally{db.close();}}
+      if(newFile){assert.deepEqual(readFileSync(newFile),newBytes,'refusal preserves file-only destination writes');assert.equal(existsSync(join(f.paths.chatHome,'migration','journal.aborted.json')),false);}
       assert.equal(existsSync(join(f.paths.chatHome,'migration','source-snapshot.json')),true);
     }finally{f.close();}
   }

@@ -22,7 +22,7 @@ import { verifyQaImportGuards } from './qa-import-guards.js';
 import { createQaStorageRegistration, registerQaStorageFunction } from './qa-storage-inventory.js';
 import { verifyQaQueueV4 } from './qa-queue-schema.js';
 import { queuePathOf } from './chat-queue-identity.js';
-import { verifyQaDurableManifest } from './qa-generation-durable.js';
+import { verifyQaDurableManifest,assertQaUnpublishedFileInventory } from './qa-generation-durable.js';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { parseQaMigrationJournal, QA_MIGRATION_LIMITS } from './qa-migration-metadata.js';
 import type { QaMigrationJournal } from './qa-migration-metadata.js';
@@ -132,14 +132,14 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
   const sourcePath=queuePathOf(identity.insrcHome,identity.repoKey),source=snapshot.queues.find(q=>q.source===sourcePath);
   if(!source)return fail('source-ownership');
   const admission=options.admission??acquireQaHostAdmission(identity.insrcHome);if(!admission)return fail('maintenance-busy');assertQaNativeHostAdmission(admission,identity.insrcHome);
-  const files=new QaNativeFiles();
+  const files=new QaNativeFiles();let targetAdmission:QaHostAdmission|undefined;
   const pin=(path:string)=>{const stat=lstatSync(files.path(path),{bigint:true});if(!stat.isFile()||stat.nlink!==1n||!process.getuid||stat.uid!==BigInt(process.getuid()))return fail('native-queue-file');return stat;};
   let sourcePin:ReturnType<typeof pin>|undefined,targetPin:ReturnType<typeof pin>|undefined;
   const pinned=()=>{for(const [path,before] of [[sourcePath,sourcePin],[paths.queuePath,targetPin]] as const){const after=pin(path);if(!before||after.dev!==before.dev||after.ino!==before.ino)return fail('queue-file-changed');}};
   let from:DatabaseSync|undefined,to:DatabaseSync|undefined;
-  const checkpoint=(point:QaPublicationBoundary)=>{options.checkpoint?.(point);if(!admission.holds())return fail('maintenance-lost');pinned();assertQaOfflineCensus();};
+  const checkpoint=(point:QaPublicationBoundary)=>{options.checkpoint?.(point);if(!admission.holds())return fail('maintenance-lost');if(targetAdmission)assertQaNativeHostAdmission(targetAdmission,paths.chatHome);pinned();assertQaOfflineCensus();};
   try{
-    sourcePin=pin(sourcePath);targetPin=pin(paths.queuePath);pinned();assertQaOfflineCensus();files.directory(dirname(paths.activePointer));
+    sourcePin=pin(sourcePath);targetPin=pin(paths.queuePath);targetAdmission=acquireQaHostAdmission(paths.chatHome);if(!targetAdmission)return fail('destination-maintenance-busy');pinned();assertQaOfflineCensus();files.directory(dirname(paths.activePointer));
     try{lstatSync(files.path(paths.activePointer));return fail('existing-active-pointer');}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
     from=new DatabaseSync(files.path(sourcePath));from.exec('PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000');
     if(readQaSourceRetirement(from))return fail('source-already-retired');
@@ -167,6 +167,7 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
       if(typeof head.id!=='string'||!to.prepare("SELECT 1 FROM qa_import_sessions WHERE session_id=? AND migration_id=? AND state='held' AND context_verified=0").get(head.id,stage.migrationId))return fail('missing-session-hold');
     }
     await verifyQaAttachmentAliases(stage,aliases);
+    assertQaUnpublishedFileInventory(scope,generationId,to,files);
     assertQaSourceFiles(snapshot,to,files);
     const sourceScopes=options.sourceScopes??[scope],sources=snapshot.queues.flatMap(q=>{
       const owners=sourceScopes.map(readQaGenerationScope).filter(s=>queuePathOf(s.insrcHome,s.repoKey)===q.source);if(!owners.length)return fail('unknown-source-scope');
@@ -182,7 +183,7 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
     const base=join(paths.chatHome,'migration');
     const writeJournal=(name:string,value:QaMigrationJournal)=>{const text=JSON.stringify(value);parseQaMigrationJournal(text,scope,sourceScopes);files.write(join(base,name),Buffer.from(text));return hash(text);};
     syncQaMigrationQueue(paths.queuePath,to,files);writeJournal('journal.staged.json',journal);checkpoint('stage-synced');
-    checkpoint('before-retirement');assertQaSourceFiles(snapshot,to,files);
+    checkpoint('before-retirement');assertQaUnpublishedFileInventory(scope,generationId,to,files);assertQaSourceFiles(snapshot,to,files);
     try{
       const retired=retireQaLegacySource(from,scope,generationId,stageHash,source.logicalHash,admission,stage.migrationId);
       syncQaMigrationQueue(sourcePath,from,files);
@@ -204,5 +205,5 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
       syncQaMigrationQueue(paths.queuePath,to,files);checkpoint('destination-published');
       const token:QaPublishedGeneration=Object.freeze({kind:'native-published-chat-generation',stage,journalHash});publications.add(token);return token;
     }catch(e){if(from.isTransaction)from.exec('ROLLBACK');throw e;}
-  }finally{to?.close();from?.close();files.close();if(!options.admission)admission.release();}
+  }finally{to?.close();from?.close();files.close();try{targetAdmission?.release();}finally{if(!options.admission)admission.release();}}
 }

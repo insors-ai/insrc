@@ -9,7 +9,7 @@ import type { QaHostAdmission } from './qa-host-admission.js';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { qaGenerationPaths,readQaGenerationScope } from './qa-generation-paths.js';
 import type { QaGenerationScope } from './qa-generation-paths.js';
-import { inspectQaDurableGeneration,verifyQaDurableManifest } from './qa-generation-durable.js';
+import { inspectQaDurableGeneration,verifyQaDurableManifest,assertQaUnpublishedFileInventory } from './qa-generation-durable.js';
 import { qaLegacyLogicalDigest } from './qa-legacy-snapshot.js';
 import { qaImportOriginalJson } from './qa-generation-stage.js';
 import { readQaSourceRetirement,retireQaLegacySource,assertQaOfflineCensus,assertQaSourceSqlQuiescent,assertQaSourceFiles,syncQaMigrationQueue } from './qa-generation-publication.js';
@@ -41,16 +41,18 @@ export type QaMaintenanceBoundary='retired'|'pointer'|'complete';
 export async function reconcileQaOfflineGeneration(scope:QaGenerationScope,generationId:string,action:'resume'|'abort',options:{expectedMigrationId?:string;sourceScopes?:readonly QaGenerationScope[];checkpoint?:((point:QaMaintenanceBoundary)=>void)}={}):Promise<{state:'published'|'aborted';migrationId:string;generationId:string}>{
   const paths=qaGenerationPaths(scope,generationId),native=readQaGenerationScope(scope),sourcePath=queuePathOf(native.insrcHome,native.repoKey);
   const admission=acquireQaHostAdmission(native.insrcHome);if(!admission)return fail('maintenance-busy');
-  const files=new QaNativeFiles();let to:DatabaseSync|undefined,from:DatabaseSync|undefined;
+  const files=new QaNativeFiles();let targetAdmission:QaHostAdmission|undefined;let to:DatabaseSync|undefined,from:DatabaseSync|undefined;
   try{
     assertQaOfflineCensus();
     const pin=(path:string)=>{const s=lstatSync(files.path(path),{bigint:true});if(!s.isFile()||s.nlink!==1n||!process.getuid||s.uid!==BigInt(process.getuid()))return fail('native-file');return s;};
     const pins=[{path:paths.queuePath,stat:pin(paths.queuePath)},{path:sourcePath,stat:pin(sourcePath)}];
-    const pinned=()=>{assertQaNativeHostAdmission(admission,native.insrcHome);for(const p of pins){const s=pin(p.path);if(s.dev!==p.stat.dev||s.ino!==p.stat.ino)return fail('native-file-changed');}};
+    targetAdmission=acquireQaHostAdmission(paths.chatHome);if(!targetAdmission)return fail('destination-maintenance-busy');
+    const pinned=()=>{assertQaNativeHostAdmission(admission,native.insrcHome);assertQaNativeHostAdmission(targetAdmission!,paths.chatHome);for(const p of pins){const s=pin(p.path);if(s.dev!==p.stat.dev||s.ino!==p.stat.ino)return fail('native-file-changed');}};
     to=new DatabaseSync(files.path(paths.queuePath));to.exec('PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000');
     from=new DatabaseSync(files.path(sourcePath));from.exec('PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000');
     const durable=inspectQaDurableGeneration(scope,generationId,to,files),base=join(paths.chatHome,'migration'),sources=options.sourceScopes??[scope];
     await verifyQaDurableManifest(durable.snapshot.manifest,paths.chatHome,to,files);pinned();
+    const unused=(prepared=false)=>{assertUnused(to!,prepared);assertQaUnpublishedFileInventory(scope,generationId,to!,files);};
     const stagedText=optional(files,join(base,'journal.staged.json'));if(stagedText===undefined)return fail('no-complete-staged-journal');
     const staged=parseQaMigrationJournal(stagedText,scope,sources);
     if(options.expectedMigrationId!==undefined&&staged.migrationId!==options.expectedMigrationId)return fail('requested-migration-identity');
@@ -62,7 +64,7 @@ export async function reconcileQaOfflineGeneration(scope:QaGenerationScope,gener
       const aborted=parseQaMigrationJournal(abortedText,scope,sources);
       if(aborted.stage!=='aborted'||aborted.migrationId!==staged.migrationId||aborted.destination.generationId!==generationId||retirement||pointerText!==undefined||qaLegacyLogicalDigest(from).hash!==source.logicalHash)return fail('aborted-state-conflict');
       if(action!=='abort')return fail('migration-aborted');
-      assertUnused(to);assertQaSourceSqlQuiescent(from);assertQaSourceFiles(durable.snapshot,to,files);pinned();assertQaOfflineCensus();
+      unused();assertQaSourceSqlQuiescent(from);assertQaSourceFiles(durable.snapshot,to,files);pinned();assertQaOfflineCensus();
       const proof=hash(JSON.stringify({migrationId:staged.migrationId,generationId,stageHash:durable.stageHash,sourceHash:source.logicalHash,disposition:'retain-all-evidence'}));
       if(JSON.stringify(aborted)!==JSON.stringify({...staged,stage:'aborted',stageReceipt:null,retirementReceipt:null,publicationReceipt:null,abortProof:proof}))return fail('abort-proof-conflict');
       if(durable.phase==='staging'){to.prepare("UPDATE meta SET value='aborted' WHERE key='qa_migration_stage'").run();syncQaMigrationQueue(paths.queuePath,to,files);}
@@ -72,9 +74,9 @@ export async function reconcileQaOfflineGeneration(scope:QaGenerationScope,gener
     if(action==='abort'){
       if(retirement||pointerText!==undefined||durable.phase!=='staging'||optional(files,join(base,'journal.retired.json'))!==undefined||optional(files,join(base,'journal.published.json'))!==undefined)return fail('forward-recovery-required');
       if(qaLegacyLogicalDigest(from).hash!==source.logicalHash)return fail('source-advanced');
-      assertUnused(to);from.exec('BEGIN IMMEDIATE');to.exec('BEGIN IMMEDIATE');
+      unused();from.exec('BEGIN IMMEDIATE');to.exec('BEGIN IMMEDIATE');
       try{
-        pinned();assertQaOfflineCensus();assertUnused(to);assertQaSourceFiles(durable.snapshot,to,files);if(readQaSourceRetirement(from)||qaLegacyLogicalDigest(from).hash!==source.logicalHash||optional(files,paths.activePointer)!==undefined)return fail('abort-proof-changed');
+        pinned();assertQaOfflineCensus();unused();assertQaSourceFiles(durable.snapshot,to,files);if(readQaSourceRetirement(from)||qaLegacyLogicalDigest(from).hash!==source.logicalHash||optional(files,paths.activePointer)!==undefined)return fail('abort-proof-changed');
         const abortProof=hash(JSON.stringify({migrationId:staged.migrationId,generationId,stageHash:durable.stageHash,sourceHash:source.logicalHash,disposition:'retain-all-evidence'}));
         const aborted:QaMigrationJournal={...staged,stage:'aborted',stageReceipt:null,retirementReceipt:null,publicationReceipt:null,abortProof};
         const text=JSON.stringify(aborted);parseQaMigrationJournal(text,scope,sources);
@@ -86,11 +88,11 @@ export async function reconcileQaOfflineGeneration(scope:QaGenerationScope,gener
       }catch(e){if(to.isTransaction)to.exec('ROLLBACK');if(from.isTransaction)from.exec('ROLLBACK');throw e;}
     }
     if(durable.phase==='aborted')return fail('migration-aborted');
-    if(durable.phase==='staging')assertUnused(to,retirement!==undefined);
+    if(durable.phase==='staging')unused(retirement!==undefined);
     let retired=retirement?.receipt;
     if(retired===undefined){
       if(pointerText!==undefined||durable.phase!=='staging')return fail('missing-retirement-proof');
-      assertUnused(to);assertQaSourceFiles(durable.snapshot,to,files);
+      unused();assertQaSourceFiles(durable.snapshot,to,files);
       retired=retireQaLegacySource(from,scope,generationId,durable.stageHash,source.logicalHash,admission,staged.migrationId);syncQaMigrationQueue(sourcePath,from,files);
     }
     const expected=JSON.stringify({version:1,migrationId:staged.migrationId,repoKey:native.repoKey,generationId,stageHash:durable.stageHash,sourceHash:source.logicalHash});
@@ -113,5 +115,5 @@ export async function reconcileQaOfflineGeneration(scope:QaGenerationScope,gener
       syncQaMigrationQueue(paths.queuePath,to,files);
     }
     options.checkpoint?.('complete');return {state:'published',migrationId:staged.migrationId,generationId};
-  }finally{to?.close();from?.close();files.close();admission.release();}
+  }finally{to?.close();from?.close();files.close();try{targetAdmission?.release();}finally{admission.release();}}
 }

@@ -1,3 +1,4 @@
+import { createFileChatSessionStore } from '../session-file-store.js';
 import { qaOfflineFixture as fixture } from './qa-offline-fixture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,6 +31,11 @@ test(titles[0]!,async()=>{
     const order:string[]=[],source=f.old,admission=createQaGenerationImportAdmission(f.stage.generation);
     const token=await publishQaGeneration(f.stage,f.snapshot,f.aliases,{checkpoint(point){
       order.push(point);
+      if(point==='stage-synced'){
+        const writer=createFileChatSessionStore({root:f.paths.workspaceSessions,lockRoot:f.paths.fileLocks,genId:()=> 'racing-draft'});
+        assert.throws(()=>writer.create('codex'),/refused/,'actual destination file writers are fenced during maintenance');
+        assert.equal(existsSync(join(f.paths.workspaceSessions,'racing-draft.head.json')),false);
+      }
       if(point==='stage-synced'||point==='before-retirement'){
         assert.equal(readQaSourceRetirement(source),undefined);assert.equal(existsSync(f.paths.activePointer),false);
         const journal=parseQaMigrationJournal(readFileSync(join(f.paths.chatHome,'migration','journal.staged.json'),'utf8'),f.scope);assert.equal(journal.stage,'staged');

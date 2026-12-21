@@ -1,5 +1,6 @@
 /** Cold native inspection, never a new birth/adoption or a writer capability. */
 import { QA_ATTACHMENT_ALIAS_DIRECTORY } from './qa-attachment-alias-paths.js';
+import { lstatSync,fstatSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
@@ -16,6 +17,7 @@ const hash=(s:string|Uint8Array)=>createHash('sha256').update(s).digest('hex');
 const fail=():never=>{throw Error('Durable chat generation is unavailable or changed; retain evidence');};
 export function inspectQaDurableGeneration(scope:QaGenerationScope,generationId:string,db:DatabaseSync,files:QaNativeFiles){
   const paths=qaGenerationPaths(scope,generationId),native=readQaGenerationScope(scope);
+  const directory=fstatSync(files.directory(paths.chatHome),{bigint:true});if(!process.getuid||directory.uid!==BigInt(process.getuid())||directory.mode&0o077n)return fail();
   verifyQaQueueV4(db as unknown as SqliteDatabase,paths.queuePath);
   if(!verifyQaImportGuards(db as unknown as SqliteDatabase))return fail();
   if(!db.prepare("SELECT value FROM meta WHERE key GLOB 'qa_storage_host/*'").all().some(row=>{
@@ -69,4 +71,32 @@ export async function verifyQaDurableManifest(manifest:QaMigrationManifest,chatH
     }
   }
   if(seen.size!==Number(db.prepare('SELECT COUNT(*) AS n FROM qa_import_items').get()?.['n']))return fail();
+}
+
+/** Positive unused-data proof: absence of SQL activity is insufficient. Inspect
+ * the whole generation session namespace, not just registered profile subroots,
+ * plus attachments, output, known IDs and locks. Unrecognized files, partial
+ * writes and new profiles are use, never an excuse to discard their contents. */
+export function assertQaUnpublishedFileInventory(scope:QaGenerationScope,generationId:string,db:DatabaseSync,files:QaNativeFiles):void {
+  const paths=qaGenerationPaths(scope,generationId),expected=new Map<string,{sha256:string;bytes:number}>();
+  const roots=[join(paths.chatHome,'chat-sessions'),paths.attachmentRoot,paths.sessionLocks,paths.fileLocks,join(paths.chatHome,'chat-output'),join(paths.chatHome,'chat-known-ids.txt')];
+  for(const row of db.prepare('SELECT active_path,sha256,bytes FROM qa_import_items WHERE active_path IS NOT NULL').all()){
+    if(typeof row['active_path']!=='string'||!roots.some(root=>row['active_path']===root||String(row['active_path']).startsWith(root+'/'))||typeof row['sha256']!=='string'||!Number.isSafeInteger(row['bytes']))return fail();
+    expected.set(row['active_path'],{sha256:row['sha256'],bytes:Number(row['bytes'])});
+  }
+  for(const row of db.prepare('SELECT ref_hash,content_hash,bytes FROM qa_attachment_aliases').all()){
+    if(typeof row['ref_hash']!=='string'||!/^[a-f0-9]{64}$/.test(row['ref_hash'])||typeof row['content_hash']!=='string'||!/^[a-f0-9]{64}$/.test(row['content_hash'])||!Number.isSafeInteger(row['bytes']))return fail();
+    expected.set(join(paths.attachmentRoot,QA_ATTACHMENT_ALIAS_DIRECTORY,row['ref_hash'],row['content_hash']),{sha256:row['content_hash'],bytes:Number(row['bytes'])});
+  }
+  let seen=0;
+  const visit=(path:string,depth:number):void=>{
+    if(++seen>65536||depth>64)throw Error('Offline chat maintenance refused: unused destination inventory capacity; retain evidence');
+    let stat;try{stat=lstatSync(files.path(path));}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;throw error;}
+    if(stat.isDirectory()){for(const name of files.names(path))visit(join(path,name),depth+1);return;}
+    const wanted=expected.get(path);
+    if(!stat.isFile()||!wanted)throw Error('Offline chat maintenance refused: destination-file-used; retain evidence');
+    files.verifiedRange(path,wanted.sha256,wanted.bytes,0,0);expected.delete(path);
+  };
+  for(const root of roots)visit(root,0);
+  if(expected.size)return fail();
 }

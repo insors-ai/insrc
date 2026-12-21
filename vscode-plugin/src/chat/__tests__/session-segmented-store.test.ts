@@ -173,3 +173,40 @@ test('a history of exactly one buffer (100 rows) is an array, and one row more i
     }
   });
 });
+
+test('a chat that is off screen stays off screen when another writer makes it be read again', () => {
+  withRoot((root) => {
+    const store = createFileChatSessionStore({ root });
+    const s = store.draft('claude');
+    for (const row of history(8, 450)) s.transcript.push(row);
+    store.save(s);
+    const mine = createFileChatSessionStore({ root });
+    const open = mine.get(s.id)!;
+    const first = boundLog(open.transcript) as SegmentedLog;
+    assert.ok(first.heldSegments().length > 1 || first.segmentCount > 1);
+    releaseRows(open.transcript);
+    // Another writer appends, so this store reads the chat again.
+    const other = createFileChatSessionStore({ root });
+    const theirs = other.get(s.id)!;
+    theirs.transcript.push(say('from another window'));
+    other.save(theirs);
+    const again = mine.get(s.id)!;
+    assert.notEqual(again, open, 'the chat was read again');
+    const log = boundLog(again.transcript) as SegmentedLog;
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'only its current buffer');
+  });
+});
+
+test('a few very large rows are read by segment too, and a saved array of them becomes a view', () => {
+  withRoot((root) => {
+    const big = (i: number): TranscriptEntry => say(`${i} ${'x'.repeat(3 * 1024 * 1024)}`);
+    const store = createFileChatSessionStore({ root });
+    const s = store.draft('claude');
+    for (let i = 0; i < 6; i++) s.transcript.push(big(i));
+    store.save(s);
+    assert.ok(boundLog(s.transcript) !== undefined, 'the saved session became a view');
+    const opened = createFileChatSessionStore({ root }).get(s.id)!;
+    assert.ok(boundLog(opened.transcript) !== undefined, 'and is opened as one');
+    assert.equal(opened.transcript.length, 6);
+  });
+});

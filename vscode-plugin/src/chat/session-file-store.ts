@@ -626,6 +626,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         else rows = readRowsUnrepaired(fs, p.rows, log).rows; // the file changed between the two reads: hold it whole
       }
       const session = sessionOf(head, opened !== undefined ? opened.rows : rows);
+      // A chat that was off screen stays off screen when another writer's change makes it be read again.
+      const earlier = cache.get(id)?.session;
+      if (earlier !== undefined && earlier !== session && isReleased(earlier.transcript)) releaseRows(session.transcript);
       if (opened !== undefined) opened.onPressure = () => pressureSave(session);
       if (previous) return session; // the canonical file may hold an uncommitted replacement
       const rowsStat2 = fs.stat(p.rows);
@@ -1048,7 +1051,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     if (segmented !== undefined) {
       if (whole) segmented.reload();
       else if (matchesDisk && rowsOnDisk === s.transcript.length) segmented.markSaved(rowsOnDisk);
-    } else if (s.transcript.length > SEGMENTED_FROM_ROWS && matchesDisk && rowsOnDisk === s.transcript.length) {
+    } else if ((s.transcript.length > SEGMENTED_FROM_ROWS || (rowsStatAfter?.size ?? 0) > SEGMENTED_FROM_BYTES) && matchesDisk && rowsOnDisk === s.transcript.length) {
       // A session that grew past the limit in memory and is fully saved: from here its older rows are read from the file.
       const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
       if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {

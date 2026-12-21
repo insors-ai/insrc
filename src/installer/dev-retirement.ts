@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { InstallationLocation, Target } from './contracts.js';
 import { assertSelectedDevVersion, ControllerStore, resolveInstalledReleaseDirectory } from './controller-store.js';
+import { daemonSocketMatch, readDaemonIdentity } from './daemon-identity-record.js';
+import type { DaemonIdentityRecord } from './daemon-identity-record.js';
 import { readDevCutover, readDevPlacement } from './dev-cutover.js';
 import type { DevCutoverRecord } from './dev-cutover.js';
 import { devHashSchema, devObjectSchema, devTokenSchema, parseDevRecord, parseDevVersionBinding } from './dev.js';
@@ -16,6 +18,7 @@ import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import type { ManagerPeers } from './peer-contracts.js';
 import { canonicalJson, digest } from './release-descriptor.js';
 import { readBoundedFile } from './safe-zip.js';
+import { parseManagerRequest } from './schemas.js';
 
 type Phase = 'pending' | 'moving' | 'deleting' | 'removed';
 interface DevRetirement {
@@ -75,7 +78,7 @@ function withController<T>(location: InstallationLocation, run: (store: Controll
   try { return run(store); } finally { store.close(); }
 }
 
-function assertRetirementSelection(store: ControllerStore, record: DevRetirement): void {
+function assertRetirementSelection(store: ControllerStore, record: DevRetirement): number {
   const state = store.inspect(), successorId = record.successor.releaseId;
   if (state.kind !== 'present' || state.snapshot.operation || state.snapshot.installation.activeReleaseId !== successorId) {
     throw new InstallerError('busy', 'Dev retirement requires an idle, committed successor');
@@ -84,6 +87,18 @@ function assertRetirementSelection(store: ControllerStore, record: DevRetirement
   const selected = resolveInstalledReleaseDirectory(store.location, successorId);
   if (canonicalJson(selected.binding) !== canonicalJson(record.successor)) throw uncertain('Committed successor binding changed');
   assertSelectedDevVersion(store.location, record.successor, selected.directory);
+  return state.snapshot.revision;
+}
+
+function assertRelaunchAdmission(store: ControllerStore, record: DevRetirement, relaunch: DaemonIdentityRecord, revision: number): void {
+  const { admission } = relaunch;
+  const intent = parseManagerRequest(store.readOperationData(admission.operationId, 'intent'));
+  if ((intent.action !== 'start' && intent.action !== 'restart') || intent.operationId !== admission.operationId
+    || intent.installationId !== store.location.installationId || admission.controllerRevision > revision
+    || admission.candidateInventorySha256 !== record.successor.inventorySha256
+    || canonicalJson(store.readOperationData(admission.operationId, 'admission')) !== canonicalJson(admission)) {
+    throw uncertain('Successor relaunch lacks a matching manager admission');
+  }
 }
 
 type TreeEntry = [path: string, identity: string];
@@ -161,14 +176,35 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
     if (transition?.phase !== 'ready' || !transition.ready || transition.lifecycle.kind === 'never-started' || transition.lifecycle.releaseId !== record.predecessor.releaseId
       || transition.prior.kind !== 'link' || transition.prior.target !== record.predecessor.versionName
       || canonicalJson(transition.successor) !== canonicalJson(record.successor)) throw uncertain('Retirement lacks committed cutover evidence');
-    const readyInstanceId = transition.ready.instanceId;
-    const ready = async () => {
+    const observeReady = async () => {
       const observed = await lifecycle.observe(location);
       return observed.state === 'present' && observed.identity.protocolVersion === 1 && observed.identity.state === 'ready'
-        && observed.identity.releaseId === successorId && observed.identity.instanceId === readyInstanceId && observed.identity.installationId === location.installationId
-        && canonicalJson(observed.endpoint) === canonicalJson(location.daemonEndpoint);
+        && observed.identity.releaseId === successorId && observed.identity.installationId === location.installationId
+        && canonicalJson(observed.endpoint) === canonicalJson(location.daemonEndpoint) ? observed : undefined;
     };
-    if (!await ready()) return 'pending';
+    const initial = await observeReady();
+    if (!initial) return 'pending';
+    const instanceId = initial.identity.instanceId;
+    const relaunched = instanceId !== transition.ready.instanceId;
+    const relaunch = relaunched ? readDaemonIdentity(location) : undefined;
+    if (relaunched && (!relaunch || canonicalJson(relaunch.ready.identity) !== canonicalJson(initial.identity)
+      || canonicalJson(relaunch.ready.endpoint) !== canonicalJson(initial.endpoint))) return 'pending';
+    const sameRelaunch = () => !relaunch || (daemonSocketMatch(location, relaunch) === 'exact'
+      && canonicalJson(readDaemonIdentity(location)) === canonicalJson(relaunch));
+    const assertSelection = (store: ControllerStore) => {
+      const revision = assertRetirementSelection(store, record);
+      if (relaunch) {
+        assertRelaunchAdmission(store, record, relaunch, revision);
+        if (!sameRelaunch()) throw uncertain('Successor relaunch identity or socket changed');
+      }
+    };
+    const ready = async () => {
+      if (!sameRelaunch()) return false;
+      const observed = await observeReady();
+      return observed?.identity.instanceId === instanceId && sameRelaunch();
+    };
+    withController(location, assertSelection);
+    if (relaunch && !await ready()) return 'pending';
     const signal = AbortSignal.timeout(operationTimeBudgets().manager.fileMs);
     const previous = record.predecessor;
     const source = join(location.home, previous.versionName), leaf = `.retiring-${previous.versionName}`, quarantine = join(location.home, leaf);
@@ -177,7 +213,7 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
         const next = { ...record, phase, ...(treeSha256 ? { treeSha256 } : {}) };
         store.writeDevRetirement(successorId, next, true); record = next;
       };
-      withController(location, store => assertRetirementSelection(store, record));
+      withController(location, assertSelection);
       let tree = record.treeSha256 ? withController(location, store => retainedTree(store, successorId, record.treeSha256!)) : undefined;
       if (record.phase === 'pending' || (record.phase === 'moving' && readDevPlacement(location, leaf).kind === 'absent')) {
         const installed = await resolveInstalledMetadata(location, previous.releaseId, target, signal);
@@ -191,7 +227,7 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
         if (!await ready()) return 'pending';
         signal.throwIfAborted();
         withController(location, store => {
-          assertRetirementSelection(store, record);
+          assertSelection(store);
           preserveBuildEvidence(store, record, proof);
           if (readDevPlacement(location, leaf).kind !== 'absent') throw uncertain('Retirement quarantine is already occupied');
           if (record.phase === 'pending') {
@@ -209,9 +245,11 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
       const retained = readDevPlacement(location, leaf);
       const remaining = retained.kind === 'absent' ? [] : await captureRemovalTree(quarantine, previous.directoryIdentity, signal);
       assertTreeSubset(tree, remaining, record.phase === 'deleting');
+      if (!await ready()) return 'pending';
+      signal.throwIfAborted();
       if (record.phase === 'moving') {
         withController(location, store => {
-          assertRetirementSelection(store, record);
+          assertSelection(store);
           if (readDevPlacement(location, previous.versionName).kind !== 'absent') throw uncertain('Predecessor still occupies its original path');
           const retained = readDevPlacement(location, leaf);
           if (retained.kind !== 'directory' || canonicalJson(retained.identity) !== canonicalJson(previous.directoryIdentity)) throw uncertain('Quarantined predecessor identity changed');
@@ -224,7 +262,7 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
         if (!device || !inode) throw uncertain('Retirement metadata has no verified identity');
         if (stillPresent) {
           withController(location, store => {
-            assertRetirementSelection(store, record);
+            assertSelection(store);
             store.archiveDevRetirementMetadata(previous, successorId, kind, { device, inode });
           });
         }
@@ -232,6 +270,8 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
         const archived = await lstat(archive, { bigint: true });
         if (!archived.isDirectory() || entryIdentity(archived) !== expected) throw uncertain('Preserved predecessor metadata changed');
       }
+      if (!await ready()) return 'pending';
+      withController(location, assertSelection);
       await removeVerifiedEntries(quarantine, remaining.filter(([path]) => !Object.hasOwn(retainedMetadata, path)), signal);
       flushDirectory(location.home);
       withController(location, store => {

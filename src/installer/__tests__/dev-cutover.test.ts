@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import type { PreparedCandidate } from '../bundle.js';
 import { InstallerError, LaunchNotStartedError } from '../contracts.js';
 import { DaemonDataLease } from '../daemon-data-lease.js';
+import type { DaemonIdentityRecord } from '../daemon-identity-record.js';
 import { ControllerStore, inspectController, readPrivateOperationData } from '../controller-store.js';
 import { readDevCutover, readDevPlacement } from '../dev-cutover.js';
 import { verifyCandidateIntegrity } from '../candidate-integrity.js';
@@ -140,6 +142,78 @@ function observeActivation(f: Awaited<ReturnType<typeof fixture>>) {
     return proof;
   };
 }
+
+async function withFixtureRelaunch(f: Awaited<ReturnType<typeof fixture>>, run: (record: DaemonIdentityRecord, path: string) => Promise<void>) {
+  const result = await f.manager.execute({ protocolVersion: 1, installationId: f.location.installationId,
+    operationId: 'successor-restart', action: 'restart', shutdownMode: 'graceful' });
+  assert.equal(result.state.phase, 'ready', result.state.message);
+  const current = f.state.observation, admission = f.state.activations.at(-1)!;
+  assert.equal(current.state, 'present');
+  assert.equal(current.identity.instanceId, admission.childInstanceId);
+  assert.equal(admission.operationId, 'successor-restart');
+  const address = f.location.daemonEndpoint.address, server = createServer();
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(address, resolve);
+  });
+  try {
+    chmodSync(address, 0o600);
+    const { dev, ino } = lstatSync(address, { bigint: true });
+    const record: DaemonIdentityRecord = { schemaVersion: 1, admission, ready: { identity: current.identity, endpoint: current.endpoint,
+      sessionId: admission.sessionId, completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 },
+    socket: { device: String(dev), inode: String(ino) } };
+    await run(record, join(f.home, 'install', 'daemon-identity.json'));
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+}
+
+test('retirement rejects a relaunch with conflicting or changing successor readiness', { skip: !supported }, async () => {
+  const f = await fixture('link');
+  try {
+    (await holdInstalledDevVersion(f.old.directory, f.location))?.();
+    observeActivation(f);
+    const cutover = await f.upgrade();
+    assert.equal(cutover.state.phase, 'ready', cutover.state.message);
+    await withFixtureRelaunch(f, async (record, path) => {
+      const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
+      const publish = (value: DaemonIdentityRecord) => writeFileSync(path, canonicalJson(value), { mode: 0o600 });
+      const assertPending = async () => {
+        assert.equal(await retire(), 'pending');
+        assert.equal(existsSync(f.old.directory), true);
+        assert.equal(existsSync(join(f.home, `.retiring-${basename(f.old.directory)}`)), false);
+      };
+      await assertPending();
+      publish({ ...record, admission: { ...record.admission, controllerRevision: record.admission.controllerRevision - 1 } });
+      await assertPending();
+      publish({ ...record, socket: { ...record.socket, inode: '0' } });
+      await assertPending();
+      publish(record);
+      const current = f.state.observation;
+      assert.equal(current.state, 'present');
+      let observations = 0;
+      f.peers.lifecycle!.observe = async () => ++observations === 2
+        ? { ...current, identity: { ...current.identity, instanceId: 'other-live-instance' } }
+        : current;
+      await assertPending();
+      assert.equal(observations, 2);
+
+      observations = 0;
+      const address = f.location.daemonEndpoint.address, moved = address + '.moved';
+      f.peers.lifecycle!.observe = async () => {
+        if (++observations === 2) renameSync(address, moved);
+        return current;
+      };
+      try {
+        await assertPending();
+        assert.equal(observations, 2);
+        assert.equal(existsSync(moved), true);
+      } finally {
+        if (existsSync(moved)) renameSync(moved, address);
+      }
+    });
+  } finally { await f.close(); }
+});
 
 test('predecessor retirement waits for a ready successor and closes all earlier actors', { skip: !supported }, async () => {
   const f = await fixture('link');

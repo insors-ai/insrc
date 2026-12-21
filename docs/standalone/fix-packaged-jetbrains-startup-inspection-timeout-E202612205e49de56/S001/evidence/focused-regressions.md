@@ -21,3 +21,9 @@ cd jetbrains-plugin
 Gradle 8.10.2 with JDK 21 completed the build and exited 0. JUnit reported 9 discovery, 4 terminal and 3 upgrade passes with zero failures, errors or skips. The driver JAR was rebuilt with SHA-256 `385706e458813bf3b3184c1e8409e9b577147a6f1e37f485e46faf83007c9e0c`. The installed controller still applies its 15-second inspection limit. The host driver shares one 30-second deadline across startup selection, successor offer and new terminal capture. Neither path changed in `cef983e6d`.
 
 The full backend logs, coordinator results, Gradle log, JUnit XML and driver digest are retained in `/Users/subhagho/work/projects/insors/.insrc-qualification-archives/jetbrains-macos-20261221`.
+
+The first workflow review pointed out that the existing dev case checked selection under the compatibility layout. The added POSIX case independently proves `ready` for a `daemon-YYYYMMddHHmm` installation with the selected alias, a private prepared version binding and the exact live daemon identity. The same case replaces the returned instance with a foreign one and requires `uncertain`. It passed in coordinator run `d54369fc-4dc2-4345-8eb6-f08f1c5769c2`, which confirmed closure and released the checkout lease. The test-only change does not affect the packaged product or invalidate the earlier runtime and JetBrains results.
+
+```sh
+npm test -- --test-name-pattern='canonical POSIX discovery binds readiness to the selected timestamped dev version' src/installer/__tests__/canonical-installer-discovery.test.ts
+```

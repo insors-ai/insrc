@@ -14,7 +14,8 @@ import type { PreparedCandidate } from '../bundle.js';
 import { INSTALLED_MCP_ENTRY } from '../contracts.js';
 import type { ControllerSnapshot, Target } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
-import { createDevSourceOffer } from '../dev.js';
+import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
+import { collectDevVersionInventory } from '../dev-version-inventory.js';
 import { migrationReceiptPath } from '../lifecycle-evidence.js';
 import { lifecycleShutdownPeer } from '../lifecycle-peer.js';
 import { publishShutdownExit } from '../lifetime-receipts.js';
@@ -279,6 +280,97 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     assert.equal((await h.read(f.home)).status, 'unsupported');
     assert.equal(existsSync(marker), false);
     assert.equal(existsSync(h.sentinel), false);
+  } finally { await f.cleanup(); }
+});
+
+test('canonical POSIX discovery binds readiness to the selected timestamped dev version', async () => {
+  const f = await managerFixture();
+  try {
+    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
+    const { installationId, daemonEndpoint } = f.location;
+    const runtime = await installedControlFixture(f.location, target, f.old, f.capture);
+    const operationId = 'timestamped-install', attemptId = 'timestamped-attempt';
+    const delivery = { mode: 'dev' as const, repository: join(f.home, 'unavailable-source'), branch: 'installer' };
+    const sourceOffer = createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit: f.next.manifest.sourceCommit,
+      target, runtime: runtime.identity, recipeVersion: 'dev-v2-app-only' });
+    const releaseId = sourceOffer.releaseId;
+    editController(f, value => ({ ...value, installation: { ...value.installation, activeReleaseId: undefined, delivery, operationId },
+      operation: { operationId, phase: 'preparing' }, lastResult: undefined }));
+    const owner = ControllerStore.acquire(f.location);
+    let directory: string, inventorySha256: string;
+    try {
+      const version = owner.reserveDevVersion(operationId, new Date('2026-12-20T05:06:00Z'));
+      directory = join(f.home, version.versionName);
+      const payload = new Map<string, string | Buffer>([
+        ['package.json', '{"type":"module"}'], ['package-lock.json', '{"packages":{"":{}}}'],
+        ['bootstrap.mjs', '// controlled bootstrap'], ['manager.mjs', controlSource('manager-entry')],
+        ['native/control.node', readFileSync(join(f.old.directory, 'native/control.node'))],
+        [f.next.manifest.daemonEntry, 'export {};'], [f.next.manifest.tuiEntry, 'export {};'], [INSTALLED_MCP_ENTRY, 'export {};'],
+      ]);
+      for (const [relative, content] of payload) {
+        const file = join(directory, relative);
+        mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+        writeFileSync(file, content, { mode: 0o644 });
+      }
+      const inventory = canonicalJson(await collectDevVersionInventory(directory, version));
+      inventorySha256 = digest(inventory);
+      const receipt = canonicalJson({ schemaVersion: 3, mode: 'dev', sourceOffer, inventorySha256, ...version,
+        checkoutRelativePath: version.versionName, manifest: { ...f.next.manifest, releaseId, runtime: runtime.identity,
+          payloadSha256: inventorySha256, compatiblePredecessors: [] } });
+      writeFileSync(join(directory, 'inventory.json'), inventory, { mode: 0o600 });
+      writeFileSync(join(directory, '.dev-release.json'), receipt, { mode: 0o600 });
+      owner.writeOperationData(operationId, 'intent', { protocolVersion: 1, operationId, installationId, action: 'install' });
+      owner.writeOperationData(operationId, 'dev-preparation', { schemaVersion: 2, installationId, operationId, attemptId, sourceOffer,
+        workerNonce: 'n'.repeat(32), stage: 'prepared', coordinatorRunId: '00000000-0000-4000-8000-000000000001', ...version,
+        ...devPreparationPaths(operationId, attemptId, version.versionName) });
+      owner.writeDevVersionBinding({ schemaVersion: 1, installationId, operationId, releaseId, ...version,
+        descriptorSha256: digest(receipt), inventorySha256 });
+      const alias = join(f.home, 'daemon');
+      symlinkSync(version.versionName, alias);
+      f.capture!.allowFixtureSymlink(alias);
+    } finally { owner.close(); }
+    editController(f, value => ({ ...value, installation: { ...value.installation, activeReleaseId: releaseId, operationId: undefined },
+      operation: undefined, lastResult: { operationId, phase: 'ready', candidateId: releaseId } }));
+
+    const id = { installationId, operationId, candidateReleaseId: releaseId, candidateInventorySha256: inventorySha256,
+      sessionId: 'dev-ready-session', childInstanceId: 'dev-ready-instance', completionNonce: 'a'.repeat(64) };
+    const admission: LaunchAdmission = { ...id, schemaVersion: 1, purpose: 'activation', ownerNonce: 'b'.repeat(64),
+      controllerRevision: 1, receiptPath: migrationReceiptPath(f.location, id) };
+    const identity = { protocolVersion: 1, installationId, releaseId, instanceId: id.childInstanceId, state: 'ready' };
+    let observed = identity;
+    const server = createServer(socket => socket.once('data', bytes => {
+      const frame = JSON.parse(String(bytes));
+      assert.equal(frame.method, 'daemon.lifecycleStatus');
+      assert.deepEqual(frame.params, { installationId, capability: id.completionNonce });
+      socket.end(JSON.stringify({ id: frame.id, result: observed }) + '\n');
+    }));
+    try {
+      server.listen(daemonEndpoint.address);
+      await once(server, 'listening');
+      chmodSync(daemonEndpoint.address, 0o600);
+      const socket = lstatSync(daemonEndpoint.address, { bigint: true });
+      writeFileSync(join(f.home, 'install/daemon-identity.json'), canonicalJson({
+        schemaVersion: 1, admission, socket: { device: socket.dev.toString(), inode: socket.ino.toString() },
+        ready: { identity, endpoint: daemonEndpoint, sessionId: id.sessionId, completionNonce: id.completionNonce, candidateInventorySha256: inventorySha256 },
+      }), { mode: 0o600 });
+
+      const ready = await h.read(f.home, ['--operation-id', operationId]);
+      assert.equal(ready.status, 'ready', JSON.stringify(ready));
+      assert.deepEqual(ready.daemon, { releaseId, instanceId: id.childInstanceId, endpoint: daemonEndpoint });
+      assert.deepEqual(ready.launch, { operationId, match: 'last' });
+      assert.equal(ready.selected?.mode, 'dev');
+      assert.equal(ready.selected?.managerEntry, join(directory, 'manager.mjs'));
+      assert.equal(ready.selected?.mcpEntry, join(directory, INSTALLED_MCP_ENTRY));
+      assert.equal(ready.selected?.node, runtime.node);
+      observed = { ...identity, instanceId: 'foreign-dev-instance' };
+      const foreign = await h.read(f.home, ['--operation-id', operationId]);
+      assert.equal(foreign.status, 'uncertain');
+      assert.equal(foreign.daemon, undefined);
+      assert.deepEqual(foreign.launch, { operationId, match: 'uncorrelated' });
+      assert.equal(existsSync(h.sentinel), false);
+    } finally {
+      if (server.listening) { server.close(); await once(server, 'close'); }
+    }
   } finally { await f.cleanup(); }
 });
 

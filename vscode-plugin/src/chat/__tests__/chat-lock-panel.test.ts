@@ -11,7 +11,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createChatLocks } from '../chat-lock.js';
-import { createChatPanelHost, OPEN_ELSEWHERE_NOTICE, type ChatPanelChannel } from '../chat-panel.js';
+import { createChatPanelHost, OPEN_ELSEWHERE_NOTICE, type ChatPanelChannel, type ChatPanelHostDeps } from '../chat-panel.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { DatabaseSync } from 'node:sqlite';
 import { createChatQueueStore, type SqliteDatabase } from '../chat-queue-store.js';
@@ -53,17 +53,26 @@ function twoWindows(rows = 3) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-lock-panel-'));
   const chats = join(base, 'chats');
   let runs = 0;
+  const gates: Array<() => void> = [];
+  let gated = false;
   const adapter: StreamAdapter = {
-    // eslint-disable-next-line require-yield
-    async *run() { runs++; }, cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true },
+    async *run() {
+      const turnId = `t${++runs}`;
+      if (gated) await new Promise<void>((r) => gates.push(r));
+      yield { kind: 'done', turnId, ok: true } as const;
+    },
+    cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true },
   };
+  /** From now on a turn runs until finish() is called. */
+  const hold = (): void => { gated = true; };
+  const finish = (): void => { gated = false; for (const open of gates.splice(0)) open(); };
   const providers: ProviderRegistry = { available: ['claude'], get: () => adapter };
   const seed = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
   const chat = seed.create('claude');
   for (let i = 0; i < rows; i++) seed.append(chat.id, row(i));
   const queued = createChatQueueStore({ path: join(base, 'queue.sqlite'), openDatabase: (p) => new DatabaseSync(p) as unknown as SqliteDatabase, now: () => Date.now(), pluginVersion: 't' });
   const queue = (runner: QueuedTurnRunner) => createChatQueueWorker({ store: queued, claim: { windowKey: 'w-test', pid: process.pid }, runner, isAlive: () => false, now: () => Date.now() });
-  const window = (pid: number, withQueue = false) => {
+  const window = (pid: number, withQueue = false, extra: Partial<ChatPanelHostDeps> = {}) => {
     const locks = createChatLocks({ fs, lockDir: join(base, 'chat-locks'), hostPid: pid, isAlive: () => true });
     const store = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks'), heldElsewhere: (id) => locks.heldElsewhere(id) });
     const fc = fakeChannel();
@@ -71,13 +80,15 @@ function twoWindows(rows = 3) {
     const host = createChatPanelHost({
       createPanel: () => fc.channel, providers, store, cwd: () => base, chatLocks: locks,
       ...(withQueue ? { queue } : {}),
+      ...extra,
       logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) },
     });
     host.open();
+    if (withQueue) fc.send('ready'); // the queue runs a message once the page is ready
     const restored = (): Payload => fc.posted.filter((m) => m.type === 'session-restored').at(-1)!;
     return { fc, host, locks, warnings, restored };
   };
-  return { base, chats, chat, window, queued, runs: () => runs };
+  return { base, chats, chat, window, queued, seed, hold, finish, runs: () => runs };
 }
 
 /** One plausible payload for every message that would change a chat. */
@@ -194,11 +205,102 @@ test('a reload that takes a read-only chat over re-reads it first', async () => 
   b.fc.send('open-chat', { chatId: w.chat.id });
   a.fc.send('submit-turn', { text: 'written while the other window watched' });
   await waitFor(() => JSON.stringify(snapshot(w.chats)).includes('written while the other window watched'));
+  await tick(20); // the turn ends before the tab is closed
   a.fc.close();
   b.fc.send('ready');
   assert.equal(b.restored()['readOnly'], undefined);
   assert.ok(JSON.stringify(b.restored()['transcript']).includes('written while the other window watched'));
   a.host.dispose();
   b.host.dispose();
+  fs.rmSync(w.base, { recursive: true, force: true });
+});
+
+const held = (w: ReturnType<typeof twoWindows>, id: string): boolean => fs.existsSync(join(w.base, 'chat-locks', `${id}.chat.lock`));
+
+test('switching away keeps the lock while a turn runs or a message is queued, then releases it', async () => {
+  const w = twoWindows();
+  const a = w.window(10, true);
+  const b = w.window(20);
+  const readOnly = (): unknown => { b.fc.send('open-chat', { chatId: w.chat.id }); const r = b.restored()['readOnly']; b.fc.send('new-chat', { provider: 'claude' }); return r; };
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  w.hold();
+  a.fc.send('submit-turn', { text: 'first' });
+  a.fc.send('submit-turn', { text: 'second' });
+  await waitFor(() => w.runs() === 1);
+  a.fc.send('new-chat', { provider: 'claude' });
+  assert.equal(readOnly(), OPEN_ELSEWHERE_NOTICE, 'one turn running and one message queued');
+  w.finish();
+  await waitFor(() => w.runs() === 2 && !held(w, w.chat.id));
+  assert.equal(readOnly(), undefined, 'both finished');
+
+  // A message cancelled or dismissed before it ran releases the chat too.
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  const sent = w.queued.enqueue({ key: `${w.chat.id}::x`, sessionId: w.chat.id, turnId: 'x', windowKey: 'w-test', origin: 'typed', text: 'third', attachments: [] });
+  assert.ok(sent.ok);
+  w.queued.cancel(w.queued.list().at(-1)!.seq);
+  a.fc.send('new-chat', { provider: 'claude' });
+  await waitFor(() => !held(w, w.chat.id));
+  a.host.dispose();
+  b.host.dispose();
+  w.queued.close();
+  fs.rmSync(w.base, { recursive: true, force: true });
+});
+
+test('a reloaded window holds the chats of its pending messages again, and only those', async () => {
+  const w = twoWindows();
+  const other = w.seed.create('claude');
+  w.seed.append(other.id, row(1));
+  // A message of a window that is not this one, then this window's own.
+  w.queued.presence({ windowKey: 'w-other', pid: process.pid });
+  for (const [chat, windowKey] of [[other.id, 'w-other'], [w.chat.id, 'w-test']] as const) {
+    assert.ok(w.queued.enqueue({ key: `${chat}::q`, sessionId: chat, turnId: 'q', windowKey, origin: 'typed', text: 'queued', attachments: [] }).ok);
+  }
+  const a = w.window(10, true);
+  await waitFor(() => held(w, w.chat.id));
+  assert.ok(!held(w, other.id));
+  a.host.dispose();
+  w.queued.close();
+  fs.rmSync(w.base, { recursive: true, force: true });
+});
+
+test('the detached-turn observer and a queued run act only on a chat the window holds', async () => {
+  const w = twoWindows();
+  const a = w.window(10);
+  const b = w.window(20, true);
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  const before = snapshot(w.chats);
+  const sent = w.queued.enqueue({ key: `${w.chat.id}::q`, sessionId: w.chat.id, turnId: 'q', windowKey: 'w-test', origin: 'typed', text: 'queued here', attachments: [] });
+  assert.ok(sent.ok);
+  await waitFor(() => w.queued.list().some((r) => r.state === 'failed'));
+  assert.equal(w.runs(), 0);
+  assert.equal(w.queued.list()[0]!.error, OPEN_ELSEWHERE_NOTICE);
+  assert.deepEqual(snapshot(w.chats), before);
+  b.host.dispose();
+
+  // A turn whose window is gone, in a chat the first window still shows.
+  w.seed.setStatus(w.chat.id, 'working');
+  const saved = w.seed.get(w.chat.id)!;
+  saved.liveTurn = { cursor: { turnId: 't9', generation: 1, offset: 0 }, ownerHostPid: 999, pid: 1234, startedAt: 1 };
+  w.seed.save(saved);
+  let resumed = 0;
+  const resuming: StreamAdapter = {
+    async *run() {}, cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true },
+    async *resume() { resumed++; yield { kind: 'done', turnId: 't9', ok: true } as const; },
+  };
+  const observing = snapshot(w.chats);
+  const c = w.window(30, false, {
+    providers: { available: ['claude'], get: () => resuming },
+    sessionOutput: { registerCursor: () => {}, unregisterCursor: () => {}, oldestRetainedGeneration: async () => 1 } as never,
+    observerTimerMs: 10, hostPid: 1, isAlive: () => false,
+  });
+  await tick(60);
+  assert.equal(resumed, 0, 'held elsewhere: not observed');
+  assert.deepEqual(snapshot(w.chats), observing);
+  a.host.dispose();
+  await waitFor(() => w.seed.get(w.chat.id)?.liveTurn === undefined);
+  assert.equal(resumed, 1);
+  await waitFor(() => !held(w, w.chat.id), 2000, 'the observer gives the chat back');
+  c.host.dispose();
+  w.queued.close();
   fs.rmSync(w.base, { recursive: true, force: true });
 });

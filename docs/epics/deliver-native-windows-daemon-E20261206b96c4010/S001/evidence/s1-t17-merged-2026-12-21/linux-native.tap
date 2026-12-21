@@ -1,0 +1,791 @@
+TAP version 13
+# Subtest: qualified IDE payload refuses development installers without release authority
+ok 1 - qualified IDE payload refuses development installers without release authority
+  ---
+  duration_ms: 132.892302
+  type: 'test'
+  ...
+# Subtest: packaged installer embeds exactly the canonical shared runtime assets and detects drift
+ok 2 - packaged installer embeds exactly the canonical shared runtime assets and detects drift
+  ---
+  duration_ms: 117.846218
+  type: 'test'
+  ...
+# Subtest: standalone packaged installer enforces public target policy without global Node or adjacent files
+ok 3 - standalone packaged installer enforces public target policy without global Node or adjacent files
+  ---
+  duration_ms: 4613.195399
+  type: 'test'
+  ...
+# Subtest: IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd
+ok 4 - IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd
+  ---
+  duration_ms: 4693.931287
+  type: 'test'
+  ...
+# Subtest: private candidate packaged installer uses the exact official archive independently of public target enablement
+ok 5 - private candidate packaged installer uses the exact official archive independently of public target enablement
+  ---
+  duration_ms: 4568.372177
+  type: 'test'
+  ...
+# Subtest: Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon
+ok 6 - Packaged S1 bootstrap authenticates fixed assets without host Node or application daemon
+  ---
+  duration_ms: 10694.121873
+  type: 'test'
+  ...
+# Subtest: Recorded Windows bootstrap evidence matches the current signed subject and closed operations
+ok 7 - Recorded Windows bootstrap evidence matches the current signed subject and closed operations
+  ---
+  duration_ms: 3.20011
+  type: 'test'
+  ...
+# Subtest: Direct unprepared daemon refuses before the actual production body module is loaded
+ok 8 - Direct unprepared daemon refuses before the actual production body module is loaded
+  ---
+  duration_ms: 2599.55155
+  type: 'test'
+  ...
+# Subtest: Unsupported native backend platform is refused before actual daemon body imports
+ok 9 - Unsupported native backend platform is refused before actual daemon body imports
+  ---
+  duration_ms: 2504.112778
+  type: 'test'
+  ...
+# Subtest: Direct signed daemon loads real native and store sentinels only after admission and retains pre-existing port paths
+ok 10 - Direct signed daemon loads real native and store sentinels only after admission and retains pre-existing port paths
+  ---
+  duration_ms: 6566.916831
+  type: 'test'
+  ...
+# Subtest: Qualified direct entry reaches the actual production dependency graph while invalid grants cannot
+ok 11 - Qualified direct entry reaches the actual production dependency graph while invalid grants cannot
+  ---
+  duration_ms: 6645.064362
+  type: 'test'
+  ...
+# Subtest: WSL daemon workers admit before native bodies serialize starts and fence queued shutdown work
+ok 12 - WSL daemon workers admit before native bodies serialize starts and fence queued shutdown work
+  ---
+  duration_ms: 8901.839849
+  type: 'test'
+  ...
+# Subtest: Direct daemon rejects a genuine owner returned for a different application operation
+ok 13 - Direct daemon rejects a genuine owner returned for a different application operation
+  ---
+  duration_ms: 5951.836674
+  type: 'test'
+  ...
+# Subtest: Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports
+ok 14 - Unprepared direct CLI MCP recovery and native probes refuse before actual effectful imports
+  ---
+  duration_ms: 3121.338241
+  type: 'test'
+  ...
+# Subtest: Signed CLI keeps real pipe refusal and real PTY admission before lazy UI imports
+ok 15 - Signed CLI keeps real pipe refusal and real PTY admission before lazy UI imports
+  ---
+  duration_ms: 6765.854768
+  type: 'test'
+  ...
+# Subtest: Signed MCP runs the real logger session and SDK server with clean stdio and no daemon
+ok 16 - Signed MCP runs the real logger session and SDK server with clean stdio and no daemon
+  ---
+  duration_ms: 6492.564551
+  type: 'test'
+  ...
+# Subtest: Independent signed recovery works with an empty anchor no selected payload and no socket
+ok 17 - Independent signed recovery works with an empty anchor no selected payload and no socket
+  ---
+  duration_ms: 7403.238131
+  type: 'test'
+  ...
+# Subtest: Recovery code tampering and wrong role fail before body imports and installer cannot route applications
+ok 18 - Recovery code tampering and wrong role fail before body imports and installer cannot route applications
+  ---
+  duration_ms: 6384.550512
+  type: 'test'
+  ...
+# Subtest: Qualification grant cannot replace independent installer recovery authority
+ok 19 - Qualification grant cannot replace independent installer recovery authority
+  ---
+  duration_ms: 5736.554207
+  type: 'test'
+  ...
+# Subtest: Actual native smoke entry requires application authority for the exact candidate before loading modules
+ok 20 - Actual native smoke entry requires application authority for the exact candidate before loading modules
+  ---
+  duration_ms: 6949.915142
+  type: 'test'
+  ...
+# Subtest: Installer recovery cannot run the actual native smoke entry
+ok 21 - Installer recovery cannot run the actual native smoke entry
+  ---
+  duration_ms: 5925.503415
+  type: 'test'
+  ...
+# Subtest: Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects
+ok 22 - Unprepared installed WSL entries refuse before bootstrap fallback managed runtime or log effects
+  ---
+  duration_ms: 2494.4227
+  type: 'test'
+  ...
+# Subtest: Prepared source and bundle entries require genuine qualification and use only its bound toolchain
+ok 23 - Prepared source and bundle entries require genuine qualification and use only its bound toolchain
+  ---
+  duration_ms: 20673.491875
+  type: 'test'
+  ...
+# Subtest: Changed owner runtime trust or live context cannot reach installed application fallback
+ok 24 - Changed owner runtime trust or live context cannot reach installed application fallback
+  ---
+  duration_ms: 6952.125468
+  type: 'test'
+  ...
+# Subtest: Installed application entry needs a distinct production grant and rejects altered bootstrap runtime
+ok 25 - Installed application entry needs a distinct production grant and rejects altered bootstrap runtime
+  ---
+  duration_ms: 7766.301043
+  type: 'test'
+  ...
+# Subtest: Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths
+ok 26 - Typed WSL entry scope gates toolchain and source absence before fallback and binds private paths
+  ---
+  duration_ms: 3362.866775
+  type: 'test'
+  ...
+# Subtest: Qualified status dispatch uses its enrolled socket and owner closure failure is terminal
+ok 27 - Qualified status dispatch uses its enrolled socket and owner closure failure is terminal
+  ---
+  duration_ms: 8165.061312
+  type: 'test'
+  ...
+# Subtest: Credential qualification verifies overwrite and cleans up partial writes without exposing values
+ok 28 - Credential qualification verifies overwrite and cleans up partial writes without exposing values
+  ---
+  duration_ms: 2.785599
+  type: 'test'
+  ...
+# Subtest: Native case policy accounts for every measured runtime artifact and all shipped grammar versions
+ok 29 - Native case policy accounts for every measured runtime artifact and all shipped grammar versions
+  ---
+  duration_ms: 17.630082
+  type: 'test'
+  ...
+# Subtest: Unknown added native components unsupported bytes and missing required packages cannot inherit a pass
+ok 30 - Unknown added native components unsupported bytes and missing required packages cannot inherit a pass
+  ---
+  duration_ms: 27.403621
+  type: 'test'
+  ...
+# Subtest: Native execution subject excludes case identities but binds code runtime compiler and policy bytes
+ok 31 - Native execution subject excludes case identities but binds code runtime compiler and policy bytes
+  ---
+  duration_ms: 19.081106
+  type: 'test'
+  ...
+# Subtest: Genuine qualification signature and candidate subject precede fixture creation and native calls
+ok 32 - Genuine qualification signature and candidate subject precede fixture creation and native calls
+  ---
+  duration_ms: 35.140244
+  type: 'test'
+  ...
+# Subtest: Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification
+ok 33 - Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification
+  ---
+  duration_ms: 66.718228
+  type: 'test'
+  ...
+# Subtest: Protected suite settles complete evidence only after native actor closure
+ok 34 - Protected suite settles complete evidence only after native actor closure
+  ---
+  duration_ms: 37.706221
+  type: 'test'
+  ...
+# Subtest: Private native owner performs real parser and flock operations and proves exact child closure
+ok 35 - Private native owner performs real parser and flock operations and proves exact child closure
+  ---
+  duration_ms: 436.077769
+  type: 'test'
+  ...
+# Subtest: Private Secret Service confirms real credential overwrite and service closure
+ok 36 - Private Secret Service confirms real credential overwrite and service closure
+  ---
+  duration_ms: 398.483287
+  type: 'test'
+  ...
+# Subtest: Changed native bytes are refused before dlopen and the private owner still proves closure
+ok 37 - Changed native bytes are refused before dlopen and the private owner still proves closure
+  ---
+  duration_ms: 56.934199
+  type: 'test'
+  ...
+# Subtest: Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure
+ok 38 - Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure
+  ---
+  duration_ms: 9.228417
+  type: 'test'
+  ...
+# Subtest: Native inventory follows candidate lock/resolver closure and detects an omitted native binary
+ok 39 - Native inventory follows candidate lock/resolver closure and detects an omitted native binary
+  ---
+  duration_ms: 15.706996
+  type: 'test'
+  ...
+# Subtest: Retained documentation package metadata is measured as source outside the installed closure
+ok 40 - Retained documentation package metadata is measured as source outside the installed closure
+  ---
+  duration_ms: 8.136094
+  type: 'test'
+  ...
+# Subtest: Candidate inventory refuses missing required packages unlocked resolution and escaping links
+ok 41 - Candidate inventory refuses missing required packages unlocked resolution and escaping links
+  ---
+  duration_ms: 2.818938
+  type: 'test'
+  ...
+# Subtest: Lock packages whose names match Node built-ins retain their package dependency edges
+ok 42 - Lock packages whose names match Node built-ins retain their package dependency edges
+  ---
+  duration_ms: 2.797208
+  type: 'test'
+  ...
+# Subtest: Candidate hardlinks retain exact internal topology and reject external or omitted links
+ok 43 - Candidate hardlinks retain exact internal topology and reject external or omitted links
+  ---
+  duration_ms: 4.892014
+  type: 'test'
+  ...
+# Subtest: CLI and Ollama inventory measures presence without invoking tools or reading credentials
+ok 44 - CLI and Ollama inventory measures presence without invoking tools or reading credentials
+  ---
+  duration_ms: 3.65694
+  type: 'test'
+  ...
+# Subtest: Fresh candidate preparation refuses invalid context before checkout package hooks or build effects
+ok 45 - Fresh candidate preparation refuses invalid context before checkout package hooks or build effects
+  ---
+  duration_ms: 66.346747
+  type: 'test'
+  ...
+# Subtest: Owned npm accepts distinct private empty user and global configs without inherited settings
+ok 46 - Owned npm accepts distinct private empty user and global configs without inherited settings
+  ---
+  duration_ms: 80.680598
+  type: 'test'
+  ...
+# Subtest: Native ELF inventory records actual architecture and linked library bytes without executing the candidate
+ok 47 - Native ELF inventory records actual architecture and linked library bytes without executing the candidate
+  ---
+  duration_ms: 296.672417
+  type: 'test'
+  ...
+# Subtest: Relocatable compiler output is retained as build input rather than a runtime load target
+ok 48 - Relocatable compiler output is retained as build input rather than a runtime load target
+  ---
+  duration_ms: 282.011123
+  type: 'test'
+  ...
+# Subtest: Build owner records naturally exited adopted helpers and refuses failed or surviving descendants
+ok 49 - Build owner records naturally exited adopted helpers and refuses failed or surviving descendants
+  ---
+  duration_ms: 5112.393924
+  type: 'test'
+  ...
+# Subtest: Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure
+ok 50 - Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure
+  ---
+  duration_ms: 4.580343
+  type: 'test'
+  ...
+# Subtest: Live fixture disposal requires the original identity and exact export acknowledgement
+ok 51 - Live fixture disposal requires the original identity and exact export acknowledgement
+  ---
+  duration_ms: 146.420792
+  type: 'test'
+  ...
+# Subtest: Qualification channel binds kernel peer identity and enforces the settlement order
+ok 52 - Qualification channel binds kernel peer identity and enforces the settlement order
+  ---
+  duration_ms: 194.075763
+  type: 'test'
+  ...
+# Subtest: Executable image observations bind actual mapping identities to retained material
+ok 53 - Executable image observations bind actual mapping identities to retained material
+  ---
+  duration_ms: 42.660866
+  type: 'test'
+  ...
+# Subtest: Owned trace observes an executable before a short-lived child exits
+ok 54 - Owned trace observes an executable before a short-lived child exits
+  ---
+  duration_ms: 42.316765
+  type: 'test'
+  ...
+# Subtest: Qualification projection uses fresh verified backing files and refuses changed source
+ok 55 - Qualification projection uses fresh verified backing files and refuses changed source
+  ---
+  duration_ms: 70.904569
+  type: 'test'
+  ...
+# Subtest: Qualification launch binds current readiness and bounds control child reaping
+ok 56 - Qualification launch binds current readiness and bounds control child reaping
+  ---
+  duration_ms: 167.019183
+  type: 'test'
+  ...
+# Subtest: Protected WSL receipt stays bounded when full case evidence exceeds the worker limit
+ok 57 - Protected WSL receipt stays bounded when full case evidence exceeds the worker limit
+  ---
+  duration_ms: 24.944763
+  type: 'test'
+  ...
+# Subtest: WSL supervisor refuses invalid receipts or failed worker closure
+ok 58 - WSL supervisor refuses invalid receipts or failed worker closure
+  ---
+  duration_ms: 132.10234
+  type: 'test'
+  ...
+# Subtest: Windows receipt confirmation validates durable evidence and refuses incomplete runs
+ok 59 - Windows receipt confirmation validates durable evidence and refuses incomplete runs
+  ---
+  duration_ms: 1270.574284
+  type: 'test'
+  ...
+# Subtest: Bootstrap floor registration survives loss or interruption without resetting authority replay state
+ok 60 - Bootstrap floor registration survives loss or interruption without resetting authority replay state
+  ---
+  duration_ms: 81.772492
+  type: 'test'
+  ...
+# Subtest: Fixed bootstrap requests reject caller code roots keys roles and application operations
+ok 61 - Fixed bootstrap requests reject caller code roots keys roles and application operations
+  ---
+  duration_ms: 10.034459
+  type: 'test'
+  ...
+# Subtest: Bootstrap record streaming preserves coalesced and split UTF-8 data while bounding every frame
+ok 62 - Bootstrap record streaming preserves coalesced and split UTF-8 data while bounding every frame
+  ---
+  duration_ms: 251.224742
+  type: 'test'
+  ...
+# Subtest: Private bootstrap headers admit only bounded correlated fixed owner operations
+ok 63 - Private bootstrap headers admit only bounded correlated fixed owner operations
+  ---
+  duration_ms: 0.438941
+  type: 'test'
+  ...
+# Subtest: Fixed owner channel refuses concurrent requests mismatched replies and premature closure
+ok 64 - Fixed owner channel refuses concurrent requests mismatched replies and premature closure
+  ---
+  duration_ms: 3.39332
+  type: 'test'
+  ...
+# Subtest: Unavailable profile inspection leaves the serial channel usable for explicit create-only initialization
+ok 65 - Unavailable profile inspection leaves the serial channel usable for explicit create-only initialization
+  ---
+  duration_ms: 1.466955
+  type: 'test'
+  ...
+# Subtest: Bootstrap policy pins public authorities and owned runtime without a production enable switch
+ok 66 - Bootstrap policy pins public authorities and owned runtime without a production enable switch
+  ---
+  duration_ms: 269.411956
+  type: 'test'
+  ...
+# Subtest: Bootstrap paths isolate pre-app preparation and reject overlong derived namespaces
+ok 67 - Bootstrap paths isolate pre-app preparation and reject overlong derived namespaces
+  ---
+  duration_ms: 1.156693
+  type: 'test'
+  ...
+# Subtest: WSL V1 shared schema corpus agrees with the decoder for SID and string boundaries
+ok 68 - WSL V1 shared schema corpus agrees with the decoder for SID and string boundaries
+  ---
+  duration_ms: 62.446685
+  type: 'test'
+  ...
+# Subtest: WSL V1 SID decimal range alternatives cover every boundary without normalization
+ok 69 - WSL V1 SID decimal range alternatives cover every boundary without normalization
+  ---
+  duration_ms: 20.484891
+  type: 'test'
+  ...
+# Subtest: WSL V1 golden contracts preserve exact fields, role branches and unavailable observations
+ok 70 - WSL V1 golden contracts preserve exact fields, role branches and unavailable observations
+  ---
+  duration_ms: 1.671335
+  type: 'test'
+  ...
+# Subtest: WSL V1 rejects missing, unknown, nested and cross-role authority fields
+ok 71 - WSL V1 rejects missing, unknown, nested and cross-role authority fields
+  ---
+  duration_ms: 6.997931
+  type: 'test'
+  ...
+# Subtest: WSL V1 refuses duplicate keys, invalid scalars and unsafe lexical numbers before rounding
+ok 72 - WSL V1 refuses duplicate keys, invalid scalars and unsafe lexical numbers before rounding
+  ---
+  duration_ms: 1.181684
+  type: 'test'
+  ...
+# Subtest: WSL V1 validates identifier, path, version, number and primitive boundaries without coercion
+ok 73 - WSL V1 validates identifier, path, version, number and primitive boundaries without coercion
+  ---
+  duration_ms: 7.155551
+  type: 'test'
+  ...
+# Subtest: WSL V1 enforces fatal UTF-8, Unicode scalars, byte-size and nesting limits
+ok 74 - WSL V1 enforces fatal UTF-8, Unicode scalars, byte-size and nesting limits
+  ---
+  duration_ms: 7.848073
+  type: 'test'
+  ...
+# Subtest: WSL V1 decoded values and schema are immutable data with bounded local failures
+ok 75 - WSL V1 decoded values and schema are immutable data with bounded local failures
+  ---
+  duration_ms: 0.27755
+  type: 'test'
+  ...
+# Subtest: WSL enrollment fences concurrent and interrupted generations
+ok 76 - WSL enrollment fences concurrent and interrupted generations
+  ---
+  duration_ms: 464.214162
+  type: 'test'
+  ...
+# Subtest: WSL preinstall enrollment needs no daemon and retains uncertain anchors
+ok 77 - WSL preinstall enrollment needs no daemon and retains uncertain anchors
+  ---
+  duration_ms: 2923.285017
+  type: 'test'
+  ...
+# Subtest: Cancellation after every enrollment boundary withholds a binding and joins only the same intent
+ok 78 - Cancellation after every enrollment boundary withholds a binding and joins only the same intent
+  ---
+  duration_ms: 907.22408
+  type: 'test'
+  ...
+# Subtest: Lost native-host acknowledgements cannot publish or reallocate from one-sided progress
+ok 79 - Lost native-host acknowledgements cannot publish or reallocate from one-sided progress
+  ---
+  duration_ms: 212.387228
+  type: 'test'
+  ...
+# Subtest: Concurrent enrollment IDs are fenced before a second installation or generation commit
+ok 80 - Concurrent enrollment IDs are fenced before a second installation or generation commit
+  ---
+  duration_ms: 80.122737
+  type: 'test'
+  ...
+# Subtest: Host intent fencing refuses competing Linux namespaces before allocating either replacement anchor
+ok 81 - Host intent fencing refuses competing Linux namespaces before allocating either replacement anchor
+  ---
+  duration_ms: 81.734252
+  type: 'test'
+  ...
+# Subtest: Linux profile commit stages are retained and reconciled without advancing the host early
+ok 82 - Linux profile commit stages are retained and reconciled without advancing the host early
+  ---
+  duration_ms: 517.090168
+  type: 'test'
+  ...
+# Subtest: Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence
+ok 83 - Enrollment refuses legacy denied partial or missing recorded Linux state instead of guessing absence
+  ---
+  duration_ms: 203.906522
+  type: 'test'
+  ...
+# Subtest: Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation
+ok 84 - Filesystem write flush rename and read-back faults or cancellation preserve evidence before host activation
+  ---
+  duration_ms: 45544.29562
+  type: 'test'
+  ...
+# Interrupted all 246 persistence/read-back event occurrences with faults and cancellation (492 runs)
+# Subtest: Independent profile histories may share an installation and stale committed generations cannot rebind
+ok 85 - Independent profile histories may share an installation and stale committed generations cannot rebind
+  ---
+  duration_ms: 337.842578
+  type: 'test'
+  ...
+# Subtest: Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors
+ok 86 - Fresh enrollment owners reobserve context without changing committed generation or retaining descriptors
+  ---
+  duration_ms: 407.795515
+  type: 'test'
+  ...
+# Subtest: Prepared Linux intent binds the exact future host pending digest before anchor creation
+ok 87 - Prepared Linux intent binds the exact future host pending digest before anchor creation
+  ---
+  duration_ms: 33.84341
+  type: 'test'
+  ...
+# Subtest: Linux profile generations are scoped by Windows owner SID as well as profile ID
+ok 88 - Linux profile generations are scoped by Windows owner SID as well as profile ID
+  ---
+  duration_ms: 209.458199
+  type: 'test'
+  ...
+# Subtest: A known full host pending record joins the intent fence and cancellation leaves it inspectable
+ok 89 - A known full host pending record joins the intent fence and cancellation leaves it inspectable
+  ---
+  duration_ms: 116.727015
+  type: 'test'
+  ...
+# Subtest: Empty Linux anchor reservation never adopts legacy content or opens product stores
+ok 90 - Empty Linux anchor reservation never adopts legacy content or opens product stores
+  ---
+  duration_ms: 219.796529
+  type: 'test'
+  ...
+# Subtest: Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption
+ok 91 - Linux enrollment rejects legacy empty partial symlink and foreign-mount namespaces without adoption
+  ---
+  duration_ms: 13.367629
+  type: 'test'
+  ...
+# Subtest: Linux intent retries bind bootstrap context generation purpose and explicit installation target
+ok 92 - Linux intent retries bind bootstrap context generation purpose and explicit installation target
+  ---
+  duration_ms: 136.553224
+  type: 'test'
+  ...
+# Subtest: Linux reservation preserves exact pending UUID across every persistence interruption
+ok 93 - Linux reservation preserves exact pending UUID across every persistence interruption
+  ---
+  duration_ms: 519.469855
+  type: 'test'
+  ...
+# Subtest: Linux namespace initialization uncertainty and anchor substitution retain recovery evidence
+ok 94 - Linux namespace initialization uncertainty and anchor substitution retain recovery evidence
+  ---
+  duration_ms: 55.383614
+  type: 'test'
+  ...
+# Subtest: Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor
+ok 95 - Linux kernel exclusion refuses a competing enrollment and releases only the retained descriptor
+  ---
+  duration_ms: 77.348249
+  type: 'test'
+  ...
+# Subtest: Linux partial journals and foreign staged records fence new effects instead of replay or overwrite
+ok 96 - Linux partial journals and foreign staged records fence new effects instead of replay or overwrite
+  ---
+  duration_ms: 112.624692
+  type: 'test'
+  ...
+# Subtest: Linux enrollment capacity is checked before adding an intent or an anchor
+ok 97 - Linux enrollment capacity is checked before adding an intent or an anchor
+  ---
+  duration_ms: 838.667247
+  type: 'test'
+  ...
+# Subtest: Linux enrollment refuses stale live context before creation and never turns denied metadata into absence
+ok 98 - Linux enrollment refuses stale live context before creation and never turns denied metadata into absence
+  ---
+  duration_ms: 78.672373
+  type: 'test'
+  ...
+# Subtest: Linux inspection retains its original intent when caller objects change across authorization
+ok 99 - Linux inspection retains its original intent when caller objects change across authorization
+  ---
+  duration_ms: 71.063389
+  type: 'test'
+  ...
+# Subtest: Known reserved anchors remain metadata references after an application owner populates them
+ok 100 - Known reserved anchors remain metadata references after an application owner populates them
+  ---
+  duration_ms: 108.011119
+  type: 'test'
+  ...
+# Subtest: WSL detection cannot be bypassed by removing or forging environment hints
+ok 101 - WSL detection cannot be bypassed by removing or forging environment hints
+  ---
+  duration_ms: 0.797042
+  type: 'test'
+  ...
+# Subtest: Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots
+ok 102 - Linux observation requires exact selected context admitted profile closed capabilities and ext4 roots
+  ---
+  duration_ms: 13.915872
+  type: 'test'
+  ...
+# Subtest: Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects
+ok 103 - Linux preflight rejects foreign nested mounts missing interop and unsafe user context before effects
+  ---
+  duration_ms: 102.768524
+  type: 'test'
+  ...
+# Subtest: WSL fingerprint canonical UTF-8 and domain separation match independent Python golden hashes
+ok 104 - WSL fingerprint canonical UTF-8 and domain separation match independent Python golden hashes
+  ---
+  duration_ms: 41.234252
+  type: 'test'
+  ...
+# Subtest: WSL execution subject binds every measured artifact and refuses external authorization fields
+ok 105 - WSL execution subject binds every measured artifact and refuses external authorization fields
+  ---
+  duration_ms: 7.428092
+  type: 'test'
+  ...
+# Subtest: WSL environment binds stable identity and topology while boot and live fixture observations stay separate
+ok 106 - WSL environment binds stable identity and topology while boot and live fixture observations stay separate
+  ---
+  duration_ms: 16.451549
+  type: 'test'
+  ...
+# Subtest: WSL measured trees bind exact bytes, root permissions and file symlink hardlink topology
+ok 107 - WSL measured trees bind exact bytes, root permissions and file symlink hardlink topology
+  ---
+  duration_ms: 9.448838
+  type: 'test'
+  ...
+# Subtest: WSL fingerprint inputs reject ambiguous raw JSON and unsafe object values without invoking code
+ok 108 - WSL fingerprint inputs reject ambiguous raw JSON and unsafe object values without invoking code
+  ---
+  duration_ms: 0.918173
+  type: 'test'
+  ...
+# Subtest: Fixed Windows probe rejects argv injection, localized identity, substituted registration and unauthenticated bootstrap
+ok 109 - Fixed Windows probe rejects argv injection, localized identity, substituted registration and unauthenticated bootstrap
+  ---
+  duration_ms: 61.275781
+  type: 'test'
+  ...
+# Subtest: WSL host data requires fresh genuine installer authority around the exact fixed operation
+ok 110 - WSL host data requires fresh genuine installer authority around the exact fixed operation
+  ---
+  duration_ms: 33.679939
+  type: 'test'
+  ...
+# Subtest: WSL Windows frames reject malformed identity encoding unknown authority and partial native results
+ok 111 - WSL Windows frames reject malformed identity encoding unknown authority and partial native results
+  ---
+  duration_ms: 4.019452
+  type: 'test'
+  ...
+# Subtest: WSL host opaque Linux frames and bounded transport never turn missing data into capability evidence
+ok 112 - WSL host opaque Linux frames and bounded transport never turn missing data into capability evidence
+  ---
+  duration_ms: 46.880878
+  type: 'test'
+  ...
+# Subtest: Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch
+ok 113 - Fixed host profile boundary rejects alternate roots commands and mismatched pending context before dispatch
+  ---
+  duration_ms: 24.508772
+  type: 'test'
+  ...
+# Subtest: Host profile metadata preserves pending state and refuses uncertain or forged active publication
+ok 114 - Host profile metadata preserves pending state and refuses uncertain or forged active publication
+  ---
+  duration_ms: 10.557471
+  type: 'test'
+  ...
+# Subtest: Commit replies bind the exact enrollment digest and independently fenced profile generation
+ok 115 - Commit replies bind the exact enrollment digest and independently fenced profile generation
+  ---
+  duration_ms: 3.756622
+  type: 'test'
+  ...
+# Subtest: Reserved host intent is inspectable without a binding and rejects changed context or forged progress
+ok 116 - Reserved host intent is inspectable without a binding and rejects changed context or forged progress
+  ---
+  duration_ms: 8.252964
+  type: 'test'
+  ...
+# Subtest: Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success
+ok 117 - Fixed profile owner receives an immutable bounded snapshot and cannot return generic unavailable as success
+  ---
+  duration_ms: 2.415447
+  type: 'test'
+  ...
+# Subtest: Recorded native NTFS profile evidence matches source and strict host codecs
+ok 118 - Recorded native NTFS profile evidence matches source and strict host codecs
+  ---
+  duration_ms: 5.942207
+  type: 'test'
+  ...
+# Subtest: WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects
+ok 119 - WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects
+  ---
+  duration_ms: 66.983148
+  type: 'test'
+  ...
+# Subtest: WSL installer requires no daemon or selected payload and admits fixed controls only
+ok 120 - WSL installer requires no daemon or selected payload and admits fixed controls only
+  ---
+  duration_ms: 39.570017
+  type: 'test'
+  ...
+# Subtest: WSL qualification and production admit full isolated or production entry families with unchanged measured policy
+ok 121 - WSL qualification and production admit full isolated or production entry families with unchanged measured policy
+  ---
+  duration_ms: 71.502281
+  type: 'test'
+  ...
+# Subtest: WSL qualification signatures and evidence never promote production or cross authority lanes
+ok 122 - WSL qualification signatures and evidence never promote production or cross authority lanes
+  ---
+  duration_ms: 9.898499
+  type: 'test'
+  ...
+# Subtest: WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity
+ok 123 - WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity
+  ---
+  duration_ms: 40.64604
+  type: 'test'
+  ...
+# Subtest: WSL floors durably retain minimum sequences and revocations even when requests fail
+ok 124 - WSL floors durably retain minimum sequences and revocations even when requests fail
+  ---
+  duration_ms: 11.370904
+  type: 'test'
+  ...
+# Subtest: WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation
+ok 125 - WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation
+  ---
+  duration_ms: 19.202516
+  type: 'test'
+  ...
+# Subtest: WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback
+ok 126 - WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback
+  ---
+  duration_ms: 28.470084
+  type: 'test'
+  ...
+# Subtest: WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome
+ok 127 - WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome
+  ---
+  duration_ms: 3.931902
+  type: 'test'
+  ...
+# Subtest: WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions
+ok 128 - WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions
+  ---
+  duration_ms: 7.152631
+  type: 'test'
+  ...
+# Subtest: WSL rechecks current authority before committing a grant and retains a newly observed revocation
+ok 129 - WSL rechecks current authority before committing a grant and retains a newly observed revocation
+  ---
+  duration_ms: 4.754044
+  type: 'test'
+  ...
+# Subtest: WSL pins dependency ports and the authorized operation before any awaited observation
+ok 130 - WSL pins dependency ports and the authorized operation before any awaited observation
+  ---
+  duration_ms: 4.281953
+  type: 'test'
+  ...
+1..130
+# tests 130
+# suites 0
+# pass 130
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52397.444526

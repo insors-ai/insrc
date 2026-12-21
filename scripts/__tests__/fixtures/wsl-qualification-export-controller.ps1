@@ -63,13 +63,36 @@ function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$E
     if ((Digest $preBytes) -cne $Exported['pre-disposal'] -or (Digest $terminalBytes) -cne $Exported['terminal']) {
         throw 'Saved qualification evidence changed after acknowledgement'
     }
-    $pre = ConvertFrom-Json -InputObject ($utf8.GetString($preBytes))
-    $terminal = ConvertFrom-Json -InputObject ($utf8.GetString($terminalBytes))
-    if ($pre.phase -isnot [string] -or $pre.phase -cne 'pre-disposal' -or $pre.results -isnot [array] -or $pre.plan.cases -isnot [array] -or
-        $pre.results.Count -ne $receipt.caseCount -or $pre.plan.cases.Count -ne $receipt.caseCount -or
-        $terminal.deletionConfirmed -isnot [bool] -or $terminal.deletionConfirmed -or
-        $terminal.settlementPending -isnot [bool] -or !$terminal.settlementPending) {
-        throw 'Qualification result count or provisional disposition differs'
+    $preJson = $utf8.GetString($preBytes)
+    $terminalJson = $utf8.GetString($terminalBytes)
+    if ($preJson -cnotmatch '\A[ \t\r\n]*\{' -or $terminalJson -cnotmatch '\A[ \t\r\n]*\{') {
+        throw 'Invalid qualification evidence object'
+    }
+    $pre = ConvertFrom-Json -InputObject $preJson
+    $terminal = ConvertFrom-Json -InputObject $terminalJson
+    if ($pre.domain -isnot [string] -or $pre.domain -cne 'wsl-s1-native-suite-result-v2' -or
+        ($pre.version -isnot [int] -and $pre.version -isnot [long]) -or $pre.version -ne 2 -or
+        $pre.phase -isnot [string] -or $pre.phase -cne 'pre-disposal' -or
+        $pre.qualification -isnot [bool] -or $pre.qualification -or
+        $pre.fixtureDisposition -isnot [string] -or $pre.fixtureDisposition -cne 'retained-for-export' -or
+        $pre.closure -isnot [PSCustomObject] -or $pre.closure.actorsClosed -isnot [bool] -or
+        !$pre.closure.actorsClosed -or $pre.closure.fixtureClosed -isnot [bool] -or !$pre.closure.fixtureClosed -or
+        $pre.plan -isnot [PSCustomObject] -or $pre.results -isnot [array] -or $pre.plan.cases -isnot [array] -or
+        $pre.results.Count -ne $receipt.caseCount -or $pre.plan.cases.Count -ne $receipt.caseCount) {
+        throw 'Qualification result count or closure evidence differs'
+    }
+    $terminalFields = @('deletionConfirmed','removedEntries','settlementPending')
+    if ($terminal -isnot [PSCustomObject] -or @($terminal.PSObject.Properties).Count -ne $terminalFields.Count) {
+        throw 'Invalid qualification provisional disposition'
+    }
+    foreach ($field in $terminalFields) {
+        if ($terminal.PSObject.Properties.Name -cnotcontains $field) { throw 'Invalid qualification provisional disposition' }
+    }
+    if ($terminal.deletionConfirmed -isnot [bool] -or $terminal.deletionConfirmed -or
+        $terminal.settlementPending -isnot [bool] -or !$terminal.settlementPending -or
+        ($terminal.removedEntries -isnot [int] -and $terminal.removedEntries -isnot [long]) -or
+        $terminal.removedEntries -lt 0) {
+        throw 'Invalid qualification provisional disposition'
     }
     $ids = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
     for ($index = 0; $index -lt $pre.results.Count; $index++) {

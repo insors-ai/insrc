@@ -19,7 +19,8 @@ $EvidenceRoot = Join-Path ([IO.Path]::GetTempPath()) ('qf-receipt-test-' + [guid
 $null = [IO.Directory]::CreateDirectory($EvidenceRoot)
 try {
     $pre = [ordered]@{
-        phase='pre-disposal'
+        version=2;domain='wsl-s1-native-suite-result-v2';phase='pre-disposal';qualification=$false
+        fixtureDisposition='retained-for-export';closure=@{actorsClosed=$true;fixtureClosed=$true}
         plan=@{cases=@(@{id='case-a'},@{id='case-b'})}
         results=@(
             @{id='case-a';result='pass';observed=('x' * (6MB))}
@@ -53,7 +54,7 @@ try {
     Refuse 'unexpected receipt fields' '{"phase":"passed"}' $exports $true 'Invalid qualification'
     Refuse 'missing acknowledgement' $goodLine ([ordered]@{terminal=$exports.terminal}) $true 'digests differ'
     $receipt.caseCount = 1
-    Refuse 'wrong case count' ($receipt | ConvertTo-Json -Compress) $exports $true 'count or provisional'
+    Refuse 'wrong case count' ($receipt | ConvertTo-Json -Compress) $exports $true 'count or closure'
     $receipt.caseCount = 2
     $receipt.terminalEvidenceSha256 = '0' * 64
     Refuse 'wrong terminal digest' ($receipt | ConvertTo-Json -Compress) $exports $true 'digests differ'
@@ -81,6 +82,13 @@ try {
     $receipt.preDisposalEvidenceSha256 = $exports['pre-disposal']
     $terminalPath = Join-Path $EvidenceRoot 'terminal.json'
     $terminalBytes = [IO.File]::ReadAllBytes($terminalPath)
+    [IO.File]::Delete($terminalPath)
+    $incompleteTerminal = Save-Verified 'terminal.json' ($utf8.GetBytes('{"deletionConfirmed":false,"settlementPending":true}'))
+    $receipt.terminalEvidenceSha256 = $incompleteTerminal
+    Refuse 'incomplete provisional disposition' ($receipt | ConvertTo-Json -Compress) ([ordered]@{'pre-disposal'=$exports['pre-disposal'];terminal=$incompleteTerminal}) $true 'Invalid qualification provisional disposition'
+    [IO.File]::Delete($terminalPath)
+    $null = Save-Verified 'terminal.json' $terminalBytes
+    $receipt.terminalEvidenceSha256 = $exports.terminal
     [IO.File]::WriteAllBytes($terminalPath, [byte[]]@(0))
     Refuse 'changed saved evidence' $goodLine $exports $true 'changed after acknowledgement'
     [IO.File]::Delete($terminalPath)

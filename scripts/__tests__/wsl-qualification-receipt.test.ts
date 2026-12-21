@@ -38,7 +38,7 @@ test('Protected WSL receipt stays bounded when full case evidence exceeds the wo
   }), /settlement receipt unavailable/);
 });
 
-test('WSL supervisor refuses invalid receipts or failed worker closure', () => {
+test('WSL supervisor refuses invalid receipts or failed worker closure', { skip: process.platform !== 'linux' }, () => {
   const child = spawnSync('/usr/bin/python3', ['-I', '-B', '-c', `
 import json, os, resource, runpy, sys, tempfile
 module = runpy.run_path(sys.argv[1])
@@ -101,7 +101,9 @@ test('Windows receipt confirmation validates durable evidence and refuses incomp
   assert.equal(child.status, 0, child.stderr);
   assert.deepEqual(child.stdout.trim().split(/\r?\n/), [
     'failed closure', 'missing receipt', 'unexpected receipt fields', 'missing acknowledgement',
-    'wrong case count', 'wrong terminal digest', 'wrong pre-disposal digest', 'changed saved evidence',
+    'wrong case count', 'wrong terminal digest', 'wrong pre-disposal digest',
+    'non-scalar pre-disposal digest', 'non-scalar terminal digest', 'non-scalar receipt phase',
+    'non-scalar case result', 'changed saved evidence',
     'missing saved evidence', 'durable final confirmation',
   ]);
 });

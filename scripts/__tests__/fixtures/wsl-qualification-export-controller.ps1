@@ -43,12 +43,14 @@ function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$E
     foreach ($field in $fields) {
         if ($receipt.PSObject.Properties.Name -cnotcontains $field) { throw 'Invalid qualification terminal receipt' }
     }
-    if ($receipt.qualification -isnot [bool] -or $receipt.qualification -or $receipt.phase -cne 'passed' -or
+    if ($receipt.qualification -isnot [bool] -or $receipt.qualification -or
+        $receipt.phase -isnot [string] -or $receipt.phase -cne 'passed' -or
         $receipt.deletionConfirmed -isnot [bool] -or !$receipt.deletionConfirmed -or
         ($receipt.caseCount -isnot [int] -and $receipt.caseCount -isnot [long]) -or $receipt.caseCount -le 0) {
         throw 'Invalid qualification terminal receipt'
     }
-    if ($Exported.Count -ne 2 -or $receipt.preDisposalEvidenceSha256 -cnotmatch '\A[a-f0-9]{64}\z' -or
+    if ($Exported.Count -ne 2 -or $receipt.preDisposalEvidenceSha256 -isnot [string] -or
+        $receipt.terminalEvidenceSha256 -isnot [string] -or $receipt.preDisposalEvidenceSha256 -cnotmatch '\A[a-f0-9]{64}\z' -or
         $receipt.terminalEvidenceSha256 -cnotmatch '\A[a-f0-9]{64}\z' -or
         $receipt.preDisposalEvidenceSha256 -cne $Exported['pre-disposal'] -or
         $receipt.terminalEvidenceSha256 -cne $Exported['terminal']) {
@@ -61,7 +63,7 @@ function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$E
     }
     $pre = ConvertFrom-Json -InputObject ($utf8.GetString($preBytes))
     $terminal = ConvertFrom-Json -InputObject ($utf8.GetString($terminalBytes))
-    if ($pre.phase -cne 'pre-disposal' -or $pre.results -isnot [array] -or $pre.plan.cases -isnot [array] -or
+    if ($pre.phase -isnot [string] -or $pre.phase -cne 'pre-disposal' -or $pre.results -isnot [array] -or $pre.plan.cases -isnot [array] -or
         $pre.results.Count -ne $receipt.caseCount -or $pre.plan.cases.Count -ne $receipt.caseCount -or
         $terminal.deletionConfirmed -isnot [bool] -or $terminal.deletionConfirmed -or
         $terminal.settlementPending -isnot [bool] -or !$terminal.settlementPending) {
@@ -70,8 +72,9 @@ function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$E
     $ids = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
     for ($index = 0; $index -lt $pre.results.Count; $index++) {
         $case = $pre.results[$index]
-        if ($case.id -isnot [string] -or !$case.id -or $case.id -cne $pre.plan.cases[$index].id -or
-            $case.result -cne 'pass' -or !$ids.Add($case.id)) {
+        $plannedId = $pre.plan.cases[$index].id
+        if ($case.id -isnot [string] -or !$case.id -or $plannedId -isnot [string] -or $case.id -cne $plannedId -or
+            $case.result -isnot [string] -or $case.result -cne 'pass' -or !$ids.Add($case.id)) {
             throw 'Qualification case evidence differs from the plan'
         }
     }
@@ -139,7 +142,8 @@ try {
         if ($remaining -le 0 -or !$line.Wait($remaining)) { throw 'Qualification export timed out' }
         if (!$line.Result -or $line.Result.Length -gt 24MB) { throw 'Qualification export missing or oversized' }
         $frame = $line.Result | ConvertFrom-Json
-        if ($frame.stage -cne $stage -or $frame.run -cnotmatch '\Aprotected-native-[a-f0-9-]{36}\z') {
+        if ($frame.stage -isnot [string] -or $frame.stage -cne $stage -or
+            $frame.run -isnot [string] -or $frame.run -cnotmatch '\Aprotected-native-[a-f0-9-]{36}\z') {
             throw 'Qualification export correlation missing'
         }
         if ($null -eq $runId) { $runId = $frame.run }

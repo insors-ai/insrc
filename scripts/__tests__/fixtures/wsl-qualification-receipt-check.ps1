@@ -59,6 +59,24 @@ try {
     $receipt.terminalEvidenceSha256 = $exports.terminal
     $receipt.preDisposalEvidenceSha256 = '0' * 64
     Refuse 'wrong pre-disposal digest' ($receipt | ConvertTo-Json -Compress) $exports $true 'digests differ'
+    $receipt.preDisposalEvidenceSha256 = @()
+    Refuse 'non-scalar pre-disposal digest' ($receipt | ConvertTo-Json -Compress) $exports $true 'digests differ'
+    $receipt.preDisposalEvidenceSha256 = $exports['pre-disposal']
+    $receipt.terminalEvidenceSha256 = @()
+    Refuse 'non-scalar terminal digest' ($receipt | ConvertTo-Json -Compress) $exports $true 'digests differ'
+    $receipt.terminalEvidenceSha256 = $exports.terminal
+    $receipt.phase = @()
+    Refuse 'non-scalar receipt phase' ($receipt | ConvertTo-Json -Compress) $exports $true 'Invalid qualification'
+    $receipt.phase = 'passed'
+    $prePath = Join-Path $EvidenceRoot 'pre-disposal.json'
+    $preBytes = [IO.File]::ReadAllBytes($prePath)
+    [IO.File]::Delete($prePath)
+    $pre.results[1].result = @()
+    $wrongResultAck = Save-Verified 'pre-disposal.json' ($utf8.GetBytes(($pre | ConvertTo-Json -Depth 6 -Compress)))
+    $receipt.preDisposalEvidenceSha256 = $wrongResultAck
+    Refuse 'non-scalar case result' ($receipt | ConvertTo-Json -Compress) ([ordered]@{'pre-disposal'=$wrongResultAck;terminal=$exports.terminal}) $true 'case evidence differs'
+    [IO.File]::Delete($prePath)
+    $null = Save-Verified 'pre-disposal.json' $preBytes
     $receipt.preDisposalEvidenceSha256 = $exports['pre-disposal']
     $terminalPath = Join-Path $EvidenceRoot 'terminal.json'
     $terminalBytes = [IO.File]::ReadAllBytes($terminalPath)

@@ -22,6 +22,8 @@ import type { QaAuthoringPolicy } from './qa-authoring-readiness.js';
 import { readQaOwnedGeneration } from './qa-generation-ownership.js';
 import type { QaOwnedGeneration } from './qa-generation-ownership.js';
 import type { QaStorageRegistration } from './qa-storage-inventory.js';
+import type { QaProducerIntent } from './qa-origin-binding.js';
+import type { QaSessionCapability } from './qa-session-routing.js';
 
 /** The workspace-state key of this window's queue key. */
 export const WINDOW_KEY_STATE = 'insrc.chat.windowKey';
@@ -204,6 +206,9 @@ export interface QueueFactoryDeps {
   readonly qa?: QaQueueCutover | undefined;
   readonly storageRegistration?: QaStorageRegistration | undefined;
   readonly qaAdmission?: SessionQueueWorkerDeps['qaAdmission'];
+  /** Queue opens/registers before file producers; capture the actual merged
+   * native capability only when the later host runner is composed. */
+  readonly qaCapability?: (() => QaSessionCapability | undefined) | undefined;
   /** Private host policy, deliberately absent in production until full qualification and approval. */
   readonly qaAuthoring?: QaAuthoringPolicy | undefined;
   readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
@@ -231,20 +236,26 @@ export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurn
         catch { throw error; }
         deps.log.warn(`[chat-queue] Q&A cutover unavailable; ordinary schema3 chat retained: ${error instanceof Error ? error.message : String(error)}`);
       }
-      const admission = deps.qaAdmission;
-      const readiness = admission ? createQaAuthoringReadiness(store, admission.capability, deps.qaAuthoring) : undefined;
-      // Production explicitly supplies its policy, including the disabled one.
-      // Direct component fixtures without a policy retain their injected runner
-      // seam; they cannot turn on an installed production composition.
-      const outcomeReadiness = deps.qaAuthoring ? createQaOutcomeReadiness(store, deps.qaAuthoring) : undefined;
-      return (runner) => createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log, qaProducer: deps.qaProducer,
-        qaAdmission: admission && readiness ? { ...admission,
-          intent: message => readiness.enabled() ? admission.intent(message) : undefined,
-          ready: async (token, intent) => await readiness.ready(token, intent) && (await admission.ready?.(token, intent) ?? true),
-          canSpawn: (token, intent, turnId) => (admission.canSpawn?.(token, intent, turnId) ?? true) && readiness.beforeSpawn(token, intent, turnId),
-          ...(outcomeReadiness ? { dispatchReady: outcomeReadiness.ready, dispatchCanSpawn: outcomeReadiness.beforeSpawn } : {}),
-          ...(deps.qaAuthoring ? { restartRuntime: createQaRestartReadiness(deps.qaAuthoring) } : {}),
-        } : undefined });
+      return (runner) => {
+        const capability = deps.qaCapability?.();
+        const admission: SessionQueueWorkerDeps['qaAdmission'] = deps.qaAdmission ?? (capability && runner.qaIntent ? { capability, intent: runner.qaIntent } : undefined);
+        const readiness = admission ? createQaAuthoringReadiness(store, admission.capability, deps.qaAuthoring) : undefined;
+        // Explicit production policy also governs delivery/restart when new
+        // authoring is disabled. Omitted policy is only the old component seam.
+        const outcomeReadiness = deps.qaAuthoring ? createQaOutcomeReadiness(store, deps.qaAuthoring) : undefined;
+        return createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log, qaProducer: deps.qaProducer,
+          qaAdmission: admission && readiness ? { ...admission,
+            intent: message => readiness.enabled() ? admission.intent(message) : undefined,
+            ...(deps.qaAuthoring?.select ? { select: (intent: QaProducerIntent, message: QueuedMessage) => readiness.select(message.sessionId, intent) } : {}),
+            ready: async (token, intent) => await readiness.ready(token, intent) && (await admission.ready?.(token, intent) ?? true) && readiness.current(token, intent),
+            ensure: readiness.ensure,
+            ...(readiness.invocation ? { invocation: readiness.invocation } : {}),
+            canSpawn: (token, intent, turnId) => (admission.canSpawn?.(token, intent, turnId) ?? true) && readiness.beforeSpawn(token, intent, turnId),
+            ...(outcomeReadiness ? { dispatchReady: outcomeReadiness.ready, dispatchCanSpawn: outcomeReadiness.beforeSpawn,
+              dispatchEnsure: outcomeReadiness.ensure, ...(outcomeReadiness.invocation ? { dispatchInvocation: outcomeReadiness.invocation } : {}) } : {}),
+            ...(deps.qaAuthoring ? { restartRuntime: createQaRestartReadiness(deps.qaAuthoring, store) } : {}),
+          } : undefined });
+      };
     }
     const store = createChatQueueStore({ path: deps.path, openDatabase: deps.openDatabase, now: deps.now, pluginVersion: deps.pluginVersion, log: deps.log });
     return (runner) => createChatQueueWorker({ store, claim: deps.claim, runner, isAlive: deps.isAlive, now: deps.now, log: deps.log });

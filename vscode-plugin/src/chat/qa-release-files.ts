@@ -6,7 +6,8 @@ import { isAbsolute, join, relative } from 'node:path';
 import { qaMetadataHash, qaMetadataJson } from './qa-origin-binding.js';
 import { QA_RELEASE_APPROVAL, QA_RELEASE_CANDIDATE, qaReleasePath, readQaReleaseCandidate } from './qa-release-catalog.js';
 import type { QaReleaseCandidate, QaReleaseFile, QaReleaseProof, QaReleaseQualification } from './qa-release-catalog.js';
-import { QA_RELEASE_BUILD } from './qa-release-catalog.js';
+import { QA_RELEASE_BUILD, readQaReleaseTrial } from './qa-release-catalog.js';
+import type { QaReleaseTrial } from './qa-release-catalog.js';
 
 const MAX_FILE = 128 * 1024 * 1024, MAX_TREE = 1024 * 1024 * 1024;
 const unchanged = (a: Awaited<ReturnType<typeof lstat>>, b: Awaited<ReturnType<typeof lstat>>): boolean =>
@@ -160,7 +161,12 @@ export async function createQaReleaseCandidate(roots: { product: string; payload
   proofs: readonly Pick<QaReleaseProof, 'path' | 'kind'>[], qualifications: readonly QaReleaseQualification[]): Promise<QaReleaseCandidate> {
   // Serial and bounded; this does not invoke a model or manufacture approval.
   const sources = await qaReleaseProductSources(roots.product), payload = await qaReleasePayload(roots.payload), evidence = await qaReleaseProofs(roots.evidence, proofs);
-  const candidate = readQaReleaseCandidate({ version: 1, buildId: QA_RELEASE_BUILD, sources, payload, proofs: evidence, qualifications,
+  const candidate = readQaReleaseCandidate({ version: 1, buildId: QA_RELEASE_BUILD, authorityRepo: await realpath(roots.product), sources, payload, proofs: evidence, qualifications,
     retention: { maxFiles: 512, maxBytes: 1073741824, retirement: 'explicit-after-recovery' } });
   if (!candidate) throw Error('Release candidate is invalid'); return candidate;
+}
+export const qaReleaseEvidenceRoot = (candidate: QaReleaseCandidate): string => join(candidate.authorityRepo, '.insrc', 'qa-release-evidence', qaMetadataHash(candidate));
+export async function createQaReleaseTrial(productRoot: string, payloadRoot: string, runtimes: QaReleaseTrial['runtimes']): Promise<QaReleaseTrial> {
+  const trial = readQaReleaseTrial({ version: 1, kind: 'candidate-trial', sources: await qaReleaseProductSources(productRoot), payload: await qaReleasePayload(payloadRoot), runtimes });
+  if (!trial) throw Error('Candidate trial is invalid'); return trial;
 }

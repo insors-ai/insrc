@@ -670,6 +670,11 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			);
 		},
 
+		'workflow.releaseApproval': async (params) => {
+			const { handleQaReleaseApproval } = await import('./qa-release-approval.js');
+			return handleQaReleaseApproval(params, [...await registeredRepos()]);
+		},
+
 		// sc3 (ide-artifact-review-panel S004): record the submitted review
 		// comments against their artifact as open-question resolutions, through
 		// the EXISTING recordResolution machinery (k4/lc1 — no parallel store).

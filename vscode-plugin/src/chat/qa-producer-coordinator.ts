@@ -13,10 +13,13 @@ import type { QaSessionCapability } from './qa-session-routing.js';
 import { inspectNativeQaCapability } from './qa-session-routing.js';
 import type { TurnEvent } from './stream-events.js';
 import type { QueuedCliIdentity } from './chat-queue-worker.js';
+import type { QaRuntimeInvocation } from './qa-runtime-preparation.js';
 export interface QaProducerHooks {
   readonly intent: QaProducerIntent;
   readonly originTurnId: string;
   shouldSpawn(turnId?: string): boolean;
+  prepareSpawn?(turnId?: string): Promise<boolean>;
+  runtimeInvocation?(turnId: string): QaRuntimeInvocation | undefined;
   spawn(identity: QueuedCliIdentity): void;
   event(event: TurnEvent): void;
 }
@@ -27,6 +30,8 @@ export interface QaProducerCoordinator {
 export function createQaProducerCoordinator(input: {
   readonly store: SessionQueueStore; readonly token: QaProducerToken; readonly intent: QaProducerIntent;
   readonly capability: QaSessionCapability; readonly originTurnId: string; readonly canSpawn?: ((turnId?: string) => boolean) | undefined; readonly scope?: QaExecutionScope | undefined;
+  readonly prepareSpawn?: ((turnId?: string) => Promise<boolean>) | undefined;
+  readonly runtimeInvocation?: ((turnId: string) => QaRuntimeInvocation | undefined) | undefined;
   readonly observed?: { child: QaNativeChild; candidate: Extract<TurnEvent,{kind:'qa-request-candidate'}>; terminal: Extract<TurnEvent,{kind:'done'}> } | undefined; readonly changed?: (() => void) | undefined;
 }): QaProducerCoordinator {
   const { store, token, originTurnId, capability } = input, producer = store.qaProducer, gates = store.qa;
@@ -36,6 +41,8 @@ export function createQaProducerCoordinator(input: {
   const tickets = new Map<string, string>(), children = new Map<string, QaNativeChild>();
   let flight: Promise<'waiting' | 'pending' | 'cleared' | 'attention'> | undefined;
   const hooks: QaProducerHooks = Object.freeze({ intent, originTurnId,
+    ...(input.prepareSpawn ? { prepareSpawn: input.prepareSpawn } : {}),
+    ...(input.runtimeInvocation ? { runtimeInvocation: input.runtimeInvocation } : {}),
     shouldSpawn(turnId?: string) {
       if (!producer.current(token) || input.canSpawn?.(turnId) === false) return false;
       if (turnId === undefined) return !scope.snapshot().sealed;

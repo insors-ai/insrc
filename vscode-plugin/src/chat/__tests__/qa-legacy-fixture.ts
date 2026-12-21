@@ -6,11 +6,14 @@ import { captureQaGenerationScope, readQaGenerationScope } from '../qa-generatio
 import { queuePathOf } from '../chat-queue-identity.js';
 import { createChatQueueStore } from '../chat-queue-store.js';
 import type { SqliteDatabase } from '../chat-queue-store.js';
-export function legacySnapshotFixture(sessionId = 's') {
+import { readQaCandidateDomain } from '../qa-candidate-domain.js';
+import type { QaCandidateDomain } from '../qa-candidate-domain.js';
+export function legacySnapshotFixture(sessionId = 's', domain?: QaCandidateDomain) {
   if (!/^[a-z]+$/.test(sessionId)) throw Error('Unsafe fixture session id');
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'qa-legacy-snapshot-')));
-  const input = { insrcHome: join(root, 'home'), workspaceRoot: join(root, 'workspace'), globalStorageRoot: join(root, 'profile') };
-  for (const p of Object.values(input)) mkdirSync(p);
+  const candidate = domain ? readQaCandidateDomain(domain) : undefined;
+  const root = candidate?.root ?? realpathSync(mkdtempSync(join(tmpdir(), 'qa-legacy-snapshot-')));
+  const input = { insrcHome: candidate?.insrcHome ?? join(root, 'home'), workspaceRoot: candidate?.workspaceRoot ?? join(root, 'workspace'), globalStorageRoot: candidate?.globalStorageRoot ?? join(root, 'profile') };
+  if (!candidate) for (const p of Object.values(input)) mkdirSync(p);
   const scope = captureQaGenerationScope(input), identity = readQaGenerationScope(scope), queue = queuePathOf(input.insrcHome, identity.repoKey);
   mkdirSync(join(input.insrcHome, 'chat-queue'));
   const attachments = join(input.insrcHome, 'chat-attachments', sessionId); mkdirSync(attachments, { recursive: true });

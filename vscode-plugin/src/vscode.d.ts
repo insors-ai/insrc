@@ -311,6 +311,7 @@ declare module 'vscode' {
   }
 
   export interface ExtensionContext {
+    readonly extensionMode: number;
     readonly extensionUri: Uri;
     readonly globalStorageUri: Uri;
     readonly subscriptions: { dispose(): unknown }[];
@@ -323,4 +324,5 @@ declare module 'vscode' {
     /** This extension's own descriptor (carries `packageJSON.version`). */
     readonly extension: Extension;
   }
+  export const version: string;
 }

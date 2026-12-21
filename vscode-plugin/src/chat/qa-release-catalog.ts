@@ -3,10 +3,14 @@
  * binding. Parsing this catalog alone cannot enable authoring. */
 import type { QaInstalledTuple } from './qa-authoring-readiness.js';
 import { qaMetadataHash, qaMetadataJson } from './qa-origin-binding.js';
+import { QA_ROLLOUT_BUILD_ID } from '../../../src/shared/qa-release-approval.js';
+import type { QaReleaseApprovalBinding } from '../../../src/shared/qa-release-approval.js';
+export type { QaCurrentReleaseApproval } from '../../../src/shared/qa-release-approval.js';
+import type { QaCurrentReleaseApproval } from '../../../src/shared/qa-release-approval.js';
 
 export const QA_RELEASE_CANDIDATE = 'qa-release/candidate.json';
 export const QA_RELEASE_APPROVAL = 'qa-release/approval.json';
-export const QA_RELEASE_BUILD = 'BUILD-04c4bdff636fc8b9-s1';
+export const QA_RELEASE_BUILD = QA_ROLLOUT_BUILD_ID;
 export const QA_PROOF_KINDS = ['native-preservation', 'native-concurrency', 'browser-ux', 'performance', 'cli', 'installed-vsix', 'source-review'] as const;
 export type QaProofKind = typeof QA_PROOF_KINDS[number];
 export interface QaReleaseFile { readonly path: string; readonly bytes: number; readonly sha256: string }
@@ -17,9 +21,19 @@ export interface QaReleaseQualification {
   readonly environment: QaReleaseEnvironment;
   readonly proofPaths: readonly string[];
 }
+/** A preapproval test input, never a release catalog or a passing qualification.
+ * It lives outside the application payload and requires native trial authority. */
+export interface QaReleaseTrial {
+  readonly version: 1; readonly kind: 'candidate-trial';
+  readonly sources: readonly QaReleaseFile[]; readonly payload: readonly QaReleaseFile[];
+  readonly runtimes: readonly { readonly tuple: QaInstalledTuple; readonly environment: QaReleaseEnvironment }[];
+}
 export interface QaReleaseCandidate {
   readonly version: 1;
   readonly buildId: typeof QA_RELEASE_BUILD;
+  /** Canonical registered source authority whose current approved BUILD is read
+   * through daemon IPC. This is part of the approved candidate, never a setting. */
+  readonly authorityRepo: string;
   readonly sources: readonly QaReleaseFile[];
   readonly payload: readonly QaReleaseFile[];
   readonly proofs: readonly QaReleaseProof[];
@@ -27,17 +41,10 @@ export interface QaReleaseCandidate {
   /** Evidence cannot be pruned automatically while installation/recovery is unresolved. */
   readonly retention: { readonly maxFiles: 512; readonly maxBytes: 1073741824; readonly retirement: 'explicit-after-recovery' };
 }
-export interface QaReleaseApproval {
-  readonly version: 1;
-  readonly buildId: typeof QA_RELEASE_BUILD;
-  readonly revision: number;
-  readonly contentHash: string;
-  readonly candidateHash: string;
-}
+export interface QaReleaseApproval extends QaReleaseApprovalBinding {}
 /** Native lifecycle read, not a serialized catalog field or approval boolean.
  * T13 owns the only production construction and checks lifecycle integrity,
  * current revision/approval and the BUILD's exact candidate binding via IPC. */
-export interface QaCurrentReleaseApproval extends QaReleaseApproval { readonly integrity: true; readonly status: 'approved' | 'completed' }
 const digest = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const text = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 4096 && !/[\x00-\x1f]/.test(v);
 export const qaReleasePath = (v: unknown): v is string => text(v) && v.length <= 512 && !v.includes('\\') && !v.startsWith('/') &&
@@ -63,11 +70,23 @@ function tuple(v: unknown): v is QaInstalledTuple {
   return digest(v['artifactHashes']['launcher']) && digest(v['artifactHashes']['executable']);
 }
 function bounded(v: unknown): unknown { return JSON.parse(qaMetadataJson(v)); }
+export function readQaReleaseTrial(value: unknown): QaReleaseTrial | undefined {
+  try {
+    const v = bounded(value);
+    if (!keys(v, 'version,kind,sources,payload,runtimes') || v['version'] !== 1 || v['kind'] !== 'candidate-trial' ||
+        !files(v['sources']) || !files(v['payload']) || !Array.isArray(v['runtimes']) || !v['runtimes'].length || v['runtimes'].length > 64 ||
+        v['payload'].some(f => [QA_RELEASE_CANDIDATE, QA_RELEASE_APPROVAL].includes(f.path))) return undefined;
+    for (const r of v['runtimes']) if (!keys(r, 'tuple,environment') || !tuple(r['tuple']) ||
+      !keys(r['environment'], 'platform,arch,node,vscode') || !Object.values(r['environment']).every(text)) return undefined;
+    return v as unknown as QaReleaseTrial;
+  } catch { return undefined; }
+}
 /** Deep copy into closed, bounded data. Unknown fields and unsorted/duplicate paths fail closed. */
 export function readQaReleaseCandidate(value: unknown): QaReleaseCandidate | undefined {
   try {
     const v = bounded(value);
-    if (!keys(v, 'version,buildId,sources,payload,proofs,qualifications,retention') || v['version'] !== 1 || v['buildId'] !== QA_RELEASE_BUILD ||
+    if (!keys(v, 'version,buildId,authorityRepo,sources,payload,proofs,qualifications,retention') || v['version'] !== 1 || v['buildId'] !== QA_RELEASE_BUILD ||
+        !text(v['authorityRepo']) || !v['authorityRepo'].startsWith('/') || v['authorityRepo'].split('/').some(p => p === '.' || p === '..') ||
         !files(v['sources']) || !files(v['payload']) || !files(v['proofs'], true) ||
         !keys(v['retention'], 'maxFiles,maxBytes,retirement') || v['retention']['maxFiles'] !== 512 || v['retention']['maxBytes'] !== 1073741824 ||
         v['retention']['retirement'] !== 'explicit-after-recovery' ||

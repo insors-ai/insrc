@@ -16,6 +16,7 @@ import { qaNativeChildReceipt, stopQaNativeChild } from './qa-native-child.js';
 import type { QaNativeChild } from './qa-native-child.js';
 import type { QaExecutionScope } from './qa-execution-scope.js';
 import { readQaProcessProof } from './qa-execution-scope.js';
+import type { QaRuntimeInvocation } from './qa-runtime-preparation.js';
 export interface QaDispatcher {
   pump(): Promise<void>;
   liveSessionIds(): ReadonlySet<string>;
@@ -32,6 +33,8 @@ export function createQaDispatcher(deps: {
    * not gate saved projection or change an immutable answer/permission decision. */
   readonly runtimeReady?: ((token: QaDispatchToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
   readonly runtimeCanSpawn?: ((token: QaDispatchToken, intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
+  readonly runtimeEnsure?: ((token: QaDispatchToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
+  readonly runtimeInvocation?: ((token: QaDispatchToken, intent: QaProducerIntent, turnId: string) => QaRuntimeInvocation | undefined) | undefined;
 }): QaDispatcher {
   const { store, capability, runner } = deps, ledger = store.qaDispatch!, outcomes = store.qaOutcomes!;
   interface Actor {
@@ -65,6 +68,8 @@ export function createQaDispatcher(deps: {
     const { token, binding } = actor.reservation;
     const intent = Object.freeze({ ...binding.intent, resumeSessionId: binding.nativeSessionId, runConfig: Object.freeze({ ...binding.intent.runConfig }) });
     return Object.freeze({ originTurnId: token.turnId, intent,
+      ...(deps.runtimeEnsure ? { prepareSpawn: async () => !disposed && !actor.fatal && ledger.canSpawn(token) && await deps.runtimeEnsure!(token, intent) } : {}),
+      ...(deps.runtimeInvocation ? { runtimeInvocation: (turnId: string) => deps.runtimeInvocation!(token, intent, turnId) } : {}),
       shouldSpawn(turnId?: string) {
         if (disposed || actor.fatal || actor.outcome || !ledger.canSpawn(token) || deps.runtimeCanSpawn?.(token, intent, turnId) === false) return false;
         if (turnId === undefined) return !actor.scope.snapshot().sealed;

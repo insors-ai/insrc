@@ -9,8 +9,9 @@ import { installQaImportedExecutionGuards } from '../qa-import-guards.js';
 import { prepareQaAttachmentAliases } from '../qa-attachment-aliases.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { readQaCreatedGeneration } from '../qa-generation-ownership.js';
-export async function qaOfflineFixture(){
-  const f=legacySnapshotFixture();
+import type { QaCandidateDomain } from '../qa-candidate-domain.js';
+export async function qaOfflineFixture(domain?:QaCandidateDomain){
+  const f=legacySnapshotFixture('s',domain);
   // Construct an offline source, rather than fabricating absent observations for
   // the deliberately uncertain/live source used by the preservation tests.
   const row=JSON.parse(readFileSync(f.rows,'utf8'));row.at='2026-12-07T00:00:00.000Z';

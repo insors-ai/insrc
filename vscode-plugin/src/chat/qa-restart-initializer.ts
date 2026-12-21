@@ -5,9 +5,12 @@ import type { QaRestartPermit, QaFreshBinding } from './qa-restart-binding.js';
 import { readQaRestartPermit, registerQaRestartChild, completeQaRestartBinding } from './qa-restart-binding.js';
 import type { TurnEvent } from './stream-events.js';
 import { qaNativeChildStatus, stopQaNativeChild } from './qa-native-child.js';
+import type { QaRuntimeInvocation } from './qa-runtime-preparation.js';
 export interface QaRestartRuntimeGate {
   ready(permit: QaRestartPermit): Promise<boolean>;
+  ensure?(permit: QaRestartPermit): Promise<boolean>;
   beforeSpawn(permit: QaRestartPermit, turnId: string): boolean;
+  invocation?(permit: QaRestartPermit, turnId: string): QaRuntimeInvocation | undefined;
 }
 
 export async function initializeQaRestart(providers: ProviderRegistry, permit: QaRestartPermit, runtime?: QaRestartRuntimeGate): Promise<QaFreshBinding> {
@@ -20,7 +23,10 @@ export async function initializeQaRestart(providers: ProviderRegistry, permit: Q
       permissionMode: grant.intent.permissionMode, ...grant.intent.runConfig,
       prompt: 'Initialize a fresh empty conversation context. Do not inspect files, execute tools, change anything, or ask questions. Reply READY.',
       qa: { version: 1, originTurnId: grant.turnId, stdin: true },
-    }, { sessionId: grant.sessionId, shouldSpawn: turnId => grant.current() && turnId === grant.turnId &&
+    }, { sessionId: grant.sessionId,
+      ...(runtime ? { prepareSpawn: async () => grant.current() && await (runtime.ensure?.(permit) ?? runtime.ready(permit)) } : {}),
+      ...(runtime?.invocation ? { runtimeInvocation: (turnId: string) => runtime.invocation!(permit, turnId) } : {}),
+      shouldSpawn: turnId => grant.current() && turnId === grant.turnId &&
       (runtime?.beforeSpawn(permit, turnId) ?? true) && permit.shouldSpawn(), onSpawn(child) {
       if (process || !child.qaChild) throw Error('Fresh initialization has no independent native child');
       process = child; registerQaRestartChild(permit, child.qaChild);

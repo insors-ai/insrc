@@ -110,6 +110,8 @@ export interface TurnSink {
    * continuation whose delivery was already recorded as failed can never execute later.
    */
   shouldSpawn?(turnId?: string): boolean;
+  prepareSpawn?(turnId?: string): Promise<boolean>;
+  runtimeInvocation?(turnId: string): import('./qa-runtime-preparation.js').QaRuntimeInvocation | undefined;
   /** Every CLI process the turn starts, as it starts (Story S001: the queue's lease records it). */
   onSpawn?(cli: SpawnedCli): void;
   /** Resolves once the chat can take this event's row; false when `signal` aborted first. */
@@ -535,6 +537,8 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
         }
         // Superseded, closed or stopped while beforeRun ran: start nothing (the lease is released).
         if (setup.signal.aborted || !isCurrent(myGen)) return;
+        if (sink.prepareSpawn && !await sink.prepareSpawn()) return;
+        if (setup.signal.aborted || !isCurrent(myGen)) return;
         // MR3: a cancelled continuation (delivery already recorded failed) never reaches the CLI.
         if (sink.shouldSpawn !== undefined && !sink.shouldSpawn()) return;
         // Hold the iterator explicitly so a stop or detach can .return() it. A return() made while
@@ -547,6 +551,9 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
           // Routing/configuration can await IPC before spawning. Stop, detach or supersession
           // during that await must still prevent a child from launching afterwards.
           shouldSpawn: turnId => isCurrent(myGen) && chainEpoch === spawnEpoch && (sink.shouldSpawn?.(turnId) ?? true),
+          ...(sink.prepareSpawn ? { prepareSpawn: async (turnId: string) => isCurrent(myGen) && chainEpoch === spawnEpoch &&
+            await sink.prepareSpawn!(turnId) && isCurrent(myGen) && chainEpoch === spawnEpoch } : {}),
+          ...(sink.runtimeInvocation ? { runtimeInvocation: (turnId: string) => isCurrent(myGen) && chainEpoch === spawnEpoch ? sink.runtimeInvocation!(turnId) : undefined } : {}),
         })[Symbol.asyncIterator]();
         iterator = it;
         activeIterator = it;

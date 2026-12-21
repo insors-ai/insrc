@@ -311,6 +311,7 @@ export const RPC_AUDIT: Readonly<Record<string, AuditEntry>> = {
 	'workflow.correctionPresentable': { kind: 'read-only', evidence: 'workflow-correct.ts\'s handleWorkflowCorrectionPresentable only reads candidate artifact heads (gates.ts\'s hashMismatchedArtifact) to report which names have a real hash-mismatch; writes nothing' },
 	'workflow.delivery': { kind: 'read-only', evidence: 'delivery/handlers.ts one snapshot read, never writes (handler-runtime.ts:527)' },
 	'workflow.deliveryEvidence': { kind: 'read-only', evidence: 'delivery/handlers.ts one record read (handler-runtime.ts:536)' },
+	'workflow.releaseApproval': { kind: 'read-only', evidence: 'qa-release-approval.ts verifies registered source BUILD head/history and candidate binding; no approval operation' },
 	'workflow.pending': { kind: 'read-only', evidence: 'pending.ts one bounded readdir of .insrc/artifacts, read-only (handler-runtime.ts:503)' },
 	'workflow.resolveComment': { kind: 'modifying', repoParam: 'repo', pathParams: [], evidence: 'resolve-comment.ts:134-165 records resolutions in the artifact JSON found by artifactJsonPath(repoPath, artifactId); repo falls back to INSRC_REPO' },
 	'workflow.resolveFinding': { kind: 'read-only', evidence: 'Unavailable review boundary throws before repository lookup or any review work' },

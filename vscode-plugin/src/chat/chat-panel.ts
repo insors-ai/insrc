@@ -3800,6 +3800,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const releaseWriter = (): void => { if (rt.writer === writer) rt.writer = undefined; };
     const sink: TurnSink = {
       ...(q?.producer ? { waitOnly: true } : {}),
+      ...(q?.producer?.prepareSpawn ? { prepareSpawn: (turnId?: string) => mayExecuteImported(s.id) ? q.producer!.prepareSpawn!(turnId) : Promise.resolve(false) } : {}),
+      ...(q?.producer?.runtimeInvocation ? { runtimeInvocation: (turnId: string) => mayExecuteImported(s.id) ? q.producer!.runtimeInvocation!(turnId) : undefined } : {}),
       // MR3: checked by the lifecycle immediately before the CLI spawns; false ends the turn without spawning
       ...((opts?.shouldSpawn || q?.producer || deps.importAdmission) ? { shouldSpawn: (turnId?: string) => mayExecuteImported(s.id) && (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
       onSpawn: (cli) => {
@@ -4720,6 +4722,16 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {
+    qaIntent(message) {
+      if (disposed || !mayExecuteImported(message.sessionId)) return undefined;
+      const s = runtimes.get(message.sessionId)?.session ?? deps.store.get(message.sessionId);
+      if (!s || s.provider !== 'claude' && s.provider !== 'codex' && s.provider !== 'vibe' ||
+          !runCatalogReady && (s.model || s.effort)) return undefined;
+      const config = reconcileSessionConfig(s);
+      return { provider: s.provider, cwd: deps.cwd(), permissionMode: modeOf(s),
+        runConfig: { ...(config.model ? { model: config.model } : {}), ...(config.effort ? { effort: config.effort } : {}) },
+        ...(mayRestoreImported(s.id) && s.nativeSessionId ? { resumeSessionId: s.nativeSessionId } : {}) };
+    },
     initializeQaRestart: (permit, runtime) => {
       const grant = readQaRestartPermit(permit);
       if (!grant || !mayExecuteImported(grant.sessionId)) return Promise.reject(Error('Imported execution is held'));

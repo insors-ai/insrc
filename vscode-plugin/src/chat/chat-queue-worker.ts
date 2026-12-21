@@ -62,6 +62,8 @@ export interface QueuedCliIdentity {
 
 /** Runs one acknowledged message in this window (the chat host's runQueued, HLD sc3). */
 export interface QueuedTurnRunner {
+  /** Read the same native session/configuration used to construct its request. */
+  qaIntent?(message: QueuedMessage): QaProducerIntent | undefined;
   initializeQaRestart?(permit: QaRestartPermit, runtime?: import('./qa-restart-initializer.js').QaRestartRuntimeGate): Promise<QaFreshBinding>;
   /**
    * Story S002 (AMD-8): `onWaiting` is called when the message's first approval or selection card
@@ -167,11 +169,16 @@ export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store
   readonly qaProducer?: ((message: QueuedMessage) => string | undefined) | undefined;
   /** Private staged admission seam. Production setup leaves this absent until qualification. */
   readonly qaAdmission?: { readonly intent: (message: QueuedMessage) => QaProducerIntent | undefined; readonly capability: QaSessionCapability;
+    readonly select?: ((intent: QaProducerIntent, message: QueuedMessage) => Promise<boolean>) | undefined;
+    readonly ensure?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
+    readonly invocation?: ((token: QaProducerToken, intent: QaProducerIntent, turnId: string) => import('./qa-runtime-preparation.js').QaRuntimeInvocation | undefined) | undefined;
     /** Host readiness affects only new producers, never restoration/recovery. */
     readonly ready?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
     readonly canSpawn?: ((token: QaProducerToken, intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
     readonly dispatchReady?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent) => Promise<boolean>) | undefined;
     readonly dispatchCanSpawn?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
+    readonly dispatchEnsure?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent) => Promise<boolean>) | undefined;
+    readonly dispatchInvocation?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent, turnId: string) => import('./qa-runtime-preparation.js').QaRuntimeInvocation | undefined) | undefined;
     readonly restartRuntime?: import('./qa-restart-initializer.js').QaRestartRuntimeGate | undefined;
   } | undefined;
 }
@@ -551,6 +558,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   }
   const active = new Map<string, LocalRun>();
   const recovered = new Map<string, { readonly token: LeaseToken; readonly child: QueuedCliIdentity }>();
+  let selecting: number | undefined;
   let disposed = false;
   let poll: unknown;
   let lastBeat = Number.NEGATIVE_INFINITY;
@@ -558,6 +566,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
 
   const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner,
     authoringReady: deps.qaAdmission.ready, runtimeReady: deps.qaAdmission.dispatchReady, runtimeCanSpawn: deps.qaAdmission.dispatchCanSpawn,
+    runtimeEnsure: deps.qaAdmission.dispatchEnsure, runtimeInvocation: deps.qaAdmission.dispatchInvocation,
     changed: () => schedule(0) }) : undefined;
   const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
   const migrationPreparer = store.qaMigration && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
@@ -615,7 +624,10 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
     active.set(token.sessionId, run);
     const isCurrent = () => !disposed && active.get(token.sessionId) === run;
     try {
-      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId, changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); }, canSpawn: turnId => deps.qaAdmission?.canSpawn?.(token, intent, turnId) ?? true });
+      if (intent && deps.qaAdmission) run.producer = createQaProducerCoordinator({ store, token, intent, capability: deps.qaAdmission.capability, originTurnId: message.turnId,
+        prepareSpawn: deps.qaAdmission.ensure ? () => deps.qaAdmission!.ensure!(token, intent) : undefined,
+        runtimeInvocation: deps.qaAdmission.invocation ? turnId => deps.qaAdmission!.invocation!(token, intent, turnId) : undefined,
+        changed: () => { if (run.producerState === 'attention') run.producerState = undefined; schedule(0); }, canSpawn: turnId => deps.qaAdmission?.canSpawn?.(token, intent, turnId) ?? true });
       if (intent && deps.qaAdmission?.ready && !await deps.qaAdmission.ready(token, intent)) {
         store.qaProducer?.attention(token, 'authoring-unavailable');
         throw Error('New Q&A authoring is unavailable; saved questions and recovery remain available.');
@@ -721,7 +733,26 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
         catch (err) { log?.warn(`[chat-queue] recovery of message ${lease.seq} will retry: ${errText(err)}`); }
       }
       for (let head = store.head(claim.windowKey, at); head !== undefined; head = store.head(claim.windowKey, at)) {
+        if (selecting !== undefined) break;
         const intent = deps.qaAdmission ? readQaProducerIntent(deps.qaAdmission.intent(head)) : undefined;
+        if (intent && deps.qaAdmission?.select) {
+          const selected = head, rowStamp = JSON.stringify(selected), intentStamp = qaMetadataHash(intent), select = deps.qaAdmission.select;
+          selecting = selected.seq;
+          // No transaction/producer lease is held during support probing. The
+          // regular tick keeps presence/active leases alive and renders outbox.
+          void (async () => {
+            let supported = false; try { supported = await select(intent, selected); } catch { /* unsupported stays ordinary */ }
+            if (disposed) return;
+            const actual = store.head(claim.windowKey, now());
+            if (!actual || actual.seq !== selected.seq || JSON.stringify(actual) !== rowStamp) return;
+            const latest = deps.qaAdmission ? readQaProducerIntent(deps.qaAdmission.intent(actual)) : undefined;
+            if (!latest || qaMetadataHash(latest) !== intentStamp) return;
+            const token = store.acknowledge(actual.seq, claim, supported ? intentStamp : deps.qaProducer?.(actual));
+            if (token) void runMessage({ ...actual, state: 'processing' }, token, supported ? latest : undefined);
+          })().catch(() => { log?.warn('[chat-queue] Selection changed while preparing; the queued message is retained.'); })
+            .finally(() => { selecting = undefined; schedule(0); });
+          break;
+        }
         const token = store.acknowledge(head.seq, claim, intent ? qaMetadataHash(intent) : deps.qaProducer?.(head));
         if (token === undefined) break;
         void runMessage({ ...head, state: 'processing' }, token, intent);

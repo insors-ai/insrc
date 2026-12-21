@@ -35,6 +35,8 @@
  *           event line — the adapter synthesizes `done` when the process exits 0.
  */
 import { captureQaNativeChild } from './qa-native-child.js';
+import { takeQaRuntimeInvocation } from './qa-runtime-preparation.js';
+import type { QaRuntimeInvocation } from './qa-runtime-preparation.js';
 import type { QaNativeChild } from './qa-native-child.js';
 import { onUtf8Data } from '../../../src/shared/utf8-stream.js';
 import { spawn as nodeChildSpawn, execFileSync } from 'node:child_process';
@@ -225,6 +227,9 @@ export interface RunOptions {
    * pre-run check alone cannot stop a timed-out continuation from launching.
    */
   readonly shouldSpawn?: ((turnId?: string) => boolean) | undefined;
+  readonly prepareSpawn?: ((turnId: string) => Promise<boolean>) | undefined;
+  /** Native opaque one-use runtime grant; never a renderer command override. */
+  readonly runtimeInvocation?: ((turnId: string) => QaRuntimeInvocation | undefined) | undefined;
   /**
    * The chat session the turn belongs to. With AdapterDeps.sessionOutput, the turn's output is
    * kept in that session's file. Pass it only while holding the session's lease.
@@ -1557,7 +1562,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     // MR3-R2: recheck cancellation immediately before the actual spawn; a timed-out continuation
     // whose delivery-failed was already recorded must not launch a child. The begun output segment
     // is closed again so no orphaned turn file remains.
-    if (opts?.shouldSpawn !== undefined && !opts.shouldSpawn(turnId)) {
+    if (opts?.prepareSpawn !== undefined && !await opts.prepareSpawn(turnId) ||
+        opts?.shouldSpawn !== undefined && !opts.shouldSpawn(turnId)) {
       if (segment !== undefined && sessionOutput !== undefined && sessionId !== undefined) {
         void sessionOutput.endTurn(sessionId, turnId, { code: null, signal: null }).catch(() => {});
       }
@@ -1600,13 +1606,24 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     const isCodexQaStdin = mapper.id === 'codex' && effectiveReq.qa?.stdin === true;
     let proc: SpawnedProcess;
     try {
-      proc = deps.spawn(BINARY[mapper.id], mapper.buildArgs(effectiveReq, vibeOutputDir), {
+      let command = BINARY[mapper.id], args = mapper.buildArgs(effectiveReq, vibeOutputDir);
+      const mappedEnv = ollama !== undefined ? ollamaClaudeEnv(process.env, ollama.host) : mapper.envFor?.(effectiveReq);
+      let env = mappedEnv;
+      if (opts?.runtimeInvocation) {
+        if (mapper.id !== 'claude' && mapper.id !== 'codex' && mapper.id !== 'vibe') throw Error('Unsupported qualified runtime provider');
+        if (effectiveReq.permissionMode === undefined) throw Error('Qualified runtime requires explicit native permission intent');
+        const grant = opts.runtimeInvocation(turnId), invocation = grant ? takeQaRuntimeInvocation(grant, turnId, {
+          provider: mapper.id, cwd: effectiveReq.cwd, permissionMode: effectiveReq.permissionMode,
+          runConfig: { ...(effectiveReq.model ? { model: effectiveReq.model } : {}), ...(effectiveReq.effort ? { effort: effectiveReq.effort } : {}) },
+        }) : undefined;
+        if (!invocation) throw Error('Qualified runtime changed before execution; recovery is retained');
+        command = invocation.command; args = [...invocation.argsPrefix, ...args]; env = { ...mappedEnv, ...invocation.env };
+      }
+      proc = deps.spawn(command, args, {
         cwd: effectiveReq.cwd,
         ...(output !== undefined ? { output } : {}),
         ...(mapper.inputIsPrompt === true && !isCodexQaStdin ? { closeInput: true } : {}),
-        ...(ollama !== undefined
-          ? { env: ollamaClaudeEnv(process.env, ollama.host) }
-          : mapper.envFor !== undefined ? (() => { const env = mapper.envFor!(effectiveReq); return env !== undefined ? { env } : {}; })() : {}),
+        ...(env !== undefined ? { env } : {}),
       });
       if (isVibeDirectSpawn) {
         vibeDispatchState = 'possibly-sent';

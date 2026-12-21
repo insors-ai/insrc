@@ -75,6 +75,10 @@ import * as nodeFs from 'node:fs';
 import { createChatLocks } from './chat/chat-lock.js';
 import { createFileSessionLocks, defaultIsAlive, defaultProcessStartTime } from './chat/session-lock.js';
 import { QA_AUTHORING_DISABLED } from './chat/qa-authoring-readiness.js';
+import type { QaAuthoringPolicy } from './chat/qa-authoring-readiness.js';
+import type { QaSessionCapability } from './chat/qa-session-routing.js';
+import { openQaInstalledPolicy } from './chat/qa-release-policy.js';
+import type { QaReleasePolicyController } from './chat/qa-release-policy.js';
 import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentityOf, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
 import { captureQaGenerationScope } from './chat/qa-generation-paths.js';
 import { selectQaHostGeneration, readQaVerifiedGeneration, resolveQaPublishedAttachment } from './chat/qa-generation-selection.js';
@@ -128,6 +132,7 @@ const LAST_SEEN_PLUGIN_VERSION_KEY = 'insrc.daemonSelfUpdate.lastSeenPluginVersi
 /** Session output files untouched this long, of sessions no longer in the store, are swept at start. */
 /** Deactivation awaits accepted scratchpad receipts/edits before host shutdown. */
 let closeScratchEditor: (() => Promise<void>) | undefined;
+const qaReleaseControllers = new Set<QaReleasePolicyController>();
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
@@ -674,11 +679,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // Each chat session's CLI output goes to ONE rolling file under ~/.insrc/chat-output (turns
     // are segments in it), so nothing is lost when a turn runs long or the window reloads. A
     // session's files can be reclaimed when the eviction hook establishes ownership.
+    let chatQaCapability: QaSessionCapability | undefined;
+    let chatAuthoringPolicy: QaAuthoringPolicy = QA_AUTHORING_DISABLED;
     const chatQueue = chatSelection.kind === 'recovery' ? undefined : createQueueFactory({
       generation: selectedGeneration,
       mode: 'session-leases',
       ...((selectedPaths || chatSelection.kind === 'legacy' && chatSelection.qa) ? { qa: {} } : {}),
-      qaAuthoring: QA_AUTHORING_DISABLED,
+      get qaAuthoring() { return chatAuthoringPolicy; },
+      qaCapability: () => chatQaCapability,
       storageRegistration: createQaStorageRegistration({ insrcHome: PATHS.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context.globalStorageUri.fsPath, generation: selectedGeneration }),
       path: selectedPaths?.queuePath ?? queuePathOf(PATHS.insrc, chatRepoKey),
       openDatabase: (p) => {
@@ -857,6 +865,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     };
     // Write target first (wins duplicates), then the private fallback, then legacy global.
     const chatStore = createMergedChatSessionStore(noteIds(writeStore), createMergedChatSessionStore(noteIds(fallbackChatStore), legacyChatStore));
+    chatQaCapability = chatStore.qa;
+    const qaRelease = await openQaInstalledPolicy({ extensionRoot: context.extensionPath,
+      extensionMode: context.extensionMode, vscodeVersion: vscode.version, generation: chatGeneration,
+      readApproval: request => rpc('workflow.releaseApproval', request, undefined, { timeoutMs: 4000, closeAware: true }),
+    });
+    chatAuthoringPolicy = qaRelease.policy;
+    qaReleaseControllers.add(qaRelease);
+    context.subscriptions.push({ dispose() { qaRelease.dispose(); } });
     // Backfill the registry with heads the project-side stores ALREADY hold (written before the
     // registry existed, or whose append failed before a restart): they must be protected too.
     for (const c of localChatStore.list()) knownChatIds.note(c.id);
@@ -1381,6 +1397,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 /** Ordinary subscriptions are auto-disposed; accepted scratchpad recovery work
  * must finish while the extension host is still alive. */
 export async function deactivate(): Promise<void> {
+  const controllers = [...qaReleaseControllers]; qaReleaseControllers.clear();
+  for (const controller of controllers) controller.dispose();
+  for (const controller of controllers) await controller.settled();
   const close = closeScratchEditor; closeScratchEditor = undefined;
   await close?.();
 }

@@ -1055,7 +1055,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // A session that grew past the limit in memory and is fully saved: from here its older rows are read from the file.
       const reread = openSegmentedLog({ fs: rawFs, path: p.rows, read: (offset, length) => fs.readBytes(p.rows, offset, length) });
       if (reread.scan.rows === s.transcript.length && reread.scan.bytes === (rowsStatAfter?.size ?? -1)) {
-        if (isReleased(s.transcript)) reread.log.release();
+        if (isReleased(s.transcript)) releaseRows(reread.log.rows);
         s.transcript = reread.log.rows;
         reread.log.onPressure = () => pressureSave(s);
         tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });

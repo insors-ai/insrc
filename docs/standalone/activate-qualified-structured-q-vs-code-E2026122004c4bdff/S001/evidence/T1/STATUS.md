@@ -24,3 +24,7 @@ T1 remains incomplete; T2 has not started. No production install, storage migrat
 ## Resumed after user merge — 2026-12-21
 
 User completed the merge independently as `d81389cb8`; upstream `99b9de227` is incorporated and the installer overlap is resolved. The earlier isolated merge `5405621df` itself is not an ancestor; its lock/renderer/turn-lifecycle resolutions match the current merged commit exactly. Extension and session persistence have later changes, so isolated test results remain historical. Current-source T1 validation is now required. No unrelated working edits were modified on resumption. See `MERGE-RESUMED.json`.
+
+## Accepted post-merge preservation baseline — 2026-12-21
+
+User explicitly accepted the current merged checkout as the new preservation baseline. `PRESERVATION-BASELINE-20261221.json` is the controlling preservation snapshot from that handoff; `PRESERVATION-CHECK-20261221.json` verifies every captured dirty file remained byte-identical across the already-up-to-date upstream merge check. This does not retroactively certify the original655-file snapshot: its drift and the first failed verdict remain historical and unverified. No reset, stash, source overwrite or configuration change occurred. T1 must still pass registered validation before T2.

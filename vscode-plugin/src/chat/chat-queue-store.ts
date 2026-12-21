@@ -1,3 +1,6 @@
+import { createQaMigrationRecovery } from './qa-migration-recovery.js';
+import type { QaMigrationRecovery } from './qa-migration-recovery.js';
+import type { QaOwnedGeneration } from './qa-generation-ownership.js';
 import { createQaTransferLedger, qaMessageClaimKey } from './qa-transfer-ledger.js';
 import { createQaSourceRecovery } from './qa-source-recovery.js';
 import type { QaSourceRecoveryPort } from './qa-source-recovery.js';
@@ -261,6 +264,7 @@ export interface SessionQueueStore extends Omit<ChatQueueStore, 'head' | 'acknow
   readonly qaControls?: QaQueueControlPort | undefined;
   readonly qaDispatch?: QaDispatchLedger | undefined;
   readonly qaTransfers?: QaTransferLedger | undefined;
+  readonly qaMigration?: QaMigrationRecovery | undefined;
   readonly qaProducer?: QaProducerLedger | undefined;
   readonly qaRecovery?: QaRecoveryLedger | undefined;
   readonly qaDiscard?: QaProducerDiscardPort | undefined;
@@ -302,6 +306,7 @@ export interface ChatQueueStoreDeps {
 }
 
 export interface SessionQueueStoreDeps extends ChatQueueStoreDeps {
+  readonly generation?: QaOwnedGeneration | undefined;
   readonly mode: 'session-leases';
   readonly observe?: ((pid: number) => ProcessObservation) | undefined;
   /** Production cutover also backs up the legacy file and fences older SQLite connections. */
@@ -1052,10 +1057,12 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     else db.prepare('DELETE FROM session_leases WHERE session_id=? AND epoch=? AND continuation_key=?').run(token.sessionId, token.epoch, token.continuationKey);
   }) : undefined;
   const qaSourceRecovery = qaControls && qaRecovery && qaDiscard ? createQaSourceRecovery(db, basename(deps.path, '.sqlite'), write, qaControls, qaRecovery, qaDiscard) : undefined;
+  const qaTransfers = qa && sessionConfig?.storageRegistration ? createQaTransferLedger(db, deps.path, basename(deps.path, '.sqlite'), sessionConfig.storageRegistration, now, write) : undefined;
+  const qaMigration = qaTransfers && sessionConfig?.generation?.kind === 'native-verified-chat-generation' ? createQaMigrationRecovery(db, sessionConfig.generation, qaTransfers, write) : undefined;
   const store: SessionQueueStore = {
     ...legacy,
     mode: 'session-leases',
-    ...(qa ? { qa, ...(sessionConfig?.storageRegistration ? { qaTransfers: createQaTransferLedger(db, deps.path, basename(deps.path, '.sqlite'), sessionConfig.storageRegistration, now, write) } : {}), qaDispatch: createQaDispatchLedger(db, basename(deps.path, '.sqlite'), now, write), qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard, qaSourceRecovery } : {}),
+    ...(qa ? { qa, ...(qaTransfers ? { qaTransfers } : {}), ...(qaMigration ? { qaMigration } : {}), qaDispatch: createQaDispatchLedger(db, basename(deps.path, '.sqlite'), now, write), qaProducer: createQaProducerLedger(db, basename(deps.path, '.sqlite'), write), qaControls, qaOutcomes, qaRecovery, qaDiscard, qaSourceRecovery } : {}),
     snapshot(at) {
       db.exec('BEGIN');
       try {

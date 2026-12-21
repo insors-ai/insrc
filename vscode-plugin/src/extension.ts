@@ -1064,6 +1064,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const chatHost = createChatPanelHost({
       qaRepoKey: chatRepoKey,
       importAdmission,
+      recoveryFile: async ({name,bytes}) => {
+        const destination=await vscode.window.showSaveDialog({title:'Export retained chat recovery item',saveLabel:'Export',defaultUri:vscode.Uri.file(join(homedir(),name))});
+        if(!destination)return false;await vscode.workspace.fs.writeFile(destination,bytes);return true;
+      },
       recoveryText: {
         copy: async text => { await vscode.env.clipboard.writeText(text); },
         export: async text => {

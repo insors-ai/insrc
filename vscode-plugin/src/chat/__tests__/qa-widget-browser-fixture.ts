@@ -26,13 +26,13 @@ export const basicRequest:Request={version:1,id:'Questions',title:'Structured qu
  {id:'notes',title:'Notes',prompt:'Optional notes',required:false,type:'text'},
 ]};
 export interface QaBrowserExternal {
- dir: string; repoKey: string; cwd: string; sessionStore: ChatSessionStore; chat: ChatSession; record: QaRecord; port: HostStore;
+ dir: string; repoKey: string; cwd: string; sessionStore: ChatSessionStore; chat: ChatSession; record?: QaRecord; port?: HostStore;
  paths: ReturnType<typeof sessionPaths>; queue: NonNullable<ChatPanelHostDeps['queue']>;
  recoveryText?: ChatPanelHostDeps['recoveryText']; close(): void | Promise<void>;
 }
-export async function qaBrowserFixture(opts:{external?:QaBrowserExternal; persistState?:boolean;request?:Request; enabled?:boolean; legacy?:'selection'|'permission'; store?: (port:QaStore)=>QaStore; native?: {fs?:SessionFilesFs; writeGuard?:()=>boolean; rows?:number; productionGuard?:boolean; history?:number; historicalOutcome?:QaOutcome; draftAnswers?:readonly QaAnswer[]}}={}){
+export async function qaBrowserFixture(opts:{host?:Pick<ChatPanelHostDeps,'importAdmission'|'migrationMaintenance'|'recoveryFile'>;external?:QaBrowserExternal; persistState?:boolean;request?:Request; enabled?:boolean; legacy?:'selection'|'permission'; store?: (port:QaStore)=>QaStore; native?: {fs?:SessionFilesFs; writeGuard?:()=>boolean; rows?:number; productionGuard?:boolean; history?:number; historicalOutcome?:QaOutcome; draftAnswers?:readonly QaAnswer[]}}={}){
  const dir=opts.external?.dir??(opts.native?qaNativeTemp('browser-'):await mkdtemp(join(tmpdir(),'insrc-qa-chrome-')));
- const request=opts.external?.record.request??opts.request??basicRequest,repoKey=opts.external?.repoKey??(opts.native?.productionGuard?dir:'/repo'),dataRoot=opts.native?.productionGuard?projectChatSessionsRoot(dir):join(dir,'sessions');
+ const request=opts.external?.record?.request??opts.request??basicRequest,repoKey=opts.external?.repoKey??(opts.native?.productionGuard?dir:'/repo'),dataRoot=opts.native?.productionGuard?projectChatSessionsRoot(dir):join(dir,'sessions');
  let rootCheck={at:Date.now(),safe:true},gitGuardChecks=0;
  if(opts.native?.productionGuard){assert.equal(spawnSync('git',['init','--quiet',dir],{encoding:'utf8'}).status,0);assert.equal(resolveProjectSessionsRoot(dir,join(dir,'fallback')),dataRoot);}
  const writeGuard=(id:string)=>{
@@ -44,7 +44,7 @@ export async function qaBrowserFixture(opts:{external?:QaBrowserExternal; persis
  const sessionStore=opts.external?.sessionStore??(opts.native?createFileChatSessionStore({root:dataRoot,lockRoot:join(dir,'locks'),repoKey,fs:opts.native.fs??nodeSessionFilesFs,writeGuard}):createInMemoryChatSessionStore());
  let chat=opts.external?.chat??sessionStore.create('codex');if(!opts.external){chat.title='QA fixture';chat.transcript.push({role:'assistant',turnId:'origin',text:'Please answer these questions.',at:'2026-12-07T00:00:00Z'});sessionStore.save(chat);}
  let generation=0,html='',listener:((m:unknown)=>void)|undefined,disposeListener:(()=>void)|undefined,connected=false;
- const identity=opts.external?.record.identity??{repoKey,sessionId:chat.id,originTurnId:'origin',requestId:request.id,requestHash:createHash('sha256').update(QaRequestV1.canonical(request)).digest('hex')};
+ const identity=opts.external?.record?.identity??{repoKey,sessionId:chat.id,originTurnId:'origin',requestId:request.id,requestHash:createHash('sha256').update(QaRequestV1.canonical(request)).digest('hex')};
  const context={identity,currentViewGeneration:()=>generation,owns:()=>true,verifiesProducer:()=>true};
  if(opts.native)for(let i=0;i<(opts.native.history??0);i++){
   const historicRequest=i===0&&opts.native.historicalOutcome?request:{version:1 as const,id:'History',title:'Earlier decision',questions:[{id:'h',title:'Earlier',prompt:'?',required:false,type:'boolean' as const,feedback:'none' as const}]};
@@ -57,7 +57,7 @@ export async function qaBrowserFixture(opts:{external?:QaBrowserExternal; persis
  const proof={originTurnId:'origin',nativeSessionId:'native',terminalObserved:true,processExitVerified:true};
  if(!opts.external)assert.equal((await port.commitHost({kind:'admit',identity,request,proof})).ok,true);
  const activated=opts.external?{ok:true as const,record:opts.external.record}:await port.commitHost({kind:'activate',identity,expectedRevision:0,proof});assert.ok(activated.ok);
- let seededRevision=activated.record.revision;
+ let seededRevision=activated.record?.revision??0;
  if(opts.native?.draftAnswers)for(const answer of opts.native.draftAnswers){const result=await port.mutate({kind:'patch-draft',target:{identity,viewGeneration:0,expectedRevision:seededRevision},questionId:answer.questionId,answer,activeQuestionId:request.questions[0]!.id});assert.ok(result.ok);seededRevision=result.savedRevision;}
  if(opts.native&&!opts.external){chat=sessionStore.get(chat.id)!;for(let i=0;i<(opts.native.rows??0);i++)chat.transcript.push({role:'user',text:'Message '+i,at:'2026-12-07T00:00:00Z'});sessionStore.save(chat);}
  const suppliedStore=opts.store?.(port)??port;
@@ -66,13 +66,13 @@ export async function qaBrowserFixture(opts:{external?:QaBrowserExternal; persis
  const boundStore=wrap(suppliedStore);
  const hostStore=opts.native?{...sessionStore,qa:{...sessionStore.qa!,async bind(view:import('../../../../src/shared/chat-qa.js').QaMemoryContext){const native=await sessionStore.qa!.bind!(view);return {...wrap(opts.store?.(native)??native),commitHost:(c:import('../../../../src/shared/chat-qa.js').QaHostMutation)=>native.commitHost(c)};}}}:sessionStore;
  const actionTimings:Array<{editId?:string;type:string;receivedEpoch:number}>=[];
- const actions:any[]=[],posted:any[]=[],errors:string[]=[],decisionCalls:any[]=[],runPrompts:string[]=[];let runs=0,decisions=0,chain=Promise.resolve(),releaseLegacy=()=>{};const legacyWait=new Promise<void>(resolve=>{releaseLegacy=resolve;});
+ const actions:any[]=[],posted:any[]=[],errors:string[]=[],decisionCalls:any[]=[],runPrompts:string[]=[],runRequests:TurnRequest[]=[];let runs=0,decisions=0,chain=Promise.resolve(),releaseLegacy=()=>{};const legacyWait=new Promise<void>(resolve=>{releaseLegacy=resolve;});
  let rpc:((method:string,params?:Record<string,unknown>)=>Promise<any>)|undefined;
  const channel:ChatPanelChannel={setHtml(h){html=h;},postMessage(m:any){posted.push(m);if(opts.native&&m.payload.type==='session-restored')generation=m.payload.viewGeneration??0;if(connected)chain=chain.then(async()=>{if(closed||!connected)return;await rpc!('Runtime.evaluate',{allowUnsafeEvalBlockedByCSP:false,expression:'window.dispatchEvent(new MessageEvent("message",{data:'+JSON.stringify(m)+'}))'});}).catch(e=>{errors.push(String(e));});},onMessage(fn){listener=fn;},onDidDispose(fn){disposeListener=fn;},reveal(){},dispose(){disposeListener?.();}};
- const providers:ProviderRegistry={available:['codex'],get:()=>({async *run(req:TurnRequest){runs++;runPrompts.push(req.prompt);yield {kind:'status' as const,turnId:'legacy',phase:'thinking'};if(runs===1&&opts.legacy==='selection')yield {kind:'selection-request' as const,turnId:'legacy',requestId:'selection',prompt:'Legacy selection',options:[{id:'a',label:'Alpha'}]};if(runs===1&&opts.legacy==='permission'){yield {kind:'approval-request' as const,turnId:'legacy',requestId:'permission',title:'Legacy permission',detail:'A test action'};await legacyWait;}yield {kind:'done' as const,turnId:'legacy',ok:true};},async *resume(){runs++;},async cancel(){releaseLegacy();},decide(...args){decisions++;decisionCalls.push(args);releaseLegacy();return {delivered:true};},capabilities:{resume:true}})};
- const host=createChatPanelHost({createPanel:()=>channel,providers,store:hostStore,cwd:()=>opts.external?.cwd??repoKey,genNonce:()=> 'qa-fixture-nonce',deriveTitle:async()=>undefined,
+ const providers:ProviderRegistry={available:['codex'],get:()=>({async *run(req:TurnRequest){runs++;runPrompts.push(req.prompt);runRequests.push(req);yield {kind:'status' as const,turnId:'legacy',phase:'thinking'};if(runs===1&&opts.legacy==='selection')yield {kind:'selection-request' as const,turnId:'legacy',requestId:'selection',prompt:'Legacy selection',options:[{id:'a',label:'Alpha'}]};if(runs===1&&opts.legacy==='permission'){yield {kind:'approval-request' as const,turnId:'legacy',requestId:'permission',title:'Legacy permission',detail:'A test action'};await legacyWait;}yield {kind:'done' as const,turnId:'legacy',ok:true};},async *resume(){runs++;},async cancel(){releaseLegacy();},decide(...args){decisions++;decisionCalls.push(args);releaseLegacy();return {delivered:true};},capabilities:{resume:true}})};
+ const host=createChatPanelHost({...opts.host,createPanel:()=>channel,providers,store:hostStore,cwd:()=>opts.external?.cwd??repoKey,genNonce:()=> 'qa-fixture-nonce',deriveTitle:async()=>undefined,
   ...(opts.external?{queue:opts.external.queue,recoveryText:opts.external.recoveryText}:{}),
-  ...(opts.native?{qaRepoKey:repoKey}:opts.enabled===false?{}:{qaMemoryBinding(view:{sessionId:string;viewGeneration:number}){if(view.sessionId!==chat.id)return undefined;generation=view.viewGeneration;return {store:boundStore,initialRecord:activated.record};}})});
+  ...(opts.native?{qaRepoKey:repoKey}:opts.enabled===false?{}:{qaMemoryBinding(view:{sessionId:string;viewGeneration:number}){if(view.sessionId!==chat.id||!activated.record)return undefined;generation=view.viewGeneration;return {store:boundStore,initialRecord:activated.record};}})});
  let chrome:ReturnType<typeof spawn>|undefined,ws:WebSocket|undefined;let closed=false;
  const pending=new Map<number,{resolve:(v:any)=>void;reject:(e:Error)=>void;timer:ReturnType<typeof setTimeout>}>();let seq=0;
  async function close(){if(closed)return;closed=true;connected=false;host.dispose();for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error('Browser closed'));}pending.clear();
@@ -106,7 +106,7 @@ export async function qaBrowserFixture(opts:{external?:QaBrowserExternal; persis
   await until(()=>connected,'nonce shell ready');listener?.({v:1,payload:{type:'open-chat',chatId:chat.id}});await chain;
   const evaluate=async(expression:string)=>{const r=await rpc!('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,allowUnsafeEvalBlockedByCSP:false});if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+': '+r.exceptionDetails.exception?.description);return r.result.value;};
   await until(async()=>opts.enabled===false?await evaluate('!!document.getElementById("insrc-input")'):opts.native?await evaluate(`Array.from(document.querySelectorAll('.insrc-qa button[title="Submit group"]')).some(n=>!n.disabled&&n.getClientRects().length>0)`):await evaluate('!!document.querySelector(".insrc-qa")'),'injected widget mount');
-  return {host,port,identity,request,chat,sessionStore,actions,posted,errors,decisionCalls,runPrompts,mutationTimings,actionTimings,html,dir,paths:opts.external?.paths??(opts.native?sessionPaths(dataRoot,chat.id):undefined),get gitGuardChecks(){return gitGuardChecks;},version:version.stdout.trim(),rpc,evaluate,close,
+  return {host,port,identity,request,chat,sessionStore,actions,posted,errors,decisionCalls,runPrompts,runRequests,mutationTimings,actionTimings,html,dir,paths:opts.external?.paths??(opts.native?sessionPaths(dataRoot,chat.id):undefined),get gitGuardChecks(){return gitGuardChecks;},version:version.stdout.trim(),rpc,evaluate,close,
    get generation(){return generation;},get runs(){return runs;},get decisions(){return decisions;},
    async reload(){connected=false;await rpc!('Page.reload');await until(()=>connected,'reloaded nonce shell');await chain;},
    async record(){return await port.read(identity) as QaRecord;},

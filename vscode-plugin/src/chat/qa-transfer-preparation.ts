@@ -87,7 +87,8 @@ export function withQaTransferPreparation<T>(packet: QaTransferReservation,
       const refs = mapping[selected.key]; if (!Array.isArray(refs) || refs.length !== selected.attachments.length || refs.length > MAX_ATTACHMENTS_PER_MESSAGE) throw Error('Recovery attachment mapping changed');
       for (let i = 0; i < refs.length; i++) {
         const original = selected.attachments[i]!, copied = refs[i]!;
-        const source = ownedFile(from, original), destination = ownedFile(to, copied);
+        const resolved=grant.attachmentSource?.(original);
+        const source = resolved ? ownedFile(dirname(resolved), {...original,id:basename(resolved),path:resolved}) : ownedFile(from, original), destination = ownedFile(to, copied);
         if (original.name !== copied.name || original.kind !== copied.kind || original.size !== copied.size || source.hash !== destination.hash) throw Error('Recovery attachment copy differs from its source');
         prepared.files.push({ source: original.path, destination: copied.path, hash: destination.hash, size: destination.size });
       }

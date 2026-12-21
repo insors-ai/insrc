@@ -44,12 +44,12 @@ export function createQaTransferPreparer(ledger: QaTransferLedger, deps: {
     const r = grant.data, key = r.queuePath + '\0' + r.recoveryId;
     const prior = inFlight.get(key);
     if (prior) return prior.commandHash === r.commandHash ? prior.work : Promise.reject(Error('Conflicting recovery work'));
-    const work = prepare(packet, r, grant.current);
+    const work = prepare(packet, r, grant.current, grant.attachmentSource);
     inFlight.set(key, { commandHash: r.commandHash, work });
     void work.finally(() => { if (inFlight.get(key)?.work === work) inFlight.delete(key); }).catch(() => {});
     return work;
   }
-  async function prepare(packet: QaTransferReservation, r: QaTransferReservation, current: () => boolean): Promise<QaTransferDestinationResult> {
+  async function prepare(packet: QaTransferReservation, r: QaTransferReservation, current: () => boolean, attachmentSource?: (ref: AttachmentRef) => string): Promise<QaTransferDestinationResult> {
     let phase: QaTransferProgress = 'creating', release: (() => void) | undefined;
     const { paths } = r;
     const owns = () => {
@@ -91,7 +91,7 @@ export function createQaTransferPreparer(ledger: QaTransferLedger, deps: {
       for (const selected of r.selected) {
         if (selected.attachments.length > MAX_ATTACHMENTS_PER_MESSAGE) throw Error('Too many recovery attachments');
         mapping[selected.key] = selected.attachments.map(ref => {
-          if (!ref || Object.keys(ref).sort().join(',') !== 'id,kind,name,path,size' || typeof ref.id !== 'string' || !ref.id || basename(ref.id) !== ref.id || ['.','..'].includes(ref.id) || typeof ref.name !== 'string' || !['file','image'].includes(ref.kind) || !Number.isSafeInteger(ref.size) || ref.size < 0 || ref.size > MAX_ATTACHMENT_BYTES || ref.path !== join(from, ref.id)) throw Error('Attachment reference is outside source custody');
+          if (!ref || Object.keys(ref).sort().join(',') !== 'id,kind,name,path,size' || typeof ref.id !== 'string' || !ref.id || basename(ref.id) !== ref.id || ['.','..'].includes(ref.id) || typeof ref.name !== 'string' || !['file','image'].includes(ref.kind) || !Number.isSafeInteger(ref.size) || ref.size < 0 || ref.size > MAX_ATTACHMENT_BYTES || (!attachmentSource && ref.path !== join(from, ref.id))) throw Error('Attachment reference is outside source custody');
           const copied = { ...ref, path: join(to, ref.id) }; allowed.add(copied.path); return copied;
         });
       }
@@ -142,11 +142,12 @@ export function createQaTransferPreparer(ledger: QaTransferLedger, deps: {
       };
       progress('creating'); await write(headPath, Buffer.from(journal.head));
       progress('copying');
-      if (allowed.size > 1) { await root(paths.attachmentRoot, true); await root(from, false); await root(to, true); }
+      if (allowed.size > 1) { await root(paths.attachmentRoot, true); if(!attachmentSource)await root(from, false); await root(to, true); }
       for (const selected of r.selected) for (let i = 0; i < selected.attachments.length; i++) {
         const source = selected.attachments[i]!, copied = mapping[selected.key]![i]!;
-        await root(from, false); await root(to, false);
-        const actual = await read(source.path, MAX_ATTACHMENT_BYTES);
+        const sourcePath=attachmentSource?.(source)??source.path;
+        await root(dirname(sourcePath), false); await root(to, false);
+        const actual = await read(sourcePath, MAX_ATTACHMENT_BYTES);
         if (actual.bytes.length !== source.size) throw Error('Source attachment size differs from its reference');
         await write(copied.path, actual.bytes);
       }

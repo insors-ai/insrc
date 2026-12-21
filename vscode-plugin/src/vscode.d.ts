@@ -199,7 +199,7 @@ declare module 'vscode' {
       options?: { placeHolder?: string | undefined },
     ): PromiseLike<T | undefined>;
     /** The native open-file dialog; resolves the chosen files, or undefined when dismissed (chat attachments). */
-    export function showSaveDialog(options?: { title?: string | undefined; saveLabel?: string | undefined; filters?: Record<string, string[]> | undefined }): PromiseLike<Uri | undefined>;
+    export function showSaveDialog(options?: { defaultUri?: Uri | undefined; title?: string | undefined; saveLabel?: string | undefined; filters?: Record<string, string[]> | undefined }): PromiseLike<Uri | undefined>;
     export function showOpenDialog(options?: { canSelectMany?: boolean | undefined; openLabel?: string | undefined }): PromiseLike<readonly Uri[] | undefined>;
     /** S001 (bugfix): register a serializer so a restored webview panel of `viewType` is handed back to the extension. */
     export function registerWebviewPanelSerializer(viewType: string, serializer: WebviewPanelSerializer): Disposable;

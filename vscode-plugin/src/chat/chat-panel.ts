@@ -1,3 +1,6 @@
+import { QA_MIGRATION_STYLE,qaMigrationUiSource } from './qa-migration-ui.js';
+import { parseQaMigrationAction,parseQaMigrationCopy } from './qa-migration-recovery.js';
+import type { QaMigrationTarget } from './qa-migration-recovery.js';
 import { createHash } from 'node:crypto';
 import { inspectQaGenerationImportAdmission, qaGenerationMayExecute, qaGenerationMayRestoreContext } from './qa-import-guards.js';
 import type { QaGenerationImportAdmission } from './qa-import-guards.js';
@@ -226,7 +229,10 @@ export function latestAssistantPin(source: readonly TranscriptEntry[] | Transcri
 export interface ChatPanelHostDeps {
   /** Native-only selection/hold guard. A missing/corrupt generation cannot fall through to direct dispatch. */
   readonly importAdmission?: QaGenerationImportAdmission | undefined;
+  /** Final release qualification supplies the exact approved offline command. Never executes it. */
+  readonly migrationMaintenance?: { readonly notice:string; command():Promise<string|undefined> } | undefined;
   /** Explicit user text preservation; no provider/workflow authority. */
+  readonly recoveryFile?: ((input:{name:string;bytes:Uint8Array})=>Promise<boolean>) | undefined;
   readonly recoveryText?: { copy(text: string): Promise<void>; export(text: string): Promise<boolean> } | undefined;
   /** Canonical queue/store repository scope; does not enable admission or delivery. */
   readonly qaRepoKey?: string | undefined;
@@ -407,6 +413,7 @@ export const OPEN_ELSEWHERE_NOTICE = 'This chat is open in another window. You c
 export const UNLOCKABLE_NOTICE = 'This chat could not be locked for this window, so it is read-only. See the insrc log.';
 /** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
 const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
+  'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained',
   'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'open-attachment', 'open-link', 'open-code-ref',
   'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
 ]);
@@ -433,6 +440,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   let channel: ChatPanelChannel | undefined;
   let disposed = false;
   let session: ChatSession | undefined;
+  const migrationEnabled = deps.importAdmission !== undefined || deps.migrationMaintenance !== undefined;
   const qaEnabled = deps.qaMemoryBinding !== undefined || deps.qaRepoKey !== undefined;
   let viewGeneration = 0;
   let targetedActions = false;
@@ -605,7 +613,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // For now Auto is the only available mode: the approval cards Manual and Edit Automatically depend on
   // break the chat flow. A session's stored mode is left as it is, so it returns when this is lifted.
   let permissionMode: PermissionMode = 'auto';
-  const modeOf = (_s: ChatSession | undefined): PermissionMode => 'auto';
+  const modeOf = (s: ChatSession | undefined): PermissionMode => {
+    // A verified migration recovery head captures independent permission intent.
+    // The temporary global Auto override cannot strengthen that native intent.
+    const origin=s?.recoveryOrigin;
+    if(deps.importAdmission&&s&&origin&&worker?.canShowRecovery?.(s.id,origin))return s.mode??'manual';
+    return 'auto';
+  };
   // Keep the last usable catalog across failures and webview replacement.
   let runCatalog: readonly RunProviderView[] = deps.providers.available.map((id) => ({ id, label: id, models: [] }));
   let runCatalogReady = false;
@@ -1517,6 +1531,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
     post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), ...(gate.blocked(s.id) ? { saveBlocked: true } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
+    publishMigration();
     if (deps.qaMemoryBinding && mayExecuteImported(s.id)) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -2973,7 +2988,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // The ground and text are set here too: the shared sheet's `.insrc-term-diff` rule would paint them.
       `.insrc-term-diff{border:1px solid var(--border-lit);border-radius:6px;margin:6px 0;overflow:hidden;background:var(--panel);color:var(--fg);}` +
       // S001 sc1: the shared collapse/chevron primitive styles (icon-only chevron + 3-line clamp, k6 a/b).
-      RENDER_REGISTRY_STYLE + (qaEnabled ? QA_WIDGET_STYLE + QA_RECOVERY_STYLE : '') +
+      RENDER_REGISTRY_STYLE + (qaEnabled ? QA_WIDGET_STYLE + QA_RECOVERY_STYLE : '') + (migrationEnabled ? QA_MIGRATION_STYLE : '') +
       // S001 (bugfix) — full mock parity (k5, docs/epics/…/mocks.html): the .msg card system.
       // A message is a column of a `.insrc-who` role label above a bordered `.insrc-bubble`
       // (user = right-aligned blue card; assistant = magenta-left-border card). Reuses the sc1
@@ -3475,6 +3490,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `box.focus();histPos=promptHist.length;}`) +
       `});` +
       `const box=document.getElementById('insrc-input');` +
+      (migrationEnabled ? `var migrationUi=(${qaMigrationUiSource()})(document,document.getElementById('insrc-migration'),function(action){vs.postMessage({v:1,payload:action});},function(target){return target?target.sessionId===cur&&target.viewGeneration===viewGen:{sessionId:cur,viewGeneration:viewGen,provider:curProv};});window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(m.type==='migration-state')migrationUi.update(m);else if(m.type==='migration-result')migrationUi.result(m);else if(m.type==='migration-note')migrationUi.note(m);});` : '') +
+
       (qaEnabled ? `var qaOutbox=[],qaRetained={},qaTextFormatter=(${qaRecoveryTextSource()});try{qaRetained=vs.getState&&vs.getState()||{};}catch{}reg.qaOptions({current:function(target){return target.sessionId===cur&&target.viewGeneration===viewGen;},snapshot:function(){return qaTextFormatter({composer:box.value,questions:reg.qaSnapshot(),queue:qaOutbox});},preview:function(seq){var row=qaOutbox.find(function(r){return r.seq===seq;});return row?row.text+(row.attachments?' ('+row.attachments+' attachments)':''):'';},retain:function(value){var copies=Array.isArray(qaRetained.copies)?qaRetained.copies.slice():qaRetained.text?[qaRetained.text]:[];if(typeof value.text==='string'&&copies.indexOf(value.text)<0)copies.push(value.text);var transfers=Object.assign({},qaRetained.transfers||{});if(value.transfer)transfers[value.transfer.recoveryId]=value.transfer;var combined=copies.length===1?copies[0]:copies.map(function(s,i){return 'Recovery copy '+(i+1)+'\\n\\n'+s;}).join('\\n\\n---\\n\\n');qaRetained={text:combined,copies:copies,transfers:transfers};try{if(vs.setState)vs.setState(qaRetained);}catch{reg.qaNotice('Local recovery storage could not be confirmed. Export your text before closing this pane.');}return combined;},retained:function(){return qaRetained;},freshChat:function(){vs.postMessage({v:1,payload:{type:'new-chat',provider:curProv||''}});}});window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(m&&m.type==='session-restored')qaOutbox=[];if(m&&m.type==='outbox'&&m.view&&m.view.sessionId===cur)qaOutbox=m.view.rows;});` : '') +
 
       // S002 ac2: submit converges on ONE path (Enter and the leading '>' prompt control); it
@@ -3556,6 +3573,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // which sits above the .inputbar — the queued view appears above the chat input.
 `<div id="insrc-outbox" class="outbox" hidden><div id="insrc-obsum" class="outbox__sum" hidden></div><details id="insrc-obpanel" class="outbox__panel" hidden><summary id="insrc-obpanel-sum"></summary><div id="insrc-oblist" class="outbox__list"></div></details><div id="insrc-obnote" class="outbox__note" role="status" hidden></div></div>`) +
       // ISSUE-f90ce6f9ae6ea9c2: why the shown chat cannot be changed here (hidden while it can).
+      (migrationEnabled ? `<div id="insrc-migration"></div>` : '') +
       `<div id="insrc-readonly" class="ro-note" role="status" hidden></div>` +
       `<div id="insrc-savewarn" class="ro-note" role="alert" hidden>${attr(SAVE_BLOCKED_NOTICE)}</div>` +
       `<div class="inputbar" id="insrc-inputbar">` +
@@ -4073,6 +4091,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     return gate.append(s, row);
   }
 
+  function migrationCurrent(target:QaMigrationTarget):boolean { return !!target && typeof target==='object' && !disposed && session?.id===target.sessionId && viewGeneration===target.viewGeneration && deps.qaRepoKey===target.repoKey; }
+  function publishMigration(retainedAfter?:number):void {
+    if(!migrationEnabled||!session||!channel)return;
+    const projection=worker?.migrationProjection?.(session.id,viewGeneration,retainedAfter);
+    const admitted=deps.importAdmission&&inspectQaGenerationImportAdmission(deps.importAdmission,session.id);
+    post({type:'migration-state',sessionId:session.id,viewGeneration,...(projection?{projection}:{message:admitted?.allowed?'This chat uses verified generation storage. Imported work remains in its source chat.':deps.migrationMaintenance?.notice??'Upgrade verification is unavailable. Keep drafts and use the approved offline helper to resume the same migration.'})});
+  }
+  function migrationNote(text:string):void {if(session)post({type:'migration-note',sessionId:session.id,viewGeneration,text});}
   function handleMessage(message: unknown): void {
     const env = message as { v?: unknown; payload?: unknown } | null;
     if (env === null || env.v !== 1 || typeof env.payload !== 'object' || env.payload === null) {
@@ -4091,6 +4117,35 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     if (session && IMPORTED_CONTEXT_ACTIONS.has(msg.type) && !mayRestoreImported(session.id)) { postInfo(`import-context-${session.id}`, 'This conversation needs migration recovery before it can be controlled.'); return; }
     switch (msg.type) {
+      case 'migration-query': publishMigration(msg.retainedAfter); return;
+      case 'migration-command': {
+        void (async()=>{try{const command=await deps.migrationMaintenance?.command();if(!command||!deps.recoveryText){migrationNote('The offline command becomes available after final helper qualification and human BUILD approval. Saved data is unchanged.');return;}await deps.recoveryText?.copy(command);migrationNote('Approved offline command copied. Close editor and agent sessions, including this chat, before running it.');}catch{migrationNote('The approved offline command could not be verified. Keep all recovery evidence.');}})();return;
+      }
+      case 'migration-copy': {
+        const copy=parseQaMigrationCopy(msg);if(!copy||!migrationCurrent(copy.target)||!worker?.migrationText||!deps.recoveryText)return;
+        const text=worker.migrationText(copy.target,copy.revision,copy.selected);if(text===undefined){migrationNote('Recovery selection changed. Refresh status; saved text is unchanged.');return;}
+        void deps.recoveryText.copy(text).then(()=>{if(migrationCurrent(msg.target))migrationNote('Recovery text copied. No delivery state or permission changed.');}).catch(()=>migrationNote('Copy could not be confirmed. Keep your recovery text.'));return;
+      }
+      case 'migration-retained': {
+        if(Object.keys(msg).sort().join(',')!=='action,key,revision,target,type'||!migrationCurrent(msg.target)||typeof msg.key!=='string'||!['copy','export'].includes(msg.action))return;
+        const item=worker?.migrationBytes?.(msg.target,msg.revision,msg.key);if(!item){migrationNote('This retained item cannot be verified or exceeds the 16 MiB interactive export limit. Its original recovery evidence is retained; use offline maintenance.');return;}
+        if(msg.action==='export'){
+          void deps.recoveryFile?.(item).then(saved=>{if(migrationCurrent(msg.target))migrationNote(saved?'Retained item exported. Original evidence is unchanged.':'Export cancelled; the retained item is unchanged.');}).catch(()=>migrationNote('Export could not be confirmed. Original evidence is retained.'));return;
+        }
+        let text:string;try{text=new TextDecoder('utf-8',{fatal:true}).decode(item.bytes);if(text.includes('\0'))throw Error('Binary item');}catch{migrationNote('This item contains binary data. Use Export; the original bytes are retained.');return;}
+        void deps.recoveryText?.copy(text).then(()=>{if(migrationCurrent(msg.target))migrationNote('Retained source text copied. No execution or permission changed.');}).catch(()=>migrationNote('Copy could not be confirmed. Original evidence is retained.'));return;
+      }
+      case 'migration-action': {
+        const action=parseQaMigrationAction(msg),source=session;
+        if(!action||!source||!migrationCurrent(action.target)||!worker?.migrationAction||readOnly!==undefined&&action.action!=='fresh-chat')return;
+        const captured=viewGeneration;
+        const intent={provider:source.provider,cwd:deps.cwd(),permissionMode:'manual' as const,runConfig:{...(source.model!==undefined?{model:source.model}:{}),...(source.effort!==undefined?{effort:source.effort}:{})}};
+        void worker.migrationAction(action,intent).then(result=>{
+          if(disposed||session!==source||viewGeneration!==captured)return;
+          post({type:'migration-result',target:action.target,actionId:action.actionId,result});publishMigration();
+          if(result.kind==='committed'&&result.destinationSessionId){const destination=deps.store.get(result.destinationSessionId);if(destination)showSession(destination);}
+        }).catch(()=>{if(migrationCurrent(action.target))migrationNote('Recovery evidence is retained. Refresh status and resume the same operation.');});return;
+      }
       case 'qa-transfer-query': {
         const action = parseQaTransferQuery(msg);
         if (!action || disposed || !channel || action.target.repoKey !== deps.qaRepoKey || action.target.sessionId !== session?.id || action.target.viewGeneration !== viewGeneration) return;
@@ -4776,6 +4831,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     for (const id of [...queuedHolds]) if (!mine.has(id)) dropQueued(id);
     outboxRows = rows;
     postOutbox();
+    publishMigration();
     for (const view of qaRecoveryViews.values()) void publishQaRecovery(view.target).catch(() => {});
     try { publishQaSource(); } catch { publishQaTransferSelection(); }
     publishQaTransferOperations();

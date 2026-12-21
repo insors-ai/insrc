@@ -1,3 +1,4 @@
+import type { QaMigrationAction,QaMigrationProjection,QaMigrationResult,QaMigrationSelection,QaMigrationTarget } from './qa-migration-recovery.js';
 /**
  * Story E20260925edb76e2e:S003 / sc3 — the webview<->extension message protocol.
  *
@@ -108,6 +109,10 @@ export interface PendingDecisionTarget extends SessionActionTarget {
 }
 
 export type HostToWebview =
+  | {readonly type:'migration-state';readonly sessionId:string;readonly viewGeneration:number;readonly projection?:QaMigrationProjection|undefined;readonly message?:string|undefined}
+  | {readonly type:'migration-result';readonly target:QaMigrationTarget;readonly actionId:string;readonly result:QaMigrationResult}
+  | {readonly type:'migration-note';readonly sessionId:string;readonly viewGeneration:number;readonly text:string}
+
   | QaRecoveryTextState
   | QaTransferOperationsState
   | QaRecoveryStateMessage
@@ -328,6 +333,12 @@ export type HostToWebview =
 
 /** Webview -> host: user intents. */
 export type WebviewToHost =
+  | QaMigrationAction
+  | {readonly type:'migration-query';readonly retainedAfter?:number|undefined}
+  | {readonly type:'migration-copy';readonly target:QaMigrationTarget;readonly revision:number;readonly selected:readonly QaMigrationSelection[]}
+  | {readonly type:'migration-command'}
+  | {readonly type:'migration-retained';readonly target:QaMigrationTarget;readonly revision:number;readonly key:string;readonly action:'copy'|'export'}
+
   | QaTransferQuery
   | QaRecoveryTextAction
   | QaRecoverAction
@@ -421,6 +432,7 @@ export interface PendingAttachmentView {
 
 /** The discriminant values of each direction (exported so consumers/tests can assert exhaustiveness). */
 export const HOST_TO_WEBVIEW_TYPES = [
+  'migration-state', 'migration-result', 'migration-note',
   'qa-preserve-text-state',
   'qa-transfer-operations',
   'qa-recovery-state',
@@ -455,6 +467,7 @@ export const HOST_TO_WEBVIEW_TYPES = [
 ] as const;
 
 export const WEBVIEW_TO_HOST_TYPES = [
+  'migration-action', 'migration-query', 'migration-copy', 'migration-command', 'migration-retained',
   'qa-transfer-query',
   'qa-preserve-text',
   'qa-recover',

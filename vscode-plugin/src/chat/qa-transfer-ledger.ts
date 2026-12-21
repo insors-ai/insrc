@@ -1,3 +1,5 @@
+import { readQaMigrationTransfer } from './qa-migration-recovery.js';
+import type { QaMigrationTransferAuthority } from './qa-migration-recovery.js';
 import { withQaTransferReservationFence } from './qa-transfer-retention.js';
 /** Atomic selected-row recovery. Preparation does native IO outside SQLite;
  * the final short transaction rechecks every source and records one receipt. */
@@ -36,14 +38,15 @@ export interface QaTransferReceipt {
   readonly preparation: NonNullable<ReturnType<typeof readQaTransferPreparation>>;
   readonly moved: readonly { sourceSeq: number; sourceKey: string; destinationSeq: number; destinationKey: string }[];
 }
-const grants = new WeakMap<QaTransferReservation, { data: QaTransferReservation; current(): boolean }>();
+const grants = new WeakMap<QaTransferReservation, { data: QaTransferReservation; current(): boolean; migration?: QaMigrationTransferAuthority | undefined }>();
 export function readQaTransferReservation(token: QaTransferReservation) {
-  const grant = grants.get(token); return grant ? { data: structuredClone(grant.data), current: grant.current } : undefined;
+  const grant = grants.get(token); return grant ? { data: structuredClone(grant.data), current: grant.current, ...(grant.migration ? { attachmentSource: (ref: AttachmentRef) => { const proof=readQaMigrationTransfer(grant.migration); if(!proof) throw Error('Migration transfer authority changed'); return proof.resolve(ref); } } : {}) } : undefined;
 }
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // SQL columns have fixed scalar values; no caller serializer or aggregate wire
 // limit can truncate an ordinary queued message's content hash.
 const rowHash = (row: Record<string, unknown>) => digest(Object.keys(row).sort().map(key => [key, row[key]]));
+export const qaTransferRowHash = rowHash;
 // AUTOINCREMENT sequences are never reused. Markers can be retired once the row
 // is gone; a new explicit resend has a distinct sequence and user intent.
 export const qaMessageClaimKey = (seq: number, _key: string) => 'qa_message_claim/' + seq;
@@ -51,7 +54,7 @@ export interface QaTransferLedger {
   readonly repoKey: string;
   operations(sourceSessionId: string, afterCursor?: number): { readonly operations: readonly { readonly recoveryId: string; readonly destinationSessionId: string }[]; readonly nextCursor?: number | undefined };
   select(sourceSessionId: string): readonly QaTransferSelection[];
-  reserve(command: QaTransferCommand, owner: LeaseClaim): QaTransferReservation | QaTransferReceipt | undefined;
+  reserve(command: QaTransferCommand, owner: LeaseClaim, migration?: QaMigrationTransferAuthority): QaTransferReservation | QaTransferReceipt | undefined;
   status(sourceSessionId: string, recoveryId: string): { readonly kind: 'prepared'; readonly command: QaTransferCommand; readonly destinationSessionId: string; readonly owner: LeaseClaim } | QaTransferReceipt | undefined;
   receipt(recoveryId: string): QaTransferReceipt | undefined;
   pinnedSessionIds(): ReadonlySet<string>;
@@ -85,11 +88,11 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
       return result.kind === 'committed' && result.recoveryId === id && result.repoKey === repoKey && result.queuePath === path && result.sourceSessionId === held['from_session_id'] && result.destinationSessionId === held['to_session_id'] && result.commandHash === prep.commandHash && result.preparation && result.preparationHash === digest(result.preparation) && result.moved.length === selected.length && result.moved.every((m,i) => m.sourceSeq === selected[i]?.seq && m.sourceKey === selected[i]?.key && m.destinationKey === result.destinationSessionId + '::' + selected[i]?.destinationTurnId && Number.isSafeInteger(m.destinationSeq) && m.destinationSeq > 0) ? result : undefined;
     } catch { return undefined; }
   };
-  const issue = (held: Record<string, unknown>): QaTransferReservation => {
+  const issue = (held: Record<string, unknown>, migration?: QaMigrationTransferAuthority): QaTransferReservation => {
     const prep = JSON.parse(String(held['preparation_json'])) as Preparation;
     const reservation: QaTransferReservation = { kind: 'reserved', recoveryId: String(held['recovery_id']), repoKey, queuePath: path, sourceSessionId: String(held['from_session_id']), destinationSessionId: String(held['to_session_id']), ...prep, selected: JSON.parse(String(held['selection_json'])) as QaTransferSource[] };
     if (prep.version !== 1 || !qaGateId(prep.epoch) || !qaGateHash(prep.selectionHash) || !registeredRoots.has(prep.paths.sessionRoot) || prep.paths.attachmentRoot !== nativePaths.attachmentRoot || prep.paths.lockRoot !== nativePaths.lockRoot || !readQaProducerIntent(prep.intent) || prep.intent.resumeSessionId !== undefined || !qaGateId(reservation.sourceSessionId) || !qaGateId(reservation.destinationSessionId) || reservation.sourceSessionId === reservation.destinationSessionId || digest(reservation.selected) !== prep.selectionHash || digest({ repoKey, queuePath: path, sourceSessionId: reservation.sourceSessionId, recoveryId: reservation.recoveryId, selected: reservation.selected.map(s => ({ seq: s.seq, hash: s.hash })), intent: reservation.intent }) !== reservation.commandHash) throw Error('Recovery transfer reservation is inconsistent');
-    grants.set(reservation, { data: structuredClone(reservation), current: () => current(reservation) }); return reservation;
+    grants.set(reservation, { data: structuredClone(reservation), migration, current: () => current(reservation) && (!migration || !!readQaMigrationTransfer(migration)) }); return reservation;
   };
   return Object.freeze({
     repoKey,
@@ -118,11 +121,11 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
     pinnedSessionIds() {
       return new Set(db.prepare("SELECT from_session_id,to_session_id FROM qa_transfers WHERE state='prepared'").all().flatMap(r => [String(r['from_session_id']), String(r['to_session_id'])]));
     },
-    reserve(unsafe: QaTransferCommand, owner: LeaseClaim) {
+    reserve(unsafe: QaTransferCommand, owner: LeaseClaim, migration?: QaMigrationTransferAuthority) {
       const canonical = qaCanonicalJson(unsafe, true); if (!canonical.ok) return undefined;
       const input = JSON.parse(canonical.value) as QaTransferCommand;
       if (!input || Object.keys(input).sort().join(',') !== 'intent,recoveryId,selected,sourceSessionId') return undefined;
-      if (!native(owner)) return undefined;
+      if (!native(owner) || migration && !readQaMigrationTransfer(migration)) return undefined;
       return withQaTransferReservationFence(path, birthEpoch, () => write(() => {
       const intent = readQaProducerIntent(input.intent);
       if (!native(owner) || !intent || intent.resumeSessionId !== undefined || !qaGateId(input.sourceSessionId) || !qaGateId(input.recoveryId) || input.recoveryId.length > 256 || !Array.isArray(input.selected) || input.selected.length > QUEUE_RECORD_BOUND || input.selected.some(s => !Number.isSafeInteger(s.seq) || s.seq <= 0 || !qaGateHash(s.hash)) || new Set(input.selected.map(s => s.seq)).size !== input.selected.length) return undefined;
@@ -138,15 +141,15 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
           if (!processDeparted(observeProcess(prep.owner.pid), prep.owner.pidStartedAt)) return undefined;
           db.prepare('UPDATE qa_transfers SET preparation_json=? WHERE recovery_id=?').run(JSON.stringify({ ...prep, owner, epoch: randomUUID() }), input.recoveryId);
         }
-        return issue(row(input.recoveryId)!);
+        return issue(row(input.recoveryId)!,migration);
       }
       const rows: QaTransferSource[] = [];
       for (const selection of selected) {
         const actual = source(selection.seq);
-        if (!actual || actual['session_id'] !== input.sourceSessionId || !unstarted(actual) || rowHash(actual) !== selection.hash) return undefined;
+        if (!actual || actual['session_id'] !== input.sourceSessionId || !(migration ? readQaMigrationTransfer(migration)?.allows(actual) : unstarted(actual)) || rowHash(actual) !== selection.hash) return undefined;
         rows.push({ ...selection, key: String(actual['key']), attachments: JSON.parse(String(actual['attachments_json'])) as AttachmentRef[], destinationTurnId: 'recovered-' + randomUUID() });
       }
-      if (!rows.length && !db.prepare('SELECT session_id FROM qa_gates WHERE session_id=?').get(input.sourceSessionId) && !db.prepare('SELECT seq FROM messages WHERE session_id=?').get(input.sourceSessionId)) return undefined;
+      if (!rows.length && !db.prepare('SELECT session_id FROM qa_gates WHERE session_id=?').get(input.sourceSessionId) && !db.prepare('SELECT seq FROM messages WHERE session_id=?').get(input.sourceSessionId) && !readQaMigrationTransfer(migration)) return undefined;
       for (const staged of db.prepare("SELECT selection_json FROM qa_transfers WHERE from_session_id=? AND state='prepared'").all(input.sourceSessionId)) {
         const existing = JSON.parse(String(staged['selection_json'])) as QaTransferSource[];
         if (existing.some(s => selected.some(candidate => candidate.seq === s.seq))) return undefined;
@@ -154,7 +157,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
       const preparation: Preparation = { version: 1, owner, epoch: randomUUID(), selectionHash: digest(rows), intent, commandHash, paths: structuredClone(nativePaths) };
       db.prepare("INSERT INTO qa_transfers(recovery_id,from_session_id,to_session_id,selection_json,preparation_json,state) VALUES (?,?,?,?,?,'prepared')")
         .run(input.recoveryId, input.sourceSessionId, 'recovery-' + randomUUID(), JSON.stringify(rows), JSON.stringify(preparation));
-      return issue(row(input.recoveryId)!);
+      return issue(row(input.recoveryId)!,migration);
     })); },
     commit(reservation: QaTransferReservation, preparation: QaTransferPreparation) {
       // Native file revalidation and fsync finish before BEGIN IMMEDIATE.
@@ -167,7 +170,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
           db.prepare('SELECT seq FROM messages WHERE session_id=?').get(r.destinationSessionId) || db.prepare('SELECT session_id FROM session_leases WHERE session_id=?').get(r.destinationSessionId) || db.prepare('SELECT session_id FROM qa_gates WHERE session_id=?').get(r.destinationSessionId)) return undefined;
       const originals: Record<string, unknown>[] = [];
       for (const s of r.selected) {
-        const actual = source(s.seq); if (!actual || actual['session_id'] !== r.sourceSessionId || actual['key'] !== s.key || digest(JSON.parse(String(actual['attachments_json']))) !== digest(s.attachments) || !unstarted(actual) || rowHash(actual) !== s.hash) return undefined; originals.push(actual);
+        const actual = source(s.seq); if (!actual || actual['session_id'] !== r.sourceSessionId || actual['key'] !== s.key || digest(JSON.parse(String(actual['attachments_json']))) !== digest(s.attachments) || !(grant.migration ? readQaMigrationTransfer(grant.migration)?.allows(actual) : unstarted(actual)) || rowHash(actual) !== s.hash) return undefined; originals.push(actual);
       }
       const moved: QaTransferReceipt['moved'][number][] = [];
       for (let i = 0; i < originals.length; i++) {

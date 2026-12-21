@@ -1,3 +1,4 @@
+import type { QaMigrationAction,QaMigrationProjection,QaMigrationResult,QaMigrationSelection,QaMigrationTarget } from './qa-migration-recovery.js';
 import { sameQaGateIdentity } from './qa-queue-gates.js';
 import { createQaDispatcher } from './qa-dispatch-coordinator.js';
 import type { QaDispatchReservation } from './qa-dispatch-ledger.js';
@@ -111,6 +112,10 @@ export interface ChatQueueSubmission {
 
 type QaUiTransferStatus = NonNullable<ReturnType<QaTransferLedger['status']>> & { readonly canResume?: boolean | undefined };
 export interface ChatQueueWorker {
+  migrationProjection?(sessionId:string,viewGeneration:number,retainedAfter?:number):QaMigrationProjection|undefined;
+  migrationBytes?(target:QaMigrationTarget,revision:number,key:string):{name:string;bytes:Buffer}|undefined;
+  migrationText?(target:QaMigrationTarget,revision:number,selected:readonly QaMigrationSelection[]):string|undefined;
+  migrationAction?(action:QaMigrationAction,intent:QaProducerIntent):Promise<QaMigrationResult>;
   hasUnsettledQaRecovery?(identity: QaIdentity): boolean;
   bindQaRecovery?(current: (identity: QaIdentity) => QaViewTarget | undefined): QaRecoveryHostPort;
   /** Private host path; present only on qualified protected Q&A workers. */
@@ -550,6 +555,7 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
 
   const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, authoringReady: deps.qaAdmission.ready, changed: () => schedule(0) }) : undefined;
   const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
+  const migrationPreparer = store.qaMigration && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
   const recoveryBridge = deps.qaAdmission && store.qaControls ? createQaRecoveryBridge({ store, capability: deps.qaAdmission.capability, owner: claim,
     initializeRestart: runner.initializeQaRestart?.bind(runner), changed: (sessionId, canonical) => { if (canonical) runner.qaCanonicalChanged?.(sessionId); schedule(0); } }) : undefined;
 
@@ -740,6 +746,12 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   schedule();
   return {
     ...queueCommands(store, claim, deps.newTurnId ?? randomUUID, listeners, () => disposed, schedule, log),
+    ...(store.qaMigration && migrationPreparer ? {
+      migrationProjection(sessionId:string,viewGeneration:number,retainedAfter?:number){return disposed?undefined:store.qaMigration!.project(sessionId,viewGeneration,retainedAfter);},
+      migrationBytes(target:QaMigrationTarget,revision:number,key:string){return disposed?undefined:store.qaMigration!.bytes(target,revision,key);},
+      migrationText(target:QaMigrationTarget,revision:number,selected:readonly QaMigrationSelection[]){return disposed?undefined:store.qaMigration!.text(target,revision,selected);},
+      async migrationAction(action:QaMigrationAction,intent:QaProducerIntent){if(disposed)return {kind:'stale' as const,message:'This chat host closed.'};store.presence(claim);const result=await store.qaMigration!.execute(action,claim,intent,migrationPreparer.run);schedule(0);return result;},
+    } : {}),
     ...(recoveryBridge ? { bindQaRecovery: recoveryBridge.bindHost, hasUnsettledQaRecovery(identity: QaIdentity) {
       try {
         const control = store.qaControls?.read(identity.sessionId);

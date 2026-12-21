@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { lstatSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import type { SqliteDatabase } from './chat-queue-store.js';
-import { readQaCreatedGeneration, registerQaGenerationStagingWriter } from './qa-generation-ownership.js';
-import type { QaCreatedGeneration } from './qa-generation-ownership.js';
+import { readQaCreatedGeneration, readQaOwnedGeneration, registerQaGenerationStagingWriter } from './qa-generation-ownership.js';
+import type { QaOwnedGeneration } from './qa-generation-ownership.js';
 import { readQaStagedGeneration, qaImportOriginalJson } from './qa-generation-stage.js';
 import type { QaStagedGeneration } from './qa-generation-stage.js';
 import { createQaStorageRegistration, registerQaStorageFunction } from './qa-storage-inventory.js';
@@ -134,11 +134,11 @@ export async function installQaImportedExecutionGuards(stage: QaStagedGeneration
 }
 
 export interface QaGenerationImportAdmission { readonly kind: 'native-generation-import-admission' }
-const admissions = new WeakMap<QaGenerationImportAdmission, { generation: QaCreatedGeneration; dev: bigint; ino: bigint } | null>();
-export function createQaGenerationImportAdmission(generation: QaCreatedGeneration | null): QaGenerationImportAdmission {
-  let scope: { generation: QaCreatedGeneration; dev: bigint; ino: bigint } | null = null;
+const admissions = new WeakMap<QaGenerationImportAdmission, { generation: QaOwnedGeneration; dev: bigint; ino: bigint } | null>();
+export function createQaGenerationImportAdmission(generation: QaOwnedGeneration | null): QaGenerationImportAdmission {
+  let scope: { generation: QaOwnedGeneration; dev: bigint; ino: bigint } | null = null;
   if (generation) {
-    const { paths } = readQaCreatedGeneration(generation);
+    const { paths } = readQaOwnedGeneration(generation);
     try { const s = lstatSync(paths.queuePath,{bigint:true}); if (s.isFile() && s.nlink===1n && process.getuid && s.uid===BigInt(process.getuid())) scope={generation,dev:s.dev,ino:s.ino}; } catch { /* An unavailable queue mints only an inert refusal token. */ }
   }
   const token: QaGenerationImportAdmission = Object.freeze({ kind: 'native-generation-import-admission' }); admissions.set(token, scope); return token;
@@ -147,7 +147,7 @@ export function inspectQaGenerationImportAdmission(token: QaGenerationImportAdmi
   const binding = admissions.get(token); if (!binding) return undefined;
   let db: DatabaseSync | undefined;
   try {
-    const { scope,paths,generationId,identity } = readQaCreatedGeneration(binding.generation), { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof import('node:sqlite').DatabaseSync };
+    const { scope,paths,generationId,identity } = readQaOwnedGeneration(binding.generation), { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof import('node:sqlite').DatabaseSync };
     const before=lstatSync(paths.queuePath,{bigint:true}); if (!before.isFile() || before.dev!==binding.dev || before.ino!==binding.ino || before.nlink!==1n) return undefined;
     db = new DatabaseSync(paths.queuePath, { readOnly: true });
     verifyQaQueueV4(db as unknown as SqliteDatabase,paths.queuePath);

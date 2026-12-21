@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { qaGenerationMayExecute, qaGenerationMayRestoreContext } from './qa-import-guards.js';
+import { inspectQaGenerationImportAdmission, qaGenerationMayExecute, qaGenerationMayRestoreContext } from './qa-import-guards.js';
 import type { QaGenerationImportAdmission } from './qa-import-guards.js';
 import { readQaDispatchGrant, takeQaDispatchGrant } from './qa-dispatch-ledger.js';
 import { qaMetadataJson, qaMetadataHash } from './qa-origin-binding.js';
@@ -345,6 +345,8 @@ export interface ChatAttachmentDeps {
   readonly store: AttachmentStore;
   pickFiles(): Promise<readonly string[]>;
   open(path: string): void;
+  /** Resolves a persisted host-owned ref, never a browser path. */
+  resolve?(ref: AttachmentRef): string;
 }
 
 export { DEFAULT_TURN_LOCK_TIMEOUT_MS };
@@ -3466,11 +3468,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // into #insrc-input ONLY: splice at the caret, replacing an active range; when the caret
       // is at the end of a non-empty draft, append with one separating newline. Never touches
       // #insrc-prompt and never posts submit/cancel — the user decides when to send.
-      (scratchOn ? `else if(m.type==='insert-into-input'){if(typeof m.text!=='string')return;var v=m.text;var s=typeof box.selectionStart==='number'?box.selectionStart:box.value.length,e=typeof box.selectionEnd==='number'?box.selectionEnd:s;` +
+      (`else if(m.type==='insert-into-input'){if(typeof m.text!=='string')return;var v=m.text;var s=typeof box.selectionStart==='number'?box.selectionStart:box.value.length,e=typeof box.selectionEnd==='number'?box.selectionEnd:s;` +
         `if(e>s){box.value=box.value.slice(0,s)+v+box.value.slice(e);box.selectionStart=box.selectionEnd=s+v.length;}` +
         `else if(s>=box.value.length&&box.value!==''){while(box.value.charCodeAt(box.value.length-1)===10)box.value=box.value.slice(0,-1);while(v.charCodeAt(0)===10)v=v.slice(1);box.value=box.value+'\\n'+v;box.selectionStart=box.selectionEnd=box.value.length;}` +
         `else{box.value=box.value.slice(0,s)+v+box.value.slice(s);box.selectionStart=box.selectionEnd=s+v.length;}` +
-        `box.focus();histPos=promptHist.length;}` : '') +
+        `box.focus();histPos=promptHist.length;}`) +
       `});` +
       `const box=document.getElementById('insrc-input');` +
       (qaEnabled ? `var qaOutbox=[],qaRetained={},qaTextFormatter=(${qaRecoveryTextSource()});try{qaRetained=vs.getState&&vs.getState()||{};}catch{}reg.qaOptions({current:function(target){return target.sessionId===cur&&target.viewGeneration===viewGen;},snapshot:function(){return qaTextFormatter({composer:box.value,questions:reg.qaSnapshot(),queue:qaOutbox});},preview:function(seq){var row=qaOutbox.find(function(r){return r.seq===seq;});return row?row.text+(row.attachments?' ('+row.attachments+' attachments)':''):'';},retain:function(value){var copies=Array.isArray(qaRetained.copies)?qaRetained.copies.slice():qaRetained.text?[qaRetained.text]:[];if(typeof value.text==='string'&&copies.indexOf(value.text)<0)copies.push(value.text);var transfers=Object.assign({},qaRetained.transfers||{});if(value.transfer)transfers[value.transfer.recoveryId]=value.transfer;var combined=copies.length===1?copies[0]:copies.map(function(s,i){return 'Recovery copy '+(i+1)+'\\n\\n'+s;}).join('\\n\\n---\\n\\n');qaRetained={text:combined,copies:copies,transfers:transfers};try{if(vs.setState)vs.setState(qaRetained);}catch{reg.qaNotice('Local recovery storage could not be confirmed. Export your text before closing this pane.');}return combined;},retained:function(){return qaRetained;},freshChat:function(){vs.postMessage({v:1,payload:{type:'new-chat',provider:curProv||''}});}});window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(m&&m.type==='session-restored')qaOutbox=[];if(m&&m.type==='outbox'&&m.view&&m.view.sessionId===cur)qaOutbox=m.view.rows;});` : '') +
@@ -3980,6 +3982,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const list = pendingOf(s.id);
       const files = list.filter((p) => p.seq <= upTo).map((p) => p.ref);
       if (typeof text !== 'string' || (text.trim() === '' && files.length === 0)) return;
+      if (!canAcceptImportedText(s)) { sendTyped(s, text, files); return; }
       if (files.length > 0) {
         // In place: a change still running holds this same list.
         list.splice(0, list.length, ...list.filter((p) => p.seq > upTo));
@@ -4561,7 +4564,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const ref = findAttachment(session, msg.attachmentId);
         if (ref === undefined) return;
         try {
-          att.open(ref.path);
+          att.open(att.resolve ? att.resolve(ref) : ref.path);
         } catch (err: unknown) {
           log.warn(`[chat] could not open attachment ${ref.id}: ${err instanceof Error ? err.message : String(err)}`);
         }
@@ -4816,8 +4819,17 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * answers the waiting requests with a no and starts its turn (not awaited, so the next submit does
    * not wait for this turn to end).
    */
+  // Held sessions can retain ordinary text in their queue. Unverified storage
+  // has no queue authority and must return the submitted text to the composer.
+  const canAcceptImportedText = (s: ChatSession): boolean => mayExecuteImported(s.id) ||
+    (worker !== undefined && deps.importAdmission !== undefined && inspectQaGenerationImportAdmission(deps.importAdmission, s.id)?.reason === 'held');
   const sendTyped = (s: ChatSession, text: string, files: readonly AttachmentRef[]): void => {
     if (text.trim() === '' && files.length === 0) return;
+    if (!canAcceptImportedText(s)) {
+      post({ type: 'insert-into-input', text });
+      postInfo(`import-held-${s.id}`, 'Generation storage is unavailable. Your text and pending attachments are retained; use migration recovery.');
+      return;
+    }
     if (worker !== undefined) {
       enqueueTyped(worker, s, text.trim(), files);
       return;

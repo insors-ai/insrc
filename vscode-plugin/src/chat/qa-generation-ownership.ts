@@ -3,6 +3,8 @@ import { constants, closeSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openS
 import { dirname } from 'node:path';
 import { qaGenerationPaths, readQaGenerationScope, QaGenerationRefused } from './qa-generation-paths.js';
 import type { QaGenerationScope } from './qa-generation-paths.js';
+import { readQaVerifiedGeneration } from './qa-generation-selection.js';
+import type { QaVerifiedGeneration } from './qa-generation-selection.js';
 import { QaNativeFiles } from './qa-migration-files.js';
 import type { SqliteDatabase } from './chat-queue-store.js';
 
@@ -46,4 +48,10 @@ export function bindQaGenerationProfile(token: QaCreatedGeneration, scope: QaGen
   const record = created.get(token)!;
   const next: QaCreatedGeneration = Object.freeze({ kind: 'native-created-chat-generation' });
   created.set(next, { ...record, scope }); readQaCreatedGeneration(next); return next;
+}
+
+/** Existing verified publication is ownership, never a new creation event. */
+export type QaOwnedGeneration = QaCreatedGeneration | QaVerifiedGeneration;
+export function readQaOwnedGeneration(token: QaOwnedGeneration) {
+  return created.has(token as QaCreatedGeneration) ? readQaCreatedGeneration(token as QaCreatedGeneration) : readQaVerifiedGeneration(token as QaVerifiedGeneration);
 }

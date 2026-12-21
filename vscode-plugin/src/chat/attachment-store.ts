@@ -73,6 +73,7 @@ export class AttachmentRefused extends Error {
 }
 
 export interface AttachmentStoreDeps {
+  readonly writeGuard?: (() => boolean) | undefined;
   readonly root: string;
   readonly fs?: AttachmentFs | undefined;
   readonly logger?: { warn(msg: string): void } | undefined;
@@ -109,6 +110,7 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
   const fs = deps.fs ?? nodeAttachmentFs;
   const now = deps.now ?? Date.now;
   const log = deps.logger ?? { warn: () => {} };
+  const assertWrite = (): void => { if (deps.writeGuard && !deps.writeGuard()) throw new AttachmentRefused('Chat storage is unavailable; retain pending attachments.'); };
   const dirOf = (sessionId: string): string => join(deps.root, sessionFileName(sessionId));
   /** The last number issued per session directory. */
   const issued = new Map<string, number>();
@@ -116,6 +118,7 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
   /** The next free `<n>-<safe name>` in a session's directory, which exists when this resolves. */
   const nextPath = async (sessionId: string, name: string): Promise<{ id: string; path: string }> => {
     const dir = dirOf(sessionId);
+    assertWrite();
     await fs.mkdir(dir);
     let highest = 0;
     if (!issued.has(dir)) {
@@ -133,6 +136,7 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
 
   /** Runs a write; a failure removes whatever part of the file was written. */
   const writing = async (path: string, write: () => Promise<void>): Promise<void> => {
+    assertWrite();
     try {
       await write();
     } catch (e) {
@@ -179,17 +183,20 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
     },
 
     async remove(sessionId, attachmentId): Promise<void> {
+      assertWrite();
       // Only a name this store could have issued; never a path built from a caller's string.
       if (typeof attachmentId !== 'string' || !ID_SHAPE.test(attachmentId)) return;
       await withQaTransferAssetRemoval(deps.root, sessionId, () => fs.rm(join(dirOf(sessionId), attachmentId)));
     },
 
     async removeSession(sessionId): Promise<void> {
+      assertWrite();
       const dir = dirOf(sessionId);
       if (await withQaTransferAssetRemoval(deps.root, sessionId, () => fs.rm(dir))) issued.delete(dir);
     },
 
     async sweep(opts): Promise<void> {
+      assertWrite();
       let names: string[];
       try {
         names = await fs.readdir(deps.root);

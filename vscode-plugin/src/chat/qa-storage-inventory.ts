@@ -23,19 +23,19 @@ import { projectChatSessionsRoot } from './project-local-store.js';
 import { qaCanonicalRoot } from './qa-session-routing.js';
 import { nativeQaDomain, verifyQaCensusDomain } from './qa-native-domain.js';
 import { qaHostWritesAllowed } from './qa-host-admission.js';
-import { readQaCreatedGeneration } from './qa-generation-ownership.js';
-import type { QaCreatedGeneration } from './qa-generation-ownership.js';
+import { readQaOwnedGeneration } from './qa-generation-ownership.js';
+import type { QaOwnedGeneration } from './qa-generation-ownership.js';
 import { captureQaGenerationScope, qaGenerationId, qaGenerationPaths } from './qa-generation-paths.js';
 
 export interface QaStorageRegistration { readonly kind: 'native-storage-registration'; readonly queuePath: string }
 interface Footprint { readonly workspaceRoot: string; readonly globalStorageRoot: string; readonly version?: 2; readonly generationId?: string; readonly insrcHome?: string }
-const registrations = new WeakMap<QaStorageRegistration, { path: string; footprint: Footprint; generation?: QaCreatedGeneration | undefined }>();
+const registrations = new WeakMap<QaStorageRegistration, { path: string; footprint: Footprint; generation?: QaOwnedGeneration | undefined }>();
 const prefix = 'qa_storage_host/';
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 const fail = (): never => { throw Error('Q&A storage inventory coverage is unavailable or incomplete; retain ordinary schema3 and use qualified maintenance'); };
 
 /** Only activation's native paths enter here, never a browser/model roots array or completeness bit. */
-export function createQaStorageRegistration(input: { insrcHome: string; workspaceRoot: string; globalStorageRoot: string; generation?: QaCreatedGeneration | undefined }): QaStorageRegistration {
+export function createQaStorageRegistration(input: { insrcHome: string; workspaceRoot: string; globalStorageRoot: string; generation?: QaOwnedGeneration | undefined }): QaStorageRegistration {
   const home = qaCanonicalRoot(input.insrcHome);
   if (!input.generation && basename(dirname(dirname(home))) === 'chat-generations' && /^[a-f0-9]{16}$/.test(basename(dirname(home))) && qaGenerationId(basename(home))) return fail();
   let footprint: Footprint = { workspaceRoot: qaCanonicalRoot(input.workspaceRoot), globalStorageRoot: qaCanonicalRoot(input.globalStorageRoot) };
@@ -45,7 +45,7 @@ export function createQaStorageRegistration(input: { insrcHome: string; workspac
   });
   let path = queuePathOf(qaCanonicalRoot(input.insrcHome), repo);
   if (input.generation) {
-    const native = readQaCreatedGeneration(input.generation);
+    const native = readQaOwnedGeneration(input.generation);
     if (native.identity.workspaceRoot !== footprint.workspaceRoot || native.identity.globalStorageRoot !== footprint.globalStorageRoot || native.identity.insrcHome !== qaCanonicalRoot(input.insrcHome) || native.identity.repoKey !== repo) return fail();
     footprint = { ...footprint, version: 2, generationId: native.generationId, insrcHome: native.identity.insrcHome }; path = native.paths.queuePath;
   }
@@ -57,7 +57,7 @@ function nativeRegistration(token: QaStorageRegistration, path: string) {
   const value = registrations.get(token);
   if (!value || value.path !== resolve(path)) return fail();
   const f = value.footprint;
-  if (value.generation && readQaCreatedGeneration(value.generation).paths.queuePath !== value.path) return fail();
+  if (value.generation && readQaOwnedGeneration(value.generation).paths.queuePath !== value.path) return fail();
   if (qaCanonicalRoot(f.workspaceRoot) !== f.workspaceRoot || qaCanonicalRoot(f.globalStorageRoot) !== f.globalStorageRoot) return fail();
   return value;
 }
@@ -66,7 +66,7 @@ function nativeRegistration(token: QaStorageRegistration, path: string) {
 export function nativeQaStoragePaths(token: QaStorageRegistration, path: string) {
   const { footprint, generation } = nativeRegistration(token, path), home = dirname(dirname(resolve(path)));
   if (generation) {
-    const { paths } = readQaCreatedGeneration(generation);
+    const { paths } = readQaOwnedGeneration(generation);
     return { sessionRoot: paths.profileSessions, attachmentRoot: paths.attachmentRoot, lockRoot: paths.fileLocks };
   }
   // Recovery starts in the registered private fallback, including workspaces

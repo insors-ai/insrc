@@ -134,9 +134,9 @@ test('extension wiring: the repo key hashes the real path of the git top-level o
 
   // THE WIRING in extension.ts, and the engines.
   const ext = code(read('..', '..', 'extension.ts'));
-  assert.match(ext, /const chatQueue = createQueueFactory\(\{/);
-  assert.match(ext, /path: queuePathOf\(PATHS\.insrc, repoKeyOf\(chatCwd\(\), \{/, 'under ~/.insrc/chat-queue, keyed by the chat folder');
-  assert.match(ext, /gitTopLevel: \(cwd\) => execFileSync\('git', \['-C', cwd, 'rev-parse', '--show-toplevel'\]/);
+  assert.match(ext, /const chatQueue = chatSelection\.kind === 'recovery' \? undefined : createQueueFactory\(\{/);
+  assert.match(ext, /path: selectedPaths\?\.queuePath \?\? queuePathOf\(PATHS\.insrc, chatRepoKey\)/, 'verified generations route explicitly; unmigrated queues keep the native legacy path');
+  assert.match(ext, /gitTopLevel: \(?cwd\)? => execFileSync\('git', \['-C', cwd, 'rev-parse', '--show-toplevel'\]/);
   assert.match(ext, /createRequire\(import\.meta\.url\)\('node:sqlite'\)/, 'node:sqlite is loaded lazily, inside openDatabase');
   assert.doesNotMatch(ext, /from 'node:sqlite'/, 'never imported at the top (that would fail the whole extension)');
   assert.match(ext, /windowKey: windowKeyOf\(\s*\{ get: \(k\) => context\.workspaceState\.get<string>\(k\), update: \(k, v\) => context\.workspaceState\.update\(k, v\) \}/);

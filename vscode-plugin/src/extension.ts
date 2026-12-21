@@ -76,6 +76,10 @@ import { createChatLocks } from './chat/chat-lock.js';
 import { createFileSessionLocks, defaultIsAlive, defaultProcessStartTime } from './chat/session-lock.js';
 import { QA_AUTHORING_DISABLED } from './chat/qa-authoring-readiness.js';
 import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentityOf, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
+import { captureQaGenerationScope } from './chat/qa-generation-paths.js';
+import { selectQaHostGeneration, readQaVerifiedGeneration, resolveQaPublishedAttachment } from './chat/qa-generation-selection.js';
+import type { QaHostSelection } from './chat/qa-generation-selection.js';
+import { createQaGenerationImportAdmission } from './chat/qa-import-guards.js';
 import { createQaStorageRegistration } from './chat/qa-storage-inventory.js';
 import type { SqliteDatabase } from './chat/chat-queue-store.js';
 import { createRequire } from 'node:module';
@@ -125,7 +129,7 @@ const LAST_SEEN_PLUGIN_VERSION_KEY = 'insrc.daemonSelfUpdate.lastSeenPluginVersi
 /** Deactivation awaits accepted scratchpad receipts/edits before host shutdown. */
 let closeScratchEditor: (() => Promise<void>) | undefined;
 
-export function activate(context: vscode.ExtensionContext): void {
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   // The StatusBarItem satisfies the structural StatusBarHandle used by sc2.
   const status = createStatusSurface(statusItem as unknown as StatusBarHandle);
@@ -647,6 +651,19 @@ export function activate(context: vscode.ExtensionContext): void {
   // registered outside the gate, can receive it.
   let docsReviewHost: DocsReviewHost | undefined;
   if (chatEnabled) {
+    // Select before opening any legacy file store, registry, lock or queue writer.
+    const chatProjectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
+    const chatRepoKey = repoKeyOf(chatProjectRoot, {
+      gitTopLevel: cwd => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }), realpath: realpathSync,
+    });
+    let chatSelection: QaHostSelection;
+    try {
+      nodeFs.mkdirSync(context.globalStorageUri.fsPath, { recursive: true });
+      nodeFs.mkdirSync(PATHS.insrc, { recursive: true });
+      chatSelection = await selectQaHostGeneration(captureQaGenerationScope({ insrcHome: PATHS.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context.globalStorageUri.fsPath }));
+    } catch { chatSelection = { kind: 'recovery', message: 'Chat storage cannot be verified. Retain saved data and use the approved offline helper to resume migration. New recovery drafts remain independent.' }; }
+    const selectedGeneration = chatSelection.kind === 'generation' ? chatSelection.generation : undefined;
+    const selectedPaths = selectedGeneration ? readQaVerifiedGeneration(selectedGeneration).paths : undefined;
     // Chat sessions are kept in files — NEW ones under <workspace>/.insrc/chat-sessions, with the
     // legacy global ~/.insrc/chat-sessions still readable (ISSUE-b16c94b48deb035a; ISSUE-c96a97a2
     // moved them out of globalState): VS Code stores all of an extension's globalState as one value,
@@ -657,11 +674,44 @@ export function activate(context: vscode.ExtensionContext): void {
     // Each chat session's CLI output goes to ONE rolling file under ~/.insrc/chat-output (turns
     // are segments in it), so nothing is lost when a turn runs long or the window reloads. A
     // session's files can be reclaimed when the eviction hook establishes ownership.
-    const chatOutput = createSessionOutput({ root: join(PATHS.insrc, 'chat-output'), logger: panelLog });
+    const chatQueue = chatSelection.kind === 'recovery' ? undefined : createQueueFactory({
+      generation: selectedGeneration,
+      mode: 'session-leases',
+      ...((selectedPaths || chatSelection.kind === 'legacy' && chatSelection.qa) ? { qa: {} } : {}),
+      qaAuthoring: QA_AUTHORING_DISABLED,
+      storageRegistration: createQaStorageRegistration({ insrcHome: PATHS.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context.globalStorageUri.fsPath, generation: selectedGeneration }),
+      path: selectedPaths?.queuePath ?? queuePathOf(PATHS.insrc, chatRepoKey),
+      openDatabase: (p) => {
+        const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: new (path: string) => SqliteDatabase };
+        return new DatabaseSync(p);
+      },
+      now: () => Date.now(),
+      pluginVersion: String(context.extension.packageJSON.version ?? ''),
+      claim: {
+        windowKey: windowKeyOf(
+          { get: (k) => context.workspaceState.get<string>(k), update: (k, v) => context.workspaceState.update(k, v) },
+          () => randomUUID(),
+        ),
+        pid: process.pid,
+        ...(defaultProcessStartTime(process.pid) !== undefined ? { pidStartedAt: defaultProcessStartTime(process.pid)! } : {}),
+      },
+      isAlive: processAliveCheck(defaultIsAlive, defaultProcessStartTime),
+      log: panelLog,
+      notify: (message) => void vscode.window.showWarningMessage(message),
+    });
+    if (chatSelection.kind === 'generation' && !chatQueue) chatSelection = { kind: 'recovery', message: 'The published chat queue could not be opened. Saved data is retained; keep new drafts in recovery and resume verified maintenance.' };
+    const chatGeneration = chatSelection.kind === 'generation' ? chatSelection.generation : undefined;
+    const generationPaths = chatGeneration ? readQaVerifiedGeneration(chatGeneration).paths : undefined;
+    const legacyLayout = chatSelection.kind === 'legacy';
+    const chatHome = generationPaths?.chatHome ?? (legacyLayout ? PATHS.insrc : join(context.globalStorageUri.fsPath, 'chat-recovery', chatRepoKey));
+    const assertChatStorage = (): boolean => { if (chatGeneration) readQaVerifiedGeneration(chatGeneration); return true; };
+    const importAdmission = legacyLayout ? undefined : createQaGenerationImportAdmission(chatGeneration ?? null);
+    if (chatSelection.kind === 'recovery') void vscode.window.showWarningMessage(chatSelection.message);
+    const chatOutput = createSessionOutput({ root: join(chatHome, 'chat-output'), logger: panelLog });
     // The images pasted and documents attached in a chat are copied to the chat's own directory
     // under ~/.insrc/chat-attachments, the only directory a turn is allowed to read them from.
     // They share the same eviction guard as the session's output files.
-    const chatAttachments = createAttachmentStore({ root: join(PATHS.insrc, 'chat-attachments'), logger: panelLog });
+    const chatAttachments = createAttachmentStore({ root: join(chatHome, 'chat-attachments'), writeGuard: assertChatStorage, logger: panelLog });
     // Story E202611134642d49a:S001 t7: scratchpads are plain *.md files under ~/.insrc/scratches
     // (fs omitted -> the node default applies; no daemon IPC). Built next to the other chat
     // stores; the host router + panels controller are wired after chatHost below.
@@ -688,37 +738,33 @@ export function activate(context: vscode.ExtensionContext): void {
     // globalStorage), while the legacy global ~/.insrc/chat-sessions stays readable: the merged
     // store lists both (deduplicated by id, project-local winning) and routes each write to the
     // store that already owns the session. No schema change, no migration.
-    const chatProjectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
     // The fallback is keyed by the canonical WORKSPACE path (never throws on a missing workspace) —
     // the same identity the project-local root uses — so sibling workspace folders of one repo
     // never share fallback history.
     const projectStorageKey = createHash('sha256').update(canonicalPath(chatProjectRoot)).digest('hex').slice(0, 16);
-    const projectLocalRoot = projectChatSessionsRoot(chatProjectRoot);
-    const fallbackRoot = join(context.globalStorageUri.fsPath, 'chat-sessions', projectStorageKey);
+    const projectLocalRoot = generationPaths?.workspaceSessions ?? (legacyLayout ? projectChatSessionsRoot(chatProjectRoot) : join(chatHome, 'chat-sessions', 'workspace'));
+    const fallbackRoot = generationPaths?.profileSessions ?? (legacyLayout ? join(context.globalStorageUri.fsPath, 'chat-sessions', projectStorageKey) : join(chatHome, 'chat-sessions', 'profile'));
     // Activation-time verification (writes the anchored exclude, probes the ACTUAL file names,
     // rejects already-tracked transcripts); the write store re-verifies throttled in-session.
-    resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, (msg) => panelLog.warn(msg));
+    if (legacyLayout) resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, (msg) => panelLog.warn(msg));
     // One throttled verification (30 s) shared by the write store, the local file store's write
     // guard and its read-repair switch: no verdict is older than 30 s, and EVERY write into the
     // project-local root passes the guard, so nothing is persisted there while the last verdict
     // was unsafe — even inside the write store's own throttle window.
     let safeCheck = { at: -Infinity, value: true };
     const isLocalRootSafe = () => {
+      if (!legacyLayout) return assertChatStorage();
       const nowMs = Date.now();
       if (nowMs - safeCheck.at >= 30_000) {
         safeCheck = { at: nowMs, value: resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, () => {}, undefined) === projectLocalRoot };
       }
       return safeCheck.value;
     };
-    const chatRepoKey = repoKeyOf(chatProjectRoot, {
-      gitTopLevel: cwd => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
-      realpath: p => realpathSync(p),
-    });
-    const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
-    const lockRoot = join(PATHS.insrc, 'chat-file-locks');
-    const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, lockRoot, logger: panelLog });
+    const chatSessionsRoot = generationPaths?.globalSessions ?? join(chatHome, 'chat-sessions');
+    const lockRoot = join(chatHome, 'chat-file-locks');
+    const migratedChats = legacyLayout ? migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, lockRoot, logger: panelLog }) : { kept: [] as string[] };
     // Shared assets can outlive the window that can see their project-local owner.
-    const knownChatIds = createKnownSessionIds(join(PATHS.insrc, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
+    const knownChatIds = createKnownSessionIds(join(chatHome, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
     // Durable handoff record: ids promoted to the private fallback must not resurface from a stale
     // local copy after the fallback copy is evicted.
     const promotedIds = createKnownSessionIds(join(fallbackRoot, '.promoted.txt'), undefined, (msg) => panelLog.warn(msg));
@@ -726,11 +772,13 @@ export function activate(context: vscode.ExtensionContext): void {
       ...raw,
       qa: raw.qa, // preserve the physical capability; ordinary save is not a Q&A fallback.
       create: (provider, run) => {
+        assertChatStorage();
         const s = raw.create(provider, run);
         knownChatIds.note(s.id);
         return s;
       },
       save: (s, opts) => {
+        assertChatStorage();
         knownChatIds.note(s.id);
         raw.save(s, opts); // forward save options (e.g. replaceFrom replay cuts) untouched
       },
@@ -739,11 +787,14 @@ export function activate(context: vscode.ExtensionContext): void {
     const chatHostStartedAt = captureOwnerIdentity(process.pid, (m) => panelLog.warn(m));
     const chatOwnerIsAlive = processAliveCheck(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf);
     // ISSUE-f90ce6f9ae6ea9c2: one per window. A chat another window holds is read-only in every store.
-    const chatLocks = createChatLocks({ fs: nodeFs, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog });
+    const nativeChatLocks = createChatLocks({ fs: nodeFs, lockDir: join(chatHome, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog });
+    const chatLocks = { ...nativeChatLocks,
+      hold: (...args: Parameters<typeof nativeChatLocks.hold>): boolean => { try { assertChatStorage(); return nativeChatLocks.hold(...args); } catch { return false; } },
+    };
     context.subscriptions.push({ dispose: () => chatLocks.dropAll() });
     const heldElsewhere = (id: string): boolean => chatLocks.heldElsewhere(id);
     let qaEvictionGuard: (sessionId: string) => boolean = () => false;
-    const legacyChatStore = createFileChatSessionStore({ heldElsewhere, root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id) });
+    const legacyChatStore = createFileChatSessionStore({ writeGuard: assertChatStorage, repairOnRead: assertChatStorage, heldElsewhere, root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id) });
     // While the local root fails git verification, writes to it are refused outright (writeGuard)
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
@@ -751,7 +802,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // contract that can change mid-window — the anchored info/exclude rule still present, no
     // tracked transcripts under the root — are re-verified on EVERY write/read-repair, so a rule
     // removal or a newly tracked file inside the 30 s window still refuses local writes.
-    const localWriteAllowed = (id: string): boolean => isLocalRootSafe() && isLocalRootContractHeld(chatProjectRoot) && areSessionFilesIgnored(chatProjectRoot, id);
+    const localWriteAllowed = (id: string): boolean => isLocalRootSafe() && (!legacyLayout || isLocalRootContractHeld(chatProjectRoot) && areSessionFilesIgnored(chatProjectRoot, id));
     const localChatStore = createFileChatSessionStore({ heldElsewhere, root: projectLocalRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
     // Only FALLBACK evictions may suppress a promoted id's local copy — legacy/local evictions of
     // a duplicate id must not. Kept in a DURABLE append-only registry beside the fallback root, so
@@ -764,7 +815,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // construction (the guard runs only once the store exists).
     let fallbackEvictionGuard: (sessionId: string) => boolean = () => false;
     const fallbackChatStore = createFileChatSessionStore({
-      heldElsewhere,
+      writeGuard: assertChatStorage, repairOnRead: assertChatStorage, heldElsewhere,
       root: fallbackRoot,
       repoKey: chatRepoKey,
       lockRoot,
@@ -980,32 +1031,6 @@ export function activate(context: vscode.ExtensionContext): void {
     // same working tree. node:sqlite is loaded only here and lazily, so a runtime without it disables
     // the chat in this window (with a notice) instead of failing the extension. Story S005: there is
     // no direct path; everything below that turns the chat on is gated on the queue existing.
-    const chatQueue = createQueueFactory({
-      mode: 'session-leases',
-      qaAuthoring: QA_AUTHORING_DISABLED,
-      storageRegistration: createQaStorageRegistration({ insrcHome: PATHS.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context.globalStorageUri.fsPath }),
-      path: queuePathOf(PATHS.insrc, repoKeyOf(chatCwd(), {
-        gitTopLevel: (cwd) => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
-        realpath: (p) => realpathSync(p),
-      })),
-      openDatabase: (p) => {
-        const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: new (path: string) => SqliteDatabase };
-        return new DatabaseSync(p);
-      },
-      now: () => Date.now(),
-      pluginVersion: String(context.extension.packageJSON.version ?? ''),
-      claim: {
-        windowKey: windowKeyOf(
-          { get: (k) => context.workspaceState.get<string>(k), update: (k, v) => context.workspaceState.update(k, v) },
-          () => randomUUID(),
-        ),
-        pid: process.pid,
-        ...(defaultProcessStartTime(process.pid) !== undefined ? { pidStartedAt: defaultProcessStartTime(process.pid)! } : {}),
-      },
-      isAlive: processAliveCheck(defaultIsAlive, defaultProcessStartTime),
-      log: panelLog,
-      notify: (message) => void vscode.window.showWarningMessage(message),
-    });
     // The column a new review pane opens in: an open editor group without the chat tab (chat/review-column.ts).
     const reviewColumn = (): vscode.ViewColumn | undefined => {
       try {
@@ -1031,8 +1056,14 @@ export function activate(context: vscode.ExtensionContext): void {
     // ISSUE-056392991699e275: this window's pid-bound identity, recorded beside its pid as the owner of
     // turns and chat locks, and an owner check that compares identities, so a crashed window whose
     // pid was later reused by another process no longer looks alive.
+    const nativeSessionLocks = createFileSessionLocks({ fs: nodeFsp, lockDir: join(chatHome, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog });
+    const generationSessionLocks = { acquire: async (...args: Parameters<typeof nativeSessionLocks.acquire>) => {
+      assertChatStorage(); const lease = await nativeSessionLocks.acquire(...args);
+      try { assertChatStorage(); return lease; } catch (error) { lease.release(); throw error; }
+    } };
     const chatHost = createChatPanelHost({
       qaRepoKey: chatRepoKey,
+      importAdmission,
       recoveryText: {
         copy: async text => { await vscode.env.clipboard.writeText(text); },
         export: async text => {
@@ -1045,6 +1076,7 @@ export function activate(context: vscode.ExtensionContext): void {
       sessionOutput: chatOutput, // E202611031bd72813:S001 t5: the detached-session observer's store
       attachments: {
         store: chatAttachments,
+        ...(chatGeneration ? { resolve: (ref) => resolveQaPublishedAttachment(chatGeneration, ref) } : {}),
         // The file dialog is VS Code's own; a dismissed dialog attaches nothing.
         pickFiles: async () => ((await vscode.window.showOpenDialog({ canSelectMany: true, openLabel: 'Attach' })) ?? []).map((uri) => uri.fsPath),
         open: (path) => {
@@ -1132,7 +1164,7 @@ export function activate(context: vscode.ExtensionContext): void {
       presenter: reviewPresenter,
       ...(chatQueue !== undefined ? { queue: chatQueue } : {}),
       chatLocks,
-      sessionLocks: createFileSessionLocks({ fs: nodeFsp, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog }),
+      sessionLocks: generationSessionLocks,
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),
     });
@@ -1215,7 +1247,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // activate-time context key set ONLY here, inside the flag gate \u2014 NOT the live
     // config.insrc.chat.enabled. So toggling the setting without a window reload cannot surface a
     // command-less icon; it appears only after a reload re-runs activate with the flag on.
-    const chatOffered = chatIsOffered(chatQueue);
+    const chatOffered = chatIsOffered(chatQueue) || !legacyLayout;
     if (chatOffered) void vscode.commands.executeCommand('setContext', 'insrc.chat.ready', true);
     if (chatOffered) commands.register({ id: 'insrc.chat.open', title: 'insrc: Open chat' }, async () => {
       chatHost.open();

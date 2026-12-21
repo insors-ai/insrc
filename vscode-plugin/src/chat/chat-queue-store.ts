@@ -25,7 +25,8 @@ import { createQaRecoveryLedger } from './qa-recovery-ledger.js';
 import type { QaRecoveryLedger } from './qa-recovery-ledger.js';
 import { createQaQueueControls } from './qa-queue-controls.js';
 import type { QaQueueControlPort } from './qa-queue-controls.js';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { constants,closeSync,fstatSync,lstatSync,openSync,mkdirSync,rmSync } from 'node:fs';
+import type { BigIntStats } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { qaImportedExecutionHeld } from './qa-import-guards.js';
 import { basename, dirname } from 'node:path';
@@ -451,14 +452,24 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   const sessionConfig = 'mode' in deps ? deps : undefined;
   const qaConfig = sessionConfig?.qa;
   const expectedSchema = qaConfig ? QA_QUEUE_SCHEMA_VERSION : sessionConfig === undefined ? SCHEMA_VERSION : SESSION_LEASE_SCHEMA_VERSION;
-  const newQueueFile = !existsSync(deps.path);
+  let newQueueFile = false;
+  let creationFd: number | undefined;
+  let creationStat: BigIntStats | undefined;
   let db: SqliteDatabase;
   try {
     mkdirSync(dirname(deps.path), { recursive: true });
+    if (sessionConfig?.storageRegistration) {
+      try { creationFd = openSync(deps.path, constants.O_CREAT | constants.O_EXCL | constants.O_RDWR | constants.O_NOFOLLOW, 0o600); creationStat = fstatSync(creationFd, { bigint: true }); newQueueFile = true; }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+    }
     db = deps.openDatabase(deps.path);
+    if (creationStat) {
+      const named = lstatSync(deps.path, { bigint: true });
+      if (!named.isFile() || named.nlink !== 1n || named.dev !== creationStat.dev || named.ino !== creationStat.ino) { db.close(); throw new StoreUnavailable('new queue identity changed before registration; retain its files'); }
+    }
   } catch (err) {
     throw new StoreUnavailable(`the chat queue could not be opened: ${err instanceof Error ? err.message : String(err)}`);
-  }
+  } finally { if (creationFd !== undefined) closeSync(creationFd); }
   let own = 0;
   let initialized = false;
   const schemaVersion = (): number | undefined => {

@@ -19,6 +19,8 @@ import { linuxProcessStart } from '../../../src/shared/daemon-process.js';
 import type { QaQueueCutover } from './qa-queue-schema.js';
 import { createQaAuthoringReadiness } from './qa-authoring-readiness.js';
 import type { QaAuthoringPolicy } from './qa-authoring-readiness.js';
+import { readQaOwnedGeneration } from './qa-generation-ownership.js';
+import type { QaOwnedGeneration } from './qa-generation-ownership.js';
 import type { QaStorageRegistration } from './qa-storage-inventory.js';
 
 /** The workspace-state key of this window's queue key. */
@@ -191,6 +193,7 @@ export function processAliveCheck(
 }
 
 export interface QueueFactoryDeps {
+  readonly generation?: QaOwnedGeneration | undefined;
   readonly path: string;
   readonly openDatabase: (path: string) => SqliteDatabase;
   readonly now: () => number;
@@ -216,11 +219,12 @@ export interface QueueFactoryDeps {
  */
 export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurnRunner) => ChatQueueWorker) | undefined {
   try {
+    if (deps.generation && readQaOwnedGeneration(deps.generation).paths.queuePath !== deps.path) throw new StoreUnavailable('generation queue scope changed');
     if (deps.mode === 'session-leases') {
       let store: SessionQueueStore;
       try { store = createChatQueueStore({ ...deps, mode: 'session-leases', protectLegacyWriters: true }); }
       catch (error) {
-        if (!deps.qa) throw error;
+        if (!deps.qa || deps.generation) throw error;
         // This succeeds only if cutover did not commit. A v4/newer/damaged queue
         // refuses the v3 constructor; never downgrade it to force ordinary sends.
         try { store = createChatQueueStore({ ...deps, qa: undefined, mode: 'session-leases', protectLegacyWriters: true }); }

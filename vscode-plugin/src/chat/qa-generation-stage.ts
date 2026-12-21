@@ -23,6 +23,8 @@ import { sessionFileName } from './session-output.js';
 
 const hash = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
 const quote = (name: string) => '"' + name.replaceAll('"', '""') + '"';
+/** Exact typed original values, shared by import and subsequent custody checks. */
+export const qaImportOriginalJson = (row: Record<string, unknown>) => JSON.stringify(Object.fromEntries(Object.entries(row).map(([k,v]) => [k, typeof v === 'bigint' ? { integer: String(v) } : v instanceof Uint8Array ? { blob: Buffer.from(v).toString('base64') } : v])));
 export interface QaStagedGeneration {
   readonly kind: 'unpublished-chat-generation'; readonly migrationId: string;
   readonly generation: QaCreatedGeneration; readonly itemCount: number; readonly queueRows: number;
@@ -144,7 +146,7 @@ export async function stageQaGeneration(scope: QaGenerationScope, generationId: 
       const insert = db.prepare(`INSERT INTO messages(${columns.map(quote).join(',')}) VALUES(${columns.map(() => '?').join(',')})`);
       const rows = source.prepare('SELECT * FROM messages ORDER BY seq'); rows.setReadBigInts(true);
       for (const row of rows.iterate()) {
-        const original = JSON.stringify(Object.fromEntries(Object.entries(row).map(([k,v]) => [k, typeof v === 'bigint' ? { integer: String(v) } : v instanceof Uint8Array ? { blob: Buffer.from(v).toString('base64') } : v])));
+        const original = qaImportOriginalJson(row);
         const canImport = supportedColumns && sourceQueue.schemaVersion === 3 && sourceQueue.disposition === 'held' && typeof row['session_id'] === 'string' && db.prepare('SELECT 1 FROM qa_import_holds WHERE session_id=?').get(row['session_id']) !== undefined;
         db.prepare('INSERT INTO qa_import_queue VALUES(?,?,?)').run(row['seq'] as bigint, original, canImport ? 'held' : 'read-only');
         if (canImport) insert.run(...columns.map(c => row[c] ?? null));

@@ -4,9 +4,16 @@ import { dirname } from 'node:path';
 import { qaGenerationPaths, readQaGenerationScope, QaGenerationRefused } from './qa-generation-paths.js';
 import type { QaGenerationScope } from './qa-generation-paths.js';
 import { QaNativeFiles } from './qa-migration-files.js';
+import type { SqliteDatabase } from './chat-queue-store.js';
 
 export interface QaCreatedGeneration { readonly kind: 'native-created-chat-generation' }
 const created = new WeakMap<QaCreatedGeneration, { scope: QaGenerationScope; id: string; dev: bigint; ino: bigint }>();
+/** Private maintenance writers still need actual native generation ownership. */
+export function registerQaGenerationStagingWriter(db: SqliteDatabase, token: QaCreatedGeneration): void {
+  readQaCreatedGeneration(token);
+  if (!db.function) throw new QaGenerationRefused();
+  db.function('insrc_generation_staging_writer', () => { readQaCreatedGeneration(token); return 1; });
+}
 export function createQaGenerationDirectory(scope: QaGenerationScope, id: string): QaCreatedGeneration {
   const paths = qaGenerationPaths(scope, id), fs = new QaNativeFiles();
   try {
@@ -30,4 +37,13 @@ export function readQaCreatedGeneration(token: QaCreatedGeneration) {
     if (!process.getuid || stat.dev !== value.dev || stat.ino !== value.ino || named.ino !== stat.ino || named.dev !== stat.dev || stat.uid !== BigInt(process.getuid()) || stat.mode & 0o077n) throw new QaGenerationRefused();
   } finally { closeSync(fd); }
   return { identity, paths, generationId: value.id };
+}
+/** Another actual native profile shares the same owned repository generation.
+ * This appends host scope, never invents a second birth or caller-selected root. */
+export function bindQaGenerationProfile(token: QaCreatedGeneration, scope: QaGenerationScope): QaCreatedGeneration {
+  const owner = readQaCreatedGeneration(token), identity = readQaGenerationScope(scope);
+  if (owner.identity.insrcHome !== identity.insrcHome || owner.identity.repoKey !== identity.repoKey) throw new QaGenerationRefused();
+  const record = created.get(token)!;
+  const next: QaCreatedGeneration = Object.freeze({ kind: 'native-created-chat-generation' });
+  created.set(next, { ...record, scope }); readQaCreatedGeneration(next); return next;
 }

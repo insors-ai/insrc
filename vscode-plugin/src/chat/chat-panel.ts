@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto';
+import { qaGenerationMayExecute, qaGenerationMayRestoreContext } from './qa-import-guards.js';
+import type { QaGenerationImportAdmission } from './qa-import-guards.js';
 import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
 import { qaMetadataJson, qaMetadataHash } from './qa-origin-binding.js';
 import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
 import type { QaTransferCommand } from './qa-transfer-ledger.js';
 import { initializeQaRestart } from './qa-restart-initializer.js';
+import { readQaRestartPermit } from './qa-restart-binding.js';
 import { parseQaTransferQuery, parseQaRecoveryTextAction, parseQaRecoverAction, parseQaRecoveryState, parseQaTransferAction, parseQaTransferState, parseQaSourceRecoverAction, parseQaSourceRecoveryState } from './qa-recovery-protocol.js';
 import type { QaSourceRecoveryObservation } from './qa-source-recovery.js';
 import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
@@ -219,6 +222,8 @@ export function latestAssistantPin(source: readonly TranscriptEntry[] | Transcri
 }
 
 export interface ChatPanelHostDeps {
+  /** Native-only selection/hold guard. A missing/corrupt generation cannot fall through to direct dispatch. */
+  readonly importAdmission?: QaGenerationImportAdmission | undefined;
   /** Explicit user text preservation; no provider/workflow authority. */
   readonly recoveryText?: { copy(text: string): Promise<void>; export(text: string): Promise<boolean> } | undefined;
   /** Canonical queue/store repository scope; does not enable admission or delivery. */
@@ -401,8 +406,12 @@ const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
 ]);
 /** How often the process of a saved turn is checked, to release its chat once it has exited. */
 const TURN_EXIT_POLL_MS = 250;
+const IMPORTED_CONTEXT_ACTIONS: ReadonlySet<string> = new Set(['cancel-turn','permission-decision','selection-decision','edit-decision']);
 
 export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
+  let nativeQueueAvailable = false;
+  const mayExecuteImported = (id: string) => qaGenerationMayExecute(deps.importAdmission, id, nativeQueueAvailable);
+  const mayRestoreImported = (id: string) => qaGenerationMayRestoreContext(deps.importAdmission, id);
   const log = deps.logger ?? NOOP_LOGGER;
   const renderStyle = deps.renderStyle ?? renderTerminalStyle;
   const theme = deps.theme ?? terminalTheme;
@@ -1035,6 +1044,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     const hostPid = deps.hostPid ?? process.pid;
     for (const c of chats) {
+      if (!mayRestoreImported(c.id)) continue;
       // Held for the whole pass over it, and read only once it is held.
       if (deps.chatLocks?.heldElsewhere(c.id)) continue;
       const release = holdRunning(c.id);
@@ -1466,7 +1476,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
     post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
-    if (deps.qaMemoryBinding) {
+    if (deps.qaMemoryBinding && mayExecuteImported(s.id)) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
         if(binding && binding.initialRecord.identity.sessionId===s.id) {
@@ -1477,7 +1487,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         }
       } catch { log.warn('[chat] QA memory binding refused'); }
     }
-    if (deps.qaRepoKey && !deps.qaMemoryBinding && needsQaRestore(s)) {
+    if (deps.qaRepoKey && !deps.qaMemoryBinding && mayExecuteImported(s.id) && needsQaRestore(s)) {
       const generation=viewGeneration, scope={repoKey:deps.qaRepoKey,sessionId:s.id};
       const current=()=>!disposed&&channel!==undefined&&session===s&&viewGeneration===generation;
       qaRestoring=(async()=>{
@@ -1786,6 +1796,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // re-register them with the adapter when their turn is (being) followed — so a decision answers
   // the same request, and a dead stdin falls back to a follow-up run (relayDecision).
   const restorePendingRequests = (s: ChatSession): void => {
+    if (!mayRestoreImported(s.id)) return;
     const rt = runtimeOf(s);
     rt.shownApproval = undefined;
     if (rt.restored) {
@@ -2252,6 +2263,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
 
   const relayDecision = (requestId: string, decision: 'approve' | 'deny', originTurnId?: string, s = session): void => {
+    if (s && !mayRestoreImported(s.id)) return;
     if (s === undefined) return;
     const rt = runtimeOf(s);
     const live = rt.turns.live;
@@ -2490,6 +2502,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
 
   const followLiveTurn = (s: ChatSession): void => {
+    if (!mayRestoreImported(s.id)) return;
     holdWhileRunning(s);
     const rt = runtimeOf(s);
     // ISSUE-6a811b8a: the turns this follow raised approval requests for, so its end ends their batch
@@ -3576,6 +3589,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // then on the lifecycle says a turn is in progress), so no waiting pane message is run between.
     const owner = opts?.session ?? session;
     if (owner === undefined) return;
+    if (!mayExecuteImported(owner.id)) { postInfo(`import-held-${owner.id}`, 'Imported work remains held. Use migration recovery or an independent fresh chat.'); return; }
     const rt = runtimeOf(owner);
     const pendingTurnId = `pending-${++nextPendingTurn}`;
     // Nothing is written for a chat this window cannot hold.
@@ -3619,6 +3633,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const files = opts?.attachments ?? [];
     const s = opts?.session ?? session; // t6: a follow-up fallback may target a non-selected chat
     if ((typed === '' && files.length === 0) || s === undefined) return; // empty submit is a no-op
+    if (!mayExecuteImported(s.id)) return;
     const rt = runtimeOf(s);
     const source = rt.queued?.producer?.intent;
     if (!source && !runCatalogReady && (s.model || s.effort)) {
@@ -3674,7 +3689,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // a continuation started while other requests remain unresolved stays waiting-input
     setChatStatus(s, unresolvedRequests(rt) ? 'waiting-input' : 'working');
 
-    const grant = allowedTools && allowedTools.length > 0 ? { allowedTools } : {};
+    const reuseImportedContext = mayRestoreImported(s.id);
+    const grant = reuseImportedContext && allowedTools && allowedTools.length > 0 ? { allowedTools } : {};
     // The session's attachments directory is readable on this turn and on every later one (a grant
     // re-run and a selection continuation too), so the assistant can read a file again.
     const readable =
@@ -3697,13 +3713,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       }
     }
     if (source && source.provider !== s.provider) throw Error('Q&A producer provider changed before native launch');
-    const sourceResume = q?.spawned ? s.nativeSessionId : source?.resumeSessionId;
-    const req = source ? { provider: source.provider, prompt, cwd: source.cwd, permissionMode: source.permissionMode, ...source.runConfig, ...grant, ...readable,
+    const sourceResume = reuseImportedContext ? (q?.spawned ? s.nativeSessionId : source?.resumeSessionId) : undefined;
+    const req = source ? { provider: source.provider, prompt, cwd: source.cwd, permissionMode: reuseImportedContext ? source.permissionMode : 'manual' as const, ...source.runConfig, ...grant, ...readable,
       ...(sourceResume ? { resume: { provider: source.provider, nativeSessionId: sourceResume } } : {}),
       ...(!q?.spawned ? { qa: { version: 1 as const, originTurnId: q!.producer!.originTurnId, ...('kind' in q!.message ? { stdin: true as const } : {}) } } : q && 'kind' in q.message ? { qa: { version: 1 as const, stdin: true as const } } : {}) }
-      : s.nativeSessionId !== undefined
+      : reuseImportedContext && s.nativeSessionId !== undefined
       ? { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable, resume: { provider: s.provider, nativeSessionId: s.nativeSessionId } }
-      : { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable };
+      : { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: reuseImportedContext ? modeOf(s) : 'manual' as const, ...runCfg, ...grant, ...readable };
 
     // Story E20261013b2e8109f:S001: this turn's diff state, opened in beforeRun.
     let dt: DiffTurn | undefined;
@@ -3713,7 +3729,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const sink: TurnSink = {
       ...(q?.producer ? { waitOnly: true } : {}),
       // MR3: checked by the lifecycle immediately before the CLI spawns; false ends the turn without spawning
-      ...((opts?.shouldSpawn || q?.producer) ? { shouldSpawn: (turnId?: string) => (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
+      ...((opts?.shouldSpawn || q?.producer || deps.importAdmission) ? { shouldSpawn: (turnId?: string) => mayExecuteImported(s.id) && (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
       onSpawn: (cli) => {
         spawned = true;
         void cli.exited.then(releaseWriter);
@@ -4003,6 +4019,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const msg = env.payload as WebviewToHost;
     const rt = selected();
     if (readOnly !== undefined && !READ_ONLY_MESSAGES.has(msg.type)) { refuseReadOnly(msg); return; }
+    if (session && IMPORTED_CONTEXT_ACTIONS.has(msg.type) && !mayRestoreImported(session.id)) { postInfo(`import-context-${session.id}`, 'This conversation needs migration recovery before it can be controlled.'); return; }
     switch (msg.type) {
       case 'qa-transfer-query': {
         const action = parseQaTransferQuery(msg);
@@ -4069,6 +4086,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       }
       case 'qa-draft':
       case 'qa-resolve': {
+        if (msg.type === 'qa-resolve' && session && !mayExecuteImported(session.id)) return;
         const action=parseQaEnvelope(message);
         if(action)void qaController?.handle(action);
         else {
@@ -4567,13 +4585,18 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {
-    initializeQaRestart: permit => initializeQaRestart(deps.providers, permit),
+    initializeQaRestart: permit => {
+      const grant = readQaRestartPermit(permit);
+      if (!grant || !mayExecuteImported(grant.sessionId)) return Promise.reject(Error('Imported execution is held'));
+      return initializeQaRestart(deps.providers, permit);
+    },
     qaCanonicalChanged: refreshQaSession,
     qaProducerFinished(sessionId, turnId) { const rt = runtimes.get(sessionId); if (rt?.producer?.originTurnId === turnId) rt.producer = undefined; },
     runQa(packet, hooks) {
       const grant = takeQaDispatchGrant(packet);
       if (!grant?.current()) return Promise.resolve({ kind: 'failed', error: 'Q&A outcome has no current native dispatch grant', acted: true });
       const { data } = grant, { binding, token, item, record } = data;
+      if (!mayExecuteImported(token.sessionId)) return Promise.resolve({ kind: 'failed', error: 'Imported execution is held', acted: false });
       const intent = { ...binding.intent, resumeSessionId: binding.nativeSessionId };
       if (hooks.originTurnId !== token.turnId || qaMetadataJson(hooks.intent) !== qaMetadataJson(intent)) return Promise.resolve({ kind: 'failed', error: 'Q&A source binding conflict', acted: true });
       const producer: QaProducerHooks = Object.freeze({ ...hooks, intent: Object.freeze({ ...intent, runConfig: Object.freeze({ ...intent.runConfig }) }), shouldSpawn: (turnId?: string) => grant.current() && hooks.shouldSpawn(turnId) });
@@ -4613,6 +4636,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       refreshQaSession(message.sessionId);
     },
     recoverCli(lease) {
+      if (!mayRestoreImported(lease.sessionId)) return undefined;
       const live = deps.store.get(lease.sessionId)?.liveTurn;
       if (live?.pid === undefined || (live.ownerHostPid !== 0 && live.ownerHostPid !== lease.pid)) return undefined;
       return { pid: live.pid, startedAt: live.startedAt ?? undefined };
@@ -4622,6 +4646,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       postInfo(`queue-giveup-${message.turnId}`, text); // live only: it is about the queue, not the conversation
     },
     run(message, onSpawn, onWaiting, producer) {
+      if (!mayExecuteImported(message.sessionId)) return Promise.resolve({ kind: 'failed', error: 'Imported execution is held', acted: false });
       return new Promise<TurnOutcome>((resolve) => {
         let rt: SessionRuntime | undefined;
         void (async (): Promise<void> => {
@@ -4664,6 +4689,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   // Epic E20261014613abdb3 Story S001: this window's queue worker, when the queue is available.
   const worker = deps.queue?.(queueRunner);
+  nativeQueueAvailable = worker !== undefined;
   qaRecoveryPort = worker?.bindQaRecovery?.(identity => {
     if (disposed || !channel || session?.id !== identity.sessionId || identity.repoKey !== deps.qaRepoKey) return undefined;
     for (const view of qaRecoveryViews.values()) if (sameQaTarget(view.target, { ...identity, viewGeneration })) return view.target;
@@ -4727,6 +4753,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       enqueueTyped(worker, s, text.trim(), files);
       return;
     }
+    if (!mayExecuteImported(s.id)) { postInfo(`import-held-${s.id}`, 'Generation storage is unavailable. Retain your draft and use migration recovery.'); return; }
     supersedeQueuedApprovals(runtimeOf(s));
     void runTurn(text, undefined, { session: s, attachments: files });
   };

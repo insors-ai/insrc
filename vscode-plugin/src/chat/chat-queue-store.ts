@@ -27,6 +27,7 @@ import { createQaQueueControls } from './qa-queue-controls.js';
 import type { QaQueueControlPort } from './qa-queue-controls.js';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { qaImportedExecutionHeld } from './qa-import-guards.js';
 import { basename, dirname } from 'node:path';
 import type { AttachmentRef } from './attachment-store.js';
 import type { ChatPanelLogger } from './chat-panel.js';
@@ -655,6 +656,8 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     return r === undefined ? undefined : rowToLease(r);
   };
   const holds = (_claim: LeaseClaim): string => `window_key = ? AND pid = ?`;
+  const importedHeld = (sessionId: string) => qaImportedExecutionHeld(db, sessionId);
+  const importedRowHeld = (seq: number) => { const row = bySeq(seq); return row !== undefined && importedHeld(row.sessionId); };
 
   function insert(m: NewMessage, at: number): QueuedMessage {
     const res = db
@@ -673,6 +676,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     try {
       return write((): EnqueueResult => {
         const old = bySeq(seq);
+        if (old && importedHeld(old.sessionId)) return refused('unavailable', 'Imported work is held; use scoped migration recovery.');
         if (old === undefined || (old.state !== 'failed' && old.state !== 'not-delivered')) {
           return refused('unavailable', 'That message can no longer be sent again.');
         }
@@ -744,7 +748,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
         const r = db.prepare(LIVE_HEAD).get();
         if (r === undefined) return false;
         const head = rowToMessage(r);
-        if (head.seq !== seq) return false;
+        if (head.seq !== seq || importedHeld(head.sessionId)) return false;
         const at = now();
         if (head.state === 'retrying' && head.nextAttemptAt !== undefined && head.nextAttemptAt > at) return false;
         if (leaseRow() !== undefined) return false;
@@ -771,6 +775,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
 
     retryNow(seq) {
       return write(() => {
+        if (importedRowHeld(seq)) return false;
         const at = now();
         return Number(db.prepare(`UPDATE messages SET next_attempt_at = ?, updated_at = ? WHERE seq = ? AND state = 'retrying'`).run(at, at, seq).changes) === 1;
       });
@@ -788,11 +793,11 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
 
     cancel(seq) {
-      return write(() => Number(db.prepare(`DELETE FROM messages WHERE seq = ? AND state IN ('queued', 'retrying')`).run(seq).changes) === 1);
+      return write(() => !importedRowHeld(seq) && Number(db.prepare(`DELETE FROM messages WHERE seq = ? AND state IN ('queued', 'retrying')`).run(seq).changes) === 1);
     },
 
     dismiss(seq) {
-      return write(() => Number(db.prepare(`DELETE FROM messages WHERE seq = ? AND state IN ('failed', 'not-delivered')`).run(seq).changes) === 1);
+      return write(() => !importedRowHeld(seq) && Number(db.prepare(`DELETE FROM messages WHERE seq = ? AND state IN ('failed', 'not-delivered')`).run(seq).changes) === 1);
     },
 
     resend(seq, newTurnId) {
@@ -945,7 +950,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
   });
   const eligibleHead = (windowKey: string, snapshot: SessionQueueSnapshot): QueuedMessage | undefined =>
     snapshot.rows.find((row) => row.windowKey === windowKey && (row.state === 'queued' || row.state === 'retrying') &&
-      sessionQueueWait(row, snapshot) === undefined);
+      !importedHeld(row.sessionId) && sessionQueueWait(row, snapshot) === undefined);
   const tokenOf = (sessionId: string, seq: number): LeaseToken => Object.freeze({ sessionId, seq, epoch: randomUUID() });
   const fence = 'session_id = ? AND seq = ? AND epoch = ?';
   const tokenParams = (token: LeaseToken): [string, number, string] => [token.sessionId, token.seq, token.epoch];
@@ -958,6 +963,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
       at - presence.heartbeatAt <= PRESENCE_GRACE_MS;
   };
   const reserveProducer = (token: LeaseToken, binding: string): boolean => {
+    if (importedHeld(token.sessionId)) return false;
     if (!qaConfig || !qaGateHash(binding) || !matchesToken(readLease(token.sessionId), token)) return false;
     const message = bySeq(token.seq); if (!message || !qaGateId(message.turnId) || !qaGateId(token.sessionId) || !qaGateId(token.epoch) || message.sessionId !== token.sessionId || message.state !== 'processing') return false;
     const existing = readGate(token.sessionId);
@@ -1062,7 +1068,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
         if (head?.seq !== seq) return undefined;
         // The projection can be stale; this native predicate and the lease/FIFO/
         // capacity checks above share the authoritative BEGIN IMMEDIATE transaction.
-        if (gateRow(head.sessionId)) return undefined;
+        if (importedHeld(head.sessionId) || gateRow(head.sessionId)) return undefined;
         const token = tokenOf(head.sessionId, seq);
         db.prepare(`INSERT INTO session_leases (session_id, seq, epoch, window_key, pid, pid_started_at, heartbeat_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)`).run(...tokenParams(token), claim.windowKey, claim.pid, claim.pidStartedAt ?? null, at);
@@ -1097,6 +1103,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
     markNotDeliveredIfHead(seq, proof) {
       return write(() => {
+        if (importedRowHeld(seq)) return false;
         const head = db.prepare(`${SESSION_HEAD} AND m.seq = ?`).get(seq);
         if (head === undefined) return false;
         const presence = legacy.presenceOf(String(head['window_key']));
@@ -1115,6 +1122,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
     attachCli(token, cli) {
       return write(() => {
+        if (importedHeld(token.sessionId)) return false;
         const gate = readGate(token.sessionId);
         if (gate && (gate.stage !== 'producer' || gate.producerEpoch !== token.epoch)) return false;
         return Number(db.prepare(`UPDATE session_leases SET cli_pid = ?, cli_started_at = ? WHERE ${fence}`)
@@ -1123,6 +1131,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
     reclaim(token, claim, proof) {
       return write(() => {
+        if (importedHeld(token.sessionId)) return undefined;
         if (gateRow(token.sessionId)) return undefined;
         const lease = readLease(token.sessionId);
         if (!matchesToken(lease, token) || lease.windowKey !== claim.windowKey ||
@@ -1135,6 +1144,7 @@ export function createChatQueueStore(deps: ChatQueueStoreDeps | SessionQueueStor
     },
     takeOver(token, claim, proof) {
       return write(() => {
+        if (importedHeld(token.sessionId)) return false;
         if (gateRow(token.sessionId)) return false;
         const lease = readLease(token.sessionId);
         const at = now();

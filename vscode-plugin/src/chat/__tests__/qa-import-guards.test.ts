@@ -12,16 +12,23 @@ import { stageQaGeneration } from '../qa-generation-stage.js';
 import { readQaCreatedGeneration, registerQaGenerationStagingWriter, bindQaGenerationProfile } from '../qa-generation-ownership.js';
 import { captureQaGenerationScope } from '../qa-generation-paths.js';
 import { createQaStorageRegistration, registerQaStorageFunction } from '../qa-storage-inventory.js';
-import { installQaImportedExecutionGuards, verifyQaImportGuards, qaGenerationMayExecute, qaGenerationMayRestoreContext, createQaGenerationImportAdmission } from '../qa-import-guards.js';
+import { inspectQaGenerationImportAdmission, installQaImportedExecutionGuards, verifyQaImportGuards, qaGenerationMayExecute, qaGenerationMayRestoreContext, createQaGenerationImportAdmission } from '../qa-import-guards.js';
 import { createChatQueueStore } from '../chat-queue-store.js';
 import type { SqliteDatabase, NewMessage } from '../chat-queue-store.js';
 import { observeProcess } from '../session-lock.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { createChatPanelHost } from '../chat-panel.js';
 import type { ChatPanelChannel, ChatPanelHostDeps } from '../chat-panel.js';
+import { qaOutcomeFixture } from './qa-outcome-fixture.js';
+import { createSessionQueueWorker } from '../chat-queue-worker.js';
+import type { QueuedTurnRunner } from '../chat-queue-worker.js';
+import { readQaDispatchGrant, takeQaDispatchGrant } from '../qa-dispatch-ledger.js';
+import { readQaRestartPermit } from '../qa-restart-binding.js';
+import type { QaRecoverAction } from '../qa-recovery-protocol.js';
+import { createApprovalQueue } from '../approval-queue.js';
 import type { StreamAdapter, ProviderRegistry } from '../cli-adapter.js';
 
-const titles = ['all imported execution paths remain held before launch', 'transactional FIFO capacity6 and independent permissions survive migration'];
+const titles = ['all imported execution paths remain held before launch', 'transactional FIFO capacity6 and independent permissions survive migration', 'imported native Q&A dispatch and restart grants cannot launch or grant permission'];
 if (process.env['INSRC_QA_IMPORT_NAMESPACE'] !== '1') {
   for (const title of titles) test(title, () => {
     const env = { ...process.env, INSRC_QA_IMPORT_NAMESPACE: '1' }; delete env['NODE_TEST_CONTEXT'];
@@ -29,6 +36,7 @@ if (process.env['INSRC_QA_IMPORT_NAMESPACE'] !== '1') {
     assert.equal(child.status, 0, child.stdout + child.stderr); assert.match(child.stdout, /# fail 0/);
   });
 } else for (const title of titles) test(title, async () => {
+  if (title === titles[2]) return migratedQaPaths();
   const f = legacySnapshotFixture();
   try {
     const head = JSON.parse(readFileSync(f.head, 'utf8')); delete head.qaState;
@@ -40,6 +48,7 @@ if (process.env['INSRC_QA_IMPORT_NAMESPACE'] !== '1') {
     await installQaImportedExecutionGuards(stage); await installQaImportedExecutionGuards(stage);
     const { paths } = readQaCreatedGeneration(stage.generation), admission = createQaGenerationImportAdmission(stage.generation);
     assert.equal(qaGenerationMayExecute(admission, 's', true), false);
+    assert.equal(inspectQaGenerationImportAdmission(admission,'s')?.reason,'held');
     assert.equal(qaGenerationMayRestoreContext(admission, 's'), false);
     assert.equal(qaGenerationMayExecute({ ...admission }, 'fresh', true), false);
     assert.equal(qaGenerationMayExecute(createQaGenerationImportAdmission(null), 's', true), false);
@@ -71,12 +80,24 @@ if (process.env['INSRC_QA_IMPORT_NAMESPACE'] !== '1') {
       if (title === titles[1]) {
         const put = (sessionId: string, turnId: string, windowKey: string) => { const m: NewMessage = { key: sessionId+'::'+turnId, sessionId,turnId,windowKey,origin:'typed',text:'fresh queued text',attachments:[] }; const r = a.enqueue(m); assert.ok(r.ok); return r.message; };
         const fresh = Array.from({length:7},(_,i)=>put('fresh'+i,'first',i===6?'B':'A')), younger=put('fresh0','second','B');
-        const tokens = fresh.slice(0,6).map(m=>{const token=a.acknowledge(m.seq,A);assert.ok(token);return token;});
+        const first = a.acknowledge(fresh[0]!.seq,A); assert.ok(first);
+        assert.equal(b.acknowledge(younger.seq,B),undefined,'same-session FIFO refuses overlap with five slots still free');
+        const tokens = [first,...fresh.slice(1,6).map(m=>{const token=a.acknowledge(m.seq,A);assert.ok(token);return token;})];
         assert.equal(b.acknowledge(fresh[6]!.seq,B), undefined,'capacity6 is shared across connections');
         assert.equal(b.acknowledge(younger.seq,B), undefined,'same-session FIFO/no overlap');
         assert.equal(a.finish(tokens[0]!,{kind:'done'}).kind,'applied');
         assert.ok(b.acknowledge(fresh[6]!.seq,B));
         assert.equal(a.finish(tokens[1]!,{kind:'done'}).kind,'applied'); assert.ok(b.acknowledge(younger.seq,B));
+        // Permission queues remain independent even while native capacity is shared.
+        const approvalsA=createApprovalQueue(), approvalsB=createApprovalQueue();
+        const permission={requestId:'permission',turnId:'first',title:'Shell',detail:'Explicit approval required',toolName:'shell_exec',blockKind:'tool-gate' as const,resolution:'turn-ended' as const};
+        approvalsA.enqueue(permission); approvalsB.enqueue({...permission,requestId:'other'});
+        assert.equal(approvalsA.decide('permission','approve').ok,true);
+        assert.deepEqual(approvalsA.grantChain(),['shell_exec']);
+        assert.deepEqual(approvalsB.grantChain(),[]);
+        assert.equal(approvalsB.decide('permission','approve').ok,false);
+        assert.equal(approvalsB.head()?.request.requestId,'other');
+        assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM qa_import_sessions WHERE context_verified=1").get()?.['n'],0,'a tool decision cannot approve native import release or verify a workflow artifact');
         assert.equal(a.attachCli(tokens[0]!,{pid:123}),false,'stale epoch never binds a process');
         assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM qa_import_sessions WHERE state='released'").get()?.['n'],0,'fresh claims never release imported work');
       } else {
@@ -109,3 +130,67 @@ if (process.env['INSRC_QA_IMPORT_NAMESPACE'] !== '1') {
     assert.equal(qaGenerationMayExecute(admission,'s',true),false,'missing queue cannot become a fresh execution context');
   } finally { f.done(); }
 });
+
+/** Valid source capabilities are obtained from actual native custody. Neither a
+ * structural fake nor an absent queue can be the reason these launches fail. */
+async function migratedQaPaths() {
+  for (const mode of ['dispatch','restart'] as const) {
+    const f=await qaOutcomeFixture();
+    let host: ReturnType<typeof createChatPanelHost> | undefined, queue: ReturnType<typeof createChatQueueStore> | undefined;
+    try {
+      mkdirSync(f.globalStorageRoot,{recursive:true});
+      const scope=captureQaGenerationScope({insrcHome:f.home,workspaceRoot:f.workspaceRoot,globalStorageRoot:f.globalStorageRoot});
+      const snapshot=await captureQaLegacySnapshot(scope,randomUUID()),stage=await stageQaGeneration(scope,randomUUID(),snapshot);
+      await installQaImportedExecutionGuards(stage);
+      const {paths}=readQaCreatedGeneration(stage.generation),admission=createQaGenerationImportAdmission(stage.generation);
+      assert.deepEqual(inspectQaGenerationImportAdmission(admission,'chat'),{imported:true,allowed:false,reason:'held'});
+      assert.equal(inspectQaGenerationImportAdmission(admission,'fresh')?.reason,'unpublished');
+      const registration=createQaStorageRegistration({insrcHome:f.home,workspaceRoot:f.workspaceRoot,globalStorageRoot:f.globalStorageRoot,generation:stage.generation});
+      queue=createChatQueueStore({path:paths.queuePath,mode:'session-leases',qa:{},now:()=>1000,pluginVersion:'import-native-qa',storageRegistration:registration,openDatabase(path){const db=new DatabaseSync(path);registerQaGenerationStagingWriter(db as unknown as SqliteDatabase,stage.generation);return db as unknown as SqliteDatabase;}});
+      const store=createFileChatSessionStore({root:paths.workspaceSessions,lockRoot:paths.fileLocks,repoKey:f.identity.repoKey,repairOnRead:()=>false,writeGuard:()=>false});
+      assert.ok(store.qa,'real file-store Q&A capability exists'); assert.ok(store.get('chat'),'actual native Q&A head was imported');
+      let runner: QueuedTurnRunner | undefined, receive: ((m:unknown)=>void)|undefined,runs=0,decisions=0,registered=0,stops=0;
+      const posted: any[]=[];
+      const adapter: StreamAdapter={async *run(){runs++;},async *resume(){runs++;},cancel(){stops++;},async stopTurnVerified(){stops++;return true;},decide(){decisions++;return {delivered:true};},registerPending(){registered++;},capabilities:{resume:true}};
+      const channel:ChatPanelChannel={setHtml(){},postMessage(m){posted.push(m.payload);},onMessage(fn){receive=fn;},onDidDispose(){},reveal(){},dispose(){}};
+      host=createChatPanelHost({createPanel:()=>channel,providers:{available:['codex'],get:()=>adapter},store,qaRepoKey:f.identity.repoKey,cwd:()=>f.workspaceRoot,importAdmission:admission,
+        queue:r=>{runner=r;return createSessionQueueWorker({store:queue!,claim:f.claim,runner:r,now:()=>1000,timers:{setTimeout:()=>0,clearTimeout(){}},qaAdmission:{intent:()=>undefined,capability:store.qa!}});}});
+      host.open(); receive?.({v:1,payload:{type:'ready'}}); receive?.({v:1,payload:{type:'open-chat',chatId:'chat'}});
+      assert.ok(runner?.runQa); assert.ok(runner.initializeQaRestart);
+      if(mode==='dispatch'){
+        const observed=await f.observe(); assert.equal(f.a.qaOutcomes!.reconcile(observed,null).kind,'applied');
+        const grant=f.a.qaDispatch!.claim(observed,f.claim); assert.ok(grant);
+        const execution=f.a.qaControls!.openExecution({sessionId:grant.token.sessionId,continuationKey:grant.token.key,epoch:grant.token.epoch}); assert.ok(execution);
+        await f.transition({state:'launch-intent',resolutionId:'decision',attemptId:grant.token.attemptId});
+        const launch=await f.observe(); assert.equal(f.a.qaOutcomes!.reconcile(launch,grant.token.attemptId).kind,'applied'); assert.equal(f.a.qaDispatch!.launch(grant.token,launch),true);
+        assert.ok(readQaDispatchGrant(grant)?.current(),'source grant is valid, not forged');
+        const result=await runner.runQa(grant,{originTurnId:grant.token.turnId,intent:{...grant.binding.intent,resumeSessionId:grant.binding.nativeSessionId},shouldSpawn:()=>true,spawn(){runs++;},event(){runs++;}});
+        assert.deepEqual(result,{kind:'failed',error:'Imported execution is held',acted:false});
+        assert.ok(takeQaDispatchGrant(grant)?.current(),'refused migration launch did not consume the actual one-use source grant');
+        execution.seal(); assert.ok(execution.status().proof);
+      } else {
+        const observed=await f.observe(),intent=f.a.qaRecovery!.originIntent(observed); assert.ok(intent);
+        const action:QaRecoverAction={type:'qa-recover',target:{...f.identity,viewGeneration:1},expectedRevision:f.record.revision,resolutionId:'decision',recoveryId:randomUUID(),action:'restart-session'};
+        const claimed=f.a.qaControls!.claim(action,{target:action.target,record:f.record},observed,f.claim,intent); assert.equal(claimed.kind,'owned'); if(claimed.kind!=='owned')throw Error(JSON.stringify(claimed));
+        assert.equal(f.a.qaControls!.begin(claimed.token,'checking'),true);
+        const permit=f.a.qaRecovery!.restart(claimed.token,observed,intent,f.nativeProducerProof); assert.ok(permit); assert.ok(readQaRestartPermit(permit),'source restart has actual closed native producer proof');
+        await assert.rejects(runner.initializeQaRestart(permit),/Imported execution is held/);
+      }
+      receive?.({v:1,payload:{type:'permission-decision',requestId:'old',decision:'approve'}});
+      receive?.({v:1,payload:{type:'qa-recover',target:{...f.identity,viewGeneration:1},expectedRevision:f.record.revision,resolutionId:'decision',recoveryId:'browser-import',action:'restart-session'}});
+      await new Promise(resolve=>setTimeout(resolve,30));
+      assert.deepEqual([runs,decisions,registered,stops],[0,0,0,0]);
+      assert.equal(posted.some(m=>m.type==='permission-request'),false,'old grants are not restored as interactive native tool authority');
+      // A forged SQL publication flag alone cannot admit a fresh context.
+      const raw=new DatabaseSync(paths.queuePath);
+      try { registerQaGenerationStagingWriter(raw as unknown as SqliteDatabase,stage.generation);raw.function('insrc_queue_v3_writer',()=>1);raw.function('insrc_queue_v4_writer',()=>1);registerQaStorageFunction(raw as unknown as SqliteDatabase,paths.queuePath,registration);raw.exec("UPDATE meta SET value='published' WHERE key='qa_migration_stage'"); } finally {raw.close();}
+      assert.equal(qaGenerationMayExecute(admission,'fresh',true),false,'missing active pointer refuses fresh execution even with published SQL flag');
+      mkdirSync(join(f.home,'chat-queue'),{recursive:true});
+      writeFileSync(paths.activePointer,JSON.stringify({version:1,repoKey:f.identity.repoKey,migrationId:stage.migrationId,generationId:randomUUID(),journalHash:'a'.repeat(64)}));
+      assert.equal(qaGenerationMayExecute(admission,'fresh',true),false,'another native generation pointer is never authority for this host');
+      writeFileSync(paths.activePointer,JSON.stringify({version:1,repoKey:f.identity.repoKey,migrationId:stage.migrationId,generationId:readQaCreatedGeneration(stage.generation).generationId,journalHash:'a'.repeat(64)}));
+      assert.equal(qaGenerationMayExecute(admission,'fresh',true),false,'pointer without the exact native publication journal stamp is refused');
+      assert.equal(qaGenerationMayExecute(admission,'chat',false),false,'failed native queue cannot fall through');
+    } finally {host?.dispose();queue?.close();f.close();}
+  }
+}

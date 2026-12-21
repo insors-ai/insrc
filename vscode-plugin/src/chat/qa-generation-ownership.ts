@@ -36,7 +36,7 @@ export function readQaCreatedGeneration(token: QaCreatedGeneration) {
     const stat = fstatSync(fd, { bigint: true }), named = lstatSync(paths.chatHome, { bigint: true });
     if (!process.getuid || stat.dev !== value.dev || stat.ino !== value.ino || named.ino !== stat.ino || named.dev !== stat.dev || stat.uid !== BigInt(process.getuid()) || stat.mode & 0o077n) throw new QaGenerationRefused();
   } finally { closeSync(fd); }
-  return { identity, paths, generationId: value.id };
+  return { scope: value.scope, identity, paths, generationId: value.id };
 }
 /** Another actual native profile shares the same owned repository generation.
  * This appends host scope, never invents a second birth or caller-selected root. */

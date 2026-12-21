@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { qaGenerationMayExecute, qaGenerationMayRestoreContext } from './qa-import-guards.js';
 import type { QaGenerationImportAdmission } from './qa-import-guards.js';
-import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
+import { readQaDispatchGrant, takeQaDispatchGrant } from './qa-dispatch-ledger.js';
 import { qaMetadataJson, qaMetadataHash } from './qa-origin-binding.js';
 import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
 import type { QaTransferCommand } from './qa-transfer-ledger.js';
@@ -4593,10 +4593,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     qaCanonicalChanged: refreshQaSession,
     qaProducerFinished(sessionId, turnId) { const rt = runtimes.get(sessionId); if (rt?.producer?.originTurnId === turnId) rt.producer = undefined; },
     runQa(packet, hooks) {
+      const candidate = readQaDispatchGrant(packet);
+      if (!candidate?.current()) return Promise.resolve({ kind: 'failed', error: 'Q&A outcome has no current native dispatch grant', acted: true });
+      if (!mayExecuteImported(candidate.data.token.sessionId)) return Promise.resolve({ kind: 'failed', error: 'Imported execution is held', acted: false });
       const grant = takeQaDispatchGrant(packet);
       if (!grant?.current()) return Promise.resolve({ kind: 'failed', error: 'Q&A outcome has no current native dispatch grant', acted: true });
       const { data } = grant, { binding, token, item, record } = data;
-      if (!mayExecuteImported(token.sessionId)) return Promise.resolve({ kind: 'failed', error: 'Imported execution is held', acted: false });
       const intent = { ...binding.intent, resumeSessionId: binding.nativeSessionId };
       if (hooks.originTurnId !== token.turnId || qaMetadataJson(hooks.intent) !== qaMetadataJson(intent)) return Promise.resolve({ kind: 'failed', error: 'Q&A source binding conflict', acted: true });
       const producer: QaProducerHooks = Object.freeze({ ...hooks, intent: Object.freeze({ ...intent, runConfig: Object.freeze({ ...intent.runConfig }) }), shouldSpawn: (turnId?: string) => grant.current() && hooks.shouldSpawn(turnId) });

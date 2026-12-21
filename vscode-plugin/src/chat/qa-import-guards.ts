@@ -15,6 +15,7 @@ import { QaNativeFiles } from './qa-migration-files.js';
 import { qaMessageClaimKey } from './qa-transfer-ledger.js';
 import { queuePathOf } from './chat-queue-identity.js';
 import { verifyQaQueueV4 } from './qa-queue-schema.js';
+import { parseQaGenerationPointer, QA_MIGRATION_LIMITS } from './qa-migration-metadata.js';
 
 const hash = (s: string | Uint8Array) => createHash('sha256').update(s).digest('hex');
 const normalized = (s: string) => s.trim().replace(/\s+/g, ' ');
@@ -142,11 +143,11 @@ export function createQaGenerationImportAdmission(generation: QaCreatedGeneratio
   }
   const token: QaGenerationImportAdmission = Object.freeze({ kind: 'native-generation-import-admission' }); admissions.set(token, scope); return token;
 }
-function inspect(token: QaGenerationImportAdmission, sessionId: string): { imported: boolean; allowed: boolean } | undefined {
+export function inspectQaGenerationImportAdmission(token: QaGenerationImportAdmission, sessionId: string): { imported: boolean; allowed: boolean; reason: 'held' | 'unpublished' | 'allowed' } | undefined {
   const binding = admissions.get(token); if (!binding) return undefined;
   let db: DatabaseSync | undefined;
   try {
-    const { paths,generationId,identity } = readQaCreatedGeneration(binding.generation), { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof import('node:sqlite').DatabaseSync };
+    const { scope,paths,generationId,identity } = readQaCreatedGeneration(binding.generation), { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof import('node:sqlite').DatabaseSync };
     const before=lstatSync(paths.queuePath,{bigint:true}); if (!before.isFile() || before.dev!==binding.dev || before.ino!==binding.ino || before.nlink!==1n) return undefined;
     db = new DatabaseSync(paths.queuePath, { readOnly: true });
     verifyQaQueueV4(db as unknown as SqliteDatabase,paths.queuePath);
@@ -160,15 +161,25 @@ function inspect(token: QaGenerationImportAdmission, sessionId: string): { impor
     if (!verifyQaImportGuards(db as unknown as SqliteDatabase)) return undefined;
     const imported = !!db.prepare('SELECT 1 FROM qa_import_sessions WHERE session_id=?').get(sessionId), phase = db.prepare("SELECT value FROM meta WHERE key='qa_migration_stage'").get()?.['value'];
     const after=lstatSync(paths.queuePath,{bigint:true}); if(!after.isFile() || after.dev!==before.dev || after.ino!==before.ino) return undefined;
-    return { imported, allowed: (phase === 'published' || phase === 'verified') && !qaImportedExecutionHeld(db as unknown as SqliteDatabase, sessionId) };
+    if (qaImportedExecutionHeld(db as unknown as SqliteDatabase, sessionId)) return { imported, allowed: false, reason: 'held' };
+    if (phase !== 'published' && phase !== 'verified') return { imported, allowed: false, reason: 'unpublished' };
+    // A remembered generation and a published SQL flag cannot outlive pointer
+    // withdrawal/replacement. T7 stamps the exact durable publication journal.
+    const files = new QaNativeFiles();
+    try {
+      const pointer = parseQaGenerationPointer(files.read(paths.activePointer, QA_MIGRATION_LIMITS.metadataBytes).toString('utf8'), scope);
+      const journalHash = db.prepare("SELECT value FROM meta WHERE key='qa_migration_journal_hash'").get()?.['value'];
+      if (pointer.generationId !== generationId || pointer.migrationId !== staged['migrationId'] || pointer.journalHash !== journalHash) return { imported, allowed: false, reason: 'unpublished' };
+    } finally { files.close(); }
+    return { imported, allowed: true, reason: 'allowed' };
   } catch { return undefined; } finally { db?.close(); }
 }
 export function qaGenerationMayExecute(token: QaGenerationImportAdmission | undefined, sessionId: string, queueAvailable: boolean): boolean {
   if (token === undefined) return true;
-  return queueAvailable && inspect(token, sessionId)?.allowed === true;
+  return queueAvailable && inspectQaGenerationImportAdmission(token, sessionId)?.allowed === true;
 }
 /** Historic grants/handles/checkpoints never become a restored native context. */
 export function qaGenerationMayRestoreContext(token: QaGenerationImportAdmission | undefined, sessionId: string): boolean {
   if (token === undefined) return true;
-  const state = inspect(token, sessionId); return state?.allowed === true && !state.imported;
+  const state = inspectQaGenerationImportAdmission(token, sessionId); return state?.allowed === true && !state.imported;
 }

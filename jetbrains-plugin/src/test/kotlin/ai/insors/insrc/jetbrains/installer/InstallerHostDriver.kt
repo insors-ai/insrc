@@ -266,7 +266,7 @@ class InstallerHostDriver : ProjectActivity {
 
         private fun exactNative(phase: String): Map<String, Any> {
             val expected = if (phase == "install") previous else candidate
-            val terminal = discoverExactTerminal(phase)
+            val (terminal, discoveryMs) = discoverExactTerminal(phase)
             fun screen(): String = edt { ShellTerminalWidget.asShellJediTermWidget(terminal)?.text.orEmpty() }
             val capture = root.resolve("jetbrains-$phase-screen.log")
             fun retainScreen() { Files.writeString(capture, screen().takeLast(256 * 1024)) }
@@ -302,26 +302,34 @@ class InstallerHostDriver : ProjectActivity {
                 send(terminal, "q")
                 keepShell(terminal, "exact")
                 return mapOf("operationId" to operation.operationId, "releaseId" to expected, "instanceId" to instance,
-                    "sawTui" to true, "consent" to true, "terminal" to terminalText)
+                    "sawTui" to true, "consent" to true, "terminal" to terminalText, "discoveryMs" to discoveryMs)
             } finally {
                 retainScreen()
             }
         }
 
-        private fun discoverExactTerminal(phase: String): TerminalWidget {
+        private fun discoverExactTerminal(phase: String): Pair<TerminalWidget, Map<String, Long>> {
             val install = phase == "install"
             check(install || phase == "upgrade")
             val status = if (install) InstallerStatus.MISSING else InstallerStatus.READY
             val releaseId = if (install) null else previous
+            val started = System.nanoTime()
+            fun elapsedMs() = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
             val discovery = TerminalDiscovery()
             val selectionLabel = "$phase selection ($status)"
             discovery.logDiscoveryWait(selectionLabel)
             discovery.deadline.awaitStartupSelection(selectionLabel, control.location, status, releaseId, daemon::state)
-
-            if (install) return openTerminal("InstallDaemon", discovery)
-            discovery.requestUpgradeRefresh()
-            val offer = discovery.offer(candidate, "packaged startup to offer the exact successor")
-            return discovery.open("accepting the upgrade offer") { fireOffer(offer, "Open Installer") }
+            val timing = mutableMapOf("startupSelection" to elapsedMs())
+            val terminal = if (install) {
+                openTerminal("InstallDaemon", discovery)
+            } else {
+                discovery.requestUpgradeRefresh()
+                val offer = discovery.offer(candidate, "packaged startup to offer the exact successor")
+                timing["offer"] = elapsedMs()
+                discovery.open("accepting the upgrade offer") { fireOffer(offer, "Open Installer") }
+            }
+            timing["terminal"] = elapsedMs()
+            return terminal to timing
         }
 
         private fun install(): Map<String, Any> {

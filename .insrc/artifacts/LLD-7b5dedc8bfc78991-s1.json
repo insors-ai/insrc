@@ -1,0 +1,226 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797750777355-j98dc7",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-20T07:14:11.071Z",
+    "epicCreatedAt": "2026-12-20T07:02:22.580Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 72409,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "7b5dedc8bfc78991",
+    "epicSlug": "complete-wsl-native-qualification-within-signed",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797750777355-j98dc7",
+    "hldEffectiveHash": "b3a57115c8e5adab3ff47bf0bc1f431f4c5faee3ebca851c9b0c67509f773a6b",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Design the approved fix for WSL native qualification exceeding the signed trust window. Profile and reduce runtime, preserve all safeguards.",
+    "standalone": true,
+    "sizeClass": "feature",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "dee301dc6d4c1e9ec4126ca56798dc3c9bbc57d5eb83d4ed7cec4ec37c47e128",
+        "at": "2026-12-20T07:14:11.469Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T07:38:08.433Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "faa22623bc6bf858e9526c080c8d4abe67b0057d"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Measure elapsed time across protected-view preparation, case execution, final verification and settlement. Optimize the measured cost with the existing ordered case plan, signed trust window, and input and ownership checks. Qualify the complete run with both durable exports on the selected Windows and WSL host."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Design the approved fix for WSL native qualification exceeding the signed trust window. Profile and reduce runtime, preserve all safeguards."
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": []
+    },
+    "dataModelChanges": [],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Signed trust expires before settlement.",
+          "detection": "The existing verifier rejects the expired trust record and the supervisor records the interrupted disposition.",
+          "response": "Close owned actors, retain the fixture and report the unavailable result.",
+          "userImpact": "Qualification remains pending.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Source or ownership changes during qualification.",
+          "detection": "Existing integrity checks and ownership checks refuse a changed input or peer.",
+          "response": "Stop the run and retain its evidence and fixture disposition.",
+          "userImpact": "Fresh authorized qualification is required.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A valid run approaches expiry while verifying the final state.",
+          "expected": "All required checks and exports complete only within the current authority constraints."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Case coverage, protected input verification, actor closure, and both export acknowledgements precede confirmed disposal.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "integration",
+          "purpose": "Check that the optimized path preserves protection, ordering and refusal behaviour.",
+          "subjects": [
+            "Readiness, projection and native case checks",
+            "Expiry, mutation and peer-loss refusal"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Compare measured elapsed phases and prove qualification within the existing trust window.",
+          "subjects": [
+            "All 70 cases with zero required skips",
+            "Durable exports, confirmed actor closure and fixture disposal"
+          ],
+          "fixturesNeeded": [
+            "Selected Windows VM and Ubuntu 24.04 WSL2",
+            "Fresh cold build and signed development grant"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Retain phase timing and all 70 successful required cases under the existing trust window."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Verify expiry and integrity still refuse, and verify both durable exports and confirmed disposition on success."
+          ]
+        }
+      ],
+      "testFramework": "Existing npm test coordinator and the Windows-hosted native qualification harness."
+    },
+    "migration": {
+      "stateBefore": "The fixed fixture entry composes the suite and protected owner, and the privileged launcher opens the protected scope. The current host exhausted the signed window.",
+      "stateAfter": "The same private qualification interface completes the required case plan within that window and produces existing evidence formats.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Build a fresh candidate, enroll the measured harness, issue its existing type of development grant, and compare the new run with the archived timing.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The public runtime interfaces and historical evidence formats are preserved.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Optimize the existing private harness",
+        "oneLineSummary": "Measure the protected phases and remove verified redundant work.",
+        "approach": "Keep the current signed run and outputs. Collect bounded phase timings and optimize the measured bottleneck while preserving all checks and sequencing.",
+        "pros": [
+          "Preserves current callers and evidence schema."
+        ],
+        "cons": [
+          "The amount of recoverable time depends on measurements."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Use a faster qualification host",
+        "oneLineSummary": "Run the existing matrix on a faster approved Windows and WSL2 host.",
+        "approach": "Use an explicitly qualified Windows and WSL2 environment with more predictable storage and compute throughput. Keep the same runner contract.",
+        "pros": [
+          "Keeps the qualification implementation unchanged."
+        ],
+        "cons": [
+          "Requires another measured host and leaves the current demonstrated performance problem open."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Another host could supply evidence for its profile, while the current VM's failure would remain unresolved."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone corrective story",
+      "storiesCovered": [],
+      "findings": "No earlier approved build within this standalone story.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "ISSUE-7b5dedc8bfc78991"
+    },
+    {
+      "id": "c3",
+      "kind": "doc",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/dec20-wsl-enrollment-and-matrix-expiry.json"
+    }
+  ]
+}

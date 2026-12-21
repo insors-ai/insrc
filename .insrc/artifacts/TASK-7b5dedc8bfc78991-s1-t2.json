@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-30c850ab-733b-4089-b031-fdb2d0baa331",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-20T07:39:57.130Z",
+    "epicCreatedAt": "2026-12-20T07:02:22.580Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "7b5dedc8bfc78991",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Reduce the measured qualification cost",
+      "parent": {
+        "entityId": "STORY-7b5dedc8bfc78991-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-7b5dedc8bfc78991-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-7b5dedc8bfc78991-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "e42b4135cec4d18fa7d409164742f0b4ddf70dd97deee728dc774d9858f4f88a",
+        "at": "2026-12-20T07:39:57.130Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T07:39:57.131Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Reduce the measured qualification cost",
+    "summary": "Apply an equivalent optimization at the measured bottleneck and verify the existing safety checks.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Show a reduction at the measured bottleneck. Verify exact inputs, order, trust expiry, ownership and refusal behaviour."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Protected qualification checks and performance comparison"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

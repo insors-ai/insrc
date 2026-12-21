@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 28,
+        "contentHash": "08340a6f0987902b374de55105303d9e95b0a47c9df0f59553e8ae4e128c5dd5",
+        "at": "2026-12-13T05:00:24.077Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "createdAt": "2026-12-12T15:22:47.910Z",
+    "updatedAt": "2026-12-13T05:00:23.949Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "epicSlug": "correct-wsl-native-qualification-ownership-coverage",
+    "revision": 28
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "2eaecf709",
+        "ranAt": "2026-12-13T04:56:44.051Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Selected WSL host readiness and enrolled-user privilege verification",
+            "level": "live",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-readiness.test.ts",
+                "title": "Qualification launch binds current readiness and bounds control child reaping",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "S001/evidence/live-invocation-readiness-binding.json and t1-admitted-root-readiness.json provide actual Windows→WSL distro and root identity checks. The new launch gate in 2eaecf709 waits in the original namespace for successful verified parent isolation before Node executes. The additional buffered-dead-peer regression passed with the focused host run 5cde8345-7b2d-4bff-9773-becb5162c2aa. A fresh live run of the updated gate remains part of full matrix verification."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 477,
+            "titles": [
+              {
+                "title": "Live fixture disposal requires the original identity and exact export acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-qualification-readiness.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 443,
+            "titles": [
+              {
+                "title": "Qualification launch binds current readiness and bounds control child reaping",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "c61cbe6b7",
+        "ranAt": "2026-12-12T16:28:40.093Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Isolated credential overwrite, absence verification and failure cleanup",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Credential qualification verifies overwrite and cleans up partial writes without exposing values",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Private Secret Service confirms real credential overwrite and service closure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-native-cases.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1556,
+            "titles": [
+              {
+                "title": "Credential qualification verifies overwrite and cleans up partial writes without exposing values",
+                "result": "pass"
+              },
+              {
+                "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
+                "result": "pass"
+              },
+              {
+                "title": "Unknown added native components unsupported bytes and missing required packages cannot inherit a pass",
+                "result": "pass"
+              },
+              {
+                "title": "Native execution subject excludes case identities but binds code runtime compiler and policy bytes",
+                "result": "pass"
+              },
+              {
+                "title": "Genuine qualification signature and candidate subject precede fixture creation and native calls",
+                "result": "pass"
+              },
+              {
+                "title": "Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification",
+                "result": "pass"
+              },
+              {
+                "title": "Private native owner performs real parser and flock operations and proves exact child closure",
+                "result": "pass"
+              },
+              {
+                "title": "Private Secret Service confirms real credential overwrite and service closure",
+                "result": "pass"
+              },
+              {
+                "title": "Changed native bytes are refused before dlopen and the private owner still proves closure",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "6328b2289",
+        "ranAt": "2026-12-13T05:00:23.949Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Protected view byte correspondence, write rejection and dependency resolution",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-projection.test.ts",
+                "title": "Qualification projection uses fresh verified backing files and refuses changed source",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-qualification-images.test.ts",
+                "title": "Executable image observations bind actual mapping identities to retained material",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-qualification-images.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 428,
+            "titles": [
+              {
+                "title": "Executable image observations bind actual mapping identities to retained material",
+                "result": "pass"
+              },
+              {
+                "title": "Owned trace observes an executable before a short-lived child exits",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-qualification-projection.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 377,
+            "titles": [
+              {
+                "title": "Qualification projection uses fresh verified backing files and refuses changed source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "e4749718c",
+        "ranAt": "2026-12-12T18:41:27.572Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Original fixture identity, export acknowledgement and confined disposal",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+                "title": "Live fixture disposal requires the original identity and exact export acknowledgement",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 555,
+            "titles": [
+              {
+                "title": "Live fixture disposal requires the original identity and exact export acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "692057675",
+        "ranAt": "2026-12-12T18:17:42.481Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Qualification compatibility, historical evidence and diagram consistency",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Protected suite settles complete evidence only after native actor closure",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+                "title": "Retained documentation package metadata is measured as source outside the installed closure",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-native-cases.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1321,
+            "titles": [
+              {
+                "title": "Credential qualification verifies overwrite and cleans up partial writes without exposing values",
+                "result": "pass"
+              },
+              {
+                "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
+                "result": "pass"
+              },
+              {
+                "title": "Unknown added native components unsupported bytes and missing required packages cannot inherit a pass",
+                "result": "pass"
+              },
+              {
+                "title": "Native execution subject excludes case identities but binds code runtime compiler and policy bytes",
+                "result": "pass"
+              },
+              {
+                "title": "Genuine qualification signature and candidate subject precede fixture creation and native calls",
+                "result": "pass"
+              },
+              {
+                "title": "Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification",
+                "result": "pass"
+              },
+              {
+                "title": "Protected suite settles complete evidence only after native actor closure",
+                "result": "pass"
+              },
+              {
+                "title": "Private native owner performs real parser and flock operations and proves exact child closure",
+                "result": "pass"
+              },
+              {
+                "title": "Private Secret Service confirms real credential overwrite and service closure",
+                "result": "pass"
+              },
+              {
+                "title": "Changed native bytes are refused before dlopen and the private owner still proves closure",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-native-inventory.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6102,
+            "titles": [
+              {
+                "title": "Native inventory follows candidate lock/resolver closure and detects an omitted native binary",
+                "result": "pass"
+              },
+              {
+                "title": "Retained documentation package metadata is measured as source outside the installed closure",
+                "result": "pass"
+              },
+              {
+                "title": "Candidate inventory refuses missing required packages unlocked resolution and escaping links",
+                "result": "pass"
+              },
+              {
+                "title": "Lock packages whose names match Node built-ins retain their package dependency edges",
+                "result": "pass"
+              },
+              {
+                "title": "Candidate hardlinks retain exact internal topology and reject external or omitted links",
+                "result": "pass"
+              },
+              {
+                "title": "CLI and Ollama inventory measures presence without invoking tools or reading credentials",
+                "result": "pass"
+              },
+              {
+                "title": "Fresh candidate preparation refuses invalid context before checkout package hooks or build effects",
+                "result": "pass"
+              },
+              {
+                "title": "Owned npm accepts distinct private empty user and global configs without inherited settings",
+                "result": "pass"
+              },
+              {
+                "title": "Native ELF inventory records actual architecture and linked library bytes without executing the candidate",
+                "result": "pass"
+              },
+              {
+                "title": "Relocatable compiler output is retained as build input rather than a runtime load target",
+                "result": "pass"
+              },
+              {
+                "title": "Build owner records naturally exited adopted helpers and refuses failed or surviving descendants",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 550,
+            "titles": [
+              {
+                "title": "Live fixture disposal requires the original identity and exact export acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "f10811df7",
+        "ranAt": "2026-12-13T04:46:16.733Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Cold WSL build, inventory and genuine grant binding",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/. The raw post-run-floor-observation.json records sequence 12 and envelopeDigest c37c8ec95d2d73a42fd9ae06a6cb9172027b0fd7e95a3e54154bf3e9ebfe6b32, verified equal to SHA-256 of the exact canonical signed envelope string in adjacent request.json. Same authority identity as the pre-run floor, installer 132, qualification 11 → 12. Exact source ae34e6c83 and cold build d74555cd-482a-4077-8f5c-4b137f97f09e; this validates authority preparation, not matrix completion."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

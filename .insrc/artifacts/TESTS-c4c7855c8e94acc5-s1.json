@@ -1,0 +1,256 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 11,
+        "contentHash": "201fd73a9f5f452a2dc59fe373d5f3fa56ee61c6bf8b227091a51f5699448a3b",
+        "at": "2026-12-21T07:54:32.630Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "c4c7855c8e94acc5",
+    "storyId": "s1",
+    "createdAt": "2026-12-21T06:40:51.077Z",
+    "updatedAt": "2026-12-21T07:54:32.560Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-20T08:48:22.531Z",
+    "epicSlug": "complete-bounded-wsl-qualification-receipt",
+    "revision": 11
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "ff873b805",
+        "ranAt": "2026-12-21T06:42:16.597Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Bounded protected receipt with multi-megabyte evidence",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-receipt.test.ts",
+                "title": "Protected WSL receipt stays bounded when full case evidence exceeds the worker limit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Refuse invalid worker receipt or failed worker closure",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-receipt.test.ts",
+                "title": "WSL supervisor refuses invalid receipts or failed worker closure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "WSL native cases regression suite",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-native-cases.test.ts",
+                "title": "Protected suite settles complete evidence only after native actor closure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-native-cases.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1191,
+            "titles": [
+              {
+                "title": "Credential qualification verifies overwrite and cleans up partial writes without exposing values",
+                "result": "pass"
+              },
+              {
+                "title": "Native case policy accounts for every measured runtime artifact and all shipped grammar versions",
+                "result": "pass"
+              },
+              {
+                "title": "Unknown added native components unsupported bytes and missing required packages cannot inherit a pass",
+                "result": "pass"
+              },
+              {
+                "title": "Native execution subject excludes case identities but binds code runtime compiler and policy bytes",
+                "result": "pass"
+              },
+              {
+                "title": "Genuine qualification signature and candidate subject precede fixture creation and native calls",
+                "result": "pass"
+              },
+              {
+                "title": "Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification",
+                "result": "pass"
+              },
+              {
+                "title": "Protected suite settles complete evidence only after native actor closure",
+                "result": "pass"
+              },
+              {
+                "title": "Private native owner performs real parser and flock operations and proves exact child closure",
+                "result": "pass"
+              },
+              {
+                "title": "Private Secret Service confirms real credential overwrite and service closure",
+                "result": "pass"
+              },
+              {
+                "title": "Changed native bytes are refused before dlopen and the private owner still proves closure",
+                "result": "pass"
+              },
+              {
+                "title": "Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-qualification-receipt.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 533,
+            "titles": [
+              {
+                "title": "Protected WSL receipt stays bounded when full case evidence exceeds the worker limit",
+                "result": "pass"
+              },
+              {
+                "title": "WSL supervisor refuses invalid receipts or failed worker closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "2f6b693a5",
+        "ranAt": "2026-12-21T06:56:57.383Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Windows final receipt correlation and refusal paths",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-receipt.test.ts",
+                "title": "Windows receipt confirmation validates durable evidence and refuses incomplete runs",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "WSL qualification disposal regression suite",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+                "title": "Live fixture disposal requires the original identity and exact export acknowledgement",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 544,
+            "titles": [
+              {
+                "title": "Live fixture disposal requires the original identity and exact export acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-qualification-receipt.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1680,
+            "titles": [
+              {
+                "title": "Protected WSL receipt stays bounded when full case evidence exceeds the worker limit",
+                "result": "pass"
+              },
+              {
+                "title": "WSL supervisor refuses invalid receipts or failed worker closure",
+                "result": "pass"
+              },
+              {
+                "title": "Windows receipt confirmation validates durable evidence and refuses incomplete runs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "6e68a47e2",
+        "ranAt": "2026-12-21T07:54:32.560Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Complete Windows and WSL matrix with a verified final receipt",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/S001/evidence/README.md links raw VM evidence including pre-disposal.json.gz (digest over decompressed bytes), cold build and enrollment, signed trust and grant, controller receipt, floor and disposition."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

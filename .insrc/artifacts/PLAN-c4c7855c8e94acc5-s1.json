@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797834550338-zjfz5q",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-21T06:30:32.863Z",
+    "epicCreatedAt": "2026-12-20T08:48:22.531Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 80573,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c4c7855c8e94acc5",
+    "epicSlug": "complete-bounded-wsl-qualification-receipt",
+    "storyId": "s1",
+    "lldRunId": "wf-1797827888236-zgzkge",
+    "lldEffectiveHash": "40cfad144a8520bac5c87b780e77dee6ea24441becd7e6c8ceda70f79f9bd75c",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "ed5d9ec6b4acf4c572ffac991be82f35d7fbcf26bcccc2dd33a7f524b418e84b",
+        "at": "2026-12-21T06:30:33.465Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T06:39:07.589Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "71f164a67d7fb1ffa5d5a21f1897389feeb7ae8e"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "The protected WSL worker hands the supervisor a bounded receipt after settlement. Windows verifies that receipt against the durable exports. The finished candidate is validated with the complete native matrix on the Windows VM."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Emit and relay a bounded protected worker receipt",
+        "summary": "Replace the protected worker result file with a bounded JSON receipt and validate it at the WSL supervisor handoff.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A multi-megabyte evidence payload produces a bounded receipt with both settlement digests and the passed case count.",
+          "Missing, malformed or oversized output, nonzero worker exit and unsettled channel are refused. Existing worker and evidence limits remain in force and development output remains compatible."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Bounded protected receipt with multi-megabyte evidence"
+          },
+          {
+            "level": "integration",
+            "name": "Refuse invalid worker receipt or failed worker closure"
+          },
+          {
+            "level": "integration",
+            "name": "WSL native cases regression suite"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Validate Windows confirmation against saved evidence",
+        "summary": "Require supervisor closure and exact receipt correlation with the saved same-run evidence before persisting confirmation.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Both existing exports receive durable read-back acknowledgement. Windows verifies both digests and the successful case count before persisting the final receipt.",
+          "Invalid or missing receipt or export, count or digest mismatch, and failed closure withhold confirmation and retain evidence."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Windows final receipt correlation and refusal paths"
+          },
+          {
+            "level": "integration",
+            "name": "WSL qualification disposal regression suite"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Qualify the matched candidate in the Windows VM",
+        "summary": "Cold-build the exact candidate, stage and enroll its matching frozen harness and controller, then run and retain the full Windows and WSL validation.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "All 70 planned cases pass with verified exports, owner and supervisor closure, and a verified final receipt within the existing signed interval.",
+          "Verify 70 unique passing case IDs match the plan. Retain candidate and enrollment identity, phase timing, both export digests, final controller-result digest, and explicit verified disposition. Require fresh authority for retries."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Complete Windows and WSL matrix with a verified final receipt"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Bounded protected receipt",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Windows final receipt validation",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "scripts/__tests__/wsl-native-cases.test.ts",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "70 passing cases",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Both verified exports",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Successful supervisor closure",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Validated final receipt and confirmed disposition",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/S001/LLD.md#3-data-model-changes"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/S001/LLD.md#5-error-paths"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/S001/LLD.md#6-test-strategy"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/S001/LLD.md#7-migration"
+    }
+  ]
+}

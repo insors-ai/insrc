@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1797750112502-81jj6u",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-20T07:02:22.580Z",
+    "epicCreatedAt": "2026-12-20T07:02:22.580Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 30078,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "7b5dedc8bfc78991",
+    "epicSlug": "complete-wsl-native-qualification-within-signed",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a947fbefaf5a52c5e87327674d6ad559bcca83ea1ff4bb20b8d65a70ac594d0d",
+        "at": "2026-12-20T07:02:22.587Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T07:12:33.518Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "7b5dedc8bfc78991",
+      "slug": "EPIC-7b5dedc8bfc78991"
+    }
+  },
+  "body": {
+    "title": "Complete WSL native qualification within the signed trust window",
+    "reproduction": "Cold-build commit 1020b52d0 on the selected Windows and Ubuntu 24.04 WSL2 VM. Enroll and launch the required 70-case protected native matrix. Diagnostic sequence 16 created 25 case directories, then stopped before exporting evidence. The original fixture remained available and zero entries were removed. [[c1]]",
+    "rootCause": "The protected qualification run exhausted its signed trust window before settlement. The worker reached actor closure, returned a trust refusal, and exited 5,274 milliseconds after expiry. The suite, protected owner, and privileged scope are the relevant timing boundaries. Per-phase timing has yet to identify the dominant cost. [[c1]] [[c2]] [[c3]] [[c4]]",
+    "fixIntent": "Measure preparation, case execution and settlement. Reduce the work that keeps the native matrix from completing within the existing trust window while retaining all authority checks, isolation and evidence requirements. Verify all 70 required cases and final disposal on Windows and WSL. [[c1]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/dec20-wsl-enrollment-and-matrix-expiry.json"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "scripts/wsl-native-suite.mjs"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "scripts/wsl-native-protected-owner.mjs"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/__tests__/fixtures/wsl-qualification-scope.py"
+    }
+  ]
+}

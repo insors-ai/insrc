@@ -1,0 +1,921 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 28,
+        "contentHash": "dc3c97c5034d0c7f18f871688fbfead8560ab4bc0677dc3b37f667dda0ff0e7b",
+        "at": "2026-12-13T05:01:57.554Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-3fdccaec-538d-4eb2-ba42-3dc3a73f7212",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:22:47.910Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "revision": 28,
+    "updatedAt": "2026-12-13T05:00:23.949Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "correct-wsl-native-qualification-ownership-coverage"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": false
+      },
+      {
+        "id": "t5",
+        "passed": false
+      },
+      {
+        "id": "t6",
+        "passed": false
+      },
+      {
+        "id": "t7",
+        "passed": true
+      }
+    ],
+    "summary": "Cold-built the unchanged corrected candidate on WSL and verified the matching refreshed Windows qualification profile and signed grant. The live floor consumed sequence 12; setup stopped before cases and retained the original fixture.",
+    "testRecord": {
+      "md": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-fe2cd0ab52d3ed65.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-fe2cd0ab52d3ed65.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/LLD-fe2cd0ab52d3ed65-s1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/LLD-fe2cd0ab52d3ed65-s1.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/PLAN-fe2cd0ab52d3ed65-s1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/PLAN-fe2cd0ab52d3ed65-s1.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t2.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t3.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t4.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t5.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t6.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t7.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-fe2cd0ab52d3ed65-s1-t8.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-fe2cd0ab52d3ed65-s1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-fe2cd0ab52d3ed65-s1.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/PLAN.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/er-model.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t1-frozen-windows-readiness-controller.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t1-preliminary-wsl-readiness.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t1-wsl-supervisor-readiness.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/sequence-diagram.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-readiness.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-supervisor.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t1-admitted-root-readiness.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t1-frozen-admitted-root-controller.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t10-frozen-source/wsl-native-inventory.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-projection.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/wsl-native-inventory.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/wsl-qualification-projection.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/wsl-native-inventory.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t2-frozen-windows-mount-controller.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t2-protected-mount-probe.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t2-protected-mount-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t2-closed-root-probe.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t2-closed-root-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/t2-frozen-windows-closed-root-controller.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t11-frozen-source/wsl-native-operations.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/wsl-native-cases.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/wsl-native-operations.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-disposal.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/wsl-qualification-disposal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t11-frozen-source/wsl-native-case-owner.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-native-case-owner.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t11-frozen-source/wsl-native-case-worker.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-native-case-worker.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-images.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/wsl-qualification-images.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-trace.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t11-frozen-source/wsl-native-suite-entry.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t11-frozen-source/wsl-native-suite.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-native-suite-entry.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/wsl-native-protected-owner.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/wsl-native-suite.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/wsl-native-supervisor-client.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/composed-lifecycle-probe.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/composed-lifecycle-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/composed-lifecycle-windows-controller.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t11-frozen-source/package-wsl-native-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-case-launch.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-channel.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-control-launch.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-scope.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/package-wsl-native-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/platform-baseline-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/windows-export-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-baseline.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-export-controller.ps1"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/prepare-wsl-qualification-capsule.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/protected-native-flock-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/invocation-readiness-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/wsl-qualification-readiness.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-runtime-compatibility.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/live-invocation-readiness-binding.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/live-protected-view-alias-refusal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-native-runtime-compatibility.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-native-runtime-tap/0-scripts___tests___native-direct-entry.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-native-runtime-tap/0-scripts___tests___node-runtime-packaging.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-native-runtime-tap/1-scripts___tests___node-runtime-policy.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-native-runtime-tap/2-scripts___tests___node-runtime-store.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/authority-guard-crash-recovery.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/cold-candidate-and-harness.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/post-reboot-qualification-enrollment.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/build-result.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/candidate-inventory.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/current-trust.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/enrolled.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/harness-manifest.v1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/live-admission-and-retention.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/live-floor-observation.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/observed.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/platform-baseline.v1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/request.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/root-public-key.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/sha256.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/source-archive-set.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority/source-transfer.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/protected-credential-rehearsal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-ae34e6c8-compatibility.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-ae34e6c8-tap/0-scripts___tests___native-direct-entry.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-ae34e6c8-tap/0-scripts___tests___node-runtime-packaging.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-ae34e6c8-tap/1-scripts___tests___node-runtime-policy.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/macos-ae34e6c8-tap/2-scripts___tests___node-runtime-store.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/continuity-matrix-wsl-runtime-failure.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/build-result.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/candidate-inventory.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/current-trust.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/enrolled.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/harness-manifest.v1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/live-admission-and-retention.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/live-floor-observation.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/observed.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/platform-baseline.v1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/request.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/root-public-key.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/sha256.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/source-archive-set.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/source-transfer.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/evidence/qualification-authority-windows-26300-10251/post-run-floor-observation.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-13T05:00:23.949Z"
+      }
+    ],
+    "commit": "6328b2289"
+  },
+  "citations": []
+}

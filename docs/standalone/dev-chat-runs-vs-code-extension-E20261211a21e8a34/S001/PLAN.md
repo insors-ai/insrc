@@ -5,10 +5,10 @@
 ## Summary
 
 **Epic:** `dev-chat-runs-vs-code-extension`
-**LLD run:** `wf-1797001102401-evg5rf`
-**LLD effective hash:** `57a6cd5b83e0...`
+**LLD run:** `wf-1797849977095-3dhp8b`
+**LLD effective hash:** `d80365d53e71...`
 
-The build first puts one way of reading rows in front of the existing in-memory history, then changes saving to append after a checkpoint, then loads by segment, and only at the end shows previews. Each step leaves the chat usable with no loss of detail.
+The build first puts one way of reading rows in front of the existing in-memory history, then changes saving to append after a checkpoint, then loads by segment, and only at the end shows previews. The memory limits are hard: while a needed save fails the chat stands still.
 
 ## Contents
 
@@ -20,17 +20,17 @@ The build first puts one way of reading rows in front of the existing in-memory 
 
 | # | Task | Size | Status | Depends on | Tests | Derived from |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **`t1`** Transcript log and session index over the full array | M | — | — | unit: index answers equal a scan of the array | [[c4]] [[c5]] [[c8]] |
-| 2 | **`t2`** Move every transcript reader to the log | L | — | `t1` | integration: restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array | [[c3]] [[c5]] [[c8]] |
-| 3 | **`t3`** Read the history file in chunks | M | — | — | integration: an existing history file opens unchanged and every row can be read back equal | [[c2]] [[c6]] |
-| 4 | **`t4`** Checkpoint saving | L | — | `t2`, `t3` | integration: an ordinary save appends only rows after the checkpoint without any earlier row in memory; integration: a failed save keeps the checkpoint and the pending rows; integration: a half-written last row is not counted and is cut before the next append; integration: rows appended by another store instance are neither lost nor duplicated; integration: a replay cut in an older segment yields the same file a full rewrite would; integration: a file rewritten by another writer is detected and re-indexed; integration: an interrupted replay cut restores from the backup | [[c1]] [[c5]] [[c6]] [[c8]] |
-| 5 | **`t5`** Q&A save checks over chunked reads | M | — | `t4` | integration: a session with Q&A state keeps its protections when rows are read in chunks | [[c1]] [[c6]] |
-| 6 | **`t6`** Merge the project and fallback stores without whole arrays | M | — | `t4` | integration: merging the project and fallback stores gives the same rows as today's array merge | [[c5]] [[c8]] |
-| 7 | **`t7`** Load by segment and bound the buffers | L | — | `t5`, `t6` | unit: a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped; unit: at most four older segments are held; unit: the diff-version index shows the latest version even when it is in an unloaded segment | [[c1]] [[c3]] [[c4]] [[c5]] [[c6]] |
-| 8 | **`t8`** One expansion at a time | M | — | `t7` | integration: opening a second expansion removes the first; integration: expanded command output over 16 MB is cut with a note | [[c5]] [[c6]] |
-| 9 | **`t9`** Keep and show previews of saved diffs and commands | M | — | `t8` | unit: diff previews follow the 8 changed lines or 128 KB limit; unit: command previews follow the 128 character command and 3 line 384 character output limits | [[c3]] [[c5]] [[c6]] |
-| 10 | **`t10`** Open very large diffs in the diff view | M | — | `t9` | integration: a diff of a file with a patch over 16 MB opens the diff view | [[c5]] [[c6]] |
-| 11 | **`t11`** Prove memory stays bounded and check in VS Code | S | — | `t10` | integration: heap stays bounded while loading and scrolling a generated 300 MB history; smoke: open a large existing session, scroll to the start, expand a diff and a command, run a turn | [[c7]] |
+| 1 | **`t1`** Transcript log and session index over the full array | M | approved r1 | — | unit: index answers equal a scan of the array | [[c4]] [[c5]] [[c8]] |
+| 2 | **`t2`** Move every transcript reader to the log | L | approved r1 | `t1` | integration: restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array | [[c3]] [[c5]] [[c8]] |
+| 3 | **`t3`** Read the history file in chunks | M | approved r1 | — | integration: an existing history file opens unchanged and every row can be read back equal | [[c2]] [[c6]] |
+| 4 | **`t4`** Checkpoint saving | L | approved r1 | `t2`, `t3` | integration: an ordinary save appends only rows after the checkpoint without any earlier row in memory; integration: a failed save keeps the checkpoint and the pending rows; integration: a half-written last row is not counted and is cut before the next append; integration: rows appended by another store instance are neither lost nor duplicated; integration: a replay cut in an older segment yields the same file a full rewrite would; integration: a file rewritten by another writer is detected and re-indexed; integration: an interrupted replay cut restores from the backup | [[c1]] [[c5]] [[c6]] [[c8]] |
+| 5 | **`t5`** Q&A save checks over chunked reads | M | approved r1 | `t4` | integration: a session with Q&A state keeps its protections when rows are read in chunks | [[c1]] [[c6]] |
+| 6 | **`t6`** Merge the project and fallback stores without whole arrays | M | approved r1 | `t4` | integration: merging the project and fallback stores gives the same rows as today's array merge | [[c5]] [[c8]] |
+| 7 | **`t7`** Load by segment and bound the buffers | L | approved r1 | `t5`, `t6` | unit: a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped; unit: at most four older segments are held; unit: the diff-version index shows the latest version even when it is in an unloaded segment; unit: a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer; integration: a failed save blocks the chat, holds the next reply event and refuses a new message, and a later successful save resumes with every row once | [[c1]] [[c3]] [[c4]] [[c5]] [[c6]] |
+| 8 | **`t8`** One expansion at a time | M | approved r1 | `t7` | integration: opening a second expansion removes the first; integration: expanded command output over 16 MB is cut with a note | [[c5]] [[c6]] |
+| 9 | **`t9`** Keep and show previews of saved diffs and commands | M | approved r1 | `t8` | unit: diff previews follow the 8 changed lines or 128 KB limit; unit: command previews follow the 128 character command and 3 line 384 character output limits | [[c3]] [[c5]] [[c6]] |
+| 10 | **`t10`** Open very large diffs in the diff view | M | approved r1 | `t9` | integration: a diff of a file with a patch over 16 MB opens the diff view | [[c5]] [[c6]] |
+| 11 | **`t11`** Prove memory stays bounded and check in VS Code | S | approved r1 | `t10` | integration: heap stays bounded while loading and scrolling a generated 300 MB history; smoke: open a large existing session, scroll to the start, expand a diff and a command, run a turn | [[c7]] |
 
 ### 1.1 TASK-a21e8a34a23a2fbc-s1-t1 — Transcript log and session index over the full array
 
@@ -84,13 +84,17 @@ createVerifiedStore copies a missing side byte for byte and otherwise compares r
 
 ### 1.7 TASK-a21e8a34a23a2fbc-s1-t7 — Load by segment and bound the buffers
 
-Keep a current buffer and up to four older segments of at most 100 whole rows or 50 MB, load older segments on request, and answer paging, restore, the pinned reply and diff versions from the log and index. Rows are still full.
+Keep a current buffer and up to four older segments of at most 100 whole rows or 50 MB, load older segments on request, and answer paging, restore, the pinned reply and diff versions from the log and index. Rows are still full. A buffer is sealed only once saved; while a needed save fails the chat takes no new rows, shows a warning and retries.
 
 **Acceptance checks:**
 - A row is never split and the current buffer is never dropped.
-- At most four older segments are held.
-- A buffer with unsaved rows is not dropped.
-- A session that is not on screen keeps only its current buffer.
+- At most four older segments are held, also while saves fail.
+- A buffer with unsaved rows is never sealed or dropped, so only the current buffer holds unsaved rows.
+- A session that is not on screen keeps only its current buffer, also while saves fail.
+- Every successful save path, including the Q&A one, marks the saved rows in the log.
+- While a needed save fails, no further reply event is read, a new message is refused with its text kept, queued messages do not start, the observer does not move its checkpoint, edits and replay are refused, and a warning is shown outside the transcript.
+- The save is retried every five seconds; when it succeeds the warning goes and reading resumes with every row once.
+- Stop while blocked stops the process and takes in no more of its output.
 - Scrolling to the start of a long history works, and the pinned reply and each diff's latest version are correct when their segment is not loaded.
 
 ### 1.8 TASK-a21e8a34a23a2fbc-s1-t8 — One expansion at a time
@@ -137,6 +141,7 @@ Add the heap test on a generated 300 MB history and run the smoke check in the b
 | :--- | :--- |
 | a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped | `t7` |
 | at most four older segments are held | `t7` |
+| a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer | `t7` |
 | diff previews follow the 8 changed lines or 128 KB limit | `t9` |
 | command previews follow the 128 character command and 3 line 384 character output limits | `t9` |
 | the diff-version index shows the latest version even when it is in an unloaded segment | `t7` |
@@ -151,6 +156,7 @@ Add the heap test on a generated 300 MB history and run the smoke check in the b
 | an interrupted replay cut restores from the backup | `t4` |
 | an existing history file opens unchanged and every row can be read back equal | `t3` |
 | heap stays bounded while loading and scrolling a generated 300 MB history | `t11` |
+| a failed save blocks the chat, holds the next reply event and refuses a new message, and a later successful save resumes with every row once | `t7` |
 | opening a second expansion removes the first | `t8` |
 | expanded command output over 16 MB is cut with a note | `t8` |
 | a diff of a file with a patch over 16 MB opens the diff view | `t10` |

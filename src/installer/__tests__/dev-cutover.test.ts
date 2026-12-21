@@ -117,6 +117,7 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
       verifyRetirement: (candidate, location) => verifyCandidateIntegrity(candidate, location),
     };
     const manager = f.manager();
+    let daemonSocket: ReturnType<typeof createServer> | undefined;
     return { ...f, old, alias, identity, manager, next: () => next!,
       selection: () => { const state = inspectController(f.location); assert.equal(state.kind, 'present'); return state.snapshot.installation.activeReleaseId; },
       async upgrade() {
@@ -125,20 +126,45 @@ async function fixture(placement: 'absent' | 'directory' | 'link' | 'fresh' = 'a
       },
       install() { return manager.install(requireTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: true } }), 'upgrade', delivery); },
       retry() { return f.manager().execute({ protocolVersion: 1, action: 'retry-migration', installationId: f.location.installationId, operationId: 'upgrade' }); },
-      async close() {
-        for (const name of ['daemon', '.daemon-swap-upgrade']) {
-          if (readDevPlacement(f.location, name).kind === 'link') unlinkSync(join(f.home, name));
+      async fixtureIdentity(): Promise<{ record: DaemonIdentityRecord; path: string }> {
+        const current = f.state.observation, admission = f.state.activations.at(-1)!;
+        assert.equal(current.state, 'present');
+        assert.equal(current.identity.instanceId, admission.childInstanceId);
+        const address = f.location.daemonEndpoint.address;
+        if (!daemonSocket) {
+          const server = createServer();
+          await new Promise<void>((resolve, reject) => {
+            server.once('error', reject);
+            server.listen(address, resolve);
+          });
+          daemonSocket = server;
+          chmodSync(address, 0o600);
         }
-        await f.cleanup();
+        const { dev, ino } = lstatSync(address, { bigint: true });
+        const record: DaemonIdentityRecord = { schemaVersion: 1, admission, ready: { identity: current.identity, endpoint: current.endpoint,
+          sessionId: admission.sessionId, completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 },
+        socket: { device: String(dev), inode: String(ino) } };
+        return { record, path: join(f.home, 'install', 'daemon-identity.json') };
+      },
+      async close() {
+        try {
+          const server = daemonSocket;
+          if (server) await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+          for (const name of ['daemon', '.daemon-swap-upgrade']) {
+            if (readDevPlacement(f.location, name).kind === 'link') unlinkSync(join(f.home, name));
+          }
+        } catch (error) { f.capture?.retain(error); throw error; }
+        finally { await f.cleanup(); }
       } };
   } catch (cause) { await f.cleanup(); throw cause; }
 }
 
-function observeActivation(f: Awaited<ReturnType<typeof fixture>>) {
+function observeActivation(f: Awaited<ReturnType<typeof fixture>>, publish = false) {
   const lifecycle = f.peers.lifecycle!, activate = lifecycle.activate.bind(lifecycle);
   lifecycle.activate = async (...args) => {
     const proof = await activate(...args);
     f.state.observation = { state: 'present', identity: proof.identity, endpoint: proof.endpoint };
+    if (publish) await publishFixtureIdentity(f);
     return proof;
   };
 }
@@ -147,25 +173,14 @@ async function withFixtureRelaunch(f: Awaited<ReturnType<typeof fixture>>, run: 
   const result = await f.manager.execute({ protocolVersion: 1, installationId: f.location.installationId,
     operationId: 'successor-restart', action: 'restart', shutdownMode: 'graceful' });
   assert.equal(result.state.phase, 'ready', result.state.message);
-  const current = f.state.observation, admission = f.state.activations.at(-1)!;
-  assert.equal(current.state, 'present');
-  assert.equal(current.identity.instanceId, admission.childInstanceId);
-  assert.equal(admission.operationId, 'successor-restart');
-  const address = f.location.daemonEndpoint.address, server = createServer();
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(address, resolve);
-  });
-  try {
-    chmodSync(address, 0o600);
-    const { dev, ino } = lstatSync(address, { bigint: true });
-    const record: DaemonIdentityRecord = { schemaVersion: 1, admission, ready: { identity: current.identity, endpoint: current.endpoint,
-      sessionId: admission.sessionId, completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 },
-    socket: { device: String(dev), inode: String(ino) } };
-    await run(record, join(f.home, 'install', 'daemon-identity.json'));
-  } finally {
-    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-  }
+  const { record, path } = await f.fixtureIdentity();
+  assert.equal(record.admission.operationId, 'successor-restart');
+  await run(record, path);
+}
+
+async function publishFixtureIdentity(f: Awaited<ReturnType<typeof fixture>>) {
+  const { record, path } = await f.fixtureIdentity();
+  writeFileSync(path, canonicalJson(record), { mode: 0o600 });
 }
 
 test('retirement rejects a relaunch with conflicting or changing successor readiness', { skip: !supported }, async () => {
@@ -239,9 +254,25 @@ test('predecessor retirement waits for a ready successor and closes all earlier 
       identity: { ...f.identity, instanceId: 'different-instance', releaseId: f.next().releaseId } };
     assert.equal(await retire(), 'pending'); // The release matches but its activation instance does not.
     f.state.observation.identity.instanceId = f.state.activations.at(-1)!.childInstanceId;
+    await publishFixtureIdentity(f);
     assert.equal(await retire(), 'pending'); // An earlier control/TUI actor still has its OS lock.
     assert.equal(existsSync(f.old.directory), true);
     assert.ok(closeOld); closeOld();
+    const lifecycle = f.peers.lifecycle!, observe = lifecycle.observe.bind(lifecycle), address = f.location.daemonEndpoint.address;
+    let observations = 0;
+    lifecycle.observe = async location => {
+      const seen = await observe(location);
+      if (++observations === 2) chmodSync(address, 0o660);
+      return seen;
+    };
+    try {
+      assert.equal(await retire(), 'pending');
+      assert.equal(observations, 2);
+      assert.equal(existsSync(f.old.directory), true);
+    } finally {
+      chmodSync(address, 0o600);
+      lifecycle.observe = observe;
+    }
     const verification = Promise.withResolvers<void>(), proceed = Promise.withResolvers<void>();
     const verify = f.peers.dev!.verifyRetirement!;
     f.peers.dev!.verifyRetirement = async (...args) => { verification.resolve(); await proceed.promise; return verify(...args); };
@@ -264,6 +295,7 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     observeActivation(f);
     const result = await f.upgrade();
     assert.equal(result.state.phase, 'ready', result.state.message);
+    await publishFixtureIdentity(f);
     const retire = () => retirePreviousDevVersion(f.location, f.target, f.peers, f.next().releaseId);
     const quarantine = join(f.home, `.retiring-${basename(f.old.directory)}`), edit = join(f.old.directory, 'bootstrap.mjs');
     const keptScratch = 'dev-preparation/local-notes.txt';
@@ -322,6 +354,7 @@ test('interrupted cleanup is idempotent and preserves edits, user data, shared r
     observeActivation(edited);
     const result = await edited.upgrade();
     assert.equal(result.state.phase, 'ready', result.state.message);
+    await publishFixtureIdentity(edited);
     const retire = () => retirePreviousDevVersion(edited.location, edited.target, edited.peers, edited.next().releaseId);
     const original = ControllerStore.prototype.quarantineDevVersion;
     const crash = context.mock.method(ControllerStore.prototype, 'quarantineDevVersion', function (this: ControllerStore, ...args: Parameters<typeof original>) {
@@ -342,7 +375,7 @@ test('fresh dev install and upgrade use the complete cutover path while first-in
     const f = await fixture(placement);
     try {
       if (placement === 'link') (await holdInstalledDevVersion(f.old.directory, f.location))?.();
-      observeActivation(f);
+      observeActivation(f, placement === 'link');
       const answers = placement === 'fresh' ? ['dev', '/fixture-source', 'installer', 'yes'] : ['yes', 'yes'];
       const output: string[] = [], handoff: string[] = [];
       const outcome = await runTerminalInstall({ location: f.location, target: f.target, peers: f.peers, operationId: 'upgrade',

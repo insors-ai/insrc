@@ -186,25 +186,23 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
     if (!initial) return 'pending';
     const instanceId = initial.identity.instanceId;
     const relaunched = instanceId !== transition.ready.instanceId;
-    const relaunch = relaunched ? readDaemonIdentity(location) : undefined;
-    if (relaunched && (!relaunch || canonicalJson(relaunch.ready.identity) !== canonicalJson(initial.identity)
-      || canonicalJson(relaunch.ready.endpoint) !== canonicalJson(initial.endpoint))) return 'pending';
-    const sameRelaunch = () => !relaunch || (daemonSocketMatch(location, relaunch) === 'exact'
-      && canonicalJson(readDaemonIdentity(location)) === canonicalJson(relaunch));
+    const pinned = readDaemonIdentity(location);
+    if (!pinned || canonicalJson(pinned.ready.identity) !== canonicalJson(initial.identity)
+      || canonicalJson(pinned.ready.endpoint) !== canonicalJson(initial.endpoint)) return 'pending';
+    const sameIdentity = () => daemonSocketMatch(location, pinned) === 'exact'
+      && canonicalJson(readDaemonIdentity(location)) === canonicalJson(pinned);
     const assertSelection = (store: ControllerStore) => {
       const revision = assertRetirementSelection(store, record);
-      if (relaunch) {
-        assertRelaunchAdmission(store, record, relaunch, revision);
-        if (!sameRelaunch()) throw uncertain('Successor relaunch identity or socket changed');
-      }
+      if (relaunched) assertRelaunchAdmission(store, record, pinned, revision);
+      if (!sameIdentity()) throw uncertain('Successor identity or socket changed');
     };
     const ready = async () => {
-      if (!sameRelaunch()) return false;
+      if (!sameIdentity()) return false;
       const observed = await observeReady();
-      return observed?.identity.instanceId === instanceId && sameRelaunch();
+      return observed?.identity.instanceId === instanceId && sameIdentity();
     };
     withController(location, assertSelection);
-    if (relaunch && !await ready()) return 'pending';
+    if (!await ready()) return 'pending';
     const signal = AbortSignal.timeout(operationTimeBudgets().manager.fileMs);
     const previous = record.predecessor;
     const source = join(location.home, previous.versionName), leaf = `.retiring-${previous.versionName}`, quarantine = join(location.home, leaf);

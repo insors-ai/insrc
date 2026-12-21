@@ -3222,14 +3222,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `lockRows();}` +
       // Rows are redrawn by every restore, so a writable chat has nothing to unlock here. Agent cards are
       // locked whole (some options are not form controls). In a question panel the answering and recovery
-      // actions are disabled; its tabs and the retained recovery text stay readable and exportable.
+      // actions are made inert, which a repaint of the panel (a tab click) does not undo as it would
+      // `disabled`; its tabs and the retained recovery text stay usable.
       `function lockRows(){if(!readOnly)return;var term=document.getElementById('insrc-term');if(!term)return;` +
       `var each=function(root,tag,fn){Array.prototype.forEach.call(root.querySelectorAll(tag),fn);};` +
       `['div','section'].forEach(function(tag){each(term,tag,function(box){var cls=' '+box.className+' ';` +
       `if(/ (insrc-approval|insrc-select) /.test(cls)){box.inert=true;return;}` +
       `if(!/ (insrc-qa|insrc-qa-recovery) /.test(cls))return;` +
       `['button','input','select','textarea'].forEach(function(t){each(box,t,function(c){` +
-      `if(c.readOnly||c.getAttribute('role')==='tab'||/recovery text/i.test(c.getAttribute('aria-label')||''))return;c.disabled=true;});});});});}` +
+      `if(c.readOnly||c.getAttribute('role')==='tab'||/recovery text/i.test(c.getAttribute('aria-label')||''))return;c.inert=true;});});});});}` +
       // S002 ac3/lc1: the single live-only progress widget. setProgress shows + updates the ONE
       // #insrc-progress label (gated on running by the caller); setIdle puts it in its idle state (it is never hidden). It is never
       // written to the transcript (the host status-skip stays as-is, k4).

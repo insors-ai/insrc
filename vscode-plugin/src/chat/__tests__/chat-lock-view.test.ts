@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { OPEN_ELSEWHERE_NOTICE } from '../chat-panel.js';
 import { allOf, type BodyStub } from './fake-dom.js';
 import { runShell } from './chat-shell.test.js';
+import { qaWidgetClientSource } from '../qa-widget-client.js';
+import { qaWidgetRendererSource } from '../qa-widget-renderer.js';
 
 const CONTROLS = ['insrc-input', 'insrc-mode', 'insrc-runbtn', 'insrc-effortbtn', 'insrc-attach'];
 const AREAS = ['insrc-inputbar', 'insrc-outbox', 'insrc-attachments'];
@@ -48,9 +50,13 @@ test('the webview shows the notice and disables chat-changing controls while rea
     open.push(node('button', '', panel, { role: 'tab' }), node('button', '', panel, { 'aria-label': 'Copy recovery text' }), node('button', '', panel, { 'aria-label': 'Export recovery text' }));
   }
   v.msg({ type: 'qa-history-notice', sessionId: 's1', viewGeneration: 1, text: 'later' });
-  const disabled = (n: BodyStub): unknown => (n as unknown as Record<string, unknown>)['disabled'];
-  for (const n of locked) assert.equal(disabled(n), true, n.tagName);
-  for (const n of open) assert.notEqual(disabled(n), true, n.getAttribute('aria-label') ?? 'tab');
+  const state = (n: BodyStub): Record<string, unknown> => n as unknown as Record<string, unknown>;
+  for (const n of locked) assert.equal(state(n)['inert'], true, n.tagName);
+  for (const n of open) assert.notEqual(state(n)['inert'], true, n.getAttribute('aria-label') ?? 'tab');
+  // A tab click repaints the panel without any host message, and the repaint sets `disabled` again.
+  for (const n of locked) state(n)['disabled'] = false;
+  for (const n of locked) assert.equal(state(n)['inert'], true, 'still locked after a repaint');
+  assert.doesNotMatch(qaWidgetClientSource() + qaWidgetRendererSource(), /inert/, 'the panel never touches what locks it');
 
   v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 2, transcript: [card] });
   assert.equal(prop('insrc-readonly', 'hidden'), true);

@@ -4284,7 +4284,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // The chat leaving the screen keeps only its current buffer; the rest is read from its file when it is shown again.
     if (session !== undefined && session !== s) releaseRows(session.transcript);
     session = s;
-    activateRows(s.transcript);
+    if (!panelHidden) activateRows(s.transcript);
     permissionMode = modeOf(s);
     postRestored(s);
     restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview
@@ -4293,6 +4293,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     followLiveTurn(s);
   };
 
+  /** True while the chat tab is hidden: its chat keeps only its current buffer, whatever is refreshed or selected. */
+  let panelHidden = false;
   /** Resolves once the panel's webview has posted 'ready'. */
   const whenReady = (): Promise<void> => (webviewReady ? Promise.resolve() : new Promise<void>((r) => void readyWaiters.push(r)));
 
@@ -4305,7 +4307,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    */
   const refreshQaSession = (sessionId: string): void => {
     const rt = runtimes.get(sessionId); if (!rt || disposed) return;
-    const fresh = deps.store.get(sessionId); if (fresh) { if (boundLog(fresh.transcript) !== undefined) { rt.session.transcript = fresh.transcript; if (session !== rt.session) releaseRows(rt.session.transcript); } else { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; } }
+    const fresh = deps.store.get(sessionId); if (fresh) { if (boundLog(fresh.transcript) !== undefined) { rt.session.transcript = fresh.transcript; if (session !== rt.session || panelHidden) releaseRows(rt.session.transcript); } else { const freshLog = logOver(fresh.transcript); rt.session.transcript = [...freshLog.slice(0, freshLog.totalRows)]; } }
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {
@@ -4471,7 +4473,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     webviewReady = false; // until this channel's webview posts 'ready'
     // A hidden chat tab keeps only the current buffer of its chat; shown again, it may hold older segments.
     ch.onVisibility?.((visible) => {
-      if (channel !== ch || session === undefined) return;
+      if (channel !== ch) return;
+      panelHidden = !visible;
+      if (session === undefined) return;
       if (visible) activateRows(session.transcript); else releaseRows(session.transcript);
     });
     channel.onDidDispose(() => {

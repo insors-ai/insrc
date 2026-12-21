@@ -32,6 +32,25 @@ function Save-Verified([string]$Name, [byte[]]$Bytes) {
     return $digest
 }
 
+function Read-QualificationExport([string]$Line, [string]$Stage, [string]$RunId) {
+    if (!$Line -or $Line.Length -gt 24MB) { throw 'Qualification export missing or oversized' }
+    if ($Line -cnotmatch '\A[ \t\r\n]*\{') { throw 'Invalid qualification export frame' }
+    $frame = ConvertFrom-Json -InputObject $Line
+    if ($frame -isnot [PSCustomObject] -or @($frame.PSObject.Properties).Count -ne 3 -or
+        $frame.PSObject.Properties.Name -cnotcontains 'stage' -or
+        $frame.PSObject.Properties.Name -cnotcontains 'run' -or
+        $frame.PSObject.Properties.Name -cnotcontains 'bytes' -or
+        $frame.bytes -isnot [string] -or !$frame.bytes) {
+        throw 'Invalid qualification export frame'
+    }
+    if ($frame.stage -isnot [string] -or $frame.stage -cne $Stage -or
+        $frame.run -isnot [string] -or $frame.run -cnotmatch '\Aprotected-native-[a-f0-9-]{36}\z') {
+        throw 'Qualification export correlation missing'
+    }
+    if ($RunId -and $RunId -cne $frame.run) { throw 'Qualification export run mismatch' }
+    return $frame
+}
+
 function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$Exported, [bool]$SupervisorClosed) {
     if (!$SupervisorClosed) { throw 'Qualification supervisor did not close cleanly' }
     if (!$Line -or $utf8.GetByteCount($Line) -gt 256KB) { throw 'Qualification terminal receipt unavailable' }
@@ -180,14 +199,8 @@ try {
         # This also bounds a run that never reaches its first durable export.
         $remaining = [int](7200000 - $clock.ElapsedMilliseconds)
         if ($remaining -le 0 -or !$line.Wait($remaining)) { throw 'Qualification export timed out' }
-        if (!$line.Result -or $line.Result.Length -gt 24MB) { throw 'Qualification export missing or oversized' }
-        $frame = $line.Result | ConvertFrom-Json
-        if ($frame.stage -isnot [string] -or $frame.stage -cne $stage -or
-            $frame.run -isnot [string] -or $frame.run -cnotmatch '\Aprotected-native-[a-f0-9-]{36}\z') {
-            throw 'Qualification export correlation missing'
-        }
-        if ($null -eq $runId) { $runId = $frame.run }
-        if ($runId -cne $frame.run) { throw 'Qualification export run mismatch' }
+        $frame = Read-QualificationExport $line.Result $stage $runId
+        $runId = $frame.run
         [byte[]]$bytes = [Convert]::FromBase64String($frame.bytes)
         $ack = Save-Verified ($stage+'.json') $bytes
         $exported[$stage] = $ack

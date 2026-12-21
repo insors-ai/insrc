@@ -100,6 +100,7 @@ test('Windows receipt confirmation validates durable evidence and refuses incomp
   assert.ifError(child.error);
   assert.equal(child.status, 0, child.stderr);
   assert.deepEqual(child.stdout.trim().split(/\r?\n/), [
+    'array-wrapped export frame', 'wrong export stage', 'wrong export run',
     'failed closure', 'missing receipt', 'array-wrapped receipt', 'unexpected receipt fields', 'missing acknowledgement',
     'wrong case count', 'wrong terminal digest', 'wrong pre-disposal digest',
     'non-scalar pre-disposal digest', 'non-scalar terminal digest', 'non-scalar receipt phase',

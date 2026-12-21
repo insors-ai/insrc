@@ -5,7 +5,7 @@ $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($Controller, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors) { throw ($parseErrors | Out-String) }
-foreach ($name in @('Digest','Save-Verified','Save-ConfirmedReceipt','Save-SupervisorReceipt')) {
+foreach ($name in @('Digest','Save-Verified','Read-QualificationExport','Save-ConfirmedReceipt','Save-SupervisorReceipt')) {
     $function = $ast.Find({
         param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq $name
@@ -18,6 +18,23 @@ $utf8 = New-Object Text.UTF8Encoding($false, $true)
 $EvidenceRoot = Join-Path ([IO.Path]::GetTempPath()) ('qf-receipt-test-' + [guid]::NewGuid())
 $null = [IO.Directory]::CreateDirectory($EvidenceRoot)
 try {
+    $run = 'protected-native-22222222-2222-2222-2222-222222222222'
+    $frame = @{stage='pre-disposal';run=$run;bytes='e30='} | ConvertTo-Json -Compress
+    if ((Read-QualificationExport $frame 'pre-disposal' $run).run -cne $run) { throw 'Test frame failed' }
+    foreach ($entry in @(
+        @{label='array-wrapped export frame';line=('[' + $frame + ']');stage='pre-disposal';run=$run;reason='Invalid qualification export frame'}
+        @{label='wrong export stage';line=$frame;stage='terminal';run=$run;reason='correlation missing'}
+        @{label='wrong export run';line=$frame;stage='pre-disposal';run='protected-native-33333333-3333-3333-3333-333333333333';reason='run mismatch'}
+    )) {
+        $rejected = $false
+        try { $null = Read-QualificationExport $entry.line $entry.stage $entry.run }
+        catch {
+            if ($_.Exception.Message -notlike ('*' + $entry.reason + '*')) { throw }
+            $rejected = $true
+        }
+        if (!$rejected) { throw "Unexpected export acknowledgement $($entry.label)" }
+        Write-Output $entry.label
+    }
     $pre = [ordered]@{
         version=2;domain='wsl-s1-native-suite-result-v2';phase='pre-disposal';qualification=$false
         fixtureDisposition='retained-for-export';closure=@{actorsClosed=$true;fixtureClosed=$true}

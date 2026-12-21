@@ -3220,10 +3220,16 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `['input','mode','runbtn','effortbtn','attach'].forEach(function(n){var c=el('insrc-'+n);if(c)c.disabled=readOnly;});` +
       `['inputbar','outbox','attachments'].forEach(function(n){var c=el('insrc-'+n);if(c)c.inert=readOnly;});` +
       `lockRows();}` +
-      // Rows are redrawn by every restore, so a writable chat has nothing to unlock here. The cards that
-      // answer the agent are locked whole (some of their options are not form controls).
+      // Rows are redrawn by every restore, so a writable chat has nothing to unlock here. Agent cards are
+      // locked whole (some options are not form controls). In a question panel the answering and recovery
+      // actions are disabled; its tabs and the retained recovery text stay readable and exportable.
       `function lockRows(){if(!readOnly)return;var term=document.getElementById('insrc-term');if(!term)return;` +
-      `['div','section'].forEach(function(tag){Array.prototype.forEach.call(term.querySelectorAll(tag),function(c){if(/(^| )(insrc-approval|insrc-select|insrc-qa)( |$)/.test(c.className))c.inert=true;});});}` +
+      `var each=function(root,tag,fn){Array.prototype.forEach.call(root.querySelectorAll(tag),fn);};` +
+      `['div','section'].forEach(function(tag){each(term,tag,function(box){var cls=' '+box.className+' ';` +
+      `if(/ (insrc-approval|insrc-select) /.test(cls)){box.inert=true;return;}` +
+      `if(!/ (insrc-qa|insrc-qa-recovery) /.test(cls))return;` +
+      `['button','input','select','textarea'].forEach(function(t){each(box,t,function(c){` +
+      `if(c.readOnly||c.getAttribute('role')==='tab'||/recovery text/i.test(c.getAttribute('aria-label')||''))return;c.disabled=true;});});});});}` +
       // S002 ac3/lc1: the single live-only progress widget. setProgress shows + updates the ONE
       // #insrc-progress label (gated on running by the caller); setIdle puts it in its idle state (it is never hidden). It is never
       // written to the transcript (the host status-skip stays as-is, k4).
@@ -3407,6 +3413,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // reload (show-after-hide / restore, since the panel has no retainContextWhenHidden), so the
       // host re-sends theme + active session + history and the dropdown/transcript are always
       // repopulated instead of being lost to a post-after-setHtml race.
+      // Last listener: a message may draw a card or a question panel after the restore.
+      `window.addEventListener('message',function(){lockRows();});` +
       `vs.postMessage({v:1,payload:{type:'ready',targetedActions:true}});`;
     return shellHtml(
       '',

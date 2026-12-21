@@ -33,6 +33,25 @@ test('the webview shows the notice and disables chat-changing controls while rea
   v.msg({ type: 'transcript-page', sessionId: 's1', viewGeneration: 1, before: 0, firstIndex: 0, rows: [], total: 1 });
   assert.equal((allOf(v.term).find((n) => n === approval) as unknown as Record<string, unknown>)['inert'], true);
 
+  // A question panel and a recovery panel drawn by a later message are locked too.
+  const node = (tag: string, cls: string, parent: BodyStub, attrs: Record<string, string> = {}): BodyStub => {
+    const n = row(tag); n.className = cls;
+    for (const [k, value] of Object.entries(attrs)) n.setAttribute(k, value);
+    parent.appendChild(n);
+    return n;
+  };
+  const locked: BodyStub[] = [];
+  const open: BodyStub[] = [];
+  for (const cls of ['insrc-qa', 'insrc-qa-recovery']) {
+    const panel = node('section', cls, v.term);
+    locked.push(node('button', 'qa-icon', panel, { 'aria-label': 'Submit answers' }), node('input', '', panel), node('textarea', '', panel));
+    open.push(node('button', '', panel, { role: 'tab' }), node('button', '', panel, { 'aria-label': 'Copy recovery text' }), node('button', '', panel, { 'aria-label': 'Export recovery text' }));
+  }
+  v.msg({ type: 'qa-history-notice', sessionId: 's1', viewGeneration: 1, text: 'later' });
+  const disabled = (n: BodyStub): unknown => (n as unknown as Record<string, unknown>)['disabled'];
+  for (const n of locked) assert.equal(disabled(n), true, n.tagName);
+  for (const n of open) assert.notEqual(disabled(n), true, n.getAttribute('aria-label') ?? 'tab');
+
   v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 2, transcript: [card] });
   assert.equal(prop('insrc-readonly', 'hidden'), true);
   assert.equal(v.el('insrc-readonly').textContent, '');

@@ -5,10 +5,10 @@
 ## Summary
 
 **Epic:** `dev-chat-runs-vs-code-extension`
-**HLD base run:** `wf-1797001102401-evg5rf`
-**HLD effective hash:** `57a6cd5b83e0...`
+**HLD base run:** `wf-1797849977095-3dhp8b`
+**HLD effective hash:** `d80365d53e71...`
 
-The chat stops holding a session's whole history in memory. It keeps a current buffer for new rows and up to four older segments read from the history file, and it saves only what comes after a checkpoint. Diffs and commands show a short preview; one at a time can be expanded, read from the same file. The file format and disk use stay as they are.
+The chat stops holding a session's whole history in memory. It keeps a current buffer for new rows and up to four older segments read from the history file, and it saves only what comes after a checkpoint. Diffs and commands show a short preview; one at a time can be expanded, read from the same file. The limits are hard: a buffer is closed only once it is saved, and when a save fails the chat stops taking new rows until a save succeeds. The file format and disk use stay as they are.
 
 ## Contents
 
@@ -56,6 +56,7 @@ The chat stops holding a session's whole history in memory. It keeps a current b
 - A replay cut writes a new file from the old file's bytes up to the cut row, then the pending rows; the old file is kept as the backup until the head is published.
 - A save never writes the whole file from rows held in memory.
 - For a session with Q&A state, the existing protections are kept and the history file is read in chunks, keeping only the Q&A rows.
+- Every successful save path, including the Q&A one, marks the saved rows in the log.
 
 ### 2.2 `parseRows`
 
@@ -109,11 +110,32 @@ The chat stops holding a session's whole history in memory. It keeps a current b
 **Postconditions:**
 - The latest version is found through the index even when it lies in a segment that is not loaded.
 
+### 2.5 `SegmentedLog.append`
+
+```typescript
+(row: TranscriptEntry) => number
+```
+
+**Parameters:**
+- `row: TranscriptEntry` — The row to add.
+
+**Returns:** `number` — The row's absolute number.
+
+**Errors:**
+- `Error` when Sealing is needed while the current buffer holds unsaved rows and the save does not succeed. Producers check for room first, so this is a guard.
+
+**Preconditions:**
+- The producer has checked that what it is about to add fits (SegmentCache.wouldSeal), and has saved first when it does not.
+
+**Postconditions:**
+- A buffer is sealed only once all its rows are saved.
+- Only the current buffer ever holds unsaved rows.
+
 ## 3. Data model changes
 
 ### 3.1 `TranscriptLog` — new
 
-Replaces ChatSession.transcript as the way to reach rows: total row count, a current buffer, up to four loaded older segments, each at most 100 rows or 50 MB, and the indexes below. A row is never split between buffers: if it would take the current buffer past 50 MB, that buffer is sealed and the row starts the next one. A single row over 50 MB sits alone. A session that is not on screen keeps only its current buffer.
+Replaces ChatSession.transcript as the way to reach rows: total row count, a current buffer, up to four loaded older segments, each at most 100 rows or 50 MB, and the indexes below. A row is never split between buffers: if it would take the current buffer past 50 MB, that buffer is sealed and the row starts the next one. A single row over 50 MB sits alone. A session that is not on screen keeps only its current buffer. Only the current buffer may hold unsaved rows: the log's save request returns whether the rows were marked saved, and while they cannot be, the log is blocked and takes no new rows.
 
 **Call sites:**
 - `vscode-plugin/src/chat/session-store.ts`
@@ -121,6 +143,7 @@ Replaces ChatSession.transcript as the way to reach rows: total row count, a cur
 - `vscode-plugin/src/chat/chat-panel.ts`
 - `vscode-plugin/src/chat/turn-lifecycle.ts`
 - `vscode-plugin/src/chat/qa-session-routing.ts`
+- `vscode-plugin/src/chat/segmented-log.ts:134-148`
 
 ### 3.2 `SessionIndex` — new
 
@@ -164,7 +187,7 @@ Today it merges whole arrays from the project and fallback stores by row content
 
 ### 3.7 `HostToWebview` — field-add
 
-New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, rowIndex } from the view, and row-expanded from the host. The host reads one row and keeps nothing. One expansion per session, outside the 50 MB: command output is cut to 16 MB for display with a note, and no expansion exceeds 128 MB.
+New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, rowIndex } from the view, and row-expanded from the host. The host reads one row and keeps nothing. One expansion per session, outside the 50 MB: command output is cut to 16 MB for display with a note, and no expansion exceeds 128 MB. A further message from the host shows or clears the warning that the chat is waiting for a save.
 
 **Call sites:**
 - `vscode-plugin/src/chat/protocol.ts`
@@ -180,10 +203,14 @@ New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, r
 
 **Error cases**
 
-- **A save fails (disk full, permission, write refused).** (recoverable)
+- **A save that is needed before a buffer can be sealed fails (disk full, permission, write refused).** (recoverable)
+  - Detection: After the save attempt the log still holds unsaved rows in a full buffer, or in a buffer the next rows would not fit.
+  - Response: The chat takes no new rows. The running reply's next event is held and no further output is read; new messages are refused with the typed text kept in the input; queued messages do not start; the observer does not move its checkpoint; edits and replay are refused. A warning is shown outside the transcript. The save is retried every five seconds; when it succeeds the warning goes and reading resumes from the held event.
+  - User impact: The chat stands still until the disk problem is fixed. Nothing is dropped while the window stays open.
+- **A save fails while the current buffer still has room (at turn end, or a panel notice).** (recoverable)
   - Detection: The write or lock throws, or the write guard returns false.
-  - Response: The checkpoint does not move. Pending rows stay in full in memory, even past the buffer limit, and the next save tries again.
-  - User impact: Memory can exceed the budget until a save succeeds; a warning is logged.
+  - Response: As today: the checkpoint does not move, a warning is logged and the next save tries again. The rows stay in the current buffer.
+  - User impact: None until the buffer is full.
 - **The process stops while a row is being appended.** (recoverable)
   - Detection: The file ends in a line without a newline.
   - Response: The half line is not counted in the checkpoint and is cut before the next append where repair is allowed.
@@ -207,15 +234,17 @@ New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, r
 - **A session with Q&A state fails its protection checks.** (terminal)
   - Detection: The existing checks refuse: missing committed anchor, changed snapshot or damaged committed prefix.
   - Response: Refuse the write as today; the checks read the file in chunks.
-  - User impact: As today.
+  - User impact: As today. If it happens to a full buffer, the chat is blocked as for any failed save.
 
 **Edge cases**
 
 | Input | Expected |
 | :--- | :--- |
 | A single row larger than 50 MB. | It sits alone in its segment; a diff or command row is reduced to its preview once saved. |
-| A row that would take the current buffer past 50 MB. | The buffer is sealed and the row starts the next one; the row is not split. |
-| More than 100 rows arrive before a save completes. | Buffers are sealed, but a sealed buffer is not dropped or reduced until its rows are saved. |
+| A row that would take the current buffer past 50 MB. | The buffer is saved, then sealed, and the row starts the next one; the row is not split. |
+| Stop is pressed while the chat is blocked. | The process is stopped, and the held event and the unread output are not taken into the chat. |
+| The user switches chats while one is blocked. | The blocked chat keeps only its current buffer, stays blocked and goes on retrying; other chats work if their own saves succeed. |
+| The window closes while a chat is blocked. | The rows of the current buffer that were never saved are lost, as with any failed save today. The saved reply cursor has not moved past them, so the reply's output file is read again from there if the CLI could write it. |
 | A diff section's latest version is in a segment that is not loaded. | The index gives its position and it is read from there, so an outdated version is never shown as current. |
 | The pinned reply is older than the loaded segments. | The index gives its rows and they are read for the pinned band only. |
 | A replay cut that lands inside an older segment. | The new file is the old bytes up to that row, then the pending rows; indexes after the cut are discarded. |
@@ -242,12 +271,12 @@ New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, r
 **Test levels**
 
 - **unit** — Buffers, previews and indexes.
-  - Subjects: `a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped`, `at most four older segments are held`, `diff previews follow the 8 changed lines or 128 KB limit`, `command previews follow the 128 character command and 3 line 384 character output limits`, `the diff-version index shows the latest version even when it is in an unloaded segment`
+  - Subjects: `a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped`, `at most four older segments are held`, `a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer`, `diff previews follow the 8 changed lines or 128 KB limit`, `command previews follow the 128 character command and 3 line 384 character output limits`, `the diff-version index shows the latest version even when it is in an unloaded segment`
 - **integration** — Checkpoint saving and loading against real files.
   - Subjects: `an ordinary save appends only rows after the checkpoint without any earlier row in memory`, `a failed save keeps the checkpoint and the pending rows`, `a half-written last row is not counted and is cut before the next append`, `rows appended by another store instance are neither lost nor duplicated`, `a replay cut in an older segment yields the same file a full rewrite would`, `a file rewritten by another writer is detected and re-indexed`, `a session with Q&A state keeps its protections when rows are read in chunks`, `merging the project and fallback stores gives the same rows as today's array merge`, `an interrupted replay cut restores from the backup`, `an existing history file opens unchanged and every row can be read back equal`, `heap stays bounded while loading and scrolling a generated 300 MB history`
   - Fixtures: `a temporary session root`, `generated history files`, `the existing file store, merge and Q&A test cases as the reference behaviour`
 - **integration** — The panel host and view.
-  - Subjects: `opening a second expansion removes the first`, `expanded command output over 16 MB is cut with a note`, `a diff of a file with a patch over 16 MB opens the diff view`, `restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array`
+  - Subjects: `a failed save blocks the chat, holds the next reply event and refuses a new message, and a later successful save resumes with every row once`, `opening a second expansion removes the first`, `expanded command output over 16 MB is cut with a note`, `a diff of a file with a patch over 16 MB opens the diff view`, `restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array`
 - **smoke** — The built extension in VS Code.
   - Subjects: `open a large existing session, scroll to the start, expand a diff and a command, run a turn`
 
@@ -255,16 +284,16 @@ New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, r
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac1` | `heap stays bounded while loading and scrolling a generated 300 MB history` |
+| `ac1` | `heap stays bounded while loading and scrolling a generated 300 MB history`, `a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer` |
 | `ac2` | `an ordinary save appends only rows after the checkpoint without any earlier row in memory`, `a replay cut in an older segment yields the same file a full rewrite would` |
 | `ac3` | `diff previews follow the 8 changed lines or 128 KB limit`, `command previews follow the 128 character command and 3 line 384 character output limits`, `opening a second expansion removes the first` |
 | `ac4` | `an existing history file opens unchanged and every row can be read back equal`, `merging the project and fallback stores gives the same rows as today's array merge` |
 
 ## 7. Migration
 
-**State before:** A session is a head file and a history file of one row per line. parseRows reads the whole file and every row is kept; the store maps every incoming row on save and can rewrite the file from the in-memory array; chat-panel scans the whole array (analyze bundle how-does-it-work).
+**State before:** A session is a head file and a history file of one row per line. As first designed, parseRows read the whole file and every row was kept. As built so far, segments load and are bounded, but a failed pressure save only logs a warning and rows go on being added, so unsaved segments can pass the limit.
 
-**State after:** The same two files. The head also records a checkpoint. Memory holds a current buffer, up to four older segments, indexes, and previews of saved diffs and commands; saving appends after the checkpoint.
+**State after:** The same two files. The head also records a checkpoint. Memory holds a current buffer, up to four older segments, indexes, and previews of saved diffs and commands; saving appends after the checkpoint. A buffer is sealed only once saved, and the chat stands still while a needed save fails.
 
 **Zero downtime:** yes — **Data rewrite:** no
 
@@ -272,34 +301,26 @@ New messages expand-row { sessionId, rowIndex } and open-row-diff { sessionId, r
 
 1. Introduce the transcript log and the indexes over today's full array and move every reader to it, with no change in behaviour. — ↩ rollbackable
 2. Switch saving, the Q&A checks and the two-store merge to chunked reads and the checkpoint, with every row still in memory. — ↩ rollbackable
-3. Load by segment, bound the buffers and reduce saved diffs and commands to previews. — ↩ rollbackable
+3. Load by segment, bound the buffers and reduce saved diffs and commands to previews. The save request reports its result, producers stop while a full buffer cannot be saved, and the warning is shown. — ↩ rollbackable
 4. Add single expansion, record object ids on new diff rows and open large diffs in the diff view. — ↩ rollbackable
 
 **Backward compat:** The file format is unchanged apart from additive fields: the checkpoint in the head and object ids on new diff rows. Older builds read the files. Existing sessions are indexed on first open and not rewritten. An older build writing from a second window is detected by the checkpoint hash. Whether an older build keeps the added head field when it saves is not verified; if it drops it, the newer build rebuilds it from the file.
 
 ## 8. Alternatives considered
 
-### 8.1 a1: Segment ring over the history file — **CHOSEN**
+### 8.1 a1: Gate before the next row — **CHOSEN**
 
-Hold a current buffer plus 4 older segments; each row keeps its file position so heavy parts are read back only when expanded.
+Every appender asks the log for room first; when a full buffer cannot be saved, nothing more is taken until a retry succeeds.
 
-The store reads the history file as a stream and builds a small index (segment start offsets, row counts, latest version of each diff section, pinned reply, user-row and Q&A facts). Memory holds the current buffer and up to 4 older segments, each at most 100 rows or 50 MB, with diff and command rows reduced to previews plus their file position. Saving appends the rows after a checkpoint. One expansion per session reads one row (or a diff from git) on demand. The history file format does not change.
+SegmentedLog gains a room check: if placing the next row would seal the current buffer while it holds unsaved rows, save first and report blocked when the save did not mark them saved. The turn loop, the observer and message admission wait on that check; append itself never seals an unsaved buffer. A timer retries the save and resumes the waiters.
 
-### 8.2 a2: All rows in memory, heavy fields trimmed
+### 8.2 a2: Fail the turn
 
-Keep every row but hold only previews of diffs and commands, reading the full text from the file when expanded.
+A failed save before sealing stops the CLI turn with an error.
 
-parseRows keeps all rows and replaces large diff and command text with the preview plus the row's file position. Page window, pinned reply and whole-transcript readers stay as they are. Expansion reads one row back from the file.
+The same check, but instead of waiting the panel stops the running turn, keeps the current buffer and refuses new messages until a save succeeds. The rest of the reply is not taken into the chat.
 
-**Rejected because:** Memory still grows with the number of rows, so the 5-buffer limit is not met.
-
-### 8.3 a3: Separate details file
-
-Write heavy text to a second file and keep short rows in the history.
-
-A details file per session holds the full diff and output text; history rows hold previews and a reference into it. Existing histories are converted on first open.
-
-**Rejected because:** Changes how history is saved and stores heavy text twice; the user rejected it.
+**Rejected because:** The rest of the reply is lost; the user asked to stop until the save can be done.
 
 ## 9. UX
 
@@ -307,7 +328,4 @@ A details file per session holds the full diff and output text; history rows hol
 
 ## 10. References
 
-- **[[c1]]** `analyze-bundle` `s1 how-does-it-work`
-- **[[c2]]** `analyze-bundle` `s1 test.locate`
-- **[[c3]]** `code` `vscode-plugin/src/chat/session-file-store.ts:304`
-- **[[c4]]** `code` `vscode-plugin/src/chat/transcript-window.ts:57`
+- **[[c1]]** `analyze-bundle` `s1 analyze passes over vscode-plugin/src/chat: segment sealing, pressure save, turn read loop and turn start`

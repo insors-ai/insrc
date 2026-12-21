@@ -631,6 +631,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     };
     rt.governor = makeGovernor(rt);
     runtimes.set(s.id, rt);
+    // A chat loaded in the background (a queued message) is not on screen: it keeps only its current buffer.
+    if (s !== session || panelHidden) releaseRows(s.transcript);
     return rt;
   };
   const selected = (): SessionRuntime | undefined => session === undefined ? undefined : runtimeOf(session);

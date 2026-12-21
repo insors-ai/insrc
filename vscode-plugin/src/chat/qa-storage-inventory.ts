@@ -23,37 +23,50 @@ import { projectChatSessionsRoot } from './project-local-store.js';
 import { qaCanonicalRoot } from './qa-session-routing.js';
 import { nativeQaDomain, verifyQaCensusDomain } from './qa-native-domain.js';
 import { qaHostWritesAllowed } from './qa-host-admission.js';
+import { readQaCreatedGeneration } from './qa-generation-ownership.js';
+import type { QaCreatedGeneration } from './qa-generation-ownership.js';
+import { captureQaGenerationScope, qaGenerationPaths } from './qa-generation-paths.js';
 
 export interface QaStorageRegistration { readonly kind: 'native-storage-registration'; readonly queuePath: string }
-interface Footprint { readonly workspaceRoot: string; readonly globalStorageRoot: string }
-const registrations = new WeakMap<QaStorageRegistration, { path: string; footprint: Footprint }>();
+interface Footprint { readonly workspaceRoot: string; readonly globalStorageRoot: string; readonly version?: 2; readonly generationId?: string; readonly insrcHome?: string }
+const registrations = new WeakMap<QaStorageRegistration, { path: string; footprint: Footprint; generation?: QaCreatedGeneration | undefined }>();
 const prefix = 'qa_storage_host/';
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 const fail = (): never => { throw Error('Q&A storage inventory coverage is unavailable or incomplete; retain ordinary schema3 and use qualified maintenance'); };
 
 /** Only activation's native paths enter here, never a browser/model roots array or completeness bit. */
-export function createQaStorageRegistration(input: { insrcHome: string; workspaceRoot: string; globalStorageRoot: string }): QaStorageRegistration {
-  const footprint = { workspaceRoot: qaCanonicalRoot(input.workspaceRoot), globalStorageRoot: qaCanonicalRoot(input.globalStorageRoot) };
+export function createQaStorageRegistration(input: { insrcHome: string; workspaceRoot: string; globalStorageRoot: string; generation?: QaCreatedGeneration | undefined }): QaStorageRegistration {
+  let footprint: Footprint = { workspaceRoot: qaCanonicalRoot(input.workspaceRoot), globalStorageRoot: qaCanonicalRoot(input.globalStorageRoot) };
   const repo = repoKeyOf(footprint.workspaceRoot, {
     gitTopLevel: cwd => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
     realpath: realpathSync,
   });
-  const path = queuePathOf(qaCanonicalRoot(input.insrcHome), repo);
+  let path = queuePathOf(qaCanonicalRoot(input.insrcHome), repo);
+  if (input.generation) {
+    const native = readQaCreatedGeneration(input.generation);
+    if (native.identity.workspaceRoot !== footprint.workspaceRoot || native.identity.globalStorageRoot !== footprint.globalStorageRoot || native.identity.insrcHome !== qaCanonicalRoot(input.insrcHome) || native.identity.repoKey !== repo) return fail();
+    footprint = { ...footprint, version: 2, generationId: native.generationId, insrcHome: native.identity.insrcHome }; path = native.paths.queuePath;
+  }
   const token: QaStorageRegistration = Object.freeze({ kind: 'native-storage-registration', queuePath: path });
-  registrations.set(token, { path, footprint });
+  registrations.set(token, { path, footprint, generation: input.generation });
   return token;
 }
 function nativeRegistration(token: QaStorageRegistration, path: string) {
   const value = registrations.get(token);
   if (!value || value.path !== resolve(path)) return fail();
   const f = value.footprint;
+  if (value.generation && readQaCreatedGeneration(value.generation).paths.queuePath !== value.path) return fail();
   if (qaCanonicalRoot(f.workspaceRoot) !== f.workspaceRoot || qaCanonicalRoot(f.globalStorageRoot) !== f.globalStorageRoot) return fail();
   return value;
 }
 /** Captured activation paths for recovery preparation; browser-supplied roots
  * and structural copies of a registration do not grant native path authority. */
 export function nativeQaStoragePaths(token: QaStorageRegistration, path: string) {
-  const { footprint } = nativeRegistration(token, path), home = dirname(dirname(resolve(path)));
+  const { footprint, generation } = nativeRegistration(token, path), home = dirname(dirname(resolve(path)));
+  if (generation) {
+    const { paths } = readQaCreatedGeneration(generation);
+    return { sessionRoot: paths.profileSessions, attachmentRoot: paths.attachmentRoot, lockRoot: paths.fileLocks };
+  }
   // Recovery starts in the registered private fallback, including workspaces
   // where project-local Git-ignore verification cannot hold. Normal merged
   // session routing can subsequently promote it under its existing guards.
@@ -87,7 +100,7 @@ export function recordQaStorageHost(db: SqliteDatabase, path: string, token: QaS
   const { footprint } = nativeRegistration(token, path), text = JSON.stringify(footprint), key = prefix + hash(text);
   if (!qaHostWritesAllowed(join(dirname(dirname(path)), 'chat-file-locks'))) return fail();
   const birth = db.prepare("SELECT value FROM meta WHERE key='qa_storage_birth'").get()?.['value'];
-  if (!creating && birth === undefined) return; // Never certify pre-feature history from today's one window.
+  if (!creating && birth === undefined) { if (footprint.version === 2) return fail(); return; } // Never certify pre-feature history from today's one window.
   if (creating && nativeQaDomain() === 'unavailable') return; // Ordinary chat on other platforms is unchanged.
   if (creating) db.prepare('INSERT INTO meta(key,value) VALUES (?,?)').run('qa_storage_birth', JSON.stringify({ version: 1, epoch: randomUUID(), origin: key, domain: nativeQaDomain(), queuePath: resolve(path) }));
   else readQaStorageCoverage(db, path);
@@ -122,11 +135,23 @@ export function readQaStorageCoverage(db: SqliteDatabase, path: string): { roots
     if (typeof row['key'] !== 'string' || typeof row['value'] !== 'string' || row['key'] !== prefix + hash(row['value'])) return fail();
     let f: Footprint;
     try { f = JSON.parse(row['value']) as Footprint; } catch { return fail(); }
-    if (!f || Object.keys(f).sort().join(',') !== 'globalStorageRoot,workspaceRoot' ||
+    const keys = f?.version === 2 ? 'generationId,globalStorageRoot,insrcHome,version,workspaceRoot' : 'globalStorageRoot,workspaceRoot';
+    if (!f || Object.keys(f).sort().join(',') !== keys ||
         typeof f.workspaceRoot !== 'string' || typeof f.globalStorageRoot !== 'string' ||
         qaCanonicalRoot(f.workspaceRoot) !== f.workspaceRoot || qaCanonicalRoot(f.globalStorageRoot) !== f.globalStorageRoot) return fail();
-    roots.add(projectChatSessionsRoot(f.workspaceRoot));
-    roots.add(join(f.globalStorageRoot, 'chat-sessions', hash(f.workspaceRoot).slice(0, 16)));
+    if (f.version === 2) {
+      if (typeof f.insrcHome !== 'string' || typeof f.generationId !== 'string') return fail();
+      const scope = captureQaGenerationScope({ insrcHome: f.insrcHome, workspaceRoot: f.workspaceRoot, globalStorageRoot: f.globalStorageRoot });
+      const paths = qaGenerationPaths(scope, f.generationId);
+      if (paths.queuePath !== resolve(path)) return fail();
+      roots.add(paths.globalSessions); roots.add(paths.workspaceSessions); roots.add(paths.profileSessions);
+    } else {
+      // Old footprint encodings remain valid only on their original layout.
+      const original = createQaStorageRegistration({ insrcHome: dirname(dirname(path)), workspaceRoot: f.workspaceRoot, globalStorageRoot: f.globalStorageRoot });
+      if (original.queuePath !== resolve(path)) return fail();
+      roots.add(projectChatSessionsRoot(f.workspaceRoot));
+      roots.add(join(f.globalStorageRoot, 'chat-sessions', hash(f.workspaceRoot).slice(0, 16)));
+    }
   }
   return { roots: [...roots].sort(), evidence: { birth: birthText, hosts: rows } };
 }

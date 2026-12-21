@@ -1,0 +1,34 @@
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
+import { captureQaGenerationScope, readQaGenerationScope } from '../qa-generation-paths.js';
+import { queuePathOf } from '../chat-queue-identity.js';
+import { createChatQueueStore } from '../chat-queue-store.js';
+import type { SqliteDatabase } from '../chat-queue-store.js';
+export function legacySnapshotFixture() {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'qa-legacy-snapshot-')));
+  const input = { insrcHome: join(root, 'home'), workspaceRoot: join(root, 'workspace'), globalStorageRoot: join(root, 'profile') };
+  for (const p of Object.values(input)) mkdirSync(p);
+  const scope = captureQaGenerationScope(input), identity = readQaGenerationScope(scope), queue = queuePathOf(input.insrcHome, identity.repoKey);
+  mkdirSync(join(input.insrcHome, 'chat-queue'));
+  const attachments = join(input.insrcHome, 'chat-attachments', 's'); mkdirSync(attachments, { recursive: true });
+  const asset = join(attachments, 'image.bin'); writeFileSync(asset, Buffer.from([0, 1, 2, 255]));
+  const refs = [{ id: 'image.bin', name: 'image.bin', kind: 'file', size: 4, path: asset }];
+  createChatQueueStore({ path: queue, mode: 'session-leases', now: () => 1000, pluginVersion: 'test', openDatabase: p => new DatabaseSync(p) as unknown as SqliteDatabase }).close();
+  const db = new DatabaseSync(queue);
+  const insert = db.prepare('INSERT INTO messages(seq,key,session_id,turn_id,window_key,origin,text,attachments_json,state,attempts,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)');
+  insert.run(7, 's::later', 's', 'later', 'old', 'typed', 'draft queued text', JSON.stringify(refs), 'retrying', 2, 1, 2);
+  insert.run(2, 's::first', 's', 'first', 'old', 'typed', 'earlier queued text', '[]', 'queued', 0, 1, 1);
+  db.exec("INSERT INTO presence(window_key,pid,heartbeat_at) VALUES('old',123,1); INSERT INTO session_leases(session_id,seq,epoch,window_key,pid,heartbeat_at) VALUES('s',7,'old-epoch','old',123,1)"); db.close();
+  const sessions = join(input.workspaceRoot, '.insrc', 'chat-sessions'); mkdirSync(sessions, { recursive: true });
+  const head = join(sessions, 's.head.json'), rows = join(sessions, 's.rows.ndjson');
+  writeFileSync(head, JSON.stringify({ v: 1, id: 's', provider: 'codex', rows: 1, title: 'kept', draft: 'unsent', qaState: { version: 99, unknown: 'retained' }, liveTurn: { ownerHostPid: 123, cursor: { turnId: 'later', generation: 5, offset: 0 } }, observerCheckpoint: { turnId: 'first', generation: 3, offset: 0, selectionSeq: 0 } }));
+  writeFileSync(rows, JSON.stringify({ role: 'user', text: 'kept', attachments: refs }) + '\n');
+  writeFileSync(join(sessions, 'orphan.rows.previous.ndjson'), 'torn raw bytes\0\xff');
+  writeFileSync(join(sessions, 'invalid.rows.ndjson'), Buffer.from([255, 0]));
+  writeFileSync(join(input.insrcHome, 'chat-known-ids.txt'), 's\nhistorical-missing-session\n');
+  const output = join(input.insrcHome, 'chat-output'); mkdirSync(output);
+  for (const [name, generation, turn] of [['s.ndjson',5,'later'],['s.1.ndjson',4,'old'],['s.pinned.3.ndjson',3,'first']] as const) writeFileSync(join(output, name), JSON.stringify({ 'insrc.marker': 'file', sessionId: 's', generation }) + '\n' + JSON.stringify({ 'insrc.marker': 'turn-start', turnId: turn }) + '\n');
+  return { root, input, scope, identity, queue, asset, sessions, head, rows, output, done: () => rmSync(root, { recursive: true, force: true }) };
+}

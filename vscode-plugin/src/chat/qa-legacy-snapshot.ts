@@ -2,8 +2,9 @@
  * enter here; the later maintenance entrypoint must additionally own quiescence.
  * Failed/partial archives are retained. No provider or session-store is opened. */
 import { createHash, randomUUID } from 'node:crypto';
-import { closeSync, constants, fchmodSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, opendirSync, readSync, writeSync } from 'node:fs';
+import { closeSync, constants, fchmodSync, fstatSync, fsyncSync, lstatSync, openSync, readSync, writeSync } from 'node:fs';
 import type { BigIntStats } from 'node:fs';
+import { QaNativeFiles } from './qa-migration-files.js';
 import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { assertQaGenerationPath, qaGenerationId, readQaGenerationScope } from './qa-generation-paths.js';
@@ -36,90 +37,14 @@ export interface QaLegacySnapshot {
   readonly roots: readonly { readonly id: string; readonly path: string; readonly kind: string; readonly repoKeys: readonly string[]; readonly disposition: 'held' | 'read-only' }[];
 }
 const snapshots = new WeakSet<QaLegacySnapshot>();
-
-/** Descriptor-pinned ancestor traversal follows the existing native enrollment
- * and source-installation pattern, without coupling to those lifecycle stores. */
-class Files {
-  private readonly dirs = new Map<string, { fd: number; stat: BigIntStats }>();
-  directory(path: string, create = false): number {
-    assertQaGenerationPath(path);
-    if (!this.dirs.has(path)) {
-      if (path === '/') {
-        const fd = openSync('/', constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-        this.dirs.set(path, { fd, stat: fstatSync(fd, { bigint: true }) });
-      } else {
-        const parent = dirname(path), fd = this.directory(parent, create), name = path.slice(parent === '/' ? 1 : parent.length + 1);
-        const pinned = `/proc/self/fd/${fd}/${name}`;
-        if (create) {
-          try { mkdirSync(pinned, { mode: 0o700 }); fsyncSync(fd); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
-        }
-        const child = openSync(pinned, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-        this.dirs.set(path, { fd: child, stat: fstatSync(child, { bigint: true }) });
-      }
-    }
-    this.check(); return this.dirs.get(path)!.fd;
-  }
-  check(): void {
-    for (const [path, pin] of this.dirs) {
-      const now = fstatSync(pin.fd, { bigint: true }), named = lstatSync(path, { bigint: true });
-      if (!now.isDirectory() || !named.isDirectory() || now.dev !== pin.stat.dev || now.ino !== pin.stat.ino || named.dev !== now.dev || named.ino !== now.ino) throw Error('directory-changed');
-    }
-  }
-  path(path: string): string {
-    const parent = dirname(path), fd = this.directory(parent), name = path.slice(parent.length + 1);
-    if (!name || name === '.' || name === '..' || name.includes('/')) throw Error('invalid-name');
-    return `/proc/self/fd/${fd}/${name}`;
-  }
-  names(path: string): string[] {
-    const fd = this.directory(path), stream = opendirSync(`/proc/self/fd/${fd}`), names: string[] = [];
-    try { let entry; while ((entry = stream.readSync())) { if (names.length >= MAX_FILES) throw Error('capacity'); names.push(entry.name); } }
-    finally { stream.closeSync(); }
-    this.check(); return names.sort();
-  }
-  read(path: string, limit: number): Buffer {
-    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const before = fstatSync(fd, { bigint: true });
-      if (!before.isFile() || before.size > BigInt(limit)) throw Error('unbounded-file');
-      const bytes = Buffer.alloc(Number(before.size)); let at = 0;
-      while (at < bytes.length) { const n = readSync(fd, bytes, at, bytes.length - at, at); if (!n) throw Error('truncated-file'); at += n; }
-      if (!same(before, fstatSync(fd, { bigint: true }))) throw Error('file-changed');
-      this.check(); return bytes;
-    } finally { closeSync(fd); }
-  }
-  hash(path: string): { hash: string; bytes: number } {
-    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const before = fstatSync(fd, { bigint: true }); if (!before.isFile()) throw Error('file-type');
-      const h = createHash('sha256'), buffer = Buffer.alloc(256 * 1024); let bytes = 0;
-      for (;;) { const n = readSync(fd, buffer, 0, buffer.length, bytes); if (!n) break; h.update(buffer.subarray(0, n)); bytes += n; }
-      if (!same(before, fstatSync(fd, { bigint: true })) || BigInt(bytes) !== before.size) throw Error('file-changed');
-      return { hash: h.digest('hex'), bytes };
-    } finally { closeSync(fd); }
-  }
-  *lines(path: string): Generator<string> {
-    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const before = fstatSync(fd, { bigint: true }); if (!before.isFile()) throw Error('file-type');
-      const buffer = Buffer.alloc(256 * 1024); let offset = 0, pending = Buffer.alloc(0);
-      for (;;) {
-        const n = readSync(fd, buffer, 0, buffer.length, offset); if (!n) break; offset += n;
-        const all = Buffer.concat([pending, buffer.subarray(0, n)]); let start = 0;
-        for (;;) { const end = all.indexOf(10, start); if (end < 0) break; if (end - start > MAX_JSON) throw Error('reference-line-capacity'); yield new TextDecoder('utf-8', { fatal: true }).decode(all.subarray(start, end)); start = end + 1; }
-        pending = Buffer.from(all.subarray(start)); if (pending.length > MAX_JSON) throw Error('reference-line-capacity');
-      }
-      if (pending.length) yield new TextDecoder('utf-8', { fatal: true }).decode(pending);
-      if (!same(before, fstatSync(fd, { bigint: true }))) throw Error('file-changed');
-    } finally { closeSync(fd); }
-  }
-  write(path: string, bytes: Uint8Array): void {
-    const fd = openSync(this.path(path), constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_WRONLY, 0o600);
-    try { let at = 0; while (at < bytes.length) at += writeSync(fd, bytes, at, bytes.length - at); fsyncSync(fd); }
-    finally { closeSync(fd); }
-    fsyncSync(this.directory(dirname(path))); this.check();
-  }
-  close(): void { for (const { fd } of [...this.dirs.values()].reverse()) closeSync(fd); this.dirs.clear(); }
+/** Only the native capture can supply an in-process snapshot. This is not a
+ * publication grant; consumers must reverify the manifest and all file bytes. */
+export function readQaCapturedSnapshot(value: QaLegacySnapshot): QaLegacySnapshot {
+  if (!snapshots.has(value)) throw new QaLegacySnapshotRefused('snapshot-identity', value.archive);
+  return value;
 }
+
+
 const quote = (name: string) => '"' + name.replaceAll('"', '""') + '"';
 function logical(db: DatabaseSync): { hash: string; counts: Record<string, number> } {
   const schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name COLLATE BINARY").all();
@@ -160,7 +85,7 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
   const identities = sources.map(s => readQaGenerationScope(s));
   if (!identities.some(n => n.insrcHome === primary.insrcHome && n.workspaceRoot === primary.workspaceRoot && n.globalStorageRoot === primary.globalStorageRoot)) throw new QaLegacySnapshotRefused('primary-source-missing', '');
   const archive = join(primary.insrcHome, 'chat-migrations', primary.repoKey, migrationId, 'snapshots', randomUUID());
-  const fs = new Files(), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
+  const fs = new QaNativeFiles(), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
   const sessions = new Map<string, Set<string>>(), queueSessions: Array<{ id: string; roots: Set<string> }> = [], refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
   const outputRefs: Array<{ source: string; roots: string[]; session: string; generation: number; offset: number; turn: string }> = [];
   const addRoot = (path: string, kind: string, repo: string, disposition: Root['disposition']) => {

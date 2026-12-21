@@ -110,26 +110,59 @@ export async function verifyRuntimeEntry(root: string, identityInput: RuntimeIde
   }
   if (pending.get(identity.relativeExecutable)?.sha256 !== profile.nodeSha256) throw invalid('Executable profile digest differs');
   const npm = target.os === 'win32' ? 'node_modules/npm/package.json' : 'lib/node_modules/npm/package.json';
+  const readLimit = target.os !== 'win32' && protection === 'published' ? 4 : 1;
   let npmBytes: Buffer | undefined, headerBytes: Buffer | undefined, entries = 0;
+
+  async function verifyFile(directory: string, name: string, expected: RuntimeInventoryFile, readSignal: AbortSignal): Promise<void> {
+    const relativePath = expected.path;
+    const capture = relativePath === npm || relativePath === 'include/node/node_version.h';
+    if (capture && expected.bytes > 128 * 1024) throw invalid('Runtime version metadata bound');
+    const data = await readChecked(join(directory, name), RUNTIME_LIMITS.entryBytes, readSignal, expected, capture, protection);
+    if (relativePath === npm) npmBytes = data.bytes;
+    if (relativePath === 'include/node/node_version.h') headerBytes = data.bytes;
+    pending.delete(relativePath);
+  }
+
   async function visit(directory: string, prefix = ''): Promise<void> {
     const initial = await admitted(directory, true, false, signal);
     if (target.os !== 'win32' && (initial.mode & 0o777) !== directoryMode) throw invalid(`Runtime directory mode differs from ${protection} protection`);
+    const queued: { name: string; expected: RuntimeInventoryFile }[] = [];
+    async function drain(): Promise<void> {
+      if (queued.length === 0) return;
+      const group = queued.splice(0);
+      if (group.length === 1) {
+        const { name, expected } = group[0]!;
+        return verifyFile(directory, name, expected, signal);
+      }
+      const failed = new AbortController();
+      const readSignal = AbortSignal.any([signal, failed.signal]);
+      const outcomes = await Promise.allSettled(group.map(({ name, expected }) =>
+        verifyFile(directory, name, expected, readSignal).catch((error: unknown) => {
+          failed.abort(error);
+          throw error;
+        })));
+      // The first failure stops reads. A later close error still owns the outcome.
+      for (const outcome of outcomes) {
+        if (outcome.status === 'rejected' && outcome.reason instanceof InstallerError &&
+          outcome.reason.code === 'resource-close-uncertain') throw outcome.reason;
+      }
+      readSignal.throwIfAborted();
+    }
+
     for (const name of await readdir(directory)) {
       signal.throwIfAborted(); if (++entries > RUNTIME_LIMITS.entries * 2) throw invalid('Runtime tree entry bound');
       const path = join(directory, name), relativePath = prefix ? `${prefix}/${name}` : name;
       const stat = await lstat(path); signal.throwIfAborted();
       if (stat.isDirectory() && !stat.isSymbolicLink()) {
+        await drain();
         if (!directories.delete(relativePath)) throw invalid('Unexpected runtime directory');
         await visit(path, relativePath); continue;
       }
       const expected = pending.get(relativePath); if (!expected) throw invalid('Unexpected runtime file');
-      const capture = relativePath === npm || relativePath === 'include/node/node_version.h';
-      if (capture && expected.bytes > 128 * 1024) throw invalid('Runtime version metadata bound');
-      const data = await readChecked(path, RUNTIME_LIMITS.entryBytes, signal, expected, capture, protection);
-      if (relativePath === npm) npmBytes = data.bytes;
-      if (relativePath === 'include/node/node_version.h') headerBytes = data.bytes;
-      pending.delete(relativePath);
+      queued.push({ name, expected });
+      if (queued.length === readLimit) await drain();
     }
+    await drain();
     if (!unchanged(initial, await admitted(directory, true, false, signal))) throw invalid('Runtime directory changed during verification');
   }
   await visit(paths.directory); directories.delete('');

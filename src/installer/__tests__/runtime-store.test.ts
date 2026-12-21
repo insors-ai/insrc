@@ -1,12 +1,13 @@
 import { once } from 'node:events';
 import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import { test, after } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import https from 'node:https';
 import { syncBuiltinESMExports } from 'node:module';
-import { join, dirname, sep } from 'node:path';
+import { join, dirname, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import type { Target, RuntimeIdentity } from '../contracts.js';
@@ -233,6 +234,126 @@ test('resolver bounds metadata and stops at cancellation without scanning applic
     await assert.rejects(f.resolve(identity, { signal: during.signal }), /cancelled while reading/); assert.equal(closed, true);
     t.mock.restoreAll(); syncBuiltinESMExports(); await f.resolve();
   } finally { t.mock.restoreAll(); syncBuiltinESMExports(); await f.clean(); }
+});
+
+function observeRuntimeReaders(t: TestContext, f: Fixture, hooks: {
+  beforeRead?(path: string): Promise<void>;
+  afterClose?(path: string): void;
+} = {}) {
+  const opened: string[] = [], closed: string[] = [];
+  let active = 0, peak = 0;
+  const open = fsp.open;
+  t.mock.method(fsp, 'open', async (path: string, flags: number) => {
+    const handle = await open(path, flags);
+    if (!path.startsWith(f.paths.directory + sep)) return handle;
+    opened.push(path);
+    peak = Math.max(peak, ++active);
+    const read = handle.read.bind(handle), close = handle.close.bind(handle);
+    let firstRead = true;
+    t.mock.method(handle, 'read', async (...args: Parameters<typeof handle.read>) => {
+      if (firstRead) {
+        firstRead = false;
+        await hooks.beforeRead?.(path);
+      }
+      return read(...args);
+    });
+    t.mock.method(handle, 'close', async () => {
+      await close();
+      closed.push(path);
+      --active;
+      hooks.afterClose?.(path);
+    });
+    return handle;
+  });
+  syncBuiltinESMExports();
+  return { opened, closed, peak: () => peak };
+}
+
+function firstFourRuntimeHeaders(f: Fixture): string[] {
+  const directory = join(f.paths.directory, 'include', 'node', 'uv');
+  const headers = fs.readdirSync(directory).slice(0, 4).map(name => join(directory, name));
+  assert.equal(headers.length, 4);
+  for (const path of headers) assert.ok(fs.statSync(path).isFile());
+  return headers;
+}
+
+function fourReaderBarrier(onRelease?: () => void) {
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  let count = 0;
+  return async () => {
+    if (++count === 4) {
+      onRelease?.();
+      release();
+    }
+    // Bound the test even if scheduling regresses to serial reads.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([ready, new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(Error('Four runtime readers did not enter the barrier')), 5_000);
+      })]);
+    } finally { clearTimeout(timer); }
+  };
+}
+
+test('published runtime verification bounds file reads and checks all pinned entries', { skip: process.platform === 'win32' }, async t => {
+  const f = await fixture();
+  try {
+    const headers = new Set(firstFourRuntimeHeaders(f)), waitForReaders = fourReaderBarrier();
+    const readers = observeRuntimeReaders(t, f, {
+      async beforeRead(path) { if (headers.has(path)) await waitForReaders(); },
+    });
+    await f.verify('published');
+    const inventory = JSON.parse(fs.readFileSync(f.paths.inventory, 'utf8')) as { files: { path: string }[] };
+    assert.deepEqual(readers.opened.map(path => relative(f.paths.directory, path)).sort(), inventory.files.map(file => file.path).sort());
+    assert.deepEqual(readers.closed.sort(), readers.opened.sort());
+    assert.equal(readers.peak(), 4);
+  } finally { t.mock.restoreAll(); syncBuiltinESMExports(); await f.clean(); }
+});
+
+test('verification closes every admitted reader on corruption or cancellation and preserves uncertain closure', { skip: process.platform === 'win32' }, async t => {
+  const f = await fixture();
+  try {
+    const headers = firstFourRuntimeHeaders(f), corrupt = headers[0]!, uncertain = headers[1]!;
+    const original = fs.readFileSync(corrupt);
+    for (const failure of ['corruption', 'cancellation', 'uncertain close'] as const) {
+      await t.test(failure, async subtest => {
+        const cancelled = new AbortController(), reason = Error('cancelled while the runtime read group was active');
+        let finishCorruptRead!: () => void;
+        const corruptReadClosed = new Promise<void>(resolve => { finishCorruptRead = resolve; });
+        if (failure !== 'cancellation') {
+          const modified = Buffer.from(original);
+          modified[0] = modified[0]! ^ 1;
+          f.write(corrupt, modified);
+        }
+        const waitForReaders = fourReaderBarrier(() => { if (failure === 'cancellation') cancelled.abort(reason); });
+        const readers = observeRuntimeReaders(subtest, f, {
+          async beforeRead(path) {
+            if (!headers.includes(path)) return;
+            await waitForReaders();
+            if (failure === 'uncertain close' && path !== corrupt) await corruptReadClosed;
+          },
+          afterClose(path) {
+            if (failure === 'uncertain close' && path === corrupt) {
+              // Let the corruption rejection reach the group before the sibling reports its close error.
+              setImmediate(finishCorruptRead);
+            }
+            // Inject uncertainty only after the real handle closes so the fixture remains safe to clean.
+            if (failure === 'uncertain close' && path === uncertain) throw Error('injected close uncertainty');
+          },
+        });
+        try {
+          const verification = verifyRuntimeEntry(f.paths.root, identity, cancelled.signal);
+          if (failure === 'cancellation') await assert.rejects(verification, error => error === reason);
+          else if (failure === 'corruption') await assert.rejects(verification, { code: 'runtime-invalid', message: /digest differs/ });
+          else await assert.rejects(verification, { code: 'resource-close-uncertain' });
+          assert.equal(readers.peak(), 4);
+          assert.deepEqual(readers.opened.filter(path => dirname(path) === dirname(corrupt)).sort(), [...headers].sort());
+          assert.deepEqual(readers.closed.sort(), readers.opened.sort());
+        } finally { subtest.mock.restoreAll(); syncBuiltinESMExports(); f.write(corrupt, original); }
+      });
+    }
+  } finally { await f.clean(); }
 });
 
 test('strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift', { skip: process.platform === 'win32' }, async () => {

@@ -4,7 +4,7 @@ import type { QaDelivery, QaMemoryContext, QaRecord } from '../../../src/shared/
 import type { LeaseClaim, SessionQueueStore, TurnOutcome } from './chat-queue-store.js';
 import type { QueuedCliIdentity, QueuedTurnRunner } from './chat-queue-worker.js';
 import type { TurnEvent } from './stream-events.js';
-import type { QaDispatchReservation } from './qa-dispatch-ledger.js';
+import type { QaDispatchReservation, QaDispatchToken } from './qa-dispatch-ledger.js';
 import type { QaProducerToken } from './qa-queue-gates.js';
 import type { QaProducerHooks, QaProducerCoordinator } from './qa-producer-coordinator.js';
 import { createQaProducerCoordinator } from './qa-producer-coordinator.js';
@@ -28,6 +28,10 @@ export function createQaDispatcher(deps: {
   readonly changed: () => void;
   /** New chained groups are authoring; delivery of an existing decision remains independent. */
   readonly authoringReady?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
+  /** Outcome execution also needs its own fresh runtime preparation. This does
+   * not gate saved projection or change an immutable answer/permission decision. */
+  readonly runtimeReady?: ((token: QaDispatchToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
+  readonly runtimeCanSpawn?: ((token: QaDispatchToken, intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
 }): QaDispatcher {
   const { store, capability, runner } = deps, ledger = store.qaDispatch!, outcomes = store.qaOutcomes!;
   interface Actor {
@@ -59,9 +63,10 @@ export function createQaDispatcher(deps: {
   };
   const hooks = (actor: Actor): QaProducerHooks => {
     const { token, binding } = actor.reservation;
-    return Object.freeze({ originTurnId: token.turnId, intent: Object.freeze({ ...binding.intent, resumeSessionId: binding.nativeSessionId, runConfig: Object.freeze({ ...binding.intent.runConfig }) }),
+    const intent = Object.freeze({ ...binding.intent, resumeSessionId: binding.nativeSessionId, runConfig: Object.freeze({ ...binding.intent.runConfig }) });
+    return Object.freeze({ originTurnId: token.turnId, intent,
       shouldSpawn(turnId?: string) {
-        if (disposed || actor.fatal || actor.outcome || !ledger.canSpawn(token)) return false;
+        if (disposed || actor.fatal || actor.outcome || !ledger.canSpawn(token) || deps.runtimeCanSpawn?.(token, intent, turnId) === false) return false;
         if (turnId === undefined) return !actor.scope.snapshot().sealed;
         let ticket = actor.tickets.get(turnId); if (!ticket) { ticket = actor.scope.reserveLaunch(turnId); if (!ticket) return false; actor.tickets.set(turnId, ticket); }
         return actor.scope.shouldSpawn(ticket);
@@ -99,6 +104,9 @@ export function createQaDispatcher(deps: {
     // Fresh canonical intent is independently reconciled before granting native launch.
     if (outcomes.reconcile(head, token.attemptId).kind !== 'applied' || !ledger.launch(token, head) || !runner.runQa) { actor.fatal = true; return; }
     const producer = hooks(actor);
+    if (deps.runtimeReady && !await deps.runtimeReady(token, producer.intent)) { actor.fatal = true; deps.changed(); return; }
+    // Awaiting a probe never grants custody over a changed canonical decision.
+    if (disposed || !ledger.canSpawn(token) || outcomes.reconcile(await current(actor), token.attemptId).kind !== 'applied') { actor.fatal = true; return; }
     actor.running = Promise.resolve().then(() => runner.runQa!(reservation, producer)).catch(error => ({ kind: 'failed' as const, error: error instanceof Error ? error.message : String(error), acted: true }));
     void actor.running.then(outcome => { actor.outcome = outcome; deps.changed(); });
     notify(token.sessionId);

@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { linuxProcessStart } from '../../../src/shared/daemon-process.js';
 import type { QaQueueCutover } from './qa-queue-schema.js';
-import { createQaAuthoringReadiness } from './qa-authoring-readiness.js';
+import { createQaAuthoringReadiness, createQaOutcomeReadiness } from './qa-authoring-readiness.js';
 import type { QaAuthoringPolicy } from './qa-authoring-readiness.js';
 import { readQaOwnedGeneration } from './qa-generation-ownership.js';
 import type { QaOwnedGeneration } from './qa-generation-ownership.js';
@@ -233,11 +233,16 @@ export function createQueueFactory(deps: QueueFactoryDeps): ((runner: QueuedTurn
       }
       const admission = deps.qaAdmission;
       const readiness = admission ? createQaAuthoringReadiness(store, admission.capability, deps.qaAuthoring) : undefined;
+      // Production explicitly supplies its policy, including the disabled one.
+      // Direct component fixtures without a policy retain their injected runner
+      // seam; they cannot turn on an installed production composition.
+      const outcomeReadiness = deps.qaAuthoring ? createQaOutcomeReadiness(store, deps.qaAuthoring) : undefined;
       return (runner) => createSessionQueueWorker({ store, claim: deps.claim, runner, observe: deps.observe, now: deps.now, log: deps.log, qaProducer: deps.qaProducer,
         qaAdmission: admission && readiness ? { ...admission,
           intent: message => readiness.enabled() ? admission.intent(message) : undefined,
           ready: async (token, intent) => await readiness.ready(token, intent) && (await admission.ready?.(token, intent) ?? true),
           canSpawn: (token, intent, turnId) => (admission.canSpawn?.(token, intent, turnId) ?? true) && readiness.beforeSpawn(token, intent, turnId),
+          ...(outcomeReadiness ? { dispatchReady: outcomeReadiness.ready, dispatchCanSpawn: outcomeReadiness.beforeSpawn } : {}),
         } : undefined });
     }
     const store = createChatQueueStore({ path: deps.path, openDatabase: deps.openDatabase, now: deps.now, pluginVersion: deps.pluginVersion, log: deps.log });

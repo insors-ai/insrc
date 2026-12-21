@@ -1,6 +1,7 @@
 /** Host composition only. No settings, webview message or model output can activate this policy. */
 import type { SessionQueueStore } from './chat-queue-store.js';
 import type { QaProducerToken } from './qa-queue-gates.js';
+import type { QaDispatchToken } from './qa-dispatch-ledger.js';
 import { nativeQaQueueGeneration, nativeQaQueueRepoKey } from './chat-queue-store.js';
 import { qaMetadataHash } from './qa-origin-binding.js';
 import type { QaProducerIntent } from './qa-origin-binding.js';
@@ -27,17 +28,45 @@ export interface QaAuthoringPolicy {
   sourceHash(): string;
   qualifications(): readonly QaAuthoringQualification[];
   /** Fresh installed runtime inspection, not a cached --version string. */
-  installed(intent: QaProducerIntent, token?: QaProducerToken): QaInstalledTuple | undefined;
+  installed(intent: QaProducerIntent, token?: QaProducerToken | QaDispatchToken): QaInstalledTuple | undefined;
   /** Optional only for existing fixture/disabled policies. The trusted native
    * production policy supplies both preparation and single-launch consumption. */
-  prepare?(token: QaProducerToken, intent: QaProducerIntent): Promise<boolean>;
-  claimLaunch?(token: QaProducerToken, intent: QaProducerIntent, turnId: string): boolean;
+  prepare?(token: QaProducerToken | QaDispatchToken, intent: QaProducerIntent): Promise<boolean>;
+  claimLaunch?(token: QaProducerToken | QaDispatchToken, intent: QaProducerIntent, turnId: string): boolean;
 }
 /** Deliberately no active qualification catalog before final S004 approval. */
 export const QA_AUTHORING_DISABLED: QaAuthoringPolicy = Object.freeze({
   enabled: () => false, sourceHash: () => '', qualifications: () => [], installed: () => undefined,
 });
 const hash = (s: string): boolean => /^[a-f0-9]{64}$/.test(s);
+/** Shared exact runtime/release comparison. Outcome delivery is independent of
+ * the new-authoring enabled flag, but never independent of runtime qualification. */
+function qualified(policy: QaAuthoringPolicy, token: QaProducerToken | QaDispatchToken, intent: QaProducerIntent): boolean {
+  const tuple = policy.installed(intent, token), source = policy.sourceHash();
+  if (!tuple || !hash(source) || tuple.provider !== intent.provider || tuple.permissionMode !== intent.permissionMode ||
+      qaMetadataHash(tuple.runConfig) !== qaMetadataHash(intent.runConfig) || !tuple.binaryPath.startsWith('/') || !tuple.version ||
+      Object.keys(tuple.artifactHashes).length === 0 || !Object.values(tuple.artifactHashes).every(hash)) return false;
+  return policy.qualifications().some(q => q.sourceHash === source && hash(q.qualificationHash) &&
+    q.humanBuildApproval.trim().length > 0 && qaMetadataHash(q.tuple) === qaMetadataHash(tuple));
+}
+/** Native dispatch ledger guards the original attempt; no ordinary row or
+ * fabricated producer token is used to prepare an outcome launch. */
+export function createQaOutcomeReadiness(store: SessionQueueStore, policy: QaAuthoringPolicy) {
+  const current = (token: QaDispatchToken, intent: QaProducerIntent): boolean => {
+    try { return !!policy.prepare && !!policy.claimLaunch && store.qaDispatch?.canSpawn(token) === true && qualified(policy, token, intent); }
+    catch { return false; }
+  };
+  return Object.freeze({
+    async ready(token: QaDispatchToken, intent: QaProducerIntent): Promise<boolean> {
+      try { return store.qaDispatch?.canSpawn(token) === true && !!policy.prepare && !!policy.claimLaunch && await policy.prepare(token, intent) && current(token, intent); }
+      catch { return false; }
+    },
+    beforeSpawn(token: QaDispatchToken, intent: QaProducerIntent, turnId?: string): boolean {
+      try { return current(token, intent) && (turnId === undefined || policy.claimLaunch!(token, intent, turnId)); }
+      catch { return false; }
+    },
+  });
+}
 export function createQaAuthoringReadiness(store: SessionQueueStore, capability: QaSessionCapability,
   policy: QaAuthoringPolicy = QA_AUTHORING_DISABLED) {
   const generation = nativeQaQueueGeneration(store);
@@ -47,12 +76,7 @@ export function createQaAuthoringReadiness(store: SessionQueueStore, capability:
       if (!enabled() || !generation || nativeQaQueueGeneration(store) !== generation || !store.qaProducer?.current(token)) return false;
       const repoKey = nativeQaQueueRepoKey(store);
       if (!repoKey || !nativeQaWritable(capability, { repoKey, sessionId: token.sessionId })) return false;
-      const tuple = policy.installed(intent, token), source = policy.sourceHash();
-      if (!tuple || !hash(source) || tuple.provider !== intent.provider || tuple.permissionMode !== intent.permissionMode ||
-          qaMetadataHash(tuple.runConfig) !== qaMetadataHash(intent.runConfig) || !tuple.binaryPath.startsWith('/') || !tuple.version ||
-          Object.keys(tuple.artifactHashes).length === 0 || !Object.values(tuple.artifactHashes).every(hash)) return false;
-      return policy.qualifications().some(q => q.sourceHash === source && hash(q.qualificationHash) &&
-        q.humanBuildApproval.trim().length > 0 && qaMetadataHash(q.tuple) === qaMetadataHash(tuple));
+      return qualified(policy, token, intent);
     } catch { return false; }
   };
   return Object.freeze({ enabled, current,

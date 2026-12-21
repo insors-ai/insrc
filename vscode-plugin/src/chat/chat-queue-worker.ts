@@ -170,6 +170,8 @@ export interface SessionQueueWorkerDeps extends Omit<ChatQueueWorkerDeps, 'store
     /** Host readiness affects only new producers, never restoration/recovery. */
     readonly ready?: ((token: QaProducerToken, intent: QaProducerIntent) => Promise<boolean>) | undefined;
     readonly canSpawn?: ((token: QaProducerToken, intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
+    readonly dispatchReady?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent) => Promise<boolean>) | undefined;
+    readonly dispatchCanSpawn?: ((token: QaDispatchReservation['token'], intent: QaProducerIntent, turnId?: string) => boolean) | undefined;
   } | undefined;
 }
 
@@ -553,7 +555,9 @@ export function createSessionQueueWorker(deps: SessionQueueWorkerDeps): ChatQueu
   let lastBeat = Number.NEGATIVE_INFINITY;
   let stamp = '';
 
-  const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner, authoringReady: deps.qaAdmission.ready, changed: () => schedule(0) }) : undefined;
+  const dispatcher = deps.qaAdmission && runner.runQa && store.qaDispatch ? createQaDispatcher({ store, capability: deps.qaAdmission.capability, owner: claim, runner,
+    authoringReady: deps.qaAdmission.ready, runtimeReady: deps.qaAdmission.dispatchReady, runtimeCanSpawn: deps.qaAdmission.dispatchCanSpawn,
+    changed: () => schedule(0) }) : undefined;
   const transferPreparer = deps.qaAdmission && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
   const migrationPreparer = store.qaMigration && store.qaTransfers ? createQaTransferPreparer(store.qaTransfers) : undefined;
   const recoveryBridge = deps.qaAdmission && store.qaControls ? createQaRecoveryBridge({ store, capability: deps.qaAdmission.capability, owner: claim,

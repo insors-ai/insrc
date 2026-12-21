@@ -4,6 +4,8 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, copyFile, rename, symlink, chm
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { qaRuntimeArtifactHash, createQaRuntimePreparer } from '../qa-runtime-preparation.js';
 import type { QaRuntimeSpec } from '../qa-runtime-preparation.js';
 import type { QaProducerIntent } from '../qa-origin-binding.js';
@@ -16,6 +18,7 @@ import { createQaAuthoringReadiness } from '../qa-authoring-readiness.js';
 import { qaMetadataHash } from '../qa-origin-binding.js';
 import { qaWait } from './qa-session-panel-fixture.js';
 import { qaOutcomeFixture } from './qa-outcome-fixture.js';
+import { captureQaNativeChild } from '../qa-native-child.js';
 
 const titles = ['Launch-scoped installed artifact preparation detects replaced launcher or package',
   'Owned async full-runtime probe stays outside input current and rendering hot paths'];
@@ -129,6 +132,45 @@ test(titles[1]!, async () => {
     await qaWait(() => r.a.qa!.read(fresh.id) === undefined, 'explicit cancellation clears refused producer without dispatch');
     await qaWait(() => worker!.sourceRecoveryStatus?.(r.identity.repoKey, fresh.id, epoch)?.kind === 'settled', 'accepted native recovery really settled');
     assert.equal(runs, 0);
+    // The separate outcome dispatcher also prepares before runQa and consumes
+    // at shouldSpawn. Existing-answer delivery does not depend on authoring's
+    // enabled flag, but still refuses an unqualified or changed runtime.
+    for (const allow of [true, false]) {
+      const d = await qaOutcomeFixture(); let dispatchWorker: typeof worker;
+      try {
+        const spec = { ...f.spec, tuple: { ...f.spec.tuple, runConfig: { model: 'original', effort: 'high' } } };
+        let preparations = 0, calls = 0, normal = 0;
+        const source = 'c'.repeat(64), policy = { enabled: () => false, sourceHash: () => source,
+          qualifications: () => [{ tuple: spec.tuple, sourceHash: source, qualificationHash: 'd'.repeat(64), humanBuildApproval: 'outcome-fixture-only' }],
+          installed: (i: QaProducerIntent, t?: unknown) => f.preparer.installed(t, i),
+          async prepare(t: unknown, i: QaProducerIntent) { preparations++; return f.preparer.prepare(t, i, allow ? spec : {
+            ...spec, tuple: { ...spec.tuple, artifactHashes: { ...spec.tuple.artifactHashes, launcher: 'f'.repeat(64) } } }); },
+          claimLaunch: (t: unknown, i: QaProducerIntent) => !!f.preparer.claimLaunch(t, i) };
+        const factory = createQueueFactory({ ...d.deps, qa: {}, claim: d.claim, isAlive: () => true,
+          qaAuthoring: policy, qaAdmission: { capability: d.sessions.qa!, intent: () => undefined },
+          log: { warn() {}, error() {} }, notify(message) { assert.fail(message); } }); assert.ok(factory);
+        const terminal = qaMetadataHash(d.record.terminal);
+        dispatchWorker = factory({ async run() { normal++; return { kind: 'done' }; },
+          async runQa(reservation, hooks) {
+            calls++; assert.equal(preparations, 1, 'outcome prepared before invoking runner');
+            assert.equal(hooks.shouldSpawn(), true); assert.equal(hooks.shouldSpawn(reservation.token.turnId), true);
+            assert.equal(hooks.shouldSpawn('unprepared-other-turn'), false);
+            const child = spawn(process.execPath, ['-e', "process.stdout.write('ready');process.stdin.once('data',()=>process.exit(0))"], { detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
+            const closed = once(child, 'close'); await once(child.stdout!, 'data');
+            try {
+              assert.ok(child.pid); const observed = observeProcess(child.pid); assert.equal(observed.kind, 'present'); if (observed.kind !== 'present') throw Error('Owned fixture child missing');
+              const native = captureQaNativeChild(child, true, { sessionId: reservation.token.sessionId, turnId: reservation.token.turnId, generation: 1, offset: 0 }); assert.ok(native);
+              hooks.spawn({ pid: child.pid, startedAt: observed.startedAt, qaChild: native, identity: `fixture:${child.pid}`, exited: closed.then(() => {}) });
+              child.stdin!.end('exit'); await closed;
+              return { kind: 'failed', acted: true, error: 'fixture deliberately supplies no provider terminal' };
+            } finally { if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); await closed; }
+          } });
+        await qaWait(async () => (await d.bind.read(d.identity))?.delivery?.state === 'blocked', 'outcome runtime path settles explicit recovery');
+        await qaWait(() => !dispatchWorker!.running(), 'outcome runtime operation actually closes');
+        assert.equal(calls, allow ? 1 : 0); assert.equal(preparations, 1); assert.equal(normal, 0, 'runtime refusal never ordinary-reruns an answer');
+        assert.equal(qaMetadataHash((await d.bind.read(d.identity))!.terminal), terminal, 'qualification cannot rewrite the saved answer');
+      } finally { dispatchWorker?.dispose(); await new Promise(r => setTimeout(r, 50)); d.close(); }
+    }
     const count = await f.count(), pending = f.preparer.prepare({ ...token, epoch: 'cancelled-probe' }, intent, f.spec);
     await qaWait(async () => await f.count() > count, 'owned version child actually started before cancellation');
     f.preparer.dispose(); assert.equal(await pending, false); await f.preparer.settled();

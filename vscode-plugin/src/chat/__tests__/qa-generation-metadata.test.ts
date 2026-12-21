@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { captureQaGenerationScope, qaGenerationPaths, readQaGenerationScope, QaGenerationRefused } from '../qa-generation-paths.js';
@@ -10,7 +11,7 @@ import { parseQaGenerationPointer, parseQaMigrationJournal, QA_MIGRATION_LIMITS,
 import type { QaMigrationJournal, QaMigrationManifest } from '../qa-migration-metadata.js';
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), 'qa-generation-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'qa-generation-')));
   const input = { insrcHome: join(root, 'home'), workspaceRoot: join(root, 'repo'), globalStorageRoot: join(root, 'profile') };
   for (const path of Object.values(input)) mkdirSync(path);
   const scope = captureQaGenerationScope(input), repoKey = readQaGenerationScope(scope).repoKey, generationId = randomUUID(), migrationId = randomUUID();
@@ -47,12 +48,22 @@ test('generation metadata refuses forged scope, malformed journals and incomplet
       { ...f.journal, stage: 'published' },
       { ...f.journal, stage: 'aborted', abortProof: sha('proof'), retirementReceipt: sha('retired') },
       { ...f.journal, sources: [{ ...f.journal.sources[0], queuePath: f.input.insrcHome + '/../outside' }] },
+      { ...f.journal, sources: [{ ...f.journal.sources[0], workspaceRoot: f.root }] },
+      { ...f.journal, sources: [{ ...f.journal.sources[0], globalStorageRoot: f.root }] },
+      { ...f.journal, sources: [{ ...f.journal.sources[0], queuePath: join(f.root, 'forged.sqlite') }] },
       { ...f.journal, manifest: { chunks: [], items: 1, bytes: 0 } },
     ]) assert.throws(() => parseQaMigrationJournal(JSON.stringify(bad), f.scope), QaGenerationRefused);
     assert.throws(() => parseQaMigrationJournal(raw.slice(0, -1), f.scope), QaGenerationRefused);
     assert.throws(() => parseQaMigrationJournal(' '.repeat(QA_MIGRATION_LIMITS.metadataBytes + 1), f.scope), QaGenerationRefused);
     assert.throws(() => parseQaMigrationJournal(raw.replace('"version":1', '"version":2,"version":1'), f.scope), QaGenerationRefused);
     assert.throws(() => parseQaGenerationPointer(JSON.stringify({ ...JSON.parse(f.pointer(f.journal)), root: '/forged' }), f.scope), QaGenerationRefused);
+    assert.throws(() => parseQaMigrationJournal(raw, f.scope, [{ ...f.scope }]), QaGenerationRefused);
+    const foreignRoot = join(f.root, 'foreign'); mkdirSync(foreignRoot);
+    const foreign = captureQaGenerationScope({ ...f.input, workspaceRoot: foreignRoot });
+    const identity = readQaGenerationScope(foreign);
+    const foreignJournal = JSON.stringify({ ...f.journal, sources: [{ ...f.journal.sources[0], repoKey: identity.repoKey, workspaceRoot: foreignRoot, queuePath: join(f.input.insrcHome, 'chat-queue', identity.repoKey + '.sqlite') }] });
+    assert.throws(() => parseQaMigrationJournal(foreignJournal, f.scope), QaGenerationRefused);
+    assert.equal(parseQaMigrationJournal(foreignJournal, f.scope, [foreign]).sources[0]?.repoKey, identity.repoKey, 'foreign metadata needs its own actual native scope, not roots claimed by JSON');
     const item = { key: 'ordinary/draft', source: 'snapshot/draft.json', destination: 'chat-sessions/draft.json', sha256: sha('draft'), bytes: 5, disposition: 'held' };
     const contents = JSON.stringify({ version: 1, items: [item] }), m = chunk(contents);
     assert.deepEqual(await consume(m, async () => contents), [item]);
@@ -86,6 +97,13 @@ test('native generation layout isolates profiles and refuses retired-source fall
     assert.equal(a.chatHome, join(f.input.insrcHome, 'chat-generations', f.journal.destination.repoKey, f.journal.destination.generationId));
     assert.equal(a.attachmentRoot, join(a.chatHome, 'chat-attachments'));
     assert.equal(a.activePointer, join(f.input.insrcHome, 'chat-queue', f.journal.destination.repoKey + '.active.json'));
+    execFileSync('git', ['init', '-q', f.input.workspaceRoot], { stdio: 'ignore' });
+    const childWorkspace = join(f.input.workspaceRoot, 'child'); mkdirSync(childWorkspace);
+    const child = captureQaGenerationScope({ ...f.input, workspaceRoot: childWorkspace });
+    const c = qaGenerationPaths(child, f.journal.destination.generationId);
+    assert.equal(c.queuePath, a.queuePath, 'native Git top-level identity shares capacity across workspace subdirectories');
+    assert.notEqual(c.workspaceSessions, a.workspaceSessions);
+    assert.notEqual(c.profileSessions, a.profileSessions);
     assert.deepEqual(selectQaGenerationMetadata(f.scope, { pointer: undefined, journal: undefined, sourceState: 'unretired' }), { kind: 'legacy' });
     for (const sourceState of ['retired', 'unknown'] as const) assert.deepEqual(selectQaGenerationMetadata(f.scope, { pointer: undefined, journal: undefined, sourceState }), { kind: 'resume' });
     assert.deepEqual(selectQaGenerationMetadata(f.scope, { pointer: '{corrupt', journal: undefined, sourceState: 'unretired' }), { kind: 'resume' });
@@ -105,6 +123,12 @@ test('native generation layout isolates profiles and refuses retired-source fall
     const generations = join(f.input.insrcHome, 'chat-generations'); symlinkSync(otherProfile, generations);
     assert.throws(() => qaGenerationPaths(f.scope, f.journal.destination.generationId), QaGenerationRefused);
     rmSync(generations);
+    symlinkSync(join(f.root, 'missing-target'), generations);
+    assert.throws(() => qaGenerationPaths(f.scope, f.journal.destination.generationId), QaGenerationRefused, 'dangling symlink is not a missing future directory');
+    rmSync(generations);
+    const queueRoot = join(f.input.insrcHome, 'chat-queue'); symlinkSync(join(f.root, 'missing-queue-root'), queueRoot);
+    assert.throws(() => parseQaMigrationJournal(JSON.stringify(f.journal), f.scope), QaGenerationRefused, 'source queue ancestor is also checked with lstat');
+    rmSync(queueRoot);
     renameSync(f.input.globalStorageRoot, f.input.globalStorageRoot + '-old'); mkdirSync(f.input.globalStorageRoot);
     assert.throws(() => qaGenerationPaths(f.scope, f.journal.destination.generationId), QaGenerationRefused);
   } finally { f.done(); }

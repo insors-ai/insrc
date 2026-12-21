@@ -2,8 +2,8 @@
  * This module creates no files, adopts no queue and enables no authoring. */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { realpathSync, statSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { lstatSync, realpathSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { repoKeyOf, queuePathOf } from './chat-queue-identity.js';
 import { qaCanonicalRoot } from './qa-session-routing.js';
 
@@ -47,6 +47,21 @@ export function readQaGenerationScope(token: QaGenerationScope): QaNativeGenerat
   return scope.identity;
 }
 
+/** Unlike nearest-existing-ancestor resolution, lstat also sees dangling links.
+ * Missing future children are permitted; unreadable/non-directory ancestors or
+ * any symlink are not. Actual file IO still needs descriptor-bound verification. */
+export function assertQaGenerationPath(path: string): void {
+  if (!isAbsolute(path) || path.includes('\0') || resolve(path) !== path) throw new QaGenerationRefused();
+  for (let cursor = path; ; cursor = dirname(cursor)) {
+    try {
+      const stat = lstatSync(cursor);
+      if (stat.isSymbolicLink() || cursor !== path && !stat.isDirectory()) throw new QaGenerationRefused();
+    } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+    if (dirname(cursor) === cursor) break;
+  }
+  if (qaCanonicalRoot(path) !== path) throw new QaGenerationRefused();
+}
+
 /** Derivation is not verification of queue birth, migration publication or release approval. */
 export function qaGenerationPaths(scope: QaGenerationScope, generationId: string) {
   const n = readQaGenerationScope(scope); if (!qaGenerationId(generationId)) throw new QaGenerationRefused();
@@ -59,6 +74,6 @@ export function qaGenerationPaths(scope: QaGenerationScope, generationId: string
     attachmentRoot: join(chatHome, 'chat-attachments'), sessionLocks: join(chatHome, 'chat-locks'), fileLocks: join(chatHome, 'chat-file-locks'),
     activePointer: join(n.insrcHome, 'chat-queue', `${n.repoKey}.active.json`),
   };
-  for (const path of Object.values(paths)) if (qaCanonicalRoot(path) !== path) throw new QaGenerationRefused();
+  for (const path of Object.values(paths)) assertQaGenerationPath(path);
   return Object.freeze(paths);
 }

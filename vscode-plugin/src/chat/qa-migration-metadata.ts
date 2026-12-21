@@ -3,8 +3,9 @@
  * Maintenance/host composition must independently verify those receipts. */
 import { createHash } from 'node:crypto';
 import { isAbsolute, resolve } from 'node:path';
-import { QaGenerationRefused, qaGenerationId, qaGenerationPaths, readQaGenerationScope } from './qa-generation-paths.js';
+import { QaGenerationRefused, assertQaGenerationPath, qaGenerationId, qaGenerationPaths, readQaGenerationScope } from './qa-generation-paths.js';
 import type { QaGenerationScope } from './qa-generation-paths.js';
+import { queuePathOf } from './chat-queue-identity.js';
 
 export const QA_MIGRATION_LIMITS = Object.freeze({ metadataBytes: 1024 * 1024, chunkBytes: 1024 * 1024, chunks: 4096, itemsPerChunk: 1024, sources: 256, writersPerSource: 1024 });
 export interface QaManifestChunk { readonly name: string; readonly sha256: string; readonly bytes: number; readonly items: number }
@@ -81,15 +82,21 @@ function manifest(v: unknown): QaMigrationManifest {
   if (!integer(r['items']) || !integer(r['bytes']) || items !== r['items'] || bytes !== r['bytes']) return refused();
   return r as unknown as QaMigrationManifest;
 }
-export function parseQaMigrationJournal(raw: string, scope: QaGenerationScope): QaMigrationJournal {
+export function parseQaMigrationJournal(raw: string, scope: QaGenerationScope, sourceScopes: readonly QaGenerationScope[] = [scope]): QaMigrationJournal {
   const r = record(parse(raw), 'version,migrationId,destination,sources,manifest,stage,stageReceipt,retirementReceipt,publicationReceipt,abortProof');
   if (r['version'] !== 1 || !qaGenerationId(r['migrationId'])) return refused();
   descriptor(r['destination'], scope); manifest(r['manifest']);
+  if (!sourceScopes.length || sourceScopes.length > QA_MIGRATION_LIMITS.sources) return refused();
+  // A caller may supply captured native footprints, never serialized source
+  // roots. This allow-set proves identity, not historical discovery completeness.
+  const allowed = sourceScopes.map(token => readQaGenerationScope(token));
   const sources = list(r['sources'], QA_MIGRATION_LIMITS.sources); if (!sources.length) return refused();
   const queues = new Set<string>();
   for (const source of sources) {
     const s = record(source, 'repoKey,workspaceRoot,globalStorageRoot,queuePath,schemaVersion,dataVersion,logicalHash,nativeDomain,writers');
     if (!repoKey(s['repoKey']) || !path(s['workspaceRoot']) || !path(s['globalStorageRoot']) || !path(s['queuePath']) || !integer(s['schemaVersion']) || !integer(s['dataVersion']) || !hash(s['logicalHash']) || !text(s['nativeDomain'])) return refused();
+    if (!allowed.some(n => s['repoKey'] === n.repoKey && s['workspaceRoot'] === n.workspaceRoot && s['globalStorageRoot'] === n.globalStorageRoot && s['queuePath'] === queuePathOf(n.insrcHome, n.repoKey))) return refused();
+    assertQaGenerationPath(s['queuePath']);
     const identity = JSON.stringify([s['queuePath'], s['workspaceRoot'], s['globalStorageRoot']]); if (queues.has(identity)) return refused(); queues.add(identity);
     for (const writer of list(s['writers'], QA_MIGRATION_LIMITS.writersPerSource)) {
       const w = record(writer, 'pid,startedAt,state');
@@ -133,13 +140,14 @@ export async function* readQaMigrationManifest(manifestValue: QaMigrationManifes
  * stage contents, birth and release approval before any use of an active result. */
 export function selectQaGenerationMetadata(scope: QaGenerationScope, input: {
   pointer: string | undefined; journal: string | undefined; sourceState: 'unretired' | 'retired' | 'unknown';
+  sourceScopes?: readonly QaGenerationScope[] | undefined;
 }): { readonly kind: 'legacy' } | { readonly kind: 'resume' } | { readonly kind: 'candidate'; readonly journal: QaMigrationJournal } {
   readQaGenerationScope(scope);
   if (input.pointer === undefined) return { kind: input.sourceState === 'unretired' && input.journal === undefined ? 'legacy' : 'resume' };
   try {
     const pointer = parseQaGenerationPointer(input.pointer, scope);
     if (input.journal === undefined || createHash('sha256').update(input.journal).digest('hex') !== pointer.journalHash || input.sourceState !== 'retired') return { kind: 'resume' };
-    const journal = parseQaMigrationJournal(input.journal, scope);
+    const journal = parseQaMigrationJournal(input.journal, scope, input.sourceScopes);
     if (!['published','verified'].includes(journal.stage) || journal.migrationId !== pointer.migrationId || journal.destination.generationId !== pointer.generationId) return { kind: 'resume' };
     return { kind: 'candidate', journal };
   } catch { return { kind: 'resume' }; }

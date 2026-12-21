@@ -40,22 +40,47 @@ test('Protected WSL receipt stays bounded when full case evidence exceeds the wo
 
 test('WSL supervisor refuses invalid receipts or failed worker closure', () => {
   const child = spawnSync('/usr/bin/python3', ['-I', '-B', '-c', `
-import io, json, runpy, sys
+import json, os, resource, runpy, sys, tempfile
 module = runpy.run_path(sys.argv[1])
 read = module["read_qualification_receipt"]
+wait = module["wait_for_control_child"]
+limit = module["CONTROL_OUTPUT_LIMIT"]
 valid = sys.stdin.buffer.read()
-assert read("settled", 0, io.BytesIO(valid)) == json.loads(valid)
-for state, status, output in [
-    ("running", 0, valid), ("settled", 256, valid), ("settled", 0, b""),
-    ("settled", 0, b"{"), ("settled", 0, valid + b" " * (256 * 1024)),
-    ("settled", 0, valid.replace(b'"caseCount":1', b'"caseCount":true')),
-    ("settled", 0, valid.replace(b'"deletionConfirmed":true', b'"deletionConfirmed":false')),
+
+def supervise(state, payload, exit_code):
+    with tempfile.TemporaryFile() as output:
+        child = os.fork()
+        if child == 0:
+            try:
+                resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit))
+                if os.write(output.fileno(), payload) != len(payload):
+                    os._exit(1)
+                os._exit(exit_code)
+            finally:
+                os._exit(2)
+        status = wait(child, 5)
+        return read(state, status, output)
+
+assert supervise("settled", valid, 0) == json.loads(valid)
+for state, output, exit_code in [
+    ("running", valid, 0), ("settled", valid, 1), ("settled", b"", 0),
+    ("settled", b"{", 0), ("settled", valid + b" " * limit, 0),
+    ("settled", valid.replace(b'"caseCount":1', b'"caseCount":true'), 0),
+    ("settled", valid.replace(b'"deletionConfirmed":true', b'"deletionConfirmed":false'), 0),
 ]:
     try:
-        read(state, status, io.BytesIO(output))
+        supervise(state, output, exit_code)
     except ValueError:
         continue
     raise AssertionError("invalid worker completion accepted")
+with tempfile.TemporaryFile() as oversized:
+    oversized.write(valid + b" " * limit)
+    try:
+        read("settled", 0, oversized)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("oversized supervisor input accepted")
 `, launcher], { input: JSON.stringify(receipt), encoding: 'utf8' });
   assert.ifError(child.error);
   assert.equal(child.status, 0, child.stderr);

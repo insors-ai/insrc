@@ -357,3 +357,53 @@ test('a queued message that fails releases the chat, and so does dismissing it',
   w.queued.close();
   fs.rmSync(w.base, { recursive: true, force: true });
 });
+
+test("a viewer follows the holder's new rows and becomes writable after the holder releases", async () => {
+  const w = twoWindows();
+  const a = w.window(10);
+  const b = w.window(20, false, { viewerTimerMs: 10 });
+  const c = w.window(30, false, { viewerTimerMs: 10 });
+  const restores = (v: typeof b): number => v.fc.posted.filter((m) => m.type === 'session-restored').length;
+  const shows = (v: typeof b, text: string): boolean => JSON.stringify(v.restored()['transcript']).includes(text);
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  b.fc.send('open-chat', { chatId: w.chat.id });
+  c.fc.send('open-chat', { chatId: w.chat.id });
+  const still = restores(b);
+  await tick(50);
+  assert.equal(restores(b), still, 'nothing new: the view is left alone');
+
+  a.fc.send('submit-turn', { text: 'written while they watch' });
+  await waitFor(() => shows(b, 'written while they watch') && shows(c, 'written while they watch'));
+  assert.equal(b.restored()['readOnly'], OPEN_ELSEWHERE_NOTICE);
+  await tick(20);
+
+  a.fc.send('new-chat', { provider: 'claude' });
+  await waitFor(() => b.restored()['readOnly'] === undefined || c.restored()['readOnly'] === undefined);
+  await tick(50);
+  const [winner, other] = b.restored()['readOnly'] === undefined ? [b, c] : [c, b];
+  assert.equal(other.restored()['readOnly'], OPEN_ELSEWHERE_NOTICE, 'only one viewer takes it');
+  assert.ok(shows(winner, 'written while they watch'));
+
+  // The timer is over for the window that now holds it, and for one that switches away or closes.
+  const settled = restores(winner);
+  w.seed.append(w.chat.id, row(50));
+  await tick(50);
+  assert.equal(restores(winner), settled, 'the holder is not refreshed');
+  await waitFor(() => shows(other, 'row 50'));
+  other.fc.send('new-chat', { provider: 'claude' });
+  const switched = restores(other);
+  winner.fc.send('new-chat', { provider: 'claude' });
+  await tick(50);
+  assert.equal(restores(other), switched, 'switched away: no more refreshes');
+  other.fc.send('open-chat', { chatId: w.chat.id });
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  assert.equal(a.restored()['readOnly'], OPEN_ELSEWHERE_NOTICE);
+  a.host.dispose();
+  b.host.dispose();
+  c.host.dispose();
+  const closed = a.fc.posted.length;
+  await tick(50);
+  assert.equal(a.fc.posted.length, closed, 'disposed: no more refreshes');
+  assert.deepEqual(fs.readdirSync(join(w.base, 'chat-locks')), []);
+  fs.rmSync(w.base, { recursive: true, force: true });
+});

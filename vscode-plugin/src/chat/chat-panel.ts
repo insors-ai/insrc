@@ -256,6 +256,8 @@ export interface ChatPanelHostDeps {
    * read-only here. Absent -> every chat is writable.
    */
   readonly chatLocks?: ChatLocks | undefined;
+  /** How often a read-only chat is re-read, and its lock tried. Default 2000 ms. */
+  readonly viewerTimerMs?: number | undefined;
   /** Live read of how long a turn waits for the session's previous process before stopping it. */
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
@@ -1403,18 +1405,54 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
   /** The tab is gone: nothing is shown, so nothing is held for being shown. */
   const dropShown = (): void => {
+    stopViewing();
     if (shownLock !== undefined) deps.chatLocks?.drop(shownLock, 'shown');
     shownLock = undefined;
     readOnly = undefined;
   };
   /** A webview message that would change the read-only chat: refused, and typed text is handed back. */
+  // A read-only chat is re-read on a short timer: the holder's new rows appear, and the chat becomes
+  // writable once its lock can be taken (only one of several viewers can take it).
+  let viewerTimer: ReturnType<typeof setInterval> | undefined;
+  let viewed = '';
+  /** What a viewer compares to see whether the holder wrote: the row count, the last row and the status. */
+  const viewOf = (s: ChatSession): string => {
+    const rows = logOver(s.transcript);
+    return JSON.stringify([rows.totalRows, rows.totalRows > 0 ? rows.row(rows.totalRows - 1) : null, s.status, s.title]);
+  };
+  const stopViewing = (): void => {
+    if (viewerTimer === undefined) return;
+    clearInterval(viewerTimer);
+    viewerTimer = undefined;
+  };
+  const viewTick = (): void => {
+    if (disposed || session === undefined || readOnly === undefined) return stopViewing();
+    try {
+      const stored = deps.store.get(session.id);
+      if (stored === undefined || (deps.chatLocks?.heldElsewhere(session.id) && viewOf(stored) === viewed)) return;
+      showSession(stored); // re-reads it, and takes it when it is free
+    } catch (err) {
+      log.warn(`[chat] could not refresh read-only chat ${session.id}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+  /** Starts or stops the timer to match the chat just shown. */
+  const watchShown = (s: ChatSession): void => {
+    if (readOnly === undefined) return stopViewing();
+    viewed = viewOf(s);
+    if (viewerTimer !== undefined) return;
+    viewerTimer = setInterval(viewTick, deps.viewerTimerMs ?? 2_000);
+    viewerTimer.unref?.();
+  };
   const refuseReadOnly = (msg: WebviewToHost): void => {
     log.warn(`[chat] ${msg.type} refused: chat ${session?.id ?? '?'} is read-only here`);
     if (msg.type === 'submit-turn' && typeof msg.text === 'string') post({ type: 'insert-into-input', text: msg.text });
   };
 
   const postRestored = (s: ChatSession): void => {
-    if (!disposed && channel !== undefined) takeShown(s.id); // before anything is written for it
+    if (!disposed && channel !== undefined) {
+      takeShown(s.id); // before anything is written for it
+      watchShown(s);
+    }
     reconcileSessionConfig(s);
     // Story c760757cc9077508/s1: echo the run config BEFORE the transcript — the webview's
     // assistant who-labels compose from it at render time, so the restore must not render

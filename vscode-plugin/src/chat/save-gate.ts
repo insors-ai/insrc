@@ -34,6 +34,8 @@ export interface SaveGate {
   /** Adds the row and returns its index; while blocked it is held, and `later` is told its index. */
   append(session: ChatSession, row: TranscriptEntry, later?: (rowIndex: number) => void): number | undefined;
   blocked(sessionId: string): boolean;
+  /** A save made elsewhere for rows already read has failed: the chat is blocked until one succeeds. */
+  failed(session: ChatSession): void;
   dispose(): void;
 }
 
@@ -150,6 +152,7 @@ export function createSaveGate(deps: SaveGateDeps): SaveGate {
       return undefined;
     },
     blocked: (id) => chats.has(id),
+    failed: (session) => { block(session, 0); },
     dispose() {
       for (const [id, chat] of [...chats]) release(id, chat, false);
     },

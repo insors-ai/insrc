@@ -47,6 +47,7 @@ import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type 
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
 import { createSaveGate, rowBytes } from './save-gate.js';
+import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
 import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
@@ -529,6 +530,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     onChange: (s, blocked) => {
       log.warn(blocked ? `[chat] session ${s.id} could not be saved; it is paused until a save succeeds` : `[chat] session ${s.id} was saved; it continues`);
       if (!disposed && session?.id === s.id) post({ type: 'save-blocked', sessionId: s.id, blocked });
+      // A turn read in the background resumes now, not at the observer's next tick.
+      if (!blocked && observerTimer !== undefined) queueMicrotask(() => { void runObserverPass(); });
     },
   });
   // The turn lifecycle: the session lease, the newest-message-wins rule, the running CLI process,
@@ -1122,6 +1125,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const baseLen = logOver(s.transcript).totalRows;
         let replayCut = anchorLen() ?? baseLen;
         let pendingRows: TranscriptEntry[] = [];
+        let passBytes = 0;
         let ad;
         try {
           ad = deps.providers.get(s.provider);
@@ -1200,7 +1204,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
               // Observation failures are transient read errors, not durable output — never persisted.
               if (!(ev.kind === 'error' && ev.observationFailure === true)) {
                 const row = rowForEvent(ev);
-                if (row !== undefined) pendingRows.push(row);
+                if (row !== undefined) {
+                  pendingRows.push(row);
+                  // At most one buffer of rows is read before it is saved; the next pass goes on from there.
+                  passBytes += rowBytes(row);
+                  if ((pendingRows.length >= SEGMENT_ROWS || passBytes >= SEGMENT_BYTES) && !ctl.signal.aborted) {
+                    st.abortedByBudget = true;
+                    ctl.abort();
+                  }
+                }
               }
               if (ev.kind === 'approval-request') {
                 // waiting-input only if the request is actually unresolved — a replayed, already
@@ -1346,7 +1358,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           // The replay cut is explicit at the storage boundary: destination rows at/after `cut`
           // are replaced, never resurrected by the cross-writer union; the concurrent suffix is
           // already inside `merged` and is kept.
-          deps.store.save(toSave, { replaceFrom: cut });
+          try {
+            deps.store.save(toSave, { replaceFrom: cut });
+          } catch (err) {
+            gate.failed(fresh); // the rows are dropped and read again once a save succeeds
+            throw err;
+          }
           checkpointSaved = true;
         } catch { /* best-effort — pins are NOT released below if this failed; a takeover retries next pass */ }
         // Terminal output is safe to checkpoint, but the writer may still own this segment.
@@ -3679,7 +3696,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story S004: a retried message already has its user row from the first attempt, so the retry
     // sends the prompt to the CLI but writes no second row, echo, title or save here.
     if (opts?.skipUserRow !== true) {
-      const userRow = gate.append(s, files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] });
+      const row = userRowOf(typed, files);
+      // Nothing is sent to the CLI before the message's row is in the chat.
+      if (!gate.room(s, rowBytes(row)) && !(await gate.wait(s, rowBytes(row)))) return;
+      const userRow = gate.append(s, row);
       // S001 ac1/lc1: echo the user's prompt LIVE so it appears during the turn (not only on a
       // later session-restored replay). ONE append is both the durable row and the live echo —
       // its key is the row's transcript index, so the live row and its replay reconcile to a
@@ -4015,6 +4035,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     return undefined;
   }
 
+  const userRowOf = (typed: string, files: readonly AttachmentRef[]): TranscriptEntry =>
+    files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] };
+
   /** Story E20261211a21e8a34:S001 t7: whether the chat can take the event's row, or a wait until it can. */
   function roomFor(s: ChatSession, ev: TurnEvent, signal: AbortSignal): true | Promise<boolean> {
     const row = rowForEvent(ev);
@@ -4057,7 +4080,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const rt = selected();
     if (readOnly !== undefined && !READ_ONLY_MESSAGES.has(msg.type)) { refuseReadOnly(msg); return; }
     if (session !== undefined && SAVE_BLOCKED_MESSAGES.has(msg.type) &&
-        !gate.room(session, msg.type === 'submit-turn' && typeof msg.text === 'string' ? Buffer.byteLength(msg.text, 'utf8') : 0)) {
+        !gate.room(session, msg.type === 'submit-turn' && typeof msg.text === 'string' ? rowBytes(userRowOf(msg.text.trim(), pendingOf(session.id).map((p) => p.ref))) : 0)) {
       log.warn(`[chat] ${msg.type} refused: chat ${session.id} is waiting for a save`);
       if (msg.type === 'submit-turn' && typeof msg.text === 'string') post({ type: 'insert-into-input', text: msg.text });
       post({ type: 'save-blocked', sessionId: session.id, blocked: true });

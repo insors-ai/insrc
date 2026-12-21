@@ -60,7 +60,7 @@ function pausingChat() {
   const send = (type: string, extra: Record<string, unknown> = {}): void => message?.({ v: 1, payload: { type, ...extra } });
   const store = createFileChatSessionStore({ ...options, fs: files });
   const host = createChatPanelHost({ createPanel: () => channel, providers, store, cwd: () => base, saveRetryMs: 10, logger: { info: () => {}, warn: () => {}, error: () => {} } });
-  return { base, chat, options, host, send, posted, pulled: () => pulled, runs: () => runs, recover: () => { failing = false; } };
+  return { base, chat, options, host, send, posted, pulled: () => pulled, runs: () => runs, recover: () => { failing = false; }, fail: () => { failing = true; }, channel, store };
 }
 
 test('a failed save blocks the chat, holds the next reply event and refuses a new message, and a later successful save resumes with every row once', async () => {
@@ -113,6 +113,52 @@ test('Stop while the chat is paused ends the turn and takes in no more of its ou
     assert.equal(w.pulled(), held, 'the unread output is not read');
     const replied = createFileChatSessionStore(options).get(chat.id)!.transcript.slice().filter((r) => r.role === 'assistant').length;
     assert.equal(replied, held - 1, 'the held event is not taken into the chat');
+  } finally {
+    host.dispose();
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('a turn read in the background stops while a save fails, and goes on with every row once after it succeeds', async () => {
+  const w = pausingChat();
+  const { base, chat, options } = w;
+  const seed = createFileChatSessionStore(options);
+  const orphan = seed.get(chat.id)!;
+  orphan.status = 'working';
+  orphan.liveTurn = { cursor: { turnId: 't9', generation: 1, offset: 0 }, ownerHostPid: 0, pid: 1234, startedAt: 1 };
+  seed.save(orphan);
+  const offsets: number[] = [];
+  const adapter: StreamAdapter = {
+    async *run() {}, cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true },
+    async *resume({ cursor }, o) {
+      offsets.push(cursor.offset);
+      if (offsets.length === 1) w.fail();
+      for (let i = cursor.offset; i < REPLY; i++) {
+        if (o.signal?.aborted) return;
+        o.onProgress?.({ ...cursor, offset: i + 1 });
+        yield { kind: 'assistant-delta', turnId: 't9', text: `part ${i};` } as const;
+      }
+      yield { kind: 'done', turnId: 't9', ok: true } as const;
+    },
+  };
+  const warnings: string[] = [];
+  const host = createChatPanelHost({
+    createPanel: () => w.channel, providers: { available: ['claude'], get: () => adapter }, store: w.store, cwd: () => base,
+    sessionOutput: { registerCursor: () => {}, unregisterCursor: () => {}, oldestRetainedGeneration: async () => 1, recoverTurn: async () => undefined } as never,
+    observerTimerMs: 15, observerTickBudgetMs: 5_000, saveRetryMs: 10, hostPid: 1, isAlive: () => false,
+    logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: () => {} },
+  });
+  try {
+    host.open();
+    await waitFor(() => warnings.some((m) => m.includes('it is paused')), 10_000);
+    const reads = offsets.length;
+    await new Promise((r) => setTimeout(r, 80)); // several observer ticks
+    assert.equal(offsets.length, reads, 'nothing more is read while paused');
+    assert.equal(createFileChatSessionStore(options).get(chat.id)!.observerCheckpoint, undefined, 'the checkpoint has not moved');
+    w.recover();
+    await waitFor(() => createFileChatSessionStore(options).get(chat.id)!.liveTurn === undefined, 10_000);
+    const replied = createFileChatSessionStore(options).get(chat.id)!.transcript.slice().filter((r) => r.role === 'assistant').map((r) => (r as { text: string }).text);
+    assert.deepEqual(replied, Array.from({ length: REPLY }, (_, i) => `part ${i};`));
   } finally {
     host.dispose();
     fs.rmSync(base, { recursive: true, force: true });

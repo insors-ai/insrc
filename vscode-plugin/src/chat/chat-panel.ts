@@ -397,6 +397,8 @@ const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
   'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'open-attachment', 'open-link', 'open-code-ref',
   'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
 ]);
+/** How often the process of a saved turn is checked, to release its chat once it has exited. */
+const TURN_EXIT_POLL_MS = 250;
 
 export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const log = deps.logger ?? NOOP_LOGGER;
@@ -2426,7 +2428,31 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
   };
 
+  /** The saved turns whose processes are being watched, keyed by chat and pid. */
+  const watchedTurns = new Set<string>();
+  /**
+   * A turn saved by an earlier view of this chat keeps it held until its process has exited. The panel
+   * watches the process itself: following it can stop (detach, unreadable output) while it still runs.
+   */
+  const holdWhileRunning = (s: ChatSession): void => {
+    const alive = deps.isAlive, pid = s.liveTurn?.pid, startedAt = s.liveTurn?.startedAt ?? undefined;
+    if (deps.chatLocks === undefined || alive === undefined || pid === undefined) return;
+    const key = `${s.id}:${pid}`;
+    if (watchedTurns.has(key) || !alive(pid, startedAt)) return;
+    const done = holdRunning(s.id);
+    if (done === undefined) return;
+    watchedTurns.add(key);
+    const timer = setInterval(() => {
+      if (alive(pid, startedAt)) return;
+      clearInterval(timer);
+      watchedTurns.delete(key);
+      done();
+    }, TURN_EXIT_POLL_MS);
+    timer.unref?.();
+  };
+
   const followLiveTurn = (s: ChatSession): void => {
+    holdWhileRunning(s);
     const rt = runtimeOf(s);
     // ISSUE-6a811b8a: the turns this follow raised approval requests for, so its end ends their batch
     // even when the output ends without a terminal event.
@@ -2436,11 +2462,6 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // following while this host runs the turn, whose own presented turn must stay the newest.
     let shown: PresentedTurn | undefined;
     rt.turns.follow(s, {
-      // A followed turn keeps the chat held until its process exits, also once another chat is shown.
-      onSpawn: (cli) => {
-        const done = holdRunning(s.id);
-        if (done !== undefined) void cli.exited.then(done, done);
-      },
       onEvent: (ev) => {
         rt.producer?.event(ev);
         const cp = s.observerCheckpoint, live = s.liveTurn;

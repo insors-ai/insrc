@@ -304,3 +304,56 @@ test('the detached-turn observer and a queued run act only on a chat the window 
   w.queued.close();
   fs.rmSync(w.base, { recursive: true, force: true });
 });
+
+test('a followed turn keeps the chat held until its process exits, although following it fails', async () => {
+  const w = twoWindows();
+  w.seed.setStatus(w.chat.id, 'working');
+  const saved = w.seed.get(w.chat.id)!;
+  saved.liveTurn = { cursor: { turnId: 't9', generation: 1, offset: 0 }, ownerHostPid: 0, pid: 1234, startedAt: 1 };
+  w.seed.save(saved);
+  let running = true;
+  let followed = 0;
+  const unreadable: StreamAdapter = {
+    async *run() {}, cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true },
+    async *resume() { followed++; yield { kind: 'error', turnId: 't9', message: 'unreadable', observationFailure: true } as const; },
+  };
+  const a = w.window(10, false, {
+    providers: { available: ['claude'], get: () => unreadable },
+    sessionOutput: { registerCursor: () => {}, unregisterCursor: () => {}, oldestRetainedGeneration: async () => 1 } as never,
+    observerTimerMs: 60_000, hostPid: 1, isAlive: () => running,
+  });
+  const b = w.window(20);
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  await waitFor(() => followed >= 1); // the follow, and possibly the observer as well
+  a.fc.send('new-chat', { provider: 'claude' });
+  await tick(600);
+  assert.ok(held(w, w.chat.id), 'the process still runs');
+  b.fc.send('open-chat', { chatId: w.chat.id });
+  assert.equal(b.restored()['readOnly'], OPEN_ELSEWHERE_NOTICE);
+  running = false;
+  await waitFor(() => !held(w, w.chat.id));
+  a.host.dispose();
+  b.host.dispose();
+  fs.rmSync(w.base, { recursive: true, force: true });
+});
+
+test('a queued message that fails releases the chat, and so does dismissing it', async () => {
+  const w = twoWindows();
+  let runs = 0;
+  const failing: StreamAdapter = {
+    async *run() { yield { kind: 'error', turnId: `f${++runs}`, message: 'bad request' } as const; },
+    cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true },
+  };
+  const a = w.window(10, true, { providers: { available: ['claude'], get: () => failing } });
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  a.fc.send('submit-turn', { text: 'fails' });
+  a.fc.send('new-chat', { provider: 'claude' });
+  await waitFor(() => w.queued.list().some((r) => r.state === 'failed') && !held(w, w.chat.id));
+  a.fc.send('open-chat', { chatId: w.chat.id });
+  a.fc.send('outbox-dismiss', { seq: w.queued.list()[0]!.seq });
+  a.fc.send('new-chat', { provider: 'claude' });
+  await waitFor(() => w.queued.list().length === 0 && !held(w, w.chat.id));
+  a.host.dispose();
+  w.queued.close();
+  fs.rmSync(w.base, { recursive: true, force: true });
+});

@@ -1,6 +1,6 @@
 # macOS UTM packaged JetBrains dev qualification
 
-The native harness passed the packaged dev install and upgrade in the isolated ARM64 macOS 27.2.1 UTM guest. The test opened the exact successor offer and its native terminal within the shared 30-second deadline. The successor showed its TUI in that terminal and became ready through the ordinary JetBrains gateway. The harness confirmed graceful exits and resource closure. The T3 workflow gate failed on the required predecessor identity. The native measurements remain evidence for the fresh-predecessor scenario.
+The native harness passed the packaged dev install and upgrade in the isolated ARM64 macOS 27.2.1 UTM guest. The test opened the exact successor offer and its native terminal within the shared 30-second deadline. The successor showed its TUI in that terminal and became ready through the ordinary JetBrains gateway. The harness confirmed graceful exits and resource closure. The initial T3 workflow gate failed on the predecessor identity requirement in revision 1 of the plan. Revision 2 accepts the fresh-predecessor scenario exercised in this run.
 
 ## Sealed inputs
 
@@ -45,4 +45,8 @@ The approved plan requires the installed predecessor from the failed run. I arch
 | Inventory `e10993fdd602c8394e4f45dd594f01ccafd17ee76422ecfb79207dbbec3304a3` | Inventory `2f803894d876fa9f2ba1439f6528501da8357c1b960393344756d1852eb6a6e9` |
 | Native control `d45eb8ee44ef3f587dc8c8bc2fee122d86cff7af0921faa2f06075faf3ed2b56` | Native control `ba14ede3e3237eb13ca50cdf00ab4d70151a9e0c0645b12f2a8c4625360fbe4f` |
 
-The workflow gate confirmed the inputs, timings and reported smoke execution but failed the predecessor identity requirement. T3 remains failed under the approved plan.
+The first workflow verdict confirmed the recorded inputs and timings and failed the predecessor identity check under revision 1.
+
+## Evidence against approved plan revision 2
+
+Revision 2 of `PLAN-5e49de56a1b71e1f-s1`, approved on 2026-12-21, allows a fresh installation of the same sealed predecessor package and source commit. The archive recheck confirmed that the predecessor package digest and source commit match the approved pins. The fresh predecessor's release, directory, inventory and native control digests are recorded above. The exact live instance observed in the predecessor terminal matches the predecessor graceful-exit receipt. The distinct successor observed through the gateway matches the final-stop receipt. The independently sealed archive, 42 phase references and 41 exact receipt references were reverified for this submission. The archived run supplies the native qualification evidence for the revised gate.

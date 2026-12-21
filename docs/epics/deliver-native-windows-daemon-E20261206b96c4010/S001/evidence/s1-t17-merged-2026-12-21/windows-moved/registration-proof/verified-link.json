@@ -1,0 +1,16 @@
+{
+  "windowsBuild": "26300.10251",
+  "registrationIdentity": "wsl-reg-v1:abdbb5b9-8180-4b63-bb14-a585dc8f98b6:0485210cbe210cac2e000000000002000000000000000000:0485210cbe210cac3b000000000001000000000000000000",
+  "profileId": "qf-e9126e63-acd",
+  "installationId": "7e330056-89e1-4202-b12d-f267478b2a1b",
+  "filesystemUuid": "25ef17cb-dec0-4300-8963-3125d0105379",
+  "sequence": 27,
+  "sourceCommit": "47b5d7fa5559cd520a84870412a6be95c362f412",
+  "artifactFingerprint": "f5a9646b702f8b2a20a02589ca9fec17dd5e76ce256b4f4ec47e468005d7d152",
+  "environmentFingerprint": "128f0b01272283410572d31bc6435a43479ea72d031239dc08209b8eaa4b4ad4",
+  "harnessFingerprint": "7501eae75e4ff068376200e554d072dcd2199f5728479872de49dd598dc53968",
+  "preDisposalEvidenceSha256": "fc7781595feb60021e3ad6c92b7c47ac1ae69ece184ca25002b9ebde500cee68",
+  "terminalEvidenceSha256": "6416ab8324c6f49a31d836de05ec760a57ee2d65b4b594582b1727be63d6aa60",
+  "signaturesVerified": true,
+  "grantCoveredEntireRun": true
+}

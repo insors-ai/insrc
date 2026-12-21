@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-327f32e2-d013-4a3c-a2ff-0add049a41b0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:35:10.505Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add the live-only tool-progress TurnEvent kind",
+      "parent": {
+        "entityId": "STORY-516707441b5dc636-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-516707441b5dc636-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "fa3caca32677f233ddb8444a708ee34435dc2fbf42260962a2f9085b2e7c9239",
+        "at": "2026-12-12T10:35:10.505Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T10:35:10.506Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add the live-only tool-progress TurnEvent kind",
+    "summary": "Add the 'tool-progress' variant to the TurnEvent union, append it to TURN_EVENT_KINDS, add one example to contractTurnEvents, and make markerFor (host and webview mirror) return null for it so rowForEvent persists nothing and the webview draws no fallback row.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "TURN_EVENT_KINDS contains every prior kind plus 'tool-progress' and contractTurnEvents has exactly one example per kind",
+      "markerFor and its webview mirror return null for a tool-progress event",
+      "rowForEvent returns undefined for a tool-progress event",
+      "tsc passes for the extension"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "TURN_EVENT_KINDS includes tool-progress alongside every prior kind and contractTurnEvents pins one example per kind"
+      },
+      {
+        "level": "unit",
+        "name": "markerFor returns null for tool-progress in the host mapper and the webview mirror"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

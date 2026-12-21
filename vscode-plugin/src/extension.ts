@@ -73,7 +73,7 @@ import type { HostToWebview, WebviewToHost } from './chat/protocol.js';
 import { makeNonce } from './panels/html.js';
 import { createFileSessionLocks, defaultIsAlive, defaultProcessStartTime } from './chat/session-lock.js';
 import { QA_AUTHORING_DISABLED } from './chat/qa-authoring-readiness.js';
-import { chatIsOffered, createQueueFactory, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
+import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentityOf, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
 import { createQaStorageRegistration } from './chat/qa-storage-inventory.js';
 import type { SqliteDatabase } from './chat/chat-queue-store.js';
 import { createRequire } from 'node:module';
@@ -1017,6 +1017,11 @@ export function activate(context: vscode.ExtensionContext): void {
         }),
       log: panelLog,
     });
+    // ISSUE-056392991699e275: this window's pid-bound identity, recorded beside its pid as the owner of
+    // turns and chat locks, and an owner check that compares identities, so a crashed window whose
+    // pid was later reused by another process no longer looks alive.
+    const chatHostStartedAt = captureOwnerIdentity(process.pid, (m) => panelLog.warn(m));
+    const chatOwnerIsAlive = processAliveCheck(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf);
     const chatHost = createChatPanelHost({
       qaRepoKey: chatRepoKey,
       recoveryText: {
@@ -1100,7 +1105,8 @@ export function activate(context: vscode.ExtensionContext): void {
       // E202611031bd72813:S001 t5: the detached-session observer needs this host's pid (to skip
       // its own turns) and a real liveness check (verified death is a transition condition).
       hostPid: process.pid,
-      isAlive: processAliveCheck(defaultIsAlive, defaultProcessStartTime),
+      ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}),
+      isAlive: chatOwnerIsAlive,
       // Run-config popup: the daemon's model definitions (per-family models + efforts),
       // refreshed independently of the webview and any active chat turn.
       definitions: chatModelDefinitions,
@@ -1116,7 +1122,7 @@ export function activate(context: vscode.ExtensionContext): void {
       // stops it only after insrc.chat.turnLockTimeoutMs.
       presenter: reviewPresenter,
       ...(chatQueue !== undefined ? { queue: chatQueue } : {}),
-      sessionLocks: createFileSessionLocks({ fs: nodeFsp, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, logger: panelLog }),
+      sessionLocks: createFileSessionLocks({ fs: nodeFsp, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog }),
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),
     });

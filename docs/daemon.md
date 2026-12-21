@@ -70,7 +70,7 @@ You can run in one of three modes:
 
 | Mode | Embedder | Shaper narrow-LLM | Best for |
 | :--- | :--- | :--- | :--- |
-| Full Ollama | qwen3-embedding via Ollama | qwen3.6 via Ollama (`tiers.core = { runner: ollama, ... }`) | Local, offline, no CLI OAuth session |
+| Full Ollama | qwen3-embedding via Ollama | qwen3.8 via Ollama (`tiers.core = { runner: ollama, ... }`) | Local, offline, no CLI OAuth session |
 | Hybrid | qwen3-embedding via Ollama | Claude Code / Codex session (`tiers.core = { runner: cli-claude / cli-codex }`, or via multi-turn `insrc_analyze_step`) | Best quality — big shaper LLM lives in the CLI |
 | ONNX-only | nomic-embed-text-v1.5 in-process | Claude Code / Codex session (multi-turn only) | Minimal footprint — no Ollama install |
 
@@ -78,8 +78,7 @@ Recommended Ollama models (full or hybrid mode only):
 
 ```
 ollama pull qwen3-embedding:0.6b     # embeddings (~700 MB)
-ollama pull qwen3-coder:latest       # core / indexer  (~10 GB)
-ollama pull qwen3.6:27b          # analyze shaper (~20 GB, optional if you're only using cli-claude / cli-codex)
+ollama pull qwen3.8:27b              # core / indexer / analyze shaper (~20 GB, optional if you're only using cli-claude / cli-codex)
 ```
 
 ### Choosing ONNX-only mode
@@ -477,7 +476,7 @@ Minimal shape:
       "host":           "http://localhost:11434",
       "embeddingModel": "qwen3-embedding:0.6b",
       "embeddingDim":   1024,
-      "coreModel":      "qwen3.6:27b",
+      "coreModel":      "qwen3.8:27b",
       "charsPerToken":  3
     }
   }
@@ -491,7 +490,7 @@ Key knobs:
 | `models.local.host` | Ollama HTTP endpoint | `http://localhost:11434` |
 | `models.local.embeddingModel` | Embedding model for the entity vector store | `qwen3-embedding:0.6b` |
 | `models.local.embeddingDim` | Vector dimensionality (pins the Lance schema — changing this requires a full reindex) | `1024` |
-| `models.local.coreModel` | Local core/summariser model used by the indexer's embedder for structural summaries | `qwen3.6:27b` |
+| `models.local.coreModel` | Local core/summariser model used by the indexer's embedder for structural summaries | `qwen3.8:27b` |
 | `models.shaper.structuredOutputRetries` | Attempts for ajv-guided retry when the LLM emits malformed JSON | `3` |
 | `models.shaper.maxToolTurns` | Cap on freeform.probe's tool-loop turns | `8` |
 
@@ -529,7 +528,7 @@ always via the `claude`/`codex` CLI subprocess (never a direct REST call).
 These built-in defaults apply out of the box — with **no** tiering config,
 critical roles already resolve to `opus`, mid to `sonnet`, and peripheral
 to `haiku`. The installer preconfigures `models.tiers` for your chosen CLI
-(Claude → `opus`/`sonnet`/`haiku`; Codex → `gpt-6.2-astra`/`gpt-6.2-sol`/`gpt-6-luna`).
+(Claude → `opus`/`sonnet`/`haiku`; Codex → `gpt-6.3-astra`/`gpt-6.2-sol`/`gpt-6-luna`).
 The background document summariser follows the `cheap` tier, so it makes one
 CLI call per document; set `cheap` to `ollama` to keep summaries local.
 Configs written before this default keep the tiers they name.

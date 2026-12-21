@@ -61,22 +61,25 @@ test('model-catalog-asset.test.ts: shipped asset validates, ships via copy-asset
 	assert.equal(byAlias(claude, 'opus'),   'claude-opus-5-5');
 	assert.equal(byAlias(claude, 'sonnet'), 'claude-sonnet-5-5');
 	assert.equal(byAlias(claude, 'haiku'),  'claude-haiku-5-5');
-	for (const id of ['claude-sonnet-5', 'claude-fable-5-2', 'claude-fable-5-1']) {
-		assert.ok(claude.models.some(m => m.id === id), `${id} listed`);
-	}
+	assert.deepEqual(claude.models.map(m => m.id), ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2', 'claude-haiku-5-5']);
 	assert.deepEqual(codex.tierDefaults, {
-		core: { model: 'gpt-6.2-astra' },
+		core: { model: 'gpt-6.3-astra' },
 		mid: { model: 'gpt-6.2-sol' },
 		cheap: { model: 'gpt-6-luna' },
 	});
-	for (const id of ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-luna']) {
-		assert.ok(codex.models.some(m => m.id === id), `${id} listed`);
-	}
-	const qwen = ollama.models.find(m => m.id === 'qwen3.6:27b');
-	assert.deepEqual(qwen?.inputLimit, { unit: 'tokens', max: 32768 });
-	assert.equal(ollama.toolLoopModel, 'qwen3.6:27b');
-	const qwen38 = ollama.models.find(m => m.id === 'qwen3.8:27b');
-	assert.deepEqual([qwen38?.efforts, qwen38?.inputLimit], [[], { unit: 'tokens', max: 32768 }], 'qwen3.8:27b listed with the local context window');
+	const full = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
+	assert.deepEqual(codex.models.map(m => [m.id, m.efforts]), [
+		['gpt-6.3-astra', full],
+		['gpt-6.2-sol', full],
+		['gpt-6.1-terra', full],
+		['gpt-6-luna', ['low', 'medium', 'high', 'xhigh', 'max']],
+	]);
+	assert.equal(codex.summariserModel, 'gpt-6-luna');
+	assert.deepEqual(ollama.models.map(m => [m.id, m.efforts, m.inputLimit, m.memoryMb]), [
+		['qwen3.8:27b', [], { unit: 'tokens', max: 32768 }, 18000],
+		['qwen4:35b-a3b', [], { unit: 'tokens', max: 32768 }, 36000],
+	]);
+	assert.equal(ollama.toolLoopModel, 'qwen3.8:27b');
 
 	// Tier defaults equal SHIPPED_MODEL_DEFAULTS (cli-claude) and the installer's Codex block.
 	for (const tier of ['core', 'mid', 'cheap'] as const) {
@@ -126,10 +129,10 @@ test("model-catalog-asset.test.ts: the shipped file validates, lists ollama-clau
 	assert.deepEqual(host.models.map(m => [m.id, m.hosting, m.efforts]), [
 		['deepseek-v4-pro:cloud', 'cloud', []],
 		['deepseek-v4.1-flash:cloud', 'cloud', three],
-		['glm-5.3:cloud', 'cloud', three],
+		['glm-5.4:cloud', 'cloud', three],
 		['glm-5.3-flash:cloud', 'cloud', three],
 		['mistral-large-4:cloud', 'cloud', []],
-		['kimi-k3:cloud', 'cloud', three],
+		['kimi-k3.1-pro:cloud', 'cloud', three],
 	]);
 	// The installer takes the first family per CLI kind: still the vendor claude family.
 	assert.equal(validateModelCatalog().families.find(f => f.cliKind === 'claude')!.id, 'cli-claude');
@@ -138,68 +141,69 @@ test("model-catalog-asset.test.ts: the shipped file validates, lists ollama-clau
 test("model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-verified Mistral models and tier defaults (ISSUE-de3ab23659bc21fd)", () => {
 	const vibe = family('cli-vibe');
 	assert.deepEqual(vibe.models.map(m => [m.id, m.aliases ?? [], m.displayName, m.efforts]), [
-		['mistral-large-4', [], 'Mistral Large 4 (versioned id)', ['low', 'medium', 'high']],
-		['mistral-large-4-0', ['mistral-large-4-0-3'], 'Mistral Large 4', ['low', 'medium', 'high']],
-		['mistral-medium-latest', ['mistral-vibe-cli-latest', 'mistral-medium-3.5'], 'Mistral Medium 3.5 (Vibe default)', ['off', 'high']],
+		['mistral-large-4-0', ['mistral-large-4-0-3', 'mistral-large-4'], 'Mistral Large 4', ['low', 'medium', 'high']],
 		['zai-glm-5-3', ['glm-5-3'], 'GLM 5.3 (Mistral-hosted)', ['low', 'high', 'max']],
 		['zai-glm-5-3-flash', [], 'GLM 5.3 Flash (Mistral-hosted)', ['low', 'high', 'max']],
 	]);
 	// Retired or runtime-unverifiable ids must not come back silently.
 	const names = new Set(vibe.models.flatMap(m => [m.id, ...(m.aliases ?? [])]));
-	for (const gone of ['devstral-latest', 'mistral-small-latest', 'mistral-large-latest']) {
+	for (const gone of ['devstral-latest', 'mistral-small-latest', 'mistral-large-latest', 'mistral-medium-latest', 'mistral-vibe-cli-latest', 'mistral-medium-3.5']) {
 		assert.ok(!names.has(gone), `${gone} is absent from the shipped cli-vibe family`);
 	}
 	assert.deepEqual(vibe.tierDefaults, {
 		core: { model: 'mistral-large-4-0' },
-		mid: { model: 'mistral-medium-latest' },
+		mid: { model: 'mistral-large-4-0', effort: 'medium' },
 		cheap: { model: 'zai-glm-5-3-flash' },
 	});
 	assert.equal(vibe.summariserModel, 'zai-glm-5-3-flash');
 	const registry = buildModelRegistry(validateModelCatalog(), []);
 	assert.equal(registry.tierDefault('cli-vibe', 'core').model, 'mistral-large-4-0');
-	assert.equal(registry.tierDefault('cli-vibe', 'mid').model, 'mistral-medium-latest');
+	assert.deepEqual(registry.tierDefault('cli-vibe', 'mid'), { model: 'mistral-large-4-0', effort: 'medium' });
 	assert.equal(registry.tierDefault('cli-vibe', 'cheap').model, 'zai-glm-5-3-flash');
 	assert.equal(registry.summariserModel('cli-vibe').id, 'zai-glm-5-3-flash');
-	// resolveName (exercised here via ModelRegistry.find, its public call path)
-	// matches the renamed model by BOTH of its retained aliases, the real
-	// strings a persisted tier setting or approved-model-store entry could
-	// still carry from before this round's rename (s5/t1).
-	assert.equal(registry.find('cli-vibe', 'mistral-vibe-cli-latest')?.id, 'mistral-medium-latest');
-	assert.equal(registry.find('cli-vibe', 'mistral-medium-3.5')?.id, 'mistral-medium-latest');
 });
 
-test("vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing (s5/t4)", () => {
+test("vibeActiveModelMatches treats a model's id and its aliases as the same model (s5/t4)", () => {
 	const registry = buildModelRegistry(validateModelCatalog(), []);
-	// The exact shipped pair the review demonstrated as failing before t1's rename.
-	assert.equal(vibeActiveModelMatches('mistral-vibe-cli-latest', 'mistral-medium-latest', registry), true);
-	// Direct id equality.
-	assert.equal(vibeActiveModelMatches('mistral-medium-latest', 'mistral-medium-latest', registry), true);
-	// The OTHER retained alias, same resolved model.
-	assert.equal(vibeActiveModelMatches('mistral-medium-3.5', 'mistral-medium-latest', registry), true);
-	// Reversed: the canonical id requested, the alias observed.
-	assert.equal(vibeActiveModelMatches('mistral-medium-latest', 'mistral-vibe-cli-latest', registry), true);
-	// No active_model observed at all -- can never match.
-	assert.equal(vibeActiveModelMatches('mistral-medium-latest', undefined, registry), false);
+	assert.equal(vibeActiveModelMatches('mistral-large-4', 'mistral-large-4-0', registry), true);
+	assert.equal(vibeActiveModelMatches('mistral-large-4-0', 'mistral-large-4-0', registry), true);
+	assert.equal(vibeActiveModelMatches('mistral-large-4-0-3', 'mistral-large-4-0', registry), true);
+	assert.equal(vibeActiveModelMatches('mistral-large-4-0', 'mistral-large-4', registry), true);
+	// A different model is a substitution, and no active_model can never match.
+	assert.equal(vibeActiveModelMatches('zai-glm-5-3', 'mistral-large-4-0', registry), false);
+	assert.equal(vibeActiveModelMatches('mistral-large-4-0', undefined, registry), false);
 });
 
-test('T9-catalog-large4-entry-verified-efforts: the shipped cli-vibe family carries the versioned mistral-large-4 id with only runtime-verified efforts, and uncatalogued selections stay refused', () => {
-	const vibe = family('cli-vibe');
-	// The versioned Mistral Large 4 id is its own catalog entry (ISSUE-738d62b848fd173f):
-	// mistral-large-4-0 keeps the runtime alias mistral-large-4-0-3 but no longer owns
-	// the bare 'mistral-large-4' alias, so an explicit mistral-large-4 resolves here.
-	const large4 = vibe.models.find(m => m.id === 'mistral-large-4');
-	assert.ok(large4, 'cli-vibe family gains the versioned mistral-large-4 entry');
-	assert.equal(large4.displayName, 'Mistral Large 4 (versioned id)');
-	// Only efforts verified in the installed Vibe runtime's thinkingLevels for the model.
-	assert.deepEqual(large4.efforts, ['low', 'medium', 'high']);
-	assert.deepEqual(vibe.models.find(m => m.id === 'mistral-large-4-0')?.aliases, ['mistral-large-4-0-3']);
-	// Registry resolution: the bare versioned id resolves to the new entry, not -4-0.
+test('The VS Code coreModel setting default equals the shipped tool-loop model', () => {
+	const pkg = JSON.parse(readFileSync(join(repoRoot, 'vscode-plugin', 'package.json'), 'utf8')) as {
+		contributes: { configuration: unknown };
+	};
+	const sections = [pkg.contributes.configuration].flat() as Array<{ properties?: Record<string, { default?: unknown }> }>;
+	const setting = sections.map(x => x.properties?.['insrc.models.local.coreModel']).find(x => x !== undefined);
+	assert.equal(setting?.default, family('ollama').toolLoopModel);
+});
+
+test('mistral-large-4 resolves to mistral-large-4-0 with no fallback', () => {
 	const registry = buildModelRegistry(validateModelCatalog(), []);
-	assert.deepEqual(registry.models('cli-vibe').filter(m => m.id === 'mistral-large-4' || m.aliases?.includes('mistral-large-4')).map(m => m.id), ['mistral-large-4']);
-	assert.deepEqual(registry.rejected('cli-vibe'), []);
-	// Catalog validation discipline is unchanged: ids/aliases stay unique family-wide
-	// (validateModelCatalog above would throw on a duplicate), and a model absent from the
-	// catalog is still not resolvable — the vibe-session preflight refuses it before any turn.
-	assert.ok(!vibe.models.some(m => m.id !== 'mistral-large-4' && m.aliases?.includes('mistral-large-4')));
-	assert.ok(!registry.models('cli-vibe').some(m => m.id === 'not-in-catalog'));
+	const r = registry.resolveTier('core', { runner: 'cli-vibe', model: 'mistral-large-4' });
+	assert.equal(r.model?.id, 'mistral-large-4-0');
+	assert.equal(r.fallback, undefined);
+});
+
+test('A removed vendor id resolves to the tier default as unlisted-model', () => {
+	const registry = buildModelRegistry(validateModelCatalog(), []);
+	for (const [runner, model] of [['cli-codex', 'gpt-6.2-astra'], ['cli-claude', 'claude-sonnet-5'], ['cli-vibe', 'mistral-medium-latest']] as const) {
+		const r = registry.resolveTier('core', { runner, model });
+		assert.equal(r.fallback?.reason, 'unlisted-model', model);
+		assert.equal(r.model?.id, registry.find(runner, registry.tierDefault(runner, 'core').model)?.id, model);
+	}
+});
+
+test('A removed Ollama-hosted id resolves to no model as model-not-supported', () => {
+	const registry = buildModelRegistry(validateModelCatalog(), []);
+	for (const model of ['glm-5.3:cloud', 'kimi-k3:cloud']) {
+		const r = registry.resolveTier('core', { runner: 'ollama-claude', model });
+		assert.equal(r.model, undefined, model);
+		assert.equal(r.fallback?.reason, 'model-not-supported', model);
+	}
 });

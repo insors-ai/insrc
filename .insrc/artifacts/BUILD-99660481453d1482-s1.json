@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "778c699f2cf0c1c0f7809bd995f41c4e250d932a0087a5c5965d6a4c0cd82d17",
+        "at": "2026-12-12T06:07:24.900Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T06:13:58.572Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-7da6d7bf-07a0-4c53-85c1-7ecec0525076",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:54:03.026Z",
+    "epicCreatedAt": "2026-12-12T05:41:57.928Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "99660481453d1482",
+    "storyId": "s1",
+    "revision": 4,
+    "updatedAt": "2026-12-12T06:06:11.086Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "redesigned-lld-approved-bugfix-issue-056392991699e275"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      }
+    ],
+    "testRecord": {
+      "md": "docs/standalone/redesigned-lld-approved-bugfix-issue-056392991699e275-E2026121299660481/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T06:06:11.086Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-queue-setup.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T06:06:11.086Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/redesigned-lld-approved-bugfix-issue-056392991699e275-E2026121299660481/S001/live-smoke-evidence.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-12T06:06:11.086Z"
+      }
+    ],
+    "commit": "77a7daf0b",
+    "summary": "Replaces the chat's owner-identity reader with a chat-side one (Linux: /proc stat start ticks + boot id only, no cmdline; macOS: ps under TZ=UTC as 'darwin-utc:'), and accepts only those marker kinds, so a crashed window's pid reused by a kernel thread, thread or any process reads departed; the turn/lock identity fields, gates and legacy fallback built earlier are retained and re-validated."
+  },
+  "citations": []
+}

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-22dbb873-500e-4735-8adf-f55dcd02a371",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:47:09.796Z",
+    "epicCreatedAt": "2026-12-11T15:30:21.463Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ef5bf06eac921582",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Wire this window's identity at activation",
+      "parent": {
+        "entityId": "STORY-ef5bf06eac921582-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ef5bf06eac921582-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ef5bf06eac921582-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1f8d13b32ed775c03dd01dcfd6f114f21f513ec3d64b3d460730a08016fb140e",
+        "at": "2026-12-11T15:47:09.800Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:47:09.801Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire this window's identity at activation",
+    "summary": "In vscode-plugin/src/extension.ts capture readProcessIdentity(process.pid) once (catch -> undefined, warn once), build the identity-aware isAlive via processAliveCheck, and pass hostStartedAt with process.pid to createChatPanelHost and createFileSessionLocks.",
+    "size": "S",
+    "order": 6,
+    "acceptanceChecks": [
+      "Extension builds and activates; hostStartedAt is passed wherever hostPid is passed.",
+      "An identity read failure at activation leaves hostStartedAt undefined and logs one warning."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "plugin build + typecheck passes and the extension activation wiring passes hostStartedAt alongside process.pid"
+      },
+      {
+        "level": "unit",
+        "name": "owner identity capture: a throwing reader yields undefined and one warning"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

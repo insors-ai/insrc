@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-4d8c6324-7ef5-4c9a-bab2-93fc4ed8d81f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:35:10.518Z",
+    "epicCreatedAt": "2026-12-12T10:04:42.970Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "516707441b5dc636",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Apply tool-progress events to running and background rows",
+      "parent": {
+        "entityId": "STORY-516707441b5dc636-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-516707441b5dc636-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-516707441b5dc636-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b897ed05b7cad1e6fdb93e041185c85fb00948e039380b3523692cb0e2f42ade",
+        "at": "2026-12-12T10:35:10.518Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T10:35:10.519Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Apply tool-progress events to running and background rows",
+    "summary": "Route 'tool-progress' through the webview turn-event dispatch to the registry: correct a row's elapsed time from elapsedMs, show the description, keep recent live rows in a bounded by-callId map after pairing, and show/stop a background chip from background running/completed/failed/stopped progress; ignore unknown call ids with no fallback row.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "tool-progress for a row's callId corrects elapsed time and shows the description",
+      "An unknown callId is ignored and draws no fallback row",
+      "A background task chip on an already-paired row ticks until a completed progress arrives, and stops ticking at turn end",
+      "A completed progress for a row already paired does not reopen it"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "tool-progress corrects a row's elapsed time and shows the description; unknown callId draws nothing"
+      },
+      {
+        "level": "integration",
+        "name": "background task chip on a paired row ticks until completed progress and stops at turn end"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

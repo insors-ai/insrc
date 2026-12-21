@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c17fbed0-8aed-4515-807b-66374b8ac3ee",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:47:09.762Z",
+    "epicCreatedAt": "2026-12-11T15:30:21.463Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ef5bf06eac921582",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Pid-bound owner identity and identity-aware processAliveCheck",
+      "parent": {
+        "entityId": "STORY-ef5bf06eac921582-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ef5bf06eac921582-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "07b0f643283a3719cda71c9a3c2c6d1eb1de0fcc19b53bdf60007cabf80ed068",
+        "at": "2026-12-11T15:47:09.767Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:47:09.769Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Pid-bound owner identity and identity-aware processAliveCheck",
+    "summary": "In vscode-plugin/src/chat/chat-queue-setup.ts add the owner-identity value format '<pid>@<startedAt>' (format + parse helpers; parse splits on the first '@' only) and an identity reader backed by readProcessIdentity from src/shared/daemon-process.ts; extend processAliveCheck with the optional identityOf reader and optional identity argument per the LLD contract. An identity whose embedded pid differs from the pid being checked, or that is malformed, is ignored (legacy path).",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "processAliveCheck(pid) and processAliveCheck(pid, startedAt) behave exactly as before (ac5).",
+      "With an identity bound to the same pid: absent pid -> false, different identity -> false, same identity -> true, reader throws -> true (ac5).",
+      "An identity bound to a different pid is ignored and the bare/start-tick path decides (ac6).",
+      "Parsing splits on the first '@' only, round-trips a real 'linux:<boot>:<ticks>' marker, and treats malformed values as no identity."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "processAliveCheck: calls without an identity argument behave exactly as before (CLI start-tick path and bare path)"
+      },
+      {
+        "level": "unit",
+        "name": "processAliveCheck: identity bound to the same pid decides by identity (absent/different = departed, same = alive)"
+      },
+      {
+        "level": "unit",
+        "name": "processAliveCheck: an identity reader that throws yields alive"
+      },
+      {
+        "level": "unit",
+        "name": "processAliveCheck: an identity bound to a different pid is ignored (legacy path) (ac6)"
+      },
+      {
+        "level": "unit",
+        "name": "owner identity: format/parse round-trips 'linux:<boot>:<ticks>', splits on first '@', malformed -> no identity"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

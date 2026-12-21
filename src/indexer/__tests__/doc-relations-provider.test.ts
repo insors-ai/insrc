@@ -80,7 +80,7 @@ test('cheap Ollama and explicit mid CLI selection work with and without a router
 		const cli = await select(mid);
 		assert.ok(cli.ok);
 		assert.ok(cli.provider instanceof CliProvider);
-		assert.equal(cli.modelId, 'claude-sonnet-5');
+		assert.equal(cli.modelId, 'claude-sonnet-5-5');
 	}
 });
 

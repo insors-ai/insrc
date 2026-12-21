@@ -47,8 +47,9 @@ import { activateRows, appendRow, asLog, boundLog, logOver, releaseRows, sentAtt
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
+import { parseOwnerIdentity } from './chat-queue-setup.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
-import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
+import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, LiveTurn, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
 import { readTurnProgress, setTurnProgress } from './session-store.js';
 import type { ModelDefinitions } from '../models/definitions.js';
 import { providerIcon, PROVIDER_ICON_SVGS } from './provider-icons.js';
@@ -253,10 +254,14 @@ export interface ChatPanelHostDeps {
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
   readonly hostPid?: number | undefined;
+  /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), recorded beside
+   * hostPid as a turn's owner; undefined when it could not be read (records stay legacy). */
+  readonly hostStartedAt?: string | undefined;
   /** A pid's process start time, recorded with the cursor so a reused pid is never followed. */
   readonly processStartTime?: ((pid: number) => number | undefined) | undefined;
-  /** Whether a pid is alive (another window's extension host owning a saved cursor). */
-  readonly isAlive?: ((pid: number, startedAt?: number) => boolean) | undefined;
+  /** Whether a pid is alive (another window's extension host owning a saved cursor). With an owner
+   * `identity` (processAliveCheck) a host pid reused by another process reads as departed. */
+  readonly isAlive?: ((pid: number, startedAt?: number, identity?: string) => boolean) | undefined;
   /**
    * Story E2026101259da3204:S001: pasting images and attaching documents. The store keeps the
    * files; `pickFiles` (the file dialog, resolving with the chosen paths, none when dismissed)
@@ -489,6 +494,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     locks: sessionLocks,
     lockTimeoutMs: () => deps.turnLockTimeoutMs?.() ?? DEFAULT_TURN_LOCK_TIMEOUT_MS,
     hostPid: deps.hostPid ?? process.pid,
+    ...(deps.hostStartedAt !== undefined ? { hostStartedAt: deps.hostStartedAt } : {}),
     processStartTime: deps.processStartTime ?? defaultProcessStartTime,
     isAlive: deps.isAlive ?? defaultIsAlive,
     isOpen: () => !disposed,
@@ -924,6 +930,22 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       return true;
     }
   };
+  /**
+   * ISSUE-056392991699e275: whether another window still owns a detached turn. An owner identity bound
+   * to ownerHostPid decides by identity (a pid reused by another process, or after a reboot, is
+   * departed). A record without a usable identity (written before it existed, by a pre-fix window, or
+   * by a host that could not read its identity) keeps the bare probe — except that once its CLI is
+   * verifiably gone and the chat has been idle for two observer intervals, the owner no longer blocks
+   * the turn, so a dead legacy owner cannot hold a turn at 'working' forever.
+   */
+  const ownerStillLive = (isAlive: NonNullable<ChatPanelHostDeps['isAlive']>, s: ChatSession, live: LiveTurn): boolean => {
+    const bound = parseOwnerIdentity(live.ownerHostStartedAt);
+    if (bound !== undefined && bound.pid === live.ownerHostPid) return isAlive(live.ownerHostPid, undefined, live.ownerHostStartedAt);
+    if (!isAlive(live.ownerHostPid)) return false;
+    const cliGone = live.pid !== undefined && live.startedAt != null && !isAlive(live.pid, live.startedAt);
+    const idleMs = Date.now() - (s.lastActivityAt ?? 0);
+    return !(cliGone && idleMs >= 2 * (deps.observerTimerMs ?? 60_000));
+  };
   const observeDetached = async (): Promise<void> => {
     const out = deps.sessionOutput;
     if (out === undefined) return;
@@ -939,7 +961,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const live = s?.liveTurn;
       if (s === undefined || live === undefined) continue;
       if (live.ownerHostPid === hostPid) continue; // this host's own live/followed turn: the lifecycle owns it
-      if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && deps.isAlive(live.ownerHostPid)) continue; // another live window owns it
+      if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && ownerStillLive(deps.isAlive, s, live)) continue; // another live window owns it
       const turnId = live.cursor.turnId;
       // The checkpoint is turn-scoped: a checkpoint of ANOTHER turn is never reused. With no valid
       // checkpoint the observer re-anchors to the TURN'S START (recoverTurn), never to the advanced
@@ -976,7 +998,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         } catch { /* fall back below */ }
         // Fallback: the liveTurn cursor PAIRED WITH the lifecycle's own decoder state for this turn —
         // never the advanced offset with an empty decoder (that would lose a split-marker prefix).
-        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
+        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.startedCalls !== undefined ? { startedCalls: [...live.decoder.startedCalls] } : {}), ...(live.decoder?.taskCalls !== undefined ? { taskCalls: { ...live.decoder.taskCalls } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
       }
       // AFTER the anchor is known: the persisted rows below this cut are kept; everything the pass
       // re-reads past the anchor is collected as pending rows and REPLACES the persisted rows above
@@ -1015,10 +1037,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         watchdog.unref?.();
         // seed the decoder-carried fields from the checkpoint: an idle, budget-aborted pass gets no
         // onDecoderState callback, and the checkpoint write below must not drop what the previous pass captured
-        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
+        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, startedCalls: cp.startedCalls !== undefined ? [...cp.startedCalls] : undefined as string[] | undefined, taskCalls: cp.taskCalls !== undefined ? { ...cp.taskCalls } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
         try {
           const events = resume(
-            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
+            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(cp.startedCalls !== undefined ? { startedCalls: [...cp.startedCalls] } : {}), ...(cp.taskCalls !== undefined ? { taskCalls: { ...cp.taskCalls } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
             {
               drain: true, // read the WHOLE segment, past the terminal event — caught-up means drained
               signal: ctl.signal,
@@ -1041,6 +1063,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
                 // tool_use and tool_result cannot drop them
                 if (ds.toolCommands !== undefined) st.toolCommands = { ...ds.toolCommands };
                 if (ds.editPaths !== undefined) st.editPaths = { ...ds.editPaths };
+                if (ds.startedCalls !== undefined) st.startedCalls = [...ds.startedCalls];
+                if (ds.taskCalls !== undefined) st.taskCalls = { ...ds.taskCalls };
               },
             },
           );
@@ -1195,7 +1219,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const merged = [...freshLog.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
         const toSave: ChatSession = { ...fresh, transcript: merged };
         if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
-        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
+        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.startedCalls !== undefined ? { startedCalls: [...pass.startedCalls] } : {}), ...(pass.taskCalls !== undefined ? { taskCalls: { ...pass.taskCalls } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
         // A replay cut marker persists and only ever moves to the EARLIEST cut: the discarded
         // region is cumulative ([minCut, ...) is authoritative), so a later replay at a larger
         // cut must not widen the window into previously discarded rows.
@@ -3122,11 +3146,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // transcript row — rapid phase changes update the one widget in place. assistant-delta/tool-call
       // still render via the sc1 view-model (S001); other markers still append. done/error hides the
       // widget + returns the button to ▶ (ac2). The host status-skip is untouched (lc1/k4).
-      `window.addEventListener('message',e=>{const m=e.data&&e.data.payload;if(!m||(m.target&&!matchesTarget(m.target)))return;if(m.type==='turn-event'){const ev=m.event;pinEvent(m,ev);pager.track(m.rowIndex,function(){if(ev&&ev.kind==='status'){var mkp=markerFor(ev);if(running&&mkp)setProgress(mkp.label,activeProgress?(activeProgress.startedAt??null):undefined);}else if(ev&&(ev.kind==='assistant-delta'||ev.kind==='tool-call'||ev.kind==='tool-result'||ev.kind==='permission-outcome'||ev.kind==='selection-request'||ev.kind==='selection-outcome')){var vm=reg.toViewModel(ev);if(ev.kind==='selection-request')vm.meta.target=decisionTarget(ev);reg.renderRow(vm);}` +
+      `window.addEventListener('message',e=>{const m=e.data&&e.data.payload;if(!m||(m.target&&!matchesTarget(m.target)))return;if(m.type==='turn-event'){const ev=m.event;pinEvent(m,ev);pager.track(m.rowIndex,function(){if(ev&&ev.kind==='status'){var mkp=markerFor(ev);if(running&&mkp)setProgress(mkp.label,activeProgress?(activeProgress.startedAt??null):undefined);}else if(ev&&(ev.kind==='assistant-delta'||ev.kind==='tool-call'||ev.kind==='tool-result'||ev.kind==='permission-outcome'||ev.kind==='selection-request'||ev.kind==='selection-outcome')){var vm=reg.toViewModel(ev);if(ev.kind==='selection-request')vm.meta.target=decisionTarget(ev);if(ev.kind==='tool-call'){vm.meta=vm.meta||{};vm.meta.live=true;}reg.renderRow(vm);}` +
       // S004 ac1: a live approval-request renders the in-chat approve/deny card (the renderer
       // builds a detached node, so the handler appends it) — never a silent block.
+      `else if(ev&&ev.kind==='tool-progress'){reg.toolProgress(ev);}` +
       `else if(ev&&ev.kind==='approval-request'){var _c=reg.renderRow({kind:'approval',text:ev.title,collapsible:false,meta:{requestId:ev.requestId,title:ev.title,detail:ev.detail,toolName:ev.toolName,position:ev.position,total:ev.total,target:decisionTarget(ev)}});if(_c){pager.append(_c);}}` +
-      `else{const mk=markerFor(ev);if(mk)reg.renderRow({kind:'fallback',text:mk.label,cssClass:mk.cssClass});}});` +
+      `else{const mk=markerFor(ev);if(mk)reg.renderRow(m.info?{kind:'fallback',text:mk.label,cssClass:mk.cssClass,info:true}:{kind:'fallback',text:mk.label,cssClass:mk.cssClass});}});` +
       `if(ev&&(ev.kind==='done'||(ev.kind==='error'&&!ev.observationFailure))&&!m.info){setRunning(false);setIdle();}}` +
       // ISSUE-6a811b8a: more requests queued behind the shown card — update its '1 of N' in place.
       `else if(m.type==='approval-position'){reg.approvalPosition(m.requestId,m.position,m.total);}` +
@@ -3733,6 +3758,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   function appendEvent(s: ChatSession, ev: TurnEvent, info = false): number | undefined {
     const progress = readTurnProgress(s);
+    // ISSUE-516707441b5dc636: a running tool's description becomes the turn label. setTurnProgress
+    // reports no change for a repeated description, so a heartbeat neither saves nor posts again;
+    // its elapsed time never enters SessionProgress (the webview times each row itself).
+    if (progress?.turnId === ev.turnId && ev.kind === 'tool-progress' && ev.state === 'running' && ev.description !== undefined && ev.description !== '') {
+      if (setTurnProgress(s, { ...progress, phase: 'working', label: ev.description, turnEpoch: s.progressTurnEpoch ?? 0 })) {
+        trySave(s);
+        if (s === session) post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: ev.turnId }, progress: readTurnProgress(s) ?? null });
+      }
+    }
     if (progress?.turnId === ev.turnId && (ev.kind === 'status' || ev.kind === 'approval-request' || ev.kind === 'selection-request')) {
       const phase = ev.kind === 'status' ? 'working' : ev.kind === 'approval-request' ? 'waiting-approval' : 'waiting-choice';
       const label = ev.kind === 'status' ? markerFor(ev)?.label : undefined;

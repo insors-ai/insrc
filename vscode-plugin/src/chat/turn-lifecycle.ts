@@ -56,7 +56,7 @@ function qaFollowCursor(session: ChatSession, live: LiveTurn): LiveTurn {
     ...(selected?.selectionBuffer !== undefined ? { selectionBuffer: selected.selectionBuffer } : {}),
     ...(selected?.sessionId !== undefined ? { sessionId: selected.sessionId } : {}),
     ...(selected?.toolCommands !== undefined ? { toolCommands: { ...selected.toolCommands } } : {}),
-    ...(selected?.editPaths !== undefined ? { editPaths: { ...selected.editPaths } } : {}),
+    ...(selected?.editPaths !== undefined ? { editPaths: { ...selected.editPaths } } : {}), ...(selected?.startedCalls !== undefined ? { startedCalls: [...selected.startedCalls] } : {}), ...(selected?.taskCalls !== undefined ? { taskCalls: { ...selected.taskCalls } } : {}),
     ...(qa ? { qa: { ...qa, blocked: refused || qa.blocked, parser: { ...qa.parser, emitted } } } : {}),
     qaMode: refused ? 'blocked' as const : 1 as const,
   };
@@ -72,8 +72,12 @@ export interface TurnLifecycleDeps {
   readonly locks: SessionLocks;
   readonly lockTimeoutMs: () => number;
   readonly hostPid: number;
+  /** ISSUE-056392991699e275: this window's pid-bound identity (formatOwnerIdentity), written beside
+   * ownerHostPid whenever this window takes a turn; undefined when it could not be read. */
+  readonly hostStartedAt?: string | undefined;
   readonly processStartTime: (pid: number) => number | undefined;
-  readonly isAlive: (pid: number) => boolean;
+  /** Liveness of a pid; with an owner `identity` (processAliveCheck) a reused pid reads as departed. */
+  readonly isAlive: (pid: number, startedAt?: number, identity?: string) => boolean;
   /** Whether the panel is open; a closed panel is told nothing. */
   readonly isOpen: () => boolean;
   readonly logger: ChatPanelLogger;
@@ -221,6 +225,19 @@ function keepNativeSession(s: ChatSession, ev: TurnEvent): void {
 
 const isTerminal = (ev: TurnEvent): ev is TurnEvent & { kind: 'done' | 'error' } => ev.kind === 'done' || ev.kind === 'error';
 
+/** ISSUE-056392991699e275: `live` owned by `hostPid`, carrying exactly that host's identity — a
+ * stale identity from a previous owner is never kept beside the new pid. */
+export function withOwner(live: LiveTurn, hostPid: number, hostStartedAt: string | undefined): LiveTurn {
+  const { ownerHostStartedAt: _stale, ...rest } = live;
+  return { ...rest, ownerHostPid: hostPid, ...(hostStartedAt !== undefined ? { ownerHostStartedAt: hostStartedAt } : {}) };
+}
+
+/** ISSUE-056392991699e275: `live` orphaned by a detach (owner 0), with no owner identity. */
+export function orphaned(live: LiveTurn): LiveTurn {
+  const { ownerHostStartedAt: _gone, ...rest } = live;
+  return { ...rest, ownerHostPid: 0 };
+}
+
 export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
   const log = deps.logger;
   const out = deps.sessionOutput;
@@ -321,9 +338,9 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
    * would re-issue different request ids).
    */
   const makeDecoderSink = (s: ChatSession, progress: (c: TurnCursor) => void) => {
-    let pending: { selectionSeq: number; selectionBuffer: string; sessionId?: string | undefined; toolCommands?: Record<string, string> | undefined; editPaths?: Record<string, string> | undefined; qa?: QaAdapterCheckpoint | undefined; qaMode?: 1 | 'blocked' | undefined } | undefined;
+    let pending: { selectionSeq: number; selectionBuffer: string; sessionId?: string | undefined; toolCommands?: Record<string, string> | undefined; editPaths?: Record<string, string> | undefined; startedCalls?: readonly string[] | undefined; taskCalls?: Record<string, string> | undefined; qa?: QaAdapterCheckpoint | undefined; qaMode?: 1 | 'blocked' | undefined } | undefined;
     return {
-      onDecoderState: (ds: { selectionSeq: number; selectionBuffer: string; sessionId?: string | undefined; toolCommands?: Readonly<Record<string, string>> | undefined; editPaths?: Readonly<Record<string, string>> | undefined; qa?: QaAdapterCheckpoint | undefined; qaMode?: 1 | 'blocked' | undefined }): void => {
+      onDecoderState: (ds: { selectionSeq: number; selectionBuffer: string; sessionId?: string | undefined; toolCommands?: Readonly<Record<string, string>> | undefined; editPaths?: Readonly<Record<string, string>> | undefined; startedCalls?: readonly string[] | undefined; taskCalls?: Readonly<Record<string, string>> | undefined; qa?: QaAdapterCheckpoint | undefined; qaMode?: 1 | 'blocked' | undefined }): void => {
         pending = { ...ds, ...(ds.qa !== undefined ? { qa: structuredClone(ds.qa) } : {}) }; // held, not saved alone — the next progress save carries it with the offset
         // LLD s7 (E202611031bd72813:S001): the provider's native session id is captured from the
         // output AS SOON AS the CLI emits it — before any terminal event, so a first turn awaiting
@@ -337,7 +354,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
         const live = s.liveTurn;
         if (live !== undefined && live.cursor.turnId === c.turnId && pending !== undefined) {
           // stamp offset AND decoder together, then let the throttled save persist the whole liveTurn
-          s.liveTurn = { ...live, cursor: { turnId: c.turnId, generation: c.generation, offset: c.offset }, decoder: { selectionSeq: pending.selectionSeq, ...(pending.selectionBuffer !== '' ? { selectionBuffer: pending.selectionBuffer } : {}), ...(pending.sessionId !== undefined ? { sessionId: pending.sessionId } : {}), ...(pending.toolCommands !== undefined ? { toolCommands: { ...pending.toolCommands } } : {}), ...(pending.editPaths !== undefined ? { editPaths: { ...pending.editPaths } } : {}), ...(pending.qa !== undefined ? { qa: structuredClone(pending.qa) } : {}), ...(pending.qaMode !== undefined ? { qaMode: pending.qaMode } : {}) } };
+          s.liveTurn = { ...live, cursor: { turnId: c.turnId, generation: c.generation, offset: c.offset }, decoder: { selectionSeq: pending.selectionSeq, ...(pending.selectionBuffer !== '' ? { selectionBuffer: pending.selectionBuffer } : {}), ...(pending.sessionId !== undefined ? { sessionId: pending.sessionId } : {}), ...(pending.toolCommands !== undefined ? { toolCommands: { ...pending.toolCommands } } : {}), ...(pending.editPaths !== undefined ? { editPaths: { ...pending.editPaths } } : {}), ...(pending.startedCalls !== undefined ? { startedCalls: [...pending.startedCalls] } : {}), ...(pending.taskCalls !== undefined ? { taskCalls: { ...pending.taskCalls } } : {}), ...(pending.qa !== undefined ? { qa: structuredClone(pending.qa) } : {}), ...(pending.qaMode !== undefined ? { qaMode: pending.qaMode } : {}) } };
           pending = undefined;
         }
         progress(c);
@@ -476,6 +493,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
           s.liveTurn = {
             cursor: { turnId, generation: gen, offset },
             ownerHostPid: deps.hostPid,
+            ...(deps.hostStartedAt !== undefined ? { ownerHostStartedAt: deps.hostStartedAt } : {}),
             transcriptLen: logOver(s.transcript).totalRows,
             turnStartLen: logOver(s.transcript).totalRows,
             ...(proc.pid !== undefined ? { pid: proc.pid, startedAt: deps.processStartTime(proc.pid) ?? null } : {}),
@@ -533,7 +551,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
             runningTurns.delete(s.liveTurn.cursor.turnId); // resumable now
             // E202611031bd72813:S001 t5: the turn is ORPHANED (owner 0 = no live window), so the
             // background observer — in this or any other window — reconciles it.
-            s.liveTurn = { ...s.liveTurn, ownerHostPid: 0 };
+            s.liveTurn = orphaned(s.liveTurn);
           }
           trySave(s); // the cursor and the rows handled so far
           finishIterator(it); // stop reading; the CLI keeps writing to the session file
@@ -611,7 +629,9 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     const original = s.liveTurn;
     if (original === undefined || following?.sessionId === s.id || runningTurns.has(original.cursor.turnId)) return;
     // ownerHostPid 0 = orphaned by a detach: no window owns it, so any (re)loaded window may follow.
-    if (original.ownerHostPid !== 0 && original.ownerHostPid !== deps.hostPid && deps.isAlive(original.ownerHostPid)) return; // another window follows it
+    // ISSUE-056392991699e275: judged by the owner's identity when it has one, so a pid reused by another
+    // process (or thread) after a crash no longer looks like a live owner.
+    if (original.ownerHostPid !== 0 && original.ownerHostPid !== deps.hostPid && deps.isAlive(original.ownerHostPid, undefined, original.ownerHostStartedAt)) return; // another window follows it
     let adapter;
     try {
       adapter = deps.providers.get(s.provider);
@@ -623,7 +643,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     const observed = s.observerCheckpoint;
     const sawQaTerminal = live.decoder?.qa?.parser.ended === true ||
       (live.decoder?.qaMode !== undefined && observed?.turnId === live.cursor.turnId && observed.generation === live.cursor.generation && observed.offset === live.cursor.offset && observed.sawTerminal === true);
-    s.liveTurn = { ...live, ownerHostPid: deps.hostPid };
+    s.liveTurn = withOwner(live, deps.hostPid, deps.hostStartedAt);
     trySave(s);
     pinLive(s); // the follow cursor is registered too (refcounted with any observer pin)
     const ctl = new AbortController();
@@ -638,7 +658,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
       let observationFailure = false;
       try {
         const events = adapter.resume(
-          { cursor: { sessionId: s.id, ...live.cursor }, pid: live.pid, startedAt: live.startedAt ?? null, ...(sawQaTerminal ? { sawTerminal: true } : {}), ...(live.decoder !== undefined ? { decoderState: { selectionSeq: live.decoder.selectionSeq, ...(live.decoder.selectionBuffer !== undefined ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder.qaMode !== undefined ? { qaMode: live.decoder.qaMode } : {}) } } : {}), },
+          { cursor: { sessionId: s.id, ...live.cursor }, pid: live.pid, startedAt: live.startedAt ?? null, ...(sawQaTerminal ? { sawTerminal: true } : {}), ...(live.decoder !== undefined ? { decoderState: { selectionSeq: live.decoder.selectionSeq, ...(live.decoder.selectionBuffer !== undefined ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder.startedCalls !== undefined ? { startedCalls: [...live.decoder.startedCalls] } : {}), ...(live.decoder.taskCalls !== undefined ? { taskCalls: { ...live.decoder.taskCalls } } : {}), ...(live.decoder.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder.qaMode !== undefined ? { qaMode: live.decoder.qaMode } : {}) } } : {}), },
           {
             signal: ctl.signal,
             waitForDeparture: true,
@@ -776,7 +796,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
       // NOTE: the pin is NOT released here — the turn's output may be unread, and the observer's
       // takeover registers the same generation under the same readerId (refcounted), so releasing
       // here could delete an archive the saved cursor still needs.
-      fs2.liveTurn = { ...fs2.liveTurn, ownerHostPid: 0 };
+      fs2.liveTurn = orphaned(fs2.liveTurn);
       trySave(fs2);
     }
     resumedProc = undefined;

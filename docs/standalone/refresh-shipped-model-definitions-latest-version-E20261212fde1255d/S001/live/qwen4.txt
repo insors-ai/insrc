@@ -1,0 +1,20 @@
+# qwen4 local load on the system Ollama, 2026-12-12T18:58:46+05:30, ollama version is 0.40.22
+NAME                    ID              SIZE      MODIFIED      
+qwen4:35b-a3b           2590105c1e3f    36 GB     8 minutes ago    
+qwen3-embedding:0.6b    ac6da0dfba84    639 MB    3 weeks ago      
+done True error None tokens 91 gen tok/s 10.0 load s 37.5
+NAME             ID              SIZE     PROCESSOR          CONTEXT    RUNNER      UNTIL              
+qwen4:35b-a3b    2590105c1e3f    26 GB    53%/47% CPU/GPU    32768      llamacpp    4 minutes from now    
+14366 MiB, /usr/local/lib/ollama/llama-server
+## llama.cpp memory accounting from the service log
+srv    load_model: [mtmd] estimated worst-case memory usage of mmproj is 1134.00 MiB (took 29.19 ms)
+common_memory_breakdown_print: | memory breakdown [MiB]  | total    free     self   model   context   compute    unaccounted |
+common_memory_breakdown_print: |   - CUDA0 (RTX 4060 Ti) | 15946 = 14857 + (21747 = 20695 +     871 +     180) +      -20657 |
+common_memory_breakdown_print: |   - Host                |                  13729 = 13700 +       0 +      28                |
+common_memory_breakdown_print: | memory breakdown [MiB]  | total    free     self   model   context   compute    unaccounted |
+common_memory_breakdown_print: |   - CUDA0 (RTX 4060 Ti) | 15946 = 14857 + (20900 = 20695 +      80 +     124) +      -19810 |
+common_memory_breakdown_print: |   - Host                |                  13729 = 13700 +       0 +      28                |
+common_params_fit_impl: projected to use 21951 MiB of device memory vs. 14857 MiB of free device memory
+## warm repeat runs
+tokens 91 gen tok/s 53.2
+tokens 91 gen tok/s 54.6

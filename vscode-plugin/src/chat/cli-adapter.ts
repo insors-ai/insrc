@@ -152,6 +152,9 @@ export interface ResumeRequest {
     /** tool_use id -> command, and -> edit file path: without them a budget boundary between tool_use and tool_result loses the correlation. */
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
   } | undefined;
@@ -174,6 +177,9 @@ export interface ResumeOptions {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
@@ -207,6 +213,9 @@ export interface RunOptions {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
   }) => void) | undefined;
@@ -422,6 +431,13 @@ interface TurnState {
    * answers.
    */
   editPaths?: Record<string, string>;
+  /**
+   * ISSUE-516707441b5dc636: Codex item ids whose `item.started` already drew the tool row, so the
+   * matching `item.completed` adds only the result (a re-attached decoder gets them from decoderState).
+   */
+  startedCalls?: string[];
+  /** ISSUE-516707441b5dc636: Claude background task_id -> the tool_use id whose row shows it (task_updated carries no tool_use_id). */
+  taskCalls?: Record<string, string>;
   /**
    * S004 (dev-chat ux polish): a partially-streamed `insrc:select` marker — the text from an
    * OPENED fence whose closing fence has not yet arrived in this turn's stream. Buffered here so
@@ -806,6 +822,72 @@ function diffFromClaudeEdit(path: string, input: Record<string, unknown>): Unifi
 // richer diff for them is S006's concern).
 const CLAUDE_EDIT_TOOLS = new Set(['Edit', 'Write']);
 
+/** ISSUE-516707441b5dc636: a claude task status -> the tool-progress terminal state; undefined when not terminal. */
+function claudeTaskEnd(status: unknown): 'completed' | 'failed' | 'stopped' | undefined {
+  if (status === 'completed') return 'completed';
+  if (status === 'failed') return 'failed';
+  if (status === 'killed' || status === 'stopped') return 'stopped';
+  return undefined;
+}
+
+/** ISSUE-516707441b5dc636: whether a codex item's start already drew its row; forgets the id once its completion is mapped. */
+function takeStarted(state: TurnState, callId: string): boolean {
+  const i = state.startedCalls?.indexOf(callId) ?? -1;
+  if (i < 0) return false;
+  state.startedCalls!.splice(i, 1);
+  return true;
+}
+
+const nonEmpty = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
+
+/**
+ * ISSUE-516707441b5dc636: maps claude's tool_progress heartbeat and system task_* lines to
+ * tool-progress events keyed by the call id of the row they belong to. Returns undefined for any
+ * other line (the caller keeps its existing mapping) and [] for a progress line whose call id cannot
+ * be resolved (it shows nothing rather than a generic status).
+ */
+function claudeProgress(obj: Record<string, unknown>, turnId: string, state: TurnState): TurnEvent[] | undefined {
+  const type = obj['type'];
+  if (type === 'tool_progress') {
+    const callId = nonEmpty(obj['parent_tool_use_id']) ?? nonEmpty(obj['tool_use_id'])?.replace(/-heartbeat-\d+$/, '');
+    if (callId === undefined) return [];
+    const secs = obj['elapsed_time_seconds'];
+    const description = nonEmpty(obj['description']);
+    return [{
+      kind: 'tool-progress', turnId, callId, state: 'running',
+      ...(typeof secs === 'number' && Number.isFinite(secs) && secs >= 0 ? { elapsedMs: secs * 1000 } : {}),
+      ...(description !== undefined ? { description } : {}),
+    }];
+  }
+  if (type !== 'system') return undefined;
+  const subtype = obj['subtype'];
+  const taskId = nonEmpty(obj['task_id']);
+  if (subtype === 'task_started') {
+    const callId = nonEmpty(obj['tool_use_id']);
+    if (callId === undefined) return [];
+    if (taskId !== undefined) (state.taskCalls ??= {})[taskId] = callId;
+    const description = nonEmpty(obj['description']);
+    return [{
+      kind: 'tool-progress', turnId, callId, state: 'running',
+      ...(description !== undefined ? { description } : {}),
+      ...(obj['is_backgrounded'] === true ? { background: true as const } : {}),
+    }];
+  }
+  if (subtype === 'task_updated' || subtype === 'task_notification') {
+    const patch = isRecord(obj['patch']) ? obj['patch'] : undefined;
+    const end = claudeTaskEnd(subtype === 'task_updated' ? patch?.['status'] : obj['status']);
+    const callId = nonEmpty(obj['tool_use_id']) ?? (taskId !== undefined ? state.taskCalls?.[taskId] : undefined);
+    if (end === undefined || callId === undefined) return [];
+    if (taskId !== undefined && state.taskCalls?.[taskId] !== undefined) {
+      const { [taskId]: _done, ...rest } = state.taskCalls;
+      state.taskCalls = rest;
+    }
+    const description = nonEmpty(obj['summary']) ?? nonEmpty(obj['description']);
+    return [{ kind: 'tool-progress', turnId, callId, state: end, ...(description !== undefined ? { description } : {}) }];
+  }
+  return undefined;
+}
+
 const claudeMapper: ProviderMapper = {
   id: 'claude',
   resume: true,
@@ -847,6 +929,9 @@ const claudeMapper: ProviderMapper = {
     if (typeof obj['session_id'] === 'string' && state.sessionId === undefined) {
       state.sessionId = obj['session_id'] as string;
     }
+    // ISSUE-516707441b5dc636: heartbeats and task lifecycle lines become per-row tool-progress.
+    const progress = claudeProgress(obj, turnId, state);
+    if (progress !== undefined) return progress;
     if (type === 'system') {
       // S001 (bugfix): claude's REAL review-mode permission signal — a tool that needs permission
       // surfaces as system/permission_denied (verified against the installed CLI; its capabilities
@@ -1072,10 +1157,15 @@ const codexMapper: ProviderMapper = {
       if (state.qa && !(type === 'agent_message_delta' || type === 'agent_message.delta' || type === 'response.output_text.delta' || (type === 'item.delta' && approvalItemType === 'agent_message'))) return [];
       return emitAssistantText(turnId, text, state, assistantItem('codex', obj['item_id'] ?? approvalItem?.['id'] ?? obj['id']));
     }
-    if (type === 'item.completed' || type === 'agent_message') {
+    // ISSUE-516707441b5dc636: a tool item's row is drawn when it STARTS (item.started), so a long
+    // command is visible while it runs; its item.completed then adds only the result. An item whose
+    // start was not seen (older codex, or no id to pair by) keeps the completion-time mapping.
+    if (type === 'item.completed' || type === 'agent_message' || type === 'item.started') {
+      const starting = type === 'item.started';
       const item = (obj['item'] as Record<string, unknown> | undefined) ?? obj;
       const itemType = item['type'];
       if (itemType === 'file_change' || itemType === 'patch') {
+        if (starting) return [];
         // Story E20261013b2e8109f:S001: a patch item lists every file it changed (`changes`); an
         // older shape names one `path`. The change is on disk unless the item failed.
         const changes = Array.isArray(item['changes']) ? (item['changes'] as Array<Record<string, unknown> | null>) : [];
@@ -1087,8 +1177,9 @@ const codexMapper: ProviderMapper = {
       if (itemType === 'mcp_tool_call' && typeof item['tool'] === 'string' && item['tool'] !== '') {
         // Story E20261015067b05b6:S001: a codex MCP call (codex-cli 0.162.1: server, a bare tool name
         // and an `arguments` object, reported on item.started AND item.completed, even when the call
-        // failed). Only the completed item is read here, so a call declares once. The declaration is
-        // the call's own arguments, never its result.
+        // failed). The started item draws the row and declares; its completion then adds nothing
+        // (ISSUE-516707441b5dc636), so a call declares once. The declaration is the call's own
+        // arguments, never its result.
         const name = item['tool'] as string;
         const server = typeof item['server'] === 'string' && item['server'] !== '' ? (item['server'] as string) : undefined;
         const args = item['arguments'];
@@ -1097,6 +1188,18 @@ const codexMapper: ProviderMapper = {
             ? declaredDocuments((args as Record<string, unknown>)['documents'])
             : undefined;
         const callId = typeof item['id'] === 'string' && item['id'] !== '' ? (item['id'] as string) : undefined;
+        if (starting) {
+          if (callId === undefined) return [];
+          (state.startedCalls ??= []).push(callId);
+        } else if (callId !== undefined && takeStarted(state, callId)) {
+          // Declared once, when it started; the completion closes the row with its result, as a
+          // claude MCP call's tool_result does (the result content's text, or the error message).
+          const result = isRecord(item['result']) ? item['result'] : undefined;
+          const error = isRecord(item['error']) ? item['error'] : undefined;
+          const failed = item['status'] === 'failed' || error !== undefined;
+          const output = coerceToolResultOutput(result?.['content']) || (typeof error?.['message'] === 'string' ? error['message'] : '');
+          return [{ kind: 'tool-result', turnId, output, callId, ...(failed ? { isError: true as const } : {}) }];
+        }
         return [
           {
             kind: 'tool-call',
@@ -1115,19 +1218,25 @@ const codexMapper: ProviderMapper = {
         const tool = typeof item['tool'] === 'string' ? (item['tool'] as string) : command ?? 'tool';
         // ISSUE-1163888072faa9f2: the item id pairs this call's result onto its row (live-only).
         const callId = typeof item['id'] === 'string' && item['id'] !== '' ? (item['id'] as string) : undefined;
-        const events: TurnEvent[] = [
-          { kind: 'tool-call', turnId, tool, ...(command !== undefined ? { command } : {}), ...(callId !== undefined ? { callId } : {}) },
-        ];
+        const call: TurnEvent = { kind: 'tool-call', turnId, tool, ...(command !== undefined ? { command } : {}), ...(callId !== undefined ? { callId } : {}) };
+        if (starting) {
+          if (callId === undefined) return [];
+          (state.startedCalls ??= []).push(callId);
+          return [call];
+        }
+        const wasStarted = callId !== undefined && takeStarted(state, callId);
+        const events: TurnEvent[] = wasStarted ? [] : [call];
         // S001 (dev-chat ux polish): a completed codex command/tool item also carries its OUTPUT
         // (aggregated_output / output / stdout) — surface it as a ToolResultEvent so the transcript
         // shows the collapsed result. An output-less completion is byte-identical to today (k2).
         const rawOut = item['aggregated_output'] ?? item['output'] ?? item['stdout'];
-        if (typeof rawOut === 'string') {
+        // ISSUE-516707441b5dc636: a row drawn at start is always closed by a result, even an empty one.
+        if (typeof rawOut === 'string' || wasStarted) {
           const exitCode = typeof item['exit_code'] === 'number' ? (item['exit_code'] as number) : undefined;
           events.push({
             kind: 'tool-result',
             turnId,
-            output: rawOut,
+            output: typeof rawOut === 'string' ? rawOut : '',
             ...(command !== undefined ? { command } : {}),
             ...(exitCode !== undefined ? { exitCode } : {}),
             ...(callId !== undefined ? { callId } : {}),
@@ -1135,6 +1244,7 @@ const codexMapper: ProviderMapper = {
         }
         return events;
       }
+      if (starting) return [];
       const text = typeof item['text'] === 'string' ? (item['text'] as string) : '';
       // S004: a completed assistant message item may also carry an `insrc:select` marker.
       if (state.qa && itemType !== 'agent_message' && !(itemType === 'message' && item['role'] === 'assistant')) return [];
@@ -1978,6 +2088,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     // tool_use and tool_result cannot drop them
     if (req.decoderState?.toolCommands !== undefined) state.toolCommands = { ...req.decoderState.toolCommands };
     if (req.decoderState?.editPaths !== undefined) state.editPaths = { ...req.decoderState.editPaths };
+    // ISSUE-516707441b5dc636: and the started-row / task correlations, so a re-attach never draws a duplicate row
+    if (req.decoderState?.startedCalls !== undefined) state.startedCalls = [...req.decoderState.startedCalls];
+    if (req.decoderState?.taskCalls !== undefined) state.taskCalls = { ...req.decoderState.taskCalls };
     const doneEvent = (ok: boolean, message?: string, replayUnsafe?: true): TurnEvent => ({
       kind: 'done',
       turnId,
@@ -2146,6 +2259,9 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
   readonly sessionId?: string | undefined;
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+  readonly startedCalls?: readonly string[] | undefined;
+  readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   readonly qa?: QaAdapterCheckpoint | undefined;
   readonly qaMode?: 1 | 'blocked' | undefined;
 } {
@@ -2156,7 +2272,7 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
     selectionBuffer: state.selectionBuffer ?? '',
     ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),
     ...(state.toolCommands !== undefined ? { toolCommands: { ...state.toolCommands } } : {}),
-    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}),
+    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}), ...(state.startedCalls !== undefined ? { startedCalls: [...state.startedCalls] } : {}), ...(state.taskCalls !== undefined ? { taskCalls: { ...state.taskCalls } } : {}),
   };
 }
 

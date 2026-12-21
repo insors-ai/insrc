@@ -1,0 +1,61 @@
+# Codex live checks, 2026-12-12T18:46:14+05:30, codex-cli 0.177.3
+== gpt-6.3-astra low rc=0
+model: gpt-6.3-astra
+reasoning effort: low
+OK
+OK
+== gpt-6.3-astra medium rc=0
+model: gpt-6.3-astra
+reasoning effort: medium
+OK
+OK
+== gpt-6.3-astra high rc=0
+model: gpt-6.3-astra
+reasoning effort: high
+OK
+OK
+== gpt-6.3-astra xhigh rc=0
+model: gpt-6.3-astra
+reasoning effort: xhigh
+OK
+OK
+== gpt-6.3-astra max rc=0
+model: gpt-6.3-astra
+reasoning effort: max
+OK
+OK
+== gpt-6.3-astra ultra rc=0
+model: gpt-6.3-astra
+reasoning effort: ultra
+OK
+OK
+== gpt-6.1-terra low rc=0
+model: gpt-6.1-terra
+reasoning effort: low
+OK
+OK
+== gpt-6.1-terra medium rc=0
+model: gpt-6.1-terra
+reasoning effort: medium
+OK
+OK
+== gpt-6.1-terra high rc=0
+model: gpt-6.1-terra
+reasoning effort: high
+OK
+OK
+== gpt-6.1-terra xhigh rc=0
+model: gpt-6.1-terra
+reasoning effort: xhigh
+OK
+OK
+== gpt-6.1-terra max rc=0
+model: gpt-6.1-terra
+reasoning effort: max
+OK
+OK
+== gpt-6.1-terra ultra rc=0
+model: gpt-6.1-terra
+reasoning effort: ultra
+OK
+OK

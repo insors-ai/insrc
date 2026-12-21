@@ -97,6 +97,9 @@ export function markerFor(event: TurnEvent): MarkerLine | null {
       // not a durable transcript marker — view-time only, never persisted (k4), like
       // approval-request.
       return null;
+    case 'tool-progress':
+      // ISSUE-516707441b5dc636: live-only progress of a running tool row; never a marker, never persisted.
+      return null;
     case 'selection-outcome':
       // S004 (dev-chat ux polish): the resolved choice persists STRUCTURALLY (a
       // role:'selection-outcome' transcript row rendered as a decided chip), never as a
@@ -139,6 +142,8 @@ export function markerWebviewSource(): string {
     `if(k==='error')return{cssClass:${JSON.stringify(c.error)},label:event.message};` +
     // S004: approval-request is a live-only card, never a durable marker (k4).
     `if(k==='approval-request')return null;` +
+    // ISSUE-516707441b5dc636: tool-progress updates a live tool row; never a fallback marker.
+    `if(k==='tool-progress')return null;` +
     `return null;}`
   );
 }

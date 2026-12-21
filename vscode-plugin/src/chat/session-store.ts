@@ -277,6 +277,9 @@ export interface ObserverCheckpoint {
   /** tool_use id -> command / edit path, so a pass boundary between tool_use and tool_result keeps the correlation. */
   readonly toolCommands?: Readonly<Record<string, string>> | undefined;
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
+  /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+  readonly startedCalls?: readonly string[] | undefined;
+  readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   /** Optional bounded parser transport; never a Q&A draft/head. */
   readonly qa?: QaAdapterCheckpoint | undefined;
   /** A refusal survives observer recovery; only a new producing turn may enable Q&A again. */
@@ -309,11 +312,18 @@ export interface LiveTurn {
     readonly sessionId?: string | undefined;
     readonly toolCommands?: Readonly<Record<string, string>> | undefined;
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
+    /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
+    readonly startedCalls?: readonly string[] | undefined;
+    readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     /** Optional bounded parser transport; never a Q&A draft/head. */
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
   } | undefined;
   readonly ownerHostPid: number;
+  /** ISSUE-056392991699e275: the owner window's pid-bound identity ('<pid>@<startedAt>', see
+   * formatOwnerIdentity), written and cleared together with ownerHostPid. Absent on records written
+   * before it existed or by a window that could not read its identity (legacy: bare pid probe). */
+  readonly ownerHostStartedAt?: string | undefined;
   readonly pid?: number | undefined;
   readonly startedAt?: number | null | undefined;
   /** Transcript rows persisted when this cursor was last saved — the observer truncates back to

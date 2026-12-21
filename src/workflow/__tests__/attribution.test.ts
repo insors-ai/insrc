@@ -98,7 +98,7 @@ test('attribution.test.ts: claude, client, codex, codex:<m>, ollama, ollama:<lis
 		['claude',                'cli-claude', 'claude'],
 		['client',                'cli-claude', 'client'],
 		['codex',                 'cli-codex',  'codex'],
-		['codex:gpt-6.1-sol',     'cli-codex',  'codex:gpt-6.1-sol'],
+		['codex:gpt-6.2-sol',     'cli-codex',  'codex:gpt-6.2-sol'],
 		['ollama',                'ollama',     'ollama'],
 		['ollama:qwen3.6:27b',    'ollama',     'qwen3.6:27b'],
 		['ollama:qwen3.6:35b-a3b', 'ollama',    'qwen3.6:35b-a3b'],
@@ -111,7 +111,7 @@ test('attribution.test.ts: claude, client, codex, codex:<m>, ollama, ollama:<lis
 	// On a historical artifact (the legacy read shim) the raw label stays as the model.
 	for (const [label] of cases) assert.equal(attributionOf({ model: label } as unknown as ArtifactMetaBase)[0]!.model, label, label);
 	// A bare model id or alias maps to the family that lists it.
-	assert.equal(stampOf('gpt-6-astra').runner, 'cli-codex');
+	assert.equal(stampOf('gpt-6.3-astra').runner, 'cli-codex');
 	assert.equal(stampOf('opus').runner, 'cli-claude');
 });
 

@@ -259,6 +259,9 @@ export interface LockFileRecord {
   readonly cliPid: number | null;
   /** The extension host that took the lease. */
   readonly hostPid: number;
+  /** ISSUE-056392991699e275: hostPid's pid-bound identity ('<pid>@<startedAt>'); null on a lock
+   * written before it existed or by a host that could not read its identity. */
+  readonly hostStartedAt?: string | null | undefined;
   /** cliPid's process start time (processStartTime), when the platform reports one. */
   readonly startedAt: number | null;
   /** Unique per lease: tells two leases of one host apart, so a lease only ever removes its own file. */
@@ -280,8 +283,12 @@ export interface FileSessionLocksDeps extends MemorySessionLocksDeps {
   readonly fs: LockFs;
   readonly lockDir: string;
   readonly hostPid: number;
-  /** Whether a pid is a live process. */
-  readonly isAlive?: ((pid: number) => boolean) | undefined;
+  /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), written into the
+   * lock record beside hostPid; undefined when it could not be read. */
+  readonly hostStartedAt?: string | undefined;
+  /** Whether a pid is a live process. With a host `identity` (processAliveCheck), a host pid reused
+   * by another process reads as departed. */
+  readonly isAlive?: ((pid: number, startedAt?: number, identity?: string) => boolean) | undefined;
   /** Signals a process group (falls back to the pid itself). */
   readonly killGroup?: ((pid: number, signal: 'SIGTERM' | 'SIGKILL') => void) | undefined;
   /** A pid's process start time, or undefined when the platform cannot tell. */
@@ -371,7 +378,7 @@ export function defaultProcessStartTime(pid: number): number | undefined {
 const lockFileName = (sessionId: string): string => `${sessionId.replace(/[^A-Za-z0-9_-]/g, '_')}.lock`;
 
 
-function parseRecord(text: string): LockFileRecord | undefined {
+export function parseRecord(text: string): LockFileRecord | undefined {
   try {
     const r = JSON.parse(text) as Partial<LockFileRecord>;
     if (typeof r.hostPid !== 'number') return undefined;
@@ -379,6 +386,7 @@ function parseRecord(text: string): LockFileRecord | undefined {
       sessionId: String(r.sessionId),
       cliPid: typeof r.cliPid === 'number' ? r.cliPid : null,
       hostPid: r.hostPid,
+      hostStartedAt: typeof r.hostStartedAt === 'string' ? r.hostStartedAt : null,
       startedAt: typeof r.startedAt === 'number' ? r.startedAt : null,
       token: typeof r.token === 'string' ? r.token : '',
       output:
@@ -422,7 +430,7 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
     cliPid: number | null,
     startedAt: number | null,
     output: LockFileRecord['output'] = null,
-  ): string => JSON.stringify({ sessionId, cliPid, hostPid: deps.hostPid, startedAt, token, output } satisfies LockFileRecord);
+  ): string => JSON.stringify({ sessionId, cliPid, hostPid: deps.hostPid, hostStartedAt: deps.hostStartedAt ?? null, startedAt, token, output } satisfies LockFileRecord);
 
   const sleep = (ms: number, signal: AbortSignal | undefined): Promise<void> => abortableSleep(ms, signal, timers);
 
@@ -430,8 +438,10 @@ export function createFileSessionLocks(deps: FileSessionLocksDeps): SessionLocks
   const sameProcess = (rec: LockFileRecord): boolean =>
     rec.cliPid === null || rec.startedAt === null || startTime(rec.cliPid) === rec.startedAt;
 
+  // ISSUE-056392991699e275: a host-only holder is judged by its identity when the record has one, so a
+  // host pid reused after a crash no longer keeps a dead lease; a legacy record keeps the bare probe.
   const holderAlive = (rec: LockFileRecord): boolean =>
-    rec.cliPid !== null ? isAlive(rec.cliPid) && sameProcess(rec) : isAlive(rec.hostPid);
+    rec.cliPid !== null ? isAlive(rec.cliPid) && sameProcess(rec) : isAlive(rec.hostPid, undefined, rec.hostStartedAt ?? undefined);
 
   /** Polls until `pid` is gone or `ms` has passed; true when gone. */
   const goneWithin = async (pid: number, ms: number): Promise<boolean> => {

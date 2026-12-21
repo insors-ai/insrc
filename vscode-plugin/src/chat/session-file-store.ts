@@ -807,7 +807,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         const rest = view === undefined ? incomingRows : Array.from({ length: incoming.transcript.length }, (_, i) => incoming.transcript[i]!);
         incoming.transcript = unionRows(readRowsUnrepaired(fs, historyFile, undefined, historyFrom).rows, rest);
         if (wasReleased) releaseRows(incoming.transcript);
-      } else if (view === undefined) incoming.transcript = incomingRows;
+      } else if (view === undefined) {
+        incoming.transcript = incomingRows;
+        if (wasReleased) releaseRows(incoming.transcript); // a hidden chat stays hidden with its new array
+      }
     }
     if (qa !== undefined) {
       if (deps.lockRoot === undefined || !hasQaDurability(fs) || qaBefore === undefined) throw new QaSessionWriteRefused();

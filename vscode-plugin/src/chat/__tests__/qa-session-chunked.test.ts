@@ -134,3 +134,39 @@ test('a session with Q&A state read by segment keeps its view through a save and
     rmSync(locks, { recursive: true, force: true });
   }
 });
+
+test('a hidden short Q&A session that grows past one buffer during a save keeps only its current buffer', () => {
+  const locks = mkdtempSync(join(tmpdir(), 'insrc-qa-hidden-'));
+  try {
+    const root = '/sessions';
+    const fake = fakeSessionFs();
+    const fs: SessionFilesFs = {
+      ...fake.fs,
+      writeExclusive(path, data) { if (fake.files.has(path)) throw new Error('EEXIST'); fake.fs.writeText(path, data); },
+      syncFile() {}, syncDirectory() {},
+    };
+    const make = () => createFileChatSessionStore({ root, lockRoot: locks, fs, repoKey: qaScope.repoKey, genId: () => qaScope.sessionId });
+    const first = make();
+    const held = first.create('codex');
+    const filler = (n: number, from = 0): TranscriptEntry[] => Array.from({ length: n }, (_, i) => ({ role: 'user', text: `row ${from + i}`, at: held.createdAt }));
+    held.transcript.push(...filler(50));
+    first.save(held);
+    const paths = sessionPaths(root, held.id);
+    const head = JSON.parse(fake.files.get(paths.head)!) as Record<string, unknown>;
+    delete head['checkpoint'];
+    head['qaState'] = qaState([qaPending()]);
+    fake.files.set(paths.head, JSON.stringify(head));
+
+    const store = make();
+    const loaded = store.get(held.id)!;
+    assert.equal(boundLog(loaded.transcript), undefined, 'short: an array');
+    releaseRows(loaded.transcript);
+    loaded.transcript.push(...filler(200, 50));
+    store.save(loaded);
+    const view = boundLog(loaded.transcript) as SegmentedLog;
+    assert.ok(view !== undefined, 'the grown session is read by segment');
+    assert.deepEqual(view.heldSegments(), [view.segmentCount - 1], 'and still keeps only its current buffer');
+  } finally {
+    rmSync(locks, { recursive: true, force: true });
+  }
+});

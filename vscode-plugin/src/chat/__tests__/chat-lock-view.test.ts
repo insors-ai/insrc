@@ -12,18 +12,23 @@ import { qaWidgetClientSource } from '../qa-widget-client.js';
 import { qaWidgetRendererSource } from '../qa-widget-renderer.js';
 
 const CONTROLS = ['insrc-input', 'insrc-mode', 'insrc-runbtn', 'insrc-effortbtn', 'insrc-attach'];
-const AREAS = ['insrc-inputbar', 'insrc-outbox', 'insrc-attachments'];
+const AREAS = ['insrc-inputbar', 'insrc-outbox', 'insrc-attachments', 'insrc-runpop', 'insrc-effortpop'];
 
 test('the webview shows the notice and disables chat-changing controls while read-only and restores them', () => {
   const v = runShell({ attach: true, queue: true });
   const prop = (id: string, name: string): unknown => (v.el(id) as unknown as Record<string, unknown>)[name];
   const card = { role: 'assistant', text: 'an answer', at: 't' };
 
+  // A popup left open when the chat turns read-only is closed.
+  const popup = (id: string): { contains(c: string): boolean; add(c: string): void } =>
+    (v.el(id) as unknown as { classList: { contains(c: string): boolean; add(c: string): void } }).classList;
+  popup('insrc-effortpop').add('open');
   v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, readOnly: OPEN_ELSEWHERE_NOTICE, transcript: [card] });
   assert.equal(v.el('insrc-readonly').textContent, OPEN_ELSEWHERE_NOTICE);
   assert.equal(prop('insrc-readonly', 'hidden'), false);
   for (const id of CONTROLS) assert.equal(prop(id, 'disabled'), true, id);
   for (const id of AREAS) assert.equal(prop(id, 'inert'), true, id);
+  assert.equal(popup('insrc-effortpop').contains('open'), false, 'the open popup was closed');
   // New chat, history, older rows and the transcript itself stay usable.
   for (const id of ['insrc-newchat', 'insrc-history', 'insrc-older', 'insrc-term']) {
     assert.ok(prop(id, 'disabled') !== true && prop(id, 'inert') !== true, id);

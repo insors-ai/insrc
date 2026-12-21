@@ -3218,7 +3218,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `function setReadOnly(reason){readOnly=!!reason;var el=function(id){return document.getElementById(id);};` +
       `var note=el('insrc-readonly');if(note){note.textContent=reason||'';note.hidden=!readOnly;}` +
       `['input','mode','runbtn','effortbtn','attach'].forEach(function(n){var c=el('insrc-'+n);if(c)c.disabled=readOnly;});` +
-      `['inputbar','outbox','attachments'].forEach(function(n){var c=el('insrc-'+n);if(c)c.inert=readOnly;});` +
+      `['inputbar','outbox','attachments','runpop','effortpop'].forEach(function(n){var c=el('insrc-'+n);if(c)c.inert=readOnly;});` +
+      // A model or effort popup opened before the chat became read-only is closed as well as locked.
+      `if(readOnly)closePops();` +
       `lockRows();}` +
       // Rows are redrawn by every restore, so a writable chat has nothing to unlock here. Agent cards are
       // locked whole (some options are not form controls). In a question panel the answering and recovery

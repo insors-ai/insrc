@@ -72,8 +72,34 @@ export async function discoverQaRuntimeLayout(provider: QaProducerIntent['provid
   if (!(await lstat(await realpath(stdlib))).isDirectory()) throw Error('Python standard library is unavailable');
   const artifacts: Record<string, QaRuntimeArtifact> = { launcher: file(launcher), executable: file(python),
     'interpreted-package': tree(root), 'python-stdlib': tree(stdlib) };
+  // Debian splits these two standard-library links out of /usr/lib/pythonX.Y.
+  // Admit only their known distribution locations as individual measured files;
+  // never widen the closure to /etc, /usr/lib or an arbitrary link target.
+  const prefix = dirname(home), multiarch = process.arch === 'x64' ? 'x86_64-linux-gnu' : process.arch === 'arm64' ? 'aarch64-linux-gnu' : undefined;
+  const optionalLink = async (path: string): Promise<string | undefined> => {
+    let stat;
+    try { stat = await lstat(path); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw error; }
+    // An existing dangling link fails realpath; it is not an absent optional file.
+    return stat.isSymbolicLink() ? await realpath(path) : undefined;
+  };
+  const site = await optionalLink(join(stdlib, 'sitecustomize.py'));
+  if (site && dirname(site) !== await realpath(stdlib)) {
+    const expected = join(dirname(prefix), 'etc', 'python' + version, 'sitecustomize.py');
+    if (basename(prefix) !== 'usr' || site !== expected) throw Error('Unsupported Python site customization');
+    artifacts['python-sitecustomize'] = file(site);
+  }
+  if (multiarch) {
+    const library = await optionalLink(join(stdlib, 'config-' + version + '-' + multiarch, 'libpython' + version + '.so'));
+    if (library) {
+      const directory = await realpath(join(prefix, 'lib', multiarch));
+      if (dirname(library) !== directory || !new RegExp('^libpython' + version.replaceAll('.', '\\.') + '\\.so\\.[0-9]+(?:\\.[0-9]+)*$').test(basename(library))) throw Error('Unsupported Python shared library');
+      artifacts['python-shared-library'] = file(library);
+    }
+  }
   // Interpreter support shipped outside its stdlib directory on Linux distros.
   const support = join(dirname(home), 'share', 'python' + version);
-  try { if ((await lstat(support)).isDirectory()) artifacts['python-support'] = tree(support); } catch { /* optional distribution support */ }
+  try { if ((await lstat(support)).isDirectory()) artifacts['python-support'] = tree(support); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   return { binaryPath, artifacts, commandArtifact: 'executable', argsPrefix: [binaryPath] };
 }

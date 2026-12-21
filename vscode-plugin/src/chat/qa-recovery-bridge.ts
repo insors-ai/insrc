@@ -167,9 +167,12 @@ export function createQaRecoveryBridge(deps: {
       try {
         return (store.snapshot(Date.now()).qaGates ?? []).some(gate => {
           const control = store.qaControls?.read(gate.sessionId);
-          if (control && store.qaControls?.owns(control.token) && !['settled','failed'].includes(control.phase)) return true;
-          const lease = store.lease(gate.sessionId);
-          return lease?.windowKey === owner.windowKey && lease.pid === owner.pid && lease.pidStartedAt === owner.pidStartedAt;
+          // A failed producer can deliberately retain its ordinary lease and
+          // attention barrier for explicit recovery. That is persisted state,
+          // not accepted recovery work to poll forever after host disposal.
+          // Actual accepted work is retained by flights or its unfinished control;
+          // native outcome actors are tracked separately by the dispatcher.
+          return !!control && store.qaControls?.owns(control.token) === true && !['settled','failed'].includes(control.phase);
         });
       } catch { return false; } // No store access is possible; never releases a persisted lease.
     },

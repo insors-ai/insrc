@@ -1,0 +1,12 @@
+{
+  "completedAt": 1797878556.7195454,
+  "authorizedBy": "user go ahead after T17-RUNTIME-BLOCKERS.md proposal",
+  "mutations": 9273,
+  "independentReplacements": 6123,
+  "allBytesVerifiedUnchanged": true,
+  "authOrMcpConfigurationChanged": false,
+  "recoveryRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t17-runtime-hardening-46muqt9o",
+  "inventory": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T17-RUNTIME-PERMISSIONS.json.gz",
+  "recoveryManifestSha256": "4bb7b7d5c73328952d20edca4d747414c1493615ee6e9dc4a8f7311a4a7b84fd",
+  "operationsSha256": "3173014438209c31db7a337f0ecc237855961fbc63ae169fb3350e84f0b30b87"
+}

@@ -1,0 +1,206 @@
+{
+  "status": "blocked-awaiting-vibe-setup",
+  "task": "04c4bdff636fc8b9/s1/t17",
+  "canonicalRun": "9f8f822e-ff63-4574-af94-8f130bd59f15",
+  "overallRunComplete": false,
+  "claudeAndCodexPassedBeforeLaterProductFix": true,
+  "laterProductChange": "qa-recovery-bridge idle polling fix requires fresh qualification; no final installed release qualification claimed",
+  "vibeError": "Missing MISTRAL_API_KEY environment variable for mistral provider",
+  "vibeConfigurationObservation": {
+    "active_model": "zai-glm-5-3",
+    "explicitlyConfiguredModels": [
+      "mistral-large-4"
+    ],
+    "apiKeyValuesReadOrCopied": false,
+    "authOrProviderConfigurationChanged": false
+  },
+  "vibeOwnedClosure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 1,
+    "adopted": [
+      {
+        "pid": 8,
+        "exitCode": -15
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "records": [
+    {
+      "provider": "claude",
+      "case": "cancelled",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "8d9e820ec13f83a3bdd5c3cf575879b3841c683009d51fee3ec9922b0e32623e",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-815d63c7-8a7a-4d50-9acf-78ac2b2991d3/cancelled.json.gz",
+      "finishedAt": "2026-12-21T18:47:59.947Z"
+    },
+    {
+      "provider": "claude",
+      "case": "rejected",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "c58e3761e5eed4f0d887ed0f0f3cfb5527b8b41d9a189eb31f2020c6f7f57867",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-815d63c7-8a7a-4d50-9acf-78ac2b2991d3/rejected.json.gz",
+      "finishedAt": "2026-12-21T18:47:32.632Z"
+    },
+    {
+      "provider": "claude",
+      "case": "submitted",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "3e7ac67b9a20f14180e92c70eee71cfb55bd74a3998438b9e4501371475d77e1",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-815d63c7-8a7a-4d50-9acf-78ac2b2991d3/submitted.json.gz",
+      "finishedAt": "2026-12-21T18:47:03.738Z"
+    },
+    {
+      "provider": "claude",
+      "case": "cancel-request",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 3,
+      "sha256": "7e27416bf7ebbe1432cbbd9e134b576ccf33031ccb859f54ab075452bd0ecf75",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/cancel-request.json.gz",
+      "finishedAt": "2026-12-21T18:49:24.779Z"
+    },
+    {
+      "provider": "claude",
+      "case": "independent-permission",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 1,
+      "sha256": "b12b24f042eb32c76dde6fb02873c72aa22b22785f618b5d4f012c12cf89cbd1",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/independent-permission.json.gz",
+      "finishedAt": "2026-12-21T18:49:34.908Z"
+    },
+    {
+      "provider": "claude",
+      "case": "restart-session",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "de4e599d1b2168cfb4e3166dbac9c85a1331db9d698dc75a0674645e8389b445",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/restart-session.json.gz",
+      "finishedAt": "2026-12-21T18:49:06.406Z"
+    },
+    {
+      "provider": "claude",
+      "case": "retry-delivery",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 4,
+      "sha256": "5772c8a2b223e570017666be59e25d80024dca0ac9e2e745250081c7c6dae11b",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/retry-delivery.json.gz",
+      "finishedAt": "2026-12-21T18:48:22.642Z"
+    },
+    {
+      "provider": "claude",
+      "case": "skip-delivery",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 3,
+      "sha256": "a33980c0ee6322a64e3961b83e3e48ad3c7c40d0d0756d82e2b972bc911953ee",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/skip-delivery.json.gz",
+      "finishedAt": "2026-12-21T18:48:39.228Z"
+    },
+    {
+      "provider": "codex",
+      "case": "cancelled",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "d5a03195112e8b53095fca00acfb26792635c6e630340ad66827168411d72a16",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-9cecf9bf-c3bc-4c0a-9a84-e5dd2c54fa2d/cancelled.json.gz",
+      "finishedAt": "2026-12-21T18:52:32.375Z"
+    },
+    {
+      "provider": "codex",
+      "case": "rejected",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "0594e4258953cf848f71417e4552265c0b4ba73acbeb072ec884238f6b0d4fc2",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-9cecf9bf-c3bc-4c0a-9a84-e5dd2c54fa2d/rejected.json.gz",
+      "finishedAt": "2026-12-21T18:51:35.844Z"
+    },
+    {
+      "provider": "codex",
+      "case": "submitted",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "0a02e2fa105f591eb305dd1129d7d6ab95fb73333b773d9c04b099f256f7b3d1",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-9cecf9bf-c3bc-4c0a-9a84-e5dd2c54fa2d/submitted.json.gz",
+      "finishedAt": "2026-12-21T18:50:36.839Z"
+    },
+    {
+      "provider": "codex",
+      "case": "cancel-request",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 3,
+      "sha256": "ec40366acc503e0883add1e12ac4025ff1095b95eebea64ed159110ca439eb3f",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/cancel-request.json.gz",
+      "finishedAt": "2026-12-21T18:55:01.440Z"
+    },
+    {
+      "provider": "codex",
+      "case": "independent-permission",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 1,
+      "sha256": "ef059d9a2795eeec0e4b3a3dd24d0be8712846357d1923ceefbbbb352c3e2755",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/independent-permission.json.gz",
+      "finishedAt": "2026-12-21T18:55:16.377Z"
+    },
+    {
+      "provider": "codex",
+      "case": "restart-session",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 5,
+      "sha256": "679b888b8ee746e15dea9cf9dce6fa25d3a3b6235a0efb31a9fdad1fb3f923fc",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/restart-session.json.gz",
+      "finishedAt": "2026-12-21T18:54:23.259Z"
+    },
+    {
+      "provider": "codex",
+      "case": "retry-delivery",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 4,
+      "sha256": "ae3734722ccc4dfee10b1695d376dbf4d32cd16d473d5106f7e0522269503ffa",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/retry-delivery.json.gz",
+      "finishedAt": "2026-12-21T18:53:10.051Z"
+    },
+    {
+      "provider": "codex",
+      "case": "skip-delivery",
+      "status": "complete",
+      "blockedReason": null,
+      "calls": 3,
+      "sha256": "aef055d908f21a1423f16472c3a8b59366b23397637bc92dd2d9d1603a06e5f3",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/skip-delivery.json.gz",
+      "finishedAt": "2026-12-21T18:53:38.592Z"
+    },
+    {
+      "provider": "vibe",
+      "case": "submitted",
+      "status": "blocked",
+      "blockedReason": "provider-failed",
+      "calls": 1,
+      "sha256": "62b5cd6e6ebd6ea3bcf2f559c8dcb83b748f2e61d2ca89130de00c50e0b5b6ba",
+      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/vibe/run-5577d171-ee03-4d7c-b55f-30025f020738/submitted.json.gz",
+      "finishedAt": "2026-12-21T18:55:40.104Z"
+    }
+  ],
+  "regressions": {
+    "runtimeLayoutPreparationPolicy": "94738ae2-7538-4096-bea3-1291849f51b8 (6/6 passed)",
+    "nativeDisposal": "d46a2a9e-be62-41e9-b80b-535262ae2716 (4 disposal cases passed; initial idle regression failed due to fixture missing runConfig)",
+    "idleRecoveryFinal": "7cb7e559-2c3d-4f4d-b387-3739a985264a (1/1 passed, real native namespace and ECHILD)",
+    "extensionTypecheck": "passed after recovery bridge change"
+  }
+}

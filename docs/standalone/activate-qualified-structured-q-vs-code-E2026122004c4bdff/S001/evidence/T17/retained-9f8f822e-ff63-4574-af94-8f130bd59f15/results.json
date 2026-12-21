@@ -1,0 +1,86 @@
+{
+  "runId": "9f8f822e-ff63-4574-af94-8f130bd59f15",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/chat/__tests__/qa-rollout-claude-native.test.ts",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-codex-native.test.ts",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-vibe-native.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "1",
+  "results": [
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-rollout-claude-native.test.ts",
+      "childId": "2f201799-6887-486e-84a1-79878a7a979c",
+      "log": ".insrc/tmp/test-harness/runs/9f8f822e-ff63-4574-af94-8f130bd59f15/0-vscode-plugin_src_chat___tests___qa-rollout-claude-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/9f8f822e-ff63-4574-af94-8f130bd59f15/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-rollout-codex-native.test.ts",
+      "childId": "274ccd85-9c09-4e55-a97f-bfa2c0052bd1",
+      "log": ".insrc/tmp/test-harness/runs/9f8f822e-ff63-4574-af94-8f130bd59f15/1-vscode-plugin_src_chat___tests___qa-rollout-codex-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/9f8f822e-ff63-4574-af94-8f130bd59f15/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-rollout-vibe-native.test.ts",
+      "childId": "78ba28e9-78df-4a0b-9497-b76dc09f9e9f",
+      "log": ".insrc/tmp/test-harness/runs/9f8f822e-ff63-4574-af94-8f130bd59f15/2-vscode-plugin_src_chat___tests___qa-rollout-vibe-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/9f8f822e-ff63-4574-af94-8f130bd59f15/child-results.jsonl",
+      "code": null,
+      "signal": null,
+      "interrupted": true,
+      "coverageIncomplete": true,
+      "coverage": {
+        "status": "unavailable",
+        "counts": {}
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/9f8f822e-ff63-4574-af94-8f130bd59f15/cleanup.json",
+  "incomplete": true,
+  "error": {
+    "code": "harness-interrupted",
+    "message": "Interrupted/deadline: validation is incomplete."
+  }
+}

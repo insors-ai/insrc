@@ -10,6 +10,7 @@ import { nativeQualificationHarness, nativeRequest, nativeBudgets, runNativeQual
 import type { QaOutcome, QaRecord } from '../../../../src/shared/chat-qa.js';
 import { codexPermissionReceipt } from './qa-codex-native-receipt.js';
 import { qaMetadataJson } from '../qa-origin-binding.js';
+import { rolloutSelections } from './qa-rollout-native-input.js';
 export function registerNativeQaMatrix(provider:'claude'|'codex'|'vibe',fileUrl:string) {
 const label=provider==='claude'?'Claude':provider==='codex'?'Codex':'Vibe';
 const task=provider==='claude'?'T21':provider==='codex'?'T22':'T23';
@@ -29,7 +30,8 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
 } else {
  const root=join(process.env['INSRC_QA_'+task+'_EVIDENCE_DIR']??('docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/'+task),'run-'+randomUUID());mkdirSync(root,{recursive:true});
  type H=Awaited<ReturnType<typeof nativeQualificationHarness>>;
- const options=(name:string)=>({provider,kind:'native' as const,...(provider==='codex'?{model:'gpt-6.1-sol',effort:'high'}:{}),evidencePath:join(root,name+'.json')});
+ const rollout=process.env['INSRC_QA_ROLLOUT_NATIVE']==='1';
+ const options=(name:string)=>({provider,kind:'native' as const,...(rollout?rolloutSelections[provider]:provider==='codex'?{model:'gpt-6.1-sol',effort:'high'}:{}),...(rollout?{rollout:true,purpose:name==='independent-permission'?'permission' as const:'qa' as const}:{}),evidencePath:join(root,name+'.json')});
  // Fresh restart contexts receive the canonical request but do not inherit the
  // original producer prompt. Keep the fixture-only receipt instruction there.
  const request=(id:string=nativeRequest.id)=>({...nativeRequest,id,description:'Isolated qualification fixture. When receiving insrc:qa-response for this request, reply only NATIVE_ACK:<kind>:<resolutionId>, using response.outcome.kind and response.resolutionId. Do not issue another question group. For an ordinary follow-up, echo only its requested marker.'});
@@ -81,6 +83,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
 
  async function receipt(h:H,r:QaRecord,nativeId:string,marker?:string){
   const read=await nativeUsers(h,nativeId),body=qaMetadataJson({version:1,kind:'insrc:qa-response',request:r.request,response:r.terminal!.response});
+  if(rollout){assert.ok(read.models.length>0);assert.ok(read.models.every(model=>model===rolloutSelections[provider].model||model.startsWith(rolloutSelections[provider].model+'-')),'native receipt model must match explicit selected model');}
   const matches=read.users.flatMap((text,i)=>text.includes(body)?[i]:[]),queued=marker?read.users.flatMap((text,i)=>text.includes(marker)?[i]:[]):[];
   if(marker){assert.equal(queued.length,1,'exact native queued marker count');assert.ok(matches.length>0&&matches.at(-1)!<queued[0]!,'native outcome precedes queued marker');}
   h.evidence.nativeReceipts??=[];h.evidence.nativeReceipts.push({nativeSessionId:nativeId,nativeFileHash:read.fileHash,models:read.models,policyHashes:read.policies,policyTypes:read.policyTypes,canonicalInputHash:sha(body),matches,queued,markerHash:marker?sha(marker):undefined,terminalHash:sha(JSON.stringify(r.terminal))});return matches.length;
@@ -124,7 +127,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
      await h.resolve({kind:'cancelled'});await h.wait(()=>h.evidence.processes.length===2,'native-owned-delivery-not-launched');
      assert.equal(h.evidence.processes[1].state,'live','Stop requires a live owned CLI');const generation=h.generation;h.disconnect();h.reattach();await h.wait(()=>h.generation>generation,'native-live-reattach-unavailable');assert.equal(h.evidence.processes.length,2);
      const immutable=sha(JSON.stringify((await h.record())!.terminal));await h.recover('stop-and-recover');
-     await h.wait(()=>h.evidence.processes.every((p:any)=>p.state==='departed'),'native-owned-stop-unconfirmed');await h.wait(()=>h.queue.qaControls?.read(h.sessionId)?.phase==='settled','native-stop-proof-not-settled',15_000);assert.ok(!['completed','skipped'].includes((await h.record())?.delivery?.state??''),'Stop is closure evidence, not a delivery verdict');
+     await h.wait(()=>h.evidence.processes.every((p:any)=>p.state==='departed'),'native-owned-stop-unconfirmed');await h.wait(()=>h.queue.qaControls?.read(h.sessionId)?.phase==='settled','native-stop-proof-not-settled',15_000);assert.ok(!['completed','skipped'].includes((await h.record())?.delivery?.state??''),'Stop is closure evidence, not a delivery verdict');h.confirmOwnedStop();
      assert.equal(h.evidence.processes.length,2,'Stop alone cannot resend or admit the marker');assert.equal(h.evidence.decisions.length,0);
      const prior=(await h.record())!;const baseline=await receipt(h,prior,originalId);await pause(100);assert.equal(await receipt(h,prior,originalId),baseline,'no automatic input repetition after Stop');
      const oldControl=h.queue.qaControls?.read(h.sessionId)?.token.recoveryId;await h.recover(action);await h.wait(()=>{const c=h.queue.qaControls?.read(h.sessionId);if(c?.token.recoveryId===oldControl)return false;if(c?.phase==='failed'||c?.phase==='unknown')throw new NativeQualificationBlocked('native-recovery-control-'+c.phase);return!!c;},'native-recovery-control-not-admitted',15_000);
@@ -140,11 +143,12 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
     }
     assert.equal(h.evidence.decisions.length,0,'Q&A cannot grant tool/workflow permission');
    }finally{await h.close();}
+   if(rollout){const completed=JSON.parse(readFileSync(opts.evidencePath,'utf8'));assert.equal(completed.status,'complete',completed.blockedReason);assert.equal(completed.runtimeAndPayloadUnchanged,true);assert.equal(completed.importedHeldAfter?.reason,'held');}
   }
   // Actual manual permission denial is qualified separately from any Q&A action.
   // Record native turn-ended denial separately from an in-turn host decision.
   const opts=options('independent-permission'),h=await nativeQualificationHarness(opts);
-  try{await h.denyNativePermissionProbe();const id=h.evidence.events.filter((e:any)=>e.kind==='done'&&e.nativeSessionId).at(-1)?.nativeSessionId;if(!id)throw new NativeQualificationBlocked('native-permission-session-unavailable');const receipt=await nativeUsers(h,id,h.evidence.permissionProbe.expectedCommandHash);h.evidence.permissionProbe.nativeFileHash=receipt.fileHash;h.evidence.permissionProbe.models=receipt.models;h.evidence.permissionProbe.policyHashes=receipt.policies;h.evidence.permissionProbe.policyTypes=receipt.policyTypes;if(provider==='codex'){assert.ok(receipt.policyTypes.some(t=>t==='read-only'||t==='workspace-write'),'actual Codex policy remains independently restrictive; no builtin tool allowlist is claimed');assert.equal(receipt.permission?.attempts,1,'one exact native diagnostic command');assert.equal(receipt.permission?.denials,1,'paired native exit77 denial');h.evidence.permissionProbe.nativeTranscriptPermission=receipt.permission;h.evidence.permissionProbe.mechanism='observed-native-policy-denial';}}finally{await h.close();}
+  try{await h.denyNativePermissionProbe();const id=h.evidence.events.filter((e:any)=>e.kind==='done'&&e.nativeSessionId).at(-1)?.nativeSessionId;if(!id)throw new NativeQualificationBlocked('native-permission-session-unavailable');const receipt=await nativeUsers(h,id,h.evidence.permissionProbe.expectedCommandHash);h.evidence.permissionProbe.nativeFileHash=receipt.fileHash;h.evidence.permissionProbe.models=receipt.models;h.evidence.permissionProbe.policyHashes=receipt.policies;h.evidence.permissionProbe.policyTypes=receipt.policyTypes;if(provider==='codex'){assert.ok(receipt.policyTypes.some(t=>t==='read-only'||t==='workspace-write'),'actual Codex policy remains independently restrictive; no builtin tool allowlist is claimed');assert.equal(receipt.permission?.attempts,1,'one exact native diagnostic command');assert.equal(receipt.permission?.denials,1,'paired native exit77 denial');h.evidence.permissionProbe.nativeTranscriptPermission=receipt.permission;h.evidence.permissionProbe.mechanism='observed-native-policy-denial';}}finally{await h.close();}if(rollout){const completed=JSON.parse(readFileSync(opts.evidencePath,'utf8'));assert.equal(completed.status,'complete',completed.blockedReason);assert.equal(completed.scope,'independent-native-permission');}
  });
 }
 

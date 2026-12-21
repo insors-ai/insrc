@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "canonicalRun": "730dd5ba-0f3c-4977-b486-b9cc7bcd0f73",
+  "fixturesOnly": true,
+  "realUserMigration": false,
+  "hardwarePowerLoss": false,
+  "retention": "Private source/archive/stage and actor receipts retained until explicit disposition after recovery; no automatic cleanup.",
+  "manifests": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/preservation-matrix-KOD0j4/matrix.json",
+      "bytes": 166688,
+      "sha256": "c23c327bfd73b0747c020393dd81ca8c30ec43ed145cc13d7ee3384c59d739e4",
+      "cases": 166,
+      "complete": true
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/preservation-cold-BQ8fbi/matrix.json",
+      "bytes": 6984,
+      "sha256": "747559dd993fa61daaa86eb4281cbc3fea1836e6f6bc5b960a21901231ebb9f1",
+      "cases": 7,
+      "complete": true
+    }
+  ]
+}

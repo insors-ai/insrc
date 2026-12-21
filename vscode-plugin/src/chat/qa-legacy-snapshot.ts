@@ -75,6 +75,7 @@ export function assertQaLegacySnapshotUnambiguous(snapshot: QaLegacySnapshot): v
 
 export async function captureQaLegacySnapshot(scope: QaGenerationScope, migrationId: string, options: {
   readonly sourceScopes?: readonly QaGenerationScope[] | undefined;
+  readonly fileCheckpoint?: import('./qa-migration-files.js').QaMigrationIoCheckpoint | undefined;
   /** Observational/fault seam. Source drift is rechecked after every callback. */
   readonly checkpoint?: ((event: 'copied-file' | 'before-final-verification') => void) | undefined;
 } = {}): Promise<QaLegacySnapshot> {
@@ -85,7 +86,7 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
   const identities = sources.map(s => readQaGenerationScope(s));
   if (!identities.some(n => n.insrcHome === primary.insrcHome && n.workspaceRoot === primary.workspaceRoot && n.globalStorageRoot === primary.globalStorageRoot)) throw new QaLegacySnapshotRefused('primary-source-missing', '');
   const archive = join(primary.insrcHome, 'chat-migrations', primary.repoKey, migrationId, 'snapshots', randomUUID());
-  const fs = new QaNativeFiles(), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
+  const fs = new QaNativeFiles(undefined, options.fileCheckpoint), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
   const sessions = new Map<string, Set<string>>(), queueSessions: Array<{ id: string; roots: Set<string> }> = [], refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
   const outputRefs: Array<{ source: string; roots: string[]; session: string; generation: number; offset: number; turn: string }> = [];
   const addRoot = (path: string, kind: string, repo: string, disposition: Root['disposition']) => {
@@ -160,15 +161,24 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
     try {
       const before = fstatSync(source, { bigint: true });
       if (!before.isFile() || before.uid !== BigInt(process.getuid!()) || before.nlink !== 1n || before.size > BigInt(Number.MAX_SAFE_INTEGER)) throw Error('source-owner-or-type');
-      if (stored !== original) dest = openSync(fs.path(stored), constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_WRONLY, 0o600);
+      if (stored !== original) {
+        dest = openSync(fs.path(stored), constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_WRONLY, 0o600);
+        fs.observe({ operation: 'copy', source: original, path: stored, point: 'created', bytes: 0 });
+      }
       const h = createHash('sha256'), bytes = Buffer.alloc(256 * 1024); let offset = 0;
       for (;;) {
         const count = readSync(source, bytes, 0, bytes.length, offset); if (!count) break;
-        h.update(bytes.subarray(0, count)); let at = 0; if (dest !== undefined) while (at < count) at += writeSync(dest, bytes, at, count - at); offset += count;
+        h.update(bytes.subarray(0, count)); let at = 0;
+        if (dest !== undefined) while (at < count) { const n = writeSync(dest, bytes, at, count - at); if (n <= 0) throw Error('snapshot-copy-stalled'); at += n; }
+        offset += count;
+        if (dest !== undefined && BigInt(offset) < before.size) fs.observe({ operation: 'copy', source: original, path: stored, point: 'partial', bytes: offset });
       }
+      if (dest !== undefined) fs.observe({ operation: 'copy', source: original, path: stored, point: 'written', bytes: offset });
       const after = fstatSync(source, { bigint: true }), named = lstatSync(fs.path(original), { bigint: true });
       if (!same(before, after) || !same(after, named) || BigInt(offset) !== before.size) throw Error('source-drift');
-      if (dest !== undefined) fsyncSync(dest); fsyncSync(fs.directory(dirname(stored)));
+      if (dest !== undefined) { fsyncSync(dest); fs.observe({ operation: 'copy', source: original, path: stored, point: 'file-synced', bytes: offset }); }
+      fsyncSync(fs.directory(dirname(stored)));
+      if (dest !== undefined) fs.observe({ operation: 'copy', source: original, path: stored, point: 'directory-synced', bytes: offset });
       files.push({ original, stored, root, relative, stat: after, bytes: offset, sha256: h.digest('hex') });
       options.checkpoint?.('copied-file'); fs.check();
     } finally { if (dest !== undefined) closeSync(dest); closeSync(source); }
@@ -207,9 +217,11 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
         const schemaVersion = Number(db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value']);
         if (![3,4].includes(schemaVersion) || !Number.isSafeInteger(dataVersion)) throw Error('queue-version');
         const before = qaLegacyLogicalDigest(db), backup = join(archive, 'roots', root.id, 'snapshot.sqlite');
+        fs.observe({ operation: 'backup', source: queue, path: backup, point: 'before' });
         db.prepare('VACUUM INTO ?').run(fs.path(backup));
-        const backupFd = openSync(fs.path(backup), constants.O_RDONLY | constants.O_NOFOLLOW); try { fchmodSync(backupFd, 0o600); fsyncSync(backupFd); } finally { closeSync(backupFd); }
-        fsyncSync(fs.directory(dirname(backup)));
+        fs.observe({ operation: 'backup', source: queue, path: backup, point: 'written' });
+        const backupFd = openSync(fs.path(backup), constants.O_RDONLY | constants.O_NOFOLLOW); try { fchmodSync(backupFd, 0o600); fsyncSync(backupFd); fs.observe({ operation: 'backup', source: queue, path: backup, point: 'file-synced' }); } finally { closeSync(backupFd); }
+        fsyncSync(fs.directory(dirname(backup))); fs.observe({ operation: 'backup', source: queue, path: backup, point: 'directory-synced' });
         const saved = new Database(fs.path(backup), { readOnly: true });
         try {
           const integrity = saved.prepare('PRAGMA integrity_check').all();

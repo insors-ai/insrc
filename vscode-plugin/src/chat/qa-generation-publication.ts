@@ -32,7 +32,7 @@ const hash=(v:string|Uint8Array)=>createHash('sha256').update(v).digest('hex');
 const quote=(s:string)=>'"'+s.replaceAll('"','""')+'"';
 const norm=(s:string)=>s.trim().replace(/\s+/g,' ');
 const fail=(reason:string):never=>{throw Error('Chat generation publication refused: '+reason);};
-export type QaPublicationBoundary='stage-synced'|'before-retirement'|'source-retired'|'journal-synced'|'pointer-published'|'destination-published';
+export type QaPublicationBoundary='stage-synced'|'before-retirement'|'source-transaction-ready'|'source-committed'|'source-retired'|'journal-synced'|'pointer-published'|'before-destination-commit'|'destination-committed'|'destination-published';
 export interface QaPublishedGeneration { readonly kind:'native-published-chat-generation'; readonly stage:QaStagedGeneration; readonly journalHash:string }
 const publications=new WeakSet<QaPublishedGeneration>();
 export function readQaPublishedGeneration(token:QaPublishedGeneration):QaPublishedGeneration {if(!publications.has(token))return fail('publication-identity');return token;}
@@ -42,6 +42,7 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
   sourceScopes?:readonly QaGenerationScope[];
   admission?:QaHostAdmission;
   ioCheckpoint?:((event:QaAtomicFileEvent)=>void);
+  fileCheckpoint?: import('./qa-migration-files.js').QaMigrationIoCheckpoint;
   checkpoint?:((boundary:QaPublicationBoundary)=>void);
 }={}):Promise<QaPublishedGeneration>{
   readQaStagedGeneration(stage);readQaCapturedSnapshot(snapshot);assertQaLegacySnapshotUnambiguous(snapshot);
@@ -50,7 +51,7 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
   const sourcePath=queuePathOf(identity.insrcHome,identity.repoKey),source=snapshot.queues.find(q=>q.source===sourcePath);
   if(!source)return fail('source-ownership');
   const admission=options.admission??acquireQaHostAdmission(identity.insrcHome);if(!admission)return fail('maintenance-busy');assertQaNativeHostAdmission(admission,identity.insrcHome);
-  const files=new QaNativeFiles(options.ioCheckpoint);let targetAdmission:QaHostAdmission|undefined;
+  const files=new QaNativeFiles(options.ioCheckpoint,options.fileCheckpoint);let targetAdmission:QaHostAdmission|undefined;
   const pin=(path:string)=>{const stat=lstatSync(files.path(path),{bigint:true});if(!stat.isFile()||stat.nlink!==1n||!process.getuid||stat.uid!==BigInt(process.getuid()))return fail('native-queue-file');return stat;};
   let sourcePin:ReturnType<typeof pin>|undefined,targetPin:ReturnType<typeof pin>|undefined;
   const pinned=()=>{sourceQueues?.assertPinned();for(const [path,before] of [[sourcePath,sourcePin],[paths.queuePath,targetPin]] as const){const after=pin(path);if(!before||after.dev!==before.dev||after.ino!==before.ino)return fail('queue-file-changed');}};
@@ -100,7 +101,7 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
     try{
       sourceQueues.begin();sourceQueues.assertUnchanged();assertQaSourceFiles(snapshot,to,files);
       const retired=retireQaLegacySource(from,scope,generationId,stageHash,source.logicalHash,admission,stage.migrationId);
-      sourceQueues.commitPrimary();syncQaMigrationQueue(sourcePath,from,files);sourceQueues.assertUnchanged(retired);
+      checkpoint('source-transaction-ready');sourceQueues.commitPrimary();checkpoint('source-committed');syncQaMigrationQueue(sourcePath,from,files);sourceQueues.assertUnchanged(retired);
       if(readQaSourceRetirement(from)?.receipt!==retired)return fail('retirement-readback');
       const retiredJournal={...journal,stage:'source-retired' as const,retirementReceipt:hash(retired)};
       writeJournal('journal.retired.json',retiredJournal);checkpoint('source-retired');
@@ -115,7 +116,7 @@ export async function publishQaGeneration(stage:QaStagedGeneration,snapshot:QaLe
       const pointer=JSON.stringify({version:1,repoKey:identity.repoKey,migrationId:stage.migrationId,generationId,journalHash});
       files.writeAtomic(paths.activePointer,Buffer.from(pointer));checkpoint('pointer-published');
       to.exec('BEGIN IMMEDIATE');
-      try{to.prepare("UPDATE meta SET value='published' WHERE key='qa_migration_stage'").run();for(const row of to.prepare("SELECT name FROM sqlite_schema WHERE type='trigger' AND name GLOB 'qa_stage_*'").all())to.exec('DROP TRIGGER '+quote(String(row['name'])));to.exec('COMMIT');}catch(e){if(to.isTransaction)to.exec('ROLLBACK');throw e;}
+      try{to.prepare("UPDATE meta SET value='published' WHERE key='qa_migration_stage'").run();for(const row of to.prepare("SELECT name FROM sqlite_schema WHERE type='trigger' AND name GLOB 'qa_stage_*'").all())to.exec('DROP TRIGGER '+quote(String(row['name'])));checkpoint('before-destination-commit');to.exec('COMMIT');checkpoint('destination-committed');}catch(e){if(to.isTransaction)to.exec('ROLLBACK');throw e;}
       syncQaMigrationQueue(paths.queuePath,to,files);checkpoint('destination-published');
       const token:QaPublishedGeneration=Object.freeze({kind:'native-published-chat-generation',stage,journalHash});publications.add(token);return token;
     }catch(e){sourceQueues.rollback();throw e;}

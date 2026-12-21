@@ -16,14 +16,16 @@ export function registerQaGenerationStagingWriter(db: SqliteDatabase, token: QaC
   if (!db.function) throw new QaGenerationRefused();
   db.function('insrc_generation_staging_writer', () => { readQaCreatedGeneration(token); return 1; });
 }
-export function createQaGenerationDirectory(scope: QaGenerationScope, id: string): QaCreatedGeneration {
-  const paths = qaGenerationPaths(scope, id), fs = new QaNativeFiles();
+export function createQaGenerationDirectory(scope: QaGenerationScope, id: string,
+  options: { readonly fileCheckpoint?: import('./qa-migration-files.js').QaMigrationIoCheckpoint | undefined } = {}): QaCreatedGeneration {
+  const paths = qaGenerationPaths(scope, id), fs = new QaNativeFiles(undefined, options.fileCheckpoint);
   try {
     fs.directory(dirname(paths.chatHome), true);
     // EEXIST is a refusal, including abandoned/partial staging. Resume must
     // independently verify its durable journal, never pretend it was born now.
-    mkdirSync(fs.path(paths.chatHome), { mode: 0o700 });
-    fsyncSync(fs.directory(dirname(paths.chatHome)));
+    fs.observe({ operation: 'generation', path: paths.chatHome, point: 'before' });
+    mkdirSync(fs.path(paths.chatHome), { mode: 0o700 }); fs.observe({ operation: 'generation', path: paths.chatHome, point: 'created' });
+    fsyncSync(fs.directory(dirname(paths.chatHome))); fs.observe({ operation: 'generation', path: paths.chatHome, point: 'directory-synced' });
     const stat = fstatSync(fs.directory(paths.chatHome), { bigint: true });
     if (!process.getuid || stat.uid !== BigInt(process.getuid()) || stat.mode & 0o077n) throw new QaGenerationRefused();
     const token: QaCreatedGeneration = Object.freeze({ kind: 'native-created-chat-generation' });

@@ -50,8 +50,9 @@ async function database(stage: QaStagedGeneration, write: boolean): Promise<Data
 
 /** Only native staging calls this. A durable catalog is published after every
  * reference resolves and every destination blob has been hash-verified/fsynced. */
-export async function prepareQaAttachmentAliases(stage: QaStagedGeneration): Promise<QaAttachmentAliases> {
-  const db = await database(stage, true), fs = new QaNativeFiles(), { paths } = readQaCreatedGeneration(stage.generation);
+export async function prepareQaAttachmentAliases(stage: QaStagedGeneration,
+  options: { readonly fileCheckpoint?: import('./qa-migration-files.js').QaMigrationIoCheckpoint | undefined } = {}): Promise<QaAttachmentAliases> {
+  const db = await database(stage, true), fs = new QaNativeFiles(undefined, options.fileCheckpoint), { paths } = readQaCreatedGeneration(stage.generation);
   try {
     const raw = fs.read(join(paths.chatHome, 'migration', 'source-snapshot.json'), QA_MIGRATION_LIMITS.metadataBytes);
     const receipt = JSON.parse(String(db.prepare("SELECT value FROM meta WHERE key='qa_migration_staged_receipt'").get()?.['value'])) as Record<string, unknown>;

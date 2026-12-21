@@ -40,11 +40,13 @@ test(titles[0]!,async()=>{
         assert.equal(readQaSourceRetirement(source),undefined);assert.equal(existsSync(f.paths.activePointer),false);
         const journal=parseQaMigrationJournal(readFileSync(join(f.paths.chatHome,'migration','journal.staged.json'),'utf8'),f.scope);assert.equal(journal.stage,'staged');
       }
+      if(point==='source-transaction-ready')assert.equal(readQaSourceRetirement(source),undefined,'independent reader cannot see uncommitted retirement');
+      if(point==='source-committed')assert.ok(readQaSourceRetirement(source),'independent reader sees committed one-way retirement');
       if(point==='source-retired'||point==='journal-synced'){
         assert.ok(readQaSourceRetirement(source));assert.equal(existsSync(f.paths.activePointer),false);
       }
     }});
-    assert.deepEqual(order,['stage-synced','before-retirement','source-retired','journal-synced','pointer-published','destination-published']);
+    assert.deepEqual(order,['stage-synced','before-retirement','source-transaction-ready','source-committed','source-retired','journal-synced','pointer-published','before-destination-commit','destination-committed','destination-published']);
     const pointer=parseQaGenerationPointer(readFileSync(f.paths.activePointer,'utf8'),f.scope),rawJournal=readFileSync(join(f.paths.chatHome,'migration','journal.published.json'),'utf8');
     assert.equal(createHash('sha256').update(rawJournal).digest('hex'),pointer.journalHash);assert.equal(token.journalHash,pointer.journalHash);
     const journal=parseQaMigrationJournal(rawJournal,f.scope),retired=JSON.parse(readQaSourceRetirement(source)!.receipt);

@@ -37,11 +37,12 @@ export function readQaStagedGeneration(stage: QaStagedGeneration): QaStagedGener
   readQaCreatedGeneration(stage.generation); return stage;
 }
 
-export async function stageQaGeneration(scope: QaGenerationScope, generationId: string, captured: QaLegacySnapshot): Promise<QaStagedGeneration> {
+export async function stageQaGeneration(scope: QaGenerationScope, generationId: string, captured: QaLegacySnapshot,
+  options: { readonly fileCheckpoint?: import('./qa-migration-files.js').QaMigrationIoCheckpoint | undefined } = {}): Promise<QaStagedGeneration> {
   const snapshot = readQaCapturedSnapshot(captured), native = readQaGenerationScope(scope);
   const sourceQueue = snapshot.queues.find(q => q.source === queuePathOf(native.insrcHome, native.repoKey));
   if (!sourceQueue || !snapshot.archive.startsWith(join(native.insrcHome, 'chat-migrations', native.repoKey, snapshot.migrationId, 'snapshots') + '/')) throw Error('Snapshot belongs to another native scope');
-  const generation = createQaGenerationDirectory(scope, generationId), { paths } = readQaCreatedGeneration(generation), fs = new QaNativeFiles();
+  const generation = createQaGenerationDirectory(scope, generationId, options), { paths } = readQaCreatedGeneration(generation), fs = new QaNativeFiles(undefined, options.fileCheckpoint);
   const registration = createQaStorageRegistration({ insrcHome: native.insrcHome, workspaceRoot: native.workspaceRoot, globalStorageRoot: native.globalStorageRoot, generation });
   let db: DatabaseSync | undefined;
   try {
@@ -57,8 +58,10 @@ export async function stageQaGeneration(scope: QaGenerationScope, generationId: 
     const deps = { path: paths.queuePath, mode: 'session-leases' as const, pluginVersion: 'generation-stage', now: () => Date.now(), protectLegacyWriters: true, storageRegistration: registration, openDatabase: (path: string) => new Database(path) as unknown as SqliteDatabase };
     // These are genuine empty destination creation and existing native cutover.
     // The source and its old host/CLI receipts never enter either writer API.
-    createChatQueueStore(deps).close();
+    fs.observe({ operation: 'stage-queue', path: paths.queuePath, point: 'before' });
+    createChatQueueStore(deps).close(); fs.observe({ operation: 'stage-queue', path: paths.queuePath, point: 'created' });
     createChatQueueStore({ ...deps, qa: { authority: createQaColdStartAuthority({ queuePath: paths.queuePath }) } }).close();
+    fs.observe({ operation: 'stage-queue', path: paths.queuePath, point: 'cutover' });
     db = new Database(paths.queuePath);
     db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL');
     db.function('insrc_queue_v3_writer', () => 1); db.function('insrc_queue_v4_writer', () => 1);
@@ -73,6 +76,7 @@ export async function stageQaGeneration(scope: QaGenerationScope, generationId: 
     // this private function and cannot enter a staged generation even directly.
     for (const table of ['messages','presence','meta','session_leases','qa_gates','qa_continuations','qa_attempts','qa_controls','qa_transfers','qa_import_items','qa_import_holds','qa_import_queue']) for (const op of ['INSERT','UPDATE','DELETE']) db.exec(`CREATE TRIGGER qa_stage_${table}_${op.toLowerCase()} BEFORE ${op} ON ${table} BEGIN SELECT insrc_generation_staging_writer(); END`);
     db.exec('COMMIT');
+    fs.observe({ operation: 'stage-queue', path: paths.queuePath, point: 'guards-committed' });
     const items: QaMigrationItem[] = [], seen = new Set<string>();
     for await (const chunk of readQaMigrationManifest(snapshot.manifest, async c => new TextDecoder('utf-8', { fatal: true }).decode(fs.read(join(snapshot.archive, c.name), QA_MIGRATION_LIMITS.chunkBytes)))) {
       for (const item of chunk) {
@@ -81,6 +85,7 @@ export async function stageQaGeneration(scope: QaGenerationScope, generationId: 
         const copied = fs.copyExclusive(from, retained);
         if (copied.hash !== item.sha256 || copied.bytes !== item.bytes) throw Error('Snapshot item changed');
         db.prepare('INSERT INTO qa_import_items VALUES(?,?,?,?,?,?,NULL)').run(item.key, item.source, retained, item.sha256, item.bytes, 'read-only');
+        fs.observe({ operation: 'stage-queue', path: paths.queuePath, source: retained, point: 'item-recorded' });
         items.push(item);
       }
     }
@@ -158,9 +163,10 @@ export async function stageQaGeneration(scope: QaGenerationScope, generationId: 
     const ledgerHash = hash(JSON.stringify(db.prepare('SELECT * FROM qa_import_items ORDER BY key').all()));
     const recoveryItems = Number(db.prepare("SELECT COUNT(*) AS n FROM qa_import_items WHERE disposition='read-only'").get()?.['n']);
     db.prepare("INSERT INTO meta(key,value) VALUES('qa_migration_staged_receipt',?)").run(JSON.stringify({ migrationId: snapshot.migrationId, generationId, ledgerHash, items: items.length, queueRows, recoveryItems, sourceLogicalHash: sourceQueue.logicalHash, sourceSnapshotHash: provenance.hash, publicationReady: false, recoveryVisibility: 'unverified' }));
+    fs.observe({ operation: 'stage-queue', path: paths.queuePath, point: 'import-committed' });
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); db = undefined;
-    const fd = openSync(fs.path(paths.queuePath), constants.O_RDONLY | constants.O_NOFOLLOW); try { fsyncSync(fd); } finally { closeSync(fd); }
-    fsyncSync(fs.directory(dirname(paths.queuePath)));
+    const fd = openSync(fs.path(paths.queuePath), constants.O_RDONLY | constants.O_NOFOLLOW); try { fsyncSync(fd); fs.observe({ operation: 'stage-queue', path: paths.queuePath, point: 'file-synced' }); } finally { closeSync(fd); }
+    fsyncSync(fs.directory(dirname(paths.queuePath))); fs.observe({ operation: 'stage-queue', path: paths.queuePath, point: 'directory-synced' });
     const result: QaStagedGeneration = Object.freeze({ kind: 'unpublished-chat-generation', migrationId: snapshot.migrationId, generation, itemCount: items.length, queueRows, recoveryItems, ledgerHash, publicationReady: false, recoveryVisibility: 'unverified' });
     stages.add(result); return result;
   } finally { db?.close(); fs.close(); } // Every partial stage remains owned evidence.

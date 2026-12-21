@@ -9,8 +9,20 @@ const same = (a: BigIntStats, b: BigIntStats) => a.dev === b.dev && a.ino === b.
  * and source-installation pattern, without coupling to those lifecycle stores. */
 export type QaAtomicFilePoint = 'temp-created' | 'temp-partial' | 'temp-synced' | 'linked' | 'temp-unlinked' | 'directory-synced';
 export interface QaAtomicFileEvent {readonly path:string;readonly point:QaAtomicFilePoint}
+/** Native observer/fault port. Paths identify reached operations, never content.
+ * Not exposed through maintenance CLI arguments or browser/config payloads. */
+export interface QaMigrationIoEvent {
+  readonly operation: 'directory' | 'generation' | 'write' | 'copy' | 'sync' | 'backup' | 'stage-queue';
+  readonly path: string;
+  readonly point: 'before' | 'created' | 'partial' | 'written' | 'file-synced' | 'directory-synced' | 'cutover' | 'guards-committed' | 'item-recorded' | 'import-committed';
+  readonly source?: string | undefined;
+  readonly bytes?: number | undefined;
+}
+export type QaMigrationIoCheckpoint = (event: QaMigrationIoEvent) => void;
 export class QaNativeFiles {
-  constructor(private readonly atomicCheckpoint?:((event:QaAtomicFileEvent)=>void)|undefined){}
+  constructor(private readonly atomicCheckpoint?:((event:QaAtomicFileEvent)=>void)|undefined,
+    private readonly ioCheckpoint?: QaMigrationIoCheckpoint | undefined){}
+  observe(event: QaMigrationIoEvent): void { this.ioCheckpoint?.(event); }
   private readonly dirs = new Map<string, { fd: number; stat: BigIntStats }>();
   directory(path: string, create = false): number {
     assertQaGenerationPath(path);
@@ -22,7 +34,10 @@ export class QaNativeFiles {
         const parent = dirname(path), fd = this.directory(parent, create), name = path.slice(parent === '/' ? 1 : parent.length + 1);
         const pinned = `/proc/self/fd/${fd}/${name}`;
         if (create) {
-          try { mkdirSync(pinned, { mode: 0o700 }); fsyncSync(fd); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
+          try {
+            mkdirSync(pinned, { mode: 0o700 }); this.observe({ operation: 'directory', path, point: 'created' });
+            fsyncSync(fd); this.observe({ operation: 'directory', path, point: 'directory-synced' });
+          } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
         }
         const child = openSync(pinned, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
         this.dirs.set(path, { fd: child, stat: fstatSync(child, { bigint: true }) });
@@ -85,9 +100,18 @@ export class QaNativeFiles {
   }
   write(path: string, bytes: Uint8Array): void {
     const fd = openSync(this.path(path), constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_WRONLY, 0o600);
-    try { let at = 0; while (at < bytes.length) at += writeSync(fd, bytes, at, bytes.length - at); fsyncSync(fd); }
+    try {
+      this.observe({ operation: 'write', path, point: 'created', bytes: 0 });
+      let at = 0;
+      while (at < bytes.length) {
+        const n = writeSync(fd, bytes, at, Math.min(256 * 1024, bytes.length - at)); if (n <= 0) throw Error('write-stalled'); at += n;
+        if (at < bytes.length) this.observe({ operation: 'write', path, point: 'partial', bytes: at });
+      }
+      this.observe({ operation: 'write', path, point: 'written', bytes: at });
+      fsyncSync(fd); this.observe({ operation: 'write', path, point: 'file-synced', bytes: at });
+    }
     finally { closeSync(fd); }
-    fsyncSync(this.directory(dirname(path))); this.check();
+    fsyncSync(this.directory(dirname(path))); this.observe({ operation: 'write', path, point: 'directory-synced', bytes: bytes.length }); this.check();
   }
   /** Publish only complete, synced metadata under its authoritative name.
    * Failed independent temporaries remain evidence; existing names never change. */
@@ -137,14 +161,18 @@ export class QaNativeFiles {
       const before = fstatSync(input, { bigint: true });
       if (!before.isFile() || !process.getuid || before.uid !== BigInt(process.getuid()) || before.nlink !== 1n) throw Error('independent-file-required');
       output = openSync(this.path(destination), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+      this.observe({ operation: 'copy', source, path: destination, point: 'created', bytes: 0 });
       const buffer = Buffer.alloc(256 * 1024), hash = createHash('sha256'); let bytes = 0;
       for (;;) {
         const n = readSync(input, buffer, 0, buffer.length, bytes); if (!n) break;
         hash.update(buffer.subarray(0, n)); let at = 0;
-        while (at < n) at += writeSync(output, buffer, at, n - at); bytes += n;
+        while (at < n) { const wrote = writeSync(output, buffer, at, n - at); if (wrote <= 0) throw Error('copy-stalled'); at += wrote; } bytes += n;
+        if (BigInt(bytes) < before.size) this.observe({ operation: 'copy', source, path: destination, point: 'partial', bytes });
       }
+      this.observe({ operation: 'copy', source, path: destination, point: 'written', bytes });
       if (!same(before, fstatSync(input, { bigint: true })) || !same(before, lstatSync(this.path(source), { bigint: true })) || BigInt(bytes) !== before.size) throw Error('source-changed');
-      fsyncSync(output); fsyncSync(this.directory(dirname(destination))); this.check();
+      fsyncSync(output); this.observe({ operation: 'copy', source, path: destination, point: 'file-synced', bytes });
+      fsyncSync(this.directory(dirname(destination))); this.observe({ operation: 'copy', source, path: destination, point: 'directory-synced', bytes }); this.check();
       return { hash: hash.digest('hex'), bytes };
     } finally { if (output !== undefined) closeSync(output); closeSync(input); }
   }
@@ -171,8 +199,9 @@ export class QaNativeFiles {
       const before = fstatSync(fd, { bigint: true });
       if (!before.isFile() || before.nlink !== 1n || !process.getuid || before.uid !== BigInt(process.getuid())) throw Error('independent-file-required');
       fsyncSync(fd);
+      this.observe({ operation: 'sync', path, point: 'file-synced' });
       if (!same(before, fstatSync(fd, { bigint: true })) || !same(before, lstatSync(this.path(path), { bigint: true }))) throw Error('file-changed');
-      fsyncSync(this.directory(dirname(path))); this.check();
+      fsyncSync(this.directory(dirname(path))); this.observe({ operation: 'sync', path, point: 'directory-synced' }); this.check();
     } finally { closeSync(fd); }
   }
   close(): void { for (const { fd } of [...this.dirs.values()].reverse()) closeSync(fd); this.dirs.clear(); }

@@ -10,6 +10,7 @@ import { assertQaGenerationPath, qaGenerationId, readQaGenerationScope } from '.
 import type { QaGenerationScope } from './qa-generation-paths.js';
 import { queuePathOf } from './chat-queue-identity.js';
 import { projectChatSessionsRoot } from './project-local-store.js';
+import { sessionFileName } from './session-output.js';
 import { QA_MIGRATION_LIMITS } from './qa-migration-metadata.js';
 import type { QaManifestChunk, QaMigrationItem, QaMigrationManifest } from './qa-migration-metadata.js';
 
@@ -160,7 +161,8 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
   if (!identities.some(n => n.insrcHome === primary.insrcHome && n.workspaceRoot === primary.workspaceRoot && n.globalStorageRoot === primary.globalStorageRoot)) throw new QaLegacySnapshotRefused('primary-source-missing', '');
   const archive = join(primary.insrcHome, 'chat-migrations', primary.repoKey, migrationId, 'snapshots', randomUUID());
   const fs = new Files(), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
-  const sessions = new Map<string, Set<string>>(), queueSessions = new Set<string>(), refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
+  const sessions = new Map<string, Set<string>>(), queueSessions: Array<{ id: string; roots: Set<string> }> = [], refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
+  const outputRefs: Array<{ source: string; roots: string[]; session: string; generation: number; offset: number; turn: string }> = [];
   const addRoot = (path: string, kind: string, repo: string, disposition: Root['disposition']) => {
     const prior = roots.get(path);
     if (prior) { prior.repoKeys.add(repo); if (disposition === 'read-only') roots.set(path, { ...prior, disposition }); return; }
@@ -205,6 +207,19 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
       if (!line) continue;
       let value: unknown; try { value = JSON.parse(line); } catch { unresolved.add(entry.original); continue; }
       collectRefs(value);
+      if (sessionRoot && isJson && value && typeof value === 'object' && typeof (value as Record<string, unknown>)['id'] === 'string') {
+        const head = value as Record<string, unknown>;
+        const homes = [...new Set(identities.filter(n => [projectChatSessionsRoot(n.workspaceRoot), join(n.globalStorageRoot, 'chat-sessions', n.workspaceKey), join(n.insrcHome, 'chat-sessions')].includes(entry.root.path)).map(n => join(n.insrcHome, 'chat-output')))];
+        const cursor = (v: unknown) => {
+          if (!v || typeof v !== 'object') { unresolved.add(entry.original); return; }
+          const c = v as Record<string, unknown>;
+          if (!Number.isSafeInteger(c['generation']) || Number(c['generation']) < 0 || !Number.isSafeInteger(c['offset']) || Number(c['offset']) < 0 || typeof c['turnId'] !== 'string' || !c['turnId']) { unresolved.add(entry.original); return; }
+          outputRefs.push({ source: entry.original, roots: homes, session: head['id'] as string, generation: Number(c['generation']), offset: Number(c['offset']), turn: c['turnId'] });
+          if (outputRefs.length > MAX_FILES) throw Error('output-reference-capacity');
+        };
+        if (Object.hasOwn(head, 'liveTurn')) cursor(head['liveTurn'] && typeof head['liveTurn'] === 'object' ? (head['liveTurn'] as Record<string, unknown>)['cursor'] : undefined);
+        if (Object.hasOwn(head, 'observerCheckpoint')) cursor(head['observerCheckpoint']);
+      }
       if (sessionRoot && entry.relative.endsWith('.json') && value && typeof value === 'object' && typeof (value as Record<string, unknown>)['id'] === 'string' && typeof (value as Record<string, unknown>)['provider'] === 'string') {
         const id = (value as { id: string }).id;
         const head = value as Record<string, unknown>;
@@ -256,7 +271,8 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
       const queue = queuePathOf(n.insrcHome, n.repoKey);
       if (queues.some(q => q.source === queue)) continue;
       assertQaGenerationPath(queue); fs.directory(dirname(queue));
-      const root: Root = { id: digest(queue), path: dirname(queue), kind: 'queue', repoKeys: new Set([n.repoKey]), disposition: n.repoKey === primary.repoKey ? 'held' : 'read-only' };
+      const owners = new Set(identities.filter(i => queuePathOf(i.insrcHome, i.repoKey) === queue).map(i => i.workspaceRoot + '\0' + i.globalStorageRoot));
+      const root: Root = { id: digest(queue), path: dirname(queue), kind: 'queue', repoKeys: new Set([n.repoKey]), disposition: n.repoKey === primary.repoKey && owners.size === 1 ? 'held' : 'read-only' };
       fs.directory(join(archive, 'roots', root.id), true);
       const sourceStat = lstatSync(fs.path(queue), { bigint: true });
       if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) throw Error('queue-source-type');
@@ -282,7 +298,9 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
         }
         for (const row of db.prepare('SELECT session_id,attachments_json FROM messages ORDER BY seq').iterate()) {
           if (typeof row['session_id'] !== 'string' || !row['session_id']) throw Error('queue-session-reference');
-          queueSessions.add(row['session_id']);
+          const visible = identities.filter(i => queuePathOf(i.insrcHome, i.repoKey) === queue);
+          queueSessions.push({ id: row['session_id'], roots: new Set(visible.flatMap(i => [projectChatSessionsRoot(i.workspaceRoot), join(i.globalStorageRoot, 'chat-sessions', i.workspaceKey), join(i.insrcHome, 'chat-sessions')])) });
+          if (queueSessions.length > MAX_FILES) throw Error('session-reference-capacity');
           const attachments: unknown = JSON.parse(String(row['attachments_json'])); collectRefs({ attachments });
         }
         if (Number(db.prepare('PRAGMA data_version').get()?.['data_version']) !== dataVersion || logical(db).hash !== before.hash) throw Error('queue-drift');
@@ -306,7 +324,25 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
         else throw e;
       }
     }
-    for (const session of queueSessions) if (!sessions.has(session)) throw Error('missing-session-reference');
+    for (const ref of queueSessions) if (![...(sessions.get(ref.id) ?? [])].some(path => files.some(f => f.original === path && ref.roots.has(f.root.path)))) throw Error('missing-session-reference');
+    for (const ref of outputRefs) {
+      const stem = sessionFileName(ref.session), names = [stem + '.ndjson', stem + '.1.ndjson', `${stem}.pinned.${ref.generation}.ndjson`];
+      const candidates = files.filter(f => ref.roots.includes(f.root.path) && names.includes(f.relative));
+      const matches: FileEntry[] = [];
+      for (const file of candidates) {
+        let first = true, header = false, turn = false;
+        for (const line of fs.lines(file.stored)) {
+          let marker: Record<string, unknown>; try { marker = JSON.parse(line) as Record<string, unknown>; } catch { first = false; continue; }
+          if (!marker || typeof marker !== 'object') { first = false; continue; }
+          if (first) header = marker['insrc.marker'] === 'file' && marker['generation'] === ref.generation && marker['sessionId'] === ref.session;
+          first = false;
+          if (marker['insrc.marker'] === 'turn-start' && marker['turnId'] === ref.turn) turn = true;
+        }
+        if (header && turn && ref.offset <= file.bytes) matches.push(file);
+      }
+      if (!matches.length) throw Error('missing-output-reference');
+      if (new Set(matches.map(f => f.sha256)).size > 1) unresolved.add(ref.source);
+    }
     for (const ref of refs) {
       const item = files.find(f => f.original === ref.path && f.root.kind === 'chat-attachments');
       if (!item || item.bytes !== ref.size) throw Error('missing-attachment-reference');

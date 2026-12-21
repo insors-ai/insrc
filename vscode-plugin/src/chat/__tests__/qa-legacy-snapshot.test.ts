@@ -29,17 +29,19 @@ function fixture() {
   db.exec("INSERT INTO presence(window_key,pid,heartbeat_at) VALUES('old',123,1); INSERT INTO session_leases(session_id,seq,epoch,window_key,pid,heartbeat_at) VALUES('s',7,'old-epoch','old',123,1)"); db.close();
   const sessions = join(input.workspaceRoot, '.insrc', 'chat-sessions'); mkdirSync(sessions, { recursive: true });
   const head = join(sessions, 's.head.json'), rows = join(sessions, 's.rows.ndjson');
-  writeFileSync(head, JSON.stringify({ v: 1, id: 's', provider: 'codex', rows: 1, title: 'kept', draft: 'unsent', qaState: { version: 99, unknown: 'retained' }, observerCheckpoint: { old: true } }));
+  writeFileSync(head, JSON.stringify({ v: 1, id: 's', provider: 'codex', rows: 1, title: 'kept', draft: 'unsent', qaState: { version: 99, unknown: 'retained' }, liveTurn: { ownerHostPid: 123, cursor: { turnId: 'later', generation: 5, offset: 0 } }, observerCheckpoint: { turnId: 'first', generation: 3, offset: 0, selectionSeq: 0 } }));
   writeFileSync(rows, JSON.stringify({ role: 'user', text: 'kept', attachments: refs }) + '\n');
   writeFileSync(join(sessions, 'orphan.rows.previous.ndjson'), 'torn raw bytes\0\xff');
   writeFileSync(join(sessions, 'invalid.rows.ndjson'), Buffer.from([255, 0]));
   writeFileSync(join(input.insrcHome, 'chat-known-ids.txt'), 's\nhistorical-missing-session\n');
-  return { root, input, scope, identity, queue, asset, sessions, head, rows, done: () => rmSync(root, { recursive: true, force: true }) };
+  const output = join(input.insrcHome, 'chat-output'); mkdirSync(output);
+  for (const [name, generation, turn] of [['s.ndjson',5,'later'],['s.1.ndjson',4,'old'],['s.pinned.3.ndjson',3,'first']] as const) writeFileSync(join(output, name), JSON.stringify({ 'insrc.marker': 'file', sessionId: 's', generation }) + '\n' + JSON.stringify({ 'insrc.marker': 'turn-start', turnId: turn }) + '\n');
+  return { root, input, scope, identity, queue, asset, sessions, head, rows, output, done: () => rmSync(root, { recursive: true, force: true }) };
 }
 test('non-repairing schema3 snapshots preserve raw sources and reference custody', async () => {
   const f = fixture();
   try {
-    const original = new Map([f.queue, f.head, f.rows, f.asset].map(p => [p, hash(readFileSync(p))]));
+    const original = new Map([f.queue, f.head, f.rows, f.asset, join(f.output, 's.ndjson'), join(f.output, 's.pinned.3.ndjson')].map(p => [p, hash(readFileSync(p))]));
     const snapshot = await captureQaLegacySnapshot(f.scope, randomUUID());
     for (const [path, digest] of original) assert.equal(hash(readFileSync(path)), digest, 'no source repair or data rewrite');
     const q = snapshot.queues[0]!; assert.equal(q.schemaVersion, 3); assert.equal(q.rowCounts['messages'], 2);
@@ -70,19 +72,38 @@ test('foreign native repository and profile sources remain read-only without pri
     const snapshot = await captureQaLegacySnapshot(f.scope, randomUUID(), { sourceScopes: [f.scope, otherProfile, foreign.scope] });
     assert.equal(snapshot.queues.length, 2);
     assert.equal(snapshot.queues.find(q => q.repoKey === foreign.identity.repoKey)?.disposition, 'read-only');
+    assert.equal(snapshot.queues.find(q => q.repoKey === f.identity.repoKey)?.disposition, 'read-only');
     assert.equal(snapshot.roots.find(r => r.path === foreign.sessions)?.disposition, 'read-only');
     assert.equal(snapshot.roots.find(r => r.path === sessions)?.disposition, 'read-only');
     assert.equal(snapshot.roots.find(r => r.path === f.sessions)?.disposition, 'read-only');
     const reversed = await captureQaLegacySnapshot(f.scope, randomUUID(), { sourceScopes: [otherProfile, f.scope, foreign.scope] });
     assert.equal(reversed.roots.find(r => r.path === f.sessions)?.disposition, 'read-only', 'source order cannot assign shared custody');
+    assert.equal(reversed.queues.find(q => q.repoKey === f.identity.repoKey)?.disposition, 'read-only');
+    for await (const chunk of readQaMigrationManifest(snapshot.manifest, async c => readFileSync(join(snapshot.archive, c.name), 'utf8'))) {
+      for (const item of chunk.filter(i => i.source.startsWith(hash(f.queue) + '/'))) assert.equal(item.disposition, 'read-only', 'shared queue manifest cannot inherit primary execution custody');
+    }
     assert.deepEqual(snapshot.ambiguousSessions, ['s']);
     assert.throws(() => assertQaLegacySnapshotUnambiguous(snapshot), /ambiguous-owner/);
     await assert.rejects(captureQaLegacySnapshot(f.scope, randomUUID(), { sourceScopes: [foreign.scope] }), /primary-source-missing/);
+    rmSync(f.head);
+    await assert.rejects(captureQaLegacySnapshot(f.scope, randomUUID(), { sourceScopes: [f.scope, foreign.scope] }), QaLegacySnapshotRefused, 'same-ID foreign session cannot satisfy the primary queue reference');
     assert.ok(readFileSync(join(sessions, 'profile.head.json'), 'utf8').includes('other profile draft'));
   } finally { f.done(); foreign.done(); }
 });
+test('retained current previous and pinned output generations verify without source readers', async () => {
+  const f = fixture();
+  try {
+    rmSync(join(f.sessions, 'orphan.rows.previous.ndjson')); rmSync(join(f.sessions, 'invalid.rows.ndjson'));
+    const current = await captureQaLegacySnapshot(f.scope, randomUUID());
+    assertQaLegacySnapshotUnambiguous(current);
+    const h = JSON.parse(readFileSync(f.head, 'utf8')); h.liveTurn.cursor = { turnId: 'old', generation: 4, offset: 0 }; writeFileSync(f.head, JSON.stringify(h));
+    const previous = await captureQaLegacySnapshot(f.scope, randomUUID());
+    assertQaLegacySnapshotUnambiguous(previous);
+    assert.equal(previous.unresolvedSources.length, 0);
+  } finally { f.done(); }
+});
 test('drift, missing assets, ambiguous owners and links refuse safe publication', async () => {
-  for (const fault of ['drift','missing','link','unreadable','new-root','ambiguous','missing-session','missing-rows','temporary-reference','temporary-unknown'] as const) {
+  for (const fault of ['drift','missing','link','unreadable','new-root','ambiguous','missing-session','missing-rows','temporary-reference','temporary-unknown','live-output','observer-output','wrong-generation','wrong-turn','invalid-offset'] as const) {
     const f = fixture();
     try {
       if (fault === 'missing') rmSync(f.asset);
@@ -90,6 +111,11 @@ test('drift, missing assets, ambiguous owners and links refuse safe publication'
       if (fault === 'unreadable') chmodSync(f.asset, 0);
       if (fault === 'missing-session') rmSync(f.head);
       if (fault === 'missing-rows') rmSync(f.rows);
+      if (fault === 'live-output') rmSync(join(f.output, 's.ndjson'));
+      if (fault === 'observer-output') rmSync(join(f.output, 's.pinned.3.ndjson'));
+      if (fault === 'wrong-generation') writeFileSync(join(f.output, 's.ndjson'), JSON.stringify({ 'insrc.marker': 'file', sessionId: 's', generation: 6 }) + '\n');
+      if (fault === 'wrong-turn') writeFileSync(join(f.output, 's.ndjson'), JSON.stringify({ 'insrc.marker': 'file', sessionId: 's', generation: 5 }) + '\n');
+      if (fault === 'invalid-offset') { const h = JSON.parse(readFileSync(f.head, 'utf8')); h.liveTurn.cursor.offset = 100000; writeFileSync(f.head, JSON.stringify(h)); }
       if (fault === 'temporary-reference') writeFileSync(join(f.sessions, 's.head.json.123.tmp'), JSON.stringify({ id: 's', provider: 'codex', attachments: [{ id: 'missing', size: 1, path: join(f.root, 'missing') }] }));
       if (fault === 'temporary-unknown') writeFileSync(join(f.sessions, 'unrecognized.tmp'), 'unknown recovery bytes');
       if (fault === 'ambiguous') {
@@ -99,7 +125,7 @@ test('drift, missing assets, ambiguous owners and links refuse safe publication'
       const work = captureQaLegacySnapshot(f.scope, randomUUID(), { checkpoint: event => {
         if (event !== 'before-final-verification') return;
         if (fault === 'drift') writeFileSync(f.head, 'changed independently');
-        if (fault === 'new-root') { const p = join(f.input.insrcHome, 'chat-output'); mkdirSync(p); writeFileSync(join(p, 'new'), 'new'); }
+        if (fault === 'new-root') { const p = join(f.input.insrcHome, 'chat-locks'); mkdirSync(p); writeFileSync(join(p, 'new'), 'new'); }
       } });
       if (fault === 'temporary-unknown') {
         const snapshot = await work;

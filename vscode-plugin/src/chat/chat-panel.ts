@@ -46,7 +46,8 @@ import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, t
 import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type QaAdapterCheckpoint, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
-import { activateRows, appendRow, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
+import { createSaveGate, rowBytes } from './save-gate.js';
+import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
@@ -263,6 +264,8 @@ export interface ChatPanelHostDeps {
   readonly chatLocks?: ChatLocks | undefined;
   /** How often a read-only chat is re-read, and its lock tried. Default 2000 ms. */
   readonly viewerTimerMs?: number | undefined;
+  /** How often a failed, needed save is retried (Story E20261211a21e8a34:S001 t7). */
+  readonly saveRetryMs?: number | undefined;
   /** Live read of how long a turn waits for the session's previous process before stopping it. */
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
@@ -404,6 +407,12 @@ const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
   'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'open-attachment', 'open-link', 'open-code-ref',
   'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
 ]);
+/** Story E20261211a21e8a34:S001 t7: why a chat that is waiting for a save takes nothing new. */
+export const SAVE_BLOCKED_NOTICE = 'This chat could not be saved. It is paused and will continue by itself once saving works again.';
+/** The webview messages refused while the shown chat is waiting for a save: each would add rows. */
+const SAVE_BLOCKED_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
+  'submit-turn', 'edit-decision', 'permission-decision', 'selection-decision', 'outbox-resend', 'outbox-retry-now',
+]);
 /** How often the process of a saved turn is checked, to release its chat once it has exited. */
 const TURN_EXIT_POLL_MS = 250;
 const IMPORTED_CONTEXT_ACTIONS: ReadonlySet<string> = new Set(['cancel-turn','permission-decision','selection-decision','edit-decision']);
@@ -513,6 +522,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // adopt() is replacing the channel: the waiting list is kept for the restored webview.
   let superseding = false;
   const trySave = (target: ChatSession): void => trySaveSession(deps.store, log, target);
+  // Story E20261211a21e8a34:S001 t7: a chat takes no new rows while a save it needs has failed.
+  const gate = createSaveGate({
+    save: (s) => deps.store.save(s),
+    retryMs: deps.saveRetryMs,
+    onChange: (s, blocked) => {
+      log.warn(blocked ? `[chat] session ${s.id} could not be saved; it is paused until a save succeeds` : `[chat] session ${s.id} was saved; it continues`);
+      if (!disposed && session?.id === s.id) post({ type: 'save-blocked', sessionId: s.id, blocked });
+    },
+  });
   // The turn lifecycle: the session lease, the newest-message-wins rule, the running CLI process,
   // the turn's cursor in the session file, following a saved turn, Stop and detach.
   // ISSUE-f90ce6f9ae6ea9c2: besides being shown, a chat is held while work of this window runs on it
@@ -861,8 +879,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
   /** Push a row the event path did not write, and post it while its session is the one shown. */
   const pushRow = (dt: DiffTurn, row: TranscriptEntry): void => {
-    const rowIndex = appendRow(dt.session.transcript, row);
-    if (!disposed && session === dt.session) post({ type: 'transcript-row', rowIndex, row, target: { sessionId: dt.session.id, viewGeneration } });
+    const show = (rowIndex: number): void => {
+      if (!disposed && session === dt.session) post({ type: 'transcript-row', rowIndex, row, target: { sessionId: dt.session.id, viewGeneration } });
+    };
+    const rowIndex = gate.append(dt.session, row, show);
+    if (rowIndex !== undefined) show(rowIndex);
   };
   const pushMarker = (dt: DiffTurn, text: string): void => pushRow(dt, { role: 'marker', text, cssClass: MARKER_CLASS.edit, at: now() });
   const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -1047,12 +1068,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (!mayRestoreImported(c.id)) continue;
       // Held for the whole pass over it, and read only once it is held.
       if (deps.chatLocks?.heldElsewhere(c.id)) continue;
+      if (gate.blocked(c.id)) continue; // waiting for a save: nothing more is read, its checkpoint stays
       const release = holdRunning(c.id);
       if (release === undefined) continue;
       try {
         const s = deps.store.get(c.id);
         const live = s?.liveTurn;
-        if (s === undefined || live === undefined) continue;
+        if (s === undefined || live === undefined || !gate.room(s)) continue;
         if (live.ownerHostPid === hostPid) continue; // this host's own live/followed turn: the lifecycle owns it
         if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && ownerStillLive(deps.isAlive, s, live)) continue; // another live window owns it
         const turnId = live.cursor.turnId;
@@ -1475,7 +1497,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
-    post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
+    post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), ...(gate.blocked(s.id) ? { saveBlocked: true } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
     if (deps.qaMemoryBinding && mayExecuteImported(s.id)) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -1576,7 +1598,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story E20261012ddc4ede1:S001: write the row first, so the event carries its row index.
     let rowIndex: number | undefined;
     if (s !== undefined) {
-      rowIndex = appendRow(s.transcript, { role: 'permission-outcome', toolName, decision, at: now() });
+      rowIndex = gate.append(s, { role: 'permission-outcome', toolName, decision, at: now() });
     }
     postLive(s, { kind: 'permission-outcome', turnId: `perm-${requestId}`, toolName, decision }, rowIndex, false);
     if (s !== undefined) trySave(s);
@@ -2378,7 +2400,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story E20261012ddc4ede1:S001: write the row first, so the event carries its row index.
     let rowIndex: number | undefined;
     if (session !== undefined) {
-      rowIndex = appendRow(session.transcript, { role: 'selection-outcome', chosen: [...chosen], at: now() });
+      rowIndex = gate.append(session, { role: 'selection-outcome', chosen: [...chosen], at: now() });
     }
     postLive(session, { kind: 'selection-outcome', turnId: `sel-${requestId}`, chosen }, rowIndex, false);
     if (session !== undefined) trySave(session);
@@ -2513,6 +2535,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // following while this host runs the turn, whose own presented turn must stay the newest.
     let shown: PresentedTurn | undefined;
     rt.turns.follow(s, {
+      room: (ev, signal) => roomFor(s, ev, signal),
       onEvent: (ev) => {
         rt.producer?.event(ev);
         const cp = s.observerCheckpoint, live = s.liveTurn;
@@ -3266,6 +3289,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // ISSUE-f90ce6f9ae6ea9c2: a read-only chat. Scrolling, links, attachments, diffs and new chat stay usable;
       // the host refuses a changing message whatever the page shows.
       `var readOnly=false;` +
+      `var saveBlocked=false;function setSaveBlocked(b){saveBlocked=!!b;var el=document.getElementById('insrc-savewarn');if(el)el.hidden=!saveBlocked;}` +
       `function setReadOnly(reason){readOnly=!!reason;var el=function(id){return document.getElementById(id);};` +
       `var note=el('insrc-readonly');if(note){note.textContent=reason||'';note.hidden=!readOnly;}` +
       `['input','mode','runbtn','effortbtn','attach'].forEach(function(n){var c=el('insrc-'+n);if(c)c.disabled=readOnly;});` +
@@ -3399,7 +3423,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       (qaEnabled ? `reg.qaRestoreSource({repoKey:${JSON.stringify(deps.qaRepoKey??'').replace(/</g,'\\u003c')},sessionId:cur,viewGeneration:viewGen},function(a){vs.postMessage({v:1,payload:a});});` : '') +
       // S001 (bugfix): reflect the session's persisted mode in the mode control (follows the session).
       `if(m.mode&&pm){pmode=m.mode;pm.value=m.mode;updatePermSeg();}` +
-      `setReadOnly(m.readOnly);` +
+      `setReadOnly(m.readOnly);setSaveBlocked(m.saveBlocked);` +
       `}` +
       // S005: history-list (re)populates the dropdown; labels via textContent (no innerHTML); keep active selected.
       // S001 (74bc0120): the active session appearing in the PERSISTED history is itself proof of
@@ -3413,6 +3437,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // against cur (a rejected open-chat arrives as history-list alone, so this also clears a stale
       // active selection — see the LLD errorCases[1]).
       `else if(m.type==='history-list'){histEntries=m.chats||[];reconcile();}` +
+      `else if(m.type==='save-blocked'){if(m.sessionId===cur)setSaveBlocked(m.blocked);}` +
       // E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list repopulates the left
       // dropdown; each row carries a status dot (red/yellow/green) + the provider icon + title; the
       // chip glyph shows the most urgent status. reconcile() settles BOTH triggers against cur.
@@ -3440,7 +3465,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // With attachments on, a blank box still submits when chips are shown.
       // Epic E20261014613abdb3 Story S002: with the queue, a sent message waits in the outbox until it
       // starts, so the turn is marked running only when the host says so ('turn-running').
-      `function doSubmit(){if(!box.value.trim()${attachOn ? '&&attCount===0' : ''})return;started=true;vs.postMessage({v:1,payload:{type:'submit-turn',text:box.value}});var _pt=box.value;box.value='';if(_pt.trim()&&promptHist[promptHist.length-1]!==_pt)promptHist.push(_pt);histPos=promptHist.length;${queueOn ? '' : `setRunning(true);setProgress('working\\u2026');`}}` +
+      `function doSubmit(){if(!box.value.trim()${attachOn ? '&&attCount===0' : ''})return;if(saveBlocked)return;started=true;vs.postMessage({v:1,payload:{type:'submit-turn',text:box.value}});var _pt=box.value;box.value='';if(_pt.trim()&&promptHist[promptHist.length-1]!==_pt)promptHist.push(_pt);histPos=promptHist.length;${queueOn ? '' : `setRunning(true);setProgress('working\\u2026');`}}` +
       // Enter sends. Ctrl or Cmd with it adds a line, which a textarea does not do by itself (execCommand keeps
       // the undo stack and scrolls to the caret). Shift or Alt is left to the browser, and so is an Enter that
       // confirms an input-method composition.
@@ -3513,6 +3538,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 `<div id="insrc-outbox" class="outbox" hidden><div id="insrc-obsum" class="outbox__sum" hidden></div><details id="insrc-obpanel" class="outbox__panel" hidden><summary id="insrc-obpanel-sum"></summary><div id="insrc-oblist" class="outbox__list"></div></details><div id="insrc-obnote" class="outbox__note" role="status" hidden></div></div>`) +
       // ISSUE-f90ce6f9ae6ea9c2: why the shown chat cannot be changed here (hidden while it can).
       `<div id="insrc-readonly" class="ro-note" role="status" hidden></div>` +
+      `<div id="insrc-savewarn" class="ro-note" role="alert" hidden>${attr(SAVE_BLOCKED_NOTICE)}</div>` +
       `<div class="inputbar" id="insrc-inputbar">` +
       // S002 (ux-polish): the leading '>' prompt IS the send/stop control (glyph + class set by
       // setRunning: ❯ green Send / ■ red Stop). role=button + tabindex make the span a keyboard-
@@ -3590,6 +3616,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const owner = opts?.session ?? session;
     if (owner === undefined) return;
     if (!mayExecuteImported(owner.id)) { postInfo(`import-held-${owner.id}`, 'Imported work remains held. Use migration recovery or an independent fresh chat.'); return; }
+    // A message that arrives while the chat waits for a save is not started until it is saved.
+    if (!gate.room(owner, typeof text === 'string' ? Buffer.byteLength(text, 'utf8') : 0) && !(await gate.wait(owner))) return;
     const rt = runtimeOf(owner);
     const pendingTurnId = `pending-${++nextPendingTurn}`;
     // Nothing is written for a chat this window cannot hold.
@@ -3651,7 +3679,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Story S004: a retried message already has its user row from the first attempt, so the retry
     // sends the prompt to the CLI but writes no second row, echo, title or save here.
     if (opts?.skipUserRow !== true) {
-      const userRow = appendRow(s.transcript, files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] });
+      const userRow = gate.append(s, files.length === 0 ? { role: 'user', text: typed, at: now() } : { role: 'user', text: typed, at: now(), attachments: [...files] });
       // S001 ac1/lc1: echo the user's prompt LIVE so it appears during the turn (not only on a
       // later session-restored replay). ONE append is both the durable row and the live echo —
       // its key is the row's transcript index, so the live row and its replay reconcile to a
@@ -3659,7 +3687,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S003 (dev-chat ux polish) ac2: a SYNTHESIZED grant re-run (from an Approve) passes
       // suppressEcho so the internal "Approved — run exactly this now: …" prompt is NOT echoed as a
       // user bubble (only the resolved permission-outcome chip is shown). A normal submit still echoes.
-      if (opts?.suppressEcho !== true && session === s) {
+      if (opts?.suppressEcho !== true && session === s && userRow !== undefined) {
         // Story e4ce70ad1ae43d31/s1: the live echo carries the persisted row's `at` so its
         // who-row time matches the replayed row.
         const at = logOver(s.transcript).row(userRow)?.at;
@@ -3781,6 +3809,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         }
         dt = active ? openDiffTurn(s) : undefined;
       },
+      room: (ev, signal) => roomFor(s, ev, signal),
       onEvent: (ev) => {
         q?.producer?.event(ev);
         if (q?.producer && (ev.kind === 'qa-request-candidate' || ev.kind === 'qa-diagnostic')) return;
@@ -3986,6 +4015,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     return undefined;
   }
 
+  /** Story E20261211a21e8a34:S001 t7: whether the chat can take the event's row, or a wait until it can. */
+  function roomFor(s: ChatSession, ev: TurnEvent, signal: AbortSignal): true | Promise<boolean> {
+    const row = rowForEvent(ev);
+    const bytes = row === undefined ? 0 : rowBytes(row);
+    if (!gate.blocked(s.id) && (row === undefined || gate.room(s, bytes))) return true;
+    return gate.wait(s, bytes, signal);
+  }
+
   function appendEvent(s: ChatSession, ev: TurnEvent, info = false): number | undefined {
     const progress = readTurnProgress(s);
     // ISSUE-516707441b5dc636: a running tool's description becomes the turn label. setTurnProgress
@@ -4007,7 +4044,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     const row = rowForEvent(ev, info);
     if (row === undefined) return undefined;
-    return appendRow(s.transcript, row);
+    return gate.append(s, row);
   }
 
   function handleMessage(message: unknown): void {
@@ -4019,6 +4056,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const msg = env.payload as WebviewToHost;
     const rt = selected();
     if (readOnly !== undefined && !READ_ONLY_MESSAGES.has(msg.type)) { refuseReadOnly(msg); return; }
+    if (session !== undefined && SAVE_BLOCKED_MESSAGES.has(msg.type) &&
+        !gate.room(session, msg.type === 'submit-turn' && typeof msg.text === 'string' ? Buffer.byteLength(msg.text, 'utf8') : 0)) {
+      log.warn(`[chat] ${msg.type} refused: chat ${session.id} is waiting for a save`);
+      if (msg.type === 'submit-turn' && typeof msg.text === 'string') post({ type: 'insert-into-input', text: msg.text });
+      post({ type: 'save-blocked', sessionId: session.id, blocked: true });
+      return;
+    }
     if (session && IMPORTED_CONTEXT_ACTIONS.has(msg.type) && !mayRestoreImported(session.id)) { postInfo(`import-context-${session.id}`, 'This conversation needs migration recovery before it can be controlled.'); return; }
     switch (msg.type) {
       case 'qa-transfer-query': {
@@ -4866,6 +4910,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       qaRecoveryPort?.dispose();
       worker?.dispose();
       detachRuntimes();
+      gate.dispose();
       markViewGone();
       resetCatalogBinding();
       if (session !== undefined) releaseRows(session.transcript);

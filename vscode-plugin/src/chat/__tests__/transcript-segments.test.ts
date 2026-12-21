@@ -11,7 +11,9 @@ import { join } from 'node:path';
 import { nodeSessionFilesFs } from '../session-file-store.js';
 import type { HistoryFile } from '../session-merge.js';
 import { logOver } from '../session-index.js';
-import { openSegmentedLog } from '../segmented-log.js';
+import { openSegmentedLog, type SegmentedLog } from '../segmented-log.js';
+import { createSaveGate } from '../save-gate.js';
+import type { ChatSession } from '../session-store.js';
 import { SegmentCache } from '../transcript-segments.js';
 import { latestDiffVersions, latestWindow, pageBefore } from '../transcript-window.js';
 import { latestAssistantPin } from '../chat-panel.js';
@@ -20,15 +22,23 @@ import { diffRow, history, scanPage, scanPin } from './transcript-fixtures.js';
 
 const say = (text: string): TranscriptEntry => ({ role: 'user', text, at: 't' });
 const lines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
+/** Saves a log before it seals a buffer, as its store does. */
+const saveOnPressure = (log: SegmentedLog, path: string): void => {
+  log.onPressure = () => { appendFileSync(path, lines(log.slice(log.savedRows, log.totalRows))); log.markSaved(log.totalRows); };
+};
 
 function withFile<T>(rows: readonly TranscriptEntry[], body: (file: HistoryFile, path: string) => T): T {
+  let done: (() => void) | undefined;
   // (a test that saves rows appends them to `path` itself)
   const dir = mkdtempSync(join(tmpdir(), 'insrc-segments-'));
   try {
     const path = join(dir, 'h.rows');
     writeFileSync(path, lines(rows));
-    return body({ fs: nodeSessionFilesFs, path, read: (offset, length) => nodeSessionFilesFs.readBytes(path, offset, length) }, path);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+    const out = body({ fs: nodeSessionFilesFs, path, read: (offset, length) => nodeSessionFilesFs.readBytes(path, offset, length) }, path);
+    if (!(out instanceof Promise)) return out;
+    done = () => rmSync(dir, { recursive: true, force: true });
+    return out.finally(done) as T;
+  } finally { if (done === undefined) rmSync(dir, { recursive: true, force: true }); }
 }
 
 test('a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped', () => {
@@ -83,8 +93,9 @@ test('a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the
 
 test('at most four older segments are held', () => {
   const rows = history(11, 2_650);
-  withFile(rows, (file) => {
+  withFile(rows, (file, path) => {
     const { log } = openSegmentedLog(file);
+    saveOnPressure(log, path);
     log.activate();
     assert.equal(log.totalRows, 2_650);
     assert.equal(log.segmentCount, 27);
@@ -120,22 +131,23 @@ test('at most four older segments are held', () => {
   });
 });
 
-test('older segments count unsaved ones too, and a hidden session stays hidden after its file is read again', () => {
+test('a buffer is saved before it is sealed, and a hidden session stays hidden after its file is read again', () => {
   const rows = history(9, 1_000);
   withFile(rows, (file, path) => {
     const { log } = openSegmentedLog(file);
     log.activate();
     const added: TranscriptEntry[] = [];
+    saveOnPressure(log, path);
     for (let i = 0; i < 101; i++) { const r = say(`n${i}`); added.push(r); log.append(r); }
-    // 1,000 saved rows plus 101 unsaved: the unsaved sealed segment counts; saved ones are dropped to fit.
+    // 1,000 saved rows plus 101 more: the sealed segment was saved first, so it counts like any other.
+    assert.equal(log.savedRows, 1_100);
     for (const at of [0, 100, 200, 300]) log.row(at);
     const held = log.heldSegments();
     const current = log.segmentCount - 1;
     assert.ok(held.includes(current));
     assert.ok(held.filter((s) => s !== current).length <= 4, `held ${held.join(',')}`);
-    assert.ok(held.includes(10), 'the sealed segment with unsaved rows is kept');
     // A hidden session stays hidden after its file was rewritten and is read again.
-    appendFileSync(path, lines(added));
+    appendFileSync(path, lines(added.slice(100)));
     log.markSaved(1_101);
     log.release();
     log.reload();
@@ -215,6 +227,7 @@ test('rows appended to a segmented log are held until saved and read back as an 
     const { log } = openSegmentedLog(file);
     log.activate();
     const view = log.rows;
+    saveOnPressure(log, path);
     assert.equal(view.length, 450);
     assert.ok(Array.isArray(view));
     const added: TranscriptEntry[] = [];
@@ -222,10 +235,10 @@ test('rows appended to a segmented log are held until saved and read back as an 
     assert.equal(view.length, 680);
     assert.equal(log.index.userRows, logOver([...rows, ...added]).index.userRows);
     assert.deepEqual([...view.slice(440, 460)], [...rows.slice(440), ...added.slice(0, 10)]);
-    // None is dropped before it is saved, however many segments are read.
+    // Rows of the current buffer are not dropped before they are saved, however many segments are read.
     for (let i = 0; i < 450; i += 50) log.row(i);
     assert.deepEqual(view.slice(450), added);
-    appendFileSync(path, lines(added)); // saved: the rows are in the file
+    appendFileSync(path, lines(added.slice(log.savedRows - 450))); // saved: the rows are in the file
     log.markSaved(680);
     assert.equal(log.savedRows, 680);
     log.release();
@@ -241,5 +254,58 @@ test('rows appended to a segmented log are held until saved and read back as an 
     assert.equal(view.length, 600);
     assert.equal(log.index.userRows, logOver([...rows, ...added].slice(0, 600)).index.userRows);
     assert.throws(() => (view as TranscriptEntry[]).splice(0, 1), /append-only/);
+  });
+});
+
+test('a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer', async () => {
+  const seeded = Array.from({ length: 12 }, (_, i) => say(`row ${i}`));
+  await withFile(seeded, async (file, path) => {
+    const { log } = openSegmentedLog(file, { rows: 2 });
+    log.activate();
+    log.slice(0, log.totalRows); // older segments are loaded
+    let failing = true;
+    let saves = 0;
+    const session = { id: 'c1', transcript: log.rows } as unknown as ChatSession;
+    const save = (): void => {
+      saves++;
+      if (failing) throw new Error('disk full');
+      appendFileSync(path, lines(log.slice(log.savedRows, log.totalRows)));
+      log.markSaved(log.totalRows);
+    };
+    log.onPressure = () => { try { save(); } catch { /* as the store does */ } };
+    const changes: boolean[] = [];
+    const gate = createSaveGate({ save, retryMs: 5, onChange: (_, blocked) => changes.push(blocked) });
+    const older = (): number[] => log.heldSegments().filter((n) => n !== log.segmentCount - 1);
+    const unsavedAreCurrent = (): void => assert.ok(log.totalRows - log.savedRows <= 2, 'only the current buffer holds unsaved rows');
+
+    const placed: number[] = [];
+    for (let i = 12; i < 14; i++) {
+      const at = gate.append(session, say(`row ${i}`), (n) => placed.push(n));
+      assert.equal(at, i, 'the current buffer still has room');
+    }
+    assert.equal(gate.append(session, say('row 14'), (n) => placed.push(n)), undefined, 'the row would seal an unsaved buffer');
+    assert.equal(gate.blocked('c1'), true);
+    assert.deepEqual(changes, [true]);
+    assert.throws(() => log.append(say('forced')), /not saved/, 'the log itself never seals an unsaved buffer');
+    assert.equal(log.totalRows, 14);
+    await new Promise((r) => setTimeout(r, 30));
+    assert.ok(saves > 2, 'the save is retried');
+    assert.equal(log.totalRows, 14);
+    unsavedAreCurrent();
+    log.slice(0, log.totalRows);
+    assert.ok(older().length <= 4, `held ${older().join()}`);
+    log.release();
+    assert.deepEqual(log.heldSegments(), [log.segmentCount - 1], 'off screen: the current buffer only');
+
+    const waited = gate.wait(session);
+    failing = false;
+    const alive = setTimeout(() => {}, 5_000); // the gate's timer does not keep the process running
+    assert.equal(await waited, true);
+    clearTimeout(alive);
+    assert.deepEqual(changes, [true, false]);
+    assert.deepEqual(placed, [14]);
+    assert.equal(log.totalRows, 15);
+    unsavedAreCurrent();
+    gate.dispose();
   });
 });

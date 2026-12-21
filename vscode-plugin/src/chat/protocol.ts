@@ -133,6 +133,8 @@ export type HostToWebview =
       readonly sessionId: string;
       /** ISSUE-f90ce6f9ae6ea9c2: set when the chat is read-only here, saying why. */
       readonly readOnly?: string | undefined;
+      /** Story E20261211a21e8a34:S001 t7: set while the chat is waiting for a save. */
+      readonly saveBlocked?: boolean | undefined;
       readonly viewGeneration?: number | undefined;
       readonly progress?: SessionProgress | undefined;
       readonly pendingTurnId?: string | undefined;
@@ -320,7 +322,9 @@ export type HostToWebview =
   | { readonly type: 'scratch-list'; readonly entries: readonly ScratchEntry[]; readonly error?: string | undefined }
   // Story E202611134642d49a:S001 t2: the answer to a 'send-to-chat' (posted from the
   // scratchpad document view) — text the chat webview inserts into its input and focuses.
-  | { readonly type: 'insert-into-input'; readonly text: string };
+  | { readonly type: 'insert-into-input'; readonly text: string }
+  // Story E20261211a21e8a34:S001 t7: the shown chat is waiting for a save (or no longer is).
+  | { readonly type: 'save-blocked'; readonly sessionId: string; readonly blocked: boolean };
 
 /** Webview -> host: user intents. */
 export type WebviewToHost =
@@ -447,6 +451,7 @@ export const HOST_TO_WEBVIEW_TYPES = [
   'outbox',
   'scratch-list',
   'insert-into-input',
+  'save-blocked',
 ] as const;
 
 export const WEBVIEW_TO_HOST_TYPES = [

@@ -22,16 +22,22 @@ import type { SegmentLimits } from './transcript-segments.js';
 import type { TranscriptEntry } from './session-store.js';
 
 export interface SegmentedLog extends TranscriptLog {
-  /** Add a row after the last; it stays held until it is saved. Returns its absolute index. */
+  /**
+   * Add a row after the last; it stays held until it is saved. Returns its absolute index. A buffer
+   * is sealed only once saved: when this row would seal an unsaved one and the save does not
+   * succeed, it throws. Callers ask `sealsNext` (through the save gate) first.
+   */
   append(row: TranscriptEntry): number;
   /** Rows before `rows` are in the file; segments holding no other unsaved row may be dropped. */
   markSaved(rows: number): void;
   readonly savedRows: number;
+  /** Whether a row of `bytes` would seal the current buffer. */
+  sealsNext(bytes: number): boolean;
   /** A session off screen keeps only its current buffer, until it is shown again. */
   release(): void;
   /** The session is on screen again. */
   activate(): void;
-  /** Called when unsaved older segments alone would pass the limit: the owner should save. */
+  /** Called before a buffer holding unsaved rows would be sealed: the owner should save. */
   onPressure: (() => void) | undefined;
   /** The segments held now, by number. */
   heldSegments(): number[];
@@ -133,8 +139,10 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
     },
     append(row) {
       const size = lineBytes(row);
-      // The buffer about to be sealed would be one more older segment: save first when that would pass the limit.
-      if (cache.wouldSeal(size) && cache.unsavedOlder() + (cache.current !== undefined && cache.savedRows < cache.totalRows ? 1 : 0) > cache.olderMax) this.onPressure?.();
+      if (cache.wouldSeal(size) && cache.savedRows < cache.totalRows) {
+        this.onPressure?.();
+        if (cache.savedRows < cache.totalRows) throw new Error('a segmented transcript cannot seal a buffer whose rows are not saved');
+      }
       const segment = cache.place(size, endByte);
       endByte += size;
       cache.push(segment, row);
@@ -143,6 +151,7 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
       return at;
     },
     markSaved(rows) { cache.markSaved(rows); },
+    sealsNext(bytes) { return cache.wouldSeal(bytes); },
     reload() { restream(Number.POSITIVE_INFINITY); },
     onPressure: undefined,
     release() { this.onPressure?.(); cache.release(); },

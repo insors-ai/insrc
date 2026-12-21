@@ -112,6 +112,8 @@ export interface TurnSink {
   shouldSpawn?(turnId?: string): boolean;
   /** Every CLI process the turn starts, as it starts (Story S001: the queue's lease records it). */
   onSpawn?(cli: SpawnedCli): void;
+  /** Resolves once the chat can take this event's row; false when `signal` aborted first. */
+  room?(ev: TurnEvent, signal: AbortSignal): true | Promise<boolean>;
   /** The turn is queued behind the session's previous process. */
   onWaiting(): void;
   /** Runs inside the turn, before the CLI starts (a failure is a turn error). */
@@ -130,6 +132,8 @@ export interface TurnSink {
 export interface FollowSink {
   /** The followed turn's CLI process, once the resume has attached to it (Story S001). */
   onSpawn?(cli: SpawnedCli): void;
+  /** Resolves once the chat can take this event's row; false when `signal` aborted first. */
+  room?(ev: TurnEvent, signal: AbortSignal): true | Promise<boolean>;
   /** Every event of the turn, whether or not the session is shown. */
   onEvent(ev: TurnEvent): void;
   /**
@@ -268,6 +272,8 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
   // A turn that holds its lease but has not started its CLI yet (beforeRun runs); aborting it
   // drops the turn before it starts anything (Stop, or a chat switch that stops).
   let setupCtl: AbortController | undefined;
+  // Ends a wait for room for an event's row (a save the chat needs has failed).
+  let roomCtl: AbortController | undefined;
   // The newest CLI process this host started; kept until it exits, even after its answer, so Stop
   // can end a process that is still running in the background.
   let liveProc: TurnProcess | undefined;
@@ -582,6 +588,12 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
             break;
           }
           const ev = next.value;
+          // No further event is taken while a save the chat needs has failed.
+          if (sink.room !== undefined && isCurrent(myGen)) {
+            const ctl = (roomCtl = new AbortController());
+            const room = sink.room(ev, ctl.signal);
+            if (room !== true && (!(await room) && isCurrent(myGen) || detached)) break;
+          }
           // Superseded/closed: report nothing more, but keep reading so the superseded turn's CLI
           // never stalls on a full pipe; its process (and the lease) end when it exits. Newest
           // message wins: the rest of a superseded answer is not added to the transcript, so the
@@ -673,6 +685,8 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
         );
         for await (const ev of events) {
           if (ctl.signal.aborted) break;
+          const room = sink.room?.(ev, ctl.signal) ?? true;
+          if (room !== true && !(await room)) break;
           // A failing panel callback must not strand the follow: the cursor already moved past this
           // event, so it is logged and the follow goes on to the turn's end (never a replay).
           try {
@@ -728,6 +742,8 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     waitCtl = undefined;
     setupCtl?.abort();
     setupCtl = undefined;
+    roomCtl?.abort(); // the held event and the unread output are not taken into the chat
+    roomCtl = undefined;
     detachLive = undefined;
     const it = activeIterator;
     const prov = activeProvider;
@@ -787,6 +803,8 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
     waitCtl?.abort();
     waitCtl = undefined;
     following?.ctl.abort(); // a resumed turn: its process is not ours to stop here
+    roomCtl?.abort();
+    roomCtl = undefined;
     // E202611031bd72813:S001 t5: orphan the FOLLOWED turn's saved cursor too (owner 0), so the
     // background observer reconciles it after the detach instead of stranding it locally owned.
     const fs2 = followingSession;

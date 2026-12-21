@@ -1131,6 +1131,7 @@ export function activate(context: vscode.ExtensionContext): void {
       // stops it only after insrc.chat.turnLockTimeoutMs.
       presenter: reviewPresenter,
       ...(chatQueue !== undefined ? { queue: chatQueue } : {}),
+      chatLocks,
       sessionLocks: createFileSessionLocks({ fs: nodeFsp, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog }),
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),

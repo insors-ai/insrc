@@ -47,6 +47,7 @@ import { activateRows, appendRow, asLog, boundLog, logOver, releaseRows, sentAtt
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
+import type { ChatLocks } from './chat-lock.js';
 import { parseOwnerIdentity } from './chat-queue-setup.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
 import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, LiveTurn, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
@@ -250,6 +251,11 @@ export interface ChatPanelHostDeps {
    * one process works on a session at a time. Absent -> an in-memory registry (this window only).
    */
   readonly sessionLocks?: SessionLocks | undefined;
+  /**
+   * ISSUE-f90ce6f9ae6ea9c2: the chat lock of this window. A shown chat another window holds is
+   * read-only here. Absent -> every chat is writable.
+   */
+  readonly chatLocks?: ChatLocks | undefined;
   /** Live read of how long a turn waits for the session's previous process before stopping it. */
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
@@ -382,6 +388,15 @@ const NOOP_LOGGER: ChatPanelLogger = { warn: () => {}, error: () => {} };
 export function attr(v: string): string {
   return v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+
+/** ISSUE-f90ce6f9ae6ea9c2: why a shown chat cannot be changed in this window. */
+export const OPEN_ELSEWHERE_NOTICE = 'This chat is open in another window. You can read it here but not send messages.';
+export const UNLOCKABLE_NOTICE = 'This chat could not be locked for this window, so it is read-only. See the insrc log.';
+/** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
+const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
+  'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'open-attachment', 'open-link', 'open-code-ref',
+  'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
+]);
 
 export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const log = deps.logger ?? NOOP_LOGGER;
@@ -586,7 +601,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // turns (the message's own and its continuations) have reported so far.
   interface QueuedRun {
     readonly message: QueuedMessage | { readonly kind: 'qa-continuation'; readonly key: string; readonly sessionId: string; readonly turnId: string; readonly attempts: 0; readonly seq?: undefined };
-    readonly session: ChatSession;
+    session: ChatSession;
     readonly onSpawn: (cli: QueuedCliIdentity) => void;
     readonly producer?: QaProducerHooks | undefined;
     /** Story S002: tells the worker the card this message waits on, so every window's outbox can say so. */
@@ -611,7 +626,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   }
   type SelectionRequest = Extract<TurnEvent, { kind: 'selection-request' }>;
   interface SessionRuntime {
-    readonly session: ChatSession;
+    session: ChatSession;
     readonly turns: ReturnType<typeof newLifecycle>;
     readonly approvals: ReturnType<typeof createApprovalQueue>;
     readonly pendingSelections: Map<string, SelectionRequest>;
@@ -638,6 +653,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     rt.governor = makeGovernor(rt);
     runtimes.set(s.id, rt);
     return rt;
+  };
+  /** Nothing of this window is running or waiting on the chat. */
+  const idleRuntime = (rt: SessionRuntime): boolean => !rt.turns.busy() && rt.turns.live === undefined && rt.startingTurns === 0 &&
+    rt.queued === undefined && rt.producer === undefined && rt.approvals.head() === undefined && rt.pendingSelections.size === 0;
+  /** Replaces what this window last read of a chat with the stored one, unless it is running something of it. */
+  const reread = (stored: ChatSession): void => {
+    const rt = runtimes.get(stored.id);
+    if (rt !== undefined && idleRuntime(rt)) rt.session = stored;
   };
   const selected = (): SessionRuntime | undefined => session === undefined ? undefined : runtimeOf(session);
   const matchesAction = (rt: SessionRuntime, target: SessionActionTarget | undefined, turnId: string | undefined): boolean =>
@@ -753,7 +776,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // sink uses it, so nothing here can hold back or add rows for a followed turn or a later one.
   // Rows are only ever pushed: a section's first row carries a sid, a later version names it.
   interface DiffTurn {
-    readonly session: ChatSession;
+    session: ChatSession;
     /** Made once per turn; with a section's id it is that section's sid, unique in the transcript. */
     readonly key: string;
     /** Section id -> the sid of its first row and the section as last pushed. */
@@ -1302,7 +1325,33 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // Story E20261012ddc4ede1:S001: every session-restored goes through here. Only the latest window
   // of the transcript is sent (never the whole history), with the absolute index of its first row
   // and the transcript's total row count; the webview asks for older pages with 'load-older'.
+  /** The chat this window holds because it shows it, and why the shown chat is read-only here. */
+  let shownLock: string | undefined;
+  let readOnly: string | undefined;
+  /** Gives up the chat shown before and takes `id`; false when `id` is read-only here. */
+  const takeShown = (id: string): boolean => {
+    const locks = deps.chatLocks;
+    if (locks === undefined) return true;
+    if (shownLock !== undefined && shownLock !== id) { locks.drop(shownLock, 'shown'); shownLock = undefined; }
+    if (locks.hold(id, 'shown')) { shownLock = id; readOnly = undefined; return true; }
+    shownLock = undefined;
+    readOnly = locks.heldElsewhere(id) ? OPEN_ELSEWHERE_NOTICE : UNLOCKABLE_NOTICE;
+    return false;
+  };
+  /** The tab is gone: nothing is shown, so nothing is held for being shown. */
+  const dropShown = (): void => {
+    if (shownLock !== undefined) deps.chatLocks?.drop(shownLock, 'shown');
+    shownLock = undefined;
+    readOnly = undefined;
+  };
+  /** A webview message that would change the read-only chat: refused, and typed text is handed back. */
+  const refuseReadOnly = (msg: WebviewToHost): void => {
+    log.warn(`[chat] ${msg.type} refused: chat ${session?.id ?? '?'} is read-only here`);
+    if (msg.type === 'submit-turn' && typeof msg.text === 'string') post({ type: 'insert-into-input', text: msg.text });
+  };
+
   const postRestored = (s: ChatSession): void => {
+    if (!disposed && channel !== undefined) takeShown(s.id); // before anything is written for it
     reconcileSessionConfig(s);
     // Story c760757cc9077508/s1: echo the run config BEFORE the transcript — the webview's
     // assistant who-labels compose from it at render time, so the restore must not render
@@ -1315,7 +1364,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
-    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
+    post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
     if (deps.qaMemoryBinding) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -2398,6 +2447,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // A DRAFT session (in-memory, not persisted): opening the chat does not save an empty session
     // to history; it enters the store only on the first turn (runTurn's save).
     if (session === undefined) session = deps.store.draft(available[0]!);
+    // A reload may take a read-only chat over, and its holder may have written it since this window read it.
+    else if (readOnly !== undefined) { const stored = deps.store.get(session.id); if (stored !== undefined) { reread(stored); session = runtimeOf(stored).session; } }
     markOnScreen(session);
     permissionMode = modeOf(session); // S001 (bugfix): adopt the active session's persisted mode
     postRestored(session);
@@ -2405,6 +2456,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // ISSUE-6a811b8a: session-restored cleared the webview, including the shown approval card;
     // post the queue head again (once) with its position so the queue can still be answered.
     runtimeOf(session).shownApproval = undefined;
+    if (readOnly !== undefined) { postHistory(); return; } // the holder's requests and running turn are its own
     restorePendingRequests(session); // t6: a reloaded webview re-enters the session's unresolved persisted requests
     showApprovalHead();
     postHistory();
@@ -3787,6 +3839,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     const msg = env.payload as WebviewToHost;
     const rt = selected();
+    if (readOnly !== undefined && !READ_ONLY_MESSAGES.has(msg.type)) { refuseReadOnly(msg); return; }
     switch (msg.type) {
       case 'qa-transfer-query': {
         const action = parseQaTransferQuery(msg);
@@ -4316,6 +4369,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /** Shows a stored chat in the panel, as opening it from the history does. */
   const showSession = (candidate: ChatSession): void => {
     if (candidate.recoveryOrigin && (candidate.recoveryOrigin.repoKey !== deps.qaRepoKey || !worker?.canShowRecovery?.(candidate.id, candidate.recoveryOrigin))) return;
+    // A chat that was not on screen may have been written by another window since this one last ran it.
+    if (deps.chatLocks !== undefined && (candidate.id !== session?.id || readOnly !== undefined)) reread(candidate);
     const s = runtimeOf(candidate).session;
     // The chat leaving the screen keeps only its current buffer; the rest is read from its file when it is shown again.
     if (session !== undefined && session !== s) releaseRows(session.transcript);
@@ -4323,10 +4378,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     markOnScreen(s);
     permissionMode = modeOf(s);
     postRestored(s);
-    restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview
+    if (readOnly === undefined) restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview
     postPending(s.id);
     postHistory();
-    followLiveTurn(s);
+    if (readOnly === undefined) followLiveTurn(s);
   };
 
   /** True while the chat tab is hidden: its chat keeps only its current buffer, whatever is refreshed or selected. */
@@ -4523,6 +4578,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (!superseding) detachRuntimes();
       markViewGone();
       if (session !== undefined) releaseRows(session.transcript);
+      dropShown();
       disposed = true;
       channel = undefined;
       if (activeTimer !== undefined) {
@@ -4587,6 +4643,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (channel === undefined) this.open();
       const target = session;
       if (target === undefined) return { kind: 'unavailable', note: 'there is no chat to send it to' };
+      if (readOnly !== undefined) return { kind: 'unavailable', note: readOnly };
       trySave(target); // a draft chat is kept, so the queued message still finds it
       const res = worker.submit({ sessionId: target.id, text: text.trim(), origin: 'review-pane', attachments: [] });
       return res.ok ? 'queued' : { kind: 'unavailable', note: res.note };
@@ -4598,6 +4655,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       markViewGone();
       resetCatalogBinding();
       if (session !== undefined) releaseRows(session.transcript);
+      dropShown();
       disposed = true;
       channel?.dispose();
       channel = undefined;

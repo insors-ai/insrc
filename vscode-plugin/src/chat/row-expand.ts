@@ -50,7 +50,17 @@ function readRow(transcript: readonly TranscriptEntry[], rowIndex: number): Tran
   return latestDiffVersions(peeked, rowIndex, rowIndex + 1)[0];
 }
 
+/** Room for the message around an expansion: its envelope, type, session id and row number. */
+const ENVELOPE_BYTES = 1024;
+const DIFF_CUT = 'The rest of this diff is too large to show here.';
+
+/** The answer for one row, never larger than `limit` as sent. */
 export function expandRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit: number = EXPANSION_BYTES): Expansion {
+  const expansion = cutRow(transcript, rowIndex, limit);
+  return sentBytes(expansion) + ENVELOPE_BYTES <= limit ? expansion : { note: 'This row is too large to show here.' };
+}
+
+function cutRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit: number): Expansion {
   const row = readRow(transcript, rowIndex);
   if (row?.role === 'tool-result') {
     const output = cutText(row.output, EXPANDED_OUTPUT_BYTES);
@@ -62,7 +72,7 @@ export function expandRow(transcript: readonly TranscriptEntry[], rowIndex: numb
     };
   }
   if (row?.role === 'diff' && row.withdrawn !== true) {
-    let size = sentBytes({ ...row, lines: [] });
+    let size = sentBytes({ row: { ...row, lines: [] }, note: DIFF_CUT }) + ENVELOPE_BYTES;
     let kept = 0;
     while (kept < row.lines.length) {
       size += sentBytes(row.lines[kept]) + 1;
@@ -70,7 +80,7 @@ export function expandRow(transcript: readonly TranscriptEntry[], rowIndex: numb
       kept++;
     }
     if (kept === row.lines.length) return { row };
-    return { row: { ...row, lines: row.lines.slice(0, kept) }, note: 'The rest of this diff is too large to show here.' };
+    return { row: { ...row, lines: row.lines.slice(0, kept) }, note: DIFF_CUT };
   }
   return {};
 }
@@ -84,7 +94,7 @@ export function rowExpandWebviewSource(): string {
     `function add(cls,text){var e=document.createElement('pre');e.className=cls;e.textContent=text;box.appendChild(e);}` +
     `function clear(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null;}` +
     `function show(m){clear();box=document.createElement('div');box.className='insrc-expanded';var r=m.row;` +
-    `if(!r){add('insrc-expanded__note','This row is no longer available.');}` +
+    `if(!r){if(!m.note)add('insrc-expanded__note','This row is no longer available.');}` +
     `else if(r.role==='diff'){add('insrc-expanded__head',String(r.path));add('insrc-expanded__body',(r.lines||[]).join('\\n'));if(r.omitted>0)add('insrc-expanded__note',r.omitted+' more line'+(r.omitted===1?'':'s')+' not saved');}` +
     `else{if(r.command!=null)add('insrc-expanded__head',String(r.command));add('insrc-expanded__body',String(r.output));}` +
     `if(m.note)add('insrc-expanded__note',m.note);` +

@@ -114,9 +114,15 @@ test('a diff expands to its latest version and is cut at the expansion limit', (
   const rows = [diff({ sid: 's1' }, ['+old']), output(1), diff({ replaces: 's1' }, ['+new', '+more'])];
   assert.deepEqual((expandRow(rows, 0).row as { lines: string[] }).lines, ['+new', '+more']);
   const latest = expandRow(rows, 0).row as { lines: string[] };
-  const cut = expandRow(rows, 0, JSON.stringify({ ...latest, lines: [] }).length + 10);
+  const limit = JSON.stringify({ row: { ...latest, lines: [] }, note: 'The rest of this diff is too large to show here.' }).length + 1024 + 10;
+  const cut = expandRow(rows, 0, limit);
   assert.deepEqual((cut.row as { lines: string[] }).lines, ['+new']);
   assert.match(String(cut.note), /too large/);
+  assert.ok(Buffer.byteLength(JSON.stringify(cut)) + 1024 <= limit);
+  // A row whose other fields alone are over the limit is not sent at all.
+  const huge = expandRow([diff({ sid: 's2', path: 'p'.repeat(4096) }, ['+x'])], 0, 2048);
+  assert.equal(huge.row, undefined);
+  assert.match(String(huge.note), /too large/);
   assert.deepEqual(expandRow([...rows, diff({ replaces: 's1', withdrawn: true }, [])], 0), {});
   assert.deepEqual(expandRow([{ role: 'user', text: 'hi', at: 't' }], 0), {});
 });

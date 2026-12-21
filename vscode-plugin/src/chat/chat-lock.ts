@@ -11,9 +11,10 @@
  * the message handlers can ask without yielding.
  */
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { errCode } from './async-util.js';
-import { defaultIsAlive, lockFileName, parseRecord, type FileSessionLocksDeps, type LockLogger } from './session-lock.js';
+import { defaultIdentityOf, processAliveCheck } from './chat-queue-setup.js';
+import { defaultIsAlive, defaultProcessStartTime, lockFileName, parseRecord, type FileSessionLocksDeps, type LockLogger } from './session-lock.js';
 
 /** Why this window holds a chat; the lock stays while any reason remains. */
 export type ChatLockReason = 'shown' | 'queued' | 'running';
@@ -57,7 +58,8 @@ interface Held {
 export function createChatLocks(deps: ChatLocksDeps): ChatLocks {
   const fs = deps.fs;
   const log = deps.logger ?? NOOP_LOGGER;
-  const isAlive = deps.isAlive ?? defaultIsAlive;
+  // Judged by process identity, so a pid another process has since taken is not the holder.
+  const isAlive = deps.isAlive ?? processAliveCheck(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf);
   const now = deps.now ?? Date.now;
   const held = new Map<string, Held>();
   /** Failures already logged, so a polling caller does not repeat them. */
@@ -122,24 +124,30 @@ export function createChatLocks(deps: ChatLocksDeps): ChatLocks {
   };
 
   /**
-   * Replaces a stale record. Two windows can judge the same record stale, and an unlink by the
-   * second would remove the first's new lock, so only the window that creates the guard file
-   * re-reads the record and replaces it.
+   * Replaces the stale record `judged`. Two windows can judge it stale at once, and an unlink by
+   * the second would remove the first's new lock, so only the window that creates the guard file
+   * for this very record replaces it. A guard is never taken from a live window, however long it
+   * takes: a guard whose creator is gone is passed over by creating the next one in line.
    */
-  const replaceStale = (file: string, text: string): boolean => {
-    const guard = `${file}.replace`;
-    if (!create(guard, String(deps.hostPid))) {
-      // Left by a window that died while replacing: clear it for the next attempt.
-      if (!young(guard)) unlink(guard);
-      return false;
+  const replaceStale = (file: string, judged: string, text: string): boolean => {
+    const base = `${file}.replace-${createHash('sha256').update(judged).digest('hex').slice(0, 16)}`;
+    const owner = JSON.stringify({ hostPid: deps.hostPid, hostStartedAt: deps.hostStartedAt ?? null });
+    const passed: string[] = [];
+    let guard = `${base}-0`;
+    while (!create(guard, owner)) {
+      const other = read(guard);
+      if (other !== undefined && holderAlive(guard, other)) return false;
+      passed.push(guard);
+      guard = `${base}-${passed.length}`;
     }
     try {
       const current = read(file);
-      if (current !== undefined) {
-        if (holderAlive(file, current)) return false;
-        unlink(file);
-      }
-      return create(file, text);
+      // Replaced by someone who finished first: that record is not the one judged.
+      if (current !== undefined && current !== judged) return false;
+      if (current !== undefined) unlink(file);
+      const taken = create(file, text);
+      for (const dead of passed) unlink(dead);
+      return taken;
     } finally {
       unlink(guard);
     }
@@ -154,7 +162,7 @@ export function createChatLocks(deps: ChatLocksDeps): ChatLocks {
     const current = read(file);
     if (current === undefined) return create(file, text) ? token : undefined;
     if (holderAlive(file, current)) return undefined;
-    return replaceStale(file, text) ? token : undefined;
+    return replaceStale(file, current, text) ? token : undefined;
   };
 
   const release = (sessionId: string, h: Held): void => {

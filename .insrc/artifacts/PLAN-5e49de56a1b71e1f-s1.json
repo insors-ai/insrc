@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797830291657-tm8oee",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-21T05:19:47.540Z",
+    "epicCreatedAt": "2026-12-20T09:53:42.313Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 95599,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "5e49de56a1b71e1f",
+    "epicSlug": "fix-packaged-jetbrains-startup-inspection-timeout",
+    "storyId": "s1",
+    "lldRunId": "wf-1797827987694-7xfthv",
+    "lldEffectiveHash": "31f663feaff7a82e6d12a906bb45e19e60c4bd4b52ddd57e17589eaac5b99032",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "cf0c34cf2103a6e3eb025197d55a0601a2e29d3053cb492ab58917d88466ead6",
+        "at": "2026-12-21T05:19:47.624Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T06:24:31.977Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "c012628eabdea52912e9b14cd8255a2c326fd7a3"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Optimize published POSIX runtime reads while keeping the complete verification and cleanup proof. Run focused runtime, packaged discovery and JetBrains regressions before staging the isolated macOS candidate. Reuse the same sealed predecessor from the failing run to verify the real upgrade within the existing deadlines."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Bound published runtime file verification",
+        "summary": "Implement the approved bounded POSIX read schedule in verifyRuntimeEntry and cover the membership, cancellation and close behavior in the existing owned runtime fixtures.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Use at most four regular-file verifications per published POSIX runtime walk. Preserve directory membership, ancestry and closing rechecks, and the current serial behavior in the other protection lanes and on Windows.",
+          "Verify all pinned entries with the existing file identity, mode, ownership, length and digest checks. Preserve npm and headers checks and return only after owned reads and handles have settled.",
+          "Stop admissions on failure or abort, drain all admitted reads, and preserve resource-close-uncertain when present. Use deterministic barriers to test overlap, the cap, cancellation and error paths."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c6",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Published runtime verification bounds file reads and checks all pinned entries"
+          },
+          {
+            "level": "unit",
+            "name": "Verification closes every admitted reader on corruption or cancellation and preserves uncertain closure"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Validate packaged discovery and the JetBrains deadline",
+        "summary": "Run the focused runtime publication, canonical POSIX inspection and JetBrains installer regression tests. Confirm that the packaged command and installed manager still perform their independent verification and publish the same readiness and cancellation contracts.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Exercise the existing runtime-install durability, offline reuse and verifier close-uncertainty tests against the new read scheduling.",
+          "Verify exact managed bundle and timestamped dev discovery, malformed or cancelled I/O, and the exact owner or drain proof in the canonical POSIX fixtures.",
+          "Run the focused JetBrains discovery, terminal and upgrade tests and build the graphical host driver. Confirm the existing 15-second subprocess and single 30-second discovery windows remain in force.",
+          "Retain commands, dispositions and actor closure for focused checks. Leave the host results attributable to the current implementation.",
+          "Retain Gradle/JUnit output and the host driver build as separately observed evidence."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Canonical POSIX installer discovery preserves exact bundle and dev readiness and rejects invalid owner evidence"
+          },
+          {
+            "level": "integration",
+            "name": "Runtime publication preserves durable protection, offline reuse and close uncertainty"
+          },
+          {
+            "level": "smoke",
+            "name": "JetBrains upgrade discovery preserves the shared deadline, exact selection and terminal admission"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Qualify packaged JetBrains dev upgrade on macOS UTM",
+        "summary": "Stage a sealed successor built from the fix. Keep the exact previously sealed predecessor package and installed manager from the failed macOS run, and rerun only packaged JetBrains dev on the USB-backed UTM guest.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Record the exact sources, package hashes, pinned runtime, available storage and both VM states. Use the existing approved slow-VM qualification profile and keep OrbStack stopped.",
+          "Record comparable packaged startup and warm inspection timings with context for the mixed-version controller. Verify that packaged inspection fits the existing 15-second subprocess wait, and that the exact successor offer and native terminal are reached within the existing 30-second discovery deadline.",
+          "Verify consent and TUI in the original terminal, exact predecessor and distinct ready successor through the ordinary gateway, and sealed graceful exit and owned-actor plus transport closure. Preserve failed evidence and withhold passing qualification if any check fails."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4",
+          "c5",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "macOS UTM packaged JetBrains dev install and upgrade after runtime verification change"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Published runtime verification bounds file reads and checks all pinned entries",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Verification closes every admitted reader on corruption or cancellation and preserves uncertain closure",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Canonical POSIX installer discovery preserves exact bundle and dev readiness and rejects invalid owner evidence",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "JetBrains upgrade discovery preserves the shared deadline, exact selection and terminal admission",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "macOS UTM packaged JetBrains dev install and upgrade after runtime verification change",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "The approved ISSUE and LLD are standalone.",
+      "storiesCovered": [],
+      "findings": "Existing packaged, lifecycle and runtime contracts are inputs.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/fix-packaged-jetbrains-startup-inspection-timeout-E202612205e49de56/S001/LLD.md#3-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/fix-packaged-jetbrains-startup-inspection-timeout-E202612205e49de56/S001/LLD.md#4-error-paths"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/fix-packaged-jetbrains-startup-inspection-timeout-E202612205e49de56/S001/LLD.md#5-test-strategy"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/fix-packaged-jetbrains-startup-inspection-timeout-E202612205e49de56/S001/LLD.md#6-migration"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/fix-packaged-jetbrains-startup-inspection-timeout-E202612205e49de56/S001/LLD.md#7-alternatives-considered"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/runtime-store.ts:82-142"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/__tests__/runtime-store.test.ts:81"
+    },
+    {
+      "id": "c8",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/__tests__/canonical-installer-discovery.test.ts:132"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/unblock-packaged-jetbrains-upgrade-discovery-macos-E20261220828c56c9/S001/evidence/macos-jetbrains-rerun.md"
+    }
+  ]
+}

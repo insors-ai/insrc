@@ -107,13 +107,22 @@ if (process.env['INSRC_QA_IMPORT_NAMESPACE'] !== '1') {
         const store = createFileChatSessionStore({root:paths.workspaceSessions,lockRoot:paths.fileLocks,repoKey:f.identity.repoKey,repairOnRead:()=>false,writeGuard:()=>false});
         const channel: ChatPanelChannel = {setHtml(){},postMessage(m){posted.push(m);},onMessage(fn){listener=fn;},onDidDispose(){},reveal(){},dispose(){}};
         const sessionOutput = new Proxy({}, {get(){resumes++;throw Error('Imported output must not be observed');}}) as NonNullable<ChatPanelHostDeps['sessionOutput']>;
-        const host = createChatPanelHost({createPanel:()=>channel,providers,store,cwd:()=>f.input.workspaceRoot,importAdmission:admission,deriveTitle:async()=>undefined,sessionOutput,observerTimerMs:10});
+        let externalRunner:QueuedTurnRunner|undefined,reviewTick:(()=>void)|undefined;
+        const host = createChatPanelHost({createPanel:()=>channel,providers,store,cwd:()=>f.input.workspaceRoot,importAdmission:admission,deriveTitle:async()=>undefined,sessionOutput,observerTimerMs:10,
+          queue:runner=>{externalRunner=runner;return createSessionQueueWorker({store:a,claim:A,runner,now:()=>1000,timers:{setTimeout:fn=>{reviewTick=fn;return 0;},clearTimeout(){}}});}});
         try {
           host.open(); listener?.({v:1,payload:{type:'ready'}}); listener?.({v:1,payload:{type:'open-chat',chatId:'s'}});
           listener?.({v:1,payload:{type:'submit-turn',text:'queued intent must not direct dispatch'}});
           listener?.({v:1,payload:{type:'permission-decision',requestId:'old',decision:'approve'}});
           listener?.({v:1,payload:{type:'cancel-turn'}});
           await new Promise(resolve=>setTimeout(resolve,50));
+          assert.ok(externalRunner,'review submission has the actual native queue worker');
+          const review=host.submitExternal('Review decision: approved fixture-artifact');
+          assert.equal(review,'queued','review text is preserved while imported execution remains held');
+          reviewTick?.();
+          await new Promise(resolve=>setTimeout(resolve,30));
+          const external=a.list().find(r=>r.origin==='review-pane'&&r.text==='Review decision: approved fixture-artifact');assert.ok(external);
+          assert.equal(external.sessionId,'s');assert.equal(external.state,'queued');assert.equal(a.acknowledge(external.seq,A),undefined);
           assert.ok(posted.length>0,'chat remains usable for history/recovery');
           assert.deepEqual([runs,resumes,decisions,registered,stops],[0,0,0,0,0]);
         } finally { host.dispose(); }

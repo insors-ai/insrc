@@ -1,6 +1,6 @@
 import { readQaMigrationTransfer } from './qa-migration-recovery.js';
 import type { QaMigrationTransferAuthority } from './qa-migration-recovery.js';
-import { withQaTransferReservationFence } from './qa-transfer-retention.js';
+import { withQaTransferReservationFence, readQaRetainedTransferSessions, QA_RETAINED_TRANSFER_PREFIX, QA_RETAINED_TRANSFER_BOUND } from './qa-transfer-retention.js';
 /** Atomic selected-row recovery. Preparation does native IO outside SQLite;
  * the final short transaction rechecks every source and records one receipt. */
 import { qaCanonicalJson } from '../../../src/shared/chat-qa-validation.js';
@@ -67,7 +67,8 @@ interface Preparation {
 export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey: string, registration: QaStorageRegistration,
   now: () => number, write: <T>(work: () => T) => T): QaTransferLedger {
   path = resolve(path);
-  const nativePaths = nativeQaStoragePaths(registration, path), registeredRoots = new Set(readQaStorageCoverage(db, path).roots);
+  const nativePaths = nativeQaStoragePaths(registration, path);
+  const registeredRoot = (root: string) => readQaStorageCoverage(db, path).roots.includes(root);
   const birthEpoch = (JSON.parse(String(db.prepare("SELECT value FROM meta WHERE key='qa_storage_birth'").get()?.['value'])) as { epoch: string }).epoch;
   const row = (id: string) => db.prepare('SELECT * FROM qa_transfers WHERE recovery_id=?').get(id);
   const source = (seq: number) => db.prepare('SELECT * FROM messages WHERE seq=?').get(seq);
@@ -91,7 +92,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
   const issue = (held: Record<string, unknown>, migration?: QaMigrationTransferAuthority): QaTransferReservation => {
     const prep = JSON.parse(String(held['preparation_json'])) as Preparation;
     const reservation: QaTransferReservation = { kind: 'reserved', recoveryId: String(held['recovery_id']), repoKey, queuePath: path, sourceSessionId: String(held['from_session_id']), destinationSessionId: String(held['to_session_id']), ...prep, selected: JSON.parse(String(held['selection_json'])) as QaTransferSource[] };
-    if (prep.version !== 1 || !qaGateId(prep.epoch) || !qaGateHash(prep.selectionHash) || !registeredRoots.has(prep.paths.sessionRoot) || prep.paths.attachmentRoot !== nativePaths.attachmentRoot || prep.paths.lockRoot !== nativePaths.lockRoot || !readQaProducerIntent(prep.intent) || prep.intent.resumeSessionId !== undefined || !qaGateId(reservation.sourceSessionId) || !qaGateId(reservation.destinationSessionId) || reservation.sourceSessionId === reservation.destinationSessionId || digest(reservation.selected) !== prep.selectionHash || digest({ repoKey, queuePath: path, sourceSessionId: reservation.sourceSessionId, recoveryId: reservation.recoveryId, selected: reservation.selected.map(s => ({ seq: s.seq, hash: s.hash })), intent: reservation.intent }) !== reservation.commandHash) throw Error('Recovery transfer reservation is inconsistent');
+    if (prep.version !== 1 || !qaGateId(prep.epoch) || !qaGateHash(prep.selectionHash) || !registeredRoot(prep.paths.sessionRoot) || prep.paths.attachmentRoot !== nativePaths.attachmentRoot || prep.paths.lockRoot !== nativePaths.lockRoot || !readQaProducerIntent(prep.intent) || prep.intent.resumeSessionId !== undefined || !qaGateId(reservation.sourceSessionId) || !qaGateId(reservation.destinationSessionId) || reservation.sourceSessionId === reservation.destinationSessionId || digest(reservation.selected) !== prep.selectionHash || digest({ repoKey, queuePath: path, sourceSessionId: reservation.sourceSessionId, recoveryId: reservation.recoveryId, selected: reservation.selected.map(s => ({ seq: s.seq, hash: s.hash })), intent: reservation.intent }) !== reservation.commandHash) throw Error('Recovery transfer reservation is inconsistent');
     grants.set(reservation, { data: structuredClone(reservation), migration, current: () => current(reservation) && (!migration || !!readQaMigrationTransfer(migration)) }); return reservation;
   };
   return Object.freeze({
@@ -119,7 +120,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
       } catch { return undefined; }
     },
     pinnedSessionIds() {
-      return new Set(db.prepare("SELECT from_session_id,to_session_id FROM qa_transfers WHERE state='prepared'").all().flatMap(r => [String(r['from_session_id']), String(r['to_session_id'])]));
+      return new Set([...readQaRetainedTransferSessions(db), ...db.prepare("SELECT from_session_id,to_session_id FROM qa_transfers WHERE state='prepared'").all().flatMap(r => [String(r['from_session_id']), String(r['to_session_id'])])]);
     },
     reserve(unsafe: QaTransferCommand, owner: LeaseClaim, migration?: QaMigrationTransferAuthority) {
       const canonical = qaCanonicalJson(unsafe, true); if (!canonical.ok) return undefined;
@@ -139,7 +140,17 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
         if (held['state'] !== 'prepared') return undefined;
         if (qaMetadataJson(prep.owner) !== qaMetadataJson(owner)) {
           if (!processDeparted(observeProcess(prep.owner.pid), prep.owner.pidStartedAt)) return undefined;
-          db.prepare('UPDATE qa_transfers SET preparation_json=? WHERE recovery_id=?').run(JSON.stringify({ ...prep, owner, epoch: randomUUID() }), input.recoveryId);
+          // A profile cannot open another profile's private fallback. Retain
+          // its uncommitted staging and prepare a fresh native destination;
+          // neither a dead owner's files nor its permissions are inherited.
+          issue(held, migration); // Validate the old reservation before custody changes.
+          let destination = String(held['to_session_id']);
+          if (prep.paths.sessionRoot !== nativePaths.sessionRoot) {
+            if (readQaRetainedTransferSessions(db).length >= QA_RETAINED_TRANSFER_BOUND) return undefined;
+            db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run(QA_RETAINED_TRANSFER_PREFIX + destination, JSON.stringify({ version: 1, recoveryId: input.recoveryId, destinationSessionId: destination, sessionRoot: prep.paths.sessionRoot }));
+            destination = 'recovery-' + randomUUID();
+          }
+          db.prepare('UPDATE qa_transfers SET preparation_json=?,to_session_id=? WHERE recovery_id=?').run(JSON.stringify({ ...prep, paths: structuredClone(nativePaths), owner, epoch: randomUUID() }), destination, input.recoveryId);
         }
         return issue(row(input.recoveryId)!,migration);
       }
@@ -166,7 +177,7 @@ export function createQaTransferLedger(db: SqliteDatabase, path: string, repoKey
       const grant = grants.get(reservation), r = grant?.data;
       if (!r || r.repoKey !== repoKey || r.queuePath !== path) return undefined;
       const prior = receipt(r.recoveryId); if (prior) return prior.commandHash === r.commandHash ? prior : undefined;
-      if (!grant.current() || !proof || proof.reservationHash !== digest(r) || !registeredRoots.has(r.paths.sessionRoot) || proof.attachments.length !== r.selected.length ||
+      if (!grant.current() || !proof || proof.reservationHash !== digest(r) || !registeredRoot(r.paths.sessionRoot) || proof.attachments.length !== r.selected.length ||
           db.prepare('SELECT seq FROM messages WHERE session_id=?').get(r.destinationSessionId) || db.prepare('SELECT session_id FROM session_leases WHERE session_id=?').get(r.destinationSessionId) || db.prepare('SELECT session_id FROM qa_gates WHERE session_id=?').get(r.destinationSessionId)) return undefined;
       const originals: Record<string, unknown>[] = [];
       for (const s of r.selected) {

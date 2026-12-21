@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "kind": "task-functional-evidence",
+  "qualificationCatalogProof": false,
+  "task": "04c4bdff636fc8b9/s1/t15",
+  "runs": [
+    {
+      "runId": "a0cbbec8-df16-4c30-85eb-ebdb613376b1",
+      "pass": 12,
+      "results": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a0cbbec8-df16-4c30-85eb-ebdb613376b1/results.json",
+        "sha256": "35a1ff26bef3f57e63066cc3924877b1cdea8d01c97a6db6646da5c53c156cc3",
+        "bytes": 5544
+      },
+      "cleanup": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a0cbbec8-df16-4c30-85eb-ebdb613376b1/cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+        "bytes": 131
+      }
+    },
+    {
+      "runId": "ec875185-d47e-4671-a725-98805643dd4d",
+      "pass": 4,
+      "results": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/ec875185-d47e-4671-a725-98805643dd4d/results.json",
+        "sha256": "bdc6d18899659c1fbe2a987304649ccaf793c149b2d3307e859c4e6f5027ec77",
+        "bytes": 2217
+      },
+      "cleanup": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/ec875185-d47e-4671-a725-98805643dd4d/cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+        "bytes": 131
+      }
+    },
+    {
+      "runId": "d0beeca9-5b57-45c9-823d-eccf4f3b2749",
+      "pass": 6,
+      "results": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/d0beeca9-5b57-45c9-823d-eccf4f3b2749/results.json",
+        "sha256": "16c94c926092795a206eeaf5b31050df783f6131cc4a291ec9bbf8ea1a3849c9",
+        "bytes": 3048
+      },
+      "cleanup": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/d0beeca9-5b57-45c9-823d-eccf4f3b2749/cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+        "bytes": 131
+      }
+    }
+  ],
+  "nativeFixtures": [
+    {
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo",
+      "records": [
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo/concurrent.json",
+          "sha256": "ab8d385915a8a20f07dcd7846e836635458c343e4ef4f35a041ef17cdbe07eca",
+          "bytes": 762
+        },
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo/owner-A.json",
+          "sha256": "4f41be924fb14fca206be8807adb1ef702c148dd60423ddf095637ca75b5140f",
+          "bytes": 688
+        },
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-qcn3oo/owner-B.json",
+          "sha256": "80967a6bf23cdba239f1aaf06c365a89841b1fcdcef7619ea7a6680006a9da56",
+          "bytes": 676
+        }
+      ]
+    },
+    {
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe",
+      "records": [
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe/owner-A.json",
+          "sha256": "0d4252c18fff51379645f98e41e5488f4f2a06ece0ecbf86b8b4caeebac39267",
+          "bytes": 669
+        },
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe/owner-B.json",
+          "sha256": "b0225914ca927af331d9c450d8489dff9937096a9b4fca0fece2af86497433a3",
+          "bytes": 676
+        },
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-UtHpEe/uncertainty.json",
+          "sha256": "dbf77b690f89f24af9db12e9c0f9a4fa0b74f9d8bb4f937b04c09faaf6e7489a",
+          "bytes": 251
+        }
+      ]
+    },
+    {
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV",
+      "records": [
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV/owner-A.json",
+          "sha256": "a3b2d0fad698d37345553baa2b1fe40dca6fbf455c367405611af301173277a9",
+          "bytes": 670
+        },
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV/owner-B.json",
+          "sha256": "f3873e206a8ddf971e77ff2e15dd6656e56724c7e955aca6ad1a7353b00fea57",
+          "bytes": 677
+        },
+        {
+          "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/import-concurrency-molmmV/uncertainty.json",
+          "sha256": "6d8c7f66bac51d1b0c50ba6142ecfdcdd352c26a5e70eb3d68ec44ee5daf6408",
+          "bytes": 256
+        }
+      ]
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/qa-transfer-ledger.ts",
+      "sha256": "dcaf5b91ae684a13549edcff9f484ab07e0ad1a9bc5abd04f9942fed08830895",
+      "bytes": 20244
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/qa-transfer-retention.ts",
+      "sha256": "750034316fef694cd54da9721fe913ef209267f6cbfc139837db0cabe11d315d",
+      "bytes": 11194
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-import-profile-child.ts",
+      "sha256": "42e3901240238361ba420b0da72c0db10bfc8165420ec83e188dba662e4493f9",
+      "bytes": 5032
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
+      "sha256": "b80e1316b3a38bd54442d928b0c342e3bd0efe05b5a0118fc3e35e6608495f7a",
+      "bytes": 17413
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+      "sha256": "d577e43a1de285562c83fe2b2672874b97a730e08a9824d0954a5ddd05955ab6",
+      "bytes": 22019
+    }
+  ],
+  "initialRegisteredVerdict": "fail: coverage gaps; corrected replay does not itself claim a registered pass"
+}

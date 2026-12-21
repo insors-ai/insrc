@@ -11,6 +11,19 @@ import { qaHostWritesAllowed } from './qa-host-admission.js';
 import { publishQaHead, syncQaHead } from './qa-session-files.js';
 import { nodeSessionFilesFs } from './session-file-store.js';
 import { verifyQaQueueV4 } from './qa-queue-schema.js';
+import { qaGateId } from './qa-queue-gates.js';
+export const QA_RETAINED_TRANSFER_PREFIX = 'qa_transfer_retained/';
+export const QA_RETAINED_TRANSFER_BOUND = 512;
+/** Retention only: these records never grant execution or path authority. */
+export function readQaRetainedTransferSessions(db: SqliteDatabase): readonly string[] {
+  const rows = db.prepare("SELECT key,value FROM meta WHERE key GLOB 'qa_transfer_retained/*' LIMIT 513").all();
+  if (rows.length > QA_RETAINED_TRANSFER_BOUND) throw Error('Unknown retained transfer inventory');
+  return rows.map(row => {
+    const value = JSON.parse(String(row['value'])) as Record<string, unknown>;
+    if (!value || Object.keys(value).sort().join(',') !== 'destinationSessionId,recoveryId,sessionRoot,version' || value['version'] !== 1 || !qaGateId(value['destinationSessionId']) || !qaGateId(value['recoveryId']) || typeof value['sessionRoot'] !== 'string' || resolve(value['sessionRoot']) !== value['sessionRoot'] || row['key'] !== QA_RETAINED_TRANSFER_PREFIX + value['destinationSessionId']) throw Error('Unknown retained transfer inventory');
+    return value['destinationSessionId'];
+  });
+}
 interface Entry { path: string; epoch: string }
 const catalogName = 'chat-transfer-queues.json', markerName = '.chat-transfer-retention-v1', lockId = 'qa-transfer-retention';
 const absent = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT';
@@ -75,19 +88,23 @@ function retainedStems(home: string): Set<string> | undefined {
       const stat = lstatSync(path); if (!stat.isFile() || stat.isSymbolicLink() || realpathSync(path) !== path) return undefined;
       const db = new DatabaseSync(path, { readOnly: true });
       try {
+        // A handoff changes the prepared destination and adds its old pin in
+        // one transaction. Observe both inventories in one read snapshot.
+        db.exec('BEGIN');
         const version = db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'];
         if (typeof version !== 'string' || !['1','2','3','4'].includes(version)) return undefined;
         let query = 'SELECT session_id id FROM messages';
         if (version === '3' || version === '4') query += ' UNION ALL SELECT session_id id FROM session_leases';
         if (version === '4') {
           verifyQaQueueV4(db, path);
+          for (const id of readQaRetainedTransferSessions(db)) kept.add(sessionFileName(id));
           const birth = JSON.parse(String(db.prepare("SELECT value FROM meta WHERE key='qa_storage_birth'").get()?.['value'])) as { epoch: string };
           if (epoch && birth.epoch !== epoch || !epoch && db.prepare('SELECT recovery_id FROM qa_transfers LIMIT 1').get()) return undefined;
           query += " UNION ALL SELECT session_id id FROM qa_gates UNION ALL SELECT from_session_id id FROM qa_transfers WHERE state='prepared' UNION ALL SELECT to_session_id id FROM qa_transfers WHERE state='prepared'";
         } else if (epoch) return undefined;
-        // One SQLite statement observes pins and newly transferred message rows
-        // at the same snapshot; completion cannot create a retention read gap.
+        // Completion and profile handoff cannot create a retention read gap.
         for (const row of db.prepare(query).all()) { if (typeof row['id'] !== 'string' || row['id'].length === 0 || row['id'].length > 4096) return undefined; kept.add(sessionFileName(row['id'])); }
+        db.exec('COMMIT');
       } finally { db.close(); }
     }
     return kept;

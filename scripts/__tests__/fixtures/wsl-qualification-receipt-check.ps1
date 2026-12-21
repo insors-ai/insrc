@@ -5,7 +5,7 @@ $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($Controller, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors) { throw ($parseErrors | Out-String) }
-foreach ($name in @('Digest','Save-Verified','Save-ConfirmedReceipt')) {
+foreach ($name in @('Digest','Save-Verified','Save-ConfirmedReceipt','Save-SupervisorReceipt')) {
     $function = $ast.Find({
         param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq $name
@@ -86,7 +86,38 @@ try {
     Refuse 'missing saved evidence' $goodLine $exports $true 'Could not find file'
     if (![IO.File]::Exists((Join-Path $EvidenceRoot 'pre-disposal.json'))) { throw 'Pre-disposal evidence lost' }
     $null = Save-Verified 'terminal.json' $terminalBytes
-    $digest = Save-ConfirmedReceipt $goodLine $exports $true
+    function Test-Supervisor([string]$Suffix, [int]$ExitCode) {
+        $process = New-Object Diagnostics.Process
+        $process.StartInfo.FileName = (Get-Process -Id $PID).Path
+        $text = "[Console]::Out.WriteLine('$goodLine'); $Suffix; exit $ExitCode"
+        $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($text))
+        $process.StartInfo.Arguments = "-NoProfile -NonInteractive -EncodedCommand $encoded"
+        $process.StartInfo.UseShellExecute = $false
+        $process.StartInfo.RedirectStandardOutput = $true
+        $process.StartInfo.RedirectStandardError = $true
+        try {
+            if (!$process.Start()) { throw 'Test supervisor could not start' }
+            $stderr = $process.StandardError.ReadToEndAsync()
+            return Save-SupervisorReceipt $process $stderr $exports
+        } finally {
+            if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
+            $process.Dispose()
+        }
+    }
+    foreach ($entry in @(
+        @{label='trailing stdout';suffix="[Console]::Out.WriteLine('$goodLine')";status=0;reason='trailing receipt output'}
+        @{label='nonzero supervisor exit';suffix='';status=1;reason='did not close cleanly'}
+    )) {
+        $rejected = $false
+        try { $null = Test-Supervisor $entry.suffix $entry.status }
+        catch {
+            if ($_.Exception.Message -notlike ('*' + $entry.reason + '*')) { throw }
+            $rejected = $true
+        }
+        if (!$rejected -or [IO.File]::Exists($finalPath)) { throw "Unexpected supervisor confirmation $($entry.label)" }
+        Write-Output $entry.label
+    }
+    $digest = Test-Supervisor '' 0
     if ((Digest ([IO.File]::ReadAllBytes($finalPath))) -cne $digest) { throw 'Final confirmation digest mismatch' }
     Write-Output 'durable final confirmation'
 } finally {

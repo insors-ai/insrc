@@ -81,6 +81,21 @@ function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$E
     return Save-Verified 'controller-result.json' ($utf8.GetBytes($Line))
 }
 
+function Save-SupervisorReceipt([Diagnostics.Process]$Process, $ErrorRead, [System.Collections.IDictionary]$Exported) {
+    $final = $Process.StandardOutput.ReadLineAsync()
+    if (!$final.Wait(30000) -or !$final.Result -or $final.Result.Length -gt 256KB) {
+        throw 'Qualification terminal receipt unavailable'
+    }
+    if (!$Process.WaitForExit(10000) -or $Process.ExitCode -ne 0 -or !$ErrorRead.Wait(1000)) {
+        throw 'Qualification supervisor did not close cleanly'
+    }
+    $trailing = $Process.StandardOutput.ReadAsync([char[]]::new(1), 0, 1)
+    if (!$trailing.Wait(1000) -or $trailing.Result -ne 0) {
+        throw 'Qualification supervisor returned trailing receipt output'
+    }
+    return Save-ConfirmedReceipt $final.Result $Exported $true
+}
+
 [byte[]]$capsule = [IO.File]::ReadAllBytes($CapsulePath)
 if ($capsule.Length -eq 0 -or $capsule.Length -gt 4MB -or (Digest $capsule) -cne $CapsuleSha256) {
     throw 'The fixed qualification capsule does not match its pinned bytes'
@@ -155,12 +170,7 @@ try {
         $process.StandardInput.Flush()
     }
     $process.StandardInput.Close()
-    $final = $process.StandardOutput.ReadLineAsync()
-    if (!$final.Wait(30000) -or !$final.Result -or $final.Result.Length -gt 256KB) {
-        throw 'Qualification terminal receipt unavailable'
-    }
-    $closed = $process.WaitForExit(10000) -and $process.ExitCode -eq 0 -and $errors.Wait(1000)
-    $finalDigest = Save-ConfirmedReceipt $final.Result $exported $closed
+    $finalDigest = Save-SupervisorReceipt $process $errors $exported
     [ordered]@{exports=$exported;resultSha256=$finalDigest;readinessSha256=$readinessDigest;supervisorClosed=$true}
 } finally {
     try {

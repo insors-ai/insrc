@@ -104,6 +104,6 @@ test('Windows receipt confirmation validates durable evidence and refuses incomp
     'wrong case count', 'wrong terminal digest', 'wrong pre-disposal digest',
     'non-scalar pre-disposal digest', 'non-scalar terminal digest', 'non-scalar receipt phase',
     'non-scalar case result', 'changed saved evidence',
-    'missing saved evidence', 'durable final confirmation',
+    'missing saved evidence', 'trailing stdout', 'nonzero supervisor exit', 'durable final confirmation',
   ]);
 });

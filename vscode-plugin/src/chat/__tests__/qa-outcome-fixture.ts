@@ -7,6 +7,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { QaAnswer, QaMutationResult, QaOutcome, QaRequestV1, QaRecord, QaRecoveryAuthorization, QaRecoveryCommit } from '../../../../src/shared/chat-qa.js';
 import { qaQueueFixture } from './qa-queue-fixture.js';
+import { qaMigratedQueueFixture } from './qa-migrated-queue-fixture.js';
+import { readQaVerifiedGeneration } from '../qa-generation-selection.js';
 import { qaPending } from './qa-session-fixture.js';
 import { createChatQueueStore, QUEUE_RECORD_BOUND, sessionQueueWait } from '../chat-queue-store.js';
 import type { SqliteDatabase } from '../chat-queue-store.js';
@@ -29,11 +31,11 @@ export async function runningChild() {
   const observation = observeProcess(child.pid); assert.equal(observation.kind, 'present'); if (observation.kind !== 'present') throw Error('native child unavailable');
   return { pid: child.pid, startedAt: observation.startedAt, async exit() { if (child.exitCode === null) child.stdin!.end('exit'); await closed; } };
 }
-export async function qaOutcomeFixture(options: { activate?: boolean; resolve?: boolean; productionGuard?: boolean; history?: {count:number; request:QaRequestV1; firstOutcome:QaOutcome}; draftAnswers?:readonly QaAnswer[]; outcome?: QaOutcome; request?: QaRequestV1; retainProducerLease?: boolean | undefined; files?: SessionFilesFs | undefined; database?: ((db: SqliteDatabase) => SqliteDatabase) | undefined } = {}) {
-  const f = qaQueueFixture(true, options.database), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
+export async function qaOutcomeFixture(options: { migrated?: boolean; activate?: boolean; resolve?: boolean; productionGuard?: boolean; history?: {count:number; request:QaRequestV1; firstOutcome:QaOutcome}; draftAnswers?:readonly QaAnswer[]; outcome?: QaOutcome; request?: QaRequestV1; retainProducerLease?: boolean | undefined; files?: SessionFilesFs | undefined; database?: ((db: SqliteDatabase) => SqliteDatabase) | undefined } = {}) {
+  const f = options.migrated ? await qaMigratedQueueFixture(options.database) : qaQueueFixture(true, options.database), a = f.upgrade(), b = createChatQueueStore({ ...f.deps, qa: {} });
   let gitGuardChecks=0,rootAt=Date.now(),rootSafe=true;
-  if(options.productionGuard){assert.equal(spawnSync('git',['init','--quiet',f.workspaceRoot],{encoding:'utf8'}).status,0);assert.equal(resolveProjectSessionsRoot(f.workspaceRoot,f.fallbackRoot),f.localRoot);}
-  const writeGuard=(id:string)=>{if(!options.productionGuard)return true;gitGuardChecks++;if(Date.now()-rootAt>=30000){rootAt=Date.now();rootSafe=resolveProjectSessionsRoot(f.workspaceRoot,f.fallbackRoot)===f.localRoot;}return rootSafe&&isLocalRootContractHeld(f.workspaceRoot)&&areSessionFilesIgnored(f.workspaceRoot,id);};
+  if(options.productionGuard&&!options.migrated){assert.equal(spawnSync('git',['init','--quiet',f.workspaceRoot],{encoding:'utf8'}).status,0);assert.equal(resolveProjectSessionsRoot(f.workspaceRoot,f.fallbackRoot),f.localRoot);}
+  const writeGuard=(id:string)=>{if(!options.productionGuard)return true;gitGuardChecks++;if('generation' in f){readQaVerifiedGeneration(f.generation);return true;}if(Date.now()-rootAt>=30000){rootAt=Date.now();rootSafe=resolveProjectSessionsRoot(f.workspaceRoot,f.fallbackRoot)===f.localRoot;}return rootSafe&&isLocalRootContractHeld(f.workspaceRoot)&&areSessionFilesIgnored(f.workspaceRoot,id);};
   const observed = observeProcess(process.pid); assert.equal(observed.kind, 'present'); if (observed.kind !== 'present') throw Error('native owner unavailable');
   const claim = { windowKey: 'A', pid: process.pid, pidStartedAt: observed.startedAt }; a.presence(claim);
   const pending = qaPending({ repoKey: basename(f.path, '.sqlite'), sessionId: 'chat' }), identity = { ...pending.identity, ...(options.request ? { requestId: options.request.id, requestHash: qaMetadataHash(options.request) } : {}) };

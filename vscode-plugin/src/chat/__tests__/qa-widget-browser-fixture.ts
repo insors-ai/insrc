@@ -26,6 +26,7 @@ export const basicRequest:Request={version:1,id:'Questions',title:'Structured qu
  {id:'notes',title:'Notes',prompt:'Optional notes',required:false,type:'text'},
 ]};
 export interface QaBrowserExternal {
+ retainEvidence?: boolean;
  dir: string; repoKey: string; cwd: string; sessionStore: ChatSessionStore; chat: ChatSession; record?: QaRecord; port?: HostStore;
  paths: ReturnType<typeof sessionPaths>; queue: NonNullable<ChatPanelHostDeps['queue']>;
  recoveryText?: ChatPanelHostDeps['recoveryText']; close(): void | Promise<void>;
@@ -81,9 +82,9 @@ export async function qaBrowserFixture(opts:{host?:Pick<ChatPanelHostDeps,'impor
   if(chrome?.pid&&chrome.exitCode===null&&chrome.signalCode===null&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({id:++seq,method:'Browser.close'}));
   ws?.close();
   if(chrome?.pid&&chrome.exitCode===null&&chrome.signalCode===null){const done=once(chrome,'close');let deadline:ReturnType<typeof setTimeout>|undefined;try{await Promise.race([done,new Promise(resolve=>{deadline=setTimeout(resolve,3000);})]);if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGTERM');await Promise.race([done,pause(3000)]);if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGKILL');await done;}}}finally{if(deadline)clearTimeout(deadline);}}
-  await rm(join(dir,'profile'),{recursive:true,force:true,maxRetries:10,retryDelay:100});
+  if(!opts.external?.retainEvidence)await rm(join(dir,'profile'),{recursive:true,force:true,maxRetries:10,retryDelay:100});
   await opts.external?.close();
-  await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});
+  if(!opts.external?.retainEvidence)await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});
  }
  try{
   host.open();await writeFile(join(dir,'shell.html'),html);

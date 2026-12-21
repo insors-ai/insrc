@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "task-functional-browser-evidence",
+  "task": "04c4bdff636fc8b9/s1/t16",
+  "releaseCatalogApproval": false,
+  "runs": [
+    {
+      "runId": "51ea375b-9ea6-4a7a-b00a-e13cd7950430",
+      "pass": 7,
+      "results": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/51ea375b-9ea6-4a7a-b00a-e13cd7950430/results.json",
+        "sha256": "c993c634a5a9c0a456859b58b9a020f819c64e7f53ce15afc71b5b93da72afba",
+        "bytes": 3903
+      },
+      "cleanup": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/51ea375b-9ea6-4a7a-b00a-e13cd7950430/cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+        "bytes": 131
+      }
+    },
+    {
+      "runId": "4c25ddbe-1732-4cc1-ac25-87fcfbf2b09b",
+      "pass": 3,
+      "results": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/4c25ddbe-1732-4cc1-ac25-87fcfbf2b09b/results.json",
+        "sha256": "392c05df355a4a586271e99dd8318a11440935b203146b1864a861fd62776670",
+        "bytes": 2220
+      },
+      "cleanup": {
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/4c25ddbe-1732-4cc1-ac25-87fcfbf2b09b/cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+        "bytes": 131
+      }
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-migrated-queue-fixture.ts",
+      "sha256": "e096865fd4f5f55851d0be2ee760a736b3e6738bc976c8e4a8fe598ad47278be",
+      "bytes": 2036
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-outcome-fixture.ts",
+      "sha256": "23f569bbd4d976069715958ee88d92d89848e2ff1c1c20601364e71bf6156fff",
+      "bytes": 13151
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-runtime-fixture.ts",
+      "sha256": "84e0ec97a7e5edca3992035a47c957f4c71ecc54517ae75724b82b6d8ee13001",
+      "bytes": 3007
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
+      "sha256": "eecae8f5676ef882a8b791cbf289d5fc0598cc79bb777108772a1ed6ec55d182",
+      "bytes": 19055
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-browser-runtime-probes.ts",
+      "sha256": "2c98cebc0b613607f11e65aa3dbb79e04c2cdc848e6edb2242b86425b36245cf",
+      "bytes": 1693
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-widget-browser-fixture.ts",
+      "sha256": "7fbc639cfb4b6a8529752964d2fd7eb83faabafb5210d1db8366eb1db55216ca",
+      "bytes": 17619
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-migration-browser.test.ts",
+      "sha256": "dfdff753c9605234355b1982e0b171d5667b36b180633233769101a1ab21f868",
+      "bytes": 13978
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
+      "sha256": "0eecba3eb6bd5c7ce5d0e57b87dbcb42280dc210f095840c8d75238fe31539f4",
+      "bytes": 20509
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-rollout-browser.test.ts",
+      "sha256": "b2292994fdd06b67cb15029c92e6df13546fb86abc8fe29eb9e56c709d120681",
+      "bytes": 376
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
+      "sha256": "d13f06d9daec10b9733c155d0962b1c7e3022c2c51a3b8c539397ce710d7796a",
+      "bytes": 312
+    }
+  ],
+  "finalBrowser": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T16/migration-51a76bd8-136a-4456-a10e-5a3a421ad34d/browser.json",
+      "sha256": "72ea0a1a91c37883dfbd56f468caf2e4fb49506661d2c1aa5296de00eac2e16c",
+      "bytes": 992
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T16/migration-51a76bd8-136a-4456-a10e-5a3a421ad34d/migration-controls-dark.png",
+      "sha256": "6cc17fe9bcace1c9df8b079be31a735d9ccef1bf4df9b2726c4f4db1ecaeff50",
+      "bytes": 51370
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T16/migration-51a76bd8-136a-4456-a10e-5a3a421ad34d/migration-controls-light.png",
+      "sha256": "00af92d710ab25620dc806b7648f02597ce1c657251a9c89d8917747f9e704a3",
+      "bytes": 48675
+    }
+  ],
+  "finalPerformance": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T16/run-4c25ddbe-1732-4cc1-ac25-87fcfbf2b09b/delayed-fault.json",
+      "sha256": "88228d319f97fa705d4a6ae6bf7192052ccf6e963fd7657aee87ef634ceec1ae",
+      "bytes": 212473
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T16/run-4c25ddbe-1732-4cc1-ac25-87fcfbf2b09b/healthy.json",
+      "sha256": "c81b5f1d790e8417426d75e31ef3d62e6e88f5c1a678e6cd196a3ea201846a1b",
+      "bytes": 2491052
+    }
+  ],
+  "sourceHeadAfterBothRecoveryActionsMatchesImmutableImportReceipt": true,
+  "interruptedRun": {
+    "runId": "b0c0c813-4ee5-4bc5-a15a-ba50002c76fe",
+    "result": "incomplete",
+    "countedAsPass": false,
+    "ownershipRecoveredAfterActorClosure": true,
+    "closureReports": [
+      "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-VcDDuk/closure.json",
+      "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-4Fc5w5/closure.json"
+    ]
+  },
+  "compressedFinalPerformance": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T16/run-4c25ddbe-1732-4cc1-ac25-87fcfbf2b09b/delayed-fault.json.gz",
+      "bytes": 26808,
+      "sha256": "ac26892291a2919f290a6bdb66b42affe03574037dea15bdd8048e87410becaa",
+      "decompressedSha256": "88228d319f97fa705d4a6ae6bf7192052ccf6e963fd7657aee87ef634ceec1ae"
+    },
+    {
+      "path": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T16/run-4c25ddbe-1732-4cc1-ac25-87fcfbf2b09b/healthy.json.gz",
+      "bytes": 186737,
+      "sha256": "0c3eac4c12f957cb47fdce1fe0236794104345cd52e5689968cadbfc2f55d149",
+      "decompressedSha256": "c81b5f1d790e8417426d75e31ef3d62e6e88f5c1a678e6cd196a3ea201846a1b"
+    }
+  ]
+}

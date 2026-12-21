@@ -11,5 +11,10 @@
     "**/.git/**",
     "**/jetbrains-plugin/**"
   ],
-  "java.autobuild.enabled": false
+  "java.autobuild.enabled": false,
+  // Test coordinators retain private evidence here. Watching that ignored tree
+  // can exhaust native watcher capacity while qualification is still running.
+  "files.watcherExclude": {
+    "**/.insrc/tmp/**": true
+  }
 }

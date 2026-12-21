@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { build } from 'esbuild';
 import { qaQueueFixture } from './qa-queue-fixture.js';
-import { qaOfflineFixture,qaMultipleSourceFixture } from './qa-offline-fixture.js';
+import { qaOfflineFixture as createOfflineFixture,qaMultipleSourceFixture as createMultipleFixture } from './qa-offline-fixture.js';
 import { captureQaGenerationScope,qaGenerationPaths } from '../qa-generation-paths.js';
 import { reconcileQaOfflineGeneration } from '../qa-offline-maintenance.js';
 import { publishQaGeneration,readQaSourceRetirement } from '../qa-generation-publication.js';
@@ -21,23 +21,29 @@ import { createQaStorageRegistration } from '../qa-storage-inventory.js';
 import { registerQaGenerationStagingWriter } from '../qa-generation-ownership.js';
 import { startQaOfflineMigration } from '../../qa-maintenance.js';
 import { observeProcess } from '../session-lock.js';
+import { qaNativeTemp } from './qa-native-temp.js';
+import { createQaCandidateDomain } from '../qa-candidate-domain.js';
+import { runNativeQualificationFile } from './qa-native-qualification-harness.js';
+import { durable } from './qa-preservation-matrix.js';
+const qaOfflineFixture=()=>createOfflineFixture(createQaCandidateDomain(qaNativeTemp('offline-retained-')),{retainEvidence:true});
+const qaMultipleSourceFixture=()=>createMultipleFixture(createQaCandidateDomain(qaNativeTemp('offline-multi-retained-')),{retainEvidence:true});
 const here=dirname(fileURLToPath(import.meta.url));
 const titles=['interrupted retirement publication resumes same journal forward','prepublication abort refuses published used or advanced sources','offline helper refuses active or unknown writers without signalling them','shared source profiles retain read-only custody without assigning historical execution','every physical source queue must remain unchanged at publication and abort'];
-if(process.env['INSRC_QA_OFFLINE_NAMESPACE']!=='1'){
-  for(const title of titles)test(title,()=>{const env={...process.env,INSRC_QA_OFFLINE_NAMESPACE:'1'};delete env['NODE_TEST_CONTEXT'];const child=spawnSync('unshare',['-U','--map-current-user','-pf','--mount-proc','--kill-child=SIGKILL',process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});assert.equal(child.status,0,child.stdout+child.stderr);assert.match(child.stdout,/# fail 0/);});
+if(process.env['INSRC_QA_CUTOVER_NAMESPACE']!=='1'){
+  for(const title of titles)test(title,()=>{const {result,closure}=runNativeQualificationFile(fileURLToPath(import.meta.url),title);assert.equal(result.status,0,result.stdout+result.stderr);assert.equal(closure?.waitpidECHILD,true);assert.equal(closure?.rootExitCode,0);});
 }else{
 async function cold(point:string){
-  const markerRoot=mkdtempSync(join(tmpdir(),'qa-offline-crash-')),marker=join(markerRoot,'reached.json');
+  const markerRoot=qaNativeTemp('offline-crash-retained-'),marker=join(markerRoot,'reached.json');
   const child=spawn(process.execPath,['--import','tsx',join(here,'qa-offline-crash-child.ts'),point,marker],{stdio:['ignore','pipe','pipe']}),closed=once(child,'close');let stderr='';child.stderr!.on('data',s=>stderr+=s);
-  let evidence:{root:string;input:{insrcHome:string;workspaceRoot:string;globalStorageRoot:string};generationId:string;migrationId:string;source:string;reached:string}|undefined;
+  let evidence:{root:string;input:{insrcHome:string;workspaceRoot:string;globalStorageRoot:string};generationId:string;migrationId:string;source:string;reached:string;pid:number;startedAt:number}|undefined;
   try{
     const until=Date.now()+20000;while(!existsSync(marker)){if(child.exitCode!==null||Date.now()>until)throw Error('owned actor did not reach '+point+': '+stderr);await new Promise(r=>setTimeout(r,10));}
-    evidence=JSON.parse(readFileSync(marker,'utf8'));assert.ok(evidence);assert.equal(evidence.reached,point);
+    evidence=JSON.parse(readFileSync(marker,'utf8'));assert.ok(evidence);assert.equal(evidence.reached,point);assert.equal(evidence.pid,child.pid);const actual=observeProcess(child.pid!);assert.equal(actual.kind,'present');if(actual.kind==='present')assert.equal(actual.startedAt,evidence.startedAt);
     assert.equal(child.kill('SIGKILL'),true);await closed;
     assert.equal(observeProcess(child.pid!).kind,'absent','kernel closure is observed before cold reconciliation');
     const scope=captureQaGenerationScope(evidence.input),paths=qaGenerationPaths(scope,evidence.generationId);
-    return {...evidence,scope,paths,close(){rmSync(evidence!.root,{recursive:true,force:true});rmSync(markerRoot,{recursive:true,force:true});}};
-  }catch(error){if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');await closed;}if(evidence)rmSync(evidence.root,{recursive:true,force:true});rmSync(markerRoot,{recursive:true,force:true});throw error;}
+    return {...evidence,scope,paths,close(){durable(join(markerRoot,'closed.json'),{pid:child.pid,startedAt:evidence!.startedAt,closed:true,reached:point,retention:'explicit-after-recovery'});}};
+  }catch(error){if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');await closed;}durable(join(markerRoot,'failed.json'),{pid:child.pid,closed:observeProcess(child.pid!).kind==='absent',reached:point,error:error instanceof Error?error.message:'unknown',retention:'explicit-after-recovery'});throw error;}
 }
 test(titles[0]!,async()=>{
   const ioPoints=['temp-created','temp-partial','temp-synced','linked','temp-unlinked','directory-synced'];
@@ -174,7 +180,7 @@ test('every physical source queue must remain unchanged at publication and abort
   }
 });
 test(titles[2]!,async()=>{
-  const f=await qaOfflineFixture(),out=mkdtempSync(join(tmpdir(),'qa-installed-helper-'));let child:ReturnType<typeof spawn>|undefined,closed:Promise<unknown>|undefined;
+  const f=await qaOfflineFixture(),out=qaNativeTemp('installed-helper-retained-');let child:ReturnType<typeof spawn>|undefined,closed:Promise<unknown>|undefined;
   try{
     const helper=join(out,'qa-maintenance.cjs');await build({entryPoints:[join(here,'../../qa-maintenance.ts')],outfile:helper,bundle:true,platform:'node',format:'cjs',target:'node22',logLevel:'silent',define:{'import.meta.url':'import_meta_url'},banner:{js:"const import_meta_url = require('url').pathToFileURL(__filename).href;"}});
     const operatorProfile=join(f.root,'Code','User','globalStorage','insors.insrc-vscode');mkdirSync(operatorProfile,{recursive:true});
@@ -206,7 +212,7 @@ test(titles[2]!,async()=>{
       const nativePaths=qaGenerationPaths(native,generation),journal=JSON.parse(readFileSync(join(nativePaths.chatHome,'migration','journal.published.json'),'utf8'));
       assert.equal(journal.destination.releaseHash,JSON.parse(plan.stdout).helperHash,'actual executing bundled helper bytes remain bound');
       const source=new DatabaseSync(registered.path,{readOnly:true});try{assert.ok(readQaSourceRetirement(source));assert.equal(source.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'],'3');}finally{source.close();}
-    }finally{registered.close();}
-  }finally{if(child){child.stdin!.end('exit');await closed;}f.close();rmSync(out,{recursive:true,force:true});}
+    }finally{registered.legacy.close(); /* retained native source/generation evidence */ }
+  }finally{if(child){child.stdin!.end('exit');await closed;}f.close();durable(join(out,'closed.json'),{closed:true,retention:'explicit-after-recovery'});}
 });
 }

@@ -44,7 +44,7 @@ async function runCase(parent:string,point:string,fault:MatrixSetup['fault']){
     // Cold inspection cannot edit/delete a previously retained partial file.
     const pending:{path:string;sha256:string;bytes:number}[]=[];
     const scan=(path:string)=>{for(const name of readdirSync(path)){const file=join(path,name),s=lstatSync(file);if(s.isDirectory())scan(file);else if(s.nlink===1&&(name.endsWith('.pending')||file.includes('/chat-migrations/')||file.includes('/migration/retained/')||file.includes('/migration/source-manifest/')||name==='source-snapshot.json')){const b=readFileSync(file);pending.push({path:file,bytes:b.length,sha256:digest(b)});}}};scan(setup.root);
-    const cold=spawnSync(process.execPath,['--import','tsx',join(here,'qa-preservation-cold-reader.ts'),control,...(fault==='ENOSPC'?['--retry-incomplete']:[])],{encoding:'utf8',timeout:30000,maxBuffer:1024*1024});
+    const cold=spawnSync(process.execPath,['--import','tsx',join(here,'qa-preservation-cold-reader.ts'),control,'--retry-incomplete'],{encoding:'utf8',timeout:30000,maxBuffer:1024*1024});
     assert.equal(cold.status,0,point+' '+fault+': '+cold.stdout+cold.stderr);assert.equal(cold.signal,null);assert.ok(cold.pid);assert.equal(observeProcess(cold.pid!).kind,'absent');
     for(const file of pending){assert.equal(readFileSync(file.path).length,file.bytes);assert.equal(digest(readFileSync(file.path)),file.sha256,'Independent partial bytes retained');}
     const readback=JSON.parse(readFileSync(join(control,'cold.json'),'utf8'));
@@ -65,6 +65,9 @@ if(process.env['INSRC_QA_CUTOVER_NAMESPACE']!=='1'){
     durable(join(parent,'progress.json'),{completed:0,total:preservationPoints.length*2});
     for(const point of preservationPoints)for(const fault of ['SIGKILL','EIO'] as const){receipts.push(await runCase(parent,point,fault));durable(join(parent,'progress.json'),{completed:receipts.length,total:preservationPoints.length*2,last:{point,fault}});}
     assert.equal(receipts.length,preservationPoints.length*2);
+    assert.ok(receipts.every(r=>r.readback.state==='published'&&r.readback.mappings>0&&r.readback.aliases>0),'Every reached boundary must complete verified recovery');
+    assert.ok(receipts.some(r=>r.readback.recovery==='fresh-import-after-incomplete-refusal'));
+    assert.ok(receipts.some(r=>r.readback.recovery==='same-journal'));
     durable(join(parent,'matrix.json'),{version:1,complete:true,points:preservationPoints,receipts,retention:'explicit-after-recovery; no automatic deletion',hardwarePowerLoss:false});
   });
   test(titles[1]!,async()=>{

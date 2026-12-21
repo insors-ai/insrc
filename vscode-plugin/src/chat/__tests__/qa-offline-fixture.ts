@@ -10,7 +10,7 @@ import { prepareQaAttachmentAliases } from '../qa-attachment-aliases.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { readQaCreatedGeneration } from '../qa-generation-ownership.js';
 import type { QaCandidateDomain } from '../qa-candidate-domain.js';
-export function qaOfflineSourceFixture(domain?:QaCandidateDomain){
+export function qaOfflineSourceFixture(domain?:QaCandidateDomain,options:{retainEvidence?:boolean}={}){
   const f=legacySnapshotFixture('s',domain);
   // Construct an offline source, rather than fabricating absent observations for
   // the deliberately uncertain/live source used by the preservation tests.
@@ -22,18 +22,18 @@ export function qaOfflineSourceFixture(domain?:QaCandidateDomain){
   const old=new DatabaseSync(f.queue);old.exec('DELETE FROM presence; DELETE FROM session_leases');
   const prepared=old.prepare('UPDATE messages SET text=? WHERE seq=2');prepared.run('earlier queued text');
   const original=JSON.stringify(old.prepare('SELECT * FROM messages ORDER BY seq').all()),headBytes=readFileSync(f.head),assetBytes=readFileSync(f.asset);
-  return {...f,old,prepared,original,headBytes,assetBytes,close(){old.close();f.done();}};
+  return {...f,old,prepared,original,headBytes,assetBytes,close(){old.close();if(!options.retainEvidence)f.done();}};
 }
-export async function qaOfflineFixture(domain?:QaCandidateDomain){
-  const f=qaOfflineSourceFixture(domain);
+export async function qaOfflineFixture(domain?:QaCandidateDomain,options:{retainEvidence?:boolean}={}){
+  const f=qaOfflineSourceFixture(domain,options);
   const snapshot=await captureQaLegacySnapshot(f.scope,randomUUID()),stage=await stageQaGeneration(f.scope,randomUUID(),snapshot);
   await installQaImportedExecutionGuards(stage);const aliases=await prepareQaAttachmentAliases(stage),{paths}=readQaCreatedGeneration(stage.generation);
   return {...f,snapshot,stage,aliases,paths};
 }
 
 /** Two distinct real source queues in the same supported native home. */
-export async function qaMultipleSourceFixture(){
-  const first=await qaOfflineFixture(),input={insrcHome:first.input.insrcHome,workspaceRoot:join(first.root,'secondary-workspace'),globalStorageRoot:join(first.root,'secondary-profile')};
+export async function qaMultipleSourceFixture(domain?:QaCandidateDomain,options:{retainEvidence?:boolean}={}){
+  const first=await qaOfflineFixture(domain,options),input={insrcHome:first.input.insrcHome,workspaceRoot:join(first.root,'secondary-workspace'),globalStorageRoot:join(first.root,'secondary-profile')};
   const {mkdirSync}=await import('node:fs');mkdirSync(input.workspaceRoot);mkdirSync(input.globalStorageRoot);
   const {captureQaGenerationScope,readQaGenerationScope}=await import('../qa-generation-paths.js'),scope=captureQaGenerationScope(input),identity=readQaGenerationScope(scope);
   const {queuePathOf}=await import('../chat-queue-identity.js'),{createChatQueueStore}=await import('../chat-queue-store.js'),path=queuePathOf(input.insrcHome,identity.repoKey);

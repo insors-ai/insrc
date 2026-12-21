@@ -1,24 +1,30 @@
 {
   "version": 1,
-  "canonicalRun": "730dd5ba-0f3c-4977-b486-b9cc7bcd0f73",
+  "canonicalRun": "962821d8-2152-4af3-b624-03f1d43e946f",
   "fixturesOnly": true,
   "realUserMigration": false,
   "hardwarePowerLoss": false,
-  "retention": "Private source/archive/stage and actor receipts retained until explicit disposition after recovery; no automatic cleanup.",
+  "retention": "All required fault/helper source/archive/stage roots retained until explicit disposition after recovery; no recursive cleanup.",
+  "qualificationStatus": "Native preservation/helper/runtime cases passed; release-policy regression blocked by host inotify ENOSPC; corrected registered validation pending.",
+  "hostWatchLimit": 65536,
   "manifests": [
     {
-      "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/preservation-matrix-KOD0j4/matrix.json",
-      "bytes": 166688,
-      "sha256": "c23c327bfd73b0747c020393dd81ca8c30ec43ed145cc13d7ee3384c59d739e4",
+      "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/preservation-matrix-brOn81/matrix.json",
+      "bytes": 167038,
+      "sha256": "de64e1565b89bf030531fcb35612af72b7d3d553dbe6005cd1a810741dacb7af",
       "cases": 166,
-      "complete": true
+      "complete": true,
+      "allRecovered": true,
+      "freshImports": 100
     },
     {
-      "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/qa-native/preservation-cold-BQ8fbi/matrix.json",
-      "bytes": 6984,
-      "sha256": "747559dd993fa61daaa86eb4281cbc3fea1836e6f6bc5b960a21901231ebb9f1",
+      "path": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/preservation-cold-1rGcN3/matrix.json",
+      "bytes": 6942,
+      "sha256": "501c722700b56bdeab285863d548b0b3ba4c15bc94a1a01c27bc38b7eb13f7a2",
       "cases": 7,
-      "complete": true
+      "complete": true,
+      "allRecovered": true,
+      "freshImports": 2
     }
   ]
 }

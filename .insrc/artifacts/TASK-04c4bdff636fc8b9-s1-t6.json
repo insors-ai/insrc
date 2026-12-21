@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a22fdec1-5ad3-44ef-a56b-49f676e68571",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.818Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Enforce transactional imported-work holds",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "200983efcd9ba54a148941d8a0814d45d35a805f59136a6ef39a18712c53ed39",
+        "at": "2026-12-20T08:48:57.823Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.825Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Enforce transactional imported-work holds",
+    "summary": "Add private generation/import custody checks to queue claims, retry, restoration, provider association, observer/resume and ordinary/Q&A launch paths before any imported execution becomes visible.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "All unfinished imported work initially held; old epoch/PID/handle/grant values remain evidence only.",
+      "Proven-never-started and attempted/uncertain rows stay distinct; FIFO/no-overlap/repo capacity6 remain transactional across profiles.",
+      "Missing queue or failed generation selection never falls through to direct dispatch; maintenance never invokes providers."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "All imported execution paths remain held before launch"
+      },
+      {
+        "level": "integration",
+        "name": "Transactional FIFO capacity6 and independent permissions survive migration"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

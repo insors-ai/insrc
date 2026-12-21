@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2b65dfc9-00ed-4098-8b3e-8a544f87eb3c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.946Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify actual CLI continuation tuples serially",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t16",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "cee22ea38c0faef626714ecb730b94fa420cfad3ac2859edbd92ddafb0d24281",
+        "at": "2026-12-20T08:48:57.951Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.955Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify actual CLI continuation tuples serially",
+    "summary": "Extend native provider matrix/harness to current selected Claude/Codex/Vibe production tuples and migrated outcomes/recovery, running provider calls serially.",
+    "size": "M",
+    "order": 17,
+    "acceptanceChecks": [
+      "Record exact runtime source/payload/model/effort/permissions and native contexts for Submit/Reject/Cancel/correction and interrupted restart/skip/retry.",
+      "Verify independent permission behavior, no unknown auto-reattach/resend, actual native outcome receipts and child closure.",
+      "Unavailable/changed tuple is unqualified and authoring stays disabled; skipped or synthetic native evidence cannot count as production qualification."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Serial Claude migrated outcomes and interrupted continuation qualify selected production tuple"
+      },
+      {
+        "level": "live",
+        "name": "Serial Codex migrated outcomes and interrupted continuation qualify selected production tuple"
+      },
+      {
+        "level": "live",
+        "name": "Serial Vibe migrated outcomes and interrupted continuation qualify selected production tuple"
+      }
+    ],
+    "planTaskId": "t17"
+  },
+  "citations": []
+}

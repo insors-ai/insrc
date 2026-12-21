@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a44d2fcf-e2ad-40c5-92e7-b6e9102646b6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.893Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Wire qualified production policy composition",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t12",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "087e46ba1392be51c4535a9a4a2d1bba9feab8f3178e769603a297bb8545174f",
+        "at": "2026-12-20T08:48:57.898Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.902Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire qualified production policy composition",
+    "summary": "Replace unconditional disabled policy with trusted installed-release policy and verified current generation/native readiness; retain disabled defaults for unqualified production selections.",
+    "size": "M",
+    "order": 13,
+    "acceptanceChecks": [
+      "Exact qualified installed tuple enables authoring only with writable physical capability and current approved release evidence.",
+      "Unsupported selection before reservation continues ordinary chat; postreservation mismatch preserves producer barrier/recovery without ordinary rerun.",
+      "Test candidate authority is isolated from production and cannot activate a real install or existing user store."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation"
+      },
+      {
+        "level": "integration",
+        "name": "Postreservation freshness loss retains recovery and cannot ordinary-rerun"
+      }
+    ],
+    "planTaskId": "t13"
+  },
+  "citations": []
+}

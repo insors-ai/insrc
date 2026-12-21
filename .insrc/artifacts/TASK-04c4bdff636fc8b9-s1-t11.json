@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-fe83e91e-b240-45cc-ba97-9be65d6ea8aa",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.869Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build deterministic release catalog and approval overlay",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f8297ce25179bf15bc382c2e755c041fe1861574174f75a46b0675312ffa66b9",
+        "at": "2026-12-20T08:48:57.874Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.877Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build deterministic release catalog and approval overlay",
+    "summary": "Define closed release catalog/manifests binding qualified application payload/source/evidence/native tuple to current rollout BUILD approval; separate deterministic postapproval metadata from immutable application bytes.",
+    "size": "M",
+    "order": 11,
+    "acceptanceChecks": [
+      "Workspace/model/config data cannot manufacture qualification or approval; modified payload/evidence/build revision/runtime tuple disables authoring.",
+      "Generator supports preapproval candidate verification and postapproval overlay without changing qualified application payload; product boundary includes generated executable assets.",
+      "Private evidence has bounded retention/manifests and no chat/answer bodies in logs; no approval/install hash cycle."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Release catalog binds source payload evidence approval and exact native tuple"
+      },
+      {
+        "level": "integration",
+        "name": "Approval overlay leaves qualified application payload byte-identical"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

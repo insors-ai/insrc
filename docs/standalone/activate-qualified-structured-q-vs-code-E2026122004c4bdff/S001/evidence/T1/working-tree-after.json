@@ -1,0 +1,99 @@
+{
+  "headBefore": "9870d566970839959546207b8bbe1cf6edac5df3",
+  "headAfter": "9870d566970839959546207b8bbe1cf6edac5df3",
+  "baselineFiles": 655,
+  "changedBaselineFiles": [
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/browser-interactions.json",
+      "before": "ea920ba775c5490c8bcc8edf2761deca75c9af203b9fa59c58beede976dadfc8",
+      "after": "10d4cac17e78b50d3102be613e3991c00243988d27b46011082cb74796b55563"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/browser-layouts.json",
+      "before": "c9d49c41604662a2122163526a4e3dc5ef46b42115e9d4c8f64a3411ee6d0f14",
+      "after": "4785d05f9912606630e98433cd260c9d2c581f626da42c14e6716412300819ae"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-1100-top.png",
+      "before": "938eac2e9fcc9e355e9c74874224f1b9266ea3873c080bef4435a1281ca3c446",
+      "after": "072b664a9085583b6d8f789dcb7e86ecfd6d59659e452413b0f97eda3fc83c90"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-1100.png",
+      "before": "406e85df86c18c3f8bc50b7e053186fbfc149b7641af5b66ab112c661436922e",
+      "after": "a02eb22a882cedfa1408335330d4e5c1e9a6df3809fdc43986b6f79539f84d20"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-360-top.png",
+      "before": "2d52be9dabab180d05fc76422c1832e9b2d14fc202d44c46ee180eb562ab372e",
+      "after": "e560457a0f667e9d3f7762413755922f5b19477a837af85796198118c52de32b"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-dark-360.png",
+      "before": "1f4e63fce2c0a34372ea4dd036d154f0d6a10b41c645f4938d57b85078b7a584",
+      "after": "8215b10bdb27ca1310f9fa62c329256894f6cab1de262054e285df15dcb796fd"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-1100-top.png",
+      "before": "b6dd0f37ab0fbc4d738677560839e93269d2113a4cfd07ea5622ad030f5abfe1",
+      "after": "0a98381affba53a00e13f1a97719b6e1561ce2f80ce245b41349d560c803e805"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-1100.png",
+      "before": "fa568df846691a22b3bbce4e0df72217f9ee2daef1205701e388022ab7957fb5",
+      "after": "ba191b1f214434113118bc8b5feebf39fef85e2f863acfa9ca3dd0a77935fdf4"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-360-top.png",
+      "before": "398d84a0d07aad959042d00ca6580ff674659799be4450ea7aa062ce3f225f20",
+      "after": "7f3c85d2093fb54f0b9d8438ed656b729cd7f882961c1195a6a69649c01a86bf"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-high-contrast-360.png",
+      "before": "401cf92864f288c585858a9b1b038d6beeef6170d3b3dffdcf9b453dfaffae2b",
+      "after": "da8d4b49c8114fd7e528e55ae4ab38a76f6133bed8ff1ddd29c20e538486d07d"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-1100-top.png",
+      "before": "38c6aba257bbc57fbda5568698e073d0524af52c2984eb03a1e3b68e650dc347",
+      "after": "b6ae505c1b81b99be5d26318f2516bb058c09a5b508867b92439f184d9f05c50"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-1100.png",
+      "before": "6f80d0982817a9d1783882a3e13c0cf68cf3b1c65a39ec6a0a3491cc40d5b58a",
+      "after": "461415f2dee4e29e328becf157960851fe412ec057d58446b9f90a8aa7b5dfda"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-360-top.png",
+      "before": "1351ed73592615dfccf2298b869b07f7774501cffeac1eec5fe8e96e06adbdd6",
+      "after": "61fd3861ae0eddc82b754e39ea22d59c68e5f680c4e499c1d1fc1c2c017ca055"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/native-light-360.png",
+      "before": "6b21416b43e76b5cb39c8b8a7a2055f4e1eaf0afbfcd52c36f664610dc10b42b",
+      "after": "9c33589259c68ff406a5291ff59ea8378e8f21dc48de3938c16d595674451f14"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/performance-delayed.json",
+      "before": "f76a9d6aa350bae36499eb7147d0af0ac2a71fd188b6b17214fe0373c12884a9",
+      "after": "c0ffcb0246d37fcf5ddc5005813145fa421e904aeb9fc07391b737448c679207"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/evidence/performance.json",
+      "before": "9a733393337f63eb12d887ff0cc860ccc19b42ca5259080b9449e0ab90cb0af1",
+      "after": "afcd075a9aa637644c0a193816266efd18dfcbb637dee817bca0a00303a7c5cc"
+    },
+    {
+      "path": "vscode-plugin/src/chat/session-file-store.ts",
+      "before": "6b59f1d3310f32eb405997fa0f14f2ff5cd19c03fec0fca0a122ea6233f78de2",
+      "after": "a3319072b9e5c67f4ddaeb3e625f03dd38800f45cd5f7362ddbe413a7dc17f3d"
+    },
+    {
+      "path": "vscode-plugin/docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/native-crash-boundaries.json",
+      "before": "eb367f9bdfc89fa516121b02f55bc238ebb315f653efaf57817ebdd12ca5872b",
+      "after": "8b7fcd449c0e47453eb98de765b8a7a0ba09a4a6116abd6198c99e38201488ab"
+    }
+  ],
+  "integrationWorktree": "/home/subho/work/dev/insors/insrc-rollout-04c4bdff-integration",
+  "integrationCommit": "5405621df87cff08985a4114b99923eeaadf0bc3"
+}

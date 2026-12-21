@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-eb11d594-71be-44a2-89eb-f7a2ae3f6cbe",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T08:48:57.906Z",
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prove native preservation and crash recovery",
+      "parent": {
+        "entityId": "STORY-04c4bdff636fc8b9-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-04c4bdff636fc8b9-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-04c4bdff636fc8b9-s1-t13",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "3acfc4380f53b38063109ca97e12d0e2ee3fa646015119104e28916ada2e0677",
+        "at": "2026-12-20T08:48:57.911Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T08:48:57.915Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prove native preservation and crash recovery",
+    "summary": "Extend owned SQLite/filesystem/PID-namespace crash qualification to every backup/copy/retirement/pointer/fsync transition using disposable sources.",
+    "size": "M",
+    "order": 14,
+    "acceptanceChecks": [
+      "Reached-point crash/I/O manifests and cold readers prove retained data/attachment custody, truthful provenance, held execution and forward recovery at every declared boundary.",
+      "Every helper/child has owner evidence and verified closure; test cleanup cannot delete recovery evidence or touch production queues."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
+      },
+      {
+        "level": "integration",
+        "name": "Cold readers verify exact item mappings and native helper closure"
+      }
+    ],
+    "planTaskId": "t14"
+  },
+  "citations": []
+}

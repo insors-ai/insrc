@@ -211,6 +211,18 @@ test('retirement rejects a relaunch with conflicting or changing successor readi
       } finally {
         if (existsSync(moved)) renameSync(moved, address);
       }
+
+      const quarantine = join(f.home, `.retiring-${basename(f.old.directory)}`);
+      f.peers.lifecycle!.observe = async () => !existsSync(f.old.directory) && !existsSync(quarantine)
+        ? { state: 'uncertain' }
+        : current;
+      assert.equal(await retire(), 'pending');
+      assert.equal(existsSync(f.old.directory), false);
+      assert.equal(existsSync(quarantine), false);
+      const owner = ControllerStore.acquire(f.location);
+      try {
+        assert.equal((owner.readDevRetirement(f.next().releaseId) as { phase: string }).phase, 'deleting');
+      } finally { owner.close(); }
     });
   } finally { await f.close(); }
 });

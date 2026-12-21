@@ -274,8 +274,13 @@ export async function retirePreviousDevVersion(location: InstallationLocation, t
       withController(location, assertSelection);
       await removeVerifiedEntries(quarantine, remaining.filter(([path]) => !Object.hasOwn(retainedMetadata, path)), signal);
       flushDirectory(location.home);
+      if (!await ready()) return 'pending';
+      signal.throwIfAborted();
       withController(location, store => {
-        if (canonicalJson(read(store, successorId)) !== canonicalJson(record)) throw uncertain('Retirement checkpoint changed after removal');
+        assertSelection(store);
+        if (readDevPlacement(location, previous.versionName).kind !== 'absent' || readDevPlacement(location, leaf).kind !== 'absent') {
+          throw uncertain('Retired predecessor paths were reoccupied');
+        }
         save(store, 'removed');
       });
       return 'removed';

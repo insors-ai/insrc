@@ -49,6 +49,7 @@ try {
     }
     Refuse 'failed closure' $goodLine $exports $false 'did not close'
     Refuse 'missing receipt' '' $exports $true 'receipt unavailable'
+    Refuse 'array-wrapped receipt' ('[' + $goodLine + ']') $exports $true 'Invalid qualification'
     Refuse 'unexpected receipt fields' '{"phase":"passed"}' $exports $true 'Invalid qualification'
     Refuse 'missing acknowledgement' $goodLine ([ordered]@{terminal=$exports.terminal}) $true 'digests differ'
     $receipt.caseCount = 1

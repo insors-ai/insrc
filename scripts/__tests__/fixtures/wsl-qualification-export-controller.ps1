@@ -35,6 +35,8 @@ function Save-Verified([string]$Name, [byte[]]$Bytes) {
 function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$Exported, [bool]$SupervisorClosed) {
     if (!$SupervisorClosed) { throw 'Qualification supervisor did not close cleanly' }
     if (!$Line -or $utf8.GetByteCount($Line) -gt 256KB) { throw 'Qualification terminal receipt unavailable' }
+    # Windows PowerShell enumerates JSON arrays into pipeline objects.
+    if ($Line -cnotmatch '\A[ \t\r\n]*\{') { throw 'Invalid qualification terminal receipt' }
     $receipt = ConvertFrom-Json -InputObject $Line
     $fields = @('qualification','phase','caseCount','deletionConfirmed','preDisposalEvidenceSha256','terminalEvidenceSha256')
     if ($receipt -isnot [PSCustomObject] -or @($receipt.PSObject.Properties).Count -ne $fields.Count) {

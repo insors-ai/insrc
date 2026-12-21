@@ -1,3 +1,4 @@
+import { qaOfflineFixture as fixture } from './qa-offline-fixture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
@@ -23,21 +24,7 @@ if(process.env['INSRC_QA_PUBLICATION_NAMESPACE']!=='1'){
     assert.equal(child.status,0,child.stdout+child.stderr);assert.match(child.stdout,/# fail 0/);
   });
 }else{
-async function fixture(){
-  const f=legacySnapshotFixture();
-  // Construct an offline source, rather than fabricating absent observations for
-  // the deliberately uncertain/live source used by the preservation tests.
-  const head=JSON.parse(readFileSync(f.head,'utf8'));delete head.qaState;delete head.liveTurn;delete head.observerCheckpoint;
-  Object.assign(head,{createdAt:'2026-12-07T00:00:00.000Z',updatedAt:'2026-12-07T00:00:00.000Z',savedAt:'2026-12-07T00:00:00.000Z',editMode:'manual',mode:'manual'});writeFileSync(f.head,JSON.stringify(head));
-  const row=JSON.parse(readFileSync(f.rows,'utf8'));row.at='2026-12-07T00:00:00.000Z';writeFileSync(f.rows,JSON.stringify(row)+'\n');
-  for(const name of ['orphan.rows.previous.ndjson','invalid.rows.ndjson'])rmSync(join(f.sessions,name));
-  const old=new DatabaseSync(f.queue);old.exec('DELETE FROM presence; DELETE FROM session_leases');
-  const prepared=old.prepare('UPDATE messages SET text=? WHERE seq=2');prepared.run('earlier queued text');
-  const original=JSON.stringify(old.prepare('SELECT * FROM messages ORDER BY seq').all()),headBytes=readFileSync(f.head),assetBytes=readFileSync(f.asset);
-  const snapshot=await captureQaLegacySnapshot(f.scope,randomUUID()),stage=await stageQaGeneration(f.scope,randomUUID(),snapshot);
-  await installQaImportedExecutionGuards(stage);const aliases=await prepareQaAttachmentAliases(stage),{paths}=readQaCreatedGeneration(stage.generation);
-  return {...f,old,prepared,original,headBytes,assetBytes,snapshot,stage,aliases,paths,close(){old.close();f.done();}};
-}
+
 test(titles[0]!,async()=>{
   const f=await fixture();try{
     const order:string[]=[],source=f.old,admission=createQaGenerationImportAdmission(f.stage.generation);
@@ -83,7 +70,7 @@ test(titles[1]!,async()=>{
   }finally{f.close();}
 });
 test(titles[2]!,async()=>{
-  for(const mode of ['live','unknown','guard','stage-fence','blob','source-drift','queue-link','snapshot-alternative'] as const){
+  for(const mode of ['live','unknown','guard','stage-fence','blob','source-drift','queue-link','snapshot-alternative','manifest'] as const){
     const f=await fixture();let supplied=f.snapshot;let child:ReturnType<typeof spawn>|undefined,closed:Promise<unknown>|undefined;
     try{
       if(mode==='live'){
@@ -93,9 +80,10 @@ test(titles[2]!,async()=>{
       else if(mode==='stage-fence'){const db=new DatabaseSync(f.paths.queuePath);try{db.exec('DROP TRIGGER qa_stage_messages_insert');}finally{db.close();}}
       else if(mode==='queue-link'){const {renameSync,symlinkSync}=await import('node:fs');renameSync(f.queue,f.queue+'.moved');symlinkSync(f.queue+'.moved',f.queue);}
       else if(mode==='snapshot-alternative'){f.old.exec("UPDATE messages SET text='newer source bytes' WHERE seq=2");supplied=await captureQaLegacySnapshot(f.scope,f.snapshot.migrationId);}
+      else if(mode==='manifest')rmSync(join(f.paths.chatHome,'migration','source-manifest',f.snapshot.manifest.chunks[0]!.name));
       else if(mode==='blob'){const db=new DatabaseSync(f.paths.queuePath,{readOnly:true});try{const row=db.prepare('SELECT key FROM qa_import_items LIMIT 1').get()!;writeFileSync(join(f.paths.chatHome,'migration','retained',String(row['key'])),'changed');}finally{db.close();}}
       else writeFileSync(join(f.sessions,'new-draft.json'),'{}');
-      await assert.rejects(publishQaGeneration(f.stage,supplied,f.aliases),/refused|domain|outside|changed/);
+      await assert.rejects(publishQaGeneration(f.stage,supplied,f.aliases),/refused|domain|outside|changed|ENOENT/);
       assert.equal(readQaSourceRetirement(f.old),undefined,mode+' cannot retire source');assert.equal(existsSync(f.paths.activePointer),false,mode+' cannot publish');
     }finally{if(child){child.stdin!.end('exit');await closed;}f.close();}
   }

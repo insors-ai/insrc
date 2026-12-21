@@ -46,8 +46,8 @@ export function readQaCapturedSnapshot(value: QaLegacySnapshot): QaLegacySnapsho
 
 
 const quote = (name: string) => '"' + name.replaceAll('"', '""') + '"';
-export function qaLegacyLogicalDigest(db: DatabaseSync): { hash: string; counts: Record<string, number> } {
-  const schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name COLLATE BINARY").all();
+export function qaLegacyLogicalDigest(db: DatabaseSync, withoutRetirement = false): { hash: string; counts: Record<string, number> } {
+  const schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name COLLATE BINARY").all().filter(row => !withoutRetirement || row['name'] !== 'qa_source_retirement' && !(row['type'] === 'trigger' && String(row['name']).startsWith('qa_retired_')));
   if (schema.length > 256) throw Error('queue-schema-capacity');
   const hash = createHash('sha256'), counts: Record<string, number> = Object.create(null);
   hash.update(JSON.stringify(schema));

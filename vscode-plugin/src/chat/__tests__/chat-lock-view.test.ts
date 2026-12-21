@@ -1,0 +1,47 @@
+/**
+ * ISSUE-f90ce6f9ae6ea9c2 — the webview of a read-only chat.
+ *
+ * Run: npx tsx --test vscode-plugin/src/chat/__tests__/chat-lock-view.test.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { OPEN_ELSEWHERE_NOTICE } from '../chat-panel.js';
+import { allOf, type BodyStub } from './fake-dom.js';
+import { runShell } from './chat-shell.test.js';
+
+const CONTROLS = ['insrc-input', 'insrc-mode', 'insrc-runbtn', 'insrc-effortbtn', 'insrc-attach'];
+const AREAS = ['insrc-inputbar', 'insrc-outbox', 'insrc-attachments'];
+
+test('the webview shows the notice and disables chat-changing controls while read-only and restores them', () => {
+  const v = runShell({ attach: true, queue: true });
+  const prop = (id: string, name: string): unknown => (v.el(id) as unknown as Record<string, unknown>)[name];
+  const card = { role: 'assistant', text: 'an answer', at: 't' };
+
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, readOnly: OPEN_ELSEWHERE_NOTICE, transcript: [card] });
+  assert.equal(v.el('insrc-readonly').textContent, OPEN_ELSEWHERE_NOTICE);
+  assert.equal(prop('insrc-readonly', 'hidden'), false);
+  for (const id of CONTROLS) assert.equal(prop(id, 'disabled'), true, id);
+  for (const id of AREAS) assert.equal(prop(id, 'inert'), true, id);
+  // New chat, history, older rows and the transcript itself stay usable.
+  for (const id of ['insrc-newchat', 'insrc-history', 'insrc-older', 'insrc-term']) {
+    assert.ok(prop(id, 'disabled') !== true && prop(id, 'inert') !== true, id);
+  }
+
+  // A card that would answer the agent is locked whole, also when it arrives with an older page.
+  const row = v.doc['createElement'] as (tag: string) => BodyStub;
+  const approval = row('div'); approval.className = 'insrc-approval'; v.term.appendChild(approval);
+  v.msg({ type: 'transcript-page', sessionId: 's1', viewGeneration: 1, before: 0, firstIndex: 0, rows: [], total: 1 });
+  assert.equal((allOf(v.term).find((n) => n === approval) as unknown as Record<string, unknown>)['inert'], true);
+
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 2, transcript: [card] });
+  assert.equal(prop('insrc-readonly', 'hidden'), true);
+  assert.equal(v.el('insrc-readonly').textContent, '');
+  for (const id of CONTROLS) assert.equal(prop(id, 'disabled'), false, id);
+  for (const id of AREAS) assert.equal(prop(id, 'inert'), false, id);
+
+  // The markup has the notice above the input, styled with theme colours only.
+  assert.match(v.html, /id="insrc-readonly"[^>]*hidden><\/div><div class="inputbar" id="insrc-inputbar">/);
+  const style = /\.ro-note\{[^}]*\}/.exec(v.html)![0];
+  assert.match(style, /color:var\(--warn\)/);
+  assert.doesNotMatch(style, /#[0-9a-f]{3}|rgb/i);
+});

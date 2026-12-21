@@ -2683,6 +2683,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `.insrc-term__marker--done{color:var(--muted);}.insrc-term__marker--done::before{color:var(--accent)!important;margin-right:.55em;}` +
       `.insrc-term__marker--error{color:var(--red);}.insrc-term__marker--error::before{color:var(--red)!important;margin-right:.55em;}` +
       // Bottom-pinned input bar (mock .inputbar): a full-width band with a top border + inset ground.
+      `.ro-note{padding:6px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--warn);font-size:11.5px;flex:0 0 auto;}` +
+      `.ro-note[hidden]{display:none;}` +
+      `[inert],button:disabled,select:disabled,textarea:disabled,input:disabled{opacity:.5;cursor:default;}` +
       `.inputbar{display:flex;gap:9px;align-items:flex-end;padding:11px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);flex:0 0 auto;}` +
       // S002 (ux-polish): the leading '>' prompt IS the clickable send/stop control — ❯ (terminal-green
       // shell prompt) at rest, ■ (red) while a turn runs. The separate trailing send button is retired,
@@ -3088,7 +3091,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S001 sc1: the render registry, single-sourced with render-registry.ts, embedded in THIS one nonce'd script.
       // line() is pre-registered as the 'fallback' renderer; t4/S003/S004 register the concrete row renderers.
       `const reg=(${renderRegistryWebviewSource({qa:qaEnabled})})(document,line);` +
-      `pager.attach(reg);` +
+      `pager.attach(reg);var prependRows=pager.prepend;pager.prepend=function(m){prependRows.call(pager,m);lockRows();};` +
       (qaEnabled ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(['qa-recovery-state','qa-source-recovery-state','qa-transfer-state','qa-transfer-operations','qa-preserve-text-state'].indexOf(m.type)>=0&&m.target&&m.target.sessionId===cur&&m.target.viewGeneration===viewGen)reg.qaRecoveryMessage(m,function(a){vs.postMessage({v:1,payload:a});});if(m.type==='qa-history-notice'&&m.sessionId===cur&&m.viewGeneration===viewGen)reg.qaNotice(m.text);var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
       // S004 ac2: the approval card's approve/deny buttons post a permission-decision the host
       // relays to the live turn's CLI (adapter.decide). Wired once via the sc1 decision sink.
@@ -3209,6 +3212,18 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // stays readonly.)
       `const sendBtn=document.getElementById('insrc-prompt');` +
       `function setRunning(r){running=r;if(sendBtn){sendBtn.textContent=r?'\\u25a0':'\\u276f';sendBtn.className=r?'stop':'';sendBtn.setAttribute('aria-label',r?'stop':'send');}${queueOn ? `var ib=document.getElementById('insrc-input');if(ib)ib.placeholder=r?${JSON.stringify(QUEUE_PLACEHOLDER)}:${JSON.stringify(IDLE_PLACEHOLDER)};` : ''}}` +
+      // ISSUE-f90ce6f9ae6ea9c2: a read-only chat. Scrolling, links, attachments, diffs and new chat stay usable;
+      // the host refuses a changing message whatever the page shows.
+      `var readOnly=false;` +
+      `function setReadOnly(reason){readOnly=!!reason;var el=function(id){return document.getElementById(id);};` +
+      `var note=el('insrc-readonly');if(note){note.textContent=reason||'';note.hidden=!readOnly;}` +
+      `['input','mode','runbtn','effortbtn','attach'].forEach(function(n){var c=el('insrc-'+n);if(c)c.disabled=readOnly;});` +
+      `['inputbar','outbox','attachments'].forEach(function(n){var c=el('insrc-'+n);if(c)c.inert=readOnly;});` +
+      `lockRows();}` +
+      // Rows are redrawn by every restore, so a writable chat has nothing to unlock here. The cards that
+      // answer the agent are locked whole (some of their options are not form controls).
+      `function lockRows(){if(!readOnly)return;var term=document.getElementById('insrc-term');if(!term)return;` +
+      `['div','section'].forEach(function(tag){Array.prototype.forEach.call(term.querySelectorAll(tag),function(c){if(/(^| )(insrc-approval|insrc-select|insrc-qa)( |$)/.test(c.className))c.inert=true;});});}` +
       // S002 ac3/lc1: the single live-only progress widget. setProgress shows + updates the ONE
       // #insrc-progress label (gated on running by the caller); setIdle puts it in its idle state (it is never hidden). It is never
       // written to the transcript (the host status-skip stays as-is, k4).
@@ -3324,6 +3339,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       (qaEnabled ? `reg.qaRestoreSource({repoKey:${JSON.stringify(deps.qaRepoKey??'').replace(/</g,'\\u003c')},sessionId:cur,viewGeneration:viewGen},function(a){vs.postMessage({v:1,payload:a});});` : '') +
       // S001 (bugfix): reflect the session's persisted mode in the mode control (follows the session).
       `if(m.mode&&pm){pmode=m.mode;pm.value=m.mode;updatePermSeg();}` +
+      `setReadOnly(m.readOnly);` +
       `}` +
       // S005: history-list (re)populates the dropdown; labels via textContent (no innerHTML); keep active selected.
       // S001 (74bc0120): the active session appearing in the PERSISTED history is itself proof of
@@ -3433,7 +3449,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         : // 2385b826b93bfd27/s1: the queued list is a details/summary panel INSIDE the outbox band,
         // which sits above the .inputbar — the queued view appears above the chat input.
 `<div id="insrc-outbox" class="outbox" hidden><div id="insrc-obsum" class="outbox__sum" hidden></div><details id="insrc-obpanel" class="outbox__panel" hidden><summary id="insrc-obpanel-sum"></summary><div id="insrc-oblist" class="outbox__list"></div></details><div id="insrc-obnote" class="outbox__note" role="status" hidden></div></div>`) +
-      `<div class="inputbar">` +
+      // ISSUE-f90ce6f9ae6ea9c2: why the shown chat cannot be changed here (hidden while it can).
+      `<div id="insrc-readonly" class="ro-note" role="status" hidden></div>` +
+      `<div class="inputbar" id="insrc-inputbar">` +
       // S002 (ux-polish): the leading '>' prompt IS the send/stop control (glyph + class set by
       // setRunning: ❯ green Send / ■ red Stop). role=button + tabindex make the span a keyboard-
       // reachable control; the separate trailing send button is retired (one send affordance).

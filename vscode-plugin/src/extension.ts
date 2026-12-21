@@ -71,6 +71,8 @@ import { ScratchRecoveryStore } from './panels/scratch-editor-recovery.js';
 import { ScratchLockPreference } from './panels/scratch-editor-lock.js';
 import type { HostToWebview, WebviewToHost } from './chat/protocol.js';
 import { makeNonce } from './panels/html.js';
+import * as nodeFs from 'node:fs';
+import { createChatLocks } from './chat/chat-lock.js';
 import { createFileSessionLocks, defaultIsAlive, defaultProcessStartTime } from './chat/session-lock.js';
 import { QA_AUTHORING_DISABLED } from './chat/qa-authoring-readiness.js';
 import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentityOf, processAliveCheck, queuePathOf, repoKeyOf, windowKeyOf } from './chat/chat-queue-setup.js';
@@ -733,8 +735,15 @@ export function activate(context: vscode.ExtensionContext): void {
         raw.save(s, opts); // forward save options (e.g. replaceFrom replay cuts) untouched
       },
     });
+    // This window's pid-bound identity: it names the window in chat locks and turn locks.
+    const chatHostStartedAt = captureOwnerIdentity(process.pid, (m) => panelLog.warn(m));
+    const chatOwnerIsAlive = processAliveCheck(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf);
+    // ISSUE-f90ce6f9ae6ea9c2: one per window. A chat another window holds is read-only in every store.
+    const chatLocks = createChatLocks({ fs: nodeFs, lockDir: join(PATHS.insrc, 'chat-locks'), hostPid: process.pid, ...(chatHostStartedAt !== undefined ? { hostStartedAt: chatHostStartedAt } : {}), isAlive: chatOwnerIsAlive, logger: panelLog });
+    context.subscriptions.push({ dispose: () => chatLocks.dropAll() });
+    const heldElsewhere = (id: string): boolean => chatLocks.heldElsewhere(id);
     let qaEvictionGuard: (sessionId: string) => boolean = () => false;
-    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id) });
+    const legacyChatStore = createFileChatSessionStore({ heldElsewhere, root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id) });
     // While the local root fails git verification, writes to it are refused outright (writeGuard)
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
@@ -743,7 +752,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // tracked transcripts under the root — are re-verified on EVERY write/read-repair, so a rule
     // removal or a newly tracked file inside the 30 s window still refuses local writes.
     const localWriteAllowed = (id: string): boolean => isLocalRootSafe() && isLocalRootContractHeld(chatProjectRoot) && areSessionFilesIgnored(chatProjectRoot, id);
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
+    const localChatStore = createFileChatSessionStore({ heldElsewhere, root: projectLocalRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard(id), onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
     // Only FALLBACK evictions may suppress a promoted id's local copy — legacy/local evictions of
     // a duplicate id must not. Kept in a DURABLE append-only registry beside the fallback root, so
     // suppression survives extension reloads and is shared with other windows.
@@ -755,6 +764,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // construction (the guard runs only once the store exists).
     let fallbackEvictionGuard: (sessionId: string) => boolean = () => false;
     const fallbackChatStore = createFileChatSessionStore({
+      heldElsewhere,
       root: fallbackRoot,
       repoKey: chatRepoKey,
       lockRoot,
@@ -1021,8 +1031,6 @@ export function activate(context: vscode.ExtensionContext): void {
     // ISSUE-056392991699e275: this window's pid-bound identity, recorded beside its pid as the owner of
     // turns and chat locks, and an owner check that compares identities, so a crashed window whose
     // pid was later reused by another process no longer looks alive.
-    const chatHostStartedAt = captureOwnerIdentity(process.pid, (m) => panelLog.warn(m));
-    const chatOwnerIsAlive = processAliveCheck(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf);
     const chatHost = createChatPanelHost({
       qaRepoKey: chatRepoKey,
       recoveryText: {

@@ -6,6 +6,7 @@ import type { QaCutoverAuthority, QaCutoverInventory, QaLegacyWriter } from './q
 import { observeProcess } from './session-lock.js';
 import { acquireQaHostAdmission, type QaHostAdmission } from './qa-host-admission.js';
 import { captureQaStorageCoverage } from './qa-storage-inventory.js';
+import { fileURLToPath } from 'node:url';
 import { dirname, basename } from 'node:path';
 export { nativeQaDomain, verifyQaCensusDomain } from './qa-native-domain.js';
 
@@ -65,6 +66,15 @@ export function captureQaNativeProcesses(): NativeProcess[] {
   return entries;
 }
 export const isQaPotentialWriter = (command: string): boolean => /(?:^|[ /])(?:code(?:-insiders)?|codium|electron|claude|codex|vibe)(?:[ /]|$)|--type=extensionHost|extensionHostProcess/i.test(command);
+/** The actual self-locating headless helper is a maintenance controller, not a
+ * legacy client. Its Code profile path arguments must not classify it as VS Code.
+ * Every other process, including any real IDE/CLI parent, remains in the census. */
+export function isQaPotentialWriterProcess(entry:NativeProcess):boolean {
+  if(entry.pid===process.pid&&process.argv[1]&&process.versions['electron']===undefined){
+    try{const main=realpathSync(process.argv[1]);if(/^qa-maintenance\.(?:c?js)$/.test(basename(main))&&main===realpathSync(fileURLToPath(import.meta.url)))return false;}catch{/* Unknown identity is not exempt. */}
+  }
+  return isQaPotentialWriter(entry.command);
+}
 /** No injected "complete" boolean or caller-supplied proof labels are accepted. */
 export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAuthority {
   const queuePath = canonical(input.queuePath);
@@ -89,7 +99,7 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
     for (const entry of census) {
       // A cold start closes every potential IDE/CLI writer for this user. It never
       // signals unrelated sessions or assumes an unregistered host is harmless.
-      if (isQaPotentialWriter(entry.command))
+      if (isQaPotentialWriterProcess(entry))
         writer('host', 'native-process:' + entry.pid, entry.pid, entry.startedAt);
     }
     for (const [path, kind, text] of locks) {

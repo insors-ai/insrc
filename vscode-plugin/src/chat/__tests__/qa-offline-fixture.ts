@@ -25,3 +25,17 @@ export async function qaOfflineFixture(){
   await installQaImportedExecutionGuards(stage);const aliases=await prepareQaAttachmentAliases(stage),{paths}=readQaCreatedGeneration(stage.generation);
   return {...f,old,prepared,original,headBytes,assetBytes,snapshot,stage,aliases,paths,close(){old.close();f.done();}};
 }
+
+/** Two distinct real source queues in the same supported native home. */
+export async function qaMultipleSourceFixture(){
+  const first=await qaOfflineFixture(),input={insrcHome:first.input.insrcHome,workspaceRoot:join(first.root,'secondary-workspace'),globalStorageRoot:join(first.root,'secondary-profile')};
+  const {mkdirSync}=await import('node:fs');mkdirSync(input.workspaceRoot);mkdirSync(input.globalStorageRoot);
+  const {captureQaGenerationScope,readQaGenerationScope}=await import('../qa-generation-paths.js'),scope=captureQaGenerationScope(input),identity=readQaGenerationScope(scope);
+  const {queuePathOf}=await import('../chat-queue-identity.js'),{createChatQueueStore}=await import('../chat-queue-store.js'),path=queuePathOf(input.insrcHome,identity.repoKey);
+  const queue=createChatQueueStore({path,mode:'session-leases',now:()=>1000,pluginVersion:'actual-secondary-source',openDatabase:p=>new DatabaseSync(p) as unknown as import('../chat-queue-store.js').SqliteDatabase});
+  const sessions=createFileChatSessionStore({root:join(input.workspaceRoot,'.insrc','chat-sessions'),lockRoot:join(input.insrcHome,'chat-file-locks'),genId:()=> 'secondary'});sessions.create('codex');
+  const queued=queue.enqueue({key:'secondary::intent',sessionId:'secondary',turnId:'intent',windowKey:'B',origin:'typed',text:'secondary original intent',attachments:[]});if(!queued.ok)throw Error('native secondary source enqueue failed');
+  const scopes=[first.scope,scope],snapshot=await captureQaLegacySnapshot(first.scope,randomUUID(),{sourceScopes:scopes}),stage=await stageQaGeneration(first.scope,randomUUID(),snapshot);
+  await installQaImportedExecutionGuards(stage);const aliases=await prepareQaAttachmentAliases(stage),{paths}=readQaCreatedGeneration(stage.generation),secondary=new DatabaseSync(path);
+  return {...first,snapshot,stage,aliases,paths,sourceScopes:scopes,secondary,secondaryPath:path,close(){secondary.close();queue.close();first.close();}};
+}

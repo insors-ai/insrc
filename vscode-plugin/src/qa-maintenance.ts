@@ -23,7 +23,7 @@ import { queuePathOf } from './chat/chat-queue-identity.js';
 const hash=(v:Uint8Array)=>createHash('sha256').update(v).digest('hex');
 const refuse=(reason:string):never=>{throw Error('Offline chat helper refused: '+reason);};
 const self=()=>realpathSync(fileURLToPath(import.meta.url));
-function runtime():void {const [major,minor,patch]=process.versions.node.split('.').map(Number);if(major!==22||minor===undefined||patch===undefined||minor<22||minor===22&&patch<1)refuse('use verified Node22.22.1 or newer within Node22');}
+function runtime():void {const [major,minor,patch]=process.versions.node.split('.').map(Number);if(process.versions['electron']!==undefined||major!==22||minor===undefined||patch===undefined||minor<22||minor===22&&patch<1)refuse('use verified Node22.22.1 or newer within Node22');}
 function offlineSources(scope:QaGenerationScope,sources:readonly QaGenerationScope[]){
   const native=readQaGenerationScope(scope),identities=sources.map(readQaGenerationScope);
   if(!identities.length||identities.length>256||!identities.some(s=>s.insrcHome===native.insrcHome&&s.workspaceRoot===native.workspaceRoot&&s.globalStorageRoot===native.globalStorageRoot)||identities.some(s=>s.insrcHome!==native.insrcHome)||new Set(identities.map(s=>JSON.stringify(s))).size!==identities.length)return refuse('source scope ownership');

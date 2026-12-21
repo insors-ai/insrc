@@ -9,7 +9,8 @@ import { dirname,join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { build } from 'esbuild';
-import { qaOfflineFixture } from './qa-offline-fixture.js';
+import { qaQueueFixture } from './qa-queue-fixture.js';
+import { qaOfflineFixture,qaMultipleSourceFixture } from './qa-offline-fixture.js';
 import { captureQaGenerationScope,qaGenerationPaths } from '../qa-generation-paths.js';
 import { reconcileQaOfflineGeneration } from '../qa-offline-maintenance.js';
 import { publishQaGeneration,readQaSourceRetirement } from '../qa-generation-publication.js';
@@ -21,7 +22,7 @@ import { registerQaGenerationStagingWriter } from '../qa-generation-ownership.js
 import { startQaOfflineMigration } from '../../qa-maintenance.js';
 import { observeProcess } from '../session-lock.js';
 const here=dirname(fileURLToPath(import.meta.url));
-const titles=['interrupted retirement publication resumes same journal forward','prepublication abort refuses published used or advanced sources','offline helper refuses active or unknown writers without signalling them','shared source profiles retain read-only custody without assigning historical execution'];
+const titles=['interrupted retirement publication resumes same journal forward','prepublication abort refuses published used or advanced sources','offline helper refuses active or unknown writers without signalling them','shared source profiles retain read-only custody without assigning historical execution','every physical source queue must remain unchanged at publication and abort'];
 if(process.env['INSRC_QA_OFFLINE_NAMESPACE']!=='1'){
   for(const title of titles)test(title,()=>{const env={...process.env,INSRC_QA_OFFLINE_NAMESPACE:'1'};delete env['NODE_TEST_CONTEXT'];const child=spawnSync('unshare',['-U','--map-current-user','-pf','--mount-proc','--kill-child=SIGKILL',process.execPath,'--import','tsx','--test','--test-reporter=tap','--test-name-pattern='+title,fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});assert.equal(child.status,0,child.stdout+child.stderr);assert.match(child.stdout,/# fail 0/);});
 }else{
@@ -141,11 +142,43 @@ test(titles[1]!,async()=>{
     }finally{f.close();}
   }
 });
+test('every physical source queue must remain unchanged at publication and abort',async()=>{
+  for(const mode of ['unchanged','before-abort','during-abort','busy-abort','before-publication','cold-resume','repeat-abort','scope-vector'] as const){
+    const f=await qaMultipleSourceFixture();try{
+      const options={sourceScopes:f.sourceScopes};
+      if(mode==='before-publication'){
+        await assert.rejects(publishQaGeneration(f.stage,f.snapshot,f.aliases,{...options,checkpoint(point){if(point==='stage-synced')f.secondary.exec("UPDATE messages SET text='advanced secondary' WHERE session_id='secondary'");}}),/source-advanced/);
+        assert.equal(readQaSourceRetirement(f.old),undefined);
+      }else{
+        await assert.rejects(publishQaGeneration(f.stage,f.snapshot,f.aliases,{...options,checkpoint(point){if(point===(mode==='cold-resume'?'source-retired':'stage-synced'))throw Error('owned multi-source pause');}}),/owned multi-source pause/);
+        if(mode==='unchanged')assert.equal((await reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,'abort',options)).state,'aborted');
+        else if(mode==='scope-vector'){
+          const profile=join(f.root,'unexpected-profile');mkdirSync(profile);const extra=captureQaGenerationScope({...f.input,globalStorageRoot:profile});
+          await assert.rejects(reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,'abort',{sourceScopes:[...f.sourceScopes,extra]}),/source-scope-vector|source-vector/);
+        }else{
+          if(mode==='repeat-abort')await reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,'abort',options);
+          if(mode==='busy-abort')f.secondary.exec('BEGIN IMMEDIATE');
+          if(mode!=='during-abort')f.secondary.exec("UPDATE messages SET text='advanced secondary' WHERE session_id='secondary'");
+          let reached=false;
+          await assert.rejects(reconcileQaOfflineGeneration(f.scope,f.paths.chatHome.split('/').pop()!,mode==='cold-resume'?'resume':'abort',{...options,checkpoint(point){if(point==='before-abort'&&mode==='during-abort'){reached=true;f.secondary.exec("UPDATE messages SET text='advanced secondary' WHERE session_id='secondary'");}}}),mode==='busy-abort'?/locked|busy/:/source-advanced/);
+          if(mode==='during-abort')assert.equal(reached,true,'secondary advancement actually occurs between initial inspection and final locked proof');
+          assert.equal(f.secondary.prepare("SELECT text FROM messages WHERE session_id='secondary'").get()?.['text'],'advanced secondary','helper never restores the old secondary snapshot');
+          if(mode==='busy-abort'){assert.equal(f.secondary.isTransaction,true,'the helper never rolls back an external writer');f.secondary.exec('ROLLBACK');}
+          if(mode!=='repeat-abort')assert.equal(existsSync(join(f.paths.chatHome,'migration','journal.aborted.json')),false);
+        }
+      }
+      assert.equal(readQaSourceRetirement(f.secondary),undefined,'another repository source is never implicitly retired');
+      assert.equal(existsSync(f.paths.activePointer),false);
+      assert.equal(f.secondary.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'],'3');
+    }finally{if(f.secondary.isTransaction)f.secondary.exec('ROLLBACK');f.close();}
+  }
+});
 test(titles[2]!,async()=>{
   const f=await qaOfflineFixture(),out=mkdtempSync(join(tmpdir(),'qa-installed-helper-'));let child:ReturnType<typeof spawn>|undefined,closed:Promise<unknown>|undefined;
   try{
     const helper=join(out,'qa-maintenance.cjs');await build({entryPoints:[join(here,'../../qa-maintenance.ts')],outfile:helper,bundle:true,platform:'node',format:'cjs',target:'node22',logLevel:'silent',define:{'import.meta.url':'import_meta_url'},banner:{js:"const import_meta_url = require('url').pathToFileURL(__filename).href;"}});
-    const args=['--home',f.input.insrcHome,'--workspace',f.input.workspaceRoot,'--profile-storage',f.input.globalStorageRoot,'--migration',f.stage.migrationId,'--generation',f.paths.chatHome.split('/').pop()!];
+    const operatorProfile=join(f.root,'Code','User','globalStorage','insors.insrc-vscode');mkdirSync(operatorProfile,{recursive:true});
+    const args=['--home',f.input.insrcHome,'--workspace',f.input.workspaceRoot,'--profile-storage',operatorProfile,'--migration',f.stage.migrationId,'--generation',f.paths.chatHome.split('/').pop()!];
     const sourceBefore=JSON.stringify(f.old.prepare('SELECT * FROM messages ORDER BY seq').all()),head=readFileSync(f.head);
     const prepared=spawnSync(process.execPath,[helper,'--mode','prepare',...args],{encoding:'utf8',timeout:20000});assert.equal(prepared.status,0,prepared.stderr);const handoff=JSON.parse(prepared.stdout);assert.equal(handoff.state,'prepared');assert.equal(handoff.executable,process.execPath);assert.match(handoff.window,/including this chat/);assert.ok(handoff.args.includes('--helper-sha256'));
     assert.equal(JSON.stringify(f.old.prepare('SELECT * FROM messages ORDER BY seq').all()),sourceBefore);assert.deepEqual(readFileSync(f.head),head);assert.equal(existsSync(f.paths.activePointer),false);assert.equal(readQaSourceRetirement(f.old),undefined,'preparation performs no migration');
@@ -158,6 +191,22 @@ test(titles[2]!,async()=>{
     const candidate=spawnSync(process.execPath,[helper,'--mode','prepare',...nextArgs],{encoding:'utf8',timeout:20000});assert.equal(candidate.status,0,candidate.stderr);
     const run=spawnSync(process.execPath,JSON.parse(candidate.stdout).args,{encoding:'utf8',timeout:30000});assert.notEqual(run.status,0);assert.match(run.stderr,/domain/,'a nested PID namespace cannot claim writer coverage for an untracked source');
     assert.equal(readQaSourceRetirement(f.old),undefined);assert.equal(existsSync(qaGenerationPaths(f.scope,nextGeneration).activePointer),false);
+    // A genuinely registered source is born with its actual native domain,
+    // never retroactively relabeled. This permits a full real helper run in the
+    // fixture namespace, with an ordinary Code profile path in its argv.
+    const registered=qaQueueFixture();try{
+      mkdirSync(registered.globalStorageRoot,{recursive:true});
+      const native=captureQaGenerationScope({insrcHome:registered.home,workspaceRoot:registered.workspaceRoot,globalStorageRoot:registered.globalStorageRoot});
+      const sessions=createFileChatSessionStore({root:registered.localRoot,lockRoot:join(registered.home,'chat-file-locks'),genId:()=> 'registered'});sessions.create('codex');
+      assert.ok(registered.legacy.enqueue({key:'registered::queued',sessionId:'registered',turnId:'queued',windowKey:'A',origin:'typed',text:'genuine registered source',attachments:[]}).ok);
+      const migration=randomUUID(),generation=randomUUID(),nativeArgs=['--home',registered.home,'--workspace',registered.workspaceRoot,'--profile-storage',registered.globalStorageRoot,'--migration',migration,'--generation',generation];
+      const plan=spawnSync(process.execPath,[helper,'--mode','prepare',...nativeArgs],{encoding:'utf8',timeout:20000});assert.equal(plan.status,0,plan.stderr);
+      const installed=spawnSync(process.execPath,JSON.parse(plan.stdout).args,{encoding:'utf8',timeout:30000});assert.equal(installed.status,0,installed.stderr);
+      assert.deepEqual(JSON.parse(installed.stdout),{state:'published',migrationId:migration,generationId:generation});
+      const nativePaths=qaGenerationPaths(native,generation),journal=JSON.parse(readFileSync(join(nativePaths.chatHome,'migration','journal.published.json'),'utf8'));
+      assert.equal(journal.destination.releaseHash,JSON.parse(plan.stdout).helperHash,'actual executing bundled helper bytes remain bound');
+      const source=new DatabaseSync(registered.path,{readOnly:true});try{assert.ok(readQaSourceRetirement(source));assert.equal(source.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'],'3');}finally{source.close();}
+    }finally{registered.close();}
   }finally{if(child){child.stdin!.end('exit');await closed;}f.close();rmSync(out,{recursive:true,force:true});}
 });
 }

@@ -110,7 +110,7 @@ function Save-ConfirmedReceipt([string]$Line, [System.Collections.IDictionary]$E
     if ($terminal.deletionConfirmed -isnot [bool] -or $terminal.deletionConfirmed -or
         $terminal.settlementPending -isnot [bool] -or !$terminal.settlementPending -or
         ($terminal.removedEntries -isnot [int] -and $terminal.removedEntries -isnot [long]) -or
-        $terminal.removedEntries -lt 0) {
+        $terminal.removedEntries -le 0) {
         throw 'Invalid qualification provisional disposition'
     }
     $ids = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)

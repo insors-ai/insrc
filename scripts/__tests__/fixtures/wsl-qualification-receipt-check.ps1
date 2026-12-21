@@ -104,6 +104,10 @@ try {
     $receipt.terminalEvidenceSha256 = $incompleteTerminal
     Refuse 'incomplete provisional disposition' ($receipt | ConvertTo-Json -Compress) ([ordered]@{'pre-disposal'=$exports['pre-disposal'];terminal=$incompleteTerminal}) $true 'Invalid qualification provisional disposition'
     [IO.File]::Delete($terminalPath)
+    $zeroRemovalTerminal = Save-Verified 'terminal.json' ($utf8.GetBytes('{"deletionConfirmed":false,"removedEntries":0,"settlementPending":true}'))
+    $receipt.terminalEvidenceSha256 = $zeroRemovalTerminal
+    Refuse 'zero removals in pending disposition' ($receipt | ConvertTo-Json -Compress) ([ordered]@{'pre-disposal'=$exports['pre-disposal'];terminal=$zeroRemovalTerminal}) $true 'Invalid qualification provisional disposition'
+    [IO.File]::Delete($terminalPath)
     $null = Save-Verified 'terminal.json' $terminalBytes
     $receipt.terminalEvidenceSha256 = $exports.terminal
     [IO.File]::WriteAllBytes($terminalPath, [byte[]]@(0))

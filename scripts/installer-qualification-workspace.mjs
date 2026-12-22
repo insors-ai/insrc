@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { lstat, open, readFile, readdir, realpath, rename, rm } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 async function statIfPresent(path) {
@@ -12,11 +12,23 @@ const sameDirectory = (a, b) => b?.isDirectory() && a.dev === b.dev && a.ino ===
   && a.birthtimeNs === b.birthtimeNs;
 const changed = path => new Error('Disposable qualification workspace changed: ' + path);
 
+export async function qualificationRetirementMarker(path) {
+  const stat = await statIfPresent(path);
+  if (!stat) return false;
+  if (!stat.isDirectory() || await realpath(path) !== path) throw new Error('Invalid retirement marker: ' + path);
+  return true;
+}
+
+export async function recordQualificationRetirement(path) {
+  try { await mkdir(path, { mode: 0o700 }); }
+  catch (error) { if (error.code !== 'EEXIST' || !await qualificationRetirementMarker(path)) throw error; }
+}
+
 /** Called immediately after exclusive creation, while the phase owns the directory. */
-export async function captureQualificationWorkspace(path, role) {
+export async function captureQualificationWorkspace(path) {
   const stat = await statIfPresent(path);
   if (!ownsDirectory(stat, BigInt(process.getuid())) || await realpath(path) !== path) throw changed(path);
-  return { role, path, device: String(stat.dev), inode: String(stat.ino), uid: String(stat.uid), created: String(stat.birthtimeNs) };
+  return { path, device: String(stat.dev), inode: String(stat.ino), uid: String(stat.uid), created: String(stat.birthtimeNs) };
 }
 
 // Installed runtime directories are sealed read-only. Restore only owner write
@@ -42,10 +54,10 @@ async function prepareForRemoval(path, root) {
 }
 
 /** Finish an interrupted removal using the original directory identity. */
-export async function retireQualificationWorkspace(workspace, runId) {
+export async function retireQualificationWorkspace(workspace, runId, emptied) {
   const { path } = workspace;
   const parent = dirname(path);
-  const retired = join(parent, '.qualification-retiring-' + runId + '-' + workspace.role);
+  const retired = join(parent, '.qualification-retiring-' + runId);
   const owner = BigInt(process.getuid());
   const assertOriginal = stat => {
     if (!ownsDirectory(stat, owner) || String(stat.uid) !== workspace.uid
@@ -74,12 +86,21 @@ export async function retireQualificationWorkspace(workspace, runId) {
     }
   }
   const stat = await statIfPresent(retired);
-  if (!stat) return;
+  if (!stat) {
+    if (await qualificationRetirementMarker(emptied)) return;
+    throw new Error('Disposable qualification workspace is missing without removal proof: ' + path);
+  }
   assertOriginal(stat);
-  if (await realpath(retired) !== retired) throw changed(retired);
-  await prepareForRemoval(retired, stat);
-  const current = await statIfPresent(retired);
-  if (!current) return;
-  if (!sameDirectory(stat, current)) throw changed(retired);
-  await rm(retired, { recursive: true, force: true });
+  try {
+    if (await realpath(retired) !== retired) throw changed(retired);
+    await prepareForRemoval(retired, stat);
+    for (const name of await readdir(retired)) await rm(join(retired, name), { recursive: true, force: true });
+    if (!sameDirectory(stat, await statIfPresent(retired)) || (await readdir(retired)).length !== 0) throw changed(retired);
+    // Keep the original inode until its empty state is recorded. Unknown
+    // absence is never accepted as evidence that the contents were removed.
+    await recordQualificationRetirement(emptied);
+    await rmdir(retired);
+  } catch (error) {
+    if (!await qualificationRetirementMarker(emptied) || await statIfPresent(retired)) throw error;
+  }
 }

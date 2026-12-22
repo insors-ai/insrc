@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { chmod, mkdtemp, mkdir, readFile, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, readFile, realpath, rename, rm, rmdir, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -60,7 +60,8 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
   await assert.rejects(verifyPhaseClosure(root), /evidence changed/);
 });
 
-async function completedWorkspace(t: TestContext, kind: 'candidate' | 'fixture' = 'candidate') {
+async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [] }:
+  { kind?: 'candidate' | 'fixture'; captureErrors?: string[] } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const workspace = join(root, 'workspace'), candidateRoot = join(root, 'sealed');
@@ -77,17 +78,22 @@ async function completedWorkspace(t: TestContext, kind: 'candidate' | 'fixture' 
     installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory: {} }) };
   const phase = { id: 'native', mode: 'bundle', surface: 'manual', kind, spec };
   const config = { root, cycle, target, phases: [phase, phases[1]!] };
-  const disposableWorkspaces = [await captureQualificationWorkspace(workspace, kind === 'candidate' ? 'exact' : 'fixture-home')];
-  if (kind === 'fixture') disposableWorkspaces.push(await captureQualificationWorkspace(scratch, 'fixture-scratch'));
   const runId = randomUUID();
   const result = join(evidenceRoot, 'terminal.log');
   await writeFile(result, 'retained result');
   const sentinel = 'a'.repeat(64);
   const cleanup = { confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [],
     actorClosed: true, daemonClosed: true, transportClosed: true };
+  const evidence = [await describeQualificationEvidence(evidenceRoot, 'terminal.log')];
+  if (kind === 'candidate') {
+    await writeFile(join(evidenceRoot, 'exact-owner-evidence.json'), JSON.stringify({
+      kind: 'installer-exact-candidate-owner-evidence', owner: { coordinatorRunId: runId }, cleanup, captureErrors,
+    }));
+    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-owner-evidence.json'));
+  }
   const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup,
-    disposableWorkspaces, hostSentinel: { before: sentinel, after: sentinel },
-    evidence: [await describeQualificationEvidence(evidenceRoot, 'terminal.log')] };
+    ...(kind === 'candidate' && { disposableWorkspace: await captureQualificationWorkspace(workspace) }),
+    hostSentinel: { before: sentinel, after: sentinel }, evidence };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
   const outcome = { status: 'passed', closure: 'confirmed', configSha256: createHash('sha256').update(JSON.stringify(config)).digest('hex'),
@@ -103,7 +109,7 @@ async function completedWorkspace(t: TestContext, kind: 'candidate' | 'fixture' 
     await writeFile(released, JSON.stringify({ kind: 'installer-exact-released-coordinator', runId, actorsRemaining: 0,
       bound: await describeQualificationEvidence(coordinator, 'exact-phase-bound.json', { singleLink: true }) }));
   }
-  return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, scratchRoot, checkout, released };
+  return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, checkout, released };
 }
 
 const native = { skip: process.platform === 'win32' };
@@ -131,11 +137,14 @@ test('completed native phases retire read-only generated files before the next p
 
 test('retained native outcomes resume retirement of an already moved workspace without running the phase again', native, async t => {
   const fx = await completedWorkspace(t);
-  const renamed = join(fx.root, '.qualification-retiring-' + fx.runId + '-exact');
+  const renamed = join(fx.root, '.qualification-retiring-' + fx.runId);
   await rename(fx.workspace, renamed);
   await writeFile(join(renamed, 'remaining-file'), 'generated');
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   await assert.rejects(stat(renamed), { code: 'ENOENT' });
+  const marker = join(fx.root, fx.config.cycle, fx.config.target, 'native.retired-' + fx.outcome.phaseEvidence.sha256);
+  await rmdir(marker);
+  assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   await mkdir(fx.workspace);
   await writeFile(join(fx.workspace, 'replacement'), 'new owner');
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
@@ -172,23 +181,26 @@ test('native retirement preserves a workspace with unconfirmed owners, changed e
   assert.ok((await stat(fx.workspace)).isDirectory());
   await writeFile(fx.result, 'retained result');
   await rename(fx.workspace, join(fx.root, 'original'));
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /missing without removal proof/);
   await mkdir(fx.workspace);
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /workspace changed/);
   assert.ok((await stat(fx.workspace)).isDirectory());
 });
 
-test('native fixture retirement leaves the shared scratch root and waits for the coordinator lease to clear', native, async t => {
-  const fx = await completedWorkspace(t, 'fixture');
+test('native retirement waits for the coordinator lease and rejects incomplete diagnostics', native, async t => {
+  const fx = await completedWorkspace(t, { captureErrors: ['child-disposals.jsonl could not be retained'] });
   const active = join(fx.checkout, '.insrc/tmp/test-harness/active');
   await mkdir(active, { recursive: true });
-  await writeFile(join(fx.scratchRoot, 'shared'), 'shared resource');
-  await writeFile(join(fx.scratch, 'temporary'), 'fixture output');
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /active owner/);
-  assert.ok((await stat(fx.scratch)).isDirectory());
   await rm(active, { recursive: true });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /incomplete retirement diagnostics/);
+  assert.ok((await stat(fx.workspace)).isDirectory());
+});
 
+test('legacy fixture outcomes leave the borrowed installation and scratch roots intact', native, async t => {
+  const fx = await completedWorkspace(t, { kind: 'fixture' });
+  await writeFile(join(fx.scratch, 'temporary'), 'fixture output');
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
-  await assert.rejects(stat(fx.scratch), { code: 'ENOENT' });
-  await assert.rejects(stat(fx.workspace), { code: 'ENOENT' });
-  assert.equal(await readFile(join(fx.scratchRoot, 'shared'), 'utf8'), 'shared resource');
+  assert.ok((await stat(fx.workspace)).isDirectory());
+  assert.equal(await readFile(join(fx.scratch, 'temporary'), 'utf8'), 'fixture output');
 });

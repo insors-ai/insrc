@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "observedAt": "2026-12-22T16:56:07.678517+00:00",
-  "status": "approved-rollout-blocked-before-overlay",
+  "observedAt": "2026-12-22T17:13:05.557379+00:00",
+  "status": "approved-installed-awaiting-real-offline-migration",
   "approvedArtifact": "BUILD-04c4bdff636fc8b9-s1",
   "approvedAt": "2026-12-22T16:49:59.908Z",
   "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
@@ -13,25 +13,59 @@
     "disposition": "Known ISSUE-467db7a3ef5e87a1 workaround remains; no new workaround or fabricated tracker binding."
   },
   "daemon": {
-    "installedCommit": "de52699334df2efd94ac1624bfc69ec7192d5884",
-    "releaseApprovalRead": "unknown method: workflow.releaseApproval",
-    "authenticatedSourceControl": "absent"
+    "installedCommit": "9d983dc13726edfab35e89082feadde44205d067",
+    "updateMethod": "User-authorized git fast-forward sync plus exact qualified source overlays; npm ci and npm run build, retained verified owned Node22.22.1. Installer deferred.",
+    "pid": 4111430,
+    "previousPid": 1989045,
+    "releaseApprovalRead": {
+      "kind": "current",
+      "approval": {
+        "version": 1,
+        "buildId": "BUILD-04c4bdff636fc8b9-s1",
+        "revision": 36,
+        "contentHash": "45ba9cbf65934b5dd8334e7942fdbf4f58b362e0fcff9eb294c7c68b31f6cede",
+        "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+        "integrity": true,
+        "status": "completed"
+      }
+    },
+    "frozenSourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+    "evidenceRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6"
   },
-  "attemptedSupportedUpdate": {
+  "operationalEffects": {
+    "daemonUpdated": true,
+    "daemonRestarted": true,
+    "approvalOverlayGenerated": true,
+    "userExtensionInstalled": true,
+    "realMigrationStarted": false,
+    "productionActivation": false
+  },
+  "nextRequirement": "Close all supported VS Code/Claude/Codex/Vibe sessions including this chat; run the exact prepared script outside applications; then verify real publication, readback and activation. No actual migration run.",
+  "deferredIssue": "ISSUE-7b2ae9c9532c9c36 remains unfixed as explicitly instructed.",
+  "previousInstallerAttempt": {
     "entry": "src/cli/services/maintenance.ts:update",
     "options": {},
     "ok": false,
     "steps": [],
     "error": "Obtain the current authenticated release installer for the configured channel from insors-ai/insrc GitHub Releases (or its release owner). Run it with --migrate-runtime --target \"/home/subho/.insrc/daemon\"; historical Linux recovery also needs --predecessor <known-good-full-commit> --rebuild-predecessor. The raw repository template has no release signing authority; unpublished signing/bootstrap material must be supplied before upgrading."
   },
-  "operationalEffects": {
-    "daemonUpdated": false,
-    "daemonRestarted": false,
-    "approvalOverlayGenerated": false,
-    "userExtensionInstalled": false,
-    "realMigrationStarted": false,
-    "productionActivation": false
+  "installation": {
+    "verified": true,
+    "root": "/home/subho/.vscode/extensions/insors.insrc-vscode-0.5.24",
+    "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+    "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+    "overlayVsixSha256": "df0f259b36ea272e922078852058072b2a600f71d585d52bf869034556b9b3a0",
+    "originalVsixSha256": "e4a4bc113c524f27f09c2746b2474f0db8d00709ce5f25ad610eb9578807fbe6"
   },
-  "nextRequirement": "Working authenticated source migration/update package or an existing supported code-sync entry for this legacy installation. Re-read the current approval through the actual updated daemon before any overlay/install.",
-  "deferredIssue": "ISSUE-7b2ae9c9532c9c36 remains unfixed as explicitly instructed."
+  "handoff": {
+    "state": "prepared-only",
+    "script": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/run-offline-migration.sh",
+    "prepared": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/offline-handoff.json",
+    "helperHash": "b25cb76e4dfddc565e74b9ad3626c650951a1e1c5a9bde7a40514f8d40d79c23",
+    "nodeHash": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "sourceScopes": 3,
+    "scopeEvidence": "Three physical queue identities match native real workspace paths (insrc, zyient-core and home); Code default-profile extension storage exists; no named profiles or other profile stores found. Legacy queues have no qa_storage_host registrations.",
+    "primaryWorkspace": "/home/subho/work/dev/insors/insrc",
+    "otherWorkspaces": "Retained read-only in this primary migration; not separately activated."
+  }
 }

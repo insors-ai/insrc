@@ -1,6 +1,6 @@
 # Gated structured Q&A rollout handoff
 
-Status: preparation only. Final T19 qualification and human BUILD approval are pending. No production overlay, user-profile installation, user migration or production readback has been executed by this runbook. Private disposable qualification installations are separate.
+Status: final qualification and human BUILD approval complete. Daemon git-sync/build/restart and actual user-profile overlay installation are verified. The exact installed offline helper is prepared; real migration and production readback remain pending. See ROLLOUT-OPERATIONS.json for the current operational receipt and exact script path.
 
 ## 1. Freeze and human approval
 

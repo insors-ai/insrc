@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-4124b0be-cafa-437d-901c-a03afee505be",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T17:01:38.815Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d90bbf578c2c3984ad91ca36988acf9f008692acdd3e2283ebb22cbc7f9a0d44",
+        "at": "2026-12-22T17:01:38.815Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T17:36:02.791Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-e1bfe4a4e63b6e95-1",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "hldBaseRunId": "wf-1797921684890-qs7qhd",
+    "amendment": {
+      "type": "sharedContract.methodAdd",
+      "contractId": "sc2",
+      "method": {
+        "name": "resumeDeferred",
+        "signature": "type ResumeDeferredRequest = ConfirmationBinding & { repo: string };\ninterface ResumeDeferredResult { artifactId: string; revision: number; nextCall?: BugfixNextCall | undefined; followOn: FollowOnOutcome }\ntype ResumeDeferredRefusal = ConfirmationRefusal | { error: 'not-deferred'; detail: string; currentStatus: string } | { error: 'invalid-request'; detail: string };\n// and on approval: insrc_workflow_approve({ artifactPath, defer?: string }) records lifecycle.approval.deferral = { reason } for a single ISSUE",
+        "purpose": "Resume the bugfix chain of an ISSUE that was approved with a deferral, on the user's confirmation bound to the presented head; the counterpart of approving with a defer reason. Added to s1 at the user's direction (2026-12-22), subsuming the gap behind ISSUE-7b2ae9c9532c9c36's hand-written DEFERRAL.md."
+      }
+    },
+    "rationale": "The user directed that 'approve but defer' join s1. The approved DEF cannot be amended (no DEF amendment kind exists), so the scope addition is recorded on the HLD contract s1 owns. It reuses sc1's binding and the existing approval-detail pattern, adds no lifecycle status, and touches no other story's contract.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797958524135-76n58t",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-22T17:01:38.808Z"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/bugfix/mount.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "doc",
+      "ref": "docs/standalone/restore-readable-er-attribute-text-dark-E202612227b2ae9c9/DEFERRAL.md"
+    }
+  ]
+}

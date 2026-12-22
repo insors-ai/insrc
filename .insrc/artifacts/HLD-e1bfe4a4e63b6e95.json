@@ -1,0 +1,376 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "wf-1797921684890-qs7qhd",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T06:44:48.782Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 202001,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1c15b2b0000a96560fb4e57cac3d4cc11d9b170b2a7c938a731f0a5e6bdaf77b",
+        "at": "2026-12-22T06:44:49.475Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T06:45:44.294Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Each fix lands in the module that already owns its concern. Ending a record is a new human-gated tool built like the existing correction tool, bound to a record the user was just shown, and it applies the existing withdraw and supersede lifecycle operations. The review pane's blocked Approve, the approval check-in, drift flagging, conversion on registration and durable step state each extend their own existing call or store, without a new approval path or a new lifecycle state."
+    },
+    "frameworkSummary": "Extend the existing lifecycle surfaces per story (alternative a1). Story s1 adds a human-gated record-ending tool and daemon call modelled on insrc_workflow_correct, and owns the confirmation-binding rule that later human-gated actions in s2 and s3 reuse. Story s2 extends the existing review-decision call with an optional override reason, widens the approval check-in to every file the approval changed, and adds a supported revision path. Story s3 drives the existing mark-stale and ack-stale operations from the points where amendments, build deviations and bugfix approvals complete. Story s4 makes repository registration detect the older format and run or offer the existing converter, extended for flat legacy amendments. Story s5 places a daemon-owned durable store behind the existing shared step-state interface, keeping tokens and the LRU and idle TTL rules.",
+    "architectureShape": "Layers stay as they are: MCP tool (src/mcp/server.ts) -> unary IPC forwarder (src/mcp/daemon-stream.ts) -> daemon handler table (src/daemon/handler-runtime.ts) -> handler module -> LifecycleService (src/workflow/artifact-core/lifecycle-service.ts). New and changed relationships: (1) s1 adds a new MCP tool -> new IPC method -> new handler module -> LifecycleService withdraw/supersede, one-to-one with the correction path, plus its audit row (src/daemon/repo-call-audit.ts) and thread-routing row (src/daemon/threads/method-class.ts); (2) s2 adds an optional override field to the existing workflow.reviewDecision payload (VS Code and JetBrains clients -> daemon, backward compatible) and changes only the file set the approve follow-on commits (src/daemon/approve-pipeline.ts); (3) s3 adds calls from the amendment, build-deviation and bugfix approval completion points to the existing mark-stale operation, directed from the changed record to each earlier record it contradicts (one change -> many flagged records); (4) s4 adds a call from the repo.add handler to the existing converter in src/daemon/repo-convert.ts; (5) s5 adds a durable store beneath LocalStepStateStore/HubStepStateStore (src/daemon/threads/step-state.ts) and the analyze-step private store, written only by the daemon. No relationship is removed and no existing call changes name.",
+    "sharedContracts": [
+      {
+        "id": "sc1",
+        "name": "Human confirmation binding",
+        "purpose": "Every human-gated action that changes a record's lifecycle on an agent's request acts only on the exact record revision the user was shown through insrc_present in the same turn, and refuses otherwise with a reason that says confirmation is needed.",
+        "interfaceSketch": "interface ConfirmationBinding {\n  /** Repo-relative path or artifact id of the record the user was shown. */\n  artifactPath: string;\n  /** headHash returned by insrc_present for that record; must match the current head. */\n  expectedHeadHash: string;\n}\ntype ConfirmationRefusal =\n  | { error: 'confirmation-required'; detail: string }\n  | { error: 'head-changed'; detail: string; currentHeadHash: string };",
+        "ownedByStory": "s1",
+        "consumedByStories": [
+          "s2",
+          "s3"
+        ],
+        "assumptions": [
+          "c1"
+        ]
+      },
+      {
+        "id": "sc2",
+        "name": "End-record request and result",
+        "purpose": "The daemon call behind the record-ending tool: withdraw with a reason or supersede with the replacing record, returning the record's new lifecycle state or a structured refusal.",
+        "interfaceSketch": "type EndRecordRequest = ConfirmationBinding & {\n  repo: string;\n} & (\n  | { op: 'withdraw'; reason: string }\n  | { op: 'supersede'; supersededBy: string; reason?: string | undefined }\n);\ninterface EndRecordResult {\n  artifactId: string;\n  status: 'withdrawn' | 'superseded';\n  supersededBy?: string | undefined;\n  revision: number;\n}\ntype EndRecordRefusal = ConfirmationRefusal\n  | { error: 'not-endable'; detail: string; currentStatus: string }\n  | { error: 'replacement-not-found'; detail: string };",
+        "ownedByStory": "s1",
+        "consumedByStories": [],
+        "assumptions": [
+          "c1"
+        ]
+      },
+      {
+        "id": "sc3",
+        "name": "Review decision override",
+        "purpose": "An optional reason on the existing review-decision approval so a reviewer can approve a review-blocked document from the pane, recorded exactly like an approval with an override reason made from chat, plus the blocked reason the pane shows.",
+        "interfaceSketch": "interface ReviewDecisionApproveParams {\n  repo: string;\n  artifactPath: string;\n  decision: 'approve';\n  /** New, optional: required only when the document is review-blocked. */\n  overrideReason?: string | undefined;\n}\ninterface ReviewDecisionStatus {\n  approvable: boolean;\n  /** New, optional: why approval is blocked, for display. */\n  blockedReason?: string | undefined;\n}",
+        "ownedByStory": "s2",
+        "consumedByStories": [],
+        "assumptions": [
+          "c7"
+        ]
+      },
+      {
+        "id": "sc4",
+        "name": "Drift flag",
+        "purpose": "The record carried by a design record flagged as out of date: which later change caused it, and how the flag was cleared.",
+        "interfaceSketch": "interface DriftFlag {\n  flaggedArtifactId: string;\n  causedBy: { artifactId: string; kind: 'amendment' | 'build-deviation' | 'bugfix'; revision: number };\n  flaggedAt: string;\n}\ninterface DriftResolution {\n  flaggedArtifactId: string;\n  resolution: 'updated' | 'acknowledged';\n  reason?: string | undefined;\n  resolvedAt: string;\n}",
+        "ownedByStory": "s3",
+        "consumedByStories": [],
+        "assumptions": [
+          "c11"
+        ]
+      },
+      {
+        "id": "sc5",
+        "name": "Registration conversion status",
+        "purpose": "What repository registration reports about the workflow record format, so clients can offer conversion or show what failed.",
+        "interfaceSketch": "interface RepoAddConversion {\n  schema: 'current' | 'older' | 'none';\n  conversion: 'not-needed' | 'converted' | 'offered' | 'failed';\n  /** Present when conversion failed: records left untouched and why. */\n  failures?: Array<{ path: string; reason: string }> | undefined;\n}",
+        "ownedByStory": "s4",
+        "consumedByStories": [],
+        "assumptions": []
+      },
+      {
+        "id": "sc6",
+        "name": "Durable step-state entry",
+        "purpose": "The persisted form of one in-progress step run, keyed by its existing opaque token, so a restarted daemon can continue it or report it finished or expired.",
+        "interfaceSketch": "interface DurableStepEntry {\n  kind: 'analyze' | 'workflow' | 'security-review';\n  token: string;\n  touchedAt: string;\n  status: 'active' | 'finished';\n  payload: unknown;\n}\ntype StepLookupMiss =\n  | { error: 'step-finished'; token: string }\n  | { error: 'step-expired'; token: string; touchedAt: string };",
+        "ownedByStory": "s5",
+        "consumedByStories": [],
+        "assumptions": [
+          "c10"
+        ]
+      }
+    ],
+    "storyBoundaries": [
+      {
+        "storyId": "s1",
+        "owns": [
+          "sc1",
+          "sc2"
+        ],
+        "depends": [],
+        "internal": "The MCP tool's argument validation and description text, the new handler module, its audit and thread-routing rows, and the rewrite of the insrc_workflow_step tool description so it names only insrc_workflow_approve and supported tools. Closing the four named ISSUE records with the new tool, each on the user's confirmation, is the story's last step."
+      },
+      {
+        "storyId": "s2",
+        "owns": [
+          "sc3"
+        ],
+        "depends": [
+          "sc1"
+        ],
+        "internal": "The review-pane rendering of the blocked state and the override control in the VS Code and JetBrains clients, the widened file set the approve follow-on commits, and how the supported revision path reuses the correction tool's draft-return behaviour."
+      },
+      {
+        "storyId": "s3",
+        "owns": [
+          "sc4"
+        ],
+        "depends": [
+          "sc1"
+        ],
+        "internal": "How a later approved change determines which earlier records it contradicts, where the flag is shown, and the acknowledgement flow, which applies the existing ack-stale operation only on the user's confirmation."
+      },
+      {
+        "storyId": "s4",
+        "owns": [
+          "sc5"
+        ],
+        "depends": [],
+        "internal": "Older-format detection during repo.add, the converter extension for flat legacy amendments, and leaving original records intact when conversion fails part-way."
+      },
+      {
+        "storyId": "s5",
+        "owns": [
+          "sc6"
+        ],
+        "depends": [],
+        "internal": "The on-disk layout and write path of the durable store under the daemon's own directory, reload on start, and pruning by the existing 100-entry LRU and 1-hour idle TTL."
+      }
+    ],
+    "nonFunctional": {
+      "performance": "Ending a record, overriding a review block and flagging drift are single lifecycle writes per record. Durable step state adds one small daemon-local write per step turn, bounded by the existing 100-entry cap per kind.",
+      "security": "Every agent-initiated lifecycle change binds to a record the user was shown in the same turn (sc1). No new approval path: approval remains only insrc_workflow_approve and the existing review-decision call. Only the daemon reads and writes the durable step store.",
+      "observability": "Each refusal returns a structured error naming the reason. Ending, overriding and drift flagging each leave a lifecycle history entry with actor and reason.",
+      "durability": "Ended records are never deleted. A failed conversion leaves original records untouched. In-progress step runs survive a daemon restart until their existing TTL."
+    },
+    "rolloutOverview": {
+      "phases": [
+        {
+          "name": "Phase A — ending records and the confirmation binding",
+          "includesStories": [
+            "s1"
+          ],
+          "rationale": "s1 owns sc1, which s2 and s3 consume, and closes the four stale records the Epic names.",
+          "backwardCompat": "insrc_workflow_correct and insrc_workflow_approve keep their names and inputs; only the insrc_workflow_step description text changes.",
+          "featureFlag": null
+        },
+        {
+          "name": "Phase B — approval surfaces and drift flagging",
+          "includesStories": [
+            "s2",
+            "s3"
+          ],
+          "rationale": "Both depend on s1 and consume sc1; they touch different modules and can proceed in either order.",
+          "backwardCompat": "The new workflow.reviewDecision override field is optional, so VS Code and JetBrains clients that do not send it keep working; existing stale-marking from gates.ts keeps its current behaviour.",
+          "featureFlag": null
+        },
+        {
+          "name": "Phase C — older-format repositories and durable step state",
+          "includesStories": [
+            "s4",
+            "s5"
+          ],
+          "rationale": "Independent of s1-s3 and of each other; placed last so the ledger fixes land first, but either can start earlier if capacity allows.",
+          "backwardCompat": "repo.add keeps its current result fields and adds the conversion status; step tokens keep their format, and a daemon with an empty durable store behaves as today.",
+          "featureFlag": null
+        }
+      ],
+      "orderingRationale": "s1 is first because it owns sc1, the confirmation binding s2 and s3 consume, and because closing the four named records is the most immediate need. s2 and s3 follow because their Epic dependsOn edges point at s1. s4 and s5 have no dependencies and own only contracts no other story consumes, so they close the rollout.",
+      "riskyBits": [
+        {
+          "area": "Confirmation binding on the record-ending tool (s1)",
+          "why": "If the binding can be satisfied without the user having seen the record, an agent could end records on its own, breaking k1.",
+          "mitigation": "Reuse the correction tool's expectedHeadHash binding to an insrc_present preview, and test a call with no preview, with a stale head and with a mismatched record."
+        },
+        {
+          "area": "Drift detection precision (s3)",
+          "why": "Flagging records that a change did not actually contradict would bury real drift in noise, and missing real drift defeats the story.",
+          "mitigation": "Flag only through explicit relations a change already records (amendment targets, build deviations, bugfix links), and test the no-flag case (ac3) as well as the flag case."
+        },
+        {
+          "area": "Durable step-state reload (s5)",
+          "why": "Reloading a partially written or outdated entry after a crash could resume a run from wrong state, misstating the ledger (k4).",
+          "mitigation": "Write entries atomically, drop any entry that fails to parse or validate on reload and report it as expired, and keep the existing TTL so old entries do not resurface."
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Extend the existing lifecycle surfaces per story",
+        "oneLineSummary": "Each story adds to the layer that already owns its concern, reusing the existing lifecycle operations and the human-gated tool pattern of the correction tool.",
+        "approach": "Ending a record becomes a new human-gated MCP tool built exactly like the existing correction tool: an MCP registration, a unary daemon call, a handler module that applies the existing withdraw and supersede lifecycle operations, plus its audit and thread-routing rows, bound to a prior presentation of that record. The approval-pane override reuses the review-decision call's existing approval path and adds an override reason to it; the approve check-in fix stays inside the approval follow-on; drift flagging reuses the existing mark-stale and ack-stale operations, triggered from the points where amendments, build deviations and bugfix approvals already complete.\n\nRepository conversion on registration is added as a step of repository registration that detects the older format and calls the existing converter, which is extended to accept flat legacy amendments. Durable step state is added behind the existing shared step-state store interface as a write-through to a daemon-owned file store, so callers keep their opaque tokens and the store's LRU and idle TTL rules continue to apply after a restart.",
+        "pros": [
+          "Every story lands in a module that already owns the concern, so each can be designed, built and approved independently in the order the Define gives.",
+          "The close tool copies a pattern that already has per-layer tests (dispatch, handler, fixtures, RPC), so its gating behaviour is proven rather than new.",
+          "No new lifecycle states: withdraw, supersede, mark-stale and ack-stale already exist and are already tested."
+        ],
+        "cons": [
+          "Five stories touch five different modules, so reviewers need context on each area rather than one design.",
+          "Durable step state adds disk writes on every step turn; with a 100-entry cap per kind that is bounded but not free."
+        ],
+        "costEstimate": "L",
+        "assumptionsRelied": [
+          "c1",
+          "c7",
+          "c10",
+          "c11"
+        ]
+      },
+      {
+        "id": "a2",
+        "name": "One general lifecycle-operation gateway",
+        "oneLineSummary": "Expose a single generic human-gated MCP tool and daemon call that applies any named lifecycle operation, and route withdraw, supersede, override, correction and drift acknowledgement through it.",
+        "approach": "A single tool takes an operation name, a target record and the operation's detail, checks a preview binding, and applies the operation through the lifecycle service. The existing correction tool and the new close, override and drift-acknowledgement actions become operations of this one gateway, and the review pane calls the same daemon method.\n\nRepository conversion and durable step state are unchanged from a1 because they are not lifecycle operations; they are handled in their own modules.",
+        "pros": [
+          "One gating implementation for every human-gated lifecycle change, so the confirmation rule is enforced in one place.",
+          "New lifecycle operations later need no new tool registration."
+        ],
+        "cons": [
+          "Reworks the shipped correction tool and its tests, which this Epic does not need to touch.",
+          "A generic operation parameter lets an agent request operations that must never be agent-initiated (for example approve or complete), so the gateway needs its own allow-list and becomes a second approval path, which conflicts with k2.",
+          "Couples s1, s2 and s3 to one shared design, so they can no longer be approved separately."
+        ],
+        "costEstimate": "L",
+        "assumptionsRelied": [
+          "c1",
+          "c11"
+        ],
+        "reasonRejected": "Centralises gating but turns a generic operation parameter into a second route to approval-like operations and couples three stories into one design (partial on k2 and k6)."
+      },
+      {
+        "id": "a3",
+        "name": "Repair through the existing correction tool only",
+        "oneLineSummary": "Avoid new tools: close records by correcting them, and handle the other fixes with minimal changes in place.",
+        "approach": "Records that should end are edited and corrected through the existing correction tool so they carry a closing note, rather than reaching a withdrawn or superseded state. Approval surfaces, check-in and conversion are patched minimally in place, drift is reported only in documentation, and step state stays in memory with a clearer error after restart.\n\nThis keeps the change set small at the expense of the end states the Define asks for.",
+        "pros": [
+          "Smallest change set; no new MCP tool or daemon method.",
+          "No new storage for step state."
+        ],
+        "cons": [
+          "A corrected record returns to draft and stays open, so it does not reach an honest end state and fails s1 ac1, ac2 and k5.",
+          "Leaves restarts losing in-progress runs, failing s5 ac1 and ac2.",
+          "Documented-only drift does not flag records, failing s3 ac1."
+        ],
+        "costEstimate": "S",
+        "assumptionsRelied": [
+          "c7"
+        ],
+        "reasonRejected": "Cheapest, but fails the Epic's core outcomes: records never reach an end state and restarts still lose runs (violates k4 and k5)."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts",
+      "quotedText": "Withdraw and supersede exist in LifecycleService and are reached only from internal code (supersession.ts, task-set.ts)"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "src/mcp/server.ts:993",
+      "quotedText": "The MCP tool insrc_workflow_correct is registered at src/mcp/server.ts:993"
+    },
+    {
+      "id": "c3",
+      "kind": "analyze-bundle",
+      "ref": "src/mcp/daemon-stream.ts:334",
+      "quotedText": "forwards through unaryRpc('workflow.correct') at src/mcp/daemon-stream.ts:334"
+    },
+    {
+      "id": "c4",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/handler-runtime.ts:571-580",
+      "quotedText": "the daemon handler registered at src/daemon/handler-runtime.ts:571, which lazily imports handleWorkflowCorrect from src/daemon/workflow-correct.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/repo-call-audit.ts:310",
+      "quotedText": "an audit row (src/daemon/repo-call-audit.ts:310, kind 'modifying', repoParam 'repo', pathParams ['artifactPath'])"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/threads/method-class.ts:275",
+      "quotedText": "a thread-routing row (src/daemon/threads/method-class.ts:275)"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/approve-pipeline.ts",
+      "quotedText": "The approve check-in is commitApprovedArtifacts/attachApprovedDocuments in src/daemon/approve-pipeline.ts, both driven by approvePipelineFollowOn."
+    },
+    {
+      "id": "c8",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/handler-runtime.ts:694",
+      "quotedText": "workflow.reviewDecision (src/daemon/handler-runtime.ts:694) delegates to handleReviewDecision in src/workflow/review-decision.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/repo-convert.ts",
+      "quotedText": "repo.convert (src/daemon/handler-runtime.ts:608) separately calls handleRepoConvert in src/daemon/repo-convert.ts and is exempt from the schema gate"
+    },
+    {
+      "id": "c10",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/threads/step-state.ts:82-84",
+      "quotedText": "LocalStepStateStore/HubStepStateStore with a 100-entry LRU and a 1-hour idle TTL"
+    },
+    {
+      "id": "c11",
+      "kind": "analyze-bundle",
+      "ref": "src/workflow/gates.ts",
+      "quotedText": "mark-stale/ack-stale are already applied in src/workflow/gates.ts"
+    },
+    {
+      "id": "c12",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/handler-runtime.ts:360",
+      "quotedText": "repo.add (src/daemon/handler-runtime.ts:360) validates and registers a path"
+    }
+  ]
+}

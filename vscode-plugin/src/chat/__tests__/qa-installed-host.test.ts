@@ -56,6 +56,7 @@ if (!native) {
     assert.equal(install.exitCode, 0, install.stderr); assert.equal(install.timedOut, false);
     const dirs = (await readdir(extensions, { withFileTypes: true })).filter(d => d.isDirectory()); assert.equal(dirs.length, 1);
     const installed = join(extensions, dirs[0]!.name), payload = await qaReleasePayload(installed);
+    assert.equal(qaMetadataHash(payload), packageBinding.payloadHash, 'the installed bytes must equal the complete packaged application manifest');
     assert.ok(payload.some(p => p.path === '.vsixmanifest'), 'actual installed manifest is part of the full payload');
     const { paths } = readQaVerifiedGeneration(f.generation);
     const plan = { root, data, extensions, home, installed, input: { ...f.source.input }, paths, codeExecutableSha256: sha(readFileSync('/usr/share/code/code')),

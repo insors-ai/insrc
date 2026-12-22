@@ -1,0 +1,2299 @@
+{
+  "version": 1,
+  "status": "inventory-prepared-not-yet-qualified",
+  "requiredCases": [
+    {
+      "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+      "title": "canonical recovery events prevent conflicting identities attempts and resolution reuse",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t1",
+          "namedTest": "recovery reference transitions preserve immutable decisions and idempotent recovery identities"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+      "title": "normal Q&A transitions preserve v1 semantics alongside authorized recovery",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t1",
+          "namedTest": "normal Q&A transitions preserve v1 semantics alongside authorized recovery"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+      "title": "recovery proof bindings and all refusal paths preserve the current revision",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t1",
+          "namedTest": "recovery reference transitions preserve immutable decisions and idempotent recovery identities"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
+      "title": "recovery reference transitions preserve immutable decisions and idempotent recovery identities",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t1",
+          "namedTest": "recovery reference transitions preserve immutable decisions and idempotent recovery identities"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-schema.test.ts",
+      "title": "closed request answer and outcome variants enforce structural schema",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t1",
+          "namedTest": "src/shared/__tests__/chat-qa-schema.test.ts: closed request answer and outcome variants enforce structural schema"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-schema.test.ts",
+      "title": "strict public types and JSON Schema share the same wire properties",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t1",
+          "namedTest": "src/shared/__tests__/chat-qa-schema.test.ts: strict public types and JSON Schema share the same wire properties"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-state.test.ts",
+      "title": "immutable terminal retries and delivery transitions reject conflicting mutations",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t3",
+          "namedTest": "src/shared/__tests__/chat-qa-state.test.ts: immutable terminal retries and delivery transitions reject conflicting mutations"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-state.test.ts",
+      "title": "resolution identities remain unique across historical records without breaking retries",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t7",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-state.test.ts",
+      "title": "snapshots cannot mutate stored state and refusals leave revisions unchanged",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t3",
+          "namedTest": "src/shared/__tests__/chat-qa-state.test.ts: snapshots cannot mutate stored state and refusals leave revisions unchanged"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-state.test.ts",
+      "title": "trusted admission activation and scoped draft CAS preserve ownership",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t3",
+          "namedTest": "src/shared/__tests__/chat-qa-state.test.ts: trusted admission activation and scoped draft CAS preserve ownership"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-validation.test.ts",
+      "title": "canonical JSON preserves source text and produces deterministic ordering",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t2",
+          "namedTest": "src/shared/__tests__/chat-qa-validation.test.ts: canonical JSON preserves source text and produces deterministic ordering"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-validation.test.ts",
+      "title": "full required optional question and allowed feedback matrix validates schema drafts and outcomes",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t7",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-validation.test.ts",
+      "title": "group outcomes validate false alternatives comments and optional omissions",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t2",
+          "namedTest": "src/shared/__tests__/chat-qa-validation.test.ts: group outcomes validate false alternatives comments and optional omissions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "src/shared/__tests__/chat-qa-validation.test.ts",
+      "title": "request semantics reject ambiguous identities bounds and malformed Unicode",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t2",
+          "namedTest": "src/shared/__tests__/chat-qa-validation.test.ts: request semantics reject ambiguous identities bounds and malformed Unicode"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+      "title": "optional QA checkpoint round trips preserve legacy session behavior",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t6",
+          "namedTest": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts: optional QA checkpoint round trips preserve legacy session behavior"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
+      "title": "extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t1",
+          "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+      "title": "extension.ts constructs createChatPanelHost with the real injected vscode seams + memento store",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t1",
+          "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+      "title": "createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+      "title": "createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+      "title": "nested merge (write target > other project-side candidate > legacy global): continuity across a root flip",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+      "title": "Claude Codex and Vibe assistant fixtures share opt-in QA decoding",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t5",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: Claude Codex and Vibe assistant fixtures share opt-in QA decoding"
+        },
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t7",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+      "title": "QA parser checkpoints stay paired with live resumed and observer cursors",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t6",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: QA parser checkpoints stay paired with live resumed and observer cursors"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+      "title": "authoring instructions remain opt-in and never reinterpret tool or permission output",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t5",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: authoring instructions remain opt-in and never reinterpret tool or permission output"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+      "title": "item replay deduplicates candidates without suppressing independent prose",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t5",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: item replay deduplicates candidates without suppressing independent prose"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+      "title": "production default preserves legacy output selection and permission behavior",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t7",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-attachment-aliases.test.ts",
+      "title": "alias hash tampering traversal and ownership conflicts are refused",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t5",
+          "namedTest": "Alias hash tampering traversal and ownership conflicts are refused"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-attachment-aliases.test.ts",
+      "title": "generation attachment alias reads survive fixture source removal",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t5",
+          "namedTest": "Generation attachment alias reads survive fixture source removal"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
+      "title": "disabled or lost authoring capability preserves supported restoration and recovery",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t25",
+          "namedTest": "disabled or lost authoring capability preserves supported restoration and recovery"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
+      "title": "production Q&A authoring requires explicit flag and current qualified capabilities",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t25",
+          "namedTest": "production Q&A authoring requires explicit flag and current qualified capabilities"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
+      "title": "S004 compatibility retains original durable prefix protection and separate corrections",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t16",
+          "namedTest": "S004 compatibility retains original durable prefix protection and separate corrections"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
+      "title": "S004 integration preserves legacy chat queue selection permission and artifact authority",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t16",
+          "namedTest": "S004 integration preserves legacy chat queue selection permission and artifact authority"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+      "title": "serialized Q&A dispatch preserves origin binding and verified process completion",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t11",
+          "namedTest": "serialized Q&A dispatch preserves origin binding and verified process completion"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
+      "title": "uncertain native dispatch and new question handoff never release or bypass the current gate",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t11",
+          "namedTest": "uncertain native dispatch and new question handoff never release or bypass the current gate"
+        },
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t25",
+          "namedTest": "disabled or lost authoring capability preserves supported restoration and recovery"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
+      "title": "every chunk split and checkpoint restore produces equivalent request candidates",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t4",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: every chunk split and checkpoint restore produces equivalent request candidates"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
+      "title": "maximum payload survives LF CRLF framing and checkpoint restoration without expanding JSON limits",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t7",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
+      "title": "oversized bodies lines and replay bookkeeping stay bounded",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t4",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: oversized bodies lines and replay bookkeeping stay bounded"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
+      "title": "quoted nested malformed and truncated envelopes remain nonactionable",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s1",
+          "task": "t4",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: quoted nested malformed and truncated envelopes remain nonactionable"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
+      "title": "independent recovery owner races retain occupancy and reject late callbacks",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t17",
+          "namedTest": "independent recovery owner races retain occupancy and reject late callbacks"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
+      "title": "native recovery execution crash boundaries preserve decisions without duplicate dispatch",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t17",
+          "namedTest": "native recovery execution crash boundaries preserve decisions without duplicate dispatch"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-metadata.test.ts",
+      "title": "generation metadata refuses forged scope, malformed journals and incomplete chunks",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t2",
+          "namedTest": "Generation pointer and journal closed schemas reject forged scope or incomplete chunks"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-metadata.test.ts",
+      "title": "native generation layout isolates profiles and refuses retired-source fallback",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t2",
+          "namedTest": "Native per-profile generation layout never falls back to retired source"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
+      "title": "durable stage precedes source retirement and pointer publication",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t7",
+          "namedTest": "Durable stage precedes source retirement and pointer publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
+      "title": "old open SQLite writers cannot bypass retirement fences",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t7",
+          "namedTest": "Old open SQLite writers cannot bypass retirement fences"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
+      "title": "publication refuses live unknown writers damaged guards and changed custody",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t7",
+          "namedTest": "Durable stage precedes source retirement and pointer publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-selection.test.ts",
+      "title": "host routes only verified generation roots with profile isolation",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t9",
+          "namedTest": "Host routes only verified generation roots with profile isolation"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-selection.test.ts",
+      "title": "legacy defaults born schema4 and retired-source refusal remain compatible",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t9",
+          "namedTest": "Legacy defaults born schema4 and retired-source refusal remain compatible"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+      "title": "changed snapshot leaves a fenced incomplete stage without publication",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t4",
+          "namedTest": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+      "title": "genuine destination birth and schema4 cutover preserve source provenance",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t4",
+          "namedTest": "Genuine destination birth and schema4 cutover preserve source schema3 provenance"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+      "title": "immutable decisions remain exact and unsupported records retain native recovery custody",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t4",
+          "namedTest": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+      "title": "unsupported transcript records remain read-only and block publication readiness",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t4",
+          "namedTest": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
+      "title": "Competing native profile claims and stale imported actions preserve no-overlap custody",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t15",
+          "namedTest": "Competing native profile claims and stale imported actions preserve no-overlap custody"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
+      "title": "Unknown attempted work never auto-reattaches retries or gains permissions",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t15",
+          "namedTest": "Unknown attempted work never auto-reattaches retries or gains permissions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+      "title": "all imported execution paths remain held before launch",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t6",
+          "namedTest": "All imported execution paths remain held before launch"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t15",
+          "namedTest": "Unknown attempted work never auto-reattaches retries or gains permissions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+      "title": "imported native Q&A dispatch and restart grants cannot launch or grant permission",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t6",
+          "namedTest": "All imported execution paths remain held before launch"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t15",
+          "namedTest": "Unknown attempted work never auto-reattaches retries or gains permissions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+      "title": "transactional FIFO capacity6 and independent permissions survive migration",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t6",
+          "namedTest": "Transactional FIFO capacity6 and independent permissions survive migration"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t9",
+          "namedTest": "Host routes only verified generation roots with profile isolation"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t15",
+          "namedTest": "Competing native profile claims and stale imported actions preserve no-overlap custody"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+      "title": "drift, missing assets, ambiguous owners and links refuse safe publication",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t3",
+          "namedTest": "Drift unreadable ambiguous cross-owner and missing attachment sources refuse publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+      "title": "foreign native repository and profile sources remain read-only without primary-scope substitution",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t3",
+          "namedTest": "Drift unreadable ambiguous cross-owner and missing attachment sources refuse publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+      "title": "non-repairing schema3 snapshots preserve raw sources and reference custody",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t3",
+          "namedTest": "Non-repairing schema3 snapshots preserve every required source and reference"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+      "title": "retained current previous and pinned output generations verify without source readers",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t3",
+          "namedTest": "Non-repairing schema3 snapshots preserve every required source and reference"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-migration-browser.test.ts",
+      "title": "migration UX retains composer IME focus drafts and uncertain-delivery recovery",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t10",
+          "namedTest": "Migration UX retains composer IME focus drafts and uncertain-delivery recovery"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-migration-recovery.test.ts",
+      "title": "migration recovery actions reject stale revision selection and duplicate action IDs",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t10",
+          "namedTest": "Migration recovery actions reject stale revision selection and duplicate action IDs"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t15",
+          "namedTest": "Competing native profile claims and stale imported actions preserve no-overlap custody"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+      "title": "migration controls keep explicit selections and scoped confirmations without touching the composer",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t10",
+          "namedTest": "Migration recovery actions reject stale revision selection and duplicate action IDs"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
+      "title": "native provider qualification harness enforces serial owned runs and complete evidence",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t20",
+          "namedTest": "native provider qualification harness enforces serial owned runs and complete evidence"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
+      "title": "native qualification timeouts retain actual process ownership until verified closure",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t20",
+          "namedTest": "native qualification timeouts retain actual process ownership until verified closure"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+      "title": "every physical source queue must remain unchanged at publication and abort",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t8",
+          "namedTest": "Interrupted retirement publication resumes same journal forward"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t8",
+          "namedTest": "Prepublication abort refuses published used or advanced sources"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+      "title": "interrupted retirement publication resumes same journal forward",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t8",
+          "namedTest": "Interrupted retirement publication resumes same journal forward"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t14",
+          "namedTest": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+      "title": "offline helper refuses active or unknown writers without signalling them",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t8",
+          "namedTest": "Offline helper refuses active or unknown writers without signalling them"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t14",
+          "namedTest": "Cold readers verify exact item mappings and native helper closure"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+      "title": "prepublication abort refuses published used or advanced sources",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t8",
+          "namedTest": "Prepublication abort refuses published used or advanced sources"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t14",
+          "namedTest": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+      "title": "shared source profiles retain read-only custody without assigning historical execution",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t8",
+          "namedTest": "Interrupted retirement publication resumes same journal forward"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-preservation-matrix.test.ts",
+      "title": "Cold readers verify exact item mappings and native helper closure",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t14",
+          "namedTest": "Cold readers verify exact item mappings and native helper closure"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-preservation-matrix.test.ts",
+      "title": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t14",
+          "namedTest": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
+      "title": "invalid stalled and replayed candidates retain supported cancellation and recovery",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t10",
+          "namedTest": "invalid stalled and replayed candidates retain supported cancellation and recovery"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
+      "title": "producer proof installs pending Q&A without an eligibility gap",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t10",
+          "namedTest": "producer proof installs pending Q&A without an eligibility gap"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
+      "title": "completed skipped and uncertain heads reconcile queue receipts conservatively",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t7",
+          "namedTest": "completed skipped and uncertain heads reconcile queue receipts conservatively"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
+      "title": "one logical Q&A outcome reconciles unique current attempts without ordinary message replay",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t7",
+          "namedTest": "one logical Q&A outcome reconciles unique current attempts without ordinary message replay"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+      "title": "Q&A cutover refuses unproven old hosts and native processes",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t5",
+          "namedTest": "Q&A cutover refuses unproven old hosts and native processes"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+      "title": "Q&A cutover rejects backup races and verifies complete persisted fencing",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t5",
+          "namedTest": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+      "title": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t5",
+          "namedTest": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+      "title": "schema4 interruption preserves schema3 and retained backup without downgrade repair",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t5",
+          "namedTest": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
+      "title": "schema4 lease constraints and no-child proof do not infer missing receipt safety",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t5",
+          "namedTest": "Q&A cutover refuses unproven old hosts and native processes"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
+      "title": "conflicting recovery commands and stale generations cannot create a second attempt",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t9",
+          "namedTest": "conflicting recovery commands and stale generations cannot create a second attempt"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
+      "title": "explicit retry skip restart and cancellation preserve immutable Q&A outcomes",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t9",
+          "namedTest": "explicit retry skip restart and cancellation preserve immutable Q&A outcomes"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-browser.test.ts",
+      "title": "recovery icons confirmation and transfer selection preserve accessibility and explicit intent",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t15",
+          "namedTest": "recovery icons confirmation and transfer selection preserve accessibility and explicit intent"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
+      "title": "recovery control retries retain actual execution occupancy and current ownership",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t8",
+          "namedTest": "recovery control retries retain actual execution occupancy and current ownership"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
+      "title": "scoped status and Stop cannot grant resend or target an unrelated process",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t8",
+          "namedTest": "scoped status and Stop cannot grant resend or target an unrelated process"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+      "title": "host recovery controls and statuses are scoped to current view record and operation",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t14",
+          "namedTest": "host recovery controls and statuses are scoped to current view record and operation"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+      "title": "observational recovery and forged actions cannot mutate delivery or grant approvals",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t14",
+          "namedTest": "observational recovery and forged actions cannot mutate delivery or grant approvals"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t6",
+          "namedTest": "Transactional FIFO capacity6 and independent permissions survive migration"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
+      "title": "native v2 Q&A input tabs and durable acknowledgement meet reference budgets",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t24",
+          "namedTest": "native v2 Q&A input tabs and durable acknowledgement meet reference budgets"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
+      "title": "recovery activity preserves immediate typing with retained raw latency evidence",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t24",
+          "namedTest": "recovery activity preserves immediate typing with retained raw latency evidence"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+      "title": "recovery wire schemas retain independent public type parity",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t2",
+          "namedTest": "targeted recovery controls reject forged oversized and stale metadata"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
+      "title": "targeted recovery controls reject forged oversized and stale metadata",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t2",
+          "namedTest": "targeted recovery controls reject forged oversized and stale metadata"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+      "title": "Q&A readers strictly separate v1 v2 and future recovery state",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t2",
+          "namedTest": "Q&A readers strictly separate v1 v2 and future recovery state"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
+      "title": "recovery projections contain current state without exposing historical audit",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t2",
+          "namedTest": "Q&A readers strictly separate v1 v2 and future recovery state"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-restoration-browser.test.ts",
+      "title": "native browser recovery delays retain focus drafts exact counts and current generations",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t19",
+          "namedTest": "native browser recovery delays retain focus drafts exact counts and current generations"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-restoration-browser.test.ts",
+      "title": "real disk and queue browser recovery restores every actionable failure state",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t19",
+          "namedTest": "real disk and queue browser recovery restores every actionable failure state"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-recovery-ui.test.ts",
+      "title": "recovery controls preserve readonly answers composer drafts and actionable errors",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t15",
+          "namedTest": "recovery controls preserve readonly answers composer drafts and actionable errors"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-release-catalog.test.ts",
+      "title": "Approval overlay leaves qualified application payload byte-identical",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t11",
+          "namedTest": "Approval overlay leaves qualified application payload byte-identical"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-release-catalog.test.ts",
+      "title": "Release catalog binds source payload evidence approval and exact native tuple",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t11",
+          "namedTest": "Release catalog binds source payload evidence approval and exact native tuple"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-release-policy.test.ts",
+      "title": "Postreservation freshness loss retains recovery and cannot ordinary-rerun",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t13",
+          "namedTest": "Postreservation freshness loss retains recovery and cannot ordinary-rerun"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-release-policy.test.ts",
+      "title": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t13",
+          "namedTest": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-rollout-browser.test.ts",
+      "title": "Real browser migration recovery preserves focus IME drafts accessibility and themed icons",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t16",
+          "namedTest": "Real browser migration recovery preserves focus IME drafts accessibility and themed icons"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
+      "title": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t16",
+          "namedTest": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
+      "title": "Migrated browser holds and faults retain dirty text while owned runtime probes run",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t16",
+          "namedTest": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
+      "title": "Launch-scoped installed artifact preparation detects replaced launcher or package",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t12",
+          "namedTest": "Launch-scoped installed artifact preparation detects replaced launcher or package"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
+      "title": "Owned async full-runtime probe stays outside input current and rendering hot paths",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t12",
+          "namedTest": "Owned async full-runtime probe stays outside input current and rendering hot paths"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+      "title": "delayed real file operations preserve retry decline read-only and navigation fences",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t10",
+          "namedTest": "delayed real file operations preserve retry decline read-only and navigation fences"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
+      "title": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t10",
+          "namedTest": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-files.integration.test.ts",
+      "title": "native session publication requires real synchronization and existing lock identity",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t2",
+          "namedTest": "native session publication requires real synchronization and existing lock identity"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+      "title": "Q&A acknowledgement follows durable publication and directory synchronization",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t2",
+          "namedTest": "Q&A acknowledgement follows durable publication and directory synchronization"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
+      "title": "publication-stage failures distinguish definite refusal from uncertainty",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t2",
+          "namedTest": "publication-stage failures distinguish definite refusal from uncertainty"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-gates.test.ts",
+      "title": "stale eligibility snapshots cannot bypass a new Q&A gate",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t6",
+          "namedTest": "stale eligibility snapshots cannot bypass a new Q&A gate"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-gates.test.ts",
+      "title": "transactional Q&A gates preserve same-session FIFO and cross-session capacity",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t6",
+          "namedTest": "transactional Q&A gates preserve same-session FIFO and cross-session capacity"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+      "title": "Q&A retention repair replay and metadata writes preserve state and durability",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t3",
+          "namedTest": "Q&A retention repair replay and metadata writes preserve state and durability"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
+      "title": "generic stale and forged session saves cannot replace canonical Q&A",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t3",
+          "namedTest": "generic stale and forged session saves cannot replace canonical Q&A"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+      "title": "Q&A transcript references paginate and deduplicate without affecting legacy roles",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t7",
+          "namedTest": "Q&A transcript references paginate and deduplicate without affecting legacy roles"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
+      "title": "canonical terminal history and unsupported reference fallback remain nonactionable",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t7",
+          "namedTest": "canonical terminal history and unsupported reference fallback remain nonactionable"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+      "title": "admission anchors are durable idempotent and inert before canonical head publication",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t5",
+          "namedTest": "admission anchors are durable idempotent and inert before canonical head publication"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+      "title": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t5",
+          "namedTest": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t1",
+          "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+      "title": "maximum request anchors and owner revocation preserve host boundaries",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t5",
+          "namedTest": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts",
+      "title": "native durable Q&A input tab and acknowledgement meet reference performance budgets",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t11",
+          "namedTest": "native durable Q&A input tab and acknowledgement meet reference performance budgets"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+      "title": "independent file writers reject stale views and recover after proven owner exit",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t9",
+          "namedTest": "independent file writers reject stale views and recover after proven owner exit"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+      "title": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t9",
+          "namedTest": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
+      "title": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t9",
+          "namedTest": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+      "title": "normal chat restoration binds saved Q&A drafts under a fresh owned view",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t8",
+          "namedTest": "normal chat restoration binds saved Q&A drafts under a fresh owned view"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+      "title": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t8",
+          "namedTest": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
+      "title": "storage-only integration cannot enable authoring provider delivery or permissions",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t8",
+          "namedTest": "storage-only integration cannot enable authoring provider delivery or permissions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+      "title": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+      "title": "all session wrappers forward or refuse Q&A capability without generic-save fallback",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "all session wrappers forward or refuse Q&A capability without generic-save fallback"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+      "title": "native completed retention preserves unsupported live and unreadable Q&A homes",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+      "title": "retention cannot resolve conflicting Q&A authority in any physical root pair",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
+      "title": "root retargeting cannot hide acknowledged Q&A or redirect publication cleanup",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t6",
+          "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+      "title": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t1",
+          "namedTest": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
+      "title": "persisted Q&A validation preserves exact shared semantics and component bounds",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t1",
+          "namedTest": "persisted Q&A validation preserves exact shared semantics and component bounds"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+      "title": "durable Q&A transitions match S001 memory behavior across historical decisions",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t4",
+          "namedTest": "durable Q&A transitions match S001 memory behavior across historical decisions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+      "title": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t4",
+          "namedTest": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes"
+        },
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t9",
+          "namedTest": "Host routes only verified generation roots with profile isolation"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+      "title": "independent response budget and committed-row integrity hold at the file boundary",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s3",
+          "task": "t4",
+          "namedTest": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+      "title": "uncommitted rows cannot mask damaged committed Q&A transcript prefixes or trigger repair",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t9",
+          "namedTest": "Host routes only verified generation roots with profile isolation"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-transfer-crash.test.ts",
+      "title": "native recovery transfer crashes preserve messages and destination attachment custody",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t18",
+          "namedTest": "native recovery transfer crashes preserve messages and destination attachment custody"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-transfer-crash.test.ts",
+      "title": "transfer staging pins and cleanup survive source retention races",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t18",
+          "namedTest": "transfer staging pins and cleanup survive source retention races"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
+      "title": "failed recovery preparation retains source data and staging custody",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t13",
+          "namedTest": "failed recovery preparation retains source data and staging custody"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
+      "title": "recovery destination owns durable attachment copies after source deletion",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t13",
+          "namedTest": "recovery destination owns durable attachment copies after source deletion"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
+      "title": "concurrent source claims and changed selections refuse recovery transfer atomically",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t12",
+          "namedTest": "concurrent source claims and changed selections refuse recovery transfer atomically"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
+      "title": "recovery transfer transactions move selected unstarted rows once in original order",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t12",
+          "namedTest": "recovery transfer transactions move selected unstarted rows once in original order"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+      "title": "automatic migration fault boundaries retain either old or complete recovery state",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t3",
+          "namedTest": "recovery publication uncertainty retains actual work and identical retry semantics"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+      "title": "native v2 recovery publication and v1 migration are atomic and lossless",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t3",
+          "namedTest": "native v2 recovery publication and v1 migration are atomic and lossless"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+      "title": "recovery publication uncertainty retains actual work and identical retry semantics",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t3",
+          "namedTest": "recovery publication uncertainty retains actual work and identical retry semantics"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
+      "title": "v2 recovery refuses unverified scope ownership proofs and damaged committed storage",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t3",
+          "namedTest": "native v2 recovery publication and v1 migration are atomic and lossless"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+      "title": "explicit v2 admission preserves legacy history while default admissions stay v1",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t4",
+          "namedTest": "generic session writes preserve canonical v2 recovery audit"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+      "title": "generic session writes preserve canonical v2 recovery audit",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t4",
+          "namedTest": "generic session writes preserve canonical v2 recovery audit"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+      "title": "v2 capability routing and retention preserve physical ownership and staging pins",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t4",
+          "namedTest": "v2 capability routing and retention preserve physical ownership and staging pins"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
+      "title": "v2 generic reads preserve damaged committed prefixes and recover only safe tails",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s4",
+          "task": "t4",
+          "namedTest": "generic session writes preserve canonical v2 recovery audit"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
+      "title": "native theme layouts and restrictive CSP preserve icon accessibility and inert text",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t7",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: native theme layouts and restrictive CSP preserve icon accessibility and inert text"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
+      "title": "real browser interactions preserve keyboard focus drafts and terminal outcomes",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t7",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: real browser interactions preserve keyboard focus drafts and terminal outcomes"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+      "title": "explicit group outcomes preserve validation immutability and resolution identity",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t3",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: explicit group outcomes preserve validation immutability and resolution identity"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+      "title": "foreign stale failed and conflicting draft mutations leave records unchanged",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t2",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: foreign stale failed and conflicting draft mutations leave records unchanged"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+      "title": "reject and cancel bypass answer completeness without delivery or approval side effects",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t3",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: reject and cancel bypass answer completeness without delivery or approval side effects"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
+      "title": "serialized drafts acknowledge committed revisions and deduplicate identical edits",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t2",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: serialized drafts acknowledge committed revisions and deduplicate identical edits"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
+      "title": "injected memory QA runs through the existing targeted chat shell",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t6",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: injected memory QA runs through the existing targeted chat shell"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
+      "title": "production defaults legacy decisions and chat switching remain unchanged",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t6",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: production defaults legacy decisions and chat switching remain unchanged"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
+      "title": "delayed memory acknowledgements remain truthful without blocking input paint",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t8",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: delayed memory acknowledgements remain truthful without blocking input paint"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
+      "title": "trusted maximum size input and tab transitions meet recorded p95 budgets",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t8",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: trusted maximum size input and tab transitions meet recorded p95 budgets"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+      "title": "maximum QA components fit bounded envelopes without browser runtime validators",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t1",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: maximum QA components fit bounded envelopes without browser runtime validators"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
+      "title": "targeted QA wire guards preserve sc3 and reject malformed actions",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t1",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: targeted QA wire guards preserve sc3 and reject malformed actions"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+      "title": "dirty overlays survive delayed lost duplicate and foreign acknowledgements",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t5",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: dirty overlays survive delayed lost duplicate and foreign acknowledgements"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+      "title": "labelled tabs icon actions and escaped text preserve keyboard and theme semantics",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t4",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: labelled tabs icon actions and escaped text preserve keyboard and theme semantics"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+      "title": "native QA controls cover all configurations and immutable terminal summaries",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t4",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: native QA controls cover all configurations and immutable terminal summaries"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+      "title": "stable updates preserve composition caret navigation and explicit recovery",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t5",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: stable updates preserve composition caret navigation and explicit recovery"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
+      "title": "submit flushes final edits while reject and cancel fence refused drafts",
+      "origins": [
+        {
+          "story": "dd79c32976299859-s2",
+          "task": "t5",
+          "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: submit flushes final edits while reject and cancel fence refused drafts"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+      "title": "ISSUE-516707441b5dc636 t6: rendering an older page (its user and done rows) does not end a live running row, which still shows its final duration when its result pairs",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t1",
+          "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
+      "title": "Q&A wait-only acquisition never stops or steals a holder on deadline",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t1",
+          "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+        }
+      ],
+      "status": "awaiting-final-run"
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
+      "title": "session-lock: a host-only lock (cliPid null) whose hostPid now carries a different identity is replaced as stale",
+      "origins": [
+        {
+          "story": "04c4bdff636fc8b9-s1",
+          "task": "t1",
+          "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
+        }
+      ],
+      "status": "awaiting-final-run"
+    }
+  ],
+  "reportedObligations": [
+    {
+      "story": "dd79c32976299859-s1",
+      "task": "t7",
+      "name": "Backend build and extension typecheck pass for the complete S001 source snapshot",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s1",
+      "task": "t7",
+      "name": "Extension bundle keeps pure QA contracts free of daemon storage and provider imports",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s1",
+      "task": "t7",
+      "name": "Affected legacy chat and queue regression suites pass without skipped required cases",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s2",
+      "task": "t9",
+      "name": "S002 backend and extension build typecheck bundle and browser import boundaries pass",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s2",
+      "task": "t9",
+      "name": "All S002 acceptance and affected S001 legacy regression cases pass without missing or skipped required coverage",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s2",
+      "task": "t9",
+      "name": "S002 critical self-review and qualification evidence bind the exact source snapshot and approved upstream artifacts",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s3",
+      "task": "t12",
+      "name": "S003 canonical backend extension builds and browser import boundaries pass",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s3",
+      "task": "t12",
+      "name": "S003 all required current and affected predecessor cases pass without missing or skipped coverage",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s3",
+      "task": "t12",
+      "name": "S003 qualification and critical self-review bind exact sources approved artifacts and retained evidence",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t21",
+      "name": "Claude native Q&A outcomes and recovery resume the exact originating session",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t21",
+      "name": "Claude native interrupted recovery preserves ordering process proof and independent permissions",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t22",
+      "name": "Codex native Q&A outcomes and recovery resume the exact originating session",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t22",
+      "name": "Codex native interrupted recovery preserves ordering process proof and independent permissions",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t23",
+      "name": "Vibe native Q&A outcomes and recovery resume the exact originating session",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t23",
+      "name": "Vibe native interrupted recovery preserves ordering process proof and independent permissions",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t26",
+      "name": "S004 canonical builds browser boundaries and approved companion sources pass",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t26",
+      "name": "S004 full frozen-source affected and native qualification has no missing or skipped cases",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "dd79c32976299859-s4",
+      "task": "t26",
+      "name": "S004 critical review and BUILD handoff bind recovery proofs sources approvals and cleanup",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "04c4bdff636fc8b9-s1",
+      "task": "t1",
+      "name": "Integration manifest preserves unrelated dirty bytes and resolves baseline chat conflicts",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "04c4bdff636fc8b9-s1",
+      "task": "t17",
+      "name": "Serial Claude migrated outcomes and interrupted continuation qualify selected production tuple",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "04c4bdff636fc8b9-s1",
+      "task": "t17",
+      "name": "Serial Codex migrated outcomes and interrupted continuation qualify selected production tuple",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "04c4bdff636fc8b9-s1",
+      "task": "t17",
+      "name": "Serial Vibe migrated outcomes and interrupted continuation qualify selected production tuple",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "04c4bdff636fc8b9-s1",
+      "task": "t18",
+      "name": "Isolated real installed Code candidate restores migrated chats and explicit holds through restart",
+      "level": "live",
+      "status": "requires-current-proof"
+    },
+    {
+      "story": "04c4bdff636fc8b9-s1",
+      "task": "t18",
+      "name": "VSIX product manifest and candidate authority cannot activate production",
+      "level": "smoke",
+      "status": "requires-current-proof"
+    }
+  ],
+  "historical503msWaiver": "S004 exact historical run only; no waiver applied to current measurements"
+}

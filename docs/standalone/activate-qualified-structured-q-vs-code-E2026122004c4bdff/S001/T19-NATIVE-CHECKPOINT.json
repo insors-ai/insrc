@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "status": "passed-local-checkpoint-before-upstream-reconciliation",
+  "providers": [
+    {
+      "provider": "vibe",
+      "node": "24.22.3",
+      "vscode": "1.151.1",
+      "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+      "sourceHash": "654e16fc025e7832d8555153636fbf16729eb23a66a444ae7313e94d092314c2",
+      "scenarios": 8,
+      "nativeCalls": 31,
+      "productionActivated": false
+    },
+    {
+      "provider": "claude",
+      "node": "24.22.3",
+      "vscode": "1.151.1",
+      "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+      "sourceHash": "654e16fc025e7832d8555153636fbf16729eb23a66a444ae7313e94d092314c2",
+      "scenarios": 8,
+      "nativeCalls": 31,
+      "productionActivated": false
+    },
+    {
+      "provider": "codex",
+      "node": "24.22.3",
+      "vscode": "1.151.1",
+      "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+      "sourceHash": "654e16fc025e7832d8555153636fbf16729eb23a66a444ae7313e94d092314c2",
+      "scenarios": 8,
+      "nativeCalls": 31,
+      "productionActivated": false
+    }
+  ],
+  "nativeCases": 6,
+  "scenarios": 24,
+  "nativeCalls": 93,
+  "scope": "Actual CodeNode24 test-only native component composition; production approval and rollout unavailable. Upstream117commits must be reconciled before final qualification.",
+  "files": [
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/vibe.json.gz",
+      "bytes": 726518,
+      "sha256": "f22c9a6dc4d70a2f40e796b7fda51642a8ea136a1738a159985df9a1100f98bb"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/claude.json.gz",
+      "bytes": 697556,
+      "sha256": "7e11ce1e29da4e7f1f60b7c5661dc2d634690a38561b40940f67bb14ada75df4"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/codex.json.gz",
+      "bytes": 699907,
+      "sha256": "e88ac3145d8616cc91f784d6159e44a29a06e31f3e206502be413a0011db2488"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-dc94698d-f7f9-4942-886f-1454a92f386c.log.gz",
+      "bytes": 428,
+      "sha256": "de804afafca583fb229b82107a9d0b611aa1b32f7cb503838c9fe37426de742b"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-4298c911-7add-4e82-b220-c19c05b2f98d.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-0-vscode-plugin_src_chat___tests___qa-extension-runtime.test.ts.log.gz",
+      "bytes": 320,
+      "sha256": "c6f6171a11ed38a0ebd8d4b244ee21440662bb24299da1d893ac19c4b699007f"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-a90f9928-a798-459c-be7e-66d60f6ad010.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-231c69ea-32f5-47b6-9d9e-682260b36690.log.gz",
+      "bytes": 84,
+      "sha256": "d23021ee4d7002c5252eead6f8fe4d4bced868d9359c83b5f67bbc4f053381b5"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-4f66c622-13db-4dc2-be04-4dfa7b56638d.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-cleanup.json",
+      "bytes": 131,
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-results.jsonl",
+      "bytes": 3051,
+      "sha256": "09e6a4f776aeba919d84c56658b53157ac932597ca69f2f1d1274466e54f7e19"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-694dc36a-037e-44ab-a1a2-e66340423cf0.log.gz",
+      "bytes": 66,
+      "sha256": "5aa5b39b3eb8c95295c16f5901e2050be9cc470f12b79cf66d29ab119e5e3296"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-a53709e5-f4ff-4662-9c20-f07b526db067.log.gz",
+      "bytes": 248,
+      "sha256": "30fc419eb19feb9b0ff3e36a2428a472693449e2afb63b270f2a274ecf0ab391"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-results.json",
+      "bytes": 1383,
+      "sha256": "08c12c1c7a336166082f18d74ebc2cf80f3ef5f5f5225a51dbc40ba01274611c"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-1c3ff898-fc4f-40d7-9ba9-030bcd357097.log.gz",
+      "bytes": 101,
+      "sha256": "f95c23cf6a9a2b0f5095161d1af2de7e94367c88c1e6b39d8bb6e6c000a6505a"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/a8cdc3c3-f3d4-4504-b4c3-fa52654ce2fe-child-08189de3-44bf-4a72-8f48-360f9070cb9c.log.gz",
+      "bytes": 78,
+      "sha256": "169605a30474873a6ff4816da6404657305e27364635cb6168e4ca9654746c21"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-aebeb2db-a40a-46d4-8d09-f0f7f3cd0b14.log.gz",
+      "bytes": 84,
+      "sha256": "d23021ee4d7002c5252eead6f8fe4d4bced868d9359c83b5f67bbc4f053381b5"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-e74ca4f9-ed82-4cbb-b4ba-4d48b3fe5dbc.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-0-vscode-plugin_src_chat___tests___qa-extension-runtime.test.ts.log.gz",
+      "bytes": 355,
+      "sha256": "7d442adde6e0cae653f1381786c60d7b47ea9acdb1489822617b9641b741b1b1"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-0af7ee28-3a84-4bfe-ac6b-e20d4e292ecc.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-11c14213-6288-42d4-aa36-a701ee800d91.log.gz",
+      "bytes": 101,
+      "sha256": "f95c23cf6a9a2b0f5095161d1af2de7e94367c88c1e6b39d8bb6e6c000a6505a"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-cleanup.json",
+      "bytes": 131,
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-2e305585-889a-46ca-befb-bb889ac16bdc.log.gz",
+      "bytes": 78,
+      "sha256": "169605a30474873a6ff4816da6404657305e27364635cb6168e4ca9654746c21"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-results.jsonl",
+      "bytes": 3051,
+      "sha256": "e8512d0b2d286ec204472abcd83d133c2cc146158c234ce83ea350fb26c9a3d0"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-results.json",
+      "bytes": 1383,
+      "sha256": "5c9f6b0b0b66b20151320a489159bea0ebe9987f5ffad63028f56fbb8a387677"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-8395945c-a9f3-4b97-8ac5-2b8263d5ba5a.log.gz",
+      "bytes": 247,
+      "sha256": "3c46ac64c76fe1b280bbb420bb7050481b73b36b5c19a8a8dc4d9bce46664911"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-6020f2c5-0d56-468f-bc45-d9b3fe8cd76d.log.gz",
+      "bytes": 66,
+      "sha256": "5aa5b39b3eb8c95295c16f5901e2050be9cc470f12b79cf66d29ab119e5e3296"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-a332fbbe-cdcf-480b-967f-ee6a98e087e8.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/2d3beeef-df83-4999-bfee-1c4b417ad3c3-child-d925a124-b6ff-471b-8baa-712c5f33bb71.log.gz",
+      "bytes": 428,
+      "sha256": "de804afafca583fb229b82107a9d0b611aa1b32f7cb503838c9fe37426de742b"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/7e1eda85-e3f9-4281-818d-5b27ddcff141-0-vscode-plugin_src_chat___tests___qa-native-qualification-harness.test.ts.log.gz",
+      "bytes": 387,
+      "sha256": "efd3dd347d847e3031a427676c3fd0235cb137516188a9f9e66209518eb40f49"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/7e1eda85-e3f9-4281-818d-5b27ddcff141-cleanup.json",
+      "bytes": 131,
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/7e1eda85-e3f9-4281-818d-5b27ddcff141-1-vscode-plugin_src_chat___tests___qa-release-policy.test.ts.log.gz",
+      "bytes": 465,
+      "sha256": "4b4a15f0e171f0d0614cc35d1ef7c1e905665f4b09987f737ecc82865a9cac1e"
+    },
+    {
+      "path": "evidence/T19/premerge-code-checkpoint/7e1eda85-e3f9-4281-818d-5b27ddcff141-results.json",
+      "bytes": 2244,
+      "sha256": "c36170548adeb8f8dc536abe8c33c9dfaf2e55c8dd50f7a3f9e4f08f9aa40e57"
+    }
+  ]
+}

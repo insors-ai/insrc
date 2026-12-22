@@ -25,9 +25,11 @@ import type { QaNativeChild } from '../qa-native-child.js';
 import type { QaAnswer, QaOutcome, QaRecord } from '../../../../src/shared/chat-qa.js';
 import type { QaProducerIntent } from '../qa-origin-binding.js';
 import { qaQueueFixture } from './qa-queue-fixture.js';
-import { qaMigratedQueueFixture } from './qa-migrated-queue-fixture.js';
-import { prepareQaRolloutPolicy } from './qa-rollout-native-input.js';
+import { qaMigratedQueueFixture, reopenQaMigratedQueueFixture } from './qa-migrated-queue-fixture.js';
+import { prepareQaRolloutPolicy, measureQaRolloutInput } from './qa-rollout-native-input.js';
+import type { QaReopenedFixture } from './qa-migrated-queue-fixture.js';
 import { createQueueFactory } from '../chat-queue-setup.js';
+import { readQaVerifiedGeneration } from '../qa-generation-selection.js';
 import { createQaGenerationImportAdmission, inspectQaGenerationImportAdmission } from '../qa-import-guards.js';
 import { rpc } from '../../../../src/shared/ipc-client.js';
 import type { ModelDefinitions } from '../../models/definitions.js';
@@ -70,17 +72,19 @@ export interface NativeHarnessOptions {
  evidencePath: string;
  rollout?: boolean;
  purpose?: 'qa' | 'permission';
+ /** Actual Code test-only component composition; never production policy. */
+ reopened?: QaReopenedFixture | undefined;
+ sourceRoot?: string | undefined;
 }
 function durable(path: string, value: unknown) {
  mkdirSync(join(path, '..'), { recursive: true, mode: 0o700 });
  const fd = openSync(path, 'w', 0o600); try { writeFileSync(fd, JSON.stringify(value, null, 2) + '\n'); fsyncSync(fd); } finally { closeSync(fd); }
 }
-function sourceHashes() {
- const root = fileURLToPath(new URL('../../../../', import.meta.url));
+function sourceHashes(root = fileURLToPath(new URL('../../../../', import.meta.url))) {
  const app = 'vscode-plugin/src/chat/', shared = 'src/shared/';
  const files = [...readdirSync(join(root, app)).filter(n => n.endsWith('.ts')).map(n => app + n),
   ...readdirSync(join(root, shared)).filter(n => n.endsWith('.ts')).map(n => shared + n),
-  ...['qa-native-qualification-harness.ts','qa-native-qualification-harness.test.ts','qa-native-qualification-child.mjs','qa-native-namespace-owner.py','qa-claude-native-qualification.test.ts','qa-codex-native-qualification.test.ts','qa-native-provider-matrix.ts','qa-codex-native-receipt.ts','qa-codex-native-receipt.test.ts','qa-codex-native-permission.test.ts','qa-vibe-native-qualification.test.ts','qa-vibe-native-probe.test.ts','qa-queue-fixture.ts','qa-native-temp.ts','qa-recovery-idle.test.ts','qa-runtime-layout.test.ts','qa-migrated-queue-fixture.ts','qa-rollout-native-input.ts','qa-rollout-native-matrix.ts','qa-rollout-claude-native.test.ts','qa-rollout-codex-native.test.ts','qa-rollout-vibe-native.test.ts'].map(n => app + '__tests__/' + n)].sort();
+  ...['qa-native-qualification-harness.ts','qa-native-qualification-harness.test.ts','qa-native-qualification-child.mjs','qa-native-namespace-owner.py','qa-claude-native-qualification.test.ts','qa-codex-native-qualification.test.ts','qa-native-provider-matrix.ts','qa-codex-native-receipt.ts','qa-codex-native-receipt.test.ts','qa-codex-native-permission.test.ts','qa-vibe-native-qualification.test.ts','qa-vibe-native-probe.test.ts','qa-queue-fixture.ts','qa-native-temp.ts','qa-recovery-idle.test.ts','qa-runtime-layout.test.ts','qa-migrated-queue-fixture.ts','qa-rollout-native-input.ts','qa-rollout-native-matrix.ts','qa-rollout-claude-native.test.ts','qa-rollout-codex-native.test.ts','qa-rollout-vibe-native.test.ts','qa-extension-runtime.test.ts','qa-extension-runtime-fixture.ts'].map(n => app + '__tests__/' + n)].sort();
  return Object.fromEntries(files.map(path => [path, sha(readFileSync(join(root, path)))]));
 }
 
@@ -141,8 +145,9 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
  mkdirSync(qaNativeParent, { recursive: true });
  const guard = join(qaNativeParent, 'native-qualification.active');
  try { const fd = openSync(guard, 'wx', 0o600); try { writeFileSync(fd, JSON.stringify({ runId: evidence.runId, domain: evidence.domain, evidencePath: opts.evidencePath, pid: process.pid })); fsyncSync(fd); } finally { closeSync(fd); } } catch { block('serial-owner-retained'); }
- let f: ReturnType<typeof qaQueueFixture> | Awaited<ReturnType<typeof qaMigratedQueueFixture>> | undefined;
+ let f: ReturnType<typeof qaQueueFixture> | Awaited<ReturnType<typeof qaMigratedQueueFixture>> | Awaited<ReturnType<typeof reopenQaMigratedQueueFixture>> | undefined;
  let rollout: Awaited<ReturnType<typeof prepareQaRolloutPolicy>> | undefined;
+ let measured: Awaited<ReturnType<typeof measureQaRolloutInput>> | undefined;
  const children: QaNativeChild[] = [];
  let host: ReturnType<typeof createChatPanelHost> | undefined;
  let queue: SessionQueueStore | undefined;
@@ -155,15 +160,22 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   const probe = opts.kind === 'fixture' ? { status: 0, stdout: process.execPath } : spawnSync('which', [opts.provider], { encoding: 'utf8', timeout: 10_000 });
   if (probe.status !== 0 || !probe.stdout.trim()) block('binary-unavailable');
   const binary = realpathSync(probe.stdout.trim());
-  evidence.sources = sourceHashes(); evidence.globalConfigBefore = globalConfigHashes(); evidence.claudeRuntimeProfileBefore = runtimeProfileHash();
+  evidence.sources = sourceHashes(opts.sourceRoot); evidence.globalConfigBefore = globalConfigHashes(); evidence.claudeRuntimeProfileBefore = runtimeProfileHash();
   if(opts.rollout){
    if(opts.kind!=='native')block('rollout-requires-native-provider');
    if(opts.provider==='ollama')block('unsupported-native-provider');
-   const migrated=await qaMigratedQueueFixture();f=migrated;
-   rollout=await prepareQaRolloutPolicy(migrated,opts.provider,evidence.sources);
-   assert.equal(rollout.layout.binaryPath,binary,'native launcher changed during setup');
-   evidence.rollout=rollout.evidence;
-   evidence.binary={path:binary,sha256:sha(readFileSync(binary)),version:rollout.tuples[0]!.version,artifacts:Object.entries(rollout.layout.artifacts).map(([name,a])=>({name,...a,sha256:rollout!.tuples[0]!.artifactHashes[name]})),runtimePackageHash:sha(JSON.stringify(rollout.tuples[0]!.artifactHashes)),basis:'complete-native-runtime-closure'};
+   if(opts.reopened){
+    f=await reopenQaMigratedQueueFixture(opts.reopened);
+    measured=await measureQaRolloutInput(opts.provider,evidence.sources,f.workspaceRoot,opts.sourceRoot);
+    evidence.testComposition='reopened-generation-native-components-no-production-policy';
+   }else{
+    const migrated=await qaMigratedQueueFixture();f=migrated;
+    rollout=await prepareQaRolloutPolicy(migrated,opts.provider,evidence.sources);measured=rollout;
+   }
+   assert.equal(measured.layout.binaryPath,binary,'native launcher changed during setup');
+   evidence.rollout={...measured.evidence,fixtureGeneration:'generation' in f?readQaVerifiedGeneration(f.generation).generationId:undefined,
+    codeRuntimeQualification:opts.reopened?'actual-Code-host-test-components':'pending-installed-Code-task'};
+   evidence.binary={path:binary,sha256:sha(readFileSync(binary)),version:measured.tuples[0]!.version,artifacts:Object.entries(measured.layout.artifacts).map(([name,a])=>({name,...a,sha256:measured!.tuples[0]!.artifactHashes[name]})),runtimePackageHash:sha(JSON.stringify(measured.tuples[0]!.artifactHashes)),basis:'complete-native-runtime-closure'};
   }else{
    const version = spawnSync(binary, ['--version'], { encoding: 'utf8', timeout: 10_000, maxBuffer: 64 * 1024 });
    if (version.status !== 0 || !version.stdout.trim()) block('binary-version-unavailable');
@@ -180,17 +192,17 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   const chat = sessions.create(opts.provider); chat.model = opts.model; chat.effort = opts.effort;if(opts.rollout)chat.mode='auto'; sessions.save(chat); sessionId = chat.id;
   const outputRoot = join(f.dir, 'session-output'), output = createSessionOutput({ root: outputRoot, pollMs: 10 });
   const spawn: SpawnFn = (command, args, options) => {
-   if (closed || command !== opts.provider && command !== rollout?.layout.artifacts['executable']?.path) return block('unexpected-provider-launch');
+   if (closed || command !== opts.provider && command !== measured?.layout.artifacts['executable']?.path) return block('unexpected-provider-launch');
    if (children.some(c => qaNativeChildStatus(c) !== 'departed')) return block('prior-native-child-unclosed');
    if(rollout){if(!rollout.policy.policy.enabled())return block('candidate-runtime-unavailable');}
-   else if (nativeRuntimePackageHash(evidence.binary.artifacts)!==evidence.binary.runtimePackageHash || sha(readFileSync(binary)) !== evidence.binary.sha256 || evidence.binary.artifacts.some((a:any)=>sha(readFileSync(a.path))!==a.sha256)) return block('binary-drift');
-   const actualCommand=rollout?(command===opts.provider?rollout.layout.artifacts['executable']!.path:command):binary;
-   const actualArgs=rollout&&command===opts.provider?[...rollout.layout.argsPrefix,...args]:args;
+   else if (!measured && (nativeRuntimePackageHash(evidence.binary.artifacts)!==evidence.binary.runtimePackageHash || sha(readFileSync(binary)) !== evidence.binary.sha256 || evidence.binary.artifacts.some((a:any)=>sha(readFileSync(a.path))!==a.sha256))) return block('binary-drift');
+   const actualCommand=measured?(command===opts.provider?measured.layout.artifacts['executable']!.path:command):binary;
+   const actualArgs=measured&&command===opts.provider?[...measured.layout.argsPrefix,...args]:args;
    // Launch intent is persisted BEFORE entering the native spawner. A crash in
    // between leaves ownership unknown; nothing reclaims it on an observer clock.
    const entry: any = { ordinal: evidence.processes.length + 1, at: Date.now(), state: 'launch-intent', command: opts.provider,actualCommand, argvHash: sha(JSON.stringify(actualArgs)), argv: actualArgs.map(a => ({ bytes: Buffer.byteLength(a), sha256: sha(a) })), cwd: options.cwd };
    evidence.processes.push(entry); save();
-   const p = nodeSpawner(actualCommand, opts.kind === 'fixture' ? [opts.fixtureScript!, ...args] : actualArgs, options);
+   const p = nodeSpawner(actualCommand, opts.kind === 'fixture' ? [opts.fixtureScript!, ...args] : actualArgs, measured?{...options,env:{...(options.env??process.env),PYTHONDONTWRITEBYTECODE:'1'}}:options);
    if (!p.qaChild) return block('native-child-receipt-unavailable');
    children.push(p.qaChild); entry.receipt = qaNativeChildReceipt(p.qaChild); entry.state = 'spawned'; save();
    void p.exit.then(exit => { entry.exit = exit; entry.state = qaNativeChildStatus(p.qaChild!); entry.closedAt = Date.now(); save(); });
@@ -203,6 +215,7 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
   const adapter = registry.get(opts.provider);
   const served: StreamAdapter = { ...adapter,
    async *run(request, options) {
+    if(measured)await measured.verifyFinalArtifacts();
     evidence.requests.push({ ordinal: evidence.requests.length + 1, provider: request.provider, promptHash: sha(request.prompt), promptBytes: Buffer.byteLength(request.prompt), cwd: request.cwd, resume: request.resume, permissionMode: request.permissionMode, model: request.model, effort: request.effort, qa: request.qa }); save();
     let reply = ''; const entry = evidence.requests.at(-1);
     try { for await (const event of adapter.run(request, options)) { if (event.kind === 'assistant-delta') reply += event.text; const meta = eventMeta(event); evidence.events.push(meta); if (event.kind === 'done') entry.terminalOk = event.ok; save(); yield event; } }
@@ -264,13 +277,13 @@ export async function nativeQualificationHarness(opts: NativeHarnessOptions) {
    for (const child of children) if (qaNativeChildStatus(child) !== 'departed') await stopQaNativeChild(child, () => true, nativeBudgets.closureMs / 2);
    if (children.some(c => qaNativeChildStatus(c) !== 'departed')) block('native-closure-unconfirmed');
    host!.dispose(); await pause(50);
-   if(rollout){
-    rollout.policy.dispose();await rollout.policy.settled();
-    try{await rollout.verifyFinalArtifacts();evidence.runtimeAndPayloadUnchanged=true;}catch{evidence.status='blocked';evidence.blockedReason='runtime-or-payload-drift';}
+   if(measured){
+    rollout?.policy.dispose();await rollout?.policy.settled();
+    try{await measured.verifyFinalArtifacts();evidence.runtimeAndPayloadUnchanged=true;}catch{evidence.status='blocked';evidence.blockedReason='runtime-or-payload-drift';}
     evidence.importedHeldAfter=inspectQaGenerationImportAdmission(imported!,'s');if(evidence.importedHeldAfter?.reason!=='held'){evidence.status='blocked';evidence.blockedReason='imported-work-released';}
    }
    evidence.finalProcesses = children.map(c => ({ receipt: qaNativeChildReceipt(c), state: qaNativeChildStatus(c) }));
-   evidence.outputHashes = treeHashes(outputRoot); evidence.storageHashes = treeHashes(f!.localRoot); evidence.queueHash = sha(readFileSync(f!.path)); evidence.sourcesAfter = sourceHashes(); evidence.globalConfigAfter = globalConfigHashes(); evidence.claudeRuntimeProfileAfter = runtimeProfileHash();
+   evidence.outputHashes = treeHashes(outputRoot); evidence.storageHashes = treeHashes(f!.localRoot); evidence.queueHash = sha(readFileSync(f!.path)); evidence.sourcesAfter = sourceHashes(opts.sourceRoot); evidence.globalConfigAfter = globalConfigHashes(); evidence.claudeRuntimeProfileAfter = runtimeProfileHash();
    if (JSON.stringify(evidence.globalConfigBefore) !== JSON.stringify(evidence.globalConfigAfter)) { evidence.status = 'blocked'; evidence.blockedReason = 'global-config-drift'; }
    if (JSON.stringify(evidence.sources) !== JSON.stringify(evidence.sourcesAfter)) { evidence.status = 'blocked'; evidence.blockedReason = 'source-drift'; }
    const stopped: {ordinal:number;turnId:string;at:number}[]=(evidence.confirmedOwnedStops??[]).flatMap((s:any)=>s.processes.map((p:any)=>({ordinal:p.ordinal,turnId:p.receipt.cursor?.turnId,at:s.at})));

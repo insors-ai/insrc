@@ -11,14 +11,20 @@ import type { QaOutcome, QaRecord } from '../../../../src/shared/chat-qa.js';
 import { codexPermissionReceipt } from './qa-codex-native-receipt.js';
 import { qaMetadataJson } from '../qa-origin-binding.js';
 import { rolloutSelections } from './qa-rollout-native-input.js';
-export function registerNativeQaMatrix(provider:'claude'|'codex'|'vibe',fileUrl:string) {
+import type { NativeHarnessOptions } from './qa-native-qualification-harness.js';
+export interface NativeMatrixComposition {
+ readonly root: string;
+ register(title: string, run: () => Promise<void>): void;
+ options(name: string): NativeHarnessOptions;
+}
+export function registerNativeQaMatrix(provider:'claude'|'codex'|'vibe',fileUrl:string,composition?: NativeMatrixComposition) {
 const label=provider==='claude'?'Claude':provider==='codex'?'Codex':'Vibe';
 const task=provider==='claude'?'T21':provider==='codex'?'T22':'T23';
 const LIVE = process.env['INSRC_LIVE_TESTS'] === '1' && process.env['INSRC_QA_NATIVE_QUALIFY'] === '1';
 const titles = [label+' native Q&A outcomes and recovery resume the exact originating session',label+' native interrupted recovery preserves ordering process proof and independent permissions'];
 const sha = (v:string|Buffer) => createHash('sha256').update(v).digest('hex');
 const pause = (ms:number) => new Promise(r=>setTimeout(r,ms));
-if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
+if (!composition && process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
  let blocked=false;
  for(const title of titles)test(title,{skip:!LIVE},()=>{
   assert.equal(blocked,false,'Prior native qualification is blocked; no additional provider was launched');
@@ -28,10 +34,11 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
   assert.equal(result.status,0,result.stdout+result.stderr);assert.equal(closure?.waitpidECHILD,true,'native namespace reaper closure: '+ownerReport);assert.equal(closure?.rootExitCode,0);assert.match(result.stdout,/# fail 0/);assert.match(result.stdout,/# skipped 0/);
  });
 } else {
- const root=join(process.env['INSRC_QA_'+task+'_EVIDENCE_DIR']??('docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/'+task),'run-'+randomUUID());mkdirSync(root,{recursive:true});
+ const root=composition?.root??join(process.env['INSRC_QA_'+task+'_EVIDENCE_DIR']??('docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/'+task),'run-'+randomUUID());mkdirSync(root,{recursive:true});
  type H=Awaited<ReturnType<typeof nativeQualificationHarness>>;
- const rollout=process.env['INSRC_QA_ROLLOUT_NATIVE']==='1';
- const options=(name:string)=>({provider,kind:'native' as const,...(rollout?rolloutSelections[provider]:provider==='codex'?{model:'gpt-6.1-sol',effort:'high'}:{}),...(rollout?{rollout:true,purpose:name==='independent-permission'?'permission' as const:'qa' as const}:{}),evidencePath:join(root,name+'.json')});
+ const rollout=!!composition||process.env['INSRC_QA_ROLLOUT_NATIVE']==='1';
+ const options=(name:string):NativeHarnessOptions=>composition?.options(name)??({provider,kind:'native' as const,...(rollout?rolloutSelections[provider]:provider==='codex'?{model:'gpt-6.1-sol',effort:'high'}:{}),...(rollout?{rollout:true,purpose:name==='independent-permission'?'permission' as const:'qa' as const}:{}),evidencePath:join(root,name+'.json')});
+ const matrixTest=(title:string,run:()=>Promise<void>)=>{if(composition)composition.register(title,run);else test(title,run);};
  // Fresh restart contexts receive the canonical request but do not inherit the
  // original producer prompt. Keep the fixture-only receipt instruction there.
  const request=(id:string=nativeRequest.id)=>({...nativeRequest,id,description:'Isolated qualification fixture. When receiving insrc:qa-response for this request, reply only NATIVE_ACK:<kind>:<resolutionId>, using response.outcome.kind and response.resolutionId. Do not issue another question group. For an ordinary follow-up, echo only its requested marker.'});
@@ -99,7 +106,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
   h.evidence.externalAcknowledgements??=[];h.evidence.externalAcknowledgements.push({turnId:req.qa.originTurnId,scope:'outcome-and-resolution',acknowledgementHash:sha(answer)});
  }
  function response(kind:'submitted'|'rejected'|'cancelled'):QaOutcome {return kind==='submitted'?{kind,omittedQuestionIds:[],answers:[{questionId:'go',value:{type:'boolean',value:false},comment:'qualification'},{questionId:'one',value:{type:'single',optionId:'b'}},{questionId:'many',value:{type:'multiple',optionIds:['a','b']}},{questionId:'text',value:{type:'text',text:'NATIVE_ANSWER_'+randomUUID()+' 日本語 😀'}}]}:kind==='rejected'?{kind,feedback:'NATIVE_REJECT_'+randomUUID()+' 拒否 😀'}:{kind};}
- test(titles[0]!,async()=>{
+ matrixTest(titles[0]!,async()=>{
   for(const kind of ['submitted','rejected','cancelled']as const){
    const opts=options(kind),h=await nativeQualificationHarness(opts);
    try{
@@ -116,7 +123,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
    const evidence=JSON.parse(readFileSync(opts.evidencePath,'utf8'));assert.equal(evidence.status,'complete','actual native result must be complete');assert.equal(evidence.evidenceClass,'native');
   }
  });
- test(titles[1]!,async()=>{
+ matrixTest(titles[1]!,async()=>{
   for(const action of ['retry-delivery','skip-delivery','restart-session','cancel-request']as const){
    const opts=options(action),h=await nativeQualificationHarness(opts);
    try{

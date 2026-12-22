@@ -1,0 +1,67 @@
+{
+  "title": "Isolated real installed Code candidate restores migrated chats and explicit holds through restart",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 140,
+        "exitCode": -15
+      },
+      {
+        "pid": 299,
+        "exitCode": 0
+      },
+      {
+        "pid": 112,
+        "exitCode": 0
+      },
+      {
+        "pid": 541,
+        "exitCode": 0
+      },
+      {
+        "pid": 111,
+        "exitCode": 0
+      },
+      {
+        "pid": 978,
+        "exitCode": 0
+      },
+      {
+        "pid": 695,
+        "exitCode": -15
+      },
+      {
+        "pid": 667,
+        "exitCode": 0
+      },
+      {
+        "pid": 1096,
+        "exitCode": 0
+      },
+      {
+        "pid": 666,
+        "exitCode": 0
+      },
+      {
+        "pid": 723,
+        "exitCode": 0
+      },
+      {
+        "pid": 74,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-2YIf4w/closure.json",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "effectiveFileMs": 1800000,
+    "remainingRunMs": 5399997
+  }
+}

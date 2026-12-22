@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "task": "s1/t18",
+  "canonicalRun": "d9395991-ad49-4ecd-9926-79bc8ecaf7b0",
+  "tests": {
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
+  },
+  "typechecks": {
+    "backend": "passed Node22.22.1 tsc --noEmit",
+    "extension": "passed Node22.22.1 tsc -p tsconfig.json --noEmit"
+  },
+  "scope": "Actual installed extension UI restoration and candidate/production separation; zero vendor model turns inside Code. Native provider outcomes remain T17 Node22 evidence.",
+  "code": {
+    "passed": true,
+    "phase": "first",
+    "vscode": "1.151.1",
+    "node": "24.22.3",
+    "electron": "43.8.13",
+    "platform": "linux",
+    "arch": "x64",
+    "codeExecutable": "/usr/share/code/code",
+    "codeExecutableSha256": "1211cf04b2b83bd76856e971817272d6a2da79458b8eb6702261762e656b2bae",
+    "installedPath": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-ydFRuc/extensions/insors.insrc-vscode-0.5.24",
+    "productionActivation": false,
+    "checks": {
+      "actualInstalledExtensionActivated": true,
+      "publishedGenerationRestored": true,
+      "canonicalQaDraftRestored": true,
+      "unknownLegacyDraftMetadataRetained": true,
+      "attachmentsVisible": true,
+      "attachmentAliasBytesVerified": true,
+      "sourceBytesUnchanged": true,
+      "attemptedRowHeld": true,
+      "explicitSkipPersisted": true,
+      "cancelledResendHasNoSend": true,
+      "independentManualHeadRetained": true,
+      "newProviderCalls": 0,
+      "installedAuthoringDisabled": true,
+      "icons": [
+        {
+          "label": "Resume selected queued messages in a new chat",
+          "title": "Resume selected queued messages in a new chat",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Skip selected queued messages",
+          "title": "Skip selected queued messages",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Refresh upgrade status",
+          "title": "Refresh upgrade status",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Continue in an independent new chat",
+          "title": "Continue in an independent new chat",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy selected recovery text",
+          "title": "Copy selected recovery text",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy approved offline maintenance or forward-resume command",
+          "title": "Copy approved offline maintenance or forward-resume command",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Open recovered chat",
+          "title": "Open recovered chat",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy recovery message 7",
+          "title": "Copy recovery message 7",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Skip held message 7",
+          "title": "Skip held message 7",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Review resend of uncertain message 7",
+          "title": "Review resend of uncertain message 7",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
+          "title": "Copy retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
+          "title": "Export retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
+          "title": "Copy retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
+          "title": "Export retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
+          "title": "Copy retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
+          "title": "Export retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
+          "title": "Copy retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
+          "title": "Export retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
+          "title": "Copy retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
+          "title": "Export retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
+          "title": "Copy retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
+          "title": "Export retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
+          "title": "Copy retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
+          "title": "Export retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
+          "title": "Copy retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
+          "title": "Export retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Copy retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
+          "title": "Copy retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        },
+        {
+          "label": "Export retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
+          "title": "Export retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
+          "text": "",
+          "color": "rgb(204, 204, 204)",
+          "stroke": "rgb(204, 204, 204)"
+        }
+      ]
+    },
+    "nativeTuples": [
+      {
+        "provider": "claude",
+        "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+        "artifactHashes": {
+          "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+          "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+        },
+        "version": "2.1.353 (Claude Code)",
+        "runConfig": {
+          "model": "claude-sonnet-5-5",
+          "effort": "high"
+        }
+      },
+      {
+        "provider": "codex",
+        "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+        "artifactHashes": {
+          "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+          "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+          "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+        },
+        "version": "codex-cli 0.174.0",
+        "runConfig": {
+          "model": "gpt-6.1-sol",
+          "effort": "high"
+        }
+      },
+      {
+        "provider": "vibe",
+        "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+        "artifactHashes": {
+          "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+          "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+          "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+          "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+          "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+          "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+        },
+        "version": "vibe 3.2.2",
+        "runConfig": {
+          "model": "zai-glm-5-3",
+          "effort": "high"
+        }
+      }
+    ],
+    "heads": [
+      {
+        "id": "chat",
+        "mode": "manual"
+      },
+      {
+        "id": "s",
+        "draft": "unsent",
+        "mode": "manual"
+      },
+      {
+        "id": "recovery-94849cef-ded2-406d-a021-70e71fc27c28",
+        "mode": "manual"
+      }
+    ]
+  },
+  "vsixSha256": "cd4fdc61c61ce3fa09006595dbd79105950ec640c34d2012b6f41589cfd72a35",
+  "installedPayloadHash": "e7f74b0c7605bdf425a1437270ea194bbbecc5dfb78ff027cbfcb7440664cfc9",
+  "installedPayloadFiles": 128,
+  "files": [
+    {
+      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/first.json",
+      "bytes": 11442,
+      "sha256": "2ca2edccaa8fca7b6cda456a47c60cef1910c9af96ce3635d19d33f6a24776b9"
+    },
+    {
+      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/first.png",
+      "bytes": 221211,
+      "sha256": "44e9c77bb3f28386290ca95be82f0789d09cb2e8098c57f7e03e16829605c968"
+    },
+    {
+      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/installed.json",
+      "bytes": 56596,
+      "sha256": "dd6b9a6873c3c4d9f945b079b4614fee532067a0453b4deb01235dff200b1dd5"
+    },
+    {
+      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/restart.json",
+      "bytes": 11276,
+      "sha256": "3c59027f751c4dbef60f43c84e322b267779c31f7dae50dd9ef72ffb949cd6f8"
+    },
+    {
+      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/restart.png",
+      "bytes": 209934,
+      "sha256": "6736459b80d76d1261245a4e0f5afd2c30e7fedc7797b24ae728948555f0703a"
+    },
+    {
+      "path": "evidence/T18/boundary-7f815450-d68f-4724-b654-5982c1a0a835/boundary.json",
+      "bytes": 537,
+      "sha256": "d60d93d3e020cf68d54b01d9b2cf55669741ab8e8dfd87ff8fc9f6acc16dead8"
+    },
+    {
+      "path": "evidence/T18/outer-021478bc-3b94-4803-98d8-0cb91924762c.json",
+      "bytes": 1231,
+      "sha256": "004bdd646a08b50b17fde2c02beb5fb5c500ab733c54d168baffaba800520e49"
+    },
+    {
+      "path": "evidence/T18/outer-b57bd7f4-2328-4e92-88e4-8000ff7df32c.json",
+      "bytes": 490,
+      "sha256": "e931a924e43c17f3b2c30554d91bdff508f9cbebc0ebf3d6f664d96788ad8165"
+    },
+    {
+      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/0-vscode-plugin_src_chat___tests___qa-installed-host.test.ts.log",
+      "bytes": 783,
+      "sha256": "32432b6bdb7b7bf9bef1cb8cff1d9cbe6e544414890b5ca5f15e4b3e214c4f14"
+    },
+    {
+      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/child-results.jsonl",
+      "bytes": 3351,
+      "sha256": "d999b9da4190bc29cf221256ca474e5ef65f4281692e16d8b46452a95ec6b1c7"
+    },
+    {
+      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/cleanup.json",
+      "bytes": 131,
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/results.json",
+      "bytes": 1374,
+      "sha256": "8cd7de43c3bdc614182ff5ad526dfe60d3ca99030441eb839f6bc65566ec852e"
+    },
+    {
+      "path": "evidence/T18/closure-namespace-owner-2YIf4w.json",
+      "bytes": 430,
+      "sha256": "8f95feaa96e9649acd8583ca12ceaa64d323b932ac3904d8378c79bdf683141d"
+    },
+    {
+      "path": "evidence/T18/closure-namespace-owner-iguKw3.json",
+      "bytes": 80,
+      "sha256": "764105cf85c9beefa4cddb8c2de8adf143ab1d373e46b914a855fd2b947f7643"
+    }
+  ]
+}

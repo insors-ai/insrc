@@ -370,6 +370,9 @@ async function inspectOllamaExits(location, workspacePath, recorded) {
   const { serviceJson, servicePaths, SERVICE_FRAME_LIMIT } =
     await import('../out/installer/ollama-service-records.js');
   const { controlBinding } = await import('../out/installer/native.js');
+  const inventoried = file => recorded[relative(workspacePath, file)]?.[0];
+  const sameFile = (original, identity) => original.slice(0, 3)
+    .every((value, index) => Number.isSafeInteger(value) && String(value) === identity[index]);
   function verifyUnlocked(file) {
     const identity = dependencyLockIdentity(file);
     const binding = controlBinding();
@@ -435,7 +438,11 @@ async function inspectOllamaExits(location, workspacePath, recorded) {
         inspect: { maximumBytes: DEPENDENCY_RECORD_LIMIT, read(bytes) { serviceFacts[key] = serviceJson(bytes); } },
         retainIdentity(observed) {
           const identity = qualificationOllamaFileIdentity(observed);
-          if (refreshableFacts.has(key)) proof.updates.set(fact, identity);
+          if (refreshableFacts.has(key)) {
+            const original = inventoried(fact);
+            if (original && !sameFile(original, identity)) throw new Error('Recorded qualification Ollama service fact was replaced');
+            if (!original) proof.updates.set(fact, identity);
+          }
         },
       });
     }
@@ -451,8 +458,8 @@ async function inspectOllamaExits(location, workspacePath, recorded) {
         if (info) {
           checkDependencyParents(location, path);
           const identity = qualificationOllamaFileIdentity(info);
-          const original = recorded[relative(workspacePath, path)]?.[0];
-          if (original?.slice(0, 3).every((value, index) => Number.isSafeInteger(value) && String(value) === identity[index])) {
+          const original = inventoried(path);
+          if (original && sameFile(original, identity)) {
             proof.updates.set(path, identity);
           }
         }

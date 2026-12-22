@@ -77,3 +77,33 @@ describe('transition', () => {
         }
     });
 });
+
+describe('approve with a deferral, and resume', () => {
+	const issue = (lifecycle: Lifecycle) => ({ id: `ISSUE-${H}`, lifecycle });
+
+	it('approve with detail.defer sets approval.deferral; resume clears it; resume without a deferral is refused', () => {
+		const deferred = nextLifecycle(issue(lcOf('draft')), 'approve', by, at, { defer: { reason: 'not now' } });
+		assert.equal(deferred.status, 'approved');
+		assert.deepEqual(deferred.approval, { revision: 3, by, at, deferral: { reason: 'not now' } });
+
+		const plain = nextLifecycle(issue(lcOf('draft')), 'approve', by, at);
+		assert.deepEqual(plain.approval, { revision: 3, by, at }, 'approve without defer is unchanged');
+
+		const both = nextLifecycle(issue(lcOf('draft')), 'approve', by, at, { defer: { reason: 'later' }, override: { reason: 'review blocked' } });
+		assert.deepEqual(both.approval?.override, { reason: 'review blocked' }, 'the override is kept beside the deferral');
+		assert.deepEqual(both.approval?.deferral, { reason: 'later' });
+
+		const resumed = nextLifecycle(issue(deferred), 'resume', by, at);
+		assert.equal(resumed.status, 'approved');
+		assert.deepEqual(resumed.approval, { revision: 3, by, at }, 'resume removes only the deferral');
+
+		assert.throws(() => nextLifecycle(issue(plain), 'resume', by, at), IllegalTransitionError);
+		assert.throws(() => nextLifecycle(issue(resumed), 'resume', by, at), IllegalTransitionError);
+		assert.throws(() => nextLifecycle(issue(lcOf('draft')), 'resume', by, at), IllegalTransitionError);
+	});
+
+	it('refuses a blank defer reason and a deferral on anything but an ISSUE', () => {
+		assert.throws(() => nextLifecycle(issue(lcOf('draft')), 'approve', by, at, { defer: { reason: '  ' } }), IllegalTransitionError);
+		assert.throws(() => nextLifecycle(art('PLAN', lcOf('draft')), 'approve', by, at, { defer: { reason: 'later' } }), IllegalTransitionError);
+	});
+});

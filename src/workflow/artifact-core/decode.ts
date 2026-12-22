@@ -66,7 +66,8 @@ function lifecycleProblem(v: unknown): string | undefined {
 	if (!Array.isArray(v['signoffs']) || !v['signoffs'].every(isSignoff)) return 'has no signoffs list, or a malformed signoff';
 	const approval = v['approval'];
 	if (approval !== undefined && !(isObject(approval) && isInt(approval['revision']) && isActor(approval['by']) && isStr(approval['at'])
-		&& (approval['override'] === undefined || (isObject(approval['override']) && isStr(approval['override']['reason']))))) return 'has a malformed approval';
+		&& (approval['override'] === undefined || (isObject(approval['override']) && isStr(approval['override']['reason'])))
+		&& (approval['deferral'] === undefined || (isObject(approval['deferral']) && isStr(approval['deferral']['reason']))))) return 'has a malformed approval';
 	const review = v['review'];
 	if (review !== undefined && !(isObject(review) && isInt(review['revision']) && isActor(review['reviewer'])
 		&& (review['party'] === 'controller' || review['party'] === 'daemon')

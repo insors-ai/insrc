@@ -65,6 +65,8 @@ export interface ApplyResult {
 
 /** Operations whose result is only trusted when the head and its log agree. */
 const INTEGRITY_CHECKED: readonly Operation[] = ['approve', 'review', 'complete'];
+/** Operations a caller may bind to the exact head bytes it was shown (the store refuses when they changed). */
+const HEAD_BOUND: readonly Operation[] = ['correct', 'withdraw', 'supersede', 'resume'];
 
 const UNITS = ['TASK', 'STORY', 'EPIC'] as const;
 
@@ -180,8 +182,13 @@ export class LifecycleService {
 				outcome = { result: 'completed', summary: 'completed' };
 			} else if (op === 'reopen') {
 				for (const member of members) await this.reopenMember(member, id, by);
+			} else if (op === 'approve' && detail.defer !== undefined) {
+				// a deferral and an override can ride on one approval; the deferral is what the entry must say
+				outcome = { result: 'deferred', summary: detail.defer.reason, ...(detail.override !== undefined ? { data: { override: detail.override.reason } } : {}) };
 			} else if ((op === 'approve' || op === 'record-override') && detail.override !== undefined) {
 				outcome = { result: 'override', summary: detail.override.reason };
+			} else if (op === 'resume') {
+				outcome = { result: 'resumed', summary: detail.reason ?? 'the deferred bugfix chain was resumed' };
 			} else if ((op === 'reject' || op === 'ack-stale' || op === 'withdraw') && detail.reason !== undefined) {
 				// the reason is the whole point of the entry: the head keeps no copy of it
 				outcome = { result: op === 'reject' ? 'rejected' : op === 'ack-stale' ? 'acknowledged' : 'withdrawn', summary: detail.reason };
@@ -213,7 +220,7 @@ export class LifecycleService {
 					// this (checked against the bytes writeUnlocked itself reads, inside the SAME per-artifact
 					// lock this callback is already running under) -- closing the window between the gate's
 					// earlier, unlocked read and this write (code review round 2 finding 2).
-					...(op === 'correct' && detail.expectedHeadHash !== undefined ? { expectedHeadHash: detail.expectedHeadHash } : {}),
+					...(HEAD_BOUND.includes(op) && detail.expectedHeadHash !== undefined ? { expectedHeadHash: detail.expectedHeadHash } : {}),
 				},
 			};
 		});

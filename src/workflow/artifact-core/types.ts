@@ -52,7 +52,7 @@ export interface Artifact<P> {
 export type Operation =
 	| 'create' | 'update' | 'delete' | 'reparent' | 'request-review' | 'review'
 	| 'approve' | 'reject' | 'open-signoff' | 'signoff-changes' | 'signed-off'
-	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override' | 'correct';
+	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override' | 'correct' | 'resume';
 
 /** One entry of an artifact's operation log. */
 export interface ChangeLogEntry {
@@ -118,6 +118,8 @@ export interface Approval {
 	readonly by:        Actor;
 	readonly at:        string;
 	readonly override?: { readonly reason: string } | undefined;
+	/** An ISSUE approved but held: its bugfix chain does not start until a confirmed 'resume' clears this. */
+	readonly deferral?: { readonly reason: string } | undefined;
 }
 
 export interface Review {

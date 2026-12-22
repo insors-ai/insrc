@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { artifactJsonPath } from '../../storage.js';
+import { headHashOf } from '../journal.js';
 import { checkHeadIntegrity, contentHash } from '../lifecycle.js';
 import { LifecycleService } from '../lifecycle-service.js';
 import { IllegalTransitionError, LifecycleConflictError } from '../types.js';
@@ -262,6 +263,58 @@ describe("LifecycleService.apply resolves a hash-mismatch via 'correct'", () => 
 			const result = await service(k, stubEvidence([])).apply(STORY, 'correct', bob);
 			assert.equal(result.entry.operation, 'correct');
 			assert.equal(result.lifecycle.revision.number, 1);
+		} finally { k.done(); }
+	});
+});
+
+describe('withdraw, supersede and resume bind to the head bytes the caller was shown', () => {
+	const ISSUE = `ISSUE-${H}`;
+	const stale = '0'.repeat(64);
+
+	it('expectedHeadHash forwarded and enforced for withdraw, supersede and resume', async () => {
+		const k = kit();
+		try {
+			await k.store.write(artifact(ISSUE), alice);
+			await k.store.write(artifact(`ISSUE-${'f'.repeat(16)}`), alice);
+			const svc = new LifecycleService({ store: k.store, evidence: stubEvidence([]) });
+
+			for (const [op, detail] of [
+				['withdraw', { reason: 'fixed elsewhere' }],
+				['supersede', { supersededBy: { entityId: `ISSUE-${'f'.repeat(16)}`, type: 'ISSUE', relation: 'supersedes' as const } }],
+			] as const) {
+				const before = bytesOf(k, ISSUE);
+				const logBefore = (await logOf(k, ISSUE)).length;
+				await assert.rejects(svc.apply(ISSUE, op, bob, { ...detail, expectedHeadHash: stale }),
+					(e: unknown) => e instanceof LifecycleConflictError && e.reason === 'head-changed-after-stage');
+				assert.equal(bytesOf(k, ISSUE), before, `${op}: nothing written`);
+				assert.equal((await logOf(k, ISSUE)).length, logBefore, `${op}: nothing logged`);
+			}
+
+			const ended = await svc.apply(ISSUE, 'withdraw', bob, { reason: 'fixed elsewhere', expectedHeadHash: headHashOf(bytesOf(k, ISSUE)) });
+			assert.equal(ended.lifecycle.status, 'withdrawn');
+			assert.deepEqual(ended.entry.outcome, { result: 'withdrawn', summary: 'fixed elsewhere' });
+		} finally { k.done(); }
+	});
+
+	it('resume with a stale hash writes nothing; with the current hash it clears the deferral and logs resumed', async () => {
+		const k = kit();
+		try {
+			await k.store.write(artifact(ISSUE), alice);
+			const svc = new LifecycleService({ store: k.store, evidence: stubEvidence([]) });
+			const approved = await svc.apply(ISSUE, 'approve', alice, { defer: { reason: 'not now' } });
+			assert.deepEqual(approved.lifecycle.approval?.deferral, { reason: 'not now' });
+			assert.deepEqual(approved.entry.outcome, { result: 'deferred', summary: 'not now' });
+
+			const before = bytesOf(k, ISSUE);
+			await assert.rejects(svc.apply(ISSUE, 'resume', bob, { expectedHeadHash: stale }),
+				(e: unknown) => e instanceof LifecycleConflictError && e.reason === 'head-changed-after-stage');
+			assert.equal(bytesOf(k, ISSUE), before);
+
+			const resumed = await svc.apply(ISSUE, 'resume', bob, { expectedHeadHash: headHashOf(before) });
+			assert.equal(resumed.lifecycle.approval?.deferral, undefined);
+			assert.equal(resumed.entry.operation, 'resume');
+			assert.equal(resumed.entry.outcome?.result, 'resumed');
+			await assert.rejects(svc.apply(ISSUE, 'resume', bob), IllegalTransitionError);
 		} finally { k.done(); }
 	});
 });

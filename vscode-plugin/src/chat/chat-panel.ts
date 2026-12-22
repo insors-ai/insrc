@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto';
-import { takeQaDispatchGrant } from './qa-dispatch-ledger.js';
+import { qaGenerationMayExecute, qaGenerationMayRestoreContext } from './qa-import-guards.js';
+import type { QaGenerationImportAdmission } from './qa-import-guards.js';
+import { readQaDispatchGrant, takeQaDispatchGrant } from './qa-dispatch-ledger.js';
 import { qaMetadataJson, qaMetadataHash } from './qa-origin-binding.js';
 import type { QaTransferDestinationResult } from './qa-transfer-destination.js';
 import type { QaTransferCommand } from './qa-transfer-ledger.js';
 import { initializeQaRestart } from './qa-restart-initializer.js';
+import { readQaRestartPermit } from './qa-restart-binding.js';
 import { parseQaTransferQuery, parseQaRecoveryTextAction, parseQaRecoverAction, parseQaRecoveryState, parseQaTransferAction, parseQaTransferState, parseQaSourceRecoverAction, parseQaSourceRecoveryState } from './qa-recovery-protocol.js';
 import type { QaSourceRecoveryObservation } from './qa-source-recovery.js';
 import type { QaRecoveryHostPort } from './qa-recovery-bridge.js';
@@ -47,6 +50,7 @@ import { activateRows, appendRow, asLog, boundLog, logOver, releaseRows, sentAtt
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
+import type { ChatLocks } from './chat-lock.js';
 import { parseOwnerIdentity } from './chat-queue-setup.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
 import type { ActiveChatEntry, ChatSessionStore, ChatSession, ChatStatus, LiveTurn, PersistedRequest, TranscriptEntry, RunConfig } from './session-store.js';
@@ -218,6 +222,8 @@ export function latestAssistantPin(source: readonly TranscriptEntry[] | Transcri
 }
 
 export interface ChatPanelHostDeps {
+  /** Native-only selection/hold guard. A missing/corrupt generation cannot fall through to direct dispatch. */
+  readonly importAdmission?: QaGenerationImportAdmission | undefined;
   /** Explicit user text preservation; no provider/workflow authority. */
   readonly recoveryText?: { copy(text: string): Promise<void>; export(text: string): Promise<boolean> } | undefined;
   /** Canonical queue/store repository scope; does not enable admission or delivery. */
@@ -250,6 +256,13 @@ export interface ChatPanelHostDeps {
    * one process works on a session at a time. Absent -> an in-memory registry (this window only).
    */
   readonly sessionLocks?: SessionLocks | undefined;
+  /**
+   * ISSUE-f90ce6f9ae6ea9c2: the chat lock of this window. A shown chat another window holds is
+   * read-only here. Absent -> every chat is writable.
+   */
+  readonly chatLocks?: ChatLocks | undefined;
+  /** How often a read-only chat is re-read, and its lock tried. Default 2000 ms. */
+  readonly viewerTimerMs?: number | undefined;
   /** Live read of how long a turn waits for the session's previous process before stopping it. */
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
@@ -383,7 +396,22 @@ export function attr(v: string): string {
   return v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+/** ISSUE-f90ce6f9ae6ea9c2: why a shown chat cannot be changed in this window. */
+export const OPEN_ELSEWHERE_NOTICE = 'This chat is open in another window. You can read it here but not send messages.';
+export const UNLOCKABLE_NOTICE = 'This chat could not be locked for this window, so it is read-only. See the insrc log.';
+/** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
+const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
+  'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'open-attachment', 'open-link', 'open-code-ref',
+  'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
+]);
+/** How often the process of a saved turn is checked, to release its chat once it has exited. */
+const TURN_EXIT_POLL_MS = 250;
+const IMPORTED_CONTEXT_ACTIONS: ReadonlySet<string> = new Set(['cancel-turn','permission-decision','selection-decision','edit-decision']);
+
 export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
+  let nativeQueueAvailable = false;
+  const mayExecuteImported = (id: string) => qaGenerationMayExecute(deps.importAdmission, id, nativeQueueAvailable);
+  const mayRestoreImported = (id: string) => qaGenerationMayRestoreContext(deps.importAdmission, id);
   const log = deps.logger ?? NOOP_LOGGER;
   const renderStyle = deps.renderStyle ?? renderTerminalStyle;
   const theme = deps.theme ?? terminalTheme;
@@ -487,7 +515,54 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const trySave = (target: ChatSession): void => trySaveSession(deps.store, log, target);
   // The turn lifecycle: the session lease, the newest-message-wins rule, the running CLI process,
   // the turn's cursor in the session file, following a saved turn, Stop and detach.
-  const sessionLocks = deps.sessionLocks ?? createMemorySessionLocks({ logger: log });
+  // ISSUE-f90ce6f9ae6ea9c2: besides being shown, a chat is held while work of this window runs on it
+  // ('running', counted here) and while a message of this window waits in the queue ('queued').
+  const runningHolds = new Map<string, number>();
+  /** Holds the chat for one piece of work and returns its release; undefined when it cannot be held. */
+  const holdRunning = (id: string): (() => void) | undefined => {
+    const locks = deps.chatLocks;
+    if (locks === undefined) return () => {};
+    if (!locks.hold(id, 'running')) return undefined;
+    runningHolds.set(id, (runningHolds.get(id) ?? 0) + 1);
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      const left = (runningHolds.get(id) ?? 1) - 1;
+      if (left > 0) { runningHolds.set(id, left); return; }
+      runningHolds.delete(id);
+      locks.drop(id, 'running');
+    };
+  };
+  const queuedHolds = new Set<string>();
+  const holdQueued = (id: string): boolean => {
+    if (deps.chatLocks === undefined) return true;
+    if (!deps.chatLocks.hold(id, 'queued')) return false;
+    queuedHolds.add(id);
+    return true;
+  };
+  const dropQueued = (id: string): void => {
+    if (queuedHolds.delete(id)) deps.chatLocks?.drop(id, 'queued');
+  };
+  const baseLocks = deps.sessionLocks ?? createMemorySessionLocks({ logger: log });
+  /** The turn lock, with the chat held from before the lease until it is released or its process exits. */
+  const sessionLocks: SessionLocks = {
+    async acquire(id, opts) {
+      const done = holdRunning(id);
+      if (done === undefined) throw new Error(OPEN_ELSEWHERE_NOTICE);
+      try {
+        const lease = await baseLocks.acquire(id, opts);
+        return {
+          attach: (proc) => { lease.attach(proc); void proc.exit.then(done, done); },
+          held: () => lease.held(),
+          release: () => { lease.release(); done(); },
+        };
+      } catch (err) {
+        done();
+        throw err;
+      }
+    },
+  };
   const newLifecycle = () => createTurnLifecycle({
     providers: deps.providers,
     store: deps.store,
@@ -586,7 +661,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // turns (the message's own and its continuations) have reported so far.
   interface QueuedRun {
     readonly message: QueuedMessage | { readonly kind: 'qa-continuation'; readonly key: string; readonly sessionId: string; readonly turnId: string; readonly attempts: 0; readonly seq?: undefined };
-    readonly session: ChatSession;
+    session: ChatSession;
     readonly onSpawn: (cli: QueuedCliIdentity) => void;
     readonly producer?: QaProducerHooks | undefined;
     /** Story S002: tells the worker the card this message waits on, so every window's outbox can say so. */
@@ -611,7 +686,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   }
   type SelectionRequest = Extract<TurnEvent, { kind: 'selection-request' }>;
   interface SessionRuntime {
-    readonly session: ChatSession;
+    session: ChatSession;
     readonly turns: ReturnType<typeof newLifecycle>;
     readonly approvals: ReturnType<typeof createApprovalQueue>;
     readonly pendingSelections: Map<string, SelectionRequest>;
@@ -638,6 +713,20 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     rt.governor = makeGovernor(rt);
     runtimes.set(s.id, rt);
     return rt;
+  };
+  /** Nothing of this window is running or waiting on the chat. */
+  const idleRuntime = (rt: SessionRuntime): boolean => !rt.turns.busy() && rt.turns.live === undefined && rt.startingTurns === 0 &&
+    rt.queued === undefined && rt.producer === undefined && rt.approvals.head() === undefined && rt.pendingSelections.size === 0;
+  /** Replaces what this window last read of a chat with the stored one, unless it is running something of it. */
+  const reread = (stored: ChatSession): void => {
+    const rt = runtimes.get(stored.id);
+    if (rt !== undefined && idleRuntime(rt)) rt.session = stored;
+  };
+  /** Before work on a chat that is not on screen: another window may have written it since it was read. */
+  const rereadUnshown = (id: string): void => {
+    if (deps.chatLocks === undefined || id === session?.id) return;
+    const stored = deps.store.get(id);
+    if (stored !== undefined) reread(stored);
   };
   const selected = (): SessionRuntime | undefined => session === undefined ? undefined : runtimeOf(session);
   const matchesAction = (rt: SessionRuntime, target: SessionActionTarget | undefined, turnId: string | undefined): boolean =>
@@ -753,7 +842,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // sink uses it, so nothing here can hold back or add rows for a followed turn or a later one.
   // Rows are only ever pushed: a section's first row carries a sid, a later version names it.
   interface DiffTurn {
-    readonly session: ChatSession;
+    session: ChatSession;
     /** Made once per turn; with a section's id it is that section's sid, unique in the transcript. */
     readonly key: string;
     /** Section id -> the sid of its first row and the section as last pushed. */
@@ -955,318 +1044,327 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     const hostPid = deps.hostPid ?? process.pid;
     for (const c of chats) {
-      const s = deps.store.get(c.id);
-      const live = s?.liveTurn;
-      if (s === undefined || live === undefined) continue;
-      if (live.ownerHostPid === hostPid) continue; // this host's own live/followed turn: the lifecycle owns it
-      if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && ownerStillLive(deps.isAlive, s, live)) continue; // another live window owns it
-      const turnId = live.cursor.turnId;
-      // The checkpoint is turn-scoped: a checkpoint of ANOTHER turn is never reused. With no valid
-      // checkpoint the observer re-anchors to the TURN'S START (recoverTurn), never to the advanced
-      // transcript cursor with an empty decoder — a fresh full-turn replay is lossless (request ids
-      // dedupe), a mid-stream start could lose a split marker or reuse a selection id.
-      const cpRaw = s.observerCheckpoint;
-      let cp = cpRaw !== undefined && cpRaw.turnId === turnId ? cpRaw : undefined;
-      // Whether the pass anchors at the TURN'S START (no valid checkpoint -> recoverTurn): such a
-      // replay must truncate to the turn-start transcript length, so rows the live reader already
-      // persisted for THIS turn are replaced, not duplicated.
-      let anchorIsTurnStart = false;
-      // A replaying pass (rewind / SegmentGone re-anchor / first pass after detach) re-reads
-      // already-ingested events: truncate the transcript back to the last persisted length at the
-      // anchor point — the checkpoint's transcriptLen, or the liveTurn's turnStartLen for a
-      // turn-start anchor, or the liveTurn's current stamp — so re-appended rows replace, never
-      // duplicate, already-persisted rows.
-      // anchorIsTurnStart means the pass replays from the TURN'S START; only a successful recoverTurn
-      // sets it — the fallback below replays from the ADVANCED live cursor, where truncating to the
-      // turn-start length would delete consumed rows without replaying them.
-      const anchorLen = (): number | undefined =>
-        anchorIsTurnStart
-          ? (live.turnStartLen ?? live.transcriptLen ?? cp?.transcriptLen) // never 0: a missing stamp must not delete earlier history
-          : (cp?.transcriptLen ?? live.transcriptLen);
-      if (cp === undefined) {
-        // A QA-bearing live cursor already owns its paired decoder. Re-reading from the
-        // turn's start would discard its emitted ledger, or bypass a corrupt checkpoint.
-        const hasQaTransport = live.decoder?.qa !== undefined || live.decoder?.qaMode !== undefined;
-        try {
-          const rc = hasQaTransport ? undefined : await out.recoverTurn(s.id, turnId);
-          if (rc !== undefined) {
-            cp = { turnId, generation: rc.generation, offset: rc.offset, selectionSeq: 0, ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
-            anchorIsTurnStart = true;
-          }
-        } catch { /* fall back below */ }
-        // Fallback: the liveTurn cursor PAIRED WITH the lifecycle's own decoder state for this turn —
-        // never the advanced offset with an empty decoder (that would lose a split-marker prefix).
-        cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.startedCalls !== undefined ? { startedCalls: [...live.decoder.startedCalls] } : {}), ...(live.decoder?.taskCalls !== undefined ? { taskCalls: { ...live.decoder.taskCalls } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
-      }
-      // AFTER the anchor is known: the persisted rows below this cut are kept; everything the pass
-      // re-reads past the anchor is collected as pending rows and REPLACES the persisted rows above
-      // the cut at save time — so replays never duplicate already-persisted rows, and the cached
-      // record's transcript is never mutated mid-pass.
-      const baseLen = logOver(s.transcript).totalRows;
-      let replayCut = anchorLen() ?? baseLen;
-      let pendingRows: TranscriptEntry[] = [];
-      let ad;
+      if (!mayRestoreImported(c.id)) continue;
+      // Held for the whole pass over it, and read only once it is held.
+      if (deps.chatLocks?.heldElsewhere(c.id)) continue;
+      const release = holdRunning(c.id);
+      if (release === undefined) continue;
       try {
-        ad = deps.providers.get(s.provider);
-      } catch {
-        continue;
-      }
-      if (typeof ad.resume !== 'function') continue;
-      const resume = ad.resume.bind(ad);
-      // One ingest pass from `from` with the given decoder state. Its generation is pinned via
-      // heldPins (once per generation, across passes/ticks) — dropped only when the pass caught
-      // up or reached a real terminal; between ticks an unread generation stays pinned.
-      const readerId = `host-${hostPid}`; // one pin per reader: another window's observer may pin the same generation
-      const ingest = async (from: { generation: number; offset: number }, decSeq: number, decBuf: string, qa: QaAdapterCheckpoint | undefined, qaMode: 1 | 'blocked' | undefined) => {
-        const cursor = { sessionId: s.id, turnId, generation: from.generation, offset: from.offset };
-        const pinKey = `${s.id}:${cursor.generation}`;
-        if (!heldPins.has(pinKey)) {
-          out.registerCursor(cursor, readerId);
-          heldPins.set(pinKey, cursor);
+        const s = deps.store.get(c.id);
+        const live = s?.liveTurn;
+        if (s === undefined || live === undefined) continue;
+        if (live.ownerHostPid === hostPid) continue; // this host's own live/followed turn: the lifecycle owns it
+        if (deps.isAlive !== undefined && live.ownerHostPid !== 0 && ownerStillLive(deps.isAlive, s, live)) continue; // another live window owns it
+        const turnId = live.cursor.turnId;
+        // The checkpoint is turn-scoped: a checkpoint of ANOTHER turn is never reused. With no valid
+        // checkpoint the observer re-anchors to the TURN'S START (recoverTurn), never to the advanced
+        // transcript cursor with an empty decoder — a fresh full-turn replay is lossless (request ids
+        // dedupe), a mid-stream start could lose a split marker or reuse a selection id.
+        const cpRaw = s.observerCheckpoint;
+        let cp = cpRaw !== undefined && cpRaw.turnId === turnId ? cpRaw : undefined;
+        // Whether the pass anchors at the TURN'S START (no valid checkpoint -> recoverTurn): such a
+        // replay must truncate to the turn-start transcript length, so rows the live reader already
+        // persisted for THIS turn are replaced, not duplicated.
+        let anchorIsTurnStart = false;
+        // A replaying pass (rewind / SegmentGone re-anchor / first pass after detach) re-reads
+        // already-ingested events: truncate the transcript back to the last persisted length at the
+        // anchor point — the checkpoint's transcriptLen, or the liveTurn's turnStartLen for a
+        // turn-start anchor, or the liveTurn's current stamp — so re-appended rows replace, never
+        // duplicate, already-persisted rows.
+        // anchorIsTurnStart means the pass replays from the TURN'S START; only a successful recoverTurn
+        // sets it — the fallback below replays from the ADVANCED live cursor, where truncating to the
+        // turn-start length would delete consumed rows without replaying them.
+        const anchorLen = (): number | undefined =>
+          anchorIsTurnStart
+            ? (live.turnStartLen ?? live.transcriptLen ?? cp?.transcriptLen) // never 0: a missing stamp must not delete earlier history
+            : (cp?.transcriptLen ?? live.transcriptLen);
+        if (cp === undefined) {
+          // A QA-bearing live cursor already owns its paired decoder. Re-reading from the
+          // turn's start would discard its emitted ledger, or bypass a corrupt checkpoint.
+          const hasQaTransport = live.decoder?.qa !== undefined || live.decoder?.qaMode !== undefined;
+          try {
+            const rc = hasQaTransport ? undefined : await out.recoverTurn(s.id, turnId);
+            if (rc !== undefined) {
+              cp = { turnId, generation: rc.generation, offset: rc.offset, selectionSeq: 0, ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
+              anchorIsTurnStart = true;
+            }
+          } catch { /* fall back below */ }
+          // Fallback: the liveTurn cursor PAIRED WITH the lifecycle's own decoder state for this turn —
+          // never the advanced offset with an empty decoder (that would lose a split-marker prefix).
+          cp ??= { turnId, generation: live.cursor.generation, offset: live.cursor.offset, selectionSeq: live.decoder?.selectionSeq ?? 0, ...(live.decoder?.selectionBuffer !== undefined && live.decoder.selectionBuffer !== '' ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder?.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder?.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder?.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder?.startedCalls !== undefined ? { startedCalls: [...live.decoder.startedCalls] } : {}), ...(live.decoder?.taskCalls !== undefined ? { taskCalls: { ...live.decoder.taskCalls } } : {}), ...(live.decoder?.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder?.qaMode !== undefined ? { qaMode: live.decoder?.qaMode } : {}) };
         }
-        const ctl = new AbortController();
-        const deadline = Date.now() + (deps.observerTickBudgetMs ?? 2000);
-        // Budget watchdog: bounds the pass even while the followed process is idle and no events
-        // arrive (tail otherwise waits indefinitely), so a tick always ends and passes never overlap.
-        const watchdog = setTimeout(() => {
-          st.abortedByBudget = true;
-          ctl.abort();
-        }, deps.observerTickBudgetMs ?? 2000);
-        watchdog.unref?.();
-        // seed the decoder-carried fields from the checkpoint: an idle, budget-aborted pass gets no
-        // onDecoderState callback, and the checkpoint write below must not drop what the previous pass captured
-        const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, startedCalls: cp.startedCalls !== undefined ? [...cp.startedCalls] : undefined as string[] | undefined, taskCalls: cp.taskCalls !== undefined ? { ...cp.taskCalls } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
+        // AFTER the anchor is known: the persisted rows below this cut are kept; everything the pass
+        // re-reads past the anchor is collected as pending rows and REPLACES the persisted rows above
+        // the cut at save time — so replays never duplicate already-persisted rows, and the cached
+        // record's transcript is never mutated mid-pass.
+        const baseLen = logOver(s.transcript).totalRows;
+        let replayCut = anchorLen() ?? baseLen;
+        let pendingRows: TranscriptEntry[] = [];
+        let ad;
         try {
-          const events = resume(
-            { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(cp.startedCalls !== undefined ? { startedCalls: [...cp.startedCalls] } : {}), ...(cp.taskCalls !== undefined ? { taskCalls: { ...cp.taskCalls } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
-            {
-              drain: true, // read the WHOLE segment, past the terminal event — caught-up means drained
-              signal: ctl.signal,
-              onProgress: (cur) => {
-                st.last = { ...cursor, offset: cur.offset };
-                if (Date.now() > deadline && !ctl.signal.aborted) {
-                  st.abortedByBudget = true;
-                  ctl.abort(); // per-tick budget: pause, never discard
-                }
+          ad = deps.providers.get(s.provider);
+        } catch {
+          continue;
+        }
+        if (typeof ad.resume !== 'function') continue;
+        const resume = ad.resume.bind(ad);
+        // One ingest pass from `from` with the given decoder state. Its generation is pinned via
+        // heldPins (once per generation, across passes/ticks) — dropped only when the pass caught
+        // up or reached a real terminal; between ticks an unread generation stays pinned.
+        const readerId = `host-${hostPid}`; // one pin per reader: another window's observer may pin the same generation
+        const ingest = async (from: { generation: number; offset: number }, decSeq: number, decBuf: string, qa: QaAdapterCheckpoint | undefined, qaMode: 1 | 'blocked' | undefined) => {
+          const cursor = { sessionId: s.id, turnId, generation: from.generation, offset: from.offset };
+          const pinKey = `${s.id}:${cursor.generation}`;
+          if (!heldPins.has(pinKey)) {
+            out.registerCursor(cursor, readerId);
+            heldPins.set(pinKey, cursor);
+          }
+          const ctl = new AbortController();
+          const deadline = Date.now() + (deps.observerTickBudgetMs ?? 2000);
+          // Budget watchdog: bounds the pass even while the followed process is idle and no events
+          // arrive (tail otherwise waits indefinitely), so a tick always ends and passes never overlap.
+          const watchdog = setTimeout(() => {
+            st.abortedByBudget = true;
+            ctl.abort();
+          }, deps.observerTickBudgetMs ?? 2000);
+          watchdog.unref?.();
+          // seed the decoder-carried fields from the checkpoint: an idle, budget-aborted pass gets no
+          // onDecoderState callback, and the checkpoint write below must not drop what the previous pass captured
+          const st = { sawTerminal: cp.sawTerminal === true, sawObservationFailure: false, syntheticEofOnly: true, abortedByBudget: false, threw: false, ingestedAny: false, last: cursor, seq: decSeq, buf: decBuf, qaMode: qa?.blocked ? 'blocked' as const : qaMode, qa: qa !== undefined ? structuredClone(qa) : undefined, nativeSessionId: cp.sessionId, toolCommands: cp.toolCommands !== undefined ? { ...cp.toolCommands } : undefined as Record<string, string> | undefined, editPaths: cp.editPaths !== undefined ? { ...cp.editPaths } : undefined as Record<string, string> | undefined, startedCalls: cp.startedCalls !== undefined ? [...cp.startedCalls] : undefined as string[] | undefined, taskCalls: cp.taskCalls !== undefined ? { ...cp.taskCalls } : undefined as Record<string, string> | undefined, preTerminal: undefined as { generation: number; offset: number; seq: number; buf: string; qa: QaAdapterCheckpoint | undefined; qaMode: 1 | 'blocked' | undefined; rows: number } | undefined };
+          try {
+            const events = resume(
+              { cursor, pid: live.pid, startedAt: live.startedAt ?? null, decoderState: { selectionSeq: decSeq, ...(decBuf !== '' ? { selectionBuffer: decBuf } : {}), ...(cp.sessionId !== undefined ? { sessionId: cp.sessionId } : {}), ...(cp.toolCommands !== undefined ? { toolCommands: { ...cp.toolCommands } } : {}), ...(cp.editPaths !== undefined ? { editPaths: { ...cp.editPaths } } : {}), ...(cp.startedCalls !== undefined ? { startedCalls: [...cp.startedCalls] } : {}), ...(cp.taskCalls !== undefined ? { taskCalls: { ...cp.taskCalls } } : {}), ...(qa !== undefined ? { qa: structuredClone(qa) } : {}), ...(qaMode !== undefined ? { qaMode } : {}) }, ...(cp.sawTerminal === true ? { sawTerminal: true } : {}) },
+              {
+                drain: true, // read the WHOLE segment, past the terminal event — caught-up means drained
+                signal: ctl.signal,
+                onProgress: (cur) => {
+                  st.last = { ...cursor, offset: cur.offset };
+                  if (Date.now() > deadline && !ctl.signal.aborted) {
+                    st.abortedByBudget = true;
+                    ctl.abort(); // per-tick budget: pause, never discard
+                  }
+                },
+                onDecoderState: (ds) => {
+                  st.seq = ds.selectionSeq;
+                  st.buf = ds.selectionBuffer;
+                  st.qa = ds.qa !== undefined ? structuredClone(ds.qa) : undefined;
+                  if (st.qaMode !== 'blocked') st.qaMode = ds.qaMode;
+                  // capture the native session id as soon as the decoder sees it (codex thread.started /
+                  // claude init) — a budget-limited pass that consumed it before completing still persists it
+                  if (ds.sessionId !== undefined) st.nativeSessionId = ds.sessionId;
+                  // and the tool_use -> command/edit-path correlations, so a budget boundary between
+                  // tool_use and tool_result cannot drop them
+                  if (ds.toolCommands !== undefined) st.toolCommands = { ...ds.toolCommands };
+                  if (ds.editPaths !== undefined) st.editPaths = { ...ds.editPaths };
+                  if (ds.startedCalls !== undefined) st.startedCalls = [...ds.startedCalls];
+                  if (ds.taskCalls !== undefined) st.taskCalls = { ...ds.taskCalls };
+                },
               },
-              onDecoderState: (ds) => {
-                st.seq = ds.selectionSeq;
-                st.buf = ds.selectionBuffer;
-                st.qa = ds.qa !== undefined ? structuredClone(ds.qa) : undefined;
-                if (st.qaMode !== 'blocked') st.qaMode = ds.qaMode;
-                // capture the native session id as soon as the decoder sees it (codex thread.started /
-                // claude init) — a budget-limited pass that consumed it before completing still persists it
-                if (ds.sessionId !== undefined) st.nativeSessionId = ds.sessionId;
-                // and the tool_use -> command/edit-path correlations, so a budget boundary between
-                // tool_use and tool_result cannot drop them
-                if (ds.toolCommands !== undefined) st.toolCommands = { ...ds.toolCommands };
-                if (ds.editPaths !== undefined) st.editPaths = { ...ds.editPaths };
-                if (ds.startedCalls !== undefined) st.startedCalls = [...ds.startedCalls];
-                if (ds.taskCalls !== undefined) st.taskCalls = { ...ds.taskCalls };
-              },
-            },
-          );
-          for await (const ev of events) {
-            st.ingestedAny = true;
-            if (ev.kind === 'qa-diagnostic' && ev.code === 'checkpoint-invalid') {
-              st.qaMode = 'blocked';
-              if (st.qa) st.qa = { ...st.qa, blocked: true };
-            }
-            // capture the pre-terminal cursor+decoder+transcript length BEFORE the terminal event's
-            // row is appended, so a budget rewind replays from a point whose transcriptLen excludes it
-            if ((ev.kind === 'done' || (ev.kind === 'error' && ev.observationFailure !== true)) && st.preTerminal === undefined) {
-              st.preTerminal = { generation: st.last.generation, offset: st.last.offset, seq: st.seq, buf: st.buf, qa: st.qa !== undefined ? structuredClone(st.qa) : undefined, qaMode: st.qaMode, rows: pendingRows.length };
-            }
-            runtimes.get(s.id)?.producer?.event(ev);
-            // collect the event's transcript row exactly like the live path maps it (rowForEvent), so
-            // an observer-completed detached chat reopens with its output, not an empty transcript.
-            // Observation failures are transient read errors, not durable output — never persisted.
-            if (!(ev.kind === 'error' && ev.observationFailure === true)) {
-              const row = rowForEvent(ev);
-              if (row !== undefined) pendingRows.push(row);
-            }
-            if (ev.kind === 'approval-request') {
-              // waiting-input only if the request is actually unresolved — a replayed, already
-              // resolved request must not flip the chat back to waiting-input
-              if (persistRequest(s, { requestId: ev.requestId, kind: 'approval', turnId: ev.turnId, title: ev.title, detail: ev.detail, ...(ev.toolName !== undefined ? { toolName: ev.toolName } : {}), ...(ev.command !== undefined ? { command: ev.command } : {}), resolved: false })) setChatStatus(s, 'waiting-input');
-            } else if (ev.kind === 'selection-request') {
-              if (persistRequest(s, { requestId: ev.requestId, kind: 'selection', turnId: ev.turnId, prompt: ev.prompt, options: ev.options.map((o) => o.label), ...(ev.multi === true ? { multi: true } : {}), resolved: false })) setChatStatus(s, 'waiting-input');
-            } else if (ev.kind === 'tool-call' && ev.present !== undefined) {
-              // E202611031bd72813:S001 t8: a DETACHED chat's insrc_present is still dispatched to the
-              // presenter (each declaration opens its own presentKey panel), deduped by declarationId.
-              const decl = declarationIdOf(ev);
-              // MR4: the shared durable identity covers the follow reader's replays too
-              if (!declarationDispatched(s, decl)) {
-                markDeclarationDispatched(s, decl);
-                const declared = new Set(s.observerCheckpoint?.declaredIds ?? []);
-                declared.add(decl.id);
-                const base = s.observerCheckpoint ?? { turnId, generation: cp.generation, offset: cp.offset, selectionSeq: cp.selectionSeq };
-                s.observerCheckpoint = { ...base, declaredIds: [...declared] };
-                try {
-                  deps.store.save(s);
-                } catch { /* best-effort */ }
-                const presenter = deps.presenter;
-                if (presenter !== undefined) {
+            );
+            for await (const ev of events) {
+              st.ingestedAny = true;
+              if (ev.kind === 'qa-diagnostic' && ev.code === 'checkpoint-invalid') {
+                st.qaMode = 'blocked';
+                if (st.qa) st.qa = { ...st.qa, blocked: true };
+              }
+              // capture the pre-terminal cursor+decoder+transcript length BEFORE the terminal event's
+              // row is appended, so a budget rewind replays from a point whose transcriptLen excludes it
+              if ((ev.kind === 'done' || (ev.kind === 'error' && ev.observationFailure !== true)) && st.preTerminal === undefined) {
+                st.preTerminal = { generation: st.last.generation, offset: st.last.offset, seq: st.seq, buf: st.buf, qa: st.qa !== undefined ? structuredClone(st.qa) : undefined, qaMode: st.qaMode, rows: pendingRows.length };
+              }
+              runtimes.get(s.id)?.producer?.event(ev);
+              // collect the event's transcript row exactly like the live path maps it (rowForEvent), so
+              // an observer-completed detached chat reopens with its output, not an empty transcript.
+              // Observation failures are transient read errors, not durable output — never persisted.
+              if (!(ev.kind === 'error' && ev.observationFailure === true)) {
+                const row = rowForEvent(ev);
+                if (row !== undefined) pendingRows.push(row);
+              }
+              if (ev.kind === 'approval-request') {
+                // waiting-input only if the request is actually unresolved — a replayed, already
+                // resolved request must not flip the chat back to waiting-input
+                if (persistRequest(s, { requestId: ev.requestId, kind: 'approval', turnId: ev.turnId, title: ev.title, detail: ev.detail, ...(ev.toolName !== undefined ? { toolName: ev.toolName } : {}), ...(ev.command !== undefined ? { command: ev.command } : {}), resolved: false })) setChatStatus(s, 'waiting-input');
+              } else if (ev.kind === 'selection-request') {
+                if (persistRequest(s, { requestId: ev.requestId, kind: 'selection', turnId: ev.turnId, prompt: ev.prompt, options: ev.options.map((o) => o.label), ...(ev.multi === true ? { multi: true } : {}), resolved: false })) setChatStatus(s, 'waiting-input');
+              } else if (ev.kind === 'tool-call' && ev.present !== undefined) {
+                // E202611031bd72813:S001 t8: a DETACHED chat's insrc_present is still dispatched to the
+                // presenter (each declaration opens its own presentKey panel), deduped by declarationId.
+                const decl = declarationIdOf(ev);
+                // MR4: the shared durable identity covers the follow reader's replays too
+                if (!declarationDispatched(s, decl)) {
+                  markDeclarationDispatched(s, decl);
+                  const declared = new Set(s.observerCheckpoint?.declaredIds ?? []);
+                  declared.add(decl.id);
+                  const base = s.observerCheckpoint ?? { turnId, generation: cp.generation, offset: cp.offset, selectionSeq: cp.selectionSeq };
+                  s.observerCheckpoint = { ...base, declaredIds: [...declared] };
                   try {
-                    const shown = presenter.begin();
-                    void shown
-                      .declared(ev.present)
-                      .then((outcome) => {
-                        shown.end();
-                        if (outcome.unreadable) log.warn(`[chat] session ${s.id}: a detached insrc_present could not be read`);
-                      })
-                      .catch((err: unknown) => log.error(`chat: the review presenter failed on a detached declaration: ${err instanceof Error ? err.message : String(err)}`));
-                  } catch (err) {
-                    log.error(`chat: the review presenter failed on a detached declaration: ${err instanceof Error ? err.message : String(err)}`);
+                    deps.store.save(s);
+                  } catch { /* best-effort */ }
+                  const presenter = deps.presenter;
+                  if (presenter !== undefined) {
+                    try {
+                      const shown = presenter.begin();
+                      void shown
+                        .declared(ev.present)
+                        .then((outcome) => {
+                          shown.end();
+                          if (outcome.unreadable) log.warn(`[chat] session ${s.id}: a detached insrc_present could not be read`);
+                        })
+                        .catch((err: unknown) => log.error(`chat: the review presenter failed on a detached declaration: ${err instanceof Error ? err.message : String(err)}`));
+                    } catch (err) {
+                      log.error(`chat: the review presenter failed on a detached declaration: ${err instanceof Error ? err.message : String(err)}`);
+                    }
                   }
                 }
-              }
-            } else if (ev.kind === 'error') {
-              if (ev.observationFailure === true) {
-                st.sawObservationFailure = true;
-                // only the synthetic EOF error ('the turn ended without a result') is excusable by
-                // verified death; a real read failure / SegmentGone must block caught-up
-                if (ev.message !== 'the turn ended without a result') st.syntheticEofOnly = false;
-              }
-              else {
+              } else if (ev.kind === 'error') {
+                if (ev.observationFailure === true) {
+                  st.sawObservationFailure = true;
+                  // only the synthetic EOF error ('the turn ended without a result') is excusable by
+                  // verified death; a real read failure / SegmentGone must block caught-up
+                  if (ev.message !== 'the turn ended without a result') st.syntheticEofOnly = false;
+                }
+                else {
+                  st.sawTerminal = true;
+                }
+              } else if (ev.kind === 'done') {
                 st.sawTerminal = true;
+                // keep the provider's native session id (same rule as the live path's keepNativeSession),
+                // so the next turn can resume the detached session's CLI thread
+                if (ev.sessionId !== undefined) st.nativeSessionId = ev.sessionId;
               }
-            } else if (ev.kind === 'done') {
-              st.sawTerminal = true;
-              // keep the provider's native session id (same rule as the live path's keepNativeSession),
-              // so the next turn can resume the detached session's CLI thread
-              if (ev.sessionId !== undefined) st.nativeSessionId = ev.sessionId;
+              if (Date.now() > deadline && !ctl.signal.aborted) {
+                st.abortedByBudget = true;
+                ctl.abort();
+              }
             }
-            if (Date.now() > deadline && !ctl.signal.aborted) {
-              st.abortedByBudget = true;
-              ctl.abort();
-            }
+          } catch {
+            if (!ctl.signal.aborted) st.threw = true; // the cursor stays; recovery below re-anchors
+          } finally {
+            clearTimeout(watchdog);
           }
-        } catch {
-          if (!ctl.signal.aborted) st.threw = true; // the cursor stays; recovery below re-anchors
-        } finally {
-          clearTimeout(watchdog);
-        }
-        return { ...st, cursor };
-      };
-      let pass = await ingest({ generation: cp.generation, offset: cp.offset }, cp.selectionSeq, cp.selectionBuffer ?? '', cp.qa, cp.qaMode);
-      // SegmentGone / output-read failure recovery: re-anchor into the oldest retained generation
-      // that still holds this turn and replay from its start with a FRESH decoder. Replay is
-      // lossless, not duplicating: persisted requests dedupe by requestId on re-ingest.
-      if (pass.sawObservationFailure && !pass.abortedByBudget && !pass.threw) { // a prior terminal in the checkpoint does not block re-anchoring
-        try {
-          const oldest = await out.oldestRetainedGeneration(s.id);
-          const rc = oldest !== undefined ? await out.recoverTurn(s.id, turnId) : undefined;
-          if (rc !== undefined && (rc.generation !== pass.cursor.generation || rc.offset !== pass.cursor.offset)) {
-            // the re-anchor replays from the TURN'S START: collect rows afresh and cut at the
-            // turn-start length (never below the pass-start cut when the stamp is missing)
-            pendingRows = [];
-            replayCut = live.turnStartLen ?? replayCut;
-            pass = await ingest(rc, 0, '', undefined, pass.qa !== undefined || pass.qaMode !== undefined ? 'blocked' : undefined);
-          }
-        } catch { /* keep the failed pass */ }
-      }
-      // caught up = the iterator drained to the end of the available output without a budget abort,
-      // an observation failure, or a thrown pass
-      // caught up = drained to the end of the available output without an abort/failure — reading
-      // nothing new also counts when the checkpoint already holds an ingested terminal.
-      const pidDead0 = live.pid !== undefined && deps.isAlive !== undefined && !deps.isAlive(live.pid, live.startedAt ?? undefined);
-      // caught up = drained without abort/throw; an observation failure does not block it when the
-      // process is VERIFIED dead (the synthetic EOF error is expected then).
-      const caughtUp = (pass.ingestedAny || cp.sawTerminal === true) && !pass.abortedByBudget && !pass.threw && (!pass.sawObservationFailure || (pidDead0 && pass.syntheticEofOnly));
-      // persist the checkpoint (turn-scoped: own cursor + decoder progress). A terminal seen in a
-      // NOT-caught-up pass is not checkpointed past: the next pass re-reads from just before the
-      // terminal event, so the completion gate (caught up AND (terminal or verified death)) applies.
-      // Rewind a not-caught-up terminal to just before it — ONCE (a sustained budget exhaustion
-      // must not replay the same prefix forever; after one rewind the checkpoint advances normally).
-      const rewind = pass.sawTerminal && !caughtUp && cp.sawTerminal !== true;
-      const persistAt = rewind ? (pass.preTerminal ?? pass.last) : pass.last;
-      const persistSeq = rewind ? (pass.preTerminal?.seq ?? pass.seq) : pass.seq;
-      const persistBuf = rewind ? (pass.preTerminal?.buf ?? pass.buf) : pass.buf;
-      let persistQa = rewind && pass.preTerminal ? pass.preTerminal.qa : pass.qa;
-      const persistQaMode = pass.qaMode === 'blocked' ? 'blocked' : rewind && pass.preTerminal ? pass.preTerminal.qaMode : pass.qaMode;
-      // The lexical carry rewinds with its cursor; the already-emitted turn ledger is
-      // monotonic, like declaredIds. Keep it so replaying an EOF closing delimiter cannot
-      // publish the same nonactionable candidate a second time.
-      const emitted = pass.qa?.parser?.emitted;
-      if (rewind && persistQa && emitted && pass.qa?.parser.position.turnId === turnId) {
-        persistQa = { ...persistQa, parser: { ...persistQa.parser, emitted } };
-      }
-      if (persistQaMode === 'blocked') {
-        const at = persistQa?.parser?.position;
-        persistQa = at?.turnId === turnId && at.generation === persistAt.generation && at.offset === persistAt.offset && persistQa
-          ? { ...persistQa, blocked: true } : undefined;
-      }
-      // A rewind keeps only the rows collected up to the pre-terminal point.
-      const keptRows = rewind ? (pass.preTerminal?.rows ?? 0) : pendingRows.length;
-      let checkpointSaved = false;
-      // Re-fetch and check the liveTurn identity BEFORE persisting anything: if another window
-      // reattached or a newer turn started mid-pass, this pass must not write the checkpoint or the
-      // transcript at all — the new owner owns the record.
-      const fresh0 = deps.store.get(s.id);
-      const stillSameTurn = fresh0?.liveTurn !== undefined && fresh0.liveTurn.cursor.turnId === live.cursor.turnId && fresh0.liveTurn.cursor.generation === live.cursor.generation && fresh0.liveTurn.cursor.offset === live.cursor.offset && fresh0.liveTurn.ownerHostPid === live.ownerHostPid;
-      try {
-        if (!stillSameTurn) throw new Error('turn taken over mid-pass');
-        const fresh = fresh0 ?? s;
-        // Merge without ever mutating the cached record mid-pass: keep the fresh record's rows below
-        // the replay cut, then this pass's collected rows, then any rows another window appended
-        // during ingestion (beyond what this pass fetched at its start). Nothing is discarded.
-        const freshLog = logOver(fresh.transcript);
-        const cut = Math.min(replayCut, freshLog.totalRows);
-        const concurrentSuffix = freshLog.totalRows > baseLen ? freshLog.slice(baseLen, freshLog.totalRows) : [];
-        const merged = [...freshLog.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
-        const toSave: ChatSession = { ...fresh, transcript: merged };
-        if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
-        toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.startedCalls !== undefined ? { startedCalls: [...pass.startedCalls] } : {}), ...(pass.taskCalls !== undefined ? { taskCalls: { ...pass.taskCalls } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
-        // A replay cut marker persists and only ever moves to the EARLIEST cut: the discarded
-        // region is cumulative ([minCut, ...) is authoritative), so a later replay at a larger
-        // cut must not widen the window into previously discarded rows.
-        ...(() => {
-          const prev = fresh.observerCheckpoint?.replayFrom;
-          const next = cut < baseLen ? (prev !== undefined ? Math.min(cut, prev) : cut) : prev;
-          return next !== undefined ? { replayFrom: next } : {};
-        })() };
-        // The replay cut is explicit at the storage boundary: destination rows at/after `cut`
-        // are replaced, never resurrected by the cross-writer union; the concurrent suffix is
-        // already inside `merged` and is kept.
-        deps.store.save(toSave, { replaceFrom: cut });
-        checkpointSaved = true;
-      } catch { /* best-effort — pins are NOT released below if this failed; a takeover retries next pass */ }
-      // Terminal output is safe to checkpoint, but the writer may still own this segment.
-      let transitionSaved = false;
-      if (caughtUp && checkpointSaved && pidDead0) {
-        // A newer turn may have started while this pass was ingesting: re-check the liveTurn identity
-        // before clearing — never erase a new turn's cursor or mark it done from an old pass.
-        const now = deps.store.get(s.id);
-        const same = now?.liveTurn !== undefined && now.liveTurn.cursor.turnId === live.cursor.turnId && now.liveTurn.cursor.generation === live.cursor.generation && now.liveTurn.cursor.offset === live.cursor.offset && now.liveTurn.ownerHostPid === live.ownerHostPid;
-        if (same) {
+          return { ...st, cursor };
+        };
+        let pass = await ingest({ generation: cp.generation, offset: cp.offset }, cp.selectionSeq, cp.selectionBuffer ?? '', cp.qa, cp.qaMode);
+        // SegmentGone / output-read failure recovery: re-anchor into the oldest retained generation
+        // that still holds this turn and replay from its start with a FRESH decoder. Replay is
+        // lossless, not duplicating: persisted requests dedupe by requestId on re-ingest.
+        if (pass.sawObservationFailure && !pass.abortedByBudget && !pass.threw) { // a prior terminal in the checkpoint does not block re-anchoring
           try {
-            // ONE atomic write clears liveTurn AND sets the final status, on a COPY: the store's
-            // get() returns its cached (mutable) record, so mutating it before save would leave the
-            // cache showing no liveTurn even when the write fails — and every later pass skips such
-            // a session, permanently unreconciled. Mutating only the copy means a failed save leaves
-            // both the cache and the disk untouched, so the next pass retries the whole transition.
-            const { liveTurn: _cleared, ...rest } = now!;
-            const next: ChatSession = {
-              ...rest,
-              status: (now!.pendingRequests ?? []).some((r) => !r.resolved) ? 'waiting-input' : 'done',
-              lastActivityAt: Math.max(now!.lastActivityAt ?? 0, Date.now()),
-            };
-            if (next.progress?.turnId === turnId) setTurnProgress(next, undefined);
-            deps.store.save(next);
-            transitionSaved = true;
-          } catch { /* best-effort: the next pass retries the whole transition */ }
-          if (transitionSaved) postActive();
+            const oldest = await out.oldestRetainedGeneration(s.id);
+            const rc = oldest !== undefined ? await out.recoverTurn(s.id, turnId) : undefined;
+            if (rc !== undefined && (rc.generation !== pass.cursor.generation || rc.offset !== pass.cursor.offset)) {
+              // the re-anchor replays from the TURN'S START: collect rows afresh and cut at the
+              // turn-start length (never below the pass-start cut when the stamp is missing)
+              pendingRows = [];
+              replayCut = live.turnStartLen ?? replayCut;
+              pass = await ingest(rc, 0, '', undefined, pass.qa !== undefined || pass.qaMode !== undefined ? 'blocked' : undefined);
+            }
+          } catch { /* keep the failed pass */ }
         }
-      }
-      if (transitionSaved) {
-        out.unregisterCursor({ sessionId: s.id, ...live.cursor }, readerId);
-        for (const [key, cur] of [...heldPins]) {
-          if (key.startsWith(`${s.id}:`)) {
-            heldPins.delete(key);
-            out.unregisterCursor(cur, readerId);
+        // caught up = the iterator drained to the end of the available output without a budget abort,
+        // an observation failure, or a thrown pass
+        // caught up = drained to the end of the available output without an abort/failure — reading
+        // nothing new also counts when the checkpoint already holds an ingested terminal.
+        const pidDead0 = live.pid !== undefined && deps.isAlive !== undefined && !deps.isAlive(live.pid, live.startedAt ?? undefined);
+        // caught up = drained without abort/throw; an observation failure does not block it when the
+        // process is VERIFIED dead (the synthetic EOF error is expected then).
+        const caughtUp = (pass.ingestedAny || cp.sawTerminal === true) && !pass.abortedByBudget && !pass.threw && (!pass.sawObservationFailure || (pidDead0 && pass.syntheticEofOnly));
+        // persist the checkpoint (turn-scoped: own cursor + decoder progress). A terminal seen in a
+        // NOT-caught-up pass is not checkpointed past: the next pass re-reads from just before the
+        // terminal event, so the completion gate (caught up AND (terminal or verified death)) applies.
+        // Rewind a not-caught-up terminal to just before it — ONCE (a sustained budget exhaustion
+        // must not replay the same prefix forever; after one rewind the checkpoint advances normally).
+        const rewind = pass.sawTerminal && !caughtUp && cp.sawTerminal !== true;
+        const persistAt = rewind ? (pass.preTerminal ?? pass.last) : pass.last;
+        const persistSeq = rewind ? (pass.preTerminal?.seq ?? pass.seq) : pass.seq;
+        const persistBuf = rewind ? (pass.preTerminal?.buf ?? pass.buf) : pass.buf;
+        let persistQa = rewind && pass.preTerminal ? pass.preTerminal.qa : pass.qa;
+        const persistQaMode = pass.qaMode === 'blocked' ? 'blocked' : rewind && pass.preTerminal ? pass.preTerminal.qaMode : pass.qaMode;
+        // The lexical carry rewinds with its cursor; the already-emitted turn ledger is
+        // monotonic, like declaredIds. Keep it so replaying an EOF closing delimiter cannot
+        // publish the same nonactionable candidate a second time.
+        const emitted = pass.qa?.parser?.emitted;
+        if (rewind && persistQa && emitted && pass.qa?.parser.position.turnId === turnId) {
+          persistQa = { ...persistQa, parser: { ...persistQa.parser, emitted } };
+        }
+        if (persistQaMode === 'blocked') {
+          const at = persistQa?.parser?.position;
+          persistQa = at?.turnId === turnId && at.generation === persistAt.generation && at.offset === persistAt.offset && persistQa
+            ? { ...persistQa, blocked: true } : undefined;
+        }
+        // A rewind keeps only the rows collected up to the pre-terminal point.
+        const keptRows = rewind ? (pass.preTerminal?.rows ?? 0) : pendingRows.length;
+        let checkpointSaved = false;
+        // Re-fetch and check the liveTurn identity BEFORE persisting anything: if another window
+        // reattached or a newer turn started mid-pass, this pass must not write the checkpoint or the
+        // transcript at all — the new owner owns the record.
+        const fresh0 = deps.store.get(s.id);
+        const stillSameTurn = fresh0?.liveTurn !== undefined && fresh0.liveTurn.cursor.turnId === live.cursor.turnId && fresh0.liveTurn.cursor.generation === live.cursor.generation && fresh0.liveTurn.cursor.offset === live.cursor.offset && fresh0.liveTurn.ownerHostPid === live.ownerHostPid;
+        try {
+          if (!stillSameTurn) throw new Error('turn taken over mid-pass');
+          const fresh = fresh0 ?? s;
+          // Merge without ever mutating the cached record mid-pass: keep the fresh record's rows below
+          // the replay cut, then this pass's collected rows, then any rows another window appended
+          // during ingestion (beyond what this pass fetched at its start). Nothing is discarded.
+          const freshLog = logOver(fresh.transcript);
+          const cut = Math.min(replayCut, freshLog.totalRows);
+          const concurrentSuffix = freshLog.totalRows > baseLen ? freshLog.slice(baseLen, freshLog.totalRows) : [];
+          const merged = [...freshLog.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
+          const toSave: ChatSession = { ...fresh, transcript: merged };
+          if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
+          toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.startedCalls !== undefined ? { startedCalls: [...pass.startedCalls] } : {}), ...(pass.taskCalls !== undefined ? { taskCalls: { ...pass.taskCalls } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
+          // A replay cut marker persists and only ever moves to the EARLIEST cut: the discarded
+          // region is cumulative ([minCut, ...) is authoritative), so a later replay at a larger
+          // cut must not widen the window into previously discarded rows.
+          ...(() => {
+            const prev = fresh.observerCheckpoint?.replayFrom;
+            const next = cut < baseLen ? (prev !== undefined ? Math.min(cut, prev) : cut) : prev;
+            return next !== undefined ? { replayFrom: next } : {};
+          })() };
+          // The replay cut is explicit at the storage boundary: destination rows at/after `cut`
+          // are replaced, never resurrected by the cross-writer union; the concurrent suffix is
+          // already inside `merged` and is kept.
+          deps.store.save(toSave, { replaceFrom: cut });
+          checkpointSaved = true;
+        } catch { /* best-effort — pins are NOT released below if this failed; a takeover retries next pass */ }
+        // Terminal output is safe to checkpoint, but the writer may still own this segment.
+        let transitionSaved = false;
+        if (caughtUp && checkpointSaved && pidDead0) {
+          // A newer turn may have started while this pass was ingesting: re-check the liveTurn identity
+          // before clearing — never erase a new turn's cursor or mark it done from an old pass.
+          const now = deps.store.get(s.id);
+          const same = now?.liveTurn !== undefined && now.liveTurn.cursor.turnId === live.cursor.turnId && now.liveTurn.cursor.generation === live.cursor.generation && now.liveTurn.cursor.offset === live.cursor.offset && now.liveTurn.ownerHostPid === live.ownerHostPid;
+          if (same) {
+            try {
+              // ONE atomic write clears liveTurn AND sets the final status, on a COPY: the store's
+              // get() returns its cached (mutable) record, so mutating it before save would leave the
+              // cache showing no liveTurn even when the write fails — and every later pass skips such
+              // a session, permanently unreconciled. Mutating only the copy means a failed save leaves
+              // both the cache and the disk untouched, so the next pass retries the whole transition.
+              const { liveTurn: _cleared, ...rest } = now!;
+              const next: ChatSession = {
+                ...rest,
+                status: (now!.pendingRequests ?? []).some((r) => !r.resolved) ? 'waiting-input' : 'done',
+                lastActivityAt: Math.max(now!.lastActivityAt ?? 0, Date.now()),
+              };
+              if (next.progress?.turnId === turnId) setTurnProgress(next, undefined);
+              deps.store.save(next);
+              transitionSaved = true;
+            } catch { /* best-effort: the next pass retries the whole transition */ }
+            if (transitionSaved) postActive();
           }
         }
+        if (transitionSaved) {
+          out.unregisterCursor({ sessionId: s.id, ...live.cursor }, readerId);
+          for (const [key, cur] of [...heldPins]) {
+            if (key.startsWith(`${s.id}:`)) {
+              heldPins.delete(key);
+              out.unregisterCursor(cur, readerId);
+            }
+          }
+        }
+      } finally {
+        release();
       }
     }
   };
@@ -1302,7 +1400,69 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // Story E20261012ddc4ede1:S001: every session-restored goes through here. Only the latest window
   // of the transcript is sent (never the whole history), with the absolute index of its first row
   // and the transcript's total row count; the webview asks for older pages with 'load-older'.
+  /** The chat this window holds because it shows it, and why the shown chat is read-only here. */
+  let shownLock: string | undefined;
+  let readOnly: string | undefined;
+  /** Gives up the chat shown before and takes `id`; false when `id` is read-only here. */
+  const takeShown = (id: string): boolean => {
+    const locks = deps.chatLocks;
+    if (locks === undefined) return true;
+    if (shownLock !== undefined && shownLock !== id) { locks.drop(shownLock, 'shown'); shownLock = undefined; }
+    if (locks.hold(id, 'shown')) { shownLock = id; readOnly = undefined; return true; }
+    shownLock = undefined;
+    readOnly = locks.heldElsewhere(id) ? OPEN_ELSEWHERE_NOTICE : UNLOCKABLE_NOTICE;
+    return false;
+  };
+  /** The tab is gone: nothing is shown, so nothing is held for being shown. */
+  const dropShown = (): void => {
+    stopViewing();
+    if (shownLock !== undefined) deps.chatLocks?.drop(shownLock, 'shown');
+    shownLock = undefined;
+    readOnly = undefined;
+  };
+  /** A webview message that would change the read-only chat: refused, and typed text is handed back. */
+  // A read-only chat is re-read on a short timer: the holder's new rows appear, and the chat becomes
+  // writable once its lock can be taken (only one of several viewers can take it).
+  let viewerTimer: ReturnType<typeof setInterval> | undefined;
+  let viewed = '';
+  /** What a viewer compares to see whether the holder wrote: the row count, the last row and the status. */
+  const viewOf = (s: ChatSession): string => {
+    const rows = logOver(s.transcript);
+    return JSON.stringify([rows.totalRows, rows.totalRows > 0 ? rows.row(rows.totalRows - 1) : null, s.status, s.title]);
+  };
+  const stopViewing = (): void => {
+    if (viewerTimer === undefined) return;
+    clearInterval(viewerTimer);
+    viewerTimer = undefined;
+  };
+  const viewTick = (): void => {
+    if (disposed || session === undefined || readOnly === undefined) return stopViewing();
+    try {
+      const stored = deps.store.get(session.id);
+      if (stored === undefined || (deps.chatLocks?.heldElsewhere(session.id) && viewOf(stored) === viewed)) return;
+      showSession(stored); // re-reads it, and takes it when it is free
+    } catch (err) {
+      log.warn(`[chat] could not refresh read-only chat ${session.id}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+  /** Starts or stops the timer to match the chat just shown. */
+  const watchShown = (s: ChatSession): void => {
+    if (readOnly === undefined) return stopViewing();
+    viewed = viewOf(s);
+    if (viewerTimer !== undefined) return;
+    viewerTimer = setInterval(viewTick, deps.viewerTimerMs ?? 2_000);
+    viewerTimer.unref?.();
+  };
+  const refuseReadOnly = (msg: WebviewToHost): void => {
+    log.warn(`[chat] ${msg.type} refused: chat ${session?.id ?? '?'} is read-only here`);
+    if (msg.type === 'submit-turn' && typeof msg.text === 'string') post({ type: 'insert-into-input', text: msg.text });
+  };
+
   const postRestored = (s: ChatSession): void => {
+    if (!disposed && channel !== undefined) {
+      takeShown(s.id); // before anything is written for it
+      watchShown(s);
+    }
     reconcileSessionConfig(s);
     // Story c760757cc9077508/s1: echo the run config BEFORE the transcript — the webview's
     // assistant who-labels compose from it at render time, so the restore must not render
@@ -1315,8 +1475,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
-    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
-    if (deps.qaMemoryBinding) {
+    post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
+    if (deps.qaMemoryBinding && mayExecuteImported(s.id)) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
         if(binding && binding.initialRecord.identity.sessionId===s.id) {
@@ -1327,7 +1487,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         }
       } catch { log.warn('[chat] QA memory binding refused'); }
     }
-    if (deps.qaRepoKey && !deps.qaMemoryBinding && needsQaRestore(s)) {
+    if (deps.qaRepoKey && !deps.qaMemoryBinding && mayExecuteImported(s.id) && needsQaRestore(s)) {
       const generation=viewGeneration, scope={repoKey:deps.qaRepoKey,sessionId:s.id};
       const current=()=>!disposed&&channel!==undefined&&session===s&&viewGeneration===generation;
       qaRestoring=(async()=>{
@@ -1636,6 +1796,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // re-register them with the adapter when their turn is (being) followed — so a decision answers
   // the same request, and a dead stdin falls back to a follow-up run (relayDecision).
   const restorePendingRequests = (s: ChatSession): void => {
+    if (!mayRestoreImported(s.id)) return;
     const rt = runtimeOf(s);
     rt.shownApproval = undefined;
     if (rt.restored) {
@@ -2102,6 +2263,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
 
   const relayDecision = (requestId: string, decision: 'approve' | 'deny', originTurnId?: string, s = session): void => {
+    if (s && !mayRestoreImported(s.id)) return;
     if (s === undefined) return;
     const rt = runtimeOf(s);
     const live = rt.turns.live;
@@ -2316,7 +2478,32 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
   };
 
+  /** The saved turns whose processes are being watched, keyed by chat and pid. */
+  const watchedTurns = new Set<string>();
+  /**
+   * A turn saved by an earlier view of this chat keeps it held until its process has exited. The panel
+   * watches the process itself: following it can stop (detach, unreadable output) while it still runs.
+   */
+  const holdWhileRunning = (s: ChatSession): void => {
+    const alive = deps.isAlive, pid = s.liveTurn?.pid, startedAt = s.liveTurn?.startedAt ?? undefined;
+    if (deps.chatLocks === undefined || alive === undefined || pid === undefined) return;
+    const key = `${s.id}:${pid}`;
+    if (watchedTurns.has(key) || !alive(pid, startedAt)) return;
+    const done = holdRunning(s.id);
+    if (done === undefined) return;
+    watchedTurns.add(key);
+    const timer = setInterval(() => {
+      if (alive(pid, startedAt)) return;
+      clearInterval(timer);
+      watchedTurns.delete(key);
+      done();
+    }, TURN_EXIT_POLL_MS);
+    timer.unref?.();
+  };
+
   const followLiveTurn = (s: ChatSession): void => {
+    if (!mayRestoreImported(s.id)) return;
+    holdWhileRunning(s);
     const rt = runtimeOf(s);
     // ISSUE-6a811b8a: the turns this follow raised approval requests for, so its end ends their batch
     // even when the output ends without a terminal event.
@@ -2398,6 +2585,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // A DRAFT session (in-memory, not persisted): opening the chat does not save an empty session
     // to history; it enters the store only on the first turn (runTurn's save).
     if (session === undefined) session = deps.store.draft(available[0]!);
+    // A reload may take a read-only chat over, and its holder may have written it since this window read it.
+    else if (readOnly !== undefined) { const stored = deps.store.get(session.id); if (stored !== undefined) { reread(stored); session = runtimeOf(stored).session; } }
     markOnScreen(session);
     permissionMode = modeOf(session); // S001 (bugfix): adopt the active session's persisted mode
     postRestored(session);
@@ -2405,6 +2594,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // ISSUE-6a811b8a: session-restored cleared the webview, including the shown approval card;
     // post the queue head again (once) with its position so the queue can still be answered.
     runtimeOf(session).shownApproval = undefined;
+    if (readOnly !== undefined) { postHistory(); return; } // the holder's requests and running turn are its own
     restorePendingRequests(session); // t6: a reloaded webview re-enters the session's unresolved persisted requests
     showApprovalHead();
     postHistory();
@@ -2544,6 +2734,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `.insrc-term__marker--done{color:var(--muted);}.insrc-term__marker--done::before{color:var(--accent)!important;margin-right:.55em;}` +
       `.insrc-term__marker--error{color:var(--red);}.insrc-term__marker--error::before{color:var(--red)!important;margin-right:.55em;}` +
       // Bottom-pinned input bar (mock .inputbar): a full-width band with a top border + inset ground.
+      `.ro-note{padding:6px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--warn);font-size:11.5px;flex:0 0 auto;}` +
+      `.ro-note[hidden]{display:none;}` +
+      `[inert],button:disabled,select:disabled,textarea:disabled,input:disabled{opacity:.5;cursor:default;}` +
       `.inputbar{display:flex;gap:9px;align-items:flex-end;padding:11px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);flex:0 0 auto;}` +
       // S002 (ux-polish): the leading '>' prompt IS the clickable send/stop control — ❯ (terminal-green
       // shell prompt) at rest, ■ (red) while a turn runs. The separate trailing send button is retired,
@@ -2949,7 +3142,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S001 sc1: the render registry, single-sourced with render-registry.ts, embedded in THIS one nonce'd script.
       // line() is pre-registered as the 'fallback' renderer; t4/S003/S004 register the concrete row renderers.
       `const reg=(${renderRegistryWebviewSource({qa:qaEnabled})})(document,line);` +
-      `pager.attach(reg);` +
+      `pager.attach(reg);var prependRows=pager.prepend;pager.prepend=function(m){prependRows.call(pager,m);lockRows();};` +
       (qaEnabled ? `window.addEventListener('message',function(e){var m=e.data&&e.data.v===1&&e.data.payload;if(!m)return;if(['qa-recovery-state','qa-source-recovery-state','qa-transfer-state','qa-transfer-operations','qa-preserve-text-state'].indexOf(m.type)>=0&&m.target&&m.target.sessionId===cur&&m.target.viewGeneration===viewGen)reg.qaRecoveryMessage(m,function(a){vs.postMessage({v:1,payload:a});});if(m.type==='qa-history-notice'&&m.sessionId===cur&&m.viewGeneration===viewGen)reg.qaNotice(m.text);var q=m.type==='qa-state'?m.projection&&m.projection.target:m.type==='qa-ack'?m.target:null;if(q&&q.sessionId===cur&&q.viewGeneration===viewGen)reg.qaMessage(m,function(a){vs.postMessage({v:1,payload:a});});});` : '') +
       // S004 ac2: the approval card's approve/deny buttons post a permission-decision the host
       // relays to the live turn's CLI (adapter.decide). Wired once via the sc1 decision sink.
@@ -3070,6 +3263,27 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // stays readonly.)
       `const sendBtn=document.getElementById('insrc-prompt');` +
       `function setRunning(r){running=r;if(sendBtn){sendBtn.textContent=r?'\\u25a0':'\\u276f';sendBtn.className=r?'stop':'';sendBtn.setAttribute('aria-label',r?'stop':'send');}${queueOn ? `var ib=document.getElementById('insrc-input');if(ib)ib.placeholder=r?${JSON.stringify(QUEUE_PLACEHOLDER)}:${JSON.stringify(IDLE_PLACEHOLDER)};` : ''}}` +
+      // ISSUE-f90ce6f9ae6ea9c2: a read-only chat. Scrolling, links, attachments, diffs and new chat stay usable;
+      // the host refuses a changing message whatever the page shows.
+      `var readOnly=false;` +
+      `function setReadOnly(reason){readOnly=!!reason;var el=function(id){return document.getElementById(id);};` +
+      `var note=el('insrc-readonly');if(note){note.textContent=reason||'';note.hidden=!readOnly;}` +
+      `['input','mode','runbtn','effortbtn','attach'].forEach(function(n){var c=el('insrc-'+n);if(c)c.disabled=readOnly;});` +
+      `['inputbar','outbox','attachments','runpop','effortpop'].forEach(function(n){var c=el('insrc-'+n);if(c)c.inert=readOnly;});` +
+      // A model or effort popup opened before the chat became read-only is closed as well as locked.
+      `if(readOnly)closePops();` +
+      `lockRows();}` +
+      // Rows are redrawn by every restore, so a writable chat has nothing to unlock here. Agent cards are
+      // locked whole (some options are not form controls). In a question panel the answering and recovery
+      // actions are made inert, which a repaint of the panel (a tab click) does not undo as it would
+      // `disabled`; its tabs and the retained recovery text stay usable.
+      `function lockRows(){if(!readOnly)return;var term=document.getElementById('insrc-term');if(!term)return;` +
+      `var each=function(root,tag,fn){Array.prototype.forEach.call(root.querySelectorAll(tag),fn);};` +
+      `['div','section'].forEach(function(tag){each(term,tag,function(box){var cls=' '+box.className+' ';` +
+      `if(/ (insrc-approval|insrc-select) /.test(cls)){box.inert=true;return;}` +
+      `if(!/ (insrc-qa|insrc-qa-recovery) /.test(cls))return;` +
+      `['button','input','select','textarea'].forEach(function(t){each(box,t,function(c){` +
+      `if(c.readOnly||c.getAttribute('role')==='tab'||/recovery text/i.test(c.getAttribute('aria-label')||''))return;c.inert=true;});});});});}` +
       // S002 ac3/lc1: the single live-only progress widget. setProgress shows + updates the ONE
       // #insrc-progress label (gated on running by the caller); setIdle puts it in its idle state (it is never hidden). It is never
       // written to the transcript (the host status-skip stays as-is, k4).
@@ -3185,6 +3399,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       (qaEnabled ? `reg.qaRestoreSource({repoKey:${JSON.stringify(deps.qaRepoKey??'').replace(/</g,'\\u003c')},sessionId:cur,viewGeneration:viewGen},function(a){vs.postMessage({v:1,payload:a});});` : '') +
       // S001 (bugfix): reflect the session's persisted mode in the mode control (follows the session).
       `if(m.mode&&pm){pmode=m.mode;pm.value=m.mode;updatePermSeg();}` +
+      `setReadOnly(m.readOnly);` +
       `}` +
       // S005: history-list (re)populates the dropdown; labels via textContent (no innerHTML); keep active selected.
       // S001 (74bc0120): the active session appearing in the PERSISTED history is itself proof of
@@ -3252,6 +3467,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // reload (show-after-hide / restore, since the panel has no retainContextWhenHidden), so the
       // host re-sends theme + active session + history and the dropdown/transcript are always
       // repopulated instead of being lost to a post-after-setHtml race.
+      // Last listener: a message may draw a card or a question panel after the restore.
+      `window.addEventListener('message',function(){lockRows();});` +
       `vs.postMessage({v:1,payload:{type:'ready',targetedActions:true}});`;
     return shellHtml(
       '',
@@ -3294,7 +3511,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         : // 2385b826b93bfd27/s1: the queued list is a details/summary panel INSIDE the outbox band,
         // which sits above the .inputbar — the queued view appears above the chat input.
 `<div id="insrc-outbox" class="outbox" hidden><div id="insrc-obsum" class="outbox__sum" hidden></div><details id="insrc-obpanel" class="outbox__panel" hidden><summary id="insrc-obpanel-sum"></summary><div id="insrc-oblist" class="outbox__list"></div></details><div id="insrc-obnote" class="outbox__note" role="status" hidden></div></div>`) +
-      `<div class="inputbar">` +
+      // ISSUE-f90ce6f9ae6ea9c2: why the shown chat cannot be changed here (hidden while it can).
+      `<div id="insrc-readonly" class="ro-note" role="status" hidden></div>` +
+      `<div class="inputbar" id="insrc-inputbar">` +
       // S002 (ux-polish): the leading '>' prompt IS the send/stop control (glyph + class set by
       // setRunning: ❯ green Send / ■ red Stop). role=button + tabindex make the span a keyboard-
       // reachable control; the separate trailing send button is retired (one send affordance).
@@ -3370,8 +3589,17 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // then on the lifecycle says a turn is in progress), so no waiting pane message is run between.
     const owner = opts?.session ?? session;
     if (owner === undefined) return;
+    if (!mayExecuteImported(owner.id)) { postInfo(`import-held-${owner.id}`, 'Imported work remains held. Use migration recovery or an independent fresh chat.'); return; }
     const rt = runtimeOf(owner);
     const pendingTurnId = `pending-${++nextPendingTurn}`;
+    // Nothing is written for a chat this window cannot hold.
+    const release = holdRunning(owner.id);
+    if (release === undefined) {
+      if (rt.queued !== undefined) rt.queued.error = OPEN_ELSEWHERE_NOTICE;
+      post({ type: 'turn-event', event: { kind: 'error', turnId: pendingTurnId, message: `"${owner.title}" was not run. ${OPEN_ELSEWHERE_NOTICE}` }, info: true });
+      settleQueued(rt);
+      return;
+    }
     rt.pendingTurnId = pendingTurnId;
     postRunning(rt);
     rt.startingTurns += 1;
@@ -3384,6 +3612,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     try {
       await startTurn(text, allowedTools, { ...opts, session: rt.session }, started, pendingTurnId);
     } finally {
+      release();
       started();
       if (rt.pendingTurnId === pendingTurnId) {
         rt.pendingTurnId = undefined;
@@ -3404,6 +3633,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const files = opts?.attachments ?? [];
     const s = opts?.session ?? session; // t6: a follow-up fallback may target a non-selected chat
     if ((typed === '' && files.length === 0) || s === undefined) return; // empty submit is a no-op
+    if (!mayExecuteImported(s.id)) return;
     const rt = runtimeOf(s);
     const source = rt.queued?.producer?.intent;
     if (!source && !runCatalogReady && (s.model || s.effort)) {
@@ -3459,7 +3689,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // a continuation started while other requests remain unresolved stays waiting-input
     setChatStatus(s, unresolvedRequests(rt) ? 'waiting-input' : 'working');
 
-    const grant = allowedTools && allowedTools.length > 0 ? { allowedTools } : {};
+    const reuseImportedContext = mayRestoreImported(s.id);
+    const grant = reuseImportedContext && allowedTools && allowedTools.length > 0 ? { allowedTools } : {};
     // The session's attachments directory is readable on this turn and on every later one (a grant
     // re-run and a selection continuation too), so the assistant can read a file again.
     const readable =
@@ -3482,13 +3713,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       }
     }
     if (source && source.provider !== s.provider) throw Error('Q&A producer provider changed before native launch');
-    const sourceResume = q?.spawned ? s.nativeSessionId : source?.resumeSessionId;
-    const req = source ? { provider: source.provider, prompt, cwd: source.cwd, permissionMode: source.permissionMode, ...source.runConfig, ...grant, ...readable,
+    const sourceResume = reuseImportedContext ? (q?.spawned ? s.nativeSessionId : source?.resumeSessionId) : undefined;
+    const req = source ? { provider: source.provider, prompt, cwd: source.cwd, permissionMode: reuseImportedContext ? source.permissionMode : 'manual' as const, ...source.runConfig, ...grant, ...readable,
       ...(sourceResume ? { resume: { provider: source.provider, nativeSessionId: sourceResume } } : {}),
       ...(!q?.spawned ? { qa: { version: 1 as const, originTurnId: q!.producer!.originTurnId, ...('kind' in q!.message ? { stdin: true as const } : {}) } } : q && 'kind' in q.message ? { qa: { version: 1 as const, stdin: true as const } } : {}) }
-      : s.nativeSessionId !== undefined
+      : reuseImportedContext && s.nativeSessionId !== undefined
       ? { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable, resume: { provider: s.provider, nativeSessionId: s.nativeSessionId } }
-      : { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: modeOf(s), ...runCfg, ...grant, ...readable };
+      : { provider: s.provider, prompt, cwd: deps.cwd(), permissionMode: reuseImportedContext ? modeOf(s) : 'manual' as const, ...runCfg, ...grant, ...readable };
 
     // Story E20261013b2e8109f:S001: this turn's diff state, opened in beforeRun.
     let dt: DiffTurn | undefined;
@@ -3498,7 +3729,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const sink: TurnSink = {
       ...(q?.producer ? { waitOnly: true } : {}),
       // MR3: checked by the lifecycle immediately before the CLI spawns; false ends the turn without spawning
-      ...((opts?.shouldSpawn || q?.producer) ? { shouldSpawn: (turnId?: string) => (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
+      ...((opts?.shouldSpawn || q?.producer || deps.importAdmission) ? { shouldSpawn: (turnId?: string) => mayExecuteImported(s.id) && (opts?.shouldSpawn?.() ?? true) && (q?.producer?.shouldSpawn(turnId) ?? true) } : {}),
       onSpawn: (cli) => {
         spawned = true;
         void cli.exited.then(releaseWriter);
@@ -3787,6 +4018,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
     const msg = env.payload as WebviewToHost;
     const rt = selected();
+    if (readOnly !== undefined && !READ_ONLY_MESSAGES.has(msg.type)) { refuseReadOnly(msg); return; }
+    if (session && IMPORTED_CONTEXT_ACTIONS.has(msg.type) && !mayRestoreImported(session.id)) { postInfo(`import-context-${session.id}`, 'This conversation needs migration recovery before it can be controlled.'); return; }
     switch (msg.type) {
       case 'qa-transfer-query': {
         const action = parseQaTransferQuery(msg);
@@ -3853,6 +4086,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       }
       case 'qa-draft':
       case 'qa-resolve': {
+        if (msg.type === 'qa-resolve' && session && !mayExecuteImported(session.id)) return;
         const action=parseQaEnvelope(message);
         if(action)void qaController?.handle(action);
         else {
@@ -4316,6 +4550,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /** Shows a stored chat in the panel, as opening it from the history does. */
   const showSession = (candidate: ChatSession): void => {
     if (candidate.recoveryOrigin && (candidate.recoveryOrigin.repoKey !== deps.qaRepoKey || !worker?.canShowRecovery?.(candidate.id, candidate.recoveryOrigin))) return;
+    // A chat that was not on screen may have been written by another window since this one last ran it.
+    if (deps.chatLocks !== undefined && (candidate.id !== session?.id || readOnly !== undefined)) reread(candidate);
     const s = runtimeOf(candidate).session;
     // The chat leaving the screen keeps only its current buffer; the rest is read from its file when it is shown again.
     if (session !== undefined && session !== s) releaseRows(session.transcript);
@@ -4323,10 +4559,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     markOnScreen(s);
     permissionMode = modeOf(s);
     postRestored(s);
-    restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview
+    if (readOnly === undefined) restorePendingRequests(s); // t6: after postRestored — session-restored clears the webview
     postPending(s.id);
     postHistory();
-    followLiveTurn(s);
+    if (readOnly === undefined) followLiveTurn(s);
   };
 
   /** True while the chat tab is hidden: its chat keeps only its current buffer, whatever is refreshed or selected. */
@@ -4349,10 +4585,17 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (session === rt.session) postRestored(rt.session);
   };
   const queueRunner: QueuedTurnRunner = {
-    initializeQaRestart: permit => initializeQaRestart(deps.providers, permit),
+    initializeQaRestart: permit => {
+      const grant = readQaRestartPermit(permit);
+      if (!grant || !mayExecuteImported(grant.sessionId)) return Promise.reject(Error('Imported execution is held'));
+      return initializeQaRestart(deps.providers, permit);
+    },
     qaCanonicalChanged: refreshQaSession,
     qaProducerFinished(sessionId, turnId) { const rt = runtimes.get(sessionId); if (rt?.producer?.originTurnId === turnId) rt.producer = undefined; },
     runQa(packet, hooks) {
+      const candidate = readQaDispatchGrant(packet);
+      if (!candidate?.current()) return Promise.resolve({ kind: 'failed', error: 'Q&A outcome has no current native dispatch grant', acted: true });
+      if (!mayExecuteImported(candidate.data.token.sessionId)) return Promise.resolve({ kind: 'failed', error: 'Imported execution is held', acted: false });
       const grant = takeQaDispatchGrant(packet);
       if (!grant?.current()) return Promise.resolve({ kind: 'failed', error: 'Q&A outcome has no current native dispatch grant', acted: true });
       const { data } = grant, { binding, token, item, record } = data;
@@ -4364,6 +4607,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         void (async () => {
           if (channel === undefined) hostOpen(); await whenReady();
           if (!grant.current()) return resolve({ kind: 'stopped', reason: 'Q&A execution ownership changed' });
+          if (deps.chatLocks?.heldElsewhere(token.sessionId)) return resolve({ kind: 'failed', error: OPEN_ELSEWHERE_NOTICE, acted: false });
+          rereadUnshown(token.sessionId);
           const saved = runtimes.get(token.sessionId)?.session ?? deps.store.get(token.sessionId);
           if (!saved) return resolve({ kind: 'failed', error: 'The Q&A chat is unavailable', acted: true });
           rt = runtimeOf(saved);
@@ -4393,6 +4638,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       refreshQaSession(message.sessionId);
     },
     recoverCli(lease) {
+      if (!mayRestoreImported(lease.sessionId)) return undefined;
       const live = deps.store.get(lease.sessionId)?.liveTurn;
       if (live?.pid === undefined || (live.ownerHostPid !== 0 && live.ownerHostPid !== lease.pid)) return undefined;
       return { pid: live.pid, startedAt: live.startedAt ?? undefined };
@@ -4402,6 +4648,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       postInfo(`queue-giveup-${message.turnId}`, text); // live only: it is about the queue, not the conversation
     },
     run(message, onSpawn, onWaiting, producer) {
+      if (!mayExecuteImported(message.sessionId)) return Promise.resolve({ kind: 'failed', error: 'Imported execution is held', acted: false });
       return new Promise<TurnOutcome>((resolve) => {
         let rt: SessionRuntime | undefined;
         void (async (): Promise<void> => {
@@ -4409,6 +4656,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
             const openedForQueue = channel === undefined;
             if (openedForQueue) hostOpen();
             await whenReady();
+            rereadUnshown(message.sessionId);
             const s = runtimes.get(message.sessionId)?.session ?? deps.store.get(message.sessionId);
             if (s === undefined) return resolve({ kind: 'failed', error: 'the chat no longer exists', acted: false });
             rt = runtimeOf(s);
@@ -4416,6 +4664,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
               showSession(s);
               postInfo(`queue-note-${message.turnId}`, `Running your queued message in "${s.title}".`);
             }
+            if (deps.chatLocks?.heldElsewhere(s.id)) return resolve({ kind: 'failed', error: OPEN_ELSEWHERE_NOTICE, acted: false });
             if (rt.queued !== undefined) return resolve({ kind: 'failed', error: 'this chat already owns a queue run', acted: false });
             rt.producer = producer;
             rt.queued = { message, session: s, onSpawn, onWaiting, producer, waiting: undefined, turns: 0, spawned: false, lastCli: undefined, terminal: undefined, error: undefined, acted: false, stopped: false, viewLost: false, waitTimer: undefined, resolve };
@@ -4442,6 +4691,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   // Epic E20261014613abdb3 Story S001: this window's queue worker, when the queue is available.
   const worker = deps.queue?.(queueRunner);
+  nativeQueueAvailable = worker !== undefined;
   qaRecoveryPort = worker?.bindQaRecovery?.(identity => {
     if (disposed || !channel || session?.id !== identity.sessionId || identity.repoKey !== deps.qaRepoKey) return undefined;
     for (const view of qaRecoveryViews.values()) if (sameQaTarget(view.target, { ...identity, viewGeneration })) return view.target;
@@ -4449,6 +4699,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   });
   // Story S002: the outbox follows every change to the queue, in this window or another.
   worker?.onChange((rows) => {
+    // The chats of this window's live messages are held, and only those; a reload takes them again here.
+    const mine = new Set(rows.filter((r) => r.windowKey === (worker.windowKey ?? r.windowKey) &&
+      (r.state === 'queued' || r.state === 'processing' || r.state === 'retrying')).map((r) => r.sessionId));
+    for (const id of mine) if (!queuedHolds.has(id)) holdQueued(id);
+    for (const id of [...queuedHolds]) if (!mine.has(id)) dropQueued(id);
     outboxRows = rows;
     postOutbox();
     for (const view of qaRecoveryViews.values()) void publishQaRecovery(view.target).catch(() => {});
@@ -4464,8 +4719,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       log.warn(`[chat] outbox ${action} of message ${String(seq)} ignored: it is not a message of the shown chat`);
       return;
     }
+    const had = queuedHolds.has(row.sessionId);
+    if (action === 'resend' && !holdQueued(row.sessionId)) return postOutbox(OPEN_ELSEWHERE_NOTICE);
     const res = worker.act(seq, action);
-    if (!res.ok) postOutbox(res.note);
+    if (!res.ok) {
+      if (!had) dropQueued(row.sessionId);
+      postOutbox(res.note);
+    }
   };
 
   /**
@@ -4473,9 +4733,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * never touches the running turn. A refused message (the queue is full or busy) is said in the chat.
    */
   const enqueueTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): void => {
+    const had = queuedHolds.has(s.id);
+    if (!holdQueued(s.id)) return postInfo(`queue-refused-${Date.now()}`, OPEN_ELSEWHERE_NOTICE);
     trySave(s); // a draft chat is kept, so its queued message still finds it
     const res = w.submit({ sessionId: s.id, text, origin: 'typed', attachments: files });
-    if (!res.ok) postInfo(`queue-refused-${Date.now()}`, res.note);
+    if (!res.ok) {
+      if (!had) dropQueued(s.id);
+      postInfo(`queue-refused-${Date.now()}`, res.note);
+    }
   };
 
   /**
@@ -4490,6 +4755,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       enqueueTyped(worker, s, text.trim(), files);
       return;
     }
+    if (!mayExecuteImported(s.id)) { postInfo(`import-held-${s.id}`, 'Generation storage is unavailable. Retain your draft and use migration recovery.'); return; }
     supersedeQueuedApprovals(runtimeOf(s));
     void runTurn(text, undefined, { session: s, attachments: files });
   };
@@ -4523,6 +4789,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (!superseding) detachRuntimes();
       markViewGone();
       if (session !== undefined) releaseRows(session.transcript);
+      dropShown();
       disposed = true;
       channel = undefined;
       if (activeTimer !== undefined) {
@@ -4587,8 +4854,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       if (channel === undefined) this.open();
       const target = session;
       if (target === undefined) return { kind: 'unavailable', note: 'there is no chat to send it to' };
+      if (readOnly !== undefined) return { kind: 'unavailable', note: readOnly };
+      const had = queuedHolds.has(target.id);
+      if (!holdQueued(target.id)) return { kind: 'unavailable', note: OPEN_ELSEWHERE_NOTICE };
       trySave(target); // a draft chat is kept, so the queued message still finds it
       const res = worker.submit({ sessionId: target.id, text: text.trim(), origin: 'review-pane', attachments: [] });
+      if (!res.ok && !had) dropQueued(target.id);
       return res.ok ? 'queued' : { kind: 'unavailable', note: res.note };
     },
     dispose(): void {
@@ -4598,6 +4869,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       markViewGone();
       resetCatalogBinding();
       if (session !== undefined) releaseRows(session.transcript);
+      dropShown();
       disposed = true;
       channel?.dispose();
       channel = undefined;

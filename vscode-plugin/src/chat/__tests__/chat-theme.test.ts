@@ -355,6 +355,10 @@ test("chat theme: every selector and element id of the shell and the row rendere
   // Every selector from before is still there; what is new is listed here and nowhere else.
   assert.deepEqual(before.selectors.filter((s) => !now.has(s)), [], 'no selector was removed or renamed');
   assert.deepEqual([...now].filter((s) => !before.selectors.includes(s)).sort(), [
+    // ISSUE-f90ce6f9ae6ea9c2: the read-only line above the input, and the look of a locked control.
+    '.ro-note',
+    '.ro-note[hidden]',
+    '[inert],button:disabled,select:disabled,textarea:disabled,input:disabled',
     // Story 546198e11c24c1e3/s1: the button triggers + custom chat menus (the native <select>s are
     // gone); each active row's status-dot sub carries data-dot, coloured here.
     '.chatbtn',

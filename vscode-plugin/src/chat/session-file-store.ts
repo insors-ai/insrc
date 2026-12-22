@@ -241,6 +241,12 @@ export interface FileStoreDeps {
    * only when the record persisted.
    */
   readonly evictGuard?: ((sessionId: string) => boolean) | undefined;
+  /**
+   * ISSUE-f90ce6f9ae6ea9c2: whether another window holds the chat's lock. Such a chat is never
+   * written (the write throws a WriteRefusedError), never repaired on read and never a cap
+   * eviction victim; the eviction passes over it instead of refusing the save that triggered it.
+   */
+  readonly heldElsewhere?: ((sessionId: string) => boolean) | undefined;
   /** Trusted queue check: no live execution/control or staged transfer; authorizes v2 cleanup. */
   readonly qaRetentionGuard?: ((sessionId: string) => boolean) | undefined;
 }
@@ -590,7 +596,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
             inspectQaSession(raw, { repoKey: deps.repoKey, sessionId: id }, 2).kind === 'supported';
         } catch { /* preserve unsupported raw state */ }
       }
-      if (!previous && torn && qaRepairAllowed && qaCapability.canWrite?.(id) === true && (deps.repairOnRead?.(id) ?? true)) {
+      if (!previous && torn && qaRepairAllowed && qaCapability.canWrite?.(id) === true && (deps.repairOnRead?.(id) ?? true) && deps.heldElsewhere?.(id) !== true) {
         const release = acquire(id, 0);
         try {
           if (release !== undefined && fs.stat(p.backup) === undefined && fs.readText(p.head) === headText &&
@@ -667,11 +673,14 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
     }
     return heads
-      .filter((h) => h.id !== keepId && mayEvictTransfer(h.id))
+      .filter((h) => h.id !== keepId && mayEvictTransfer(h.id) && deps.heldElsewhere?.(h.id) !== true)
       .filter((h) => (h.status === undefined || h.status === 'done') && !(h.pendingRequests ?? []).some((r) => !r.resolved))
       .filter(h => qaMayEvict(h, deps.repoKey === undefined ? undefined : { repoKey: deps.repoKey, sessionId: h.id }, deps.qaRetentionGuard?.(h.id)))
       .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id < b.id ? -1 : 1));
   };
+
+  /** Whether this window may write the chat: no other window holds it and the guard allows it. */
+  const mayWrite = (id: string): boolean => deps.heldElsewhere?.(id) !== true && (deps.writeGuard?.(id) ?? true);
 
   /** Removes the sessions with the oldest savedAt beyond the cap, never `keepId`. */
   const evictBeyondCap = (keepId: string): void => {
@@ -734,6 +743,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   const save = (incoming: ChatSession, opts?: SaveOptions): void => {
     const persist = () => {
       if (qaCanonicalRoot(deps.root) !== qaRoot) throw new QaSessionWriteRefused();
+      if (deps.heldElsewhere?.(incoming.id) === true) {
+        log?.warn(`[chat] refusing to write session ${incoming.id}: another window holds it`);
+        throw new WriteRefusedError(incoming.id, deps.root);
+      }
       if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
         log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
         throw new WriteRefusedError(incoming.id, deps.root);
@@ -948,7 +961,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // Two same-millisecond revisions can have identical metadata. Whitespace changes the
       // commit identity without modifying the persisted fields or the write-order timestamp.
       const nextHead = replacementHead === existingHeadText ? replacementHead + '\n' : replacementHead;
-      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: [p.rows], owns: () => qaCapability.canWrite?.(s.id) === true && qaCanonicalRoot(deps.root) === qaRoot && (deps.writeGuard?.(s.id) ?? true) });
+      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: [p.rows], owns: () => qaCapability.canWrite?.(s.id) === true && qaCanonicalRoot(deps.root) === qaRoot && mayWrite(s.id) });
       else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
       headPublished = true;
@@ -1083,7 +1096,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     if (!headPublished) {
       const savedAt = now();
       const nextHead = serializeSessionHead(s, savedAt, rowsOnDisk, qa, lastRowHash === undefined ? undefined : { rows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, lastRowHash });
-      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: fs.stat(p.rows) === undefined ? [] : [p.rows], owns: () => qaCapability.canWrite?.(s.id) === true && qaCanonicalRoot(deps.root) === qaRoot && (deps.writeGuard?.(s.id) ?? true) });
+      if (qa !== undefined) publishQaHead(fs, p.head, existingHeadText!, nextHead, { rows: fs.stat(p.rows) === undefined ? [] : [p.rows], owns: () => qaCapability.canWrite?.(s.id) === true && qaCanonicalRoot(deps.root) === qaRoot && mayWrite(s.id) });
       else writeWhole(fs, p.head, nextHead);
       s.savedAt = savedAt;
     }
@@ -1146,7 +1159,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const qaCapability = createQaFileCapability({ root: deps.root, repoKey: deps.repoKey, lockRoot: deps.lockRoot, fs, paths,
-      writeGuard: deps.writeGuard, retentionGuard: deps.qaRetentionGuard, store: () => store, presence: id => {
+      writeGuard: mayWrite, retentionGuard: deps.qaRetentionGuard, store: () => store, presence: id => {
       try {
         const text = fs.readText(paths(id).head);
         if (text === undefined) return fs.stat(paths(id).head) === undefined ? 'absent' : 'unknown';

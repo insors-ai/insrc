@@ -9,6 +9,8 @@ const pathOf = (home: string) => join(home, '.chat-head-admission.lock');
 function read(path: string): string | undefined {
   try { return readFileSync(path, 'utf8'); } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw error; }
 }
+const nativeAdmissions=new WeakMap<QaHostAdmission,string>();
+export function assertQaNativeHostAdmission(admission:QaHostAdmission,home:string):void {if(nativeAdmissions.get(admission)!==home||!admission.holds())throw Error('Native chat maintenance admission is unavailable');}
 export interface QaHostAdmission { readonly id: string; holds(): boolean; release(): void }
 export function acquireQaHostAdmission(home: string): QaHostAdmission | undefined {
   const path = pathOf(home), existing = read(path), domain = nativeQaDomain();
@@ -33,9 +35,10 @@ export function acquireQaHostAdmission(home: string): QaHostAdmission | undefine
     const record = JSON.parse(original) as Record<string, unknown>;
     const text = JSON.stringify({ ...record, domain }); writeFileSync(path, text, { mode: 0o600 });
     let held = true;
-    return { id: String(record['token']), holds: () => held && read(path) === text, release() {
+    const admission:QaHostAdmission={ id: String(record['token']), holds: () => held && read(path) === text, release() {
       if (held) { held = false; if (read(path) === text) { writeFileSync(path, original); lock.release(); } }
     } };
+    nativeAdmissions.set(admission,home);return admission;
   } catch (error) { lock.release(); throw error; }
 }
 /** New hosts recheck this before every physical mutation, including ordinary saves/repair. */

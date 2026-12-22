@@ -121,6 +121,8 @@ export interface ChatQueueWorker {
   recoverySelection?(repoKey: string, sessionId: string): QaTransferCommand['selected'] | undefined;
   sourceRecoveryStatus?(repoKey: string, sessionId: string, sourceEpoch?: string): QaSourceRecoveryObservation | undefined;
   recoverSource?(action: QaSourceRecoverAction): QaSourceRecoveryObservation | undefined;
+  /** The window key this worker's messages carry. */
+  readonly windowKey?: string | undefined;
   submit(m: ChatQueueSubmission): EnqueueResult;
   /** After any commit, this window's or another's: the live rows in queue order. */
   onChange(listener: (rows: readonly QueuedMessage[]) => void): { dispose(): void };
@@ -178,6 +180,7 @@ function queueCommands(
   log: ChatPanelLogger | undefined,
 ): Omit<ChatQueueWorker, 'running' | 'dispose'> {
   return {
+    windowKey: claim.windowKey,
     submit(m) {
       const turnId = newTurnId();
       const res = store.enqueue({

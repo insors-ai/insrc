@@ -13,6 +13,7 @@ import { copyFile, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path';
 import { errCode } from './async-util.js';
 import { sessionFileName } from './session-output.js';
+import { QA_ATTACHMENT_ALIAS_DIRECTORY } from './qa-attachment-alias-paths.js';
 
 /** The largest pasted image or picked file a message may carry. */
 export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
@@ -199,6 +200,7 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
       const keep = new Set([...opts.keep].map(sessionFileName));
       const cutoff = now() - opts.olderThanMs;
       for (const name of names) {
+        if (name === QA_ATTACHMENT_ALIAS_DIRECTORY) continue;
         if (keep.has(name)) continue;
         const dir = join(deps.root, name);
         const self = await fs.stat(dir);

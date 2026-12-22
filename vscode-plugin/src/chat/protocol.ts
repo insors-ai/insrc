@@ -131,6 +131,8 @@ export type HostToWebview =
   | {
       readonly type: 'session-restored';
       readonly sessionId: string;
+      /** ISSUE-f90ce6f9ae6ea9c2: set when the chat is read-only here, saying why. */
+      readonly readOnly?: string | undefined;
       readonly viewGeneration?: number | undefined;
       readonly progress?: SessionProgress | undefined;
       readonly pendingTurnId?: string | undefined;

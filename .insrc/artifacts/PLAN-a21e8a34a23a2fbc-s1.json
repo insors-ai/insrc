@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1797001958217-e3jpno",
+    "runId": "wf-1797851835103-lbnwcw",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-11T15:14:59.152Z",
+    "createdAt": "2026-12-21T11:19:03.248Z",
     "epicCreatedAt": "2026-12-11T13:06:42.291Z",
     "standalone": true,
     "attribution": {
@@ -12,25 +12,25 @@
           "role": "(client)",
           "tier": "core",
           "runner": "cli-claude",
-          "model": "claude-sonnet-5-5"
+          "model": "unknown"
         }
       ]
     },
-    "elapsedMs": 135242,
+    "elapsedMs": 103667,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "a21e8a34a23a2fbc",
     "epicSlug": "dev-chat-runs-vs-code-extension",
     "storyId": "s1",
-    "lldRunId": "wf-1797001102401-evg5rf",
-    "lldEffectiveHash": "57a6cd5b83e064767b1a7f969547fdceee0874b261c3cf42d44920cf46ae352a",
+    "lldRunId": "wf-1797849977095-3dhp8b",
+    "lldEffectiveHash": "d80365d53e7194652887d071bf4755790efcbeb646d814762fb5f837854b79e7",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "7245a335b150b99542f1ae80f62ec435f0a74b7df83af91309afe004e7c2ed2d",
-        "at": "2026-12-11T15:15:01.223Z",
+        "number": 2,
+        "contentHash": "95e85fb2f3c8304a1b94515e8112e5c2bbd6c9e3dcff85833b519b0726f7fa19",
+        "at": "2026-12-21T11:19:04.637Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,26 +39,26 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-11T15:36:56.701Z"
+        "at": "2026-12-21T11:35:10.177Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "b6fc40a769da84e303f6e947cf84a530de807d92"
+    "revision": 2,
+    "rangeBase": "03a75a37b2d48cf852fa336942586c0f45d1b4f1"
   },
   "body": {
     "summary": {
-      "prose": "The build first puts one way of reading rows in front of the existing in-memory history, then changes saving to append after a checkpoint, then loads by segment, and only at the end shows previews. Each step leaves the chat usable with no loss of detail.",
+      "prose": "The build first puts one way of reading rows in front of the existing in-memory history, then changes saving to append after a checkpoint, then loads by segment, and only at the end shows previews. The memory limits are hard: while a needed save fails the chat stands still.",
       "audience": "technical"
     },
     "tasks": [
@@ -236,7 +236,7 @@
       {
         "id": "t7",
         "title": "Load by segment and bound the buffers",
-        "summary": "Keep a current buffer and up to four older segments of at most 100 whole rows or 50 MB, load older segments on request, and answer paging, restore, the pinned reply and diff versions from the log and index. Rows are still full.",
+        "summary": "Keep a current buffer and up to four older segments of at most 100 whole rows or 50 MB, load older segments on request, and answer paging, restore, the pinned reply and diff versions from the log and index. Rows are still full. A buffer is sealed only once saved; while a needed save fails the chat takes no new rows, shows a warning and retries.",
         "size": "L",
         "order": 7,
         "dependsOn": [
@@ -245,9 +245,13 @@
         ],
         "acceptanceChecks": [
           "A row is never split and the current buffer is never dropped.",
-          "At most four older segments are held.",
-          "A buffer with unsaved rows is not dropped.",
-          "A session that is not on screen keeps only its current buffer.",
+          "At most four older segments are held, also while saves fail.",
+          "A buffer with unsaved rows is never sealed or dropped, so only the current buffer holds unsaved rows.",
+          "A session that is not on screen keeps only its current buffer, also while saves fail.",
+          "Every successful save path, including the Q&A one, marks the saved rows in the log.",
+          "While a needed save fails, no further reply event is read, a new message is refused with its text kept, queued messages do not start, the observer does not move its checkpoint, edits and replay are refused, and a warning is shown outside the transcript.",
+          "The save is retried every five seconds; when it succeeds the warning goes and reading resumes with every row once.",
+          "Stop while blocked stops the process and takes in no more of its output.",
           "Scrolling to the start of a long history works, and the pinned reply and each diff's latest version are correct when their segment is not loaded."
         ],
         "derivedFrom": [
@@ -269,6 +273,14 @@
           {
             "level": "unit",
             "name": "the diff-version index shows the latest version even when it is in an unloaded segment"
+          },
+          {
+            "level": "unit",
+            "name": "a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer"
+          },
+          {
+            "level": "integration",
+            "name": "a failed save blocks the chat, holds the next reply event and refuses a new message, and a later successful save resumes with every row once"
           }
         ]
       },
@@ -401,6 +413,12 @@
         ]
       },
       {
+        "lldStrategyItem": "a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
         "lldStrategyItem": "diff previews follow the 8 changed lines or 128 KB limit",
         "coveredByTaskIds": [
           "t9"
@@ -482,6 +500,12 @@
         "lldStrategyItem": "heap stays bounded while loading and scrolling a generated 300 MB history",
         "coveredByTaskIds": [
           "t11"
+        ]
+      },
+      {
+        "lldStrategyItem": "a failed save blocks the chat, holds the next reply event and refuses a new message, and a later successful save resumes with every row once",
+        "coveredByTaskIds": [
+          "t7"
         ]
       },
       {

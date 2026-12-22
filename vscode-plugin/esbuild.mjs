@@ -49,6 +49,7 @@ export async function bundle(outdir) {
   await build({
     entryPoints: {
       extension: join(here, 'src/extension.ts'), uninstall: join(here, 'src/uninstall.ts'),
+      'qa-maintenance': join(here, 'src/qa-maintenance.ts'),
       'scratch-validation-host-worker': join(here, 'src/panels/scratch-validation-host-worker.ts'),
     },
     bundle: true,

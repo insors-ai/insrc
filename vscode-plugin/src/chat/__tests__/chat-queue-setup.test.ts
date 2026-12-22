@@ -194,9 +194,10 @@ test('extension wiring: hostStartedAt is passed wherever hostPid: process.pid is
   assert.match(ext, /const chatHostStartedAt = captureOwnerIdentity\(process\.pid, \(m\) => panelLog\.warn\(m\)\);/, 'captured once at activation, warning through the panel log');
   assert.match(ext, /const chatOwnerIsAlive = processAliveCheck\(defaultIsAlive, defaultProcessStartTime, defaultIdentityOf\);/);
   const sites = [...ext.matchAll(/hostPid: process\.pid,[^\n]*\n?[^\n]*/g)].map((m) => m[0]);
-  assert.equal(sites.length, 2, 'the chat host and the file session locks');
+  assert.equal(sites.length, 3, 'the chat host, the chat locks and the file session locks');
   for (const site of sites) assert.match(site, /hostStartedAt: chatHostStartedAt/, `identity beside hostPid in: ${site}`);
   assert.match(ext, /hostPid: process\.pid,\s*\.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\),\s*isAlive: chatOwnerIsAlive,/, 'chat host');
+  assert.match(ext, /createChatLocks\(\{[^}]*hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive,/, 'chat locks');
   assert.match(ext, /createFileSessionLocks\(\{[^}]*hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive,/, 'file session locks');
 });
 

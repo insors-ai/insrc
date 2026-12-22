@@ -2,14 +2,16 @@
  * enter here; the later maintenance entrypoint must additionally own quiescence.
  * Failed/partial archives are retained. No provider or session-store is opened. */
 import { createHash, randomUUID } from 'node:crypto';
-import { closeSync, constants, fchmodSync, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, opendirSync, readSync, writeSync } from 'node:fs';
+import { closeSync, constants, fchmodSync, fstatSync, fsyncSync, lstatSync, openSync, readSync, writeSync } from 'node:fs';
 import type { BigIntStats } from 'node:fs';
+import { QaNativeFiles } from './qa-migration-files.js';
 import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { assertQaGenerationPath, qaGenerationId, readQaGenerationScope } from './qa-generation-paths.js';
 import type { QaGenerationScope } from './qa-generation-paths.js';
 import { queuePathOf } from './chat-queue-identity.js';
 import { projectChatSessionsRoot } from './project-local-store.js';
+import { sessionFileName } from './session-output.js';
 import { QA_MIGRATION_LIMITS } from './qa-migration-metadata.js';
 import type { QaManifestChunk, QaMigrationItem, QaMigrationManifest } from './qa-migration-metadata.js';
 
@@ -35,93 +37,17 @@ export interface QaLegacySnapshot {
   readonly roots: readonly { readonly id: string; readonly path: string; readonly kind: string; readonly repoKeys: readonly string[]; readonly disposition: 'held' | 'read-only' }[];
 }
 const snapshots = new WeakSet<QaLegacySnapshot>();
-
-/** Descriptor-pinned ancestor traversal follows the existing native enrollment
- * and source-installation pattern, without coupling to those lifecycle stores. */
-class Files {
-  private readonly dirs = new Map<string, { fd: number; stat: BigIntStats }>();
-  directory(path: string, create = false): number {
-    assertQaGenerationPath(path);
-    if (!this.dirs.has(path)) {
-      if (path === '/') {
-        const fd = openSync('/', constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-        this.dirs.set(path, { fd, stat: fstatSync(fd, { bigint: true }) });
-      } else {
-        const parent = dirname(path), fd = this.directory(parent, create), name = path.slice(parent === '/' ? 1 : parent.length + 1);
-        const pinned = `/proc/self/fd/${fd}/${name}`;
-        if (create) {
-          try { mkdirSync(pinned, { mode: 0o700 }); fsyncSync(fd); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
-        }
-        const child = openSync(pinned, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-        this.dirs.set(path, { fd: child, stat: fstatSync(child, { bigint: true }) });
-      }
-    }
-    this.check(); return this.dirs.get(path)!.fd;
-  }
-  check(): void {
-    for (const [path, pin] of this.dirs) {
-      const now = fstatSync(pin.fd, { bigint: true }), named = lstatSync(path, { bigint: true });
-      if (!now.isDirectory() || !named.isDirectory() || now.dev !== pin.stat.dev || now.ino !== pin.stat.ino || named.dev !== now.dev || named.ino !== now.ino) throw Error('directory-changed');
-    }
-  }
-  path(path: string): string {
-    const parent = dirname(path), fd = this.directory(parent), name = path.slice(parent.length + 1);
-    if (!name || name === '.' || name === '..' || name.includes('/')) throw Error('invalid-name');
-    return `/proc/self/fd/${fd}/${name}`;
-  }
-  names(path: string): string[] {
-    const fd = this.directory(path), stream = opendirSync(`/proc/self/fd/${fd}`), names: string[] = [];
-    try { let entry; while ((entry = stream.readSync())) { if (names.length >= MAX_FILES) throw Error('capacity'); names.push(entry.name); } }
-    finally { stream.closeSync(); }
-    this.check(); return names.sort();
-  }
-  read(path: string, limit: number): Buffer {
-    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const before = fstatSync(fd, { bigint: true });
-      if (!before.isFile() || before.size > BigInt(limit)) throw Error('unbounded-file');
-      const bytes = Buffer.alloc(Number(before.size)); let at = 0;
-      while (at < bytes.length) { const n = readSync(fd, bytes, at, bytes.length - at, at); if (!n) throw Error('truncated-file'); at += n; }
-      if (!same(before, fstatSync(fd, { bigint: true }))) throw Error('file-changed');
-      this.check(); return bytes;
-    } finally { closeSync(fd); }
-  }
-  hash(path: string): { hash: string; bytes: number } {
-    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const before = fstatSync(fd, { bigint: true }); if (!before.isFile()) throw Error('file-type');
-      const h = createHash('sha256'), buffer = Buffer.alloc(256 * 1024); let bytes = 0;
-      for (;;) { const n = readSync(fd, buffer, 0, buffer.length, bytes); if (!n) break; h.update(buffer.subarray(0, n)); bytes += n; }
-      if (!same(before, fstatSync(fd, { bigint: true })) || BigInt(bytes) !== before.size) throw Error('file-changed');
-      return { hash: h.digest('hex'), bytes };
-    } finally { closeSync(fd); }
-  }
-  *lines(path: string): Generator<string> {
-    const fd = openSync(this.path(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const before = fstatSync(fd, { bigint: true }); if (!before.isFile()) throw Error('file-type');
-      const buffer = Buffer.alloc(256 * 1024); let offset = 0, pending = Buffer.alloc(0);
-      for (;;) {
-        const n = readSync(fd, buffer, 0, buffer.length, offset); if (!n) break; offset += n;
-        const all = Buffer.concat([pending, buffer.subarray(0, n)]); let start = 0;
-        for (;;) { const end = all.indexOf(10, start); if (end < 0) break; if (end - start > MAX_JSON) throw Error('reference-line-capacity'); yield new TextDecoder('utf-8', { fatal: true }).decode(all.subarray(start, end)); start = end + 1; }
-        pending = Buffer.from(all.subarray(start)); if (pending.length > MAX_JSON) throw Error('reference-line-capacity');
-      }
-      if (pending.length) yield new TextDecoder('utf-8', { fatal: true }).decode(pending);
-      if (!same(before, fstatSync(fd, { bigint: true }))) throw Error('file-changed');
-    } finally { closeSync(fd); }
-  }
-  write(path: string, bytes: Uint8Array): void {
-    const fd = openSync(this.path(path), constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_WRONLY, 0o600);
-    try { let at = 0; while (at < bytes.length) at += writeSync(fd, bytes, at, bytes.length - at); fsyncSync(fd); }
-    finally { closeSync(fd); }
-    fsyncSync(this.directory(dirname(path))); this.check();
-  }
-  close(): void { for (const { fd } of [...this.dirs.values()].reverse()) closeSync(fd); this.dirs.clear(); }
+/** Only the native capture can supply an in-process snapshot. This is not a
+ * publication grant; consumers must reverify the manifest and all file bytes. */
+export function readQaCapturedSnapshot(value: QaLegacySnapshot): QaLegacySnapshot {
+  if (!snapshots.has(value)) throw new QaLegacySnapshotRefused('snapshot-identity', value.archive);
+  return value;
 }
+
+
 const quote = (name: string) => '"' + name.replaceAll('"', '""') + '"';
-function logical(db: DatabaseSync): { hash: string; counts: Record<string, number> } {
-  const schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name COLLATE BINARY").all();
+export function qaLegacyLogicalDigest(db: DatabaseSync, withoutRetirement = false): { hash: string; counts: Record<string, number> } {
+  const schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name COLLATE BINARY").all().filter(row => !withoutRetirement || row['name'] !== 'qa_source_retirement' && !(row['type'] === 'trigger' && String(row['name']).startsWith('qa_retired_')));
   if (schema.length > 256) throw Error('queue-schema-capacity');
   const hash = createHash('sha256'), counts: Record<string, number> = Object.create(null);
   hash.update(JSON.stringify(schema));
@@ -159,11 +85,12 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
   const identities = sources.map(s => readQaGenerationScope(s));
   if (!identities.some(n => n.insrcHome === primary.insrcHome && n.workspaceRoot === primary.workspaceRoot && n.globalStorageRoot === primary.globalStorageRoot)) throw new QaLegacySnapshotRefused('primary-source-missing', '');
   const archive = join(primary.insrcHome, 'chat-migrations', primary.repoKey, migrationId, 'snapshots', randomUUID());
-  const fs = new Files(), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
-  const sessions = new Map<string, Set<string>>(), refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
+  const fs = new QaNativeFiles(), files: FileEntry[] = [], roots = new Map<string, Root>(), queues: QaLegacyQueueSnapshot[] = [];
+  const sessions = new Map<string, Set<string>>(), queueSessions: Array<{ id: string; roots: Set<string> }> = [], refs: Array<{ path: string; size: number }> = [], dirNames = new Map<string, string[]>(), absent = new Set<string>(), unresolved = new Set<string>();
+  const outputRefs: Array<{ source: string; roots: string[]; session: string; generation: number; offset: number; turn: string }> = [];
   const addRoot = (path: string, kind: string, repo: string, disposition: Root['disposition']) => {
     const prior = roots.get(path);
-    if (prior) { prior.repoKeys.add(repo); return; }
+    if (prior) { prior.repoKeys.add(repo); if (disposition === 'read-only') roots.set(path, { ...prior, disposition }); return; }
     roots.set(path, { id: digest(path), path, kind, repoKeys: new Set([repo]), disposition });
   };
   for (const n of identities) {
@@ -190,18 +117,38 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
   };
   const inspect = (entry: FileEntry) => {
     if (entry.root.kind === 'chat-attachments') return;
-    if (!entry.relative.endsWith('.json') && !entry.relative.endsWith('.ndjson')) return;
+    const sessionRoot = ['workspace', 'profile', 'chat-sessions'].includes(entry.root.kind);
+    const isRows = /\.ndjson(?:\.|$)/.test(entry.relative), isJson = /\.json(?:\.|$)/.test(entry.relative);
+    if (!isJson && !isRows) {
+      if (sessionRoot && entry.relative !== '.promoted.txt') unresolved.add(entry.original);
+      return;
+    }
     // Invalid/torn/orphan records are preserved byte-for-byte as read-only
     // evidence. Their parser never repairs a head, segment or checkpoint.
     let lines: Iterable<string>;
-    if (entry.relative.endsWith('.ndjson')) lines = fs.lines(entry.stored);
+    if (isRows) lines = fs.lines(entry.stored);
     else { if (entry.bytes > MAX_JSON) { unresolved.add(entry.original); return; } lines = [new TextDecoder('utf-8', { fatal: true }).decode(fs.read(entry.stored, MAX_JSON))]; }
     for (const line of lines) {
       if (!line) continue;
       let value: unknown; try { value = JSON.parse(line); } catch { unresolved.add(entry.original); continue; }
       collectRefs(value);
-      if (entry.relative.endsWith('.json') && value && typeof value === 'object' && typeof (value as Record<string, unknown>)['id'] === 'string' && typeof (value as Record<string, unknown>)['provider'] === 'string') {
+      if (sessionRoot && isJson && value && typeof value === 'object' && typeof (value as Record<string, unknown>)['id'] === 'string') {
+        const head = value as Record<string, unknown>;
+        const homes = [...new Set(identities.filter(n => [projectChatSessionsRoot(n.workspaceRoot), join(n.globalStorageRoot, 'chat-sessions', n.workspaceKey), join(n.insrcHome, 'chat-sessions')].includes(entry.root.path)).map(n => join(n.insrcHome, 'chat-output')))];
+        const cursor = (v: unknown) => {
+          if (!v || typeof v !== 'object') { unresolved.add(entry.original); return; }
+          const c = v as Record<string, unknown>;
+          if (!Number.isSafeInteger(c['generation']) || Number(c['generation']) < 0 || !Number.isSafeInteger(c['offset']) || Number(c['offset']) < 0 || typeof c['turnId'] !== 'string' || !c['turnId']) { unresolved.add(entry.original); return; }
+          outputRefs.push({ source: entry.original, roots: homes, session: head['id'] as string, generation: Number(c['generation']), offset: Number(c['offset']), turn: c['turnId'] });
+          if (outputRefs.length > MAX_FILES) throw Error('output-reference-capacity');
+        };
+        if (Object.hasOwn(head, 'liveTurn')) cursor(head['liveTurn'] && typeof head['liveTurn'] === 'object' ? (head['liveTurn'] as Record<string, unknown>)['cursor'] : undefined);
+        if (Object.hasOwn(head, 'observerCheckpoint')) cursor(head['observerCheckpoint']);
+      }
+      if (sessionRoot && entry.relative.endsWith('.json') && value && typeof value === 'object' && typeof (value as Record<string, unknown>)['id'] === 'string' && typeof (value as Record<string, unknown>)['provider'] === 'string') {
         const id = (value as { id: string }).id;
+        const head = value as Record<string, unknown>;
+        if (entry.relative.endsWith('.head.json') && typeof head['rows'] === 'number' && head['rows'] > 0 && !files.some(f => f.original === entry.original.replace(/\.head\.json$/, '.rows.ndjson'))) throw Error('missing-row-reference');
         const set = sessions.get(id) ?? new Set<string>(); set.add(entry.original); sessions.set(id, set);
       }
     }
@@ -249,7 +196,8 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
       const queue = queuePathOf(n.insrcHome, n.repoKey);
       if (queues.some(q => q.source === queue)) continue;
       assertQaGenerationPath(queue); fs.directory(dirname(queue));
-      const root: Root = { id: digest(queue), path: dirname(queue), kind: 'queue', repoKeys: new Set([n.repoKey]), disposition: n.repoKey === primary.repoKey ? 'held' : 'read-only' };
+      const owners = new Set(identities.filter(i => queuePathOf(i.insrcHome, i.repoKey) === queue).map(i => i.workspaceRoot + '\0' + i.globalStorageRoot));
+      const root: Root = { id: digest(queue), path: dirname(queue), kind: 'queue', repoKeys: new Set([n.repoKey]), disposition: n.repoKey === primary.repoKey && owners.size === 1 ? 'held' : 'read-only' };
       fs.directory(join(archive, 'roots', root.id), true);
       const sourceStat = lstatSync(fs.path(queue), { bigint: true });
       if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) throw Error('queue-source-type');
@@ -258,14 +206,14 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
         const dataVersion = Number(db.prepare('PRAGMA data_version').get()?.['data_version']);
         const schemaVersion = Number(db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value']);
         if (![3,4].includes(schemaVersion) || !Number.isSafeInteger(dataVersion)) throw Error('queue-version');
-        const before = logical(db), backup = join(archive, 'roots', root.id, 'snapshot.sqlite');
+        const before = qaLegacyLogicalDigest(db), backup = join(archive, 'roots', root.id, 'snapshot.sqlite');
         db.prepare('VACUUM INTO ?').run(fs.path(backup));
         const backupFd = openSync(fs.path(backup), constants.O_RDONLY | constants.O_NOFOLLOW); try { fchmodSync(backupFd, 0o600); fsyncSync(backupFd); } finally { closeSync(backupFd); }
         fsyncSync(fs.directory(dirname(backup)));
         const saved = new Database(fs.path(backup), { readOnly: true });
         try {
           const integrity = saved.prepare('PRAGMA integrity_check').all();
-          if (integrity.length !== 1 || integrity[0]?.['integrity_check'] !== 'ok' || logical(saved).hash !== before.hash) throw Error('queue-snapshot-integrity');
+          if (integrity.length !== 1 || integrity[0]?.['integrity_check'] !== 'ok' || qaLegacyLogicalDigest(saved).hash !== before.hash) throw Error('queue-snapshot-integrity');
         } finally { saved.close(); }
         copy(backup, backup, root, 'snapshot.sqlite');
         for (const suffix of ['', '-wal', '-shm', '-journal']) {
@@ -273,10 +221,14 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
           try { lstatSync(fs.path(path)); } catch (e) { if (missing(e) && suffix) { absent.add(path); continue; } throw e; }
           copy(path, join(archive, 'roots', root.id, 'raw' + suffix + '.sqlite'), root, 'raw' + suffix + '.sqlite');
         }
-        for (const row of db.prepare('SELECT attachments_json FROM messages ORDER BY seq').iterate()) {
+        for (const row of db.prepare('SELECT session_id,attachments_json FROM messages ORDER BY seq').iterate()) {
+          if (typeof row['session_id'] !== 'string' || !row['session_id']) throw Error('queue-session-reference');
+          const visible = identities.filter(i => queuePathOf(i.insrcHome, i.repoKey) === queue);
+          queueSessions.push({ id: row['session_id'], roots: new Set(visible.flatMap(i => [projectChatSessionsRoot(i.workspaceRoot), join(i.globalStorageRoot, 'chat-sessions', i.workspaceKey), join(i.insrcHome, 'chat-sessions')])) });
+          if (queueSessions.length > MAX_FILES) throw Error('session-reference-capacity');
           const attachments: unknown = JSON.parse(String(row['attachments_json'])); collectRefs({ attachments });
         }
-        if (Number(db.prepare('PRAGMA data_version').get()?.['data_version']) !== dataVersion || logical(db).hash !== before.hash) throw Error('queue-drift');
+        if (Number(db.prepare('PRAGMA data_version').get()?.['data_version']) !== dataVersion || qaLegacyLogicalDigest(db).hash !== before.hash) throw Error('queue-drift');
         queues.push(Object.freeze({ repoKey: n.repoKey, source: queue, snapshot: backup, schemaVersion, dataVersion, logicalHash: before.hash, rowCounts: Object.freeze(before.counts), disposition: root.disposition }));
       } finally { db.close(); }
     }
@@ -296,6 +248,25 @@ export async function captureQaLegacySnapshot(scope: QaGenerationScope, migratio
         if ((e as NodeJS.ErrnoException).code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || (e instanceof Error && e.message === 'reference-line-capacity')) unresolved.add(entry.original);
         else throw e;
       }
+    }
+    for (const ref of queueSessions) if (![...(sessions.get(ref.id) ?? [])].some(path => files.some(f => f.original === path && ref.roots.has(f.root.path)))) throw Error('missing-session-reference');
+    for (const ref of outputRefs) {
+      const stem = sessionFileName(ref.session), names = [stem + '.ndjson', stem + '.1.ndjson', `${stem}.pinned.${ref.generation}.ndjson`];
+      const candidates = files.filter(f => ref.roots.includes(f.root.path) && names.includes(f.relative));
+      const matches: FileEntry[] = [];
+      for (const file of candidates) {
+        let first = true, header = false, turn = false;
+        for (const line of fs.lines(file.stored)) {
+          let marker: Record<string, unknown>; try { marker = JSON.parse(line) as Record<string, unknown>; } catch { first = false; continue; }
+          if (!marker || typeof marker !== 'object') { first = false; continue; }
+          if (first) header = marker['insrc.marker'] === 'file' && marker['generation'] === ref.generation && marker['sessionId'] === ref.session;
+          first = false;
+          if (marker['insrc.marker'] === 'turn-start' && marker['turnId'] === ref.turn) turn = true;
+        }
+        if (header && turn && ref.offset <= file.bytes) matches.push(file);
+      }
+      if (!matches.length) throw Error('missing-output-reference');
+      if (new Set(matches.map(f => f.sha256)).size > 1) unresolved.add(ref.source);
     }
     for (const ref of refs) {
       const item = files.find(f => f.original === ref.path && f.root.kind === 'chat-attachments');

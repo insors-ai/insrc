@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5b4e61aa-ba94-4ce6-a267-1d4a7004417f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T08:35:24.596Z",
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Store guards and extension wiring",
+      "parent": {
+        "entityId": "STORY-f90ce6f9ae6ea9c2-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-f90ce6f9ae6ea9c2-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-f90ce6f9ae6ea9c2-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "8ce4f664214b49a8ad0d92973ab5f8508f00fe14534a177c7a86b65be91739f6",
+        "at": "2026-12-21T08:35:24.597Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T08:35:24.598Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Store guards and extension wiring",
+    "summary": "Build one ChatLocks per window in the extension and combine heldElsewhere into writeGuard, evictGuard and repairOnRead of every chat store.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Saving a chat held by another instance is refused and leaves both its files unchanged",
+      "Cap eviction keeps a chat held by another instance",
+      "Reading a chat held by another instance does not truncate a torn last line",
+      "The checks the local store already applies still apply"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "the store refuses to save, evict or repair a chat another instance holds"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

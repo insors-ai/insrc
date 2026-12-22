@@ -1,0 +1,749 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 12,
+        "contentHash": "0ed88673cf115c506015c8c19f56321eee0687bda10d9ab853b4cc16ef81c720",
+        "at": "2026-12-21T09:42:57.657Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "f90ce6f9ae6ea9c2",
+    "storyId": "s1",
+    "createdAt": "2026-12-21T08:39:14.506Z",
+    "updatedAt": "2026-12-21T09:42:57.565Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-21T08:11:10.849Z",
+    "epicSlug": "two-vs-code-windows-can-open",
+    "revision": 12
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "8020c6d51",
+        "ranAt": "2026-12-21T08:41:35.151Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "hold is exclusive between two lock instances and returns at once",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock.test.ts",
+                "title": "hold is exclusive between two lock instances and returns at once",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock.test.ts",
+                "title": "while one window replaces a stale record another does not, however long it takes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "the lock stays while any reason remains and its file goes when the last is dropped",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock.test.ts",
+                "title": "the lock stays while any reason remains and its file goes when the last is dropped",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a record of a dead or reused host pid is replaced; a live one never is",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock.test.ts",
+                "title": "a record of a dead or reused host pid is replaced; a live one never is",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock.test.ts",
+                "title": "without a liveness check of its own the lock still tells a reused pid from its holder",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock.test.ts",
+                "title": "a window that dies while replacing a stale record does not leave the chat locked",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 676,
+            "titles": [
+              {
+                "title": "hold is exclusive between two lock instances and returns at once",
+                "result": "pass"
+              },
+              {
+                "title": "the lock stays while any reason remains and its file goes when the last is dropped",
+                "result": "pass"
+              },
+              {
+                "title": "a record of a dead or reused host pid is replaced; a live one never is",
+                "result": "pass"
+              },
+              {
+                "title": "an unreadable record counts as held only while it is new",
+                "result": "pass"
+              },
+              {
+                "title": "while one window replaces a stale record another does not, however long it takes",
+                "result": "pass"
+              },
+              {
+                "title": "a window that dies while replacing a stale record does not leave the chat locked",
+                "result": "pass"
+              },
+              {
+                "title": "without a liveness check of its own the lock still tells a reused pid from its holder",
+                "result": "pass"
+              },
+              {
+                "title": "an unwritable lock directory refuses the hold, logs once and leaves turn locks alone",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "fcdfa5447",
+        "ranAt": "2026-12-21T08:47:10.750Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "the store refuses to save, evict or repair a chat another instance holds",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-store.test.ts",
+                "title": "the store refuses to save, evict or repair a chat another instance holds",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-store.test.ts",
+                "title": "a held chat is not copied into the private fallback when its write is refused",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-store.test.ts",
+                "title": "the extension gives one chat lock to every chat store",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 666,
+            "titles": [
+              {
+                "title": "the store refuses to save, evict or repair a chat another instance holds",
+                "result": "pass"
+              },
+              {
+                "title": "a held chat is not copied into the private fallback when its write is refused",
+                "result": "pass"
+              },
+              {
+                "title": "the extension gives one chat lock to every chat store",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "bce8ba774",
+        "ranAt": "2026-12-21T08:54:05.983Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "every webview message is either answered by a read-only chat or listed as changing it",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "switching chats or closing the tab gives the shown chat up, hiding the tab does not",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 776,
+            "titles": [
+              {
+                "title": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "every webview message is either answered by a read-only chat or listed as changing it",
+                "result": "pass"
+              },
+              {
+                "title": "switching chats or closing the tab gives the shown chat up, hiding the tab does not",
+                "result": "pass"
+              },
+              {
+                "title": "a window that takes a chat over shows what the previous holder wrote",
+                "result": "pass"
+              },
+              {
+                "title": "a reload that takes a read-only chat over re-reads it first",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "4086a65bc",
+        "ranAt": "2026-12-21T09:04:45.042Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "a reloaded window holds the chats of its pending messages again, and only those",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "a followed turn keeps the chat held until its process exits, although following it fails",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "a queued message that fails releases the chat, and so does dismissing it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "the detached-turn observer and a queued run act only on a chat the window holds",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "the detached-turn observer and a queued run act only on a chat the window holds",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1651,
+            "titles": [
+              {
+                "title": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "every webview message is either answered by a read-only chat or listed as changing it",
+                "result": "pass"
+              },
+              {
+                "title": "switching chats or closing the tab gives the shown chat up, hiding the tab does not",
+                "result": "pass"
+              },
+              {
+                "title": "a window that takes a chat over shows what the previous holder wrote",
+                "result": "pass"
+              },
+              {
+                "title": "a reload that takes a read-only chat over re-reads it first",
+                "result": "pass"
+              },
+              {
+                "title": "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+                "result": "pass"
+              },
+              {
+                "title": "a reloaded window holds the chats of its pending messages again, and only those",
+                "result": "pass"
+              },
+              {
+                "title": "the detached-turn observer and a queued run act only on a chat the window holds",
+                "result": "pass"
+              },
+              {
+                "title": "a followed turn keeps the chat held until its process exits, although following it fails",
+                "result": "pass"
+              },
+              {
+                "title": "a queued message that fails releases the chat, and so does dismissing it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "f2ee0a9c7",
+        "ranAt": "2026-12-21T09:22:59.608Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "the webview shows the notice and disables chat-changing controls while read-only and restores them",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-view.test.ts",
+                "title": "the webview shows the notice and disables chat-changing controls while read-only and restores them",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1004,
+            "titles": [
+              {
+                "title": "the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works",
+                "result": "pass"
+              },
+              {
+                "title": "the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a marker row appends the same line a restored marker row draws",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "session restore uses stored phase and elapsed time without another provider event",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell binds Stop to a pending run before the provider spawns",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): #insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat",
+                "result": "pass"
+              },
+              {
+                "title": "history run-config restores provider model and effort across sessions and legacy defaults in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "new-session model and effort controls open and apply selections in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the #insrc-newchat button posts new-chat carrying that provider",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter submits and prevents the line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter while a turn is running still submits",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter on an empty box sends nothing and adds no line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter inserts a line at the caret and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter replaces a selection with one line",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Cmd+Enter inserts a line and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Shift+Enter is a new line, never a send",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Shift+Enter does not submit and leaves the browser's line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: an Enter confirming an IME composition does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: the placeholders state the new keys",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the jump button sits outside the transcript and a click returns focus to the prompt",
+                "result": "pass"
+              },
+              {
+                "title": "picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band sits between #insrc-termwrap and #insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: live tool row shows a running chip whose elapsed time advances each second",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: paired result replaces the running chip with the final duration and stops ticking",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: turn end stops a still-running row and replayed rows never show a chip",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: an informational notice during a turn does not end a live running row",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t7: tool-progress corrects a row's elapsed time and shows the description; unknown callId draws nothing",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t7: background task chip on a paired row ticks until completed progress and stops at turn end",
+                "result": "pass"
+              },
+              {
+                "title": "the webview shows the notice and disables chat-changing controls while read-only and restores them",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "dee201b5d",
+        "ranAt": "2026-12-21T09:42:57.565Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "a viewer follows the holder's new rows and becomes writable after the holder releases",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "a viewer follows the holder's new rows and becomes writable after the holder releases",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "open the same chat in two windows: the second is read-only, then writable after the first switches away",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Tried by the user on 2026-12-21 in two real VS Code windows with a test package built from commit dee201b5d. Asked (1) whether, with both windows on the same chat, the second showed the 'open in another window' line and stopped them from sending, and (2) whether after they switched the first window to another chat the second became writable by itself. The user's answer in full: '1. yes, 2. yes, only when there was no active turn'. With a turn active the first window keeps the lock until it ends, as the design states."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1849,
+            "titles": [
+              {
+                "title": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "every webview message is either answered by a read-only chat or listed as changing it",
+                "result": "pass"
+              },
+              {
+                "title": "switching chats or closing the tab gives the shown chat up, hiding the tab does not",
+                "result": "pass"
+              },
+              {
+                "title": "a window that takes a chat over shows what the previous holder wrote",
+                "result": "pass"
+              },
+              {
+                "title": "a reload that takes a read-only chat over re-reads it first",
+                "result": "pass"
+              },
+              {
+                "title": "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+                "result": "pass"
+              },
+              {
+                "title": "a reloaded window holds the chats of its pending messages again, and only those",
+                "result": "pass"
+              },
+              {
+                "title": "the detached-turn observer and a queued run act only on a chat the window holds",
+                "result": "pass"
+              },
+              {
+                "title": "a followed turn keeps the chat held until its process exits, although following it fails",
+                "result": "pass"
+              },
+              {
+                "title": "a queued message that fails releases the chat, and so does dismissing it",
+                "result": "pass"
+              },
+              {
+                "title": "a viewer follows the holder's new rows and becomes writable after the holder releases",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

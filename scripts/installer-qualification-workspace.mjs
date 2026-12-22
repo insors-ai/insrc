@@ -1,6 +1,9 @@
+import { spawn } from 'node:child_process';
 import { constants } from 'node:fs';
-import { lstat, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { lstat, mkdir, open, readFile, realpath } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { once } from 'node:events';
 
 async function statIfPresent(path) {
   try { return await lstat(path, { bigint: true }); }
@@ -31,76 +34,46 @@ export async function captureQualificationWorkspace(path) {
   return { path, device: String(stat.dev), inode: String(stat.ino), uid: String(stat.uid), created: String(stat.birthtimeNs) };
 }
 
-// Installed runtime directories are sealed read-only. Restore only owner write
-// on owned directories inside the retired tree, using no-follow handles.
-async function prepareForRemoval(path, root) {
-  const stat = await statIfPresent(path);
-  if (!stat) return;
-  if (!ownsDirectory(stat, root.uid) || stat.dev !== root.dev) throw changed(path);
-  if (!(stat.mode & 0o200n)) {
-    const handle = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
-      .catch(error => { if (error.code !== 'ENOENT') throw error; });
-    if (!handle) return;
-    try {
-      if (!sameDirectory(stat, await handle.stat({ bigint: true }))) throw changed(path);
-      await handle.chmod(Number((stat.mode & 0o7777n) | 0o200n));
-    } finally { await handle.close(); }
-  }
-  const entries = await readdir(path, { withFileTypes: true })
-    .catch(error => { if (error.code === 'ENOENT') return []; throw error; });
-  for (const entry of entries) {
-    if (entry.isDirectory()) await prepareForRemoval(join(path, entry.name), root);
-  }
+const emptyWorkspace = fileURLToPath(new URL('./installer-qualification-empty-workspace.py', import.meta.url));
+
+async function emptyOwnedDirectory(handle) {
+  const child = spawn('/usr/bin/python3', [emptyWorkspace], { stdio: ['pipe', 'ignore', 'pipe', handle.fd] });
+  let error = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', value => { if (error.length < 4096) error += value.slice(0, 4096 - error.length); });
+  try {
+    const [code] = await once(child, 'close');
+    if (code !== 0) throw new Error('Qualification workspace disposal failed: ' + error.trim());
+  } finally { child.stdin.destroy(); }
 }
 
-/** Finish an interrupted removal using the original directory identity. */
-export async function retireQualificationWorkspace(workspace, runId, emptied) {
+/** Empty the captured directory in place. Keep its empty inode as the retirement anchor. */
+export async function retireQualificationWorkspace(workspace) {
   const { path } = workspace;
   const parent = dirname(path);
-  const retired = join(parent, '.qualification-retiring-' + runId);
   const owner = BigInt(process.getuid());
-  const assertOriginal = stat => {
-    if (!ownsDirectory(stat, owner) || String(stat.uid) !== workspace.uid
-      || String(stat.dev) !== workspace.device || String(stat.ino) !== workspace.inode
-      || String(stat.birthtimeNs) !== workspace.created) throw changed(path);
-  };
   if (await realpath(parent) !== parent) throw changed(path);
   if (process.platform === 'linux') {
     // A bind mount can have the same device number as its mount point.
     const mounts = await readFile('/proc/self/mountinfo', 'utf8');
     for (const line of mounts.trim().split('\n')) {
       const mount = line.split(' ')[4].replace(/\\([0-7]{3})/g, (_, code) => String.fromCharCode(parseInt(code, 8)));
-      if ([path, retired].some(tree => mount === tree || mount.startsWith(tree + '/'))) {
+      if (mount === path || mount.startsWith(path + '/')) {
         throw new Error('Mounted filesystem in disposable qualification workspace: ' + mount);
       }
     }
   }
-  const original = await statIfPresent(path);
-  if (original) {
-    assertOriginal(original);
-    if (await statIfPresent(retired)) {
-      if (await statIfPresent(path)) throw changed(path);
-    } else {
-      try { await rename(path, retired); }
-      catch (error) { if (error.code !== 'ENOENT' || await statIfPresent(path)) throw error; }
-    }
-  }
-  const stat = await statIfPresent(retired);
-  if (!stat) {
-    if (await qualificationRetirementMarker(emptied)) return;
-    throw new Error('Disposable qualification workspace is missing without removal proof: ' + path);
-  }
-  assertOriginal(stat);
+  const handle = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
+    .catch(error => {
+      if (error.code === 'ENOENT') throw new Error('Disposable qualification workspace is missing without removal proof: ' + path);
+      throw error;
+    });
   try {
-    if (await realpath(retired) !== retired) throw changed(retired);
-    await prepareForRemoval(retired, stat);
-    for (const name of await readdir(retired)) await rm(join(retired, name), { recursive: true, force: true });
-    if (!sameDirectory(stat, await statIfPresent(retired)) || (await readdir(retired)).length !== 0) throw changed(retired);
-    // Keep the original inode until its empty state is recorded. Unknown
-    // absence is never accepted as evidence that the contents were removed.
-    await recordQualificationRetirement(emptied);
-    await rmdir(retired);
-  } catch (error) {
-    if (!await qualificationRetirementMarker(emptied) || await statIfPresent(retired)) throw error;
-  }
+    const stat = await handle.stat({ bigint: true });
+    if (!ownsDirectory(stat, owner) || String(stat.uid) !== workspace.uid || String(stat.dev) !== workspace.device
+      || String(stat.ino) !== workspace.inode || String(stat.birthtimeNs) !== workspace.created
+      || !sameDirectory(stat, await statIfPresent(path))) throw changed(path);
+    await emptyOwnedDirectory(handle);
+    if (!sameDirectory(stat, await statIfPresent(path))) throw changed(path);
+  } finally { await handle.close(); }
 }

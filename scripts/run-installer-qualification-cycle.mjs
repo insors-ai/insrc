@@ -67,7 +67,8 @@ async function retainedPathUsesWorkspace(workspace, path) {
   return false;
 }
 
-async function verifyRetirementOwner(spec, report, phase, retiring) {
+async function verifyRetirementOwner(row, report, phase, retiring) {
+  const spec = row.spec;
   const checkout = await realpath(spec.checkout);
   const harness = join(checkout, '.insrc/tmp/test-harness');
   const active = await lstat(join(harness, 'active')).catch(error => { if (error.code !== 'ENOENT') throw error; });
@@ -96,6 +97,12 @@ async function verifyRetirementOwner(spec, report, phase, retiring) {
     || prepared.canonicalRoot !== checkout || prepared.workspace !== workspace
     || !isDeepStrictEqual(bound.coordinator, { ...prepared, phase: 'draining' })) {
     throw new Error('Exact retirement coordinator admission or preparation record changed');
+  }
+  if (!isDeepStrictEqual(coordinatorAdmission.scenario, spec.scenario)
+    || spec.scenario?.mode !== row.mode || spec.scenario?.surface !== row.surface
+    || !isDeepStrictEqual(coordinatorAdmission.target, spec.inventory.target)
+    || !isDeepStrictEqual(coordinatorAdmission.environment, spec.expectedEnvironment)) {
+    throw new Error('Exact retirement admission does not match the planned phase');
   }
   if (diagnostics?.kind !== 'installer-exact-candidate-owner-evidence' || diagnostics.owner?.coordinatorRunId !== report.runId
     || !Array.isArray(diagnostics.captureErrors) || diagnostics.captureErrors.length
@@ -128,18 +135,19 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   const workspace = report.disposableWorkspace;
   // Fixture and older reports lack the exact daemon and transport evidence.
   if (workspace === undefined) return;
-  if (row.kind !== 'candidate' || !spec.inventory || report.scope !== 'guest-exact-candidate'
+  const target = spec.inventory?.target;
+  if (row.kind !== 'candidate' || !target || record.target !== target.os + '-' + target.arch || report.scope !== 'guest-exact-candidate'
     || !/^[a-f0-9-]{36}$/.test(report.runId ?? '') || !workspace || typeof workspace.path !== 'string') {
     throw new Error('Invalid disposable qualification workspace evidence');
   }
   const marker = join(cycle, row.id + '.retired-' + phase.sha256);
   const retired = await qualificationRetirementMarker(marker);
-  await verifyRetirementOwner(spec, report, phase, !retired);
+  await verifyRetirementOwner(row, report, phase, !retired);
   if (retired) return;
 
   const home = spec.installation.home;
   const { path } = workspace;
-  if (path !== dirname(home) || dirname(path) !== root
+  if (path !== dirname(home) || dirname(path) !== await realpath(spec.root) || path === root || !contains(root, path)
     || basename(home) !== 'home') throw new Error('Disposable qualification workspace is outside its phase');
   const retained = new Set([cycle, ...phases.flatMap(other => retainedPlanPaths(other.spec, other === row))]);
   for (const other of retained) {
@@ -147,7 +155,7 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
       throw new Error('Disposable qualification workspace overlaps retained state: ' + other);
     }
   }
-  await retireQualificationWorkspace(workspace, report.runId, marker + '.emptied');
+  await retireQualificationWorkspace(workspace);
   await recordQualificationRetirement(marker);
 }
 

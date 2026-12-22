@@ -5,9 +5,8 @@ import { BUNDLE_LIMITS } from '../out/installer/release-descriptor.js';
 import { installationCoverage, qualificationScenario } from '../src/installer/qualification-scenarios.mjs';
 import { parseTapRun, resultOfTitle } from '../out/daemon/steps/build-step/tap-results.js';
 import { parseManagerRequest } from '../out/installer/schemas.js';
-import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { describeQualificationEvidence, verifyPhaseClosure } from './installer-qualification-evidence.mjs';
 import { verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
-import { verifyPhaseClosure } from './run-installer-qualification-cycle.mjs';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const phasesDir = '.insrc/tmp/test-harness/runs';

@@ -3,7 +3,7 @@ import { link, lstat, mkdir, readFile, readlink, realpath, unlink, writeFile } f
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { verifyPhaseClosure } from './installer-qualification-evidence.mjs';
 import { canonicalQualificationPath } from './installer-qualification-preflight.mjs';
 import { qualificationRetirementMarker, recordQualificationRetirement, retireQualificationWorkspace } from './installer-qualification-workspace.mjs';
 import { runInstallerFixturePhase, runInstallerQualificationPhase } from './run-installer-qualification.mjs';
@@ -11,7 +11,7 @@ import { actorsClosed } from './test-harness/process.mjs';
 
 const id = /^[a-z0-9][a-z0-9-]{0,95}$/;
 const validId = value => typeof value === 'string' && id.test(value);
-const sentinel = /^[a-f0-9]{64}$/;
+export { verifyPhaseClosure };
 
 async function readOptional(path) {
   try { return JSON.parse(await readFile(path, 'utf8')); }
@@ -35,21 +35,6 @@ async function publishOutcome(path, value) {
     }
     throw error;
   } finally { await unlink(staged).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
-}
-
-export async function verifyPhaseClosure(evidenceRoot) {
-  const report = await readOptional(join(evidenceRoot, 'phase.json'));
-  if (!report || !sentinel.test(report.hostSentinel?.before ?? '') || report.hostSentinel.before !== report.hostSentinel.after
-    || !Array.isArray(report.evidence) || report.evidence.length === 0 || !Number.isInteger(report.resultCode)
-    || report.cleanup?.confirmedClosed !== true
-    || report.cleanup.closureMode !== 'owned-groups' || report.cleanup.cancellationErrors.length
-    || report.cleanup.evidenceErrors.length) throw new Error('Phase has no matching sentinel and positive owned closure');
-  for (const item of report.evidence) {
-    if (!isDeepStrictEqual(await describeQualificationEvidence(evidenceRoot, item.path), item)) {
-      throw new Error(`Retained qualification evidence changed: ${item.path}`);
-    }
-  }
-  return { report, phase: await describeQualificationEvidence(evidenceRoot, 'phase.json') };
 }
 
 function contains(root, path) {
@@ -184,7 +169,11 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   const { phase, report } = await verifyPhaseClosure(row.spec.evidenceRoot);
   const retirement = await prepareRetirement(root, cycle, phases, row, record, report, phase);
   if (!retirement) return;
-  const { workspace, marker, retired, inventory } = retirement;
+  const { workspace, marker, retired, inventory, receipt } = retirement;
+  if (record.status !== receipt.outcome || record.reportScope !== report.scope
+    || !report.retainedCycle || Object.entries(report.retainedCycle).some(([key, value]) => record[key] !== value)) {
+    throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
+  }
   await retireQualificationWorkspace(workspace, { checkOnly: retired, evidenceRoot: row.spec.evidenceRoot, inventory });
   if (!retired) await recordQualificationRetirement(marker);
 }
@@ -192,7 +181,14 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
 async function readOrRecoverOutcome(root, cycle, config, configSha256, row) {
   const path = join(cycle, row.id + '.outcome.json');
   const prior = await readOptional(path);
-  if (prior || row.kind !== 'candidate' || !row.spec.inventory) return prior;
+  if (row.kind !== 'candidate' || !row.spec.inventory) return prior;
+  if (prior) {
+    if (prior.closure === 'not-run' && (prior.phaseEvidence || prior.status !== 'unavailable'
+      || await readOptional(join(row.spec.evidenceRoot, 'phase.json')))) {
+      throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
+    }
+    return prior;
+  }
   const start = await readOptional(join(cycle, row.id + '.start.json'));
   if (!start) return;
   const { phase, report } = await verifyPhaseClosure(row.spec.evidenceRoot);
@@ -247,7 +243,9 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
   const start = { schemaVersion: 1, ...key, configSha256, startedAt: new Date().toISOString(), kind: phase.kind };
   const prior = await readOrRecoverOutcome(root, cycle, config, configSha256, phase);
   if (prior) {
-    if (prior.configSha256 !== configSha256 || prior.closure === 'uncertain') throw new Error('Prior phase is changed or needs owned recovery');
+    if (prior.configSha256 !== configSha256 || !['confirmed', 'not-run'].includes(prior.closure)) {
+      throw new Error('Prior phase is changed or needs owned recovery');
+    }
     if (prior.closure === 'confirmed') {
       await verifyAndRetirePhase(root, cycle, config.phases, phase, prior);
     }

@@ -18,8 +18,9 @@ async function supervise(planPath, phaseId) {
   }
   const root = await realpath(row.spec.evidenceRoot);
   const journal = join(await realpath(config.root), config.cycle, config.target, phaseId);
+  const outcomePath = journal + '.outcome.json';
   const { preflightRetainedQualificationPhase, runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
-  if (existsSync(journal + '.outcome.json') || existsSync(journal + '.start.json')) {
+  if (existsSync(outcomePath) || existsSync(journal + '.start.json')) {
     const outcome = await runRetainedQualificationPhase(config, phaseId);
     return { kind: 'installer-exact-guest-supervisor', phaseId, status: outcome.status, closure: outcome.closure, replayed: true };
   }

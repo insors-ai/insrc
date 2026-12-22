@@ -12,7 +12,7 @@ import { promisify } from 'node:util';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace, snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
-import { preflightRetainedQualificationPhase, runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
+import { runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
 
 async function fixture(t: TestContext) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'insrc-cycle-')));
@@ -296,7 +296,7 @@ test('later phases recover an interrupted outcome only with matching admission a
   assert.deepEqual(await readdir(fx.workspace), []);
 });
 
-test('a blocked retirement leaves the next phase supervisor eligible for retry', native, async t => {
+test('after blocked retirement the next phase supervisor can start and record its fresh child exit', native, async t => {
   const fx = await completedWorkspace(t, { nextCandidate: true });
   const plan = join(fx.root, 'plan.json');
   await writeFile(plan, JSON.stringify(fx.config));
@@ -309,9 +309,26 @@ test('a blocked retirement leaves the next phase supervisor eligible for retry',
   assert.deepEqual(await readdir(fx.nextEvidence), []);
   assert.equal(await readFile(generated, 'utf8'), 'disposable');
   await mkdir(actors);
-  await preflightRetainedQualificationPhase(fx.config, 'next-native');
+  // The fresh child refuses the deliberately unfrozen fixture checkout before any real installer work.
+  await assert.rejects(promisify(execFile)(process.execPath, [supervisor, plan, 'next-native'], { timeout: 10_000 }), { code: 1 });
   assert.deepEqual(await readdir(fx.workspace), []);
-  assert.deepEqual(await readdir(fx.nextEvidence), []);
+  const outcome = JSON.parse(await readFile(join(fx.nextEvidence, 'supervisor-outcome.json'), 'utf8'));
+  assert.equal(outcome.phaseId, 'next-native');
+  assert.equal(outcome.code, 1);
+  assert.equal(outcome.closure, 'uncertain');
+  assert.equal(outcome.status, 'failed');
+  const childOutcome = join(fx.root, fx.config.cycle, fx.config.target, 'next-native.outcome.json');
+  assert.match(JSON.parse(await readFile(childOutcome, 'utf8')).reason, /frozen candidate checkout/);
+});
+
+test('replay and later phase admission reject outcome status that conflicts with the exact receipt', native, async t => {
+  const fx = await completedWorkspace(t);
+  for (const forged of [{ status: 'failed' }, { closure: 'not-run', status: 'unavailable', phaseEvidence: undefined }]) {
+    await writeFile(fx.outcomePath, JSON.stringify({ ...fx.outcome, ...forged }));
+    await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /conflicts with verified phase evidence/);
+    await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /conflicts with verified phase evidence/);
+    assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+  }
 });
 
 test('native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory', native, async t => {

@@ -50,6 +50,27 @@ const validRun = ajv.compile(object({
 const validExpectation = ajv.compile(object({ ...identity, required: { type: 'array', minItems: 1, items: object(key) } }));
 
 const scenarioKey = ({ mode, surface, id }) => JSON.stringify([mode, surface, id]);
+const sentinel = /^[a-f0-9]{64}$/;
+
+export async function verifyPhaseClosure(evidenceRoot) {
+  let report;
+  const phase = await describeQualificationEvidence(evidenceRoot, 'phase.json', {
+    inspect: { read(bytes) { report = JSON.parse(bytes); } },
+  }).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (!report || !sentinel.test(report.hostSentinel?.before ?? '') || report.hostSentinel.before !== report.hostSentinel.after
+    || !Array.isArray(report.evidence) || report.evidence.length === 0 || !Number.isInteger(report.resultCode)
+    || report.cleanup?.confirmedClosed !== true
+    || report.cleanup.closureMode !== 'owned-groups' || report.cleanup.cancellationErrors.length
+    || report.cleanup.evidenceErrors.length) throw new Error('Phase has no matching sentinel and positive owned closure');
+  for (const item of report.evidence) {
+    if (!isDeepStrictEqual(await describeQualificationEvidence(evidenceRoot, item.path), item)) {
+      throw new Error(`Retained qualification evidence changed: ${item.path}`);
+    }
+  }
+  return { report, phase };
+}
 
 function keyedScenarios(scenarios) {
   const result = new Map();
@@ -82,7 +103,9 @@ export async function describeQualificationEvidence(root, path, { singleLink = f
     const length = Number(before.size);
     if (!before.isFile()) throw new Error(`Qualification evidence is not a regular file: ${path}`);
     if (singleLink && before.nlink !== 1n) throw new Error(`Qualification evidence path contains a hard link: ${path}`);
-    if (!Number.isSafeInteger(length) || (inspect && length > inspect.maximumBytes)) throw new Error(`Qualification file exceeds its size limit: ${path}`);
+    if (!Number.isSafeInteger(length) || (inspect?.maximumBytes !== undefined && length > inspect.maximumBytes)) {
+      throw new Error(`Qualification file exceeds its size limit: ${path}`);
+    }
     const hash = createHash('sha256');
     const chunks = inspect?.read ? [] : undefined;
     let size = 0;

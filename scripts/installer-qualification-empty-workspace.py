@@ -223,6 +223,12 @@ def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
         pending = os.listdir(stage)
         moved_inodes = set()
         if pending:
+            # The serial helper can leave only the entry it just moved. Its
+            # rename updates the staging directory's mtime. A later write to
+            # that private entry changes its ctime, even if its mtime is reset.
+            if len(pending) != 1:
+                raise RuntimeError("Unexpected number of qualification staging entries")
+            staged_at = os.fstat(stage).st_mtime_ns
             recorded = {staging_name(path): path for path in inventory}
             for name in pending:
                 path = recorded.get(name)
@@ -230,6 +236,8 @@ def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
                     raise RuntimeError("Unrecorded qualification staging entry: " + name)
                 entry = owned_entry(stage, name, device, owner)
                 verify_entry(entry, inventory[path], path, moved=True)
+                if entry.st_ctime_ns > staged_at:
+                    raise RuntimeError("Qualification staging entry changed after its move: " + path)
                 moved_inodes.add(tuple(identity(entry)))
         # Staging a link changes ctime for its remaining links. Check their
         # saved identity and metadata before removing any staged entry.

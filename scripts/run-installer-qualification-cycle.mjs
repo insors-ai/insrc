@@ -442,12 +442,16 @@ async function inspectOllamaExits(location) {
     const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
     proof.service = { frame, admission, facts: serviceFacts, ...(lock && { workerLock: verifyUnlocked(service.lock) }) };
     await verifyOllamaAttemptProof(location, proof);
-    const log = join(dependencyPath(location, frame.policy.logsRelativePath), 'ollama-' + admission.nonce + '.log');
-    for (const path of [log, log + '.1']) {
-      const info = await lstat(path, { bigint: true }).catch(error => { if (error.code !== 'ENOENT') throw error; });
-      if (info) {
-        checkDependencyParents(location, path);
-        proof.updates.set(path, qualificationOllamaFileIdentity(info));
+    // The worker opens its log before recording launch. Only that worker
+    // record proves it reached log creation.
+    if (serviceFacts.launch) {
+      const log = join(dependencyPath(location, frame.policy.logsRelativePath), 'ollama-' + admission.nonce + '.log');
+      for (const path of [log, log + '.1']) {
+        const info = await lstat(path, { bigint: true }).catch(error => { if (error.code !== 'ENOENT') throw error; });
+        if (info) {
+          checkDependencyParents(location, path);
+          proof.updates.set(path, qualificationOllamaFileIdentity(info));
+        }
       }
     }
     facts.push(proof);

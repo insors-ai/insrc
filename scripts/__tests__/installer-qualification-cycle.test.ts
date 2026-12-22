@@ -3,7 +3,7 @@ import { execFile, spawn } from 'node:child_process';
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { constants } from 'node:fs';
-import { chmod, link, mkdtemp, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, link, mkdtemp, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir, stat, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -228,6 +228,8 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
           const service = serviceAdmission(attempt, sentinel, 'b'.repeat(64));
           journals['.service.json'] = service;
           journals['.service-input.json'] = { schemaVersion: 1, location, policy, attempt, admission: service };
+          await mkdir(join(home, 'deps/ollama/logs'), { mode: 0o700 });
+          await mkdir(join(home, policy.logsRelativePath), { mode: 0o700 });
           const suffix = ollamaService === 'manager-not-started' ? '.service-result.json' : '.service-exit.json';
           journals[suffix] = serviceFact(service, 'not-started');
           if (ollamaService === 'worker-closed') await writeFile(join(directories.at(-1)!, nonce + '.service.lock'), '', { mode: 0o600 });
@@ -380,6 +382,25 @@ test('retained native outcomes resume interrupted retirement without running the
   await writeFile(join(fx.workspace, 'replacement'), 'new owner');
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /workspace changed/);
   assert.equal(await readFile(join(fx.workspace, 'replacement'), 'utf8'), 'new owner');
+});
+
+test('interrupted retirement preserves a staged file edited with its original size and mtime', native, async t => {
+  const { root } = await fixture(t);
+  const directory = join(root, 'workspace');
+  await mkdir(directory, { mode: 0o700 });
+  const path = join(directory, 'generated');
+  const timestamp = 1766381000;
+  await writeFile(path, 'original');
+  await utimes(path, timestamp, timestamp);
+  const workspace = await captureQualificationWorkspace(directory);
+  const inventory = await snapshotQualificationWorkspace(workspace, root);
+  const staged = join(directory, retirementStaging, digest('generated'));
+  await rename(path, staged);
+  await new Promise(resolve => setTimeout(resolve, 25));
+  await writeFile(staged, 'modified');
+  await utimes(staged, timestamp, timestamp);
+  await assert.rejects(retireQualificationWorkspace(workspace, { evidenceRoot: root, inventory }), /staging entry changed after its move/);
+  assert.equal(await readFile(staged, 'utf8'), 'modified');
 });
 
 test('retirement refuses same-user files added or replaced after the recorded phase closure', native, async t => {
@@ -570,6 +591,15 @@ test('Ollama worker exit needs a released worker lock even when the binary never
     await assertWorkspaceRetired(fx.workspace);
     assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   }
+});
+
+test('retirement preserves a late service log when the Ollama supervisor never started', native, async t => {
+  const fx = await completedWorkspace(t, { ollamaService: 'manager-not-started' });
+  const path = join(fx.workspace, 'home/deps/ollama/logs/server', 'ollama-' + 'b'.repeat(64) + '.log');
+  await writeFile(path, 'unbound log', { mode: 0o600 });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
+  assert.equal(await readFile(path, 'utf8'), 'unbound log');
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
 });
 
 test('a passed upgrade cannot retire with a contradictory never-opened broker', native, async t => {

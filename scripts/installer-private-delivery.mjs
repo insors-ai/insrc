@@ -20,9 +20,10 @@ const timingRoles = new Set([
 /** Track ownership from before the first startup action, including a failure
  * before the broker handle can be returned to the caller. */
 export function qualificationDeliveryLifetime(start = openInstallerPrivateDelivery) {
-  let broker, attempted = false, confirmedClosed = true;
+  let broker, attempted = false, confirmedClosed = true, closure;
   return {
     get confirmedClosed() { return confirmedClosed; },
+    get closure() { return attempted ? closure : { state: 'not-opened' }; },
     async open(options) {
       if (attempted) throw new Error('Qualification delivery already attempted startup');
       attempted = true;
@@ -32,7 +33,7 @@ export function qualificationDeliveryLifetime(start = openInstallerPrivateDelive
     },
     async close() {
       if (!broker) return;
-      await broker.close();
+      closure = await broker.close();
       confirmedClosed = true;
     },
   };
@@ -185,6 +186,12 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
         const transfers = await Promise.allSettled(pending);
         if (transfers.some(transfer => transfer.status === 'rejected')) throw new Error('A private delivery transfer had to be interrupted');
       } finally { binding.close(handle); }
+      const endpointState = await lstat(endpoint).catch(error => { if (error.code !== 'ENOENT') throw error; });
+      if (server.listening || sockets.size || inFlight.size || endpointState) throw new Error('Private delivery transport still has live resources');
+      const probe = binding.acquire(join(phaseRoot, publishLock));
+      binding.close(probe);
+      return { state: 'closed', endpoint, listening: server.listening, sockets: sockets.size,
+        transfers: inFlight.size, endpointPresent: Boolean(endpointState), ownerLockReleased: true };
     })().catch(cause => { throw Object.assign(new Error('Private delivery closure is uncertain', { cause }), { code: 'resource-close-uncertain' }); });
     return closePromise;
   };

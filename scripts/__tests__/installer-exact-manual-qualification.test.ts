@@ -276,7 +276,10 @@ test('private-delivery-capability-rejects-other-owner-and-candidate-roles', asyn
   assert.equal(missing.status, 500);
   missing.body.resume();
   await missing.closed;
-  await broker.close();
+  assert.deepEqual(await broker.close(), {
+    state: 'closed', endpoint: join(root, qualificationDeliverySocket), listening: false,
+    sockets: 0, transfers: 0, endpointPresent: false, ownerLockReleased: true,
+  });
   await assert.rejects(client.transport(url, signal), /no matching live owner/);
 });
 

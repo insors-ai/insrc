@@ -215,16 +215,28 @@ async function runPhase(spec, fixture) {
   }
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+async function main() {
   try {
     const hostSmoke = process.argv[2] === '--desktop-host-smoke';
     const config = JSON.parse(await readFile(process.argv[hostSmoke ? 3 : 2], 'utf8'));
     if (hostSmoke) {
       const { runExactInstallerHostSmoke } = await import('./run-exact-installer-qualification.mjs');
       process.exitCode = (await runExactInstallerHostSmoke(config, observeQualificationEnvironment)).code;
+    } else if (config.inventory) {
+      const { runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
+      const { os, arch } = config.inventory.target;
+      const key = createHash('sha256').update(await realpath(config.evidenceRoot)).digest('hex');
+      const result = await runRetainedQualificationPhase({
+        root: config.root, cycle: 'direct-' + key, target: os + '-' + arch,
+        phases: [{ id: 'native', kind: 'candidate', mode: config.scenario.mode, surface: config.scenario.surface, spec: config }],
+      }, 'native');
+      if (result.reason) process.stderr.write(result.reason + '\n');
+      process.exitCode = result.status === 'passed' ? 0 : 1;
     } else process.exitCode = (await runInstallerQualificationPhase(config)).code;
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;
   }
 }
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) void main();

@@ -81,10 +81,20 @@ def staging_name(path):
     return hashlib.sha256(os.fsencode(path)).hexdigest()
 
 
-def remove_staged(stage, name, device, owner, path, record):
+def remove_staged(stage, name, device, owner, path, record, source=None):
     owner_alive()
-    entry = owned_entry(stage, name, device, owner)
-    verify_entry(entry, record, path, moved=True)
+    try:
+        entry = owned_entry(stage, name, device, owner)
+        verify_entry(entry, record, path, moved=True)
+    except RuntimeError:
+        if source is not None:
+            source_fd, source_name = source
+            try:
+                stage_entry(stage, source_fd, name, source_name)
+            except FileExistsError:
+                # A new public entry won the name. Preserve both entries.
+                pass
+        raise
     if stat.S_ISDIR(entry.st_mode):
         os.rmdir(name, dir_fd=stage)
     else:
@@ -121,7 +131,7 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
             # before verifying its identity and removing it in private staging.
             destination = staging_name(path)
             stage_entry(fd, stage, name, destination)
-            remove_staged(stage, destination, device, owner, path, record)
+            remove_staged(stage, destination, device, owner, path, record, source=(fd, name))
     if stage is not None:
         os.fsync(fd)
 

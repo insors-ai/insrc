@@ -119,6 +119,15 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
   const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
   const { receipt: verified, expectedTransition } = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
     report, workspace, diagnostics.snapshots);
+  const { value: transport, reference: transportReference } = await readPromotionRecord(evidenceRoot, 'exact-transport-closure.json');
+  const expectedTransport = transport.state === 'not-opened' && report.daemonLaunchAttempted === false
+    ? { state: 'not-opened' }
+    : { state: 'closed', endpoint: join(dirname(spec.installation.home), 'qualification.sock'), listening: false,
+      sockets: 0, transfers: 0, endpointPresent: false, ownerLockReleased: true };
+  if (!verified.evidence.some(item => isDeepStrictEqual(item, transportReference))
+    || !isDeepStrictEqual(transport, { schemaVersion: 1, owner: coordinatorAdmission.owner, ...expectedTransport })) {
+    throw new Error('Exact phase has no verified private transport closure');
+  }
   if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified, { verifyShutdown: true });
   else await verifyFailedScenarioShutdown(evidenceRoot, verified, expectedTransition, report.daemonLaunchAttempted);
   if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {

@@ -300,13 +300,18 @@ async function retainOwnerClosure(run, root, admission, retained) {
  * Uncertain files are preserved as snapshots, never as positive closure. */
 export async function finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation, admission, inventory, observed,
   evidence = [], error, daemonClosed, actorClosed, transportClosed, cancellationErrors, evidenceErrors, hostSmoke = false,
-  disposableWorkspace, retainedCycle }) {
+  disposableWorkspace, retainedCycle, transportClosure }) {
   const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed && !cancellationErrors.length && !evidenceErrors.length,
     closureMode: 'owned-groups', actorClosed, daemonClosed, transportClosed, cancellationErrors, evidenceErrors };
   let result, ownerClosure = null, ownerJournals = [], bound;
   try {
     await writeJSON(join(evidenceRoot, 'exact-cleanup.json'), cleanup);
     evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-cleanup.json', { singleLink: true }));
+    if (disposableWorkspace && transportClosure) {
+      const name = 'exact-transport-closure.json';
+      await writeJSON(join(evidenceRoot, name), { schemaVersion: 1, owner: admission.owner, ...transportClosure });
+      evidence.push(await describeQualificationEvidence(evidenceRoot, name, { singleLink: true }));
+    }
     const diagnostics = await retainDiagnostics(run, evidenceRoot, admission, cleanup);
     evidence.push(...diagnostics.evidence);
     let hostSentinel;
@@ -606,5 +611,5 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   return finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation: spec.protectedInstallation, admission,
     inventory, observed, evidence, error, daemonClosed, actorClosed, transportClosed: transport.confirmedClosed,
     cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors, hostSmoke, disposableWorkspace,
-    retainedCycle: spec.retainedCycle });
+    retainedCycle: spec.retainedCycle, transportClosure: transport.closure });
 }

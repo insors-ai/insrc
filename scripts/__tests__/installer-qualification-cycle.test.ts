@@ -73,10 +73,10 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
-  incompleteConsumption = false, incompleteProbe = false, unboundLog = false }:
+  incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
-    incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean } = {}) {
+    incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -160,6 +160,10 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const rawDisposals = join(coordinator, 'child-disposals.jsonl');
   let disposableWorkspace, ownerEvidence: Awaited<ReturnType<typeof describeQualificationEvidence>>[] = [];
   if (kind === 'candidate') {
+    const transport = 'exact-transport-closure.json';
+    await writeFile(join(evidenceRoot, transport), JSON.stringify({ schemaVersion: 1, owner,
+      state: unclosedTransport ? 'unknown' : 'not-opened' }));
+    evidence.push(await describeQualificationEvidence(evidenceRoot, transport));
     disposableWorkspace = await captureQualificationWorkspace(workspace);
     const generatedRuntime = join(workspace, 'runtime');
     await mkdir(generatedRuntime);
@@ -229,7 +233,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     receipt = await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json');
     evidence.push(receipt);
   }
-  const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup,
+  const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup, daemonLaunchAttempted: false,
     ...(kind === 'candidate' && { disposableWorkspace, retainedCycle: cycleStart }),
     hostSentinel, evidence: [...(unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence), ...ownerEvidence] };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
@@ -372,6 +376,18 @@ test('after blocked retirement the next phase supervisor can start and record it
   assert.match(JSON.parse(await readFile(childOutcome, 'utf8')).reason, /frozen candidate checkout/);
 });
 
+test('the direct native CLI uses the retained cycle admission and records its result', native, async t => {
+  const fx = await completedWorkspace(t, { nextCandidate: true });
+  const spec = fx.config.phases.at(-1)!.spec;
+  const plan = join(fx.root, 'direct.json');
+  await writeFile(plan, JSON.stringify(spec));
+  const cli = fileURLToPath(new URL('../run-installer-qualification.mjs', import.meta.url));
+  await assert.rejects(promisify(execFile)(process.execPath, [cli, plan], { timeout: 10_000 }), /frozen candidate checkout/);
+  const key = createHash('sha256').update(fx.nextEvidence).digest('hex');
+  const outcome = join(fx.root, 'direct-' + key, fx.config.target, 'native.outcome.json');
+  assert.equal(JSON.parse(await readFile(outcome, 'utf8')).closure, 'uncertain');
+});
+
 test('replay and later phase admission reject outcome status that conflicts with the exact receipt', native, async t => {
   const fx = await completedWorkspace(t);
   for (const forged of [{ status: 'failed' }, { closure: 'not-run', status: 'unavailable', phaseEvidence: undefined }]) {
@@ -439,6 +455,7 @@ test('a passed native control receipt needs its raw probe, matching child exit a
     [{ incompleteProbe: true }, /no successful retained child result/],
     [{ incompleteConsumption: true }, /missing or unregistered artifact consumption/],
     [{ unboundLog: true }, /evidence is missing from the phase report/],
+    [{ unclosedTransport: true }, /no verified private transport closure/],
   ] as const) {
     const fx = await completedWorkspace(t, options);
     await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), reason);
@@ -644,6 +661,8 @@ with open(sys.argv[2]) as source:
 stage_entry = module["stage_entry"]
 
 def replace_on_move(fd, stage, name, destination):
+    if name != "generated":
+        return stage_entry(fd, stage, name, destination)
     os.rename(name, sys.argv[3], src_dir_fd=fd)
     with os.fdopen(os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=fd), "w") as replacement:
         replacement.write("preserve this replacement")
@@ -684,8 +703,7 @@ else:
       { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
     try { assert.deepEqual(await once(child, 'close'), [0, null]); }
     finally { child.stdin.destroy(); }
-    const staged = createHash('sha256').update('nested/generated').digest('hex');
-    assert.equal(await readFile(join(workspace, retirementStaging, staged), 'utf8'), 'preserve this replacement');
+    assert.equal(await readFile(join(workspace, 'nested', 'generated'), 'utf8'), 'preserve this replacement');
     assert.equal(await readFile(original, 'utf8'), 'original');
   } finally { await handle.close(); }
 });

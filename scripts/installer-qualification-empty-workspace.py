@@ -130,7 +130,11 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
             child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
             try:
                 verify_entry(os.fstat(child), record, path)
-                yield from inspect(child, device, owner, inventory, path + "/", stage=stage, guard=guard)
+                def guard_child():
+                    guard()
+                    if identity(owned_entry(fd, name, device, owner)) != identity(os.fstat(child)):
+                        raise RuntimeError("Qualification subdirectory moved from its admitted path: " + path)
+                yield from inspect(child, device, owner, inventory, path + "/", stage=stage, guard=guard_child)
             finally:
                 os.close(child)
         if stage is not None:

@@ -225,9 +225,14 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       { flag: 'wx', mode: 0o600 });
     driver = join(sidecar, 'run.cjs');
     const suite = fileURLToPath(new URL('../vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts', import.meta.url));
-    const esbuild = fileURLToPath(import.meta.resolve('esbuild/bin/esbuild'));
-    await execute(run, commands, esbuild, [suite, '--bundle', '--platform=node', '--format=cjs', '--external:vscode',
-      '--outfile=' + driver], env, run.root, join(evidenceRoot, 'vscode-driver.log'), run.budgets.buildMs);
+    if (hostSmoke) {
+      const { build } = await import('esbuild');
+      await build({ entryPoints: [suite], bundle: true, platform: 'node', format: 'cjs', external: ['vscode'], outfile: driver });
+    } else {
+      const esbuild = fileURLToPath(import.meta.resolve('esbuild/bin/esbuild'));
+      await execute(run, commands, esbuild, [suite, '--bundle', '--platform=node', '--format=cjs', '--external:vscode',
+        '--outfile=' + driver], env, run.root, join(evidenceRoot, 'vscode-driver.log'), run.budgets.buildMs);
+    }
   } else {
     const jar = await buildJetBrainsQualificationDriver({ run, commands, native, sidecar, env, evidenceRoot, hostSmoke });
     const library = join(pluginRoot, 'insrc-installer-host-driver', 'lib');

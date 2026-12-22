@@ -643,6 +643,57 @@ with patch("os.stat", side_effect=stat_with_foreign_owner):
   } finally { await handle.close(); }
 });
 
+test('cleanup stops before changing a nested directory moved after opening', native, async t => {
+  const { root } = await fixture(t);
+  const workspace = join(root, 'workspace');
+  const displaced = join(root, 'displaced');
+  await mkdir(join(workspace, 'nested'), { recursive: true });
+  await writeFile(join(workspace, 'nested', 'generated'), 'preserved');
+  const inventory = await snapshotQualificationWorkspace(await captureQualificationWorkspace(workspace), root);
+  const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
+  const script = `
+import json
+import os
+import runpy
+import sys
+from unittest.mock import patch
+
+module = runpy.run_path(sys.argv[1])
+workspace = os.fstat(3)
+with open(sys.argv[2]) as source:
+    snapshot = json.load(source)
+original_open = os.open
+opens = 0
+
+def move_on_open(path, flags, **kwargs):
+    global opens
+    handle = original_open(path, flags, **kwargs)
+    if path == "nested" and kwargs.get("dir_fd") == 3:
+        opens += 1
+        if opens == 2:  # The verification-only pass has already finished.
+            os.rename(path, sys.argv[3], src_dir_fd=3)
+            os.mkdir(path, 0o700, dir_fd=3)
+    return handle
+
+with patch("os.open", side_effect=move_on_open):
+    try:
+        module["empty"](3, workspace.st_dev, workspace.st_uid, snapshot)
+    except RuntimeError as error:
+        assert "subdirectory moved from its admitted path" in str(error)
+    else:
+        raise AssertionError("Disposal accepted a moved subdirectory")
+`;
+  const handle = await open(workspace, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  try {
+    const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path), displaced],
+      { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
+    try { assert.deepEqual(await once(child, 'close'), [0, null]); }
+    finally { child.stdin.destroy(); }
+    assert.equal(await readFile(join(displaced, 'generated'), 'utf8'), 'preserved');
+    assert.deepEqual(await readdir(join(workspace, 'nested')), []);
+  } finally { await handle.close(); }
+});
+
 test('nested staging preserves replacements at the source and refuses to overwrite the destination', native, async t => {
   const { root } = await fixture(t);
   const workspace = join(root, 'workspace');

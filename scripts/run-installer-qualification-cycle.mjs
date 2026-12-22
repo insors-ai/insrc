@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { describeQualificationEvidence, verifyPhaseClosure } from './installer-qualification-evidence.mjs';
 import { canonicalQualificationPath } from './installer-qualification-preflight.mjs';
-import { qualificationRetirementMarker, recordQualificationRetirement, retireQualificationWorkspace } from './installer-qualification-workspace.mjs';
+import { qualificationRetirementMarker, recordQualificationRetirement, retireQualificationWorkspace, snapshotQualificationOllama } from './installer-qualification-workspace.mjs';
 import { runInstallerFixturePhase, runInstallerQualificationPhase } from './run-installer-qualification.mjs';
 import { actorsClosed } from './test-harness/process.mjs';
 
@@ -139,16 +139,19 @@ async function verifyRetirementOwner(row, report, phase, retiring, cycleRoot) {
   }
   const receipt = report.evidence.find(item => item.path === 'exact-receipt.json');
   if (!receipt || !isDeepStrictEqual(bound.receipt, receipt)) throw new Error('Exact retirement receipt is missing or unbound');
-  const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
-  const { receipt: verified, expectedTransition } = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
-    report, workspace, diagnostics.snapshots);
   const { value: transport, reference: transportReference } = await readPromotionRecord(evidenceRoot, 'exact-transport-closure.json');
   const expectedTransport = transport.state === 'not-opened' && report.daemonLaunchAttempted === false
+    && (coordinatorAdmission.scenario.id === 'native-control' || report.resultCode !== 0)
     ? { state: 'not-opened' }
     : { state: 'closed', endpoint: join(dirname(spec.installation.home), 'qualification.sock'), listening: false,
       sockets: 0, transfers: 0, endpointPresent: false, ownerLockReleased: true };
-  if (!verified.evidence.some(item => isDeepStrictEqual(item, transportReference))
-    || !isDeepStrictEqual(transport, { schemaVersion: 1, owner: coordinatorAdmission.owner, ...expectedTransport })) {
+  if (!isDeepStrictEqual(transport, { schemaVersion: 1, owner: coordinatorAdmission.owner, ...expectedTransport })) {
+    throw new Error('Exact phase has no verified private transport closure');
+  }
+  const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
+  const { receipt: verified, expectedTransition } = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
+    report, workspace, diagnostics.snapshots);
+  if (!verified.evidence.some(item => isDeepStrictEqual(item, transportReference))) {
     throw new Error('Exact phase has no verified private transport closure');
   }
   if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified, { verifyShutdown: true });
@@ -230,6 +233,7 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
   const prior = await readPromotionRecord(cycle, name).catch(error => { if (error.code !== 'ENOENT') throw error; });
   const seal = digest => path + '.verified-' + digest;
   const installationId = 'qualification-' + receipt.runId.slice(0, 8);
+  const overlayPrefix = row.id + '.ollama-inventory-' + phaseSha256 + '-';
   if (prior) {
     const proof = prior.value;
     if (proof.schemaVersion !== 1 || proof.kind !== 'qualification-ollama-closure' || proof.phaseSha256 !== phaseSha256
@@ -242,6 +246,14 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
         throw new Error('Retained qualification Ollama service closure is invalid');
       }
       await verifyQualificationOllamaFacts(admission, facts);
+    }
+    if (proof.overlay) {
+      const name = proof.overlay.path;
+      if (typeof name !== 'string' || !name.startsWith(overlayPrefix) || basename(name) !== name
+        || !isDeepStrictEqual(await describeQualificationEvidence(cycle, name, { singleLink: true }), proof.overlay)) {
+        throw new Error('Retained qualification Ollama inventory changed');
+      }
+      return { ...proof.overlay, path: join(cycle, name) };
     }
     return;
   }
@@ -266,11 +278,16 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
   }
   const info = await lstat(root).catch(error => { if (error.code !== 'ENOENT') throw error; });
   const facts = [];
+  let overlay;
   if (info) {
     if (!info.isDirectory() || await realpath(root) !== root) throw new Error('Aliased qualification Ollama state');
     facts.push(...await inspectOllamaExits(installationId, home));
+    // Log writes and terminal facts can finish after the phase snapshot.
+    // Record only the closed phase-owned dependency subtree again.
+    overlay = await snapshotQualificationOllama(workspace, cycle, overlayPrefix + randomUUID() + '.json');
   }
-  const proof = { schemaVersion: 1, kind: 'qualification-ollama-closure', phaseSha256, workspace, owner: receipt.owner, attempts: facts };
+  const proof = { schemaVersion: 1, kind: 'qualification-ollama-closure', phaseSha256, workspace,
+    owner: receipt.owner, attempts: facts, ...(overlay && { overlay }) };
   const digest = createHash('sha256').update(JSON.stringify(proof, null, 2) + '\n').digest('hex');
   await recordQualificationRetirement(seal(digest));
   await publishOllamaClosure(path, proof);
@@ -278,6 +295,7 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
     throw new Error('Qualification Ollama closure changed before retirement');
   }
   await syncPath(cycle, true);
+  if (overlay) return { ...overlay, path: join(cycle, overlay.path) };
 }
 
 async function publishOllamaClosure(path, proof) {
@@ -383,14 +401,15 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
     || !report.retainedCycle || Object.entries(report.retainedCycle).some(([key, value]) => record[key] !== value)) {
     throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
   }
-  try { await verifyOllamaRetirement(row, cycle, workspace, receipt, phase.sha256, inventory, retired); }
+  let overlay;
+  try { overlay = await verifyOllamaRetirement(row, cycle, workspace, receipt, phase.sha256, inventory, retired); }
   catch (cause) { throw new Error('Qualification workspace has no verified Ollama closure: ' + row.id, { cause }); }
   if (!retired) {
     await syncPath(cycle, true);
     await syncPath(dirname(cycle), true);
     await syncPath(root, true);
   }
-  await retireQualificationWorkspace(workspace, { checkOnly: retired, evidenceRoot: row.spec.evidenceRoot, inventory });
+  await retireQualificationWorkspace(workspace, { checkOnly: retired, evidenceRoot: row.spec.evidenceRoot, inventory, overlay });
   if (!retired) await recordQualificationRetirement(marker);
 }
 

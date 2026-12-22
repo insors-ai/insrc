@@ -80,11 +80,18 @@ async function withOwnedDirectory(workspace, operation) {
 
 /** Retain metadata for the entries present at verified closure without reading build payloads. */
 export async function snapshotQualificationWorkspace(workspace, evidenceRoot) {
-  const name = 'exact-disposable-workspace.json';
+  return snapshotInventory(workspace, evidenceRoot, 'exact-disposable-workspace.json', '--snapshot');
+}
+
+export async function snapshotQualificationOllama(workspace, evidenceRoot, name) {
+  return snapshotInventory(workspace, evidenceRoot, name, '--snapshot-ollama');
+}
+
+async function snapshotInventory(workspace, evidenceRoot, name, mode) {
   await withOwnedDirectory(workspace, async handle => {
     const snapshot = await open(join(evidenceRoot, name), 'wx', 0o600);
     try {
-      await runWorkspaceHelper(handle, ['--snapshot'], snapshot.fd);
+      await runWorkspaceHelper(handle, [mode], snapshot.fd);
       await snapshot.sync();
     } finally { await snapshot.close(); }
   });
@@ -92,7 +99,9 @@ export async function snapshotQualificationWorkspace(workspace, evidenceRoot) {
 }
 
 /** Empty recorded entries in place. Keep the directory inode as the retirement anchor. */
-export async function retireQualificationWorkspace(workspace, { checkOnly, evidenceRoot, inventory }) {
+export async function retireQualificationWorkspace(workspace, { checkOnly, evidenceRoot, inventory, overlay }) {
   const args = [checkOnly ? '--check-empty' : '--retire', join(evidenceRoot, inventory.path), inventory.sha256, String(inventory.bytes)];
-  await withOwnedDirectory(workspace, handle => runWorkspaceHelper(handle, [...args, workspace.path]));
+  args.push(workspace.path);
+  if (overlay) args.push(overlay.path, overlay.sha256, String(overlay.bytes));
+  await withOwnedDirectory(workspace, handle => runWorkspaceHelper(handle, args));
 }

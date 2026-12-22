@@ -16,6 +16,7 @@ import sys
 
 STAGING = ".insrc-retirement"
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+OLLAMA_ROOT = "home/deps/ollama"
 
 
 LIBC = ctypes.CDLL(None, use_errno=True)
@@ -159,6 +160,39 @@ def staging_snapshot(fd, device, owner):
     return {"staging": key, "entries": dict(inspect(fd, device, owner, None, names=workspace_names(fd)))}
 
 
+def ollama_snapshot(fd, device, owner):
+    def descend(parent, parts, prefix):
+        name, *tail = parts
+        entry = owned_entry(parent, name, device, owner)
+        child = os.open(name, DIRECTORY_FLAGS, dir_fd=parent)
+        path = prefix + name
+        try:
+            if identity(os.fstat(child)) != identity(entry):
+                raise RuntimeError("Qualification dependency directory changed")
+            if tail:
+                yield from descend(child, tail, path + "/")
+            else:
+                yield path, [identity(entry), []]
+                yield from inspect(child, device, owner, prefix=path + "/")
+        finally:
+            os.close(child)
+    return dict(descend(fd, OLLAMA_ROOT.split("/"), ""))
+
+
+def read_inventory(filename, expected_digest, expected_size):
+    with os.fdopen(os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            raise RuntimeError("Qualification inventory is not a file")
+        payload = source.read(int(expected_size) + 1)
+    if len(payload) != int(expected_size) or hashlib.sha256(payload).hexdigest() != expected_digest:
+        raise RuntimeError("Qualification workspace inventory changed")
+    return json.loads(payload)
+
+
+def is_ollama_path(path):
+    return path == OLLAMA_ROOT or path.startswith(OLLAMA_ROOT + "/")
+
+
 def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
     guard()
     stage = os.open(STAGING, DIRECTORY_FLAGS, dir_fd=fd)
@@ -207,13 +241,16 @@ if __name__ == "__main__":
     workspace = os.fstat(3)
     if mode == "--snapshot":
         json.dump(staging_snapshot(3, workspace.st_dev, workspace.st_uid), sys.stdout, separators=(",", ":"))
+    elif mode == "--snapshot-ollama":
+        json.dump(ollama_snapshot(3, workspace.st_dev, workspace.st_uid), sys.stdout, separators=(",", ":"))
     else:
-        filename, expected_digest, expected_size, workspace_path = sys.argv[2:]
-        with os.fdopen(os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
-            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
-                raise RuntimeError("Qualification inventory is not a file")
-            payload = source.read(int(expected_size) + 1)
-        if len(payload) != int(expected_size) or hashlib.sha256(payload).hexdigest() != expected_digest:
-            raise RuntimeError("Qualification workspace inventory changed")
-        empty(3, workspace.st_dev, workspace.st_uid, json.loads(payload), mode == "--check-empty",
+        filename, expected_digest, expected_size, workspace_path, *overlay = sys.argv[2:]
+        inventory = read_inventory(filename, expected_digest, expected_size)
+        if overlay:
+            updates = read_inventory(*overlay)
+            if not updates or not all(is_ollama_path(path) for path in updates):
+                raise RuntimeError("Qualification dependency inventory is outside its private namespace")
+            inventory["entries"] = {path: entry for path, entry in inventory["entries"].items() if not is_ollama_path(path)}
+            inventory["entries"].update(updates)
+        empty(3, workspace.st_dev, workspace.st_uid, inventory, mode == "--check-empty",
               guard=lambda: require_workspace_path(3, workspace_path))

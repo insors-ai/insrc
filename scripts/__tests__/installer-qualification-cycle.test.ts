@@ -76,12 +76,12 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
   incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
-  laterCandidateArtifact = '', launchFailure, uncertainOllama = false, reportScope }:
+  laterCandidateArtifact = '', launchFailure, uncertainOllama = false, reportScope, ollamaDirectory = false, installUpgrade = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
     laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent';
-    uncertainOllama?: boolean; reportScope?: string } = {}) {
+    uncertainOllama?: boolean; reportScope?: string; ollamaDirectory?: boolean; installUpgrade?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
@@ -120,7 +120,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     ide: { vscode: { successor: '2.0' }, jetbrains: { successor: '2.0' } },
   });
   const { candidateSha256 } = inventory;
-  const scenario = launchFailure
+  const scenario = launchFailure || installUpgrade
     ? { id: 'install-upgrade', mode: 'bundle', surface: 'jetbrains' }
     : { id: 'native-control', mode: 'bundle', surface: 'manual' };
   const environment = { platform: 'darwin', osVersion: '27', kernelVersion: '27', baseline: 'macos',
@@ -185,6 +185,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await link(join(workspace, 'generated'), join(workspace, 'generated-link'));
     await writeFile(join(workspace, 'already-deleted'), 'disposable');
     await symlink(candidateRoot, join(workspace, 'candidate-link'));
+    if (ollamaDirectory) await mkdir(join(home, 'deps', 'ollama'), { recursive: true, mode: 0o700 });
     if (uncertainOllama) {
       const attempt = join(home, 'deps', 'ollama', '.attempts', 'install');
       await mkdir(attempt, { recursive: true, mode: 0o700 });
@@ -459,6 +460,24 @@ test('retirement preserves phase files when detached Ollama closure cannot be pr
     error instanceof Error && error.cause instanceof Error
       && /^Recorded qualification Ollama evidence is missing or aliased: home\/deps\/ollama(?:\/|$)/.test(error.cause.message));
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('a passed upgrade cannot retire with a contradictory never-opened broker', native, async t => {
+  const fx = await completedWorkspace(t, { installUpgrade: true });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /no verified private transport closure/);
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('cleanup refreshes only the closed Ollama subtree after late writes', native, async t => {
+  const fx = await completedWorkspace(t, { ollamaDirectory: true });
+  await writeFile(join(fx.workspace, 'home', 'deps', 'ollama', 'closed-service.log'), 'late service output');
+  const unrelated = join(fx.workspace, 'later-file');
+  await writeFile(unrelated, 'unrelated');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
+  assert.equal(await readFile(unrelated, 'utf8'), 'unrelated');
+  await rm(unrelated);
+  assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+  await assertWorkspaceRetired(fx.workspace);
 });
 
 test('Ollama retirement distinguishes a supervisor that never started from conflicting service facts', async () => {

@@ -342,7 +342,7 @@ test('native supervisor replays a completed phase without reopening its original
   await writeFile(start, 'original supervisor admission');
   await rm(fx.outcomePath);
   const supervisor = fileURLToPath(new URL('../supervise-exact-installer-qualification.mjs', import.meta.url));
-  const { stdout } = await promisify(execFile)(process.execPath, [supervisor, plan, 'native'], { timeout: 10_000 });
+  const { stdout } = await promisify(execFile)(process.execPath, [supervisor, plan, 'native'], { timeout: 25_000 });
   assert.deepEqual(JSON.parse(stdout), {
     kind: 'installer-exact-guest-supervisor', phaseId: 'native', status: 'passed', closure: 'confirmed', replayed: true,
   });

@@ -231,7 +231,7 @@ test('private-delivery-capability-rejects-other-owner-and-candidate-roles', asyn
   const descriptor = { schemaVersion: 3 as const, kind: 'installer-release-content' as const, manifest,
     inventorySha256: '3'.repeat(64), payload: asset, bootstrap: asset, native: asset };
   let ownerPresent = true;
-  const broker = await openInstallerPrivateDelivery({ root, scope,
+  const broker = await openInstallerPrivateDelivery({ root, scope, retainClosure: true,
     assertOwner() { if (!ownerPresent) throw new Error('Owner lease disappeared'); },
     assets: new Map([[url.href, { role: 'successorBundle', reference, endpoint: 'successor' }],
       [before.href, { role: 'predecessorBundle', reference, endpoint: 'predecessor' }]]),

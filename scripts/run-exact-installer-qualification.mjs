@@ -525,7 +525,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
         candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
       const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal,
-        timingProfile: slowGuest ? policy.profile : 'normal' });
+        timingProfile: slowGuest ? policy.profile : 'normal', retainClosure: !hostSmoke });
       const tools = join(phaseRoot, 'bin');
       await mkdir(tools, { mode: 0o700 });
       const adapter = fileURLToPath(new URL('./qualification-curl.mjs', import.meta.url));

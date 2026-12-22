@@ -655,6 +655,17 @@ test('retirement refuses a byte-identical replacement for an inventoried Ollama 
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
 });
 
+test('retirement follows the original Ollama log inode through one worker rotation', native, async t => {
+  const fx = await completedWorkspace(t, { ollamaService: 'worker-logged' });
+  const path = join(fx.workspace, 'home/deps/ollama/logs/server', 'ollama-' + 'b'.repeat(64) + '.log');
+  await writeFile(path, Buffer.alloc(1024 * 1024, 32));
+  await rename(path, path + '.1');
+  await writeFile(path, 'worker continuation', { mode: 0o600 });
+  await runRetainedQualificationPhase(fx.config, 'native');
+  await assertWorkspaceRetired(fx.workspace);
+  assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+});
+
 test('a passed upgrade cannot retire with a contradictory never-opened broker', native, async t => {
   const fx = await completedWorkspace(t, { installUpgrade: true });
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /no verified private transport closure/);

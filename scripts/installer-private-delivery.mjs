@@ -76,7 +76,8 @@ async function serveAsset(root, role, reference, response) {
 }
 
 /** Local only. Each artifact URL maps to one sealed role for this live owner. */
-export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, ideScripts, timingProfile = 'normal', signal }) {
+export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, ideScripts, timingProfile = 'normal',
+  signal, retainClosure = false }) {
   assertOwner();
   if (timingProfile !== 'normal' && (timingProfile !== 'slow-vm' || scope.target.os !== process.platform
     || !['darwin', 'linux'].includes(scope.target.os))) {
@@ -186,6 +187,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
         const transfers = await Promise.allSettled(pending);
         if (transfers.some(transfer => transfer.status === 'rejected')) throw new Error('A private delivery transfer had to be interrupted');
       } finally { binding.close(handle); }
+      if (!retainClosure) return;
       const endpointState = await lstat(endpoint).catch(error => { if (error.code !== 'ENOENT') throw error; });
       if (server.listening || sockets.size || inFlight.size || endpointState) throw new Error('Private delivery transport still has live resources');
       const probe = binding.acquire(join(phaseRoot, publishLock));

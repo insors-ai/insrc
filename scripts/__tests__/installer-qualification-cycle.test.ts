@@ -60,8 +60,8 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
   await assert.rejects(verifyPhaseClosure(root), /evidence changed/);
 });
 
-async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [] }:
-  { kind?: 'candidate' | 'fixture'; captureErrors?: string[] } = {}) {
+async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false }:
+  { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const workspace = join(root, 'workspace'), candidateRoot = join(root, 'sealed');
@@ -70,30 +70,73 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const protectedHome = join(root, 'protected');
   const protectedInstallation = { home: protectedHome, endpoint: join(protectedHome, 'daemon.sock') };
   const journal = join(root, cycle, target);
-  for (const path of [evidenceRoot, checkout, workspace, candidateRoot, scratch, protectedHome, journal]) {
+  for (const path of [evidenceRoot, checkout, workspace, scratch, protectedHome, journal]) {
     await mkdir(path, { recursive: true });
   }
+  if (candidateAlias) {
+    const inside = join(workspace, 'retained-candidate');
+    await mkdir(inside);
+    await symlink(inside, candidateRoot);
+  } else await mkdir(candidateRoot);
+  const candidateSha256 = 'b'.repeat(64);
   const spec = { root, checkout, evidenceRoot, candidateRoot, scratchRoot, protectedInstallation,
     expectedEnvironment: { virtualization: 'orbstack', profile: 'normal' },
-    installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory: {} }) };
+    installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory: { candidateSha256 } }) };
   const phase = { id: 'native', mode: 'bundle', surface: 'manual', kind, spec };
   const config = { root, cycle, target, phases: [phase, phases[1]!] };
   const runId = randomUUID();
   const result = join(evidenceRoot, 'terminal.log');
   await writeFile(result, 'retained result');
   const sentinel = 'a'.repeat(64);
+  const hostSentinel = { before: sentinel, after: sentinel };
   const cleanup = { confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [],
     actorClosed: true, daemonClosed: true, transportClosed: true };
   const evidence = [await describeQualificationEvidence(evidenceRoot, 'terminal.log')];
+  const owner = { coordinatorRunId: runId, actorNonce: 'c'.repeat(64) };
+  const admission = {
+    target: { os: 'darwin', arch: 'arm64', baseline: 'macos' }, candidateSha256, runId: randomUUID(), owner,
+    scenario: { id: 'native-control', mode: 'bundle', surface: 'manual' },
+    environment: { platform: 'darwin', osVersion: '27', kernelVersion: '27', baseline: 'macos',
+      processArchitecture: 'arm64', kernelArchitecture: 'arm64', virtualization: 'utm', translation: 'native', filesystem: 'APFS', profile: 'slow-vm' },
+    startedAt: '2026-12-22T05:00:00.000Z', deadlineAt: '2026-12-22T06:00:00.000Z', protectedHostSha256: sentinel,
+  };
+  let receipt;
+  const closes = join(evidenceRoot, 'exact-child-results.jsonl');
   if (kind === 'candidate') {
     await writeFile(join(evidenceRoot, 'exact-owner-evidence.json'), JSON.stringify({
-      kind: 'installer-exact-candidate-owner-evidence', owner: { coordinatorRunId: runId }, cleanup, captureErrors,
+      kind: 'installer-exact-candidate-owner-evidence', owner, cleanup, captureErrors,
     }));
     evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-owner-evidence.json'));
+    const child = { runId, childId: randomUUID(), phaseRunId: admission.runId, candidateSha256,
+      actorNonce: owner.actorNonce, scenario: admission.scenario };
+    const journalEntries = [
+      ['admissions', 'exact-child-admissions.jsonl', child],
+      ['closes', 'exact-child-results.jsonl', { ...child, closedAt: '2026-12-22T05:01:00.000Z', timedOut: false, launchError: null }],
+      ['disposals', 'exact-child-disposals.jsonl', { ...child, state: 'closed' }],
+    ] as const;
+    const journals = {};
+    for (const [role, name, entry] of journalEntries) {
+      await writeFile(join(evidenceRoot, name), JSON.stringify(entry) + '\n');
+      Object.assign(journals, { [role]: await describeQualificationEvidence(evidenceRoot, name) });
+    }
+    const closureName = 'exact-owner-closure.json';
+    await writeFile(join(evidenceRoot, closureName), JSON.stringify({
+      schemaVersion: 1, kind: 'installer-exact-candidate-closure', runId: admission.runId, candidateSha256,
+      scenario: admission.scenario, owner, confirmedClosed: true, closureMode: 'owned-groups',
+      cancellationErrors: [], evidenceErrors: [], journals,
+    }));
+    await writeFile(join(evidenceRoot, 'exact-receipt.json'), JSON.stringify({
+      ...admission, schemaVersion: 1, kind: 'installer-exact-candidate-phase',
+      runtime: { nodeVersion: '22.22.1', npmVersion: '10.9.4', abi: '127' }, finishedAt: '2026-12-22T05:02:00.000Z',
+      outcome: 'passed', cleanup: 'confirmed', hostSentinel, consumed: {}, transition: null, evidence,
+      ownerClosure: await describeQualificationEvidence(evidenceRoot, closureName),
+    }));
+    receipt = await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json');
+    evidence.push(receipt);
   }
   const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup,
     ...(kind === 'candidate' && { disposableWorkspace: await captureQualificationWorkspace(workspace) }),
-    hostSentinel: { before: sentinel, after: sentinel }, evidence };
+    hostSentinel, evidence };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
   const outcome = { status: 'passed', closure: 'confirmed', configSha256: createHash('sha256').update(JSON.stringify(config)).digest('hex'),
@@ -104,12 +147,12 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   if (kind === 'candidate') {
     await mkdir(coordinator, { recursive: true });
     await writeFile(join(coordinator, 'exact-phase-bound.json'), JSON.stringify({
-      kind: 'installer-exact-owned-phase', evidenceRoot, report: outcome.phaseEvidence,
+      kind: 'installer-exact-owned-phase', evidenceRoot, report: outcome.phaseEvidence, receipt, admission,
     }));
     await writeFile(released, JSON.stringify({ kind: 'installer-exact-released-coordinator', runId, actorsRemaining: 0,
       bound: await describeQualificationEvidence(coordinator, 'exact-phase-bound.json', { singleLink: true }) }));
   }
-  return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, checkout, released };
+  return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, checkout, released, closes };
 }
 
 const native = { skip: process.platform === 'win32' };
@@ -203,4 +246,16 @@ test('legacy fixture outcomes leave the borrowed installation and scratch roots 
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   assert.ok((await stat(fx.workspace)).isDirectory());
   assert.equal(await readFile(join(fx.scratch, 'temporary'), 'utf8'), 'fixture output');
+});
+
+test('exact retirement refuses changed owner journals and a candidate alias inside the phase workspace', native, async t => {
+  const audit = await completedWorkspace(t);
+  await writeFile(audit.closes, '{}\n');
+  await assert.rejects(runRetainedQualificationPhase(audit.config, 'native'), /owner closes/);
+  assert.ok((await stat(audit.workspace)).isDirectory());
+
+  const alias = await completedWorkspace(t, { candidateAlias: true });
+  await assert.rejects(runRetainedQualificationPhase(alias.config, 'native'), /overlaps retained state/);
+  assert.ok((await stat(alias.candidateRoot)).isDirectory());
+  assert.ok((await stat(alias.workspace)).isDirectory());
 });

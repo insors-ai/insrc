@@ -65,6 +65,10 @@ async function verifyRetirementOwner(spec, report, phase) {
     || !report.evidence.some(item => item.path === 'exact-owner-evidence.json')) {
     throw new Error('Exact phase has incomplete retirement diagnostics');
   }
+  const receipt = report.evidence.find(item => item.path === 'exact-receipt.json');
+  if (!receipt || !isDeepStrictEqual(bound.receipt, receipt)) throw new Error('Exact retirement receipt is missing or unbound');
+  const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
+  await verifyExactCandidateRetirement(evidenceRoot, receipt, bound.admission, spec.inventory.candidateSha256, report);
 }
 
 async function verifyAndRetirePhase(root, cycle, row, record) {
@@ -83,7 +87,7 @@ async function verifyAndRetirePhase(root, cycle, row, record) {
   await verifyRetirementOwner(spec, report, phase);
 
   const home = spec.installation.home;
-  const retained = [cycle, await realpath(spec.checkout), await realpath(spec.evidenceRoot), spec.candidateRoot,
+  const retained = [cycle, await realpath(spec.checkout), await realpath(spec.evidenceRoot), await realpath(spec.candidateRoot),
     spec.protectedInstallation.home, spec.protectedInstallation.endpoint].filter(Boolean);
   const { path } = workspace;
   if (path !== dirname(home) || dirname(path) !== root

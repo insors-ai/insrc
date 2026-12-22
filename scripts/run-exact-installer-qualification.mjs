@@ -314,13 +314,9 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
       hostSentinel = { before: admission.protectedHostSha256, after: await snapshotQualificationHost(protectedInstallation) };
       if (hostSentinel.before !== hostSentinel.after) throw new Error('Protected installation changed during exact qualification');
     } catch (cause) { error ??= cause; }
-    if (cleanup.confirmedClosed && diagnostics.captureErrors.length === 0) {
-      try { ownerClosure = await retainOwnerClosure(run, evidenceRoot, admission, diagnostics.journals); }
-      catch (cause) { error ??= cause; }
-    }
     if (!error) {
       try {
-        if (!ownerClosure) throw new Error('Exact phase diagnostic capture or owned closure was incomplete');
+        if (diagnostics.captureErrors.length) throw new Error('Exact phase diagnostic capture was incomplete');
         if (admission.scenario.id === 'native-control') {
           if (!cleanup.confirmedClosed || !observed.nativeControl) throw new Error('Native control observations have no confirmed owner closure');
           result = { transition: null, consumed: observed.nativeControl.consumed };
@@ -328,6 +324,10 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
           result = assessExactManualObservation({ inventory, scenario: admission.scenario, observed, cleanup });
         }
       } catch (cause) { error = cause; }
+    }
+    if (cleanup.confirmedClosed && !diagnostics.captureErrors.length && (!error || !hostSmoke)) {
+      try { ownerClosure = await retainOwnerClosure(run, evidenceRoot, admission, diagnostics.journals); }
+      catch (cause) { error ??= cause; }
     }
     const unavailablePhase = error?.code === 'qualification-unavailable' && cleanup.confirmedClosed;
     const receipt = {

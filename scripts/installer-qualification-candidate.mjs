@@ -301,7 +301,7 @@ function instant(value) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString() === canonical ? parsed.getTime() : NaN;
 }
 
-async function verifyOwnerClosure(root, receipt) {
+async function verifyOwnerClosure(root, receipt, { allowFailedWork = false } = {}) {
   let closure;
   await verifyFile(root, receipt.ownerClosure, 'owner closure', {
     maximumBytes: BUNDLE_LIMITS.descriptorBytes,
@@ -326,9 +326,11 @@ async function verifyOwnerClosure(root, receipt) {
           if (item?.runId !== receipt.owner.coordinatorRunId || item.phaseRunId !== receipt.runId
             || item.candidateSha256 !== receipt.candidateSha256 || item.actorNonce !== receipt.owner.actorNonce
             || !isDeepStrictEqual(item.scenario, receipt.scenario)) throw new Error(`Exact candidate owner ${kind} journal is from a different phase`);
+          const validClose = kind !== 'closes' || (started <= closed && closed <= finished
+            && typeof item.timedOut === 'boolean' && (item.launchError === null || typeof item.launchError === 'string')
+            && (allowFailedWork || !item.timedOut && item.launchError === null));
           if (!/^[a-f0-9-]{36}$/.test(item.childId)
-            || ids.has(item.childId) || (kind === 'disposals' && item.state !== 'closed')
-            || (kind === 'closes' && (!(started <= closed && closed <= finished) || item.timedOut !== false || item.launchError !== null))) {
+            || ids.has(item.childId) || (kind === 'disposals' && item.state !== 'closed') || !validClose) {
             throw new Error(`Exact candidate owner ${kind} journal has invalid child evidence`);
           }
           ids.add(item.childId);
@@ -341,6 +343,25 @@ async function verifyOwnerClosure(root, receipt) {
   if (!admitted.size || !isDeepStrictEqual(admitted, reconciled.get('closes')) || !isDeepStrictEqual(admitted, reconciled.get('disposals'))) {
     throw new Error('Exact candidate owner closure is missing matched child evidence');
   }
+}
+
+/** Verify the retained receipt and the exact journals that authorize disposal. */
+export async function verifyExactCandidateRetirement(root, receiptReference, expected, candidateSha256, phase) {
+  let receipt;
+  await verifyFile(root, receiptReference, 'exact retirement receipt', {
+    maximumBytes: BUNDLE_LIMITS.descriptorBytes,
+    read(data) { receipt = JSON.parse(data); },
+  });
+  checkSchema(validReceipt, receipt, 'exact candidate phase receipt');
+  checkSchema(validAdmission, expected, 'exact candidate phase admission');
+  const observed = Object.fromEntries(Object.keys(admission).map(key => [key, receipt[key]]));
+  if (!isDeepStrictEqual(observed, expected) || receipt.candidateSha256 !== candidateSha256
+    || receipt.owner.coordinatorRunId !== phase.runId || receipt.cleanup !== 'confirmed' || !receipt.ownerClosure
+    || !isDeepStrictEqual(receipt.hostSentinel, phase.hostSentinel) || receipt.protectedHostSha256 !== phase.hostSentinel.before
+    || (receipt.outcome === 'passed') !== (phase.resultCode === 0)) {
+    throw new Error('Exact retirement receipt does not match the admitted phase and positive closure');
+  }
+  await verifyOwnerClosure(root, receipt, { allowFailedWork: true });
 }
 
 /** Verify a successful exact receipt against the independent admission from an owned coordinator. */

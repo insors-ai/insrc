@@ -416,7 +416,11 @@ export async function verifyExactCandidateRetirement(root, receiptReference, exp
   await verifyOwnerClosure(root, receipt, {
     allowFailedWork: receipt.outcome !== 'passed', coordinator: { workspace, snapshots, evidence: phase.evidence },
   });
-  return receipt;
+  const expectedTransition = receipt.scenario.id === 'install-upgrade' ? {
+    predecessor: observedRelease(inventory, 'predecessor', receipt.scenario.mode),
+    successor: observedRelease(inventory, 'successor', receipt.scenario.mode),
+  } : null;
+  return { receipt, expectedTransition };
 }
 
 /** Verify a successful exact receipt against the independent admission from an owned coordinator. */

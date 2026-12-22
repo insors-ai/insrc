@@ -80,7 +80,7 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
     throw new Error('Exact retirement actor journal is missing or still open');
   }
   const evidenceRoot = await realpath(spec.evidenceRoot);
-  const { readPromotionRecord, verifyRawNativeEvidence } = await import('./installer-promotion-evidence.mjs');
+  const { readPromotionRecord, verifyFailedScenarioShutdown, verifyRawNativeEvidence } = await import('./installer-promotion-evidence.mjs');
   const [{ value: released }, { value: bound, reference: boundReference }, { value: prepared },
     { value: coordinatorAdmission }, { value: retainedAdmission }, { value: diagnostics }] = await Promise.all([
     readPromotionRecord(workspace, 'exact-phase-released.json'),
@@ -117,9 +117,10 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
   const receipt = report.evidence.find(item => item.path === 'exact-receipt.json');
   if (!receipt || !isDeepStrictEqual(bound.receipt, receipt)) throw new Error('Exact retirement receipt is missing or unbound');
   const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
-  const verified = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
+  const { receipt: verified, expectedTransition } = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
     report, workspace, diagnostics.snapshots);
   if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified, { verifyShutdown: true });
+  else await verifyFailedScenarioShutdown(evidenceRoot, verified, expectedTransition, report.daemonLaunchAttempted);
   if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {
     throw new Error('Exact retirement coordinator runtime or release timing changed');
   }

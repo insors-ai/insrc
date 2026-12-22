@@ -353,7 +353,7 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     const receiptRef = await describeQualificationEvidence(evidenceRoot, receiptFile, { singleLink: true });
     evidence.push(receiptRef);
     await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: hostSmoke ? 'host-smoke' : 'guest-exact-candidate', hostSentinel,
-      runId: run.runId, resultCode: error ? 1 : 0, cleanup,
+      runId: run.runId, resultCode: error ? 1 : 0, cleanup, daemonLaunchAttempted: observed.daemonLaunchAttempted === true,
       evidence: !hostSmoke && ownerClosure ? [...evidence, ownerClosure, ...ownerJournals] : evidence,
       ...(disposableWorkspace && { disposableWorkspace }), ...(retainedCycle && { retainedCycle }),
       ...(error && { failure: error.message }) });
@@ -527,6 +527,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const availableBefore = await statfs(home);
       const installStarted = performance.now();
       daemonClosed = false;
+      observed.daemonLaunchAttempted = true;
       const first = await execute('predecessor', transitionBefore);
       const installTerminalMs = Math.round(performance.now() - installStarted);
       observed.terminals.predecessor = first.evidence;

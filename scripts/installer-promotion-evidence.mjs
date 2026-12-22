@@ -81,19 +81,36 @@ export async function verifyRawNativeEvidence(root, receipt, { verifyShutdown = 
       file.path.endsWith('.exit.json') && !file.path.includes('/') && file.path !== 'final-stop.exit.json')) {
     throw new Error('Missing exact installed or graceful exit observations');
   }
-  const intentName = receipt.transition.successor.releaseId + '.upgrade-intent.json';
-  if (!contains(intentName)) throw new Error('Missing exact accepted upgrade intent');
-  const { value } = await readPromotionRecord(root, intentName);
+  const intent = await verifyUpgradeIntent(root, receipt, receipt.transition);
+  if (verifyShutdown) await verifyScenarioShutdown(root, receipt, receipt.transition, intent);
+}
+
+async function verifyUpgradeIntent(root, receipt, transition) {
+  const intentName = transition.successor.releaseId + '.upgrade-intent.json';
+  const { value, reference } = await readPromotionRecord(root, intentName);
+  if (!receipt.evidence.some(item => isDeepStrictEqual(item, reference))) throw new Error('Missing exact accepted upgrade intent');
   const intent = parseManagerRequest(value.intent);
   if (intent.action !== 'upgrade' || value.result?.operationId !== intent.operationId || value.result.phase !== 'ready'
-    || value.result.errorCode || value.result.predecessorId !== receipt.transition.predecessor.releaseId
-    || value.result.candidateId !== receipt.transition.successor.releaseId || !contains(intent.operationId + '.exit.json')) {
+    || value.result.errorCode || value.result.predecessorId !== transition.predecessor.releaseId
+    || value.result.candidateId !== transition.successor.releaseId
+    || !receipt.evidence.some(item => item.path === intent.operationId + '.exit.json')) {
     throw new Error('Retained upgrade intent does not bind the exact installed transition and graceful exit');
   }
-  if (verifyShutdown) {
-    await verifyRetainedDaemonExit(root, receipt, receipt.transition.predecessor.releaseId, intent.operationId, intent.installationId);
-    await verifyRetainedDaemonExit(root, receipt, receipt.transition.successor.releaseId, 'final-stop', intent.installationId);
-  }
+  return intent;
+}
+
+async function verifyScenarioShutdown(root, receipt, transition, intent) {
+  await verifyRetainedDaemonExit(root, receipt, transition.predecessor.releaseId, intent.operationId, intent.installationId);
+  await verifyRetainedDaemonExit(root, receipt, transition.successor.releaseId, 'final-stop', intent.installationId);
+}
+
+export async function verifyFailedScenarioShutdown(root, receipt, transition, attempted) {
+  if (!transition) return;
+  const hasDaemonEvidence = receipt.evidence.some(item => /(?:\.inspect\.log|\.exit\.json|\.upgrade-intent\.json|\.terminal\.log)$/.test(item.path));
+  if (attempted === false && !hasDaemonEvidence) return;
+  if (attempted !== true && !hasDaemonEvidence) throw new Error('Failed qualification has no retained daemon launch decision');
+  const intent = await verifyUpgradeIntent(root, receipt, transition);
+  await verifyScenarioShutdown(root, receipt, transition, intent);
 }
 
 async function readJournal(root, path) {

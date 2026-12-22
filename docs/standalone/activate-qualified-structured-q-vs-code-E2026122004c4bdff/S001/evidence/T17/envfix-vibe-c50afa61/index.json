@@ -1,0 +1,67 @@
+{
+  "provider": "vibe",
+  "canonicalRun": "c50afa61-e894-4b07-a77e-fdf6ed37e932",
+  "status": "passed",
+  "coordinatorNode": "22.22.1",
+  "installedCodeHostQualification": "pending-T18",
+  "nativeCalls": 31,
+  "records": [
+    {
+      "case": "cancelled",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "ba60ea0c8f6e6a69cb1cd3edc51b38272166a4d2dd4d34a73aad15bafb8fe5b9",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-fee219aa-c422-4348-bce9-d6769ae33b21/cancelled.json.gz"
+    },
+    {
+      "case": "rejected",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "c34499e20917a85589936e3e26fb8a27e156f97cdf0b309c41fa114adb8ddc6e",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-fee219aa-c422-4348-bce9-d6769ae33b21/rejected.json.gz"
+    },
+    {
+      "case": "submitted",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "46929b05b07debdf0efe5649197e444eef6a2bd0e2e89303c97053e642f87af5",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-fee219aa-c422-4348-bce9-d6769ae33b21/submitted.json.gz"
+    },
+    {
+      "case": "cancel-request",
+      "status": "complete",
+      "calls": 3,
+      "sha256": "b8b363a2c744f19ce56f390818443b98104e06eb9a657f8629bbee2f3484677a",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/cancel-request.json.gz"
+    },
+    {
+      "case": "independent-permission",
+      "status": "complete",
+      "calls": 1,
+      "sha256": "4dee5d6fd0120ed149a97fb597f1c3b3fb831b80031822fde0f59120447dae38",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/independent-permission.json.gz"
+    },
+    {
+      "case": "restart-session",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "f43514ec174ce33f64fab66ba21f6130a5c5bb892c353197ae384e05bed1e94f",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/restart-session.json.gz"
+    },
+    {
+      "case": "retry-delivery",
+      "status": "complete",
+      "calls": 4,
+      "sha256": "583b9980605b9f70cc71ad0068e4361b8e18a525b91c9533ffbe46923cc9cd22",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/retry-delivery.json.gz"
+    },
+    {
+      "case": "skip-delivery",
+      "status": "complete",
+      "calls": 3,
+      "sha256": "a7bcb6e08dc16c4b6298458d2be3544505dffb5976a9f366f36c6acf489fe8b4",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/skip-delivery.json.gz"
+    }
+  ],
+  "newCredentialSupplied": false
+}

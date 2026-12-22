@@ -1,0 +1,50 @@
+{
+  "diagnosis": "Qualified adapter replaced inherited native environment with the runtime override, dropping DBus/session access to the existing keyring. No new credential is required for local startup.",
+  "probes": [
+    {
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/vibe-auth-zero-5gkNuJ",
+      "exitCode": 3,
+      "timedOut": false,
+      "missingKey": false,
+      "keyringNotice": true,
+      "outputBytes": 1216,
+      "stderrBytes": 110,
+      "maxTurnsZero": true
+    },
+    {
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/vibe-auth-namespace-zero-JG1GIS",
+      "exitCode": 3,
+      "timedOut": false,
+      "missingKey": false,
+      "keyringNotice": true,
+      "stderrBytes": 110,
+      "maxTurnsZero": true,
+      "closure": {
+        "namespaceInitPid": 1,
+        "rootExitCode": 3,
+        "adopted": [],
+        "waitpidECHILD": true
+      }
+    },
+    {
+      "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/vibe-auth-truncated-zero-OiS630",
+      "exitCode": 1,
+      "timedOut": false,
+      "missingKey": true,
+      "keyringNotice": true,
+      "maxTurnsZero": true,
+      "environment": "only-PYTHONDONTWRITEBYTECODE"
+    }
+  ],
+  "change": "cli-adapter uses mappedEnv ?? process.env as the base, then overlays the native invocation environment. Mapper-specific deliberate removals stay intact.",
+  "regressionRun": "02b9d4f7-45c9-4d51-bbbe-61d09e27667d",
+  "regressionCounts": {
+    "adapter": 121,
+    "idleRecovery": 1,
+    "releasePolicy": 3
+  },
+  "typecheck": "passed",
+  "nativeQualification": "Vibe-first replay in progress; no final pass claimed",
+  "authValuesReadOrCopied": false,
+  "providerConfigurationEdited": false
+}

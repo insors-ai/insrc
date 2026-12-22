@@ -1,4 +1,4 @@
-# T17 native continuation qualification — blocked on Vibe setup
+# T17 native continuation qualification — passed, awaiting registered validation
 
 ## Scope and current status
 
@@ -38,3 +38,15 @@ Canonical run `9f8f822e-ff63-4574-af94-8f130bd59f15` passed both Claude and Code
 The failed producer exposed a genuine disposal bookkeeping defect: recoveryBridge.running treated an ordinary unresolved producer lease as accepted recovery work, causing disposed polling to continue indefinitely despite no recovery flight/control. It now reports only retained flights or unfinished owned recovery controls. It neither clears an ordinary lease nor releases its attention barrier. Native outcome actors remain tracked separately by the dispatcher. The idle-lease regression passed in run `7cb7e559-2c3d-4f4d-b387-3739a985264a`; all four accepted native-disposal cases passed in `d46a2a9e-be62-41e9-b80b-535262ae2716`. Earlier idle regression attempts were invalid fixtures (outside a cold namespace, then missing required runConfig), and are not counted as passed. Extension typecheck passed after the product fix.
 
 The overall native run was deliberately cancelled after the Vibe failure/idle loop: native namespace root1, adopted child8 exit-15, waitpid ECHILD; coordinator confirmedClosed=true. Complete Claude/Codex records and incomplete Vibe evidence are retained losslessly under `evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/`, indexed by `T17-NATIVE-EVIDENCE.json`. The later product/harness change invalidates final qualification: rebuild/requalify affected cases after Vibe setup is resolved. No BUILD/task pass or production activation is claimed.
+
+## Correction: Vibe setup was not the cause
+
+Zero-turn native probes succeeded with the inherited environment both normally and inside the same owned namespace (exit3/turn_limit, no missing-key error). The same pinned interpreter/launcher with only PYTHONDONTWRITEBYTECODE reproduced exit1/Missing MISTRAL_API_KEY. The prepared adapter incorrectly replaced process.env with that one-variable invocation override. It now starts from mappedEnv when explicitly supplied, otherwise process.env, and overlays invocation overrides. Mapper-specific removals remain intact. Existing keyring access is preserved without reading, copying or supplying credentials or editing provider configuration. The earlier missing-key error and model-list observation remain historical evidence, not a request to repair the user's setup.
+
+`T17-NATIVE-ENVIRONMENT-FIX.json` retains the three diagnostic results. Regression run `02b9d4f7-45c9-4d51-bbbe-61d09e27667d` passed125cases (adapter121, idle recovery1, release policy3) with zero fail/skip/cancel. A real functional child verifies inherited PATH/session-bus environment and the Python override. Extension typecheck passed. Rebuilt candidate at `/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t17-package-jsh7mz1b/candidate.vsix` passed prepublish checks. Fresh Vibe-first qualification is in progress before serial Claude/Codex replay on the same frozen sources/payload.
+
+## Final T17 native round
+
+Runs `c50afa61-e894-4b07-a77e-fdf6ed37e932` (Vibe) and `24708ce8-c2e7-46a3-b6fc-a10915d11e2f` (Claude/Codex) passed all three named outer cases and all six native inner cases with zero skip/cancel/fail. All24scenario records are complete, containing93actualCLIcalls. Each namespace root exited0 with positive waitpid ECHILD, including reaped adopted descendants where present. Exact source and payload digests agree across all records and current source files were independently rehashed. Provider intervals prove serial order Vibe→Claude→Codex. All imported source sessions stayed held and runtime/payload measurements stayed unchanged. `T17-NATIVE-EVIDENCE.json` indexes the lossless retained records and exact runtime tuples/VSIX hash.
+
+Main Q&A qualification covers the recorded auto permission tuples. The separate manual-mode native denial proves independent permission behavior; it does not authorize manual-mode Q&A authoring. Other modes/tuples remain unqualified. The Node22actor is recorded separately from actual installed CodeNode24; T18 must verify the real host. No synthetic approval, actual-user migration or production activation is claimed. Registered T17 validation remains the next gate.

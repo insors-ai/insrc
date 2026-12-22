@@ -1,0 +1,144 @@
+{
+  "provider": "claude",
+  "nativeOnly": true,
+  "nativeBudgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000
+  },
+  "cases": [
+    {
+      "title": "Claude native Q&A outcomes and recovery resume the exact originating session",
+      "status": 0,
+      "closure": {
+        "namespaceInitPid": 1,
+        "rootExitCode": 0,
+        "adopted": [
+          {
+            "pid": 398,
+            "exitCode": -13
+          },
+          {
+            "pid": 602,
+            "exitCode": -13
+          },
+          {
+            "pid": 804,
+            "exitCode": -13
+          },
+          {
+            "pid": 976,
+            "exitCode": -13
+          },
+          {
+            "pid": 1447,
+            "exitCode": -13
+          },
+          {
+            "pid": 1646,
+            "exitCode": -13
+          },
+          {
+            "pid": 2023,
+            "exitCode": -13
+          },
+          {
+            "pid": 2487,
+            "exitCode": -13
+          },
+          {
+            "pid": 2690,
+            "exitCode": -13
+          },
+          {
+            "pid": 3080,
+            "exitCode": -13
+          }
+        ],
+        "waitpidECHILD": true
+      },
+      "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-DaWyJi/closure.json",
+      "budgets": {
+        "observerMs": 600000,
+        "closureMs": 15000,
+        "fileMs": 1800000,
+        "runMs": 5400000,
+        "effectiveFileMs": 1800000,
+        "remainingRunMs": 5399827
+      }
+    },
+    {
+      "title": "Claude native interrupted recovery preserves ordering process proof and independent permissions",
+      "status": 0,
+      "closure": {
+        "namespaceInitPid": 1,
+        "rootExitCode": 0,
+        "adopted": [
+          {
+            "pid": 416,
+            "exitCode": -15
+          },
+          {
+            "pid": 394,
+            "exitCode": 143
+          },
+          {
+            "pid": 519,
+            "exitCode": -13
+          },
+          {
+            "pid": 724,
+            "exitCode": -13
+          },
+          {
+            "pid": 1220,
+            "exitCode": -15
+          },
+          {
+            "pid": 1177,
+            "exitCode": 143
+          },
+          {
+            "pid": 1883,
+            "exitCode": -15
+          },
+          {
+            "pid": 1833,
+            "exitCode": 143
+          },
+          {
+            "pid": 1944,
+            "exitCode": 0
+          },
+          {
+            "pid": 2111,
+            "exitCode": -13
+          },
+          {
+            "pid": 2312,
+            "exitCode": -13
+          },
+          {
+            "pid": 2765,
+            "exitCode": -13
+          },
+          {
+            "pid": 2968,
+            "exitCode": -13
+          }
+        ],
+        "waitpidECHILD": true
+      },
+      "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-jOjAHL/closure.json",
+      "budgets": {
+        "observerMs": 600000,
+        "closureMs": 15000,
+        "fileMs": 1800000,
+        "runMs": 5400000,
+        "effectiveFileMs": 1800000,
+        "remainingRunMs": 5298434
+      }
+    }
+  ]
+}

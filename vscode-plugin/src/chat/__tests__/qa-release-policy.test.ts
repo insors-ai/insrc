@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, writeFile, copyFile, chmod, symlink, link, rm } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, copyFile, chmod, symlink, link, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -47,7 +47,8 @@ async function fixture() {
   await writeFile(join(pkg, 'package.json'), JSON.stringify({ name: '@openai/codex', type: 'module' }), { mode: 0o600 });
   const launcher = join(pkg, 'codex.mjs');
   // Real owned process, explicitly a functional fixture, never provider qualification.
-  await writeFile(launcher, '#!/usr/bin/env node\nprocess.stdout.write("functional-fixture 1\\n");', { mode: 0o700 });
+  const environmentProof = join(prefix, 'launch-environment.json');
+  await writeFile(launcher, '#!/usr/bin/env node\nimport fs from "node:fs"; if(!process.argv.includes("--version"))fs.writeFileSync(' + JSON.stringify(environmentProof) + ',JSON.stringify({hasPath:!!process.env.PATH,dbusMatches:process.env.DBUS_SESSION_BUS_ADDRESS===' + JSON.stringify(process.env['DBUS_SESSION_BUS_ADDRESS']) + ',pythonNoBytecode:process.env.PYTHONDONTWRITEBYTECODE==="1"}));process.stdout.write("functional-fixture 1\\n");', { mode: 0o700 });
   await symlink(launcher, join(bin, 'codex'));
   const previousPath = process.env['PATH']; process.env['PATH'] = bin + ':' + previousPath;
   const layout = await discoverQaRuntimeLayout('codex'), domains = Object.values(layout.artifacts);
@@ -70,7 +71,7 @@ async function fixture() {
   const sessions = createFileChatSessionStore({ root: f.paths.workspaceSessions, lockRoot: f.paths.fileLocks, repoKey: f.identity.repoKey });
   const native = observeProcess(process.pid); if (native.kind !== 'present') throw Error('Native process unavailable');
   const claim = { windowKey: 'candidate-functional', pid: process.pid, pidStartedAt: native.startedAt }; queue.presence(claim);
-  return { ...f, roots, domain, policy, queue, sessions, intent, tuple: trial.runtimes[0]!.tuple, deps, claim,
+  return { ...f, roots, domain, policy, queue, sessions, intent, tuple: trial.runtimes[0]!.tuple, deps, claim, environmentProof,
     async closeAll() { policy.dispose(); await policy.settled(); queue.close(); process.env['PATH'] = previousPath; f.close(); await rm(parent, { recursive: true, force: true }); } };
 }
 async function installedFixture(f: Awaited<ReturnType<typeof fixture>>) {
@@ -142,6 +143,7 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
       assert.equal(calls.length, 0, 'adapter never falls through to bare executable after forged runtime grant');
       assert.ok(refused.some(e => e.kind === 'error'));
       for await (const _event of adapter.run(request, { runtimeInvocation: () => invocation })) { /* drain actual functional fixture child */ }
+      assert.deepEqual(JSON.parse(await readFile(f.environmentProof, 'utf8')), { hasPath: true, dbusMatches: true, pythonNoBytecode: true }, 'actual qualified child inherits native login environment and applies only the runtime override');
       assert.equal(calls.length, 1); assert.equal(calls[0]!.command, invocation.command); assert.deepEqual(calls[0]!.args.slice(0, invocation.argsPrefix.length), invocation.argsPrefix);
       assert.equal(takeQaRuntimeInvocation(invocation, 'fixture-turn', f.intent), undefined, 'adapter consumed the native grant exactly once');
       await installed.revoke(); assert.equal(await installed.controller.refresh(), false); assert.equal(installedReady.current(token, f.intent), false);

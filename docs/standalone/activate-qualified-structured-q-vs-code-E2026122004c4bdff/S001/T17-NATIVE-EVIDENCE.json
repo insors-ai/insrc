@@ -1,206 +1,328 @@
 {
-  "status": "blocked-awaiting-vibe-setup",
   "task": "04c4bdff636fc8b9/s1/t17",
-  "canonicalRun": "9f8f822e-ff63-4574-af94-8f130bd59f15",
-  "overallRunComplete": false,
-  "claudeAndCodexPassedBeforeLaterProductFix": true,
-  "laterProductChange": "qa-recovery-bridge idle polling fix requires fresh qualification; no final installed release qualification claimed",
-  "vibeError": "Missing MISTRAL_API_KEY environment variable for mistral provider",
-  "vibeConfigurationObservation": {
-    "active_model": "zai-glm-5-3",
-    "explicitlyConfiguredModels": [
-      "mistral-large-4"
-    ],
-    "apiKeyValuesReadOrCopied": false,
-    "authOrProviderConfigurationChanged": false
+  "status": "native-qualification-passed-awaiting-registered-validation",
+  "canonicalRuns": [
+    "c50afa61-e894-4b07-a77e-fdf6ed37e932",
+    "24708ce8-c2e7-46a3-b6fc-a10915d11e2f"
+  ],
+  "caseRecords": 24,
+  "nativeCalls": 93,
+  "serialOrder": [
+    "vibe",
+    "claude",
+    "codex"
+  ],
+  "providerIntervals": {
+    "vibe": {
+      "startedAt": "2026-12-22T04:54:07.569Z",
+      "finishedAt": "2026-12-22T05:01:16.085Z"
+    },
+    "claude": {
+      "startedAt": "2026-12-22T05:02:12.310Z",
+      "finishedAt": "2026-12-22T05:05:45.523Z"
+    },
+    "codex": {
+      "startedAt": "2026-12-22T05:05:47.490Z",
+      "finishedAt": "2026-12-22T05:11:23.104Z"
+    }
   },
-  "vibeOwnedClosure": {
-    "namespaceInitPid": 1,
-    "rootExitCode": 1,
-    "adopted": [
+  "sourceHash": "c16f5dfa8890da203601df995d38ed9096594a6aa5b5164834400d7a373c2f1d",
+  "payloadHash": "89d59691daee16502a3b79de6b28a5f7f029965065c58b258277d309fc4313da",
+  "vsix": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t17-package-jsh7mz1b/candidate.vsix",
+  "vsixSha256": "cd4fdc61c61ce3fa09006595dbd79105950ec640c34d2012b6f41589cfd72a35",
+  "tuples": {
+    "claude": [
       {
-        "pid": 8,
-        "exitCode": -15
+        "provider": "claude",
+        "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+        "version": "2.1.353 (Claude Code)",
+        "artifactHashes": {
+          "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+          "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+        },
+        "runConfig": {
+          "model": "claude-sonnet-5-5",
+          "effort": "high"
+        },
+        "permissionMode": "auto"
+      },
+      {
+        "provider": "claude",
+        "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+        "version": "2.1.353 (Claude Code)",
+        "artifactHashes": {
+          "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+          "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+        },
+        "runConfig": {
+          "model": "claude-sonnet-5-5",
+          "effort": "high"
+        },
+        "permissionMode": "manual"
       }
     ],
-    "waitpidECHILD": true
+    "codex": [
+      {
+        "provider": "codex",
+        "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+        "version": "codex-cli 0.174.0",
+        "artifactHashes": {
+          "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+          "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+          "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+        },
+        "runConfig": {
+          "model": "gpt-6.1-sol",
+          "effort": "high"
+        },
+        "permissionMode": "auto"
+      },
+      {
+        "provider": "codex",
+        "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+        "version": "codex-cli 0.174.0",
+        "artifactHashes": {
+          "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+          "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+          "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+        },
+        "runConfig": {
+          "model": "gpt-6.1-sol",
+          "effort": "high"
+        },
+        "permissionMode": "manual"
+      }
+    ],
+    "vibe": [
+      {
+        "provider": "vibe",
+        "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+        "version": "vibe 3.2.2",
+        "artifactHashes": {
+          "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+          "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+          "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+          "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+          "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+          "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+        },
+        "runConfig": {
+          "model": "zai-glm-5-3",
+          "effort": "high"
+        },
+        "permissionMode": "auto"
+      },
+      {
+        "provider": "vibe",
+        "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+        "version": "vibe 3.2.2",
+        "artifactHashes": {
+          "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+          "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+          "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+          "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+          "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+          "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+        },
+        "runConfig": {
+          "model": "zai-glm-5-3",
+          "effort": "high"
+        },
+        "permissionMode": "manual"
+      }
+    ]
   },
+  "qaauthoringQualifiedPermissionMode": "auto",
+  "manualPermissionProbeScope": "Independent denial only; manual-mode Q&A authoring is not qualified by this probe",
+  "harnessNode": "22.22.1",
+  "installedCodeHostQualification": "pending-T18; CodeNode24.22.3 is not claimed qualified here",
+  "humanBuildApprovalClaim": false,
+  "newCredentialSupplied": false,
+  "authOrProviderConfigurationEdited": false,
   "records": [
     {
       "provider": "claude",
       "case": "cancelled",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "8d9e820ec13f83a3bdd5c3cf575879b3841c683009d51fee3ec9922b0e32623e",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-815d63c7-8a7a-4d50-9acf-78ac2b2991d3/cancelled.json.gz",
-      "finishedAt": "2026-12-21T18:47:59.947Z"
+      "sha256": "5e5fa14b344055c6e3883adcbdcec64f5b0c5ce4ae4758ea54aa32f6fdd0a49b",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-7803eb65-7971-4538-b970-f3e1e29abe75/cancelled.json.gz"
     },
     {
       "provider": "claude",
       "case": "rejected",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "c58e3761e5eed4f0d887ed0f0f3cfb5527b8b41d9a189eb31f2020c6f7f57867",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-815d63c7-8a7a-4d50-9acf-78ac2b2991d3/rejected.json.gz",
-      "finishedAt": "2026-12-21T18:47:32.632Z"
+      "sha256": "05b74530ce74a9eea353f5111dd1fa8309a68682f173ed3cc60caf1ed072e909",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-7803eb65-7971-4538-b970-f3e1e29abe75/rejected.json.gz"
     },
     {
       "provider": "claude",
       "case": "submitted",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "3e7ac67b9a20f14180e92c70eee71cfb55bd74a3998438b9e4501371475d77e1",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-815d63c7-8a7a-4d50-9acf-78ac2b2991d3/submitted.json.gz",
-      "finishedAt": "2026-12-21T18:47:03.738Z"
+      "sha256": "f5587923700da629485694e8f2575745638fb4a799f25c0db064eef9841653f9",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-7803eb65-7971-4538-b970-f3e1e29abe75/submitted.json.gz"
     },
     {
       "provider": "claude",
       "case": "cancel-request",
       "status": "complete",
-      "blockedReason": null,
       "calls": 3,
-      "sha256": "7e27416bf7ebbe1432cbbd9e134b576ccf33031ccb859f54ab075452bd0ecf75",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/cancel-request.json.gz",
-      "finishedAt": "2026-12-21T18:49:24.779Z"
+      "sha256": "efecd75a0749008af0daf236b1e322b18739dfb31e6a706243d05b34e585f3de",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-83d10bae-e4e8-4075-8e27-a69e604a1cc6/cancel-request.json.gz"
     },
     {
       "provider": "claude",
       "case": "independent-permission",
       "status": "complete",
-      "blockedReason": null,
       "calls": 1,
-      "sha256": "b12b24f042eb32c76dde6fb02873c72aa22b22785f618b5d4f012c12cf89cbd1",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/independent-permission.json.gz",
-      "finishedAt": "2026-12-21T18:49:34.908Z"
+      "sha256": "14b6ba5cedb2c677a2551c185698facbd4bde167cdfcd929450e91817dd473df",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-83d10bae-e4e8-4075-8e27-a69e604a1cc6/independent-permission.json.gz"
     },
     {
       "provider": "claude",
       "case": "restart-session",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "de4e599d1b2168cfb4e3166dbac9c85a1331db9d698dc75a0674645e8389b445",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/restart-session.json.gz",
-      "finishedAt": "2026-12-21T18:49:06.406Z"
+      "sha256": "9623326c483103cb47af104cfd58250b1093916232accc626cedf392f8e4e081",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-83d10bae-e4e8-4075-8e27-a69e604a1cc6/restart-session.json.gz"
     },
     {
       "provider": "claude",
       "case": "retry-delivery",
       "status": "complete",
-      "blockedReason": null,
       "calls": 4,
-      "sha256": "5772c8a2b223e570017666be59e25d80024dca0ac9e2e745250081c7c6dae11b",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/retry-delivery.json.gz",
-      "finishedAt": "2026-12-21T18:48:22.642Z"
+      "sha256": "e174d72c2e28c1212b8533a9ef49895f10a5bb16bb93eb75f52087ab15352091",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-83d10bae-e4e8-4075-8e27-a69e604a1cc6/retry-delivery.json.gz"
     },
     {
       "provider": "claude",
       "case": "skip-delivery",
       "status": "complete",
-      "blockedReason": null,
       "calls": 3,
-      "sha256": "a33980c0ee6322a64e3961b83e3e48ad3c7c40d0d0756d82e2b972bc911953ee",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/claude/run-d770a74e-4c5b-44c5-976c-bcbeafcbd731/skip-delivery.json.gz",
-      "finishedAt": "2026-12-21T18:48:39.228Z"
+      "sha256": "41eb264d9703adc46c5adfc10e53ba255fbc67503b9903f0c8c4c8bc2a60c9c8",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/claude/run-83d10bae-e4e8-4075-8e27-a69e604a1cc6/skip-delivery.json.gz"
     },
     {
       "provider": "codex",
       "case": "cancelled",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "d5a03195112e8b53095fca00acfb26792635c6e630340ad66827168411d72a16",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-9cecf9bf-c3bc-4c0a-9a84-e5dd2c54fa2d/cancelled.json.gz",
-      "finishedAt": "2026-12-21T18:52:32.375Z"
+      "sha256": "499027bfeb3b4ae264929f0122e3e3887512346e3f86a34e4072eaae7a2743e6",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-2465dd23-6ea5-40e0-b57c-2e89241fa95e/cancelled.json.gz"
     },
     {
       "provider": "codex",
       "case": "rejected",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "0594e4258953cf848f71417e4552265c0b4ba73acbeb072ec884238f6b0d4fc2",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-9cecf9bf-c3bc-4c0a-9a84-e5dd2c54fa2d/rejected.json.gz",
-      "finishedAt": "2026-12-21T18:51:35.844Z"
+      "sha256": "1bbf8ba480c01625fb3331d6fb5e12f4e5373e52f6001821f5165da036f93b1c",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-2465dd23-6ea5-40e0-b57c-2e89241fa95e/rejected.json.gz"
     },
     {
       "provider": "codex",
       "case": "submitted",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "0a02e2fa105f591eb305dd1129d7d6ab95fb73333b773d9c04b099f256f7b3d1",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-9cecf9bf-c3bc-4c0a-9a84-e5dd2c54fa2d/submitted.json.gz",
-      "finishedAt": "2026-12-21T18:50:36.839Z"
+      "sha256": "955d1aad0158607d5d63f8c3ef89c0efe55c63223a811db1b7ee1ab73ce71bc7",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-2465dd23-6ea5-40e0-b57c-2e89241fa95e/submitted.json.gz"
     },
     {
       "provider": "codex",
       "case": "cancel-request",
       "status": "complete",
-      "blockedReason": null,
       "calls": 3,
-      "sha256": "ec40366acc503e0883add1e12ac4025ff1095b95eebea64ed159110ca439eb3f",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/cancel-request.json.gz",
-      "finishedAt": "2026-12-21T18:55:01.440Z"
+      "sha256": "fd964e450e7548142ed755603cd9901d404700d2d4521d0244b30260c70629e8",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-119c5e52-fe82-4ebd-8e68-5f4a8bac78b6/cancel-request.json.gz"
     },
     {
       "provider": "codex",
       "case": "independent-permission",
       "status": "complete",
-      "blockedReason": null,
       "calls": 1,
-      "sha256": "ef059d9a2795eeec0e4b3a3dd24d0be8712846357d1923ceefbbbb352c3e2755",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/independent-permission.json.gz",
-      "finishedAt": "2026-12-21T18:55:16.377Z"
+      "sha256": "6bf4c5a8dba7f75f250e0af6e2dda5122b5b95b9a4c56399fb26de94723cfc7f",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-119c5e52-fe82-4ebd-8e68-5f4a8bac78b6/independent-permission.json.gz"
     },
     {
       "provider": "codex",
       "case": "restart-session",
       "status": "complete",
-      "blockedReason": null,
       "calls": 5,
-      "sha256": "679b888b8ee746e15dea9cf9dce6fa25d3a3b6235a0efb31a9fdad1fb3f923fc",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/restart-session.json.gz",
-      "finishedAt": "2026-12-21T18:54:23.259Z"
+      "sha256": "5cd6109310ba7a7a11f76f6a79c086c7b6a53f5229cfd2d8580d0022bf8d43d0",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-119c5e52-fe82-4ebd-8e68-5f4a8bac78b6/restart-session.json.gz"
     },
     {
       "provider": "codex",
       "case": "retry-delivery",
       "status": "complete",
-      "blockedReason": null,
       "calls": 4,
-      "sha256": "ae3734722ccc4dfee10b1695d376dbf4d32cd16d473d5106f7e0522269503ffa",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/retry-delivery.json.gz",
-      "finishedAt": "2026-12-21T18:53:10.051Z"
+      "sha256": "61c97a0d948bc125ffec748af0d72217dac949b50f2e5a998520434ebcaace15",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-119c5e52-fe82-4ebd-8e68-5f4a8bac78b6/retry-delivery.json.gz"
     },
     {
       "provider": "codex",
       "case": "skip-delivery",
       "status": "complete",
-      "blockedReason": null,
       "calls": 3,
-      "sha256": "aef055d908f21a1423f16472c3a8b59366b23397637bc92dd2d9d1603a06e5f3",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/codex/run-69d825fe-f96e-4761-8060-f1808ba445c8/skip-delivery.json.gz",
-      "finishedAt": "2026-12-21T18:53:38.592Z"
+      "sha256": "f009d70885d437d42d20c70cdea32fbd51efb9d9d5722ef13174b9724e5c6b43",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-claude-codex-24708ce8/codex/run-119c5e52-fe82-4ebd-8e68-5f4a8bac78b6/skip-delivery.json.gz"
     },
     {
-      "provider": "vibe",
+      "case": "cancelled",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "ba60ea0c8f6e6a69cb1cd3edc51b38272166a4d2dd4d34a73aad15bafb8fe5b9",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-fee219aa-c422-4348-bce9-d6769ae33b21/cancelled.json.gz"
+    },
+    {
+      "case": "rejected",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "c34499e20917a85589936e3e26fb8a27e156f97cdf0b309c41fa114adb8ddc6e",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-fee219aa-c422-4348-bce9-d6769ae33b21/rejected.json.gz"
+    },
+    {
       "case": "submitted",
-      "status": "blocked",
-      "blockedReason": "provider-failed",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "46929b05b07debdf0efe5649197e444eef6a2bd0e2e89303c97053e642f87af5",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-fee219aa-c422-4348-bce9-d6769ae33b21/submitted.json.gz"
+    },
+    {
+      "case": "cancel-request",
+      "status": "complete",
+      "calls": 3,
+      "sha256": "b8b363a2c744f19ce56f390818443b98104e06eb9a657f8629bbee2f3484677a",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/cancel-request.json.gz"
+    },
+    {
+      "case": "independent-permission",
+      "status": "complete",
       "calls": 1,
-      "sha256": "62b5cd6e6ebd6ea3bcf2f559c8dcb83b748f2e61d2ca89130de00c50e0b5b6ba",
-      "archive": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/retained-9f8f822e-ff63-4574-af94-8f130bd59f15/vibe/run-5577d171-ee03-4d7c-b55f-30025f020738/submitted.json.gz",
-      "finishedAt": "2026-12-21T18:55:40.104Z"
+      "sha256": "4dee5d6fd0120ed149a97fb597f1c3b3fb831b80031822fde0f59120447dae38",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/independent-permission.json.gz"
+    },
+    {
+      "case": "restart-session",
+      "status": "complete",
+      "calls": 5,
+      "sha256": "f43514ec174ce33f64fab66ba21f6130a5c5bb892c353197ae384e05bed1e94f",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/restart-session.json.gz"
+    },
+    {
+      "case": "retry-delivery",
+      "status": "complete",
+      "calls": 4,
+      "sha256": "583b9980605b9f70cc71ad0068e4361b8e18a525b91c9533ffbe46923cc9cd22",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/retry-delivery.json.gz"
+    },
+    {
+      "case": "skip-delivery",
+      "status": "complete",
+      "calls": 3,
+      "sha256": "a7bcb6e08dc16c4b6298458d2be3544505dffb5976a9f366f36c6acf489fe8b4",
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T17/envfix-vibe-c50afa61/run-0740fe68-0e77-4ff2-b245-9f25af6a4193/skip-delivery.json.gz"
     }
-  ],
-  "regressions": {
-    "runtimeLayoutPreparationPolicy": "94738ae2-7538-4096-bea3-1291849f51b8 (6/6 passed)",
-    "nativeDisposal": "d46a2a9e-be62-41e9-b80b-535262ae2716 (4 disposal cases passed; initial idle regression failed due to fixture missing runConfig)",
-    "idleRecoveryFinal": "7cb7e559-2c3d-4f4d-b387-3739a985264a (1/1 passed, real native namespace and ECHILD)",
-    "extensionTypecheck": "passed after recovery bridge change"
-  }
+  ]
 }

@@ -1,0 +1,45 @@
+{
+  "runId": "c50afa61-e894-4b07-a77e-fdf6ed37e932",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/chat/__tests__/qa-rollout-vibe-native.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "1",
+  "results": [
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-rollout-vibe-native.test.ts",
+      "childId": "ec58d141-470b-4747-b2b4-0e658666cc1d",
+      "log": ".insrc/tmp/test-harness/runs/c50afa61-e894-4b07-a77e-fdf6ed37e932/0-vscode-plugin_src_chat___tests___qa-rollout-vibe-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/c50afa61-e894-4b07-a77e-fdf6ed37e932/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/c50afa61-e894-4b07-a77e-fdf6ed37e932/cleanup.json",
+  "incomplete": false
+}

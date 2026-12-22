@@ -1617,7 +1617,11 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
           runConfig: { ...(effectiveReq.model ? { model: effectiveReq.model } : {}), ...(effectiveReq.effort ? { effort: effectiveReq.effort } : {}) },
         }) : undefined;
         if (!invocation) throw Error('Qualified runtime changed before execution; recovery is retained');
-        command = invocation.command; args = [...invocation.argsPrefix, ...args]; env = { ...mappedEnv, ...invocation.env };
+        command = invocation.command; args = [...invocation.argsPrefix, ...args];
+        // An invocation supplies overrides, not a replacement login environment.
+        // Keep a mapper's explicit environment (including intentional removals),
+        // otherwise inherit the same native session as an ordinary CLI launch.
+        env = { ...(mappedEnv ?? process.env), ...invocation.env };
       }
       proc = deps.spawn(command, args, {
         cwd: effectiveReq.cwd,

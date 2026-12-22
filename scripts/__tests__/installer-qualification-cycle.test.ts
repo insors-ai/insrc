@@ -461,6 +461,17 @@ test('retired outcomes require the durable Ollama closure proof to stay verified
   assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
 });
 
+test('an interrupted Ollama closure write leaves the final record available for retry', native, async t => {
+  const fx = await completedWorkspace(t);
+  const proof = join(fx.root, fx.config.cycle, fx.config.target, 'native.ollama-closed-' + fx.outcome.phaseEvidence.sha256 + '.json');
+  await writeFile(proof + '.pending-' + randomUUID(), '{"schemaVersion":', { mode: 0o600 });
+  await assert.rejects(stat(proof), { code: 'ENOENT' });
+  await runRetainedQualificationPhase(fx.config, 'native');
+  assert.equal(JSON.parse(await readFile(proof, 'utf8')).kind, 'qualification-ollama-closure');
+  await assertWorkspaceRetired(fx.workspace);
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
+});
+
 test('native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory', native, async t => {
   const fx = await completedWorkspace(t);
   await writeFile(fx.outcomePath, JSON.stringify({ ...fx.outcome, closure: 'uncertain' }));

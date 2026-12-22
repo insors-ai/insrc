@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { link, lstat, mkdir, open, readFile, readlink, readdir, realpath, unlink, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { describeQualificationEvidence, verifyPhaseClosure } from './installer-qualification-evidence.mjs';
@@ -253,12 +254,35 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
   const proof = { schemaVersion: 1, kind: 'qualification-ollama-closure', phaseSha256, workspace, owner: receipt.owner, attempts: facts };
   const digest = createHash('sha256').update(JSON.stringify(proof, null, 2) + '\n').digest('hex');
   await recordQualificationRetirement(seal(digest));
-  try { await writeOnce(path, proof); }
-  catch (error) { if (error.code !== 'EEXIST' || !isDeepStrictEqual(await readOptional(path), proof)) throw error; }
+  await publishOllamaClosure(path, proof);
   if ((await describeQualificationEvidence(cycle, name, { singleLink: true })).sha256 !== digest) {
     throw new Error('Qualification Ollama closure changed before retirement');
   }
   await syncPath(cycle, true);
+}
+
+async function publishOllamaClosure(path, proof) {
+  const { controlBinding } = await import('../out/installer/native.js');
+  const binding = controlBinding();
+  const staged = path + '.pending-' + randomUUID();
+  const deadline = performance.now() + 5_000;
+  try {
+    await writeOnce(staged, proof);
+    while (true) {
+      let lock;
+      try { lock = binding.acquire(path + '.lock'); }
+      catch (error) {
+        if (error.code !== 'busy' || performance.now() >= deadline) throw error;
+        await wait(10);
+        continue;
+      }
+      try { binding.publishDirectory(lock, staged, path); }
+      catch (error) {
+        if (error.code !== 'candidate-exists') throw error;
+      } finally { binding.close(lock); }
+      return;
+    }
+  } finally { await unlink(staged).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
 }
 
 async function inspectOllamaExits(installationId, home) {

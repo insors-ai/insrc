@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { link, lstat, mkdir, readFile, readlink, realpath, unlink, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { link, lstat, mkdir, open, readFile, readlink, realpath, unlink, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -37,6 +38,27 @@ async function publishOutcome(path, value) {
   } finally { await unlink(staged).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
 }
 
+async function syncPath(path, directory = false) {
+  const flags = constants.O_RDONLY | constants.O_NOFOLLOW | (directory ? constants.O_DIRECTORY : constants.O_NONBLOCK);
+  const handle = await open(path, flags);
+  try {
+    if (!directory && !(await handle.stat()).isFile()) throw new Error('Expected an audit file: ' + path);
+    await handle.sync();
+  } finally { await handle.close(); }
+}
+
+async function syncAudit(root, base, names) {
+  if (!contains(base, root)) throw new Error('Qualification audit directory is outside its owner: ' + root);
+  const directories = new Set();
+  for (const name of names) {
+    const path = join(root, name);
+    await syncPath(path);
+    for (let parent = dirname(path); parent !== base; parent = dirname(parent)) directories.add(parent);
+  }
+  for (const path of [...directories].sort((a, b) => b.length - a.length)) await syncPath(path, true);
+  await syncPath(base, true);
+}
+
 function contains(root, path) {
   const suffix = relative(root, path);
   return suffix !== '..' && !suffix.startsWith('../') && !isAbsolute(suffix);
@@ -67,7 +89,7 @@ async function retainedPathUsesWorkspace(workspace, path) {
   return false;
 }
 
-async function verifyRetirementOwner(row, report, phase, retiring) {
+async function verifyRetirementOwner(row, report, phase, retiring, cycleRoot) {
   const spec = row.spec;
   const checkout = await realpath(spec.checkout);
   const harness = join(checkout, '.insrc/tmp/test-harness');
@@ -133,6 +155,12 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
   if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {
     throw new Error('Exact retirement coordinator runtime or release timing changed');
   }
+  if (retiring) {
+    await syncAudit(evidenceRoot, cycleRoot, ['phase.json', 'exact-phase-start.json', ...report.evidence.map(item => item.path)]);
+    await syncAudit(workspace, checkout, ['exact-phase-coordinator.json', 'exact-phase-start.json', 'exact-phase-bound.json',
+      'exact-phase-released.json', 'child-admissions.jsonl', 'child-results.jsonl', 'child-disposals.jsonl']);
+    await syncPath(actors, true);
+  }
   return verified;
 }
 
@@ -157,7 +185,7 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
   }
   const marker = join(cycle, row.id + '.retired-' + phase.sha256);
   const retired = await qualificationRetirementMarker(marker);
-  const receipt = await verifyRetirementOwner(row, report, phase, !retired);
+  const receipt = await verifyRetirementOwner(row, report, phase, !retired, root);
   const inventory = report.evidence.find(item => item.path === 'exact-disposable-workspace.json');
   if (!inventory || !receipt.evidence.some(item => isDeepStrictEqual(item, inventory))) {
     throw new Error('Disposable qualification workspace inventory is missing or unbound');
@@ -184,6 +212,11 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   if (record.status !== receipt.outcome || record.reportScope !== report.scope
     || !report.retainedCycle || Object.entries(report.retainedCycle).some(([key, value]) => record[key] !== value)) {
     throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
+  }
+  if (!retired) {
+    await syncPath(cycle, true);
+    await syncPath(dirname(cycle), true);
+    await syncPath(root, true);
   }
   await retireQualificationWorkspace(workspace, { checkOnly: retired, evidenceRoot: row.spec.evidenceRoot, inventory });
   if (!retired) await recordQualificationRetirement(marker);

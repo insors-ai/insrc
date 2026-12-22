@@ -94,5 +94,5 @@ export async function snapshotQualificationWorkspace(workspace, evidenceRoot) {
 /** Empty recorded entries in place. Keep the directory inode as the retirement anchor. */
 export async function retireQualificationWorkspace(workspace, { checkOnly, evidenceRoot, inventory }) {
   const args = [checkOnly ? '--check-empty' : '--retire', join(evidenceRoot, inventory.path), inventory.sha256, String(inventory.bytes)];
-  await withOwnedDirectory(workspace, handle => runWorkspaceHelper(handle, args));
+  await withOwnedDirectory(workspace, handle => runWorkspaceHelper(handle, [...args, workspace.path]));
 }

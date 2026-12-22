@@ -33,6 +33,11 @@ def owner_alive():
         raise RuntimeError("Qualification retirement coordinator exited")
 
 
+def require_workspace_path(fd, path):
+    if identity(os.stat(path, follow_symlinks=False)) != identity(os.fstat(fd)):
+        raise RuntimeError("Qualification workspace moved from its admitted path")
+
+
 def lock_workspace(fd):
     # A killed helper releases the advisory lock without leaving stale lock files.
     while True:
@@ -81,7 +86,7 @@ def staging_name(path):
     return hashlib.sha256(os.fsencode(path)).hexdigest()
 
 
-def remove_staged(stage, name, device, owner, path, record, source=None):
+def remove_staged(stage, name, device, owner, path, record, source=None, guard=lambda: None):
     owner_alive()
     try:
         entry = owned_entry(stage, name, device, owner)
@@ -95,18 +100,20 @@ def remove_staged(stage, name, device, owner, path, record, source=None):
                 # A new public entry won the name. Preserve both entries.
                 pass
         raise
+    guard()
     if stat.S_ISDIR(entry.st_mode):
         os.rmdir(name, dir_fd=stage)
     else:
         os.unlink(name, dir_fd=stage)
 
 
-def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None):
+def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None, guard=lambda: None):
     owner_alive()
     current = os.fstat(fd)
     if current.st_dev != device or current.st_uid != owner:
         raise RuntimeError("Unexpected mounted or foreign qualification directory")
     if stage is not None and not current.st_mode & stat.S_IWUSR:
+        guard()
         os.fchmod(fd, stat.S_IMODE(current.st_mode) | stat.S_IWUSR)
     for name in os.listdir(fd) if names is None else names:
         owner_alive()
@@ -123,15 +130,16 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
             child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
             try:
                 verify_entry(os.fstat(child), record, path)
-                yield from inspect(child, device, owner, inventory, path + "/", stage=stage)
+                yield from inspect(child, device, owner, inventory, path + "/", stage=stage, guard=guard)
             finally:
                 os.close(child)
         if stage is not None:
             # Move each entry, including nested leaves, off its original path
             # before verifying its identity and removing it in private staging.
             destination = staging_name(path)
+            guard()
             stage_entry(fd, stage, name, destination)
-            remove_staged(stage, destination, device, owner, path, record, source=(fd, name))
+            remove_staged(stage, destination, device, owner, path, record, source=(fd, name), guard=guard)
     if stage is not None:
         os.fsync(fd)
 
@@ -142,7 +150,8 @@ def staging_snapshot(fd, device, owner):
     return {"staging": key, "entries": dict(inspect(fd, device, owner, None, names=workspace_names(fd)))}
 
 
-def empty(fd, device, owner, snapshot, check_only=False):
+def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
+    guard()
     stage = os.open(STAGING, DIRECTORY_FLAGS, dir_fd=fd)
     try:
         info = os.fstat(stage)
@@ -163,12 +172,12 @@ def empty(fd, device, owner, snapshot, check_only=False):
                 verify_entry(owned_entry(stage, name, device, owner), inventory[path], path, moved=True)
             for name in pending:
                 path = recorded[name]
-                remove_staged(stage, name, device, owner, path, inventory[path])
+                remove_staged(stage, name, device, owner, path, inventory[path], guard=guard)
         # Finish staged hard links before verifying their public siblings.
         names = workspace_names(fd)
         for _ in inspect(fd, device, owner, inventory, names=names):
             pass
-        for _ in inspect(fd, device, owner, inventory, names=names, stage=stage):
+        for _ in inspect(fd, device, owner, inventory, names=names, stage=stage, guard=guard):
             pass
         if workspace_names(fd) or os.listdir(stage):
             raise RuntimeError("Qualification workspace is not empty")
@@ -184,11 +193,12 @@ if __name__ == "__main__":
     if mode == "--snapshot":
         json.dump(staging_snapshot(3, workspace.st_dev, workspace.st_uid), sys.stdout, separators=(",", ":"))
     else:
-        filename, expected_digest, expected_size = sys.argv[2:]
+        filename, expected_digest, expected_size, workspace_path = sys.argv[2:]
         with os.fdopen(os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
             if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
                 raise RuntimeError("Qualification inventory is not a file")
             payload = source.read(int(expected_size) + 1)
         if len(payload) != int(expected_size) or hashlib.sha256(payload).hexdigest() != expected_digest:
             raise RuntimeError("Qualification workspace inventory changed")
-        empty(3, workspace.st_dev, workspace.st_uid, json.loads(payload), mode == "--check-empty")
+        empty(3, workspace.st_dev, workspace.st_uid, json.loads(payload), mode == "--check-empty",
+              guard=lambda: require_workspace_path(3, workspace_path))

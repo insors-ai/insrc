@@ -577,7 +577,7 @@ test('a nested phase root can retire but a mismatched planned environment cannot
   assert.equal(await readFile(join(wrong.workspace, 'generated'), 'utf8'), 'preserved');
 });
 
-test('directory-handle disposal cannot delete a replacement at the original path', native, async t => {
+test('directory-handle disposal keeps both a moved workspace and its replacement intact', native, async t => {
   const { root } = await fixture(t);
   const path = join(root, 'workspace'), pinned = join(root, 'moved-workspace');
   await mkdir(path);
@@ -591,11 +591,14 @@ test('directory-handle disposal cannot delete a replacement at the original path
     await writeFile(join(path, 'replacement'), 'preserved');
     const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
     const child = spawn('/usr/bin/python3',
-      [helper, '--retire', join(root, inventory.path), inventory.sha256, String(inventory.bytes)],
-      { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
-    try { assert.deepEqual(await once(child, 'close'), [0, null]); }
+      [helper, '--retire', join(root, inventory.path), inventory.sha256, String(inventory.bytes), path],
+      { stdio: ['pipe', 'ignore', 'pipe', handle.fd] });
+    let diagnostics = '';
+    child.stderr.setEncoding('utf8').on('data', chunk => { diagnostics += chunk; });
+    try { assert.deepEqual(await once(child, 'close'), [1, null]); }
     finally { child.stdin.destroy(); }
-    await assertWorkspaceRetired(pinned);
+    assert.match(diagnostics, /workspace moved from its admitted path/);
+    assert.equal(await readFile(join(pinned, 'original'), 'utf8'), 'disposable');
     assert.equal(await readFile(join(path, 'replacement'), 'utf8'), 'preserved');
   } finally { await handle.close(); }
 });

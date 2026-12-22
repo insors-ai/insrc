@@ -449,30 +449,17 @@ async function inspectOllamaExits(location, workspacePath, recorded) {
     const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
     proof.service = { frame, admission, facts: serviceFacts, ...(lock && { workerLock: verifyUnlocked(service.lock) }) };
     await verifyOllamaAttemptProof(location, proof);
-    // Accept growth on the inventoried inode or one worker rotation in the
-    // exclusive phase workspace. A standalone replacement has no lineage.
+    // Refresh only the exact log inode at its original inventoried pathname.
+    // The worker does not record the identity of a new log after rotation.
     if (serviceFacts.launch) {
       const log = join(dependencyPath(location, frame.policy.logsRelativePath), 'ollama-' + admission.nonce + '.log');
-      const rotated = log + '.1';
-      const readLog = async path => {
+      for (const path of [log, log + '.1']) {
         const info = await lstat(path, { bigint: true }).catch(error => { if (error.code !== 'ENOENT') throw error; });
-        if (!info) return;
+        if (!info) continue;
         checkDependencyParents(location, path);
-        return { info, identity: qualificationOllamaFileIdentity(info) };
-      };
-      const active = await readLog(log);
-      const previous = await readLog(rotated);
-      const original = inventoried(log);
-      // ServiceLog rotates a full 1 MiB active file before opening its successor.
-      const logLimit = 1024n * 1024n;
-      if (active && previous && original && sameFile(original, previous.identity)
-        && previous.info.size === logLimit && active.info.size <= logLimit) {
-        proof.updates.set(log, active.identity);
-        proof.updates.set(rotated, previous.identity);
-      } else {
-        const originalRotated = inventoried(rotated);
-        if (active && original && sameFile(original, active.identity)) proof.updates.set(log, active.identity);
-        if (previous && originalRotated && sameFile(originalRotated, previous.identity)) proof.updates.set(rotated, previous.identity);
+        const identity = qualificationOllamaFileIdentity(info);
+        const original = inventoried(path);
+        if (original && sameFile(original, identity)) proof.updates.set(path, identity);
       }
     }
     facts.push(proof);

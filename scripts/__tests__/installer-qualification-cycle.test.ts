@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../out/installer/runtime-policy.js';
 import { serviceFact } from '../../out/installer/ollama-service-records.js';
+import { canonicalJson, digest } from '../../out/installer/release-descriptor.js';
+import { dependencyAttemptPaths } from '../../out/installer/ollama-policy.js';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { verifyFailedScenarioShutdown, verifyRawNativeEvidence } from '../installer-promotion-evidence.mjs';
 import { unavailableExactIdeMedia } from '../run-exact-installer-qualification.mjs';
@@ -77,12 +79,14 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
   incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
-  laterCandidateArtifact = '', launchFailure, uncertainOllama = false, reportScope, ollamaDirectory = false, installUpgrade = false }:
+  laterCandidateArtifact = '', launchFailure, uncertainOllama = false, reportScope, ollamaDirectory = false,
+  closedPreparation = false, installUpgrade = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
     laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent';
-    uncertainOllama?: boolean | 'orphan-lock'; reportScope?: string; ollamaDirectory?: boolean; installUpgrade?: boolean } = {}) {
+    uncertainOllama?: boolean | 'orphan-lock'; reportScope?: string; ollamaDirectory?: boolean; closedPreparation?: boolean;
+    installUpgrade?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
@@ -189,12 +193,31 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await writeFile(join(workspace, 'already-deleted'), 'disposable');
     await symlink(candidateRoot, join(workspace, 'candidate-link'));
     if (ollamaDirectory) await mkdir(join(home, 'deps', 'ollama'), { recursive: true, mode: 0o700 });
-    if (uncertainOllama) {
+    if (uncertainOllama || closedPreparation) {
       const directories = [home, join(home, 'deps'), join(home, 'deps/ollama'), join(home, 'deps/ollama/.attempts'),
         join(home, 'deps/ollama/.attempts/install')];
       for (const directory of directories) await mkdir(directory, { mode: 0o700 });
-      const suffix = uncertainOllama === 'orphan-lock' ? '.service.lock' : '.service.json';
-      await writeFile(join(directories.at(-1)!, 'a'.repeat(32) + suffix), '{}', { mode: 0o600 });
+      const nonce = 'a'.repeat(32);
+      if (closedPreparation) {
+        const identity = { schemaVersion: 1, installationId: 'qualification-' + admission.runId.slice(0, 8),
+          operationId: 'install', attemptNonce: nonce, offerId: sentinel, policySha256: sentinel,
+          payloadRelativePath: 'deps/ollama/1.0.0/' + platform.os + '-' + platform.arch + '/' + sentinel,
+          ...dependencyAttemptPaths('install', nonce) };
+        const binding = { schemaVersion: 1, identitySha256: digest(canonicalJson(identity)) };
+        const journals = {
+          '.json': { schemaVersion: 1, identity, actor: 'in-process-preparation', externalActors: 0,
+            absence: { binary: 'missing', endpoint: 'refused', destination: 'absent', searchSha256: sentinel } },
+          '.closed.json': { ...binding, closed: true, outcome: 'cancelled' },
+          '.cleanup.json': { ...binding, purpose: 'private-stage-disposal' },
+          '.disposed.json': { ...binding, closed: true, stageRemoved: true },
+        };
+        for (const [suffix, value] of Object.entries(journals)) {
+          await writeFile(join(directories.at(-1)!, nonce + suffix), canonicalJson(value), { mode: 0o600 });
+        }
+      } else {
+        const suffix = uncertainOllama === 'orphan-lock' ? '.service.lock' : '.service.json';
+        await writeFile(join(directories.at(-1)!, nonce + suffix), '{}', { mode: 0o600 });
+      }
     }
     if (sharedScratch === true) await writeFile(join(laterScratch, 'shared-test-input'), 'used by a later phase');
     evidence.push(await snapshotQualificationWorkspace(disposableWorkspace, evidenceRoot));
@@ -485,6 +508,20 @@ test('retirement refuses an Ollama lock that has no matching attempt record', na
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), error =>
     error instanceof Error && error.cause instanceof Error && /lock has no matching attempt/.test(error.cause.message));
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('replay retains finite Ollama preparation and disposal proof without a service launch', native, async t => {
+  const fx = await completedWorkspace(t, { closedPreparation: true });
+  const directory = join(fx.root, fx.config.cycle, fx.config.target);
+  const proofPath = join(directory, 'native.ollama-closed-' + fx.outcome.phaseEvidence.sha256 + '.json');
+  await runRetainedQualificationPhase(fx.config, 'native');
+  await assertWorkspaceRetired(fx.workspace);
+  const stored = JSON.parse(await readFile(proofPath, 'utf8'));
+  assert.equal(stored.attempts.length, 1);
+  assert.equal(stored.attempts[0].service, undefined);
+  assert.equal(stored.attempts[0].preparation.closure.outcome, 'cancelled');
+  assert.equal(stored.attempts[0].preparation.disposed.stageRemoved, true);
+  assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
 });
 
 test('a passed upgrade cannot retire with a contradictory never-opened broker', native, async t => {

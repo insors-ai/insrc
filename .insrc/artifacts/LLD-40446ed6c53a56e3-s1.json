@@ -1,0 +1,450 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797959940103-q7c6j8",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-22T17:21:38.542Z",
+    "epicCreatedAt": "2026-12-22T05:33:57.219Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 158223,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "40446ed6c53a56e3",
+    "epicSlug": "reclaim-disposable-installer-qualification-files-after",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797959940103-q7c6j8",
+    "hldEffectiveHash": "9b90ce77b4bd664ab2ee0520d3d925f3a69e2ea088fced4e51e2b114eb63bb8a",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Reclaim disposable installer qualification files after verified closure",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0cde280caabf799d25cde541c63f83c4b96c6511b5bf0a304c9812767e42d643",
+        "at": "2026-12-22T17:21:38.657Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T17:37:46.702Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "fe880988017ea6c0714e9ca77da8677ca66625e0"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Native qualification reclaims generated files from an exclusively controlled VM workspace after the phase and its dependencies have closed. The Ollama worker records the final identities of logs it owns after publishing child exit. Qualification retains that evidence, resumes interrupted retirement, and uses a fresh sealed candidate to execute changed build inputs."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Reclaim disposable installer qualification files after verified closure"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "runRetainedQualificationPhase",
+          "signature": "runRetainedQualificationPhase(config: QualificationCycle, phaseId: string, supervisor?: SupervisorTiming): Promise<RetainedPhaseOutcome>",
+          "parameters": [
+            {
+              "name": "config",
+              "type": "QualificationCycle",
+              "purpose": "Frozen phase order, source, workspace, environment, and evidence paths.",
+              "optional": false
+            },
+            {
+              "name": "phaseId",
+              "type": "string",
+              "purpose": "Admitted phase to execute or replay.",
+              "optional": false
+            },
+            {
+              "name": "supervisor",
+              "type": "SupervisorTiming",
+              "purpose": "Existing guest supervisor timing budget.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "RetainedPhaseOutcome",
+            "meaning": "Original outcome when replayed or a newly verified phase result."
+          },
+          "errors": [
+            {
+              "type": "Closure or inventory error",
+              "condition": "The phase holder, daemon, transport, or dependency evidence is missing or a path differs from its admitted identity."
+            }
+          ],
+          "preconditions": [
+            "The VM qualification account controls the fresh, owner-private workspace for the lifetime of the phase and retirement.",
+            "Launching a phase requires the runner, source, and sealed candidate to agree."
+          ],
+          "postconditions": [
+            "Generated paths are reclaimed only after verified closure.",
+            "Retained results, owner journals and shared fixtures remain available."
+          ]
+        },
+        {
+          "name": "executeOllamaServiceWorker",
+          "signature": "executeOllamaServiceWorker(location: InstallationLocation, recordRelativePath: string, options: ServiceWorkerOptions): Promise<void>",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Private installation owning the worker.",
+              "optional": false
+            },
+            {
+              "name": "recordRelativePath",
+              "type": "string",
+              "purpose": "Path of the admitted service attempt.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "ServiceWorkerOptions",
+              "purpose": "Qualified native target and existing internal test seams.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Worker execution completed."
+          },
+          "errors": [
+            {
+              "type": "Receipt publication or closure error",
+              "condition": "Log metadata or journal publication cannot be verified."
+            }
+          ],
+          "preconditions": [
+            "The worker holds the existing admitted service lock and opens each log exclusively."
+          ],
+          "postconditions": [
+            "The verified child exit record is published before supplemental log evidence.",
+            "A log receipt binds the final active and optional rotated log identities to the existing service admission."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Ollama worker log ownership receipt",
+        "change": "new",
+        "details": "One service admission owns zero or one optional receipt. A receipt names one active and zero or one rotated log by fixed role and sealed file identity. The worker publishes it under its existing lock after the child exit record. The qualification reader requires a matching admission, worker exit, released lock and exact file identity. The private receipt resides in the parent of the existing log directory and leaves attempt and exit record formats readable by older runtimes.",
+        "callSites": [
+          "src/installer/ollama-service-worker.ts",
+          "src/installer/ollama-service-records.ts",
+          "scripts/run-installer-qualification-cycle.mjs"
+        ]
+      },
+      {
+        "entity": "Disposable phase inventory",
+        "change": "invariant-change",
+        "details": "Every eligible path comes from the admitted workspace inventory or a verified worker receipt. New retirement uses the pinned workspace and directory handles and unlinks verified leaves without moving them. Single-link files retain their original metadata until removal. Surviving hard links require the saved content proof when link counts change. Retry treats an already absent inventoried entry as completed and re-verifies everything still present. Previously staged single-link entries without independent evidence stay available for controlled one-time reclamation.",
+        "callSites": [
+          "scripts/installer-qualification-workspace.mjs",
+          "scripts/installer-qualification-empty-workspace.py",
+          "scripts/run-installer-qualification-cycle.mjs"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A path differs from the recorded file identity or an unknown entry is present.",
+          "detection": "The directory-handle traversal compares each extant entry against its bound inventory and verifies receipt-bound logs.",
+          "response": "Stop retirement and preserve unverified files.",
+          "userImpact": "The phase outcome is retained and the next phase waits for reconciliation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Log ownership receipt publication fails.",
+          "detection": "The worker's exclusive durable publication reports an error after it writes the child exit fact.",
+          "response": "Preserve the child exit record. Require independent proof before retiring any new or rotated log.",
+          "userImpact": "Lifecycle inspection can still read child exit. Qualification cleanup can remain pending.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The next live phase is requested with the old sealed candidate and changed build inputs.",
+          "detection": "The checkout and candidate admission compare canonical source location, commit and clean build inputs.",
+          "response": "Refuse to launch and preserve old reports. Stage a fresh signed or otherwise qualified sealed candidate before the next live run.",
+          "userImpact": "Existing phases can be audited, and live qualification remains bound to its candidate.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A previously admitted leaf is absent after interruption.",
+          "expected": "Continue after verifying every remaining path. Keep the original stored outcome."
+        },
+        {
+          "input": "An older worker has no log receipt.",
+          "expected": "Reclaim unchanged originally inventoried files with verified closure. Preserve logs with unverified new identities."
+        },
+        {
+          "input": "A former private staging directory has an unresolved moved file.",
+          "expected": "Preserve the workspace until authorized reclamation verifies the old evidence. Never infer ownership from the staging directory timestamp."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The exact live phase must run from the frozen candidate checkout with unchanged tracked build inputs.",
+          "source": "c1"
+        },
+        {
+          "text": "The original outcome and phase evidence remain replayable without starting the worker again or lowering the free-space reserve.",
+          "source": "c2"
+        },
+        {
+          "text": "The published child exit fact remains separate from log ownership evidence and compatible with existing installation readers.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "integration",
+          "purpose": "Exercise closed worker log rotation and confirm that child exit is already durable when the receipt is published.",
+          "subjects": [
+            "scripts/__tests__/installer-qualification-cycle.test.ts: Verify receipt-bound rotation, reject replacements and preserve legacy unverified logs.",
+            "src/installer/__tests__/ollama-production-worker.test.ts: Verify real worker rotation, existing two-log layout, and exit-before-receipt ordering."
+          ],
+          "fixturesNeeded": [
+            "Existing private Node 22 worker and sealed qualification fixtures."
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Verify uninterrupted and resumed cleanup and exercise exclusive-workspace ownership.",
+          "subjects": [
+            "scripts/__tests__/installer-qualification-cycle.test.ts: Resume from a partially emptied workspace, preserve a changed remaining entry and refuse an unresolved legacy stage."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Verify the macOS and Linux phase boundary once a fresh candidate is sealed.",
+          "subjects": [
+            "Run native phases serially on macOS UTM and Linux OrbStack with the shared USB disk. Record preserved evidence, reclaimed phase files, and the original reserve before advancing."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Verify receipt-bound rotation and child exit ordering. Preserve an unverified replacement and a legacy log with a new inode."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Resume from an interrupted retirement and return the same original outcome while protecting retained data."
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Run separate platform qualifications from freshly sealed source, using the existing free-space floor."
+          ]
+        }
+      ],
+      "testFramework": "Node.js node:test with tsx and the existing private-runtime worker fixture"
+    },
+    "migration": {
+      "stateBefore": "Existing exact reports replay against the originally frozen candidate. The native qualification scripts inventory and stage disposable files. Older worker attempts and terminal facts can be read without an ownership receipt, as shown by the worker and cycle analyze bundles.",
+      "stateAfter": "Current workers additionally emit a private receipt. Cleanup uses original inventory and receipt-bound identities, resumes a partially emptied workspace, and leaves unverifiable prior staging entries intact. New live phases use a candidate sealed from the changed source.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Retain original outcomes, owner journals and candidate evidence. Verify that a confirmed legacy phase can replay when its former disposable workspace is already absent or safely emptied.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Use the recorded worker receipt when available and preserve the original path and file-identity fallback for older workers. Keep existing exit journals compatible.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Publish and qualify a fresh sealed candidate for live phases using the revised source. Run the macOS and Linux guests serially.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No public API or previous service record format changes. Old retained outcomes remain readable. Automatic deletion requires the evidence actually available for that phase.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Worker receipts and descriptor-relative retirement",
+        "oneLineSummary": "Bind closed logs to the worker and use the existing private workspace inventory for retirement.",
+        "approach": "Publish a private log receipt after the existing exit fact, and use original descriptor-relative identities for cleanup. Remove mutable staging-time heuristics from newly admitted cleanup. Preserve linked-file evidence and require a newly sealed candidate for changed code.",
+        "pros": [
+          "Writes only bounded worker metadata.",
+          "Keeps legacy attempt and two-file log readers compatible.",
+          "Supports interrupted cleanup without rereading all generated files."
+        ],
+        "cons": [
+          "Requires explicit exclusive control of the VM qualification workspace.",
+          "Pre-existing unproved staging entries may require controlled reclamation."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Durable staged deletion ledger",
+        "oneLineSummary": "Retain a durable intent and verified content identity for each file staged before removal.",
+        "approach": "Keep staging every leaf and publish a per-leaf durable record including content evidence before the first namespace change. Use the same private worker receipt for logs.",
+        "pros": [
+          "Provides an independent verifier for an interrupted move."
+        ],
+        "cons": [
+          "Requires reading all generated payload bytes and additional durable writes on the shared USB disk."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Resumable staging is feasible, but its full content reads and durable writes add avoidable USB I/O under the approved ownership model."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "narrative": "The worker publishes child exit before the supplemental log receipt. Retirement uses verified closure and exact file identities from both records.",
+      "participants": [
+        {
+          "id": "worker",
+          "label": "Ollama worker",
+          "description": "Owns the admission lock and open log files."
+        },
+        {
+          "id": "evidence",
+          "label": "Private service records",
+          "description": "Hold independent child exit and optional log ownership evidence."
+        },
+        {
+          "id": "qualification",
+          "label": "Native qualification",
+          "description": "Verifies closure and retires only inventoried or separately proven files."
+        }
+      ],
+      "messages": [
+        {
+          "from": "worker",
+          "to": "evidence",
+          "label": "Publish child exit",
+          "description": "Writes the closed child fact independently of log evidence."
+        },
+        {
+          "from": "worker",
+          "to": "evidence",
+          "label": "Publish log ownership",
+          "description": "Records the exact active and optional rotated log identities under the same admission."
+        },
+        {
+          "from": "worker",
+          "to": "evidence",
+          "label": "Release worker lock",
+          "description": "Releases the existing lock after the evidence writes have finished or failed."
+        },
+        {
+          "from": "qualification",
+          "to": "evidence",
+          "label": "Verify closure and log identities",
+          "description": "Checks the exit and worker lock, validates the receipt and compares current identities before adding files to the cleanup inventory."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "storiesCovered": [],
+      "findings": "Standalone issue.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "scripts/run-exact-installer-qualification.mjs"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "scripts/run-installer-qualification-cycle.mjs"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/installer/ollama-service-worker.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/installer-qualification-empty-workspace.py"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/installer/__tests__/ollama-production-worker.test.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/evidence/legacy-replay.md"
+    },
+    {
+      "id": "c7",
+      "kind": "stakeholder",
+      "ref": "Operator approval of exclusive per-VM qualification workspace control and worker log ownership recording on 2026-12-22"
+    }
+  ]
+}

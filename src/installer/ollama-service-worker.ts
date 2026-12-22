@@ -111,7 +111,10 @@ export async function executeOllamaServiceWorker(location: InstallationLocation,
     const owned = log;
     log = undefined;
     const logs = owned?.close();
-    if (owned && logs) writeDependencyRecord(location, handle, owned.paths.receipt, serviceLogReceipt(frame.admission, logs));
+    if (owned && logs) return { file: owned.paths.receipt, logs };
+  };
+  const retainLogOwnership = (evidence: ReturnType<typeof closeLog>) => {
+    if (evidence) writeDependencyRecord(location, handle, evidence.file, serviceLogReceipt(frame.admission, evidence.logs));
   };
   try {
     if (existsSync(paths.launch) || existsSync(paths.exit)) throw dependencyUncertain('A service launch cannot be replayed');
@@ -147,9 +150,10 @@ export async function executeOllamaServiceWorker(location: InstallationLocation,
       child.on('error', cause => { spawnFailure ??= cause; });
       child.once('close', (code, signal) => {
         try {
-          closeLog();
+          const logEvidence = closeLog();
           writeDependencyRecord(location, handle, paths.exit, serviceFact(frame.admission, spawned ? 'closed' : 'not-started', { code, signal }));
           if (spawnFailure && !existsSync(paths.diagnostic)) writeDependencyRecord(location, handle, paths.diagnostic, serviceDiagnostic(frame.admission, spawned ? 'supervisor' : 'pre-spawn', spawnFailure));
+          retainLogOwnership(logEvidence);
           if (recordingFailure || loggingFailure) reject(dependencyUncertain('Service exited after bounded evidence/log failure', recordingFailure ?? loggingFailure)); else resolve();
         } catch (cause) { reject(cause); }
       });
@@ -166,7 +170,7 @@ export async function executeOllamaServiceWorker(location: InstallationLocation,
     }
     throw cause;
   } finally {
-    try { closeLog(); }
+    try { retainLogOwnership(closeLog()); }
     catch (cause) { if (ollamaCloseUncertain(cause)) { keepHandle = true; retainUncertainOllamaHandle(handle); } throw cause; }
     finally { if (!keepHandle) controlBinding().close(handle); }
   }

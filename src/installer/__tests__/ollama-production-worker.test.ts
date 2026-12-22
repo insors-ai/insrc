@@ -59,6 +59,7 @@ privateRuntimeTest(import.meta.url, 'production-worker-dispatch-argv-path-and-sa
     const admission = JSON.parse(readFileSync(service.admission, 'utf8'));
     const logs = serviceLogPaths(prepared.offer.logsDirectory, admission);
     const receipt = parseServiceLogReceipt(admission, JSON.parse(readFileSync(logs.receipt, 'utf8')));
+    assert.ok(lstatSync(service.exit, { bigint: true }).mtimeNs <= lstatSync(logs.receipt, { bigint: true }).mtimeNs);
     assert.deepEqual(readdirSync(prepared.offer.logsDirectory).sort(), [basename(logs.active), basename(logs.rotated)]);
     assert.deepEqual(receipt.logs, { active: serviceLogIdentity(lstatSync(logs.active, { bigint: true })),
       rotated: serviceLogIdentity(lstatSync(logs.rotated, { bigint: true })) });

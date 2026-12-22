@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { lstat, mkdir, readFile, readlink, realpath, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { link, lstat, mkdir, readFile, readlink, realpath, unlink, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -20,6 +20,21 @@ async function readOptional(path) {
 
 async function writeOnce(path, value) {
   await writeFile(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600, flush: true });
+}
+
+async function publishOutcome(path, value) {
+  const staged = path + '.' + randomUUID();
+  try {
+    await writeOnce(staged, value);
+    await link(staged, path);
+    return value;
+  } catch (error) {
+    if (error.code === 'EEXIST') {
+      const prior = await readOptional(path);
+      if (prior?.configSha256 === value.configSha256 && isDeepStrictEqual(prior.phaseEvidence, value.phaseEvidence)) return prior;
+    }
+    throw error;
+  } finally { await unlink(staged).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
 }
 
 export async function verifyPhaseClosure(evidenceRoot) {
@@ -122,6 +137,7 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
   if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {
     throw new Error('Exact retirement coordinator runtime or release timing changed');
   }
+  return verified;
 }
 
 function retainedPlanPaths(spec, ownPhase) {
@@ -132,9 +148,8 @@ function retainedPlanPaths(spec, ownPhase) {
     ...(!ownPhase ? [spec.installation?.home, spec.installation?.endpoint] : [])].filter(Boolean);
 }
 
-async function verifyAndRetirePhase(root, cycle, phases, row, record) {
+async function prepareRetirement(root, cycle, phases, row, record, report, phase) {
   const spec = row.spec;
-  const { phase, report } = await verifyPhaseClosure(spec.evidenceRoot);
   if (!isDeepStrictEqual(record.phaseEvidence, phase)) throw new Error('Retained phase report changed: ' + row.id);
   const workspace = report.disposableWorkspace;
   // Fixture and older reports lack the exact daemon and transport evidence.
@@ -146,7 +161,11 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   }
   const marker = join(cycle, row.id + '.retired-' + phase.sha256);
   const retired = await qualificationRetirementMarker(marker);
-  await verifyRetirementOwner(row, report, phase, !retired);
+  const receipt = await verifyRetirementOwner(row, report, phase, !retired);
+  const inventory = report.evidence.find(item => item.path === 'exact-disposable-workspace.json');
+  if (!inventory || !receipt.evidence.some(item => isDeepStrictEqual(item, inventory))) {
+    throw new Error('Disposable qualification workspace inventory is missing or unbound');
+  }
 
   const home = spec.installation.home;
   const { path } = workspace;
@@ -158,8 +177,37 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
       throw new Error('Disposable qualification workspace overlaps retained state: ' + other);
     }
   }
-  await retireQualificationWorkspace(workspace, { checkOnly: retired });
+  return { workspace, marker, retired, inventory, receipt };
+}
+
+async function verifyAndRetirePhase(root, cycle, phases, row, record) {
+  const { phase, report } = await verifyPhaseClosure(row.spec.evidenceRoot);
+  const retirement = await prepareRetirement(root, cycle, phases, row, record, report, phase);
+  if (!retirement) return;
+  const { workspace, marker, retired, inventory } = retirement;
+  await retireQualificationWorkspace(workspace, { checkOnly: retired, evidenceRoot: row.spec.evidenceRoot, inventory });
   if (!retired) await recordQualificationRetirement(marker);
+}
+
+async function readOrRecoverOutcome(root, cycle, config, configSha256, row) {
+  const path = join(cycle, row.id + '.outcome.json');
+  const prior = await readOptional(path);
+  if (prior || row.kind !== 'candidate' || !row.spec.inventory) return prior;
+  const start = await readOptional(join(cycle, row.id + '.start.json'));
+  if (!start) return;
+  const { phase, report } = await verifyPhaseClosure(row.spec.evidenceRoot);
+  if (start.schemaVersion !== 1 || start.id !== row.id || start.target !== config.target || start.mode !== row.mode
+    || start.surface !== row.surface || start.kind !== row.kind || start.configSha256 !== configSha256
+    || !Number.isFinite(Date.parse(start.startedAt)) || !isDeepStrictEqual(start, report.retainedCycle)) {
+    throw new Error('Interrupted qualification phase does not have a matching retained admission: ' + row.id);
+  }
+  const recovered = { ...start, closure: 'confirmed', phaseEvidence: phase, reportScope: report.scope };
+  const retirement = await prepareRetirement(root, cycle, config.phases, row, recovered, report, phase);
+  if (!retirement || !(Date.parse(start.startedAt) <= Date.parse(retirement.receipt.startedAt))) {
+    throw new Error('Interrupted qualification phase has no recoverable release evidence: ' + row.id);
+  }
+  return publishOutcome(path, { ...recovered, status: retirement.receipt.outcome, finishedAt: retirement.receipt.finishedAt,
+    ...(report.failure && { reason: report.failure }) });
 }
 
 /** Reconcile prior phases before starting the next phase or its supervisor. */
@@ -179,7 +227,7 @@ export async function preflightRetainedQualificationPhase(config, phaseId) {
   if (await realpath(cycle) !== cycle) throw new Error('Aliased qualification journal');
   const configSha256 = createHash('sha256').update(JSON.stringify(config)).digest('hex');
   for (const earlier of config.phases.slice(0, config.phases.indexOf(phase))) {
-    const record = await readOptional(join(cycle, `${earlier.id}.outcome.json`));
+    const record = await readOrRecoverOutcome(root, cycle, config, configSha256, earlier);
     if (record?.configSha256 !== configSha256 || !['confirmed', 'not-run'].includes(record.closure)) {
       throw new Error(`Previous qualification phase has no proven closure: ${earlier.id}`);
     }
@@ -197,7 +245,7 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
   const outcome = join(cycle, `${phaseId}.outcome.json`);
   const key = { target: config.target, mode: phase.mode, surface: phase.surface, id: phaseId };
   const start = { schemaVersion: 1, ...key, configSha256, startedAt: new Date().toISOString(), kind: phase.kind };
-  const prior = await readOptional(outcome);
+  const prior = await readOrRecoverOutcome(root, cycle, config, configSha256, phase);
   if (prior) {
     if (prior.configSha256 !== configSha256 || prior.closure === 'uncertain') throw new Error('Prior phase is changed or needs owned recovery');
     if (prior.closure === 'confirmed') {
@@ -217,7 +265,8 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
     if (!suffix || suffix === '..' || suffix.startsWith('../')) throw new Error('Qualification evidence must be under its owned cycle root');
     let failed, observed;
     try {
-      const spec = supervisor && phase.kind === 'candidate' && phase.spec.inventory ? { ...phase.spec, supervisor } : phase.spec;
+      const spec = phase.kind === 'candidate' && phase.spec.inventory
+        ? { ...phase.spec, retainedCycle: start, ...(supervisor && { supervisor }) } : phase.spec;
       observed = await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(spec);
     } catch (error) { failed = error.message; }
     if (observed?.status === 'unavailable' && !observed.retained) {
@@ -231,8 +280,7 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
       result = { status: 'failed', closure: 'uncertain', reason: [failed, error.message].filter(Boolean).join('. ') };
     }
   }
-  const final = { ...start, ...result, finishedAt: new Date().toISOString() };
-  await writeOnce(outcome, final);
+  const final = await publishOutcome(outcome, { ...start, ...result, finishedAt: new Date().toISOString() });
   if (final.closure === 'confirmed') {
     try { await verifyAndRetirePhase(root, cycle, config.phases, phase, final); }
     catch (error) { throw Object.assign(error, { retirementPending: true }); }

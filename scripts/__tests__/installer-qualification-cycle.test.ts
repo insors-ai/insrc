@@ -3,7 +3,7 @@ import { execFile, spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { constants } from 'node:fs';
-import { chmod, mkdtemp, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, link, mkdtemp, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -11,12 +11,17 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
-import { captureQualificationWorkspace } from '../installer-qualification-workspace.mjs';
+import { captureQualificationWorkspace, snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
 import { preflightRetainedQualificationPhase, runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
 
 async function fixture(t: TestContext) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'insrc-cycle-')));
-  t.after(() => rm(root, { recursive: true, force: true }));
+  t.after(async () => {
+    for (const path of ['workspace/runtime', 'nested/workspace/runtime', 'original/runtime']) {
+      await chmod(join(root, path), 0o700).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    }
+    await rm(root, { recursive: true, force: true });
+  });
   return { root, cycle: 's8', target: 'darwin-arm64', phases: [
     { id: 'no-bundle', mode: 'bundle', surface: 'manual', kind: 'unavailable', reason: 'Exact predecessor ZIP absent' },
     { id: 'windows', mode: 'shared', surface: 'suite', kind: 'deferred', reason: 'Windows deferred' },
@@ -112,6 +117,9 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     config.phases.push({ id: 'later', mode: 'bundle', surface: 'manual', kind: 'fixture',
       spec: { ...spec, scratchRoot: selectedScratch, installation: { home: join(root, 'later-home'), endpoint: join(root, 'later-home/daemon.sock') } } });
   }
+  const cycleStart = { schemaVersion: 1, target, mode: phase.mode, surface: phase.surface, kind, id: phase.id,
+    configSha256: createHash('sha256').update(JSON.stringify(config)).digest('hex'), startedAt: '2026-12-22T04:59:59.000Z' };
+  await writeFile(join(journal, 'native.start.json'), JSON.stringify(cycleStart));
   const result = join(evidenceRoot, 'terminal.log');
   await writeFile(result, 'retained result');
   const sentinel = 'a'.repeat(64);
@@ -127,7 +135,18 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   let receipt;
   const closes = join(evidenceRoot, 'exact-child-results.jsonl');
   const rawDisposals = join(coordinator, 'child-disposals.jsonl');
+  let disposableWorkspace;
   if (kind === 'candidate') {
+    disposableWorkspace = await captureQualificationWorkspace(workspace);
+    const runtime = join(workspace, 'runtime');
+    await mkdir(runtime);
+    await writeFile(join(runtime, 'generated'), 'private copy');
+    await chmod(runtime, 0o500);
+    await writeFile(join(workspace, 'generated'), 'disposable');
+    await writeFile(join(workspace, 'already-deleted'), 'disposable');
+    await symlink(candidateRoot, join(workspace, 'candidate-link'));
+    if (sharedScratch === true) await writeFile(join(laterScratch, 'shared-test-input'), 'used by a later phase');
+    evidence.push(await snapshotQualificationWorkspace(disposableWorkspace, evidenceRoot));
     await mkdir(join(coordinator, 'actors'), { recursive: true });
     await mkdir(join(evidenceRoot, 'diagnostics'));
     const child = { runId, childId: randomUUID() };
@@ -168,12 +187,12 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     evidence.push(receipt);
   }
   const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup,
-    ...(kind === 'candidate' && { disposableWorkspace: await captureQualificationWorkspace(workspace) }),
+    ...(kind === 'candidate' && { disposableWorkspace, retainedCycle: cycleStart }),
     hostSentinel, evidence };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
-  const outcome = { target, status: 'passed', closure: 'confirmed', configSha256: createHash('sha256').update(JSON.stringify(config)).digest('hex'),
-    phaseEvidence: await describeQualificationEvidence(evidenceRoot, 'phase.json') };
+  const outcome = { ...cycleStart, status: 'passed', closure: 'confirmed', reportScope: report.scope,
+    phaseEvidence: await describeQualificationEvidence(evidenceRoot, 'phase.json'), finishedAt: '2026-12-22T05:02:00.000Z' };
   await writeFile(outcomePath, JSON.stringify(outcome));
   const released = join(coordinator, 'exact-phase-released.json');
   const prepared = { version: 1, phase: 'preparing', runId, canonicalRoot: checkout, workspace: coordinator,
@@ -198,14 +217,8 @@ const native = { skip: process.platform === 'win32' };
 
 test('completed native phases retire read-only generated files before the next phase and preserve evidence', native, async t => {
   const fx = await completedWorkspace(t);
-  const runtime = join(fx.workspace, 'runtime');
-  await mkdir(runtime);
-  await writeFile(join(runtime, 'generated'), 'private copy');
-  await chmod(runtime, 0o500);
-  t.after(() => chmod(runtime, 0o700).catch(() => {}));
   const sealed = join(fx.candidateRoot, 'payload.zip');
   await writeFile(sealed, 'sealed payload');
-  await symlink(fx.candidateRoot, join(fx.workspace, 'candidate-link'));
 
   const replays = await Promise.all([runRetainedQualificationPhase(fx.config, 'native'),
     runRetainedQualificationPhase(fx.config, 'native')]);
@@ -219,7 +232,7 @@ test('completed native phases retire read-only generated files before the next p
 
 test('retained native outcomes resume interrupted retirement without running the phase again', native, async t => {
   const fx = await completedWorkspace(t);
-  await writeFile(join(fx.workspace, 'remaining-file'), 'generated');
+  await rm(join(fx.workspace, 'already-deleted'));
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   assert.deepEqual(await readdir(fx.workspace), []);
   const marker = join(fx.root, fx.config.cycle, fx.config.target, 'native.retired-' + fx.outcome.phaseEvidence.sha256);
@@ -232,12 +245,28 @@ test('retained native outcomes resume interrupted retirement without running the
   assert.equal(await readFile(join(fx.workspace, 'replacement'), 'utf8'), 'new owner');
 });
 
+test('retirement refuses same-user files added or replaced after the recorded phase closure', native, async t => {
+  const fx = await completedWorkspace(t);
+  const added = join(fx.workspace, 'unrelated-later-file');
+  const generated = join(fx.workspace, 'generated');
+  await writeFile(added, 'preserved');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
+  assert.equal(await readFile(added, 'utf8'), 'preserved');
+  assert.equal(await readFile(generated, 'utf8'), 'disposable');
+  await rm(added);
+  await rename(generated, join(fx.root, 'original-generated'));
+  await writeFile(generated, 'replacement');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
+  assert.equal(await readFile(generated, 'utf8'), 'replacement');
+});
+
 test('native supervisor replays a completed phase without reopening its original supervisor records', native, async t => {
   const fx = await completedWorkspace(t);
   const plan = join(fx.root, 'plan.json');
   const start = join(fx.root, 'evidence', 'supervisor-start.json');
   await writeFile(plan, JSON.stringify(fx.config));
   await writeFile(start, 'original supervisor admission');
+  await rm(fx.outcomePath);
   const supervisor = fileURLToPath(new URL('../supervise-exact-installer-qualification.mjs', import.meta.url));
   const { stdout } = await promisify(execFile)(process.execPath, [supervisor, plan, 'native'], { timeout: 10_000 });
   assert.deepEqual(JSON.parse(stdout), {
@@ -245,6 +274,26 @@ test('native supervisor replays a completed phase without reopening its original
   });
   assert.deepEqual(await readdir(fx.workspace), []);
   assert.equal(await readFile(start, 'utf8'), 'original supervisor admission');
+  assert.deepEqual(JSON.parse(await readFile(fx.outcomePath, 'utf8')), fx.outcome);
+});
+
+test('later phases recover an interrupted outcome only with matching admission and positive native release', native, async t => {
+  const fx = await completedWorkspace(t);
+  await rm(fx.outcomePath);
+  const startPath = join(fx.root, fx.config.cycle, fx.config.target, 'native.start.json');
+  const start = JSON.parse(await readFile(startPath, 'utf8'));
+  await writeFile(startPath, JSON.stringify({ ...start, startedAt: '2026-12-22T04:59:00.000Z' }));
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /matching retained admission/);
+  await writeFile(startPath, JSON.stringify(start));
+  const release = await readFile(fx.released);
+  await rm(fx.released);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /exact-phase-released.json/);
+  await assert.rejects(stat(fx.outcomePath), { code: 'ENOENT' });
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+  await writeFile(fx.released, release);
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
+  assert.deepEqual(JSON.parse(await readFile(fx.outcomePath, 'utf8')), fx.outcome);
+  assert.deepEqual(await readdir(fx.workspace), []);
 });
 
 test('a blocked retirement leaves the next phase supervisor eligible for retry', native, async t => {
@@ -252,7 +301,6 @@ test('a blocked retirement leaves the next phase supervisor eligible for retry',
   const plan = join(fx.root, 'plan.json');
   await writeFile(plan, JSON.stringify(fx.config));
   const generated = join(fx.workspace, 'generated');
-  await writeFile(generated, 'disposable');
   const actors = join(fx.coordinator, 'actors');
   await rmdir(actors);
   const supervisor = fileURLToPath(new URL('../supervise-exact-installer-qualification.mjs', import.meta.url));
@@ -325,7 +373,6 @@ test('retirement preserves a workspace if its original journal changed or a late
 
   const shared = await completedWorkspace(t, { sharedScratch: true });
   const scratch = join(shared.laterScratch, 'shared-test-input');
-  await writeFile(scratch, 'used by a later phase');
   await assert.rejects(runRetainedQualificationPhase(shared.config, 'native'), /overlaps retained state/);
   assert.equal(await readFile(scratch, 'utf8'), 'used by a later phase');
 });
@@ -368,7 +415,6 @@ test('retirement requires the original coordinator preparation and both admissio
 
 test('a nested phase root can retire but a mismatched planned environment cannot', native, async t => {
   const nested = await completedWorkspace(t, { nested: true });
-  await writeFile(join(nested.workspace, 'generated'), 'temporary');
   assert.deepEqual(await runRetainedQualificationPhase(nested.config, 'native'), nested.outcome);
   assert.deepEqual(await readdir(nested.workspace), []);
 
@@ -383,13 +429,17 @@ test('directory-handle disposal cannot delete a replacement at the original path
   const path = join(root, 'workspace'), pinned = join(root, 'moved-workspace');
   await mkdir(path);
   await writeFile(join(path, 'original'), 'disposable');
+  await link(join(path, 'original'), join(path, 'recorded-hard-link'));
+  const inventory = await snapshotQualificationWorkspace(await captureQualificationWorkspace(path), root);
   const handle = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
   try {
     await rename(path, pinned);
     await mkdir(path);
     await writeFile(join(path, 'replacement'), 'preserved');
     const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
-    const child = spawn('/usr/bin/python3', [helper], { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
+    const child = spawn('/usr/bin/python3',
+      [helper, '--retire', join(root, inventory.path), inventory.sha256, String(inventory.bytes)],
+      { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
     try { assert.deepEqual(await once(child, 'close'), [0, null]); }
     finally { child.stdin.destroy(); }
     assert.deepEqual(await readdir(pinned), []);
@@ -422,7 +472,7 @@ def stat_with_foreign_owner(path, **kwargs):
 
 with patch("os.stat", side_effect=stat_with_foreign_owner):
     try:
-        empty(3, workspace.st_dev, workspace.st_uid)
+        empty(3, workspace.st_dev, workspace.st_uid, {})
     except RuntimeError as error:
         assert str(error) == "Foreign entry in qualification workspace: foreign"
     else:

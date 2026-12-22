@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process';
 import { constants } from 'node:fs';
 import { lstat, mkdir, open, readFile, realpath } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
+import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 
 async function statIfPresent(path) {
   try { return await lstat(path, { bigint: true }); }
@@ -36,9 +37,8 @@ export async function captureQualificationWorkspace(path) {
 
 const emptyWorkspace = fileURLToPath(new URL('./installer-qualification-empty-workspace.py', import.meta.url));
 
-async function emptyOwnedDirectory(handle, checkOnly) {
-  const args = checkOnly ? [emptyWorkspace, '--check-empty'] : [emptyWorkspace];
-  const child = spawn('/usr/bin/python3', args, { stdio: ['pipe', 'ignore', 'pipe', handle.fd] });
+async function runWorkspaceHelper(handle, args, stdout = 'ignore') {
+  const child = spawn('/usr/bin/python3', [emptyWorkspace, ...args], { stdio: ['pipe', stdout, 'pipe', handle.fd] });
   let error = '';
   child.stderr.setEncoding('utf8');
   child.stderr.on('data', value => { if (error.length < 4096) error += value.slice(0, 4096 - error.length); });
@@ -48,8 +48,7 @@ async function emptyOwnedDirectory(handle, checkOnly) {
   } finally { child.stdin.destroy(); }
 }
 
-/** Empty the captured directory in place. Keep its empty inode as the retirement anchor. */
-export async function retireQualificationWorkspace(workspace, { checkOnly = false } = {}) {
+async function withOwnedDirectory(workspace, operation) {
   const { path } = workspace;
   const parent = dirname(path);
   const owner = BigInt(process.getuid());
@@ -74,7 +73,27 @@ export async function retireQualificationWorkspace(workspace, { checkOnly = fals
     if (!ownsDirectory(stat, owner) || String(stat.uid) !== workspace.uid || String(stat.dev) !== workspace.device
       || String(stat.ino) !== workspace.inode || String(stat.birthtimeNs) !== workspace.created
       || !sameDirectory(stat, await statIfPresent(path))) throw changed(path);
-    await emptyOwnedDirectory(handle, checkOnly);
+    await operation(handle);
     if (!sameDirectory(stat, await statIfPresent(path))) throw changed(path);
   } finally { await handle.close(); }
+}
+
+/** Retain metadata for the entries present at verified closure without reading build payloads. */
+export async function snapshotQualificationWorkspace(workspace, evidenceRoot) {
+  const name = 'exact-disposable-workspace.json';
+  await withOwnedDirectory(workspace, async handle => {
+    const snapshot = await open(join(evidenceRoot, name), 'wx', 0o600);
+    try {
+      await runWorkspaceHelper(handle, ['--snapshot'], snapshot.fd);
+      await snapshot.sync();
+    } finally { await snapshot.close(); }
+  });
+  return describeQualificationEvidence(evidenceRoot, name, { singleLink: true });
+}
+
+/** Empty recorded entries in place. Keep the directory inode as the retirement anchor. */
+export async function retireQualificationWorkspace(workspace, { checkOnly, evidenceRoot, inventory }) {
+  const args = checkOnly ? ['--check-empty']
+    : ['--retire', join(evidenceRoot, inventory.path), inventory.sha256, String(inventory.bytes)];
+  await withOwnedDirectory(workspace, handle => runWorkspaceHelper(handle, args));
 }

@@ -17,9 +17,9 @@ async function supervise(planPath, phaseId) {
     throw new Error('Expected an exact native guest qualification phase');
   }
   const root = await realpath(row.spec.evidenceRoot);
-  const outcomePath = join(await realpath(config.root), config.cycle, config.target, phaseId + '.outcome.json');
+  const journal = join(await realpath(config.root), config.cycle, config.target, phaseId);
   const { preflightRetainedQualificationPhase, runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
-  if (existsSync(outcomePath)) {
+  if (existsSync(journal + '.outcome.json') || existsSync(journal + '.start.json')) {
     const outcome = await runRetainedQualificationPhase(config, phaseId);
     return { kind: 'installer-exact-guest-supervisor', phaseId, status: outcome.status, closure: outcome.closure, replayed: true };
   }

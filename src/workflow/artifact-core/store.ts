@@ -203,6 +203,14 @@ export class ArtifactStore {
 		if (ArtifactIds.parse(id) === undefined) throw new InvalidArtifactKeyError(`'${id}' is not an artifact id`);
 		return this.enqueue(id, async () => {
 			await this.completePending(id, artifactJsonPath(this.deps.repoPath, id));
+			// A caller bound to the head bytes it was shown is refused before `mutate` judges the head, so a head that moved
+			// on (already resumed, ended by someone else) reads as head-changed rather than as an illegal transition.
+			if (options.expectedHeadHash !== undefined) {
+				const path = artifactJsonPath(this.deps.repoPath, id);
+				if (headHashOf(existsSync(path) ? readFileSync(path, 'utf8') : undefined) !== options.expectedHeadHash) {
+					throw new LifecycleConflictError(id, 'head-changed-after-stage', 'Head changed before the prepared write');
+				}
+			}
 			let head: Artifact<HeadPayload>;
 			try { head = await this.read(id); }
 			catch (error) { if (!(error instanceof ArtifactNotFoundError) || !create) throw error; head = create(); }

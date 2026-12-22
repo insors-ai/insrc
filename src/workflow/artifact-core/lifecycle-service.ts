@@ -97,6 +97,8 @@ export class LifecycleService {
 		let standing: { lifecycle: Lifecycle; entry: ChangeLogEntry } | undefined;
 		let written: Lifecycle | undefined;
 
+		// Checked by the store before the callback below judges the head, and again against the bytes it replaces.
+		const bound = HEAD_BOUND.includes(op) ? detail.expectedHeadHash : undefined;
 		const { entry } = await store.updateAndLog(id, by, async current => {
 			const { changeLog, ...head } = current;
 
@@ -220,10 +222,10 @@ export class LifecycleService {
 					// this (checked against the bytes writeUnlocked itself reads, inside the SAME per-artifact
 					// lock this callback is already running under) -- closing the window between the gate's
 					// earlier, unlocked read and this write (code review round 2 finding 2).
-					...(HEAD_BOUND.includes(op) && detail.expectedHeadHash !== undefined ? { expectedHeadHash: detail.expectedHeadHash } : {}),
+					...(bound !== undefined ? { expectedHeadHash: bound } : {}),
 				},
 			};
-		});
+		}, bound !== undefined ? { expectedHeadHash: bound } : {});
 
 		if (standing !== undefined) return { ...standing, recorded: false };
 		if (entry !== undefined && written !== undefined) {

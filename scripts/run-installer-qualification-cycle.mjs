@@ -234,11 +234,11 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
       || !Array.isArray(proof.attempts) || !await qualificationRetirementMarker(seal(prior.reference.sha256))) {
       throw new Error('Retained qualification Ollama closure changed: ' + row.id);
     }
-    const { parseServiceFact } = await import('../out/installer/ollama-service-records.js');
-    for (const { attempt, admission, exit } of proof.attempts) {
-      if (attempt?.installationId !== installationId || !['closed', 'not-started'].includes(parseServiceFact(admission, exit).state)) {
+    for (const { attempt, admission, facts } of proof.attempts) {
+      if (attempt?.installationId !== installationId) {
         throw new Error('Retained qualification Ollama service closure is invalid');
       }
+      await verifyQualificationOllamaFacts(admission, facts);
     }
     return;
   }
@@ -305,7 +305,7 @@ async function inspectOllamaExits(installationId, home) {
   const { resolveInstallationLocation } = await import('../out/installer/location.js');
   const { closedOllamaAttempts } = await import('../out/installer/ollama-prepare.js');
   const { dependencyLockIdentity, dependencyPath, readDependencyRecord } = await import('../out/installer/ollama-records.js');
-  const { parseServiceFact, parseServiceFrame, serviceJson, servicePaths, SERVICE_FRAME_LIMIT } =
+  const { parseServiceFrame, serviceJson, servicePaths, SERVICE_FRAME_LIMIT } =
     await import('../out/installer/ollama-service-records.js');
   const { controlBinding } = await import('../out/installer/native.js');
   const location = resolveInstallationLocation(installationId, { home });
@@ -326,11 +326,14 @@ async function inspectOllamaExits(installationId, home) {
     const admission = serviceJson(await readDependencyRecord(location, service.admission));
     if (!isDeepStrictEqual(frame.location, location) || !isDeepStrictEqual(frame.attempt, attempt)
       || !isDeepStrictEqual(frame.admission, admission)) throw new Error('Qualification Ollama service admission changed');
-    const exit = parseServiceFact(admission, serviceJson(await readDependencyRecord(location, service.exit)));
-    if (!['closed', 'not-started'].includes(exit.state)
-      || (exit.state === 'closed' && (!Object.hasOwn(exit, 'code') || !Object.hasOwn(exit, 'signal')))) {
-      throw new Error('Qualification Ollama service has no positive exit evidence');
+    const serviceFacts = {};
+    // Observe successors first, as the installer does, while the worker can still finish.
+    for (const key of ['exit', 'running', 'launch', 'result']) {
+      const fact = service[key];
+      const info = await lstat(fact).catch(error => { if (error.code !== 'ENOENT') throw error; });
+      if (info) serviceFacts[key] = serviceJson(await readDependencyRecord(location, fact));
     }
+    const state = await verifyQualificationOllamaFacts(admission, serviceFacts);
     const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
     if (lock) {
       const identity = dependencyLockIdentity(service.lock);
@@ -339,10 +342,26 @@ async function inspectOllamaExits(installationId, home) {
       try {
         if (!isDeepStrictEqual(dependencyLockIdentity(service.lock), identity)) throw new Error('Qualification Ollama service lock changed');
       } finally { binding.close(held); }
-    } else if (exit.state === 'closed') throw new Error('Qualification Ollama service has no closed worker lock evidence');
-    facts.push({ attempt: attempt.identity, admission, exit });
+    } else if (state === 'closed') throw new Error('Qualification Ollama service has no closed worker lock evidence');
+    facts.push({ attempt: attempt.identity, admission, facts: serviceFacts });
   }
   return facts;
+}
+
+/** Reconcile the installer-written facts without treating readiness as closure. */
+export async function verifyQualificationOllamaFacts(admission, facts) {
+  const { parseServiceFact } = await import('../out/installer/ollama-service-records.js');
+  const { launch, running, exit, result } = Object.fromEntries(Object.entries(facts)
+    .map(([key, fact]) => [key, parseServiceFact(admission, fact)]));
+  if ((launch && launch.state !== 'launch-admitted') || (running && (!launch || running.state !== 'spawned'))
+    || (result && !['ready', 'unverified', 'not-started'].includes(result.state))
+    || (exit?.state === 'closed' && (!launch || !Object.hasOwn(exit, 'code') || !Object.hasOwn(exit, 'signal')))
+    || (exit?.state === 'not-started' && running) || (result?.state === 'not-started' && (launch || running || exit?.state === 'closed'))) {
+    throw new Error('Qualification Ollama service has contradictory launch and exit evidence');
+  }
+  if (exit?.state === 'closed' || exit?.state === 'not-started') return exit.state;
+  if (!exit && result?.state === 'not-started') return result.state;
+  throw new Error('Qualification Ollama service has no positive exit evidence');
 }
 
 async function verifyAndRetirePhase(root, cycle, phases, row, record) {

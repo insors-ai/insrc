@@ -10,13 +10,14 @@ import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../out/installer/runtime-policy.js';
+import { serviceFact } from '../../out/installer/ollama-service-records.js';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { verifyFailedScenarioShutdown, verifyRawNativeEvidence } from '../installer-promotion-evidence.mjs';
 import { unavailableExactIdeMedia } from '../run-exact-installer-qualification.mjs';
 import { createCandidateInventory } from '../installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace, snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
-import { runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
+import { runRetainedQualificationPhase, verifyPhaseClosure, verifyQualificationOllamaFacts } from '../run-installer-qualification-cycle.mjs';
 
 async function fixture(t: TestContext) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'insrc-cycle-')));
@@ -458,6 +459,23 @@ test('retirement preserves phase files when detached Ollama closure cannot be pr
     error instanceof Error && error.cause instanceof Error
       && /^Recorded qualification Ollama evidence is missing or aliased: home\/deps\/ollama(?:\/|$)/.test(error.cause.message));
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('Ollama retirement distinguishes a supervisor that never started from conflicting service facts', async () => {
+  const admission = {
+    schemaVersion: 1, kind: 'user-session-ollama', identitySha256: 'a'.repeat(64),
+    policySha256: 'b'.repeat(64), inventorySha256: 'c'.repeat(64), nonce: 'd'.repeat(64), retained: true,
+  } as const;
+  const result = serviceFact(admission, 'not-started');
+  const exit = serviceFact(admission, 'closed', { code: 0, signal: null });
+  const launch = serviceFact(admission, 'launch-admitted');
+  const running = serviceFact(admission, 'spawned');
+  assert.equal(await verifyQualificationOllamaFacts(admission, { result }), 'not-started');
+  assert.equal(await verifyQualificationOllamaFacts(admission, { launch, running, exit }), 'closed');
+  await assert.rejects(verifyQualificationOllamaFacts(admission, { exit }), /contradictory launch and exit evidence/);
+  await assert.rejects(verifyQualificationOllamaFacts(admission, { launch, running, exit: result }), /contradictory launch and exit evidence/);
+  await assert.rejects(verifyQualificationOllamaFacts(admission, { launch, running, result }), /contradictory launch and exit evidence/);
+  await assert.rejects(verifyQualificationOllamaFacts(admission, { launch, running }), /no positive exit evidence/);
 });
 
 test('retired outcomes require the durable Ollama closure proof to stay verified', native, async t => {

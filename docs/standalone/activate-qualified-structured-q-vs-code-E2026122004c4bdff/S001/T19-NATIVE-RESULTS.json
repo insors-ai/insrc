@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "status": "passed",
+  "runId": "a896bac1-0b49-4c23-ba05-eda989f07323",
+  "sourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "vsixSha256": "e4a4bc113c524f27f09c2746b2474f0db8d00709ce5f25ad610eb9578807fbe6",
+  "outerCases": 3,
+  "actualCodeCallbacks": 6,
+  "scenarios": 24,
+  "nativeCalls": 93,
+  "providers": [
+    {
+      "provider": "vibe",
+      "callbacks": 2,
+      "scenarios": 8,
+      "nativeCalls": 31,
+      "tuple": {
+        "provider": "vibe",
+        "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+        "version": "vibe 3.2.2",
+        "artifactHashes": {
+          "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+          "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+          "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+          "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+          "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+          "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+        },
+        "runConfig": {
+          "model": "zai-glm-5-3",
+          "effort": "high"
+        },
+        "permissionMode": "auto"
+      },
+      "environment": {
+        "platform": "linux",
+        "arch": "x64",
+        "node": "24.22.3",
+        "vscode": "1.151.1"
+      },
+      "evidence": "evidence/T19/final-code-native/vibe.json.gz",
+      "bytes": 706565,
+      "sha256": "5bfa05e0da9ca8084bd33c9b172dc62f48c1dbec0bd97ccd5b3612484733bdc2",
+      "productionActivated": false
+    },
+    {
+      "provider": "claude",
+      "callbacks": 2,
+      "scenarios": 8,
+      "nativeCalls": 31,
+      "tuple": {
+        "provider": "claude",
+        "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+        "version": "2.1.353 (Claude Code)",
+        "artifactHashes": {
+          "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+          "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+        },
+        "runConfig": {
+          "model": "claude-sonnet-5-5",
+          "effort": "high"
+        },
+        "permissionMode": "auto"
+      },
+      "environment": {
+        "platform": "linux",
+        "arch": "x64",
+        "node": "24.22.3",
+        "vscode": "1.151.1"
+      },
+      "evidence": "evidence/T19/final-code-native/claude.json.gz",
+      "bytes": 676534,
+      "sha256": "d4f754d6d38ce7b6f86b8c63a0822697352ddcd90fcd5a92deab4151256112d6",
+      "productionActivated": false
+    },
+    {
+      "provider": "codex",
+      "callbacks": 2,
+      "scenarios": 8,
+      "nativeCalls": 31,
+      "tuple": {
+        "provider": "codex",
+        "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+        "version": "codex-cli 0.174.0",
+        "artifactHashes": {
+          "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+          "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+          "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+        },
+        "runConfig": {
+          "model": "gpt-6.1-sol",
+          "effort": "high"
+        },
+        "permissionMode": "auto"
+      },
+      "environment": {
+        "platform": "linux",
+        "arch": "x64",
+        "node": "24.22.3",
+        "vscode": "1.151.1"
+      },
+      "evidence": "evidence/T19/final-code-native/codex.json.gz",
+      "bytes": 679392,
+      "sha256": "f3a712dca1db14a9a4e2660711d00d8ee37ce0cb447ffc92d8450be14d55ed6d",
+      "productionActivated": false
+    }
+  ],
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "scope": "Actual Code Node24 test-only native components on verified published generations, bound to exact complete installed payload and full sources. Installed product activation/GUI is separately qualified. No production authority or activation is claimed. Auto Q&A tuples only; independent manual native permission probes are not manual Q&A qualifications."
+}

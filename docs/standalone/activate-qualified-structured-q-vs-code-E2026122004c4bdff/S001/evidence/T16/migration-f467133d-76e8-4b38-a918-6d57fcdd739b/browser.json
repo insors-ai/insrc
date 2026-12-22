@@ -1,0 +1,31 @@
+{
+  "kind": "functional-native-browser",
+  "vendorQualification": false,
+  "browser": "Google Chrome 159.0.8154.112",
+  "queuePath": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-migration-browser-Ruw6GW/qa-candidate-wi3mdZ/home/chat-generations/21acde4122cb720b/3578bcd9-1096-4ca6-ac72-c91ce6d50d49/chat-queue/21acde4122cb720b.sqlite",
+  "checks": {
+    "cspViolationObserved": true,
+    "unnoncedScriptBlocked": true,
+    "reloadRestoresMigration": true,
+    "composerIme": [
+      "start",
+      "end"
+    ],
+    "composerDraftRetained": true,
+    "statusPreservesFocusedCheckbox": true,
+    "explicitFreshRuns": 2,
+    "permissionModes": [
+      "manual",
+      "manual"
+    ],
+    "noOldNativeResume": true,
+    "iconsOnlyAccessible": true,
+    "themedCurrentColor": [
+      "rgb(197, 197, 197)",
+      "rgb(66, 66, 66)"
+    ],
+    "sourceHeadUnchanged": true
+  },
+  "sourceHeadSha256": "74641c2403a9bb6e5ea860d7428d9417840dd66de423788c29b64d730684c2a7",
+  "errors": []
+}

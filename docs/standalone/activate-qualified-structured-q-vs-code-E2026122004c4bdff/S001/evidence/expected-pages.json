@@ -1,0 +1,41 @@
+[
+  {
+    "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/er-model.html",
+    "visual": {
+      "kind": "mermaid",
+      "source": "erDiagram\n  ReleaseQualification {\n    string releaseId PK\n    string payloadHash\n  }\n  ChatGeneration {\n    string generationId PK\n  }\n  MigrationReceipt {\n    string migrationId PK\n  }\n  SourceSnapshot {\n    string snapshotId PK\n  }\n  ImportedItem {\n    string itemId PK\n    string disposition\n  }\n  ChatGeneration }o--|| ReleaseQualification : \"release\"\n  MigrationReceipt }o--|| ChatGeneration : \"destination\"\n  SourceSnapshot }o--|| MigrationReceipt : \"migration\"\n  ImportedItem }o--|| MigrationReceipt : \"migration\""
+    },
+    "labels": [
+      "ReleaseQualification",
+      "ChatGeneration",
+      "MigrationReceipt",
+      "SourceSnapshot",
+      "ImportedItem"
+    ]
+  },
+  {
+    "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/ux-mock.html",
+    "visual": {
+      "kind": "html",
+      "html": "<div class=\"ux-card\"><p class=\"ux-text ux-bolder\"><span class=\"ux-pin\">1</span>Saved-chat upgrade</p><p class=\"ux-text\"><span class=\"ux-pin\">2</span>Before upgrade · Close editor and agent sessions when you are ready. Your existing chats will be backed up first.</p><div class=\"ux-actions\"><span class=\"ux-pin\">3</span><span class=\"ux-pin\">4</span><span class=\"ux-btn ux-btn--submit\">⧉</span></div><p class=\"ux-text ux-bolder\"><span class=\"ux-pin\">5</span>After upgrade · Saved chats verified</p><p class=\"ux-text\"><span class=\"ux-pin\">6</span>Example: 2 queued messages are paused for review. 1 earlier delivery is unconfirmed.</p><div class=\"ux-field\"><span class=\"ux-label\"><span class=\"ux-pin\">7</span>Queued messages to resume</span><div class=\"ux-choices\"><span class=\"ux-choice\"><span class=\"ux-choice__mark\" aria-hidden=\"true\">☐</span>Queued message 1 · not started</span><span class=\"ux-choice\"><span class=\"ux-choice__mark\" aria-hidden=\"true\">☐</span>Queued message 2 · not started</span></div></div><div class=\"ux-actions\"><span class=\"ux-pin\">8</span><span class=\"ux-pin\">9</span><span class=\"ux-btn ux-btn--submit\">▶</span><span class=\"ux-pin\">10</span><span class=\"ux-btn ux-btn--submit\">↻</span></div><p class=\"ux-text ux-bolder\"><span class=\"ux-pin\">11</span>Earlier delivery needs review</p><p class=\"ux-text\"><span class=\"ux-pin\">12</span>This message may already have been sent. Continue in a separate chat, copy the recovery text, or review a warned resend.</p><div class=\"ux-actions\"><span class=\"ux-pin\">13</span><span class=\"ux-pin\">14</span><span class=\"ux-btn ux-btn--submit\">↗</span><span class=\"ux-pin\">15</span><span class=\"ux-btn ux-btn--submit\">⧉</span><span class=\"ux-pin\">16</span><span class=\"ux-btn ux-btn--submit\">↻</span></div><p class=\"ux-text\"><span class=\"ux-pin\">17</span>If upgrade is interrupted · Recovery files are retained. Resume the same upgrade before activating structured questions.</p><div class=\"ux-actions\"><span class=\"ux-pin\">18</span><span class=\"ux-pin\">19</span><span class=\"ux-btn ux-btn--submit\">⧉</span></div><label class=\"ux-field\"><span class=\"ux-label\"><span class=\"ux-pin\">20</span>Message</span><span class=\"ux-input ux-input--multi\">Type a message…</span></label></div>",
+      "style": ".ux-card{background:var(--iv-panel,#fff);border:1px solid var(--iv-border,#d6dbe1);border-radius:8px;padding:18px;box-shadow:0 1px 3px rgba(16,22,26,.08)}.ux-card>*+*{margin-top:10px}.ux-text{margin:0;overflow-wrap:anywhere}.ux-bolder{font-weight:700}.ux-lighter{font-weight:300}.ux-subtle{color:var(--iv-muted,#6b7684)}.ux-size-small{font-size:12px}.ux-size-medium{font-size:17px}.ux-size-large{font-size:21px}.ux-size-extraLarge{font-size:26px}.ux-color-accent{color:var(--ux-accent,#1f6feb)}.ux-color-good{color:var(--ux-good,#1a7f37)}.ux-color-warning{color:var(--ux-warning,#9a6700)}.ux-color-attention{color:var(--iv-danger,#cf222e)}.ux-container{border:1px solid var(--iv-border,#e4e8ec);border-radius:6px;padding:12px;background:var(--iv-inset,#fafbfc)}.ux-container>*+*{margin-top:10px}.ux-columnset{display:flex;gap:12px;align-items:flex-start}.ux-column{flex:1 1 0;min-width:0}.ux-column>*+*{margin-top:10px}.ux-columnset:empty,.ux-container:empty{min-height:28px}.ux-image{display:flex;gap:10px;align-items:center;border:1px dashed var(--iv-border,#c4ccd4);border-radius:6px;padding:10px;background:var(--iv-inset,#f4f6f8);color:var(--iv-muted,#5b6673)}.ux-image__icon{font-size:20px;line-height:1}.ux-image__meta{display:flex;flex-direction:column;min-width:0}.ux-image__alt{font-size:13px}.ux-image__url{font-size:11px;color:var(--iv-muted,#8b95a1);overflow-wrap:anywhere}.ux-image--inline{display:inline-flex;align-items:center;border:0;padding:0;background:transparent;gap:0}.ux-image__img{width:16px;height:16px;display:block}.ux-field{display:block}.ux-label{display:block;font-size:12px;font-weight:600;color:var(--iv-text,#44505e);margin-bottom:4px}.ux-input{display:block;border:1px solid var(--iv-border,#c4ccd4);border-radius:5px;padding:7px 10px;background:var(--iv-bg,#fff);color:var(--iv-muted,#8b95a1);font-size:13px;min-height:34px;overflow-wrap:anywhere}.ux-input--multi{min-height:68px}.ux-choices{display:flex;flex-wrap:wrap;gap:14px}.ux-choice{display:inline-flex;align-items:center;gap:6px;font-size:13px}.ux-choice__mark{color:var(--iv-muted,#8b95a1)}.ux-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}.ux-btn{display:inline-flex;align-items:center;border-radius:5px;padding:7px 14px;font-size:13px;font-weight:600}.ux-btn--submit{background:var(--iv-active-bg,#1f6feb);color:var(--iv-active-text,#fff)}.ux-btn--link{background:var(--iv-bg,#fff);color:var(--iv-text,#1f6feb);border:1px solid var(--iv-border,#9dc1f5)}.ux-btn__glyph{font-weight:400}.ux-unknown{border:1px dashed var(--iv-danger,#cf222e);border-radius:6px;padding:10px;background:var(--iv-inset,#fff5f5);color:var(--iv-danger,#cf222e);font-size:12px}.ux-notes{margin-top:22px;border-top:1px solid var(--iv-border,#d6dbe1);padding-top:16px}.ux-note h2{font-size:13px;margin:0 0 6px;color:var(--iv-text,#1b1f24)}.ux-note p{margin:0 0 12px;color:var(--iv-muted,#44505e);white-space:pre-wrap;overflow-wrap:anywhere}.ux-source{font-size:12px;margin-bottom:14px}.ux-source a{color:var(--iv-accent,#1f6feb)}.insrc-viewer .ux-card{--ux-accent:var(--iv-border);--ux-good:#17692E;--ux-warning:#7A5200}.insrc-viewer[data-theme=\"dark\"] .ux-card{--ux-accent:var(--iv-accent);--ux-good:#8FE3A8;--ux-warning:#F2C661}.stage .ux-card{width:640px;margin:24px}.ux-container{position:relative}.ux-pin{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--iv-active-bg);color:var(--iv-active-text);font-size:10px;font-weight:700;text-align:center;margin-right:6px;vertical-align:middle}.ux-pin--abs{position:absolute;left:-9px;top:-9px;margin:0}"
+    },
+    "labels": []
+  },
+  {
+    "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/sequence-diagram.html",
+    "visual": {
+      "kind": "mermaid",
+      "source": "sequenceDiagram\n  autonumber\n  participant operator as User\n  participant maint as Maintenance\n  participant source as Source\n  participant stage as Destination\n  participant journal as Journal\n  participant host as Host\n  participant cli as CLI\n  operator->>maint: Start offline helper\n  maint->>source: Inspect and back up\n  maint->>stage: Create and verify\n  maint->>journal: Sync stage receipt\n  maint->>source: Retire source writers\n  maint->>journal: Publish active pointer\n  operator->>host: Start updated host\n  host->>stage: Load held imports\n  operator->>host: Choose resume / recovery\n  host->>stage: Check holds and ownership\n  host->>cli: Probe and launch\n  cli->>host: Record native outcome"
+    },
+    "labels": [
+      "User",
+      "Maintenance",
+      "Source",
+      "Destination",
+      "Journal",
+      "Host",
+      "CLI"
+    ]
+  }
+]

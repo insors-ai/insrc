@@ -1,0 +1,18 @@
+{
+  "title": "VSIX product manifest and candidate authority cannot activate production",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-XnbNgX/closure.json",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "effectiveFileMs": 1800000,
+    "remainingRunMs": 5375524
+  }
+}

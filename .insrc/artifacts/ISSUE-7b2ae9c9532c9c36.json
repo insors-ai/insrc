@@ -25,7 +25,7 @@
     "kind": "defect",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 1,
         "contentHash": "3247ce7da473913d77dcab30b332399b227bc9dc80dcce3f966db4c799d38815",
@@ -36,9 +36,27 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T09:03:25.263Z"
+      }
     },
-    "revision": 1
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "7b2ae9c9532c9c36",
+      "slug": "EPIC-7b2ae9c9532c9c36"
+    }
   },
   "body": {
     "title": "Restore readable ER attribute text in dark-mode companions",

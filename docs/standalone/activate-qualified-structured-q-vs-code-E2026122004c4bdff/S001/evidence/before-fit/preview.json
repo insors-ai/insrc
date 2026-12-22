@@ -1,0 +1,66 @@
+{
+  "purpose": "Draft design visual QA, not product qualification",
+  "artifact": "LLD-04c4bdff636fc8b9-s1",
+  "revision": {
+    "number": 1,
+    "contentHash": "b26c44be965d3ded7853bd504e546a6a7c1ac92b2519f83ff7e9aeba08148fcf",
+    "at": "2026-12-20T07:31:13.960Z",
+    "by": {
+      "id": "insrc:system",
+      "kind": "system",
+      "properties": {}
+    }
+  },
+  "browser": "Google Chrome 159.0.8154.112",
+  "evidence": [
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/er-model.html",
+      "mode": "light",
+      "htmlHash": "52805942ae47a203fadd52b3d8bdc4cd3e18bc77bf5b3101eb10040b02acb4f1",
+      "screenshot": "0-light.png",
+      "screenshotHash": "1cd417a71c6e8a37929d5b7f38247f698f85f7c3257c9653b352e7ff131707e6",
+      "height": 2400
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/er-model.html",
+      "mode": "dark",
+      "htmlHash": "52805942ae47a203fadd52b3d8bdc4cd3e18bc77bf5b3101eb10040b02acb4f1",
+      "screenshot": "0-dark.png",
+      "screenshotHash": "64a475de124af37aff0c60e655eb5e1773d3e5f36ea2b5b07080fcc09a6e9fd7",
+      "height": 2400
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/ux-mock.html",
+      "mode": "light",
+      "htmlHash": "f481e213a62292fda1429282cb30d0d46eada68edaaf24d8a2334a3ede8eede0",
+      "screenshot": "1-light.png",
+      "screenshotHash": "7e8b470f3bc7eebee1bd7bb044d776f5873b12a1a8758caf1620ab5a22a846f6",
+      "height": 2345
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/ux-mock.html",
+      "mode": "dark",
+      "htmlHash": "f481e213a62292fda1429282cb30d0d46eada68edaaf24d8a2334a3ede8eede0",
+      "screenshot": "1-dark.png",
+      "screenshotHash": "7c165ead19f71dc91f7d223f066fc0bf8b26f0928b323d7660d653693e97c111",
+      "height": 2345
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/sequence-diagram.html",
+      "mode": "light",
+      "htmlHash": "c7882faed14ccfae4c4fec40005333bd33da2303d358e3b1e952a799d70ba1da",
+      "screenshot": "2-light.png",
+      "screenshotHash": "74fae0057949596e06a01cb9039587c9fbd1ef7dcf3dbebd0c85a1402d025207",
+      "height": 2303
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/sequence-diagram.html",
+      "mode": "dark",
+      "htmlHash": "c7882faed14ccfae4c4fec40005333bd33da2303d358e3b1e952a799d70ba1da",
+      "screenshot": "2-dark.png",
+      "screenshotHash": "ec5d33ed4126c1cc2a516db2db10d36ff57fa8170b3e0ec812983753abfadf34",
+      "height": 2303
+    }
+  ],
+  "closed": true
+}

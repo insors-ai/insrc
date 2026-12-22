@@ -1,0 +1,114 @@
+{
+  "purpose": "Static draft companion visual QA; no application/product qualification",
+  "artifact": "LLD-04c4bdff636fc8b9-s1",
+  "revision": {
+    "number": 2,
+    "contentHash": "a99a63d7a71f60897690136e7fe5a2c1a3307594e046e8e12e5d1b06b44a254c",
+    "at": "2026-12-20T07:40:28.279Z",
+    "by": {
+      "id": "insrc:system",
+      "kind": "system",
+      "properties": {}
+    }
+  },
+  "browser": "Chrome/159.0.8154.112",
+  "evidence": [
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/er-model.html",
+      "mode": "light",
+      "htmlHash": "a6102eacfa9a836b17f6a28b78ab895f0be0d12e5efd4074560bb1ee292e34d2",
+      "screenshot": "0-light.png",
+      "screenshotHash": "45eb031c595d8ac1e26fbd821611c334950e8a0156ce8e310078a1de66bc53f4",
+      "frame": {
+        "svg": {
+          "x": 481.2937927246094,
+          "width": 462.7134094238281,
+          "height": 622.125732421875
+        },
+        "transform": {
+          "s": 0.8377036048064086,
+          "x": 329.79380507343126,
+          "y": 27.279999999999973
+        }
+      }
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/er-model.html",
+      "mode": "dark",
+      "htmlHash": "a6102eacfa9a836b17f6a28b78ab895f0be0d12e5efd4074560bb1ee292e34d2",
+      "screenshot": "0-dark.png",
+      "screenshotHash": "67d972b5b0ecb80d7ded2df748260f1c461fdd33d04ccbec7273ba39da0ebbdd",
+      "frame": {
+        "svg": {
+          "x": 481.2937927246094,
+          "width": 462.7134094238281,
+          "height": 622.125732421875
+        },
+        "transform": {
+          "s": 0.8377036048064086,
+          "x": 329.79380507343126,
+          "y": 27.279999999999973
+        }
+      }
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/ux-mock.html",
+      "mode": "light",
+      "htmlHash": "3303c94ce138a2e4c024ccdcfab709bab7bd9738bcdabd8cef69414866289d23",
+      "screenshot": "1-light.png",
+      "screenshotHash": "509ffe609417702cfc208f4bcc90284902a7e3f71e3ac5ad6db920ffb17dfc4f",
+      "frame": {
+        "svg": null
+      }
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/ux-mock.html",
+      "mode": "dark",
+      "htmlHash": "3303c94ce138a2e4c024ccdcfab709bab7bd9738bcdabd8cef69414866289d23",
+      "screenshot": "1-dark.png",
+      "screenshotHash": "3c8d38e58100ec4eea5f3a3f952e94108b1b706cc7e52f38e086e87a832605e5",
+      "frame": {
+        "svg": null
+      }
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/sequence-diagram.html",
+      "mode": "light",
+      "htmlHash": "a2cd2e9a5095354f629941db034d4e743cfe42577f9b1ba41071d260f6a2c3e4",
+      "screenshot": "2-light.png",
+      "screenshotHash": "e740a5d488ebd9c67eb6c00775a869460ebebf269fcf628afc65a14334b02ed1",
+      "frame": {
+        "svg": {
+          "x": 41.69999694824219,
+          "width": 1341.5999755859375,
+          "height": 674.4000244140625
+        },
+        "transform": {
+          "s": 0.8,
+          "x": -109.80000000000007,
+          "y": 1
+        }
+      }
+    },
+    {
+      "path": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/sequence-diagram.html",
+      "mode": "dark",
+      "htmlHash": "a2cd2e9a5095354f629941db034d4e743cfe42577f9b1ba41071d260f6a2c3e4",
+      "screenshot": "2-dark.png",
+      "screenshotHash": "53f557513a9f0d0f6b56fb235ed15de6593c8bc58dd49ccedec60dd97922882c",
+      "frame": {
+        "svg": {
+          "x": 41.69999694824219,
+          "width": 1341.5999755859375,
+          "height": 674.4000244140625
+        },
+        "transform": {
+          "s": 0.8,
+          "x": -109.80000000000007,
+          "y": 1
+        }
+      }
+    }
+  ],
+  "closed": true
+}

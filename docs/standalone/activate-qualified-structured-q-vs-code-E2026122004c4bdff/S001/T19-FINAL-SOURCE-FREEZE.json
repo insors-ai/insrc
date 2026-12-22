@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "status": "all-local-qualification-complete-with-user-accepted-ER-defect",
+  "sourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "sourceFiles": 4291,
+  "sourceBytes": 49433514,
+  "sourceManifest": ".insrc/tmp/t19-final-sources.json",
+  "offlineRun": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+  "extensionBuildRun": "cc86d7e7-aba0-4ee6-b50d-2fac0d648f6e",
+  "inputFingerprint": "c75a607e41c22f8ce19b1b58931e702a05713ee26d41a0a58957f007c969cfe9",
+  "acceptedDefect": "T19-ER-CONTRAST-OVERRIDE.json",
+  "productionActivated": false,
+  "humanBuildApproval": false,
+  "nativeRun": "a896bac1-0b49-4c23-ba05-eda989f07323",
+  "installedRun": "df679d13-2dd3-4987-863d-084807bf62bc",
+  "vsixSha256": "e4a4bc113c524f27f09c2746b2474f0db8d00709ce5f25ad610eb9578807fbe6",
+  "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "fullPayloadFiles": 128,
+  "privateFullInputSnapshot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t19-final-package-O9maDE/full-qualified-source.tar.gz"
+}

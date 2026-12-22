@@ -1,0 +1,11 @@
+{
+  "runId": "f79a4832-132e-4e29-87a4-b3004f44fe0d",
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "purpose": "Draft companion visual QA only; no product qualification or activation."
+}

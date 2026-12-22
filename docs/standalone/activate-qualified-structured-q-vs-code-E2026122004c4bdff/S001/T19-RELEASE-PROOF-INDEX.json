@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "status": "private-complete-proofs-prepared-no-approval-overlay",
+  "sourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "sourceSnapshotRetainedPrivately": true,
+  "proofs": [
+    {
+      "path": "browser-ux.tar.gz",
+      "kind": "browser-ux",
+      "bytes": 1300514,
+      "sha256": "8e605017abccc1ae96dc728412e1efd112b2b329e8afff8672a2e8a7163d5a42"
+    },
+    {
+      "path": "cli.tar.gz",
+      "kind": "cli",
+      "bytes": 2056057,
+      "sha256": "75dd1bfd883bff0991177e0f67db339482d1c53b41050197a0d48fe6dbd2b4b5"
+    },
+    {
+      "path": "installed-vsix.tar.gz",
+      "kind": "installed-vsix",
+      "bytes": 5158106,
+      "sha256": "affa74c805b6ce5f918f159de25b30e5312692616fbecdce5f4e88698404eca8"
+    },
+    {
+      "path": "native-concurrency.tar.gz",
+      "kind": "native-concurrency",
+      "bytes": 371402,
+      "sha256": "493da065db0d9cea89067ea4999abdadc5626a73b24dca6571d390645708c8bc"
+    },
+    {
+      "path": "native-preservation.tar.gz",
+      "kind": "native-preservation",
+      "bytes": 433442,
+      "sha256": "f3ccf8bc25c75479610d3ee4768839eec46a97420fa0496a1a9f68a9a0ef5ef9"
+    },
+    {
+      "path": "performance.tar.gz",
+      "kind": "performance",
+      "bytes": 731159,
+      "sha256": "b86f55d02d5942c5929f82e37555ed70c6f53c616f31e426927684a4a762359f"
+    },
+    {
+      "path": "source-review.tar.gz",
+      "kind": "source-review",
+      "bytes": 12631381,
+      "sha256": "8bd55e1cd9d51ae435188ec1d8beb407ccd9733e36076bcc9bce4d51d0d13301"
+    }
+  ],
+  "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t19-final-package-O9maDE/evidence-private",
+  "retirement": "explicit-after-recovery; no automatic deletion",
+  "productionActivated": false
+}

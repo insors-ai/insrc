@@ -1,0 +1,14 @@
+{
+  "plan": "PLAN-04c4bdff636fc8b9-s1",
+  "status": "draft",
+  "revision": 1,
+  "tasks": 19,
+  "acceptanceChecks": 61,
+  "namedTests": 41,
+  "lldTestSubjects": 13,
+  "integrityPassed": true,
+  "topologicalDependencies": true,
+  "trackerFollowUp": "Deferred at user instruction under ISSUE-467db7a3ef5e87a1; actual missing-Define not-ready response retained by workflow. No synthetic DEF/config change.",
+  "implementationStarted": false,
+  "productionMigrationStarted": false
+}

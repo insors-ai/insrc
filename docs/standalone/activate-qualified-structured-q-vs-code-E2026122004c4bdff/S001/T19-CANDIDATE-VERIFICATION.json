@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+  "sourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "sourceFiles": 4291,
+  "applicationFiles": 128,
+  "proofFiles": 7,
+  "qualifiedTuples": 3,
+  "independentEvidenceRoot": "/home/subho/work/dev/insors/insrc/.insrc/qa-release-evidence/cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+  "fullVerification": true,
+  "approvalOverlayGenerated": false,
+  "productionInstalled": false,
+  "productionMigrated": false
+}

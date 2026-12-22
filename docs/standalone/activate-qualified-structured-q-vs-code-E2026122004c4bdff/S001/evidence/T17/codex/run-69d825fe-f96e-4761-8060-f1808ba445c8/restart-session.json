@@ -1,0 +1,1413 @@
+{
+  "version": 1,
+  "runId": "2fa1467b-dd27-424c-b87e-2f81f721a819",
+  "evidenceClass": "native",
+  "provider": "codex",
+  "status": "complete",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000
+  },
+  "domain": "{\"namespace\":\"pid:[4026533424]\",\"boot\":\"2fed057a-610d-40ca-8f8e-80bdc9b6795e\",\"uid\":1000}",
+  "node": "v22.22.1",
+  "startedAt": "2026-12-21T18:53:38.594Z",
+  "events": [
+    {
+      "kind": "qa-request-candidate",
+      "turnId": "99820337-a854-4d94-a50e-9f6a0f75671e"
+    },
+    {
+      "kind": "done",
+      "turnId": "99820337-a854-4d94-a50e-9f6a0f75671e",
+      "nativeSessionId": "01a299f3-d17d-7bf2-87d5-9739f795c112",
+      "ok": true
+    },
+    {
+      "kind": "done",
+      "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+      "nativeSessionId": "01a299f3-d17d-7bf2-87d5-9739f795c112",
+      "ok": false,
+      "failureClass": "provider-failed",
+      "errorHash": "3bf960b5733debbf7f3fafdb1b1a7e854b7db6674b447ba338a81ed35b7c172d"
+    },
+    {
+      "kind": "error",
+      "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+      "failureClass": "provider-failed",
+      "errorHash": "9ec38f926873183290ead990ace34e18f72b831777b3119e7c87fc4411d5445e"
+    },
+    {
+      "kind": "error",
+      "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+      "failureClass": "provider-failed",
+      "errorHash": "9ec38f926873183290ead990ace34e18f72b831777b3119e7c87fc4411d5445e"
+    },
+    {
+      "kind": "assistant-delta",
+      "turnId": "qa-context-c75583fb-266e-4bf0-ac54-a7ff77c4f175"
+    },
+    {
+      "kind": "done",
+      "turnId": "qa-context-c75583fb-266e-4bf0-ac54-a7ff77c4f175",
+      "nativeSessionId": "01a299f4-09b2-75b2-a807-cae9503f8518",
+      "ok": true
+    },
+    {
+      "kind": "assistant-delta",
+      "turnId": "qa-outcome-ae296d1c-a80c-43e9-902d-9af575dd5d3a"
+    },
+    {
+      "kind": "done",
+      "turnId": "qa-outcome-ae296d1c-a80c-43e9-902d-9af575dd5d3a",
+      "nativeSessionId": "01a299f4-09b2-75b2-a807-cae9503f8518",
+      "ok": true
+    },
+    {
+      "kind": "assistant-delta",
+      "turnId": "8a8568cf-5f8c-4d32-892c-fe1745ed9924"
+    },
+    {
+      "kind": "done",
+      "turnId": "8a8568cf-5f8c-4d32-892c-fe1745ed9924",
+      "nativeSessionId": "01a299f4-09b2-75b2-a807-cae9503f8518",
+      "ok": true
+    }
+  ],
+  "requests": [
+    {
+      "ordinal": 1,
+      "provider": "codex",
+      "promptHash": "42a0c24ea37aaad911aa077a65650a6ff6c6274e6bfed1c4bfe09e58abe3e95f",
+      "promptBytes": 1575,
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "permissionMode": "auto",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "qa": {
+        "version": 1,
+        "originTurnId": "99820337-a854-4d94-a50e-9f6a0f75671e"
+      },
+      "terminalOk": true,
+      "replyHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replyBytes": 0
+    },
+    {
+      "ordinal": 2,
+      "provider": "codex",
+      "promptHash": "dadef9f58defa84b3b627a475b27c91d865e82cd126f7ad73265a346557a575a",
+      "promptBytes": 1315,
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "resume": {
+        "provider": "codex",
+        "nativeSessionId": "01a299f3-d17d-7bf2-87d5-9739f795c112"
+      },
+      "permissionMode": "auto",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "qa": {
+        "version": 1,
+        "originTurnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+        "stdin": true
+      },
+      "terminalOk": false,
+      "replyHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replyBytes": 0
+    },
+    {
+      "ordinal": 3,
+      "provider": "codex",
+      "promptHash": "5c51629878953306b9cc36813967afa6b3985657ecbfa0868f97b173a47f2f96",
+      "promptBytes": 131,
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "permissionMode": "auto",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "qa": {
+        "version": 1,
+        "originTurnId": "qa-context-c75583fb-266e-4bf0-ac54-a7ff77c4f175",
+        "stdin": true
+      },
+      "terminalOk": true,
+      "replyHash": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526",
+      "replyBytes": 5
+    },
+    {
+      "ordinal": 4,
+      "provider": "codex",
+      "promptHash": "dadef9f58defa84b3b627a475b27c91d865e82cd126f7ad73265a346557a575a",
+      "promptBytes": 1315,
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "resume": {
+        "provider": "codex",
+        "nativeSessionId": "01a299f4-09b2-75b2-a807-cae9503f8518"
+      },
+      "permissionMode": "auto",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "qa": {
+        "version": 1,
+        "originTurnId": "qa-outcome-ae296d1c-a80c-43e9-902d-9af575dd5d3a",
+        "stdin": true
+      },
+      "terminalOk": true,
+      "replyHash": "719809e9c5acc9cd34c12c066ff4e8466126ac2be6cae8ceb1006b93c89c8003",
+      "replyBytes": 57
+    },
+    {
+      "ordinal": 5,
+      "provider": "codex",
+      "promptHash": "5829315348c0bda5d6853ff9babfa6e53af5b050b180571e3916ecc003f7d3b6",
+      "promptBytes": 67,
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "resume": {
+        "provider": "codex",
+        "nativeSessionId": "01a299f4-09b2-75b2-a807-cae9503f8518"
+      },
+      "permissionMode": "auto",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "qa": {
+        "version": 1,
+        "originTurnId": "8a8568cf-5f8c-4d32-892c-fe1745ed9924"
+      },
+      "terminalOk": true,
+      "replyHash": "ec075fc20ddc7ddf4e92a846e05d1bf99f8f8832d259e5a4569f30f2c8f98a00",
+      "replyBytes": 53
+    }
+  ],
+  "processes": [
+    {
+      "ordinal": 1,
+      "at": 1797879222495,
+      "state": "departed",
+      "command": "codex",
+      "actualCommand": "/home/subho/.nvm/versions/node/v24.21.0/bin/node",
+      "argvHash": "8ec48a78931f0c08e0cbf756a203a4a526dec402e808e9363db0fb96a5a941ca",
+      "argv": [
+        {
+          "bytes": 83,
+          "sha256": "8e21e4cdeb7ae758d732cb6e7a7def84805ce2852822f362da6adbc47402bd88"
+        },
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "c4e153afb4aeaa5818fb08325ebff59f883a0482006aa3cc1c17c9b393e54efa"
+        },
+        {
+          "bytes": 11,
+          "sha256": "dedfefd51120f28386c9dba78e46feb403523e23d67980cdf24514ee0b50b5ed"
+        },
+        {
+          "bytes": 2,
+          "sha256": "0c3603e13e24a40b4bf215e3795a9a40d60a8456fb7b63c2d11e81701a231e85"
+        },
+        {
+          "bytes": 27,
+          "sha256": "31694308dc5dd7527e680efad03c427518184b4e17179685d3ac01f2dad36296"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 5474,
+          "sha256": "d1e77e0f89a4d9d9188aa455d6bddf0e56a0358b211a58b5ee027a194ffd74d0"
+        }
+      ],
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "receipt": {
+        "pid": 3494,
+        "startedAt": 13608262,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "99820337-a854-4d94-a50e-9f6a0f75671e",
+          "generation": 1,
+          "offset": 179
+        }
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "closedAt": 1797879233254
+    },
+    {
+      "ordinal": 2,
+      "at": 1797879235290,
+      "state": "departed",
+      "command": "codex",
+      "actualCommand": "/home/subho/.nvm/versions/node/v24.21.0/bin/node",
+      "argvHash": "83766880233151fe3ebc98e667162de5b6eadc3da5c746560155fc375252c0ca",
+      "argv": [
+        {
+          "bytes": 83,
+          "sha256": "8e21e4cdeb7ae758d732cb6e7a7def84805ce2852822f362da6adbc47402bd88"
+        },
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "a83a31320d921b888a48fa5edd0b4b5a29984de6e96bf7b8ac7d29ba06caf616"
+        },
+        {
+          "bytes": 36,
+          "sha256": "bec9ad565e0b57dc3a355a1fad238b0452d7cf31d41365cb6738ebeb37d6e7f1"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "c4e153afb4aeaa5818fb08325ebff59f883a0482006aa3cc1c17c9b393e54efa"
+        },
+        {
+          "bytes": 11,
+          "sha256": "dedfefd51120f28386c9dba78e46feb403523e23d67980cdf24514ee0b50b5ed"
+        },
+        {
+          "bytes": 2,
+          "sha256": "0c3603e13e24a40b4bf215e3795a9a40d60a8456fb7b63c2d11e81701a231e85"
+        },
+        {
+          "bytes": 27,
+          "sha256": "31694308dc5dd7527e680efad03c427518184b4e17179685d3ac01f2dad36296"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 1,
+          "sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+        }
+      ],
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "receipt": {
+        "pid": 3907,
+        "startedAt": 13609542,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+          "generation": 1,
+          "offset": 1842
+        }
+      },
+      "exit": {
+        "code": null,
+        "signal": "SIGTERM"
+      },
+      "closedAt": 1797879236063
+    },
+    {
+      "ordinal": 3,
+      "at": 1797879236883,
+      "state": "departed",
+      "command": "codex",
+      "actualCommand": "/home/subho/.nvm/versions/node/v24.21.0/bin/node",
+      "argvHash": "791e878e5d11c14d72e3df5e9ade5e5e0c7257bd0804cf096ab6601f00410987",
+      "argv": [
+        {
+          "bytes": 83,
+          "sha256": "8e21e4cdeb7ae758d732cb6e7a7def84805ce2852822f362da6adbc47402bd88"
+        },
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "c4e153afb4aeaa5818fb08325ebff59f883a0482006aa3cc1c17c9b393e54efa"
+        },
+        {
+          "bytes": 11,
+          "sha256": "dedfefd51120f28386c9dba78e46feb403523e23d67980cdf24514ee0b50b5ed"
+        },
+        {
+          "bytes": 2,
+          "sha256": "0c3603e13e24a40b4bf215e3795a9a40d60a8456fb7b63c2d11e81701a231e85"
+        },
+        {
+          "bytes": 27,
+          "sha256": "31694308dc5dd7527e680efad03c427518184b4e17179685d3ac01f2dad36296"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 1,
+          "sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+        }
+      ],
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "receipt": {
+        "pid": 4245,
+        "startedAt": 13609701,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "qa-context-c75583fb-266e-4bf0-ac54-a7ff77c4f175",
+          "generation": 1,
+          "offset": 2158
+        }
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "closedAt": 1797879243556
+    },
+    {
+      "ordinal": 4,
+      "at": 1797879245119,
+      "state": "departed",
+      "command": "codex",
+      "actualCommand": "/home/subho/.nvm/versions/node/v24.21.0/bin/node",
+      "argvHash": "6abc921a5c5c90cd2232cd4b859398779b21d764a58406875e13cba0056e45ea",
+      "argv": [
+        {
+          "bytes": 83,
+          "sha256": "8e21e4cdeb7ae758d732cb6e7a7def84805ce2852822f362da6adbc47402bd88"
+        },
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "a83a31320d921b888a48fa5edd0b4b5a29984de6e96bf7b8ac7d29ba06caf616"
+        },
+        {
+          "bytes": 36,
+          "sha256": "bbc1d4d81a79c07588fdcb7d2d53e3a98783fd7dc91143b9ac20fc939b1af548"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "c4e153afb4aeaa5818fb08325ebff59f883a0482006aa3cc1c17c9b393e54efa"
+        },
+        {
+          "bytes": 11,
+          "sha256": "dedfefd51120f28386c9dba78e46feb403523e23d67980cdf24514ee0b50b5ed"
+        },
+        {
+          "bytes": 2,
+          "sha256": "0c3603e13e24a40b4bf215e3795a9a40d60a8456fb7b63c2d11e81701a231e85"
+        },
+        {
+          "bytes": 27,
+          "sha256": "31694308dc5dd7527e680efad03c427518184b4e17179685d3ac01f2dad36296"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 1,
+          "sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+        }
+      ],
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "receipt": {
+        "pid": 4650,
+        "startedAt": 13610524,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "qa-outcome-ae296d1c-a80c-43e9-902d-9af575dd5d3a",
+          "generation": 1,
+          "offset": 2736
+        }
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "closedAt": 1797879251876
+    },
+    {
+      "ordinal": 5,
+      "at": 1797879254152,
+      "state": "departed",
+      "command": "codex",
+      "actualCommand": "/home/subho/.nvm/versions/node/v24.21.0/bin/node",
+      "argvHash": "63f7af7d6c7dc6b31460a7a84550e7f23b32322e5f849916d273cd7d405ebf4b",
+      "argv": [
+        {
+          "bytes": 83,
+          "sha256": "8e21e4cdeb7ae758d732cb6e7a7def84805ce2852822f362da6adbc47402bd88"
+        },
+        {
+          "bytes": 4,
+          "sha256": "2706c619fe73f0cf112473c6ee02e66c04e1c01c110b0c37b88d8eb509630c9f"
+        },
+        {
+          "bytes": 6,
+          "sha256": "a83a31320d921b888a48fa5edd0b4b5a29984de6e96bf7b8ac7d29ba06caf616"
+        },
+        {
+          "bytes": 36,
+          "sha256": "bbc1d4d81a79c07588fdcb7d2d53e3a98783fd7dc91143b9ac20fc939b1af548"
+        },
+        {
+          "bytes": 6,
+          "sha256": "2903d237c8474e8b1ba520a3d8f8c0eebf8c56ad068fb851d178cf6131354d70"
+        },
+        {
+          "bytes": 42,
+          "sha256": "9ee57cd83e6adfcf8872b0707da2306b6cbce3f3fa4ed37a5cd3bc99b9024da9"
+        },
+        {
+          "bytes": 2,
+          "sha256": "c4e153afb4aeaa5818fb08325ebff59f883a0482006aa3cc1c17c9b393e54efa"
+        },
+        {
+          "bytes": 11,
+          "sha256": "dedfefd51120f28386c9dba78e46feb403523e23d67980cdf24514ee0b50b5ed"
+        },
+        {
+          "bytes": 2,
+          "sha256": "0c3603e13e24a40b4bf215e3795a9a40d60a8456fb7b63c2d11e81701a231e85"
+        },
+        {
+          "bytes": 27,
+          "sha256": "31694308dc5dd7527e680efad03c427518184b4e17179685d3ac01f2dad36296"
+        },
+        {
+          "bytes": 2,
+          "sha256": "d8156bae0c4243d3742fc4e9774d8aceabe0410249d720c855f98afc88ff846c"
+        },
+        {
+          "bytes": 3966,
+          "sha256": "10230b403c1370b5e373d7ecb795a368cdbd8d99d27c4a022c00a271c55d1ee1"
+        }
+      ],
+      "cwd": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-Zr7HFt/qa-candidate-LKrDMW/workspace",
+      "receipt": {
+        "pid": 5141,
+        "startedAt": 13611428,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "8a8568cf-5f8c-4d32-892c-fe1745ed9924",
+          "generation": 1,
+          "offset": 3357
+        }
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "closedAt": 1797879262686
+    }
+  ],
+  "actions": [
+    {
+      "type": "ready",
+      "at": 1797879220695
+    },
+    {
+      "type": "open-chat",
+      "at": 1797879220754
+    },
+    {
+      "type": "submit-turn",
+      "at": 1797879220844
+    },
+    {
+      "type": "submit-turn",
+      "at": 1797879233343
+    },
+    {
+      "type": "qa-resolve",
+      "at": 1797879233367
+    },
+    {
+      "type": "disconnect",
+      "at": 1797879235315
+    },
+    {
+      "type": "observe-session-output",
+      "cursor": {
+        "sessionId": "mxxmv90k-97xoh5",
+        "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+        "generation": 1,
+        "offset": 1842
+      },
+      "pid": 3907
+    },
+    {
+      "type": "ready",
+      "at": 1797879235890
+    },
+    {
+      "type": "open-chat",
+      "at": 1797879235947
+    },
+    {
+      "type": "qa-recover",
+      "action": "stop-and-recover",
+      "at": 1797879236040
+    },
+    {
+      "type": "observe-session-output",
+      "cursor": {
+        "sessionId": "mxxmv90k-97xoh5",
+        "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+        "generation": 1,
+        "offset": 1842
+      },
+      "pid": 3907
+    },
+    {
+      "type": "qa-recover",
+      "action": "restart-session",
+      "at": 1797879236255
+    },
+    {
+      "type": "qa-recover",
+      "action": "retry-delivery",
+      "at": 1797879243625
+    }
+  ],
+  "decisions": [],
+  "globalConfigMutation": false,
+  "sources": {
+    "src/shared/access.ts": "7780385b64a768a5eb48bbc9888c6bff60281a3909248e74bcfcbb987de70959",
+    "src/shared/agent-registry.ts": "7ab045dc9021cd4624aa8d8fbbf77705be8e4ee96d6d1e72e3d9b83e507e5102",
+    "src/shared/agent-steps.ts": "f0a7b3db19a8c0364875d90fd295a246dc73bf104a00224e8b2284639cf6f43e",
+    "src/shared/analyze-types.ts": "625186ca3fe6d52e03919b81edcddcbeffff10e38f2ccee75f2ad4da9347938b",
+    "src/shared/approval-stream.ts": "3cde72d91337cc8b59a926a78d6851a47d517a51e95959ce0e102005fca9c3a5",
+    "src/shared/artifacts.ts": "f9373a69c0e1fbe940fbcb74efa5addf0c9a4a22732c24c4f402d40cc0929863",
+    "src/shared/brainstorm-classes.ts": "6722a5bf513a49ed65ffb008266042c6e6a012d8bd17f324dcd1e169530c2dc3",
+    "src/shared/chat-qa-recovery.ts": "a0a2a415ada000035676d2f37a2d08b0fbebbd6373ecf7692155b4f2a1a39f8e",
+    "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+    "src/shared/chat-qa-state.ts": "8f4e7f68483ee0a64fabddc28cb6844c58ba4880f14a6d1c4421d55231ec7579",
+    "src/shared/chat-qa-validation.ts": "f11f2d4dde5ebc3be4563e0f0d8b4a5032712d52da847428bc5852e2c88d03d9",
+    "src/shared/chat-qa.ts": "66c066b8048a03a61db6b05ee2c22909ff4e529357da2aba660c2d86b70c1cfa",
+    "src/shared/classify.ts": "8ff5d303f312342ff158645bd9ff8a18bb144c9379bfac38ba682fd2a02516d6",
+    "src/shared/common-approval.ts": "6375ec2b3e2d4da9dd75f0d5627e39ff7f204212a8861604e479739d13a35f7c",
+    "src/shared/connection-management-wire.ts": "21d770c2c25207ceb009955d05ebf72d9c22f79a3afd8f630b2ea718072f6ead",
+    "src/shared/connection-management.ts": "91420d8952759a0c5c4a1602b9b143979fa211e7b656192bade5bab749a01200",
+    "src/shared/connection-persistence.ts": "1c70e748b0e0b3beab9cb3080a7fb597aa16ad0f015d99b46b74285512b4c750",
+    "src/shared/connection-provider-denial.ts": "3a5b585f245ccec585312fcdd275737239a2d72f92f17a83e1047c3e579b8316",
+    "src/shared/connection-provider.ts": "b6ea16547ce84c5208ec7dba9c73d1f1ba744e91f398ea50362abb0a641e7857",
+    "src/shared/connection-removal.ts": "e8597a68c8bbd87253dc646340c7adf6b43730a92041779641ebc792d486378e",
+    "src/shared/cross-agent.ts": "1f69d31bec5b15ebc88d5cd481c4efbb4bf4aa3d781ba9935b6405fcba16275e",
+    "src/shared/daemon-bundle-release-floor.ts": "da2a0ec89aa8e8280cae67757c8862eb04f1ba3facd7947e1e404dea7549540c",
+    "src/shared/daemon-process-client.ts": "c4b3bf9f2395f954d0cfc2f5b9113166fb805c1a822fbab52eaa0ba767f88d24",
+    "src/shared/daemon-process.ts": "ed2092d64169f413edd1c93fbf2e852ab1c6813e5deb5ac9285ed2aac7be78a2",
+    "src/shared/daemon-run-files.ts": "2f9ee21d877697ac1159c8efe5de66b729cc1d6b56523ac7179589a169455085",
+    "src/shared/daemon-supervisor-protocol.ts": "d8e8f7d6a58f9121cf8f22053597d306d57e1b58b90ad2fad9b58780fa519e99",
+    "src/shared/darwin-lifecycle.ts": "df6cbdb345696db2fcefa2e627af1d02f955b93929f32bd4074c853737fcdd64",
+    "src/shared/db-driver.ts": "c59b8aab25e0a74993f79d3f1b5facdd6cc17b3c039dc0697ce726ff68d7aba6",
+    "src/shared/doc-relations-status.ts": "264d0a7e9be21f86d65c52ae6c1111a5e78b5ef6dde4fc9f09486c3270634149",
+    "src/shared/installation-mutation-gate.ts": "2f2b40c72017c021b9bdf3dba38532083904893e536bc66a211701d34e1bf282",
+    "src/shared/intent-classes.ts": "7da75eceed2f86b058e15c7b55c2c5b6485a5b6d953bb226491ff38bcf3569e2",
+    "src/shared/ipc-client.ts": "c646c7dee0ce5d569513920d5536bbc278dabcbed2b0d79e24d0736a54c5a7f2",
+    "src/shared/ipc-error.ts": "54a7e650775a4105128fb286542eb634a59dd254aab443ca9ce6e34dcda27c95",
+    "src/shared/json-fences.ts": "ad422a5636e8f9d38afc4cdc4a5685d76ccb73885f069d2b8c260482374ebdb0",
+    "src/shared/keystore.ts": "06062733b76ea52dedd95bf2d71376ee385b3ed8cfd157276ac0283285c876de",
+    "src/shared/logger.ts": "4d37ca182c80dbec718286e3eb32c500997697df566d9fff1936a854ca8ce5e5",
+    "src/shared/managed-daemon-installation.ts": "c00d698caf45ebeafb0d7024d9a4f4253f1814437ca62b1d30bad47372dd86c8",
+    "src/shared/managed-release-trust.ts": "97233be6a6b6e093651491009a10a0089a50ed08f42e70be118364d104fb13bc",
+    "src/shared/managed-source-release.ts": "3fe588333c6dcaa4bf9fa9c05e54855caf472195c97c2f827bdcbc77edff0d34",
+    "src/shared/managed-temp-apfs.ts": "ae5bf9ba964073ec0cadae5683b0ea6ddd7bba2c6df5f7647db535bfe0041143",
+    "src/shared/managed-temp-authority.ts": "b7b07894e19a1e9466ab5490cc3d2374c82bece496c44cf9535620e040f8d202",
+    "src/shared/managed-temp-ext4.ts": "ebf7aa967c67fe5889b126f8990b7f59493f7d6bda9c74c15ae4ad7070275647",
+    "src/shared/managed-temp-ipc.ts": "6358a88e4bfed2ebbc5a1038b7ee746b24f110e1c81f66b4ff819ead8e75587a",
+    "src/shared/managed-temp-launch.ts": "ea6d401825e7319300ad3504da9e72c7b9ed61bddeb4b4f19eadac252d9192bb",
+    "src/shared/managed-temp-native.ts": "62ab7a19eb06863a2af042db9df1ff496b9920aed004567fd30b7a10b19c5621",
+    "src/shared/managed-temp-ownership.ts": "28e0c7f58ded3e990157c3a2c3a7c530302d396435518687afd2b46f9b3eb4b3",
+    "src/shared/model-recommender.ts": "230e90a6819496ba10ab60d928649f398d1b1266b4dec4693c42524eaf928ad1",
+    "src/shared/owned-node-runtime.ts": "376e8afeee6ffb5b200d49635c917671785e57ab7176a752d32f24b416cdaa58",
+    "src/shared/paths.ts": "7b22ecc3b2d6ee767840f75f9f2424e033aa641d2d934e534f74f2d108f55776",
+    "src/shared/prisma-schema.ts": "eed2544700a888968c1730bacbe099aa17bf94cd97da2be68f202bd530095982",
+    "src/shared/process-disposal.ts": "cfcc4e84f5c3d81aef03cfdc6b76e2dc3b42e78b0be42412e85247f3db02c0ec",
+    "src/shared/process-group.ts": "93fd95ffabcb3add94f485673c89a6cc6709b21788faab2b0434c8e57f6c11c8",
+    "src/shared/qa-release-approval.ts": "02f9bd3d9e46d1b0a429d3fdc47560e0fb5666e456075317d519e63402c56504",
+    "src/shared/repo-namespaces.ts": "441e4c57575cb3d0637fc071b75e822d2002e1a8ff99659533832f65ab3b847f",
+    "src/shared/resolve-repo-core.ts": "776efd602ed88f33e196242867f4c3045bf8e99a84c40161108bc015f8e6b162",
+    "src/shared/response-validation.ts": "3e15897f3a04c7b52873448eb1e0ac3589f51ca18f5c148c1d884ba3f093b48e",
+    "src/shared/review-stream.ts": "1bf4ab16db85c46f621c980dd936e448c238d169d94732aa772a7ed45cc3f566",
+    "src/shared/scope-classes.ts": "acec53dd1037ab9ddd519023f75ef53c932bb0fead846d6d39db720cd501958c",
+    "src/shared/scratchpad-files.ts": "f98dce0a23cb3d7ba3ba1e0dda539b7dd9d06b400ee5944d1ac31c72ef22c065",
+    "src/shared/scratchpad-identity.ts": "ad97e8e25c2f41860a774c0b73383f87663b209c78e889bafbf1554bb8e8b41e",
+    "src/shared/scratchpad-list.ts": "b8f3437d484d0f3c1cdaeaadf2082482f2eb477d0e0a587f6d7aed48e00c4371",
+    "src/shared/slash-commands.ts": "50705691d7d97c3871c634ac13ad3c8e7a56411e40985be6d213cb5d0ba1bcc0",
+    "src/shared/source-actor-client.ts": "594a3f43de1006b27184acc04b387f0893000fe906dc595607d10d49bee1c990",
+    "src/shared/source-installation.ts": "7c49a14fd65dc756a5fa9e1429a598a4ed80968760dc07f429ceb0f12b6456f1",
+    "src/shared/source-release-compatibility.ts": "2d3a3a724c7661b885d859c7be9ba2c2655690f757712859943de6c4fb4e9e69",
+    "src/shared/source-release-target.ts": "a962e957bae51377d5a6b7cef235d6be4a91a3ffa5f65328ea3df9ca6b9185e7",
+    "src/shared/source-routing.ts": "89105e955b3467695450e5d7939783c924feae4d70ee675b5544aa21559bcc0b",
+    "src/shared/source-update-outcomes.ts": "4fe3377c6fd90d8f7636bd00952287aa01a1ab1513447a0e100c93a99f419165",
+    "src/shared/step-context.ts": "7fa000a61ac47f1cec7e4973d66aea3fa32136c34eac65a70ddf81195a71afca",
+    "src/shared/structured-input.ts": "3840bd12f581ab53350e17c1598b0f70f4efa8078b6e74db66a25a75af2d8834",
+    "src/shared/system-info.ts": "3c27334e2d736cee30335cb41092e77e58bc9d42f3274e11289c7b3bcdbd8ab9",
+    "src/shared/task-progress.ts": "031783f90998b0691968c187df44792319de7087a0da9bd2c75bdfa3eaf54e57",
+    "src/shared/todos.ts": "8417e774c2fc200a459e8075cec1baaf100443a272798e26213cf875312696f2",
+    "src/shared/types.ts": "6fc3825cce6435adabe86b6f5289e811ee29b2b586ee3c1551b9f4e77faef21f",
+    "src/shared/understanding.ts": "9887f8eafe5a0a80bbd54e5532803ba2887af169a6ad823db93c0a5f23dc34be",
+    "src/shared/update-source.ts": "457ce7c6b02f4c818b799b30bc8af43facfcf98c5d5b3b7cf321ac78f530dd34",
+    "src/shared/utf8-stream.ts": "163384738deadb2674f6487dedbfb6315a83c952a779d98b0f770baf75c8a6bc",
+    "src/shared/vibe-adapter.ts": "7c3ce5f3f60c790cd85e3343a1a30e7212093272eb2b16cffee378bbc4d86df0",
+    "src/shared/vibe-config-access.ts": "5cc3417c7d0a2e6130aa6210ab4a6bb071aafe34aae48c6a509c3c14645b344e",
+    "src/shared/wsl-bootstrap-assets.ts": "37730d982c3253260ab4570af62d8502c95102527c36a345080749e95bc0b474",
+    "src/shared/wsl-bootstrap-floors.ts": "de62a150121b3e65a01bb1b2bc9c71357f65f253a061e670ee2fed9446743c27",
+    "src/shared/wsl-bootstrap-policy.ts": "0c7a2b04623cca9bfda6eff81f0255ab91caa067a9f97bdc27d8362eeb886a70",
+    "src/shared/wsl-bootstrap-protocol.ts": "c692ea5cc8ec42eb43613f279587cb64859ef648406c2cb47d70e1cf6f7fa702",
+    "src/shared/wsl-codec.ts": "192947c532ad6f6e68e3c54df821e31ac26d28f498bef98587ca076731ed2bef",
+    "src/shared/wsl-enrollment-coordinator.ts": "c67a021b9375eec1ba7ffaf372fbda4441c21f579c1523c0784ce78600ee0c7f",
+    "src/shared/wsl-enrollment-files.ts": "98cbfc921bc561d91ed9dd35cf062759c1bcf923c5ffab3427e3552fad107391",
+    "src/shared/wsl-enrollment.ts": "755903d39eb160ab5f2da1ee3b53987366049c27737df6a4b9680a80adb0a957",
+    "src/shared/wsl-entry-admission.ts": "b97fc9c3544b826c98b85208ea00cef44acb3e7f6bd8c4ea04f9e2f4b4439c1d",
+    "src/shared/wsl-entry-context.ts": "b449df97f4b57aad16e4481f7fed2e37530be479d248c45463e4f0d013dfaa51",
+    "src/shared/wsl-environment.ts": "331829533c0b0e9e902ecda03dedf4ae9fa3f5e636bea1ea6edc2e05717c51db",
+    "src/shared/wsl-evidence.ts": "8a64f74ca769337a660e88cfae668f0c1578c5c6cf5d029e09d59e23c57e11f6",
+    "src/shared/wsl-floor-store.ts": "e912cf7ab06e99245783cec9c66a016b665c2d8b9a197659049d6fd4079893a8",
+    "src/shared/wsl-host-observation.ts": "55787b97eb5369270b37755a32eba49f3ad913153b970bc41088aa0ad6241e32",
+    "src/shared/wsl-host-profiles.ts": "0aa5ee1c796975bb580763b3632e02c103e5c5d13597971a3e952217f7824a99",
+    "src/shared/wsl-runtime-admission.ts": "d1df14546a2778d2846b29beedfa1f18682958641bff76332eaf877a50a95930",
+    "vscode-plugin/src/chat/__tests__/qa-claude-native-qualification.test.ts": "506b8b083af1885bcb211de7ec5f181965db5f8d0c2fdd51b923194da14d8e44",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-permission.test.ts": "dc2a46482472dc525084f4fef674e4295713389e516127089c6aa5de7d6ffbd9",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-qualification.test.ts": "929b45f1ca64ae20d174540fc8029586093d0611406ef51e939ebf373914157a",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-receipt.test.ts": "b9c10529ac29c8c9ad90d7f222a368908ae59751c83d7c3f81e040746781bb9a",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-receipt.ts": "57b9da9790cb77090524f05c5351ebc972c630e5e8ad623277afb14edd208ffb",
+    "vscode-plugin/src/chat/__tests__/qa-migrated-queue-fixture.ts": "e096865fd4f5f55851d0be2ee760a736b3e6738bc976c8e4a8fe598ad47278be",
+    "vscode-plugin/src/chat/__tests__/qa-native-namespace-owner.py": "4cc6a5bd74dbff9afa2e2e3eba7fa836420773b0c6cb1f86f6a46465560a74c6",
+    "vscode-plugin/src/chat/__tests__/qa-native-provider-matrix.ts": "e2c561a70c4d33888736b4c1978649b86b03ff009f85ac93f1e6f0e9c8dbcbda",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-child.mjs": "85e2cd4f5e818ea239d5cd130021a2b0e25ecccda828ae2e35042e011f367d95",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts": "c7da0bd2f553996c9413ced53012dbb915da84244f7d4dcae2a0c66248dfcfd2",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts": "d377b442bbf1000531a059cf4645fbc41a36b70d4b5c5434ee9fcb51405b8ece",
+    "vscode-plugin/src/chat/__tests__/qa-native-temp.ts": "125bd19e711573c0dd8f7bd59e6c0b9a5ccbab0fa313cca2321f59bad6b366f1",
+    "vscode-plugin/src/chat/__tests__/qa-queue-fixture.ts": "965761217344c462889b4b036b439705b94871ffd9c85eb144bd8db7db412ed6",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-claude-native.test.ts": "19eda4a9aa941362a831d4441e0ecef38250a98a3cdd88e4d0ad29290d96e4cd",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-codex-native.test.ts": "9ed4e09f6f826158ca81eb19e3558cb0d7406874166e04a2e8bacdc4182c8917",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-native-input.ts": "4c75b165bd72f96c4334691f2ec0a12bbc6fece079aa2e95e93bb08188bdeea3",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-native-matrix.ts": "3722b0cb0d95e1af929c683e5f36463218ca9e8804f42c262065d075080ff299",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-vibe-native.test.ts": "eee23a42e72635af5f845fdf26bc109b23e9fbb8dd95855fb8ff2f8c60c06102",
+    "vscode-plugin/src/chat/__tests__/qa-runtime-layout.test.ts": "e53e125c6ed02ae783572535828e52ddd8e1a2b252cf4812fe03b615c92cd29d",
+    "vscode-plugin/src/chat/__tests__/qa-vibe-native-probe.test.ts": "a6b37de26bd2b5ff8d8c5d988594509381570af0b5a685c6898576253889c5aa",
+    "vscode-plugin/src/chat/__tests__/qa-vibe-native-qualification.test.ts": "05bd9c4465cbb346bdbb4d95f9b2afec1912dbaa278f3840c0735d065c008de6",
+    "vscode-plugin/src/chat/approval-queue.ts": "b01365829ec2c2c1899815c7871351e8491b00698682706af47e525c7944ae8a",
+    "vscode-plugin/src/chat/approval-subscribe.ts": "94c88f75cc0c74ee94f3c32c76c8b08b15d92047bebfb5753753acb7c0a60f3e",
+    "vscode-plugin/src/chat/async-util.ts": "6ee949de5ffe9a8c08ad28003a399b73645fe76f8c0d02e87e99f38e8fc8520c",
+    "vscode-plugin/src/chat/attachment-store.ts": "e7793789487b84ac50398353d98028555d1cfded0d92bdf67e7d234b70aaa119",
+    "vscode-plugin/src/chat/chat-failure.ts": "6b985d766b5a81958f3906f1c00be98353ba024de8eabbe63732c7eb3bcad889",
+    "vscode-plugin/src/chat/chat-lock.ts": "616dbe120d2ec02e059b36e61a028fee6c180d312d0f6bc6090509e08d5c4be8",
+    "vscode-plugin/src/chat/chat-outbox.ts": "9c3303d1896e621581c3d02c6287353b4fd8cf1c0104aaba19cd5d52f021bb91",
+    "vscode-plugin/src/chat/chat-panel.ts": "54d5095c9365520ca3540ed514a74b9d128ecb014e4d13b2e7db1d87480f9a24",
+    "vscode-plugin/src/chat/chat-queue-identity.ts": "d5b6b2e8d5be927a4c62ac35b5983037043f4b31aae44abe60a1d292cf7cbfdc",
+    "vscode-plugin/src/chat/chat-queue-setup.ts": "e5078031169157c4dd43399b36475b73b5da9f679c7075a52b6419517d48d875",
+    "vscode-plugin/src/chat/chat-queue-store.ts": "c1b8b541ae26c112f56a724b91c87ca6dd5d4bafadb40afb7f4eff8ee0aec8ae",
+    "vscode-plugin/src/chat/chat-queue-worker.ts": "023e3d1544e399d42ce363cc5fa3bb059f79ff70cf34852cad63783f3348f457",
+    "vscode-plugin/src/chat/cli-adapter.ts": "46a487049f86b8f1642976e605e259ceb5879a81eb482ab523a3801e0b9ba596",
+    "vscode-plugin/src/chat/companion-reader.ts": "1488e5421f23d58e821df6879266110559a3298e97bcacc195e2a25138ee7662",
+    "vscode-plugin/src/chat/design-tokens.ts": "c9980c501a525e9392f0c56452e4d2a257fffe2ea55d27029cedaf6e5df3f16d",
+    "vscode-plugin/src/chat/diff-highlight.ts": "0d7facdc6bfb8db1a773971cb3283f0c5fb95f17d4e761bbd0e49f59940f22b5",
+    "vscode-plugin/src/chat/diff-sections.ts": "03ba94b5eb95a880f9d29bde56eebe299a94e18d01296866b7e09218e6401227",
+    "vscode-plugin/src/chat/docs-review-client.ts": "6c6196281a8548a060a9d05f667409cff7db52984df4c9e1095d008f1998c528",
+    "vscode-plugin/src/chat/docs-review-comments.ts": "1c91ffa423fbb8cadf6e7d0f6e878fd85ec0325fcb96b73546c8cb0ac4152e5d",
+    "vscode-plugin/src/chat/docs-review-list.ts": "7ec7148f942d16ed8ceb0bd862ff5de49fde7e1dfdca1213bee8dc484b358048",
+    "vscode-plugin/src/chat/docs-review-panel.ts": "19a1930a18635584728bdf346492a20083417e2720b9f6f73f88c06bfc157f97",
+    "vscode-plugin/src/chat/docs-sections.ts": "6eeea93a6872e566b61e6dd0a44680a73a786a1f80cfc3063fa32d98654adaf0",
+    "vscode-plugin/src/chat/edit-governor.ts": "0fc2c64be45141f3b26bdbaeb4f82f2e60404c66994da2b676a37d5f9fd3ad24",
+    "vscode-plugin/src/chat/git-baseline.ts": "c8b98bf0c23e63edb33322037895d4a50f8bdf562b6fab0218d00131f4b1f502",
+    "vscode-plugin/src/chat/group-lock.ts": "16682838c7c9eead3ec1aa785f053f44aa4a8bb53427739d9bfdc19c2df066cc",
+    "vscode-plugin/src/chat/link-markup.ts": "f6c262cc704b49ab7ae09b1fdbabc66ecf6296baea7e8143cf806923120d69bb",
+    "vscode-plugin/src/chat/link-opener.ts": "dedaa1e465c6cc9e75a343941cca3a0183b806f18ee8918c2815b776da4c5bc2",
+    "vscode-plugin/src/chat/markdown-style.ts": "4af9ef508f7635011f4c537326e996c2dee1df5e0d645d118c360ca1e5271416",
+    "vscode-plugin/src/chat/markers.ts": "602e4cc6babdaf8666368bb900aff526596a7857b4e57665cead08d76060db6b",
+    "vscode-plugin/src/chat/ollama-routing.ts": "ff83d6bf0348c2d5649a06f77707600fa34ebeccd3fe3dc3f331b643c384da80",
+    "vscode-plugin/src/chat/project-local-store.ts": "4737e8f8f13a163f8fc797487a27cbb829dabb5893f596582eef2e7ddacf033b",
+    "vscode-plugin/src/chat/protocol-contract.ts": "b225992b74d0530cbbba4aff0b4f12cee1cd93325cf98c903294109240df2745",
+    "vscode-plugin/src/chat/protocol.ts": "7dfd1a2e3d3d89a65b28392bd329d5ccda5bc28f4bff0d7c0daa0b5c45f338dd",
+    "vscode-plugin/src/chat/provider-icons.ts": "db92aeab6a23495090cc29e144813dbbace01cc9b80d1f5199067c9809a21e29",
+    "vscode-plugin/src/chat/qa-attachment-alias-paths.ts": "d413b2de0ae1aa7c85c2da360e3ae018b1e5ca33a8b5478b5901899127896a8e",
+    "vscode-plugin/src/chat/qa-attachment-aliases.ts": "c99dd0c794538a687e2dd559a2ed420c7ccc6870f7b1e5918c91411f906ce074",
+    "vscode-plugin/src/chat/qa-authoring-readiness.ts": "886678732a2b7355cf0b649eae0ee520dd80dcb318ea08945e51893fd67c124b",
+    "vscode-plugin/src/chat/qa-candidate-domain.ts": "279ab5d2a32dce1526e04734c897051b6c575f46c3aff05849667b05acfc79a5",
+    "vscode-plugin/src/chat/qa-cutover-census.ts": "7ddcd9efcd174c568dc46b6722969f70349a757a4db96f54c68627f0cbb1f0ab",
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "5b806ca84c51e551566aa99ea2f6c6aa8c29bcfb9b9645efe770ca0d5654ef72",
+    "vscode-plugin/src/chat/qa-dispatch-ledger.ts": "87502312465a83926d386520462cbef47bb7f7daa84c1efd1367cd1ef437a524",
+    "vscode-plugin/src/chat/qa-envelope-decoder.ts": "1f19aea11f06889a72a438c56aae4a71d34989625660a067bc0ad1efe7e26827",
+    "vscode-plugin/src/chat/qa-execution-scope.ts": "0e7a1913d106007c42b751d60af0be32626b053046fc99f859153e3a63db2816",
+    "vscode-plugin/src/chat/qa-generation-durable.ts": "52c7a2899ececa0212dc53d46aed954217ce11728952a11c0ab8923903bf2103",
+    "vscode-plugin/src/chat/qa-generation-ownership.ts": "62685084d409fbaeb3ad49a1a8b50accc21e960ab8739870474d837be5b659b9",
+    "vscode-plugin/src/chat/qa-generation-paths.ts": "214d2b435848870b5c27056ec70915803d9c962b3a64cf35a41df0d1bd70d609",
+    "vscode-plugin/src/chat/qa-generation-publication.ts": "b7894742b9ec892857cea764f0342143ccd8ba91f611cb2ae761a8fbeb805b2f",
+    "vscode-plugin/src/chat/qa-generation-selection.ts": "a2990156c88b174a69ef40d1548a94024ee7e005612f121463ead54e52c1bb42",
+    "vscode-plugin/src/chat/qa-generation-stage.ts": "2bad5578f1baa447b57293b2cadb1521152da02395b234979914826ef651b831",
+    "vscode-plugin/src/chat/qa-history-key.ts": "847022c988261b3f8b08eba04ce456b6d281baccb1d94608b876d61971f4a9de",
+    "vscode-plugin/src/chat/qa-host-admission.ts": "987e7597e811ab5c4906cb9486243cce6b2a548709cac7b5c5d6c3651e18a852",
+    "vscode-plugin/src/chat/qa-import-guards.ts": "8ab9999f8ace25cf9aa1812e857fcd060179ba83eed4400b6e8f3629dc7b7cdc",
+    "vscode-plugin/src/chat/qa-legacy-snapshot.ts": "2fba26fe2c5aa7b8d33287b5c95dac905e47a4e0a15b6468f861ebc4900a3e0e",
+    "vscode-plugin/src/chat/qa-migration-files.ts": "5d3982b8d903378ce02d6db8b1d3d9da8afdd7d48c681367389000d5883c1323",
+    "vscode-plugin/src/chat/qa-migration-metadata.ts": "f88c3248227d5008fbb4b0d481ceb41cafa94a2269eb3ac8267945a70d843001",
+    "vscode-plugin/src/chat/qa-migration-recovery.ts": "a64bd80b5b4102c86c5dccc79ad7c324db234181c464beae5cead04c9b063a47",
+    "vscode-plugin/src/chat/qa-migration-ui.ts": "6bac5108afc966f2117c9792f686f5f42f94437addb96517ca56da9de946593a",
+    "vscode-plugin/src/chat/qa-native-child.ts": "c66f02c7d10815884938b868abbaca8e78fe2c859b5db23df292f3f4d98ef9a0",
+    "vscode-plugin/src/chat/qa-native-domain.ts": "7903c078c72c8bad5ba6d4b7c54a858a929719516ee7e1fdeae50aa2d62f392f",
+    "vscode-plugin/src/chat/qa-offline-maintenance.ts": "1849e49f935c556ee6b8957ab1659a4fe4d91ff70523710bcb18ac634befc0c8",
+    "vscode-plugin/src/chat/qa-origin-binding.ts": "6b26125b0f8e3e32a351dc7fc86da19a447f02c6d9d92504b0944ffb6d371106",
+    "vscode-plugin/src/chat/qa-producer-coordinator.ts": "df0abb80f39567eab42f6da9d96ed838da3a4856668defe55db2434f43c11747",
+    "vscode-plugin/src/chat/qa-producer-discard.ts": "32e290b7dcfd6db9504b08d33fe944dfd13becca0aaba68c286719942207c028",
+    "vscode-plugin/src/chat/qa-producer-ledger.ts": "914abee16aab02c0997ff89f717dbd0aa07597c7923e6f775a7f2866e9006a46",
+    "vscode-plugin/src/chat/qa-queue-controls.ts": "41c727c649b46ba63f4e95ddd6286cd14f56166735fb6dd553fc061bff560248",
+    "vscode-plugin/src/chat/qa-queue-gates.ts": "3a3c9ac05c0f0cb512fb9a6bc941f7398c9016eb4c31d550964633a159e92352",
+    "vscode-plugin/src/chat/qa-queue-outcomes.ts": "359da1ee7e3925fb2cb43a23b2ec81329c42d0b8d44f2b7ad21b7bdce9fc17ef",
+    "vscode-plugin/src/chat/qa-queue-schema.ts": "20675fe7736c6a3b44e23bad380eb7c1008766f03dbbfe197047c5cf5ce811d2",
+    "vscode-plugin/src/chat/qa-recovery-actions.ts": "5448cfca71b3c393e492ec29c596ebcc646d207f4cf09d53a648d96bf996e844",
+    "vscode-plugin/src/chat/qa-recovery-bridge.ts": "31f300e1df4115c8e1a874c12a86f63e12adccfb93b978ba39ab5d980dfd5c3d",
+    "vscode-plugin/src/chat/qa-recovery-control.ts": "9c588f19d96c39c70b687336b64bf4346003828f1994303593dce764f752b79b",
+    "vscode-plugin/src/chat/qa-recovery-ledger.ts": "2a6f53b16f17638546ae0ffa7a1e653d7f7e0a530a57eb904211ccf8b5c20096",
+    "vscode-plugin/src/chat/qa-recovery-protocol.ts": "60b9cd59c63b74de13d9c52d06e9c6981c5a5bad103db10c380a77cfa5d778b3",
+    "vscode-plugin/src/chat/qa-recovery-ui.ts": "0e2bd18d939782924b5162af4f37d408d4d535ef99d140c572668178fdd932de",
+    "vscode-plugin/src/chat/qa-release-catalog.ts": "845284c5930561a24cae8b81851d5d33105226f9a02b82f55067f8894eff3078",
+    "vscode-plugin/src/chat/qa-release-files.ts": "dc8f04c99b0a9145738d2dbc6c1f092aa4011ce4cf2c334871a93da0edffef15",
+    "vscode-plugin/src/chat/qa-release-policy.ts": "27b581125bdda3ba2fdb5a8900c397b08d82f86cefdf06f5aa5ddfa8548d8fbc",
+    "vscode-plugin/src/chat/qa-restart-binding.ts": "7ccaa22bd90155b23037cb434f51dc5750ce26caf6d41ac9468f858bf4adfa4d",
+    "vscode-plugin/src/chat/qa-restart-initializer.ts": "73486ce9164f3b2bbd1684713364e209f50ed66c0a03fb88302ecbbc6685a178",
+    "vscode-plugin/src/chat/qa-runtime-layout.ts": "c9b8e708632fadc241d5cd1b62efa9355b5b130f54d36f1b282223e7493ef288",
+    "vscode-plugin/src/chat/qa-runtime-preparation.ts": "dd03765c60ad2949e8fae73b9e687f31ded7426e709b239e7866416b60e613ad",
+    "vscode-plugin/src/chat/qa-session-files.ts": "b9daf7e0c5883594de5e9545ed41662fdf63f1fd6c2ae58fe1f733c016f9894c",
+    "vscode-plugin/src/chat/qa-session-guards.ts": "d3a8dda8d995eacf1f4a9c4a831d8a392c7bb9416febc507f054e5d4225d4cbb",
+    "vscode-plugin/src/chat/qa-session-history.ts": "c998572da4aa1bb0237e79111795ff37e7b062686f90734748c74e7a126d6f6b",
+    "vscode-plugin/src/chat/qa-session-routing.ts": "9e70f1cfbbfc72e7ec71460659e93bb43329624b819dbabe219e9a3fda816cab",
+    "vscode-plugin/src/chat/qa-session-rows.ts": "1aa1995521b5ea0a49a21bd8e4f4a9350b13f4dae4570bcce361db04495249e0",
+    "vscode-plugin/src/chat/qa-session-state.ts": "43a32172ad9e618d0786c430ab162f2d20ef70812f7a8598837af749487dda86",
+    "vscode-plugin/src/chat/qa-session-store.ts": "906814d1bd7c878937a672ac774bb68b35256ea6b057a1a4fdd085dc9fa1ce11",
+    "vscode-plugin/src/chat/qa-source-queues.ts": "71e8c5676e1624e1be82b3f3eda329a89ef7642eaf91a333abaf04e5bd433a99",
+    "vscode-plugin/src/chat/qa-source-recovery.ts": "f313586a70ea7f15e736d15bb447164bf4aee5bc6a7902d61706beff0c407a80",
+    "vscode-plugin/src/chat/qa-source-state.ts": "5204d4ba941a1ad454900a6fbb3095c1784aaf12e5195e58606d957dead5547e",
+    "vscode-plugin/src/chat/qa-storage-inventory.ts": "0c653e7225be6b70af1ad6ca86545709250c0e398f0c7f245d6735d66d441eeb",
+    "vscode-plugin/src/chat/qa-transfer-destination.ts": "c6c412e610ebec3589d127ba13583644bad787247ec2b942b59dc163bdea418e",
+    "vscode-plugin/src/chat/qa-transfer-ledger.ts": "dcaf5b91ae684a13549edcff9f484ab07e0ad1a9bc5abd04f9942fed08830895",
+    "vscode-plugin/src/chat/qa-transfer-preparation.ts": "d898748283ef5b2f0cf7caf29d28994c3cbab02452fe597421004a846c3c0ff0",
+    "vscode-plugin/src/chat/qa-transfer-retention.ts": "750034316fef694cd54da9721fe913ef209267f6cbfc139837db0cabe11d315d",
+    "vscode-plugin/src/chat/qa-widget-client.ts": "6b5a6636954c684a99e394fcc9e0f337023199f55b3227ebc7ebc96f1d39de4e",
+    "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+    "vscode-plugin/src/chat/qa-widget-protocol.ts": "c1538a3b51ec5303c92a3c6540d2091ba95e6ad04478fff942b3a533315b2514",
+    "vscode-plugin/src/chat/qa-widget-renderer.ts": "c717b2608a54cace7651945667a4249739882f391b630b15b0c45abc8ae65ca3",
+    "vscode-plugin/src/chat/render-registry.ts": "cc2a50dd091a8b2b040ef2274591aca0ebb95d6994208c2b52fea51c37e2f30c",
+    "vscode-plugin/src/chat/review-column.ts": "528dce97f5f5f114eea69d6f758bfb28e6963723f273713af31d542fdb86acee",
+    "vscode-plugin/src/chat/review-presenter.ts": "4a19d65abb9c5c133e877318591057f5d0a1f93bd296aa344e332424b6a5d82a",
+    "vscode-plugin/src/chat/row-expand.ts": "16fbc79cdc51f0fd914ae19bab7e1e2aa57099f11110e58a1079916453f87ddf",
+    "vscode-plugin/src/chat/save-gate.ts": "109881fa2faa490b1698db756f9d616541477d7a3c441e18d6e917c46e155a9a",
+    "vscode-plugin/src/chat/scratch-chat-target.ts": "b74258ce9c6b1109b39cdf151757f04f60f7aa01435016f4c46a00703579bb85",
+    "vscode-plugin/src/chat/scratch-host.ts": "87eeb5ca1a71f85e4450d300285a96f06a3d14dfc7f8847e1b4a10335071826c",
+    "vscode-plugin/src/chat/scratch-identity.ts": "ca13d7ca59d5280bce209b6b8c928e632e7687634b6166a0d34cde3883755330",
+    "vscode-plugin/src/chat/scratch-list-client.ts": "6e2b18c9d79dd705b28277658b2bec5d2ed16ed025bcc15d45c7bc5a086746e5",
+    "vscode-plugin/src/chat/scratch-store.ts": "8a4a16dd2f7b0bef573d051d503390c1ee583b012ff7bc5a7f6dfce0e9ca1475",
+    "vscode-plugin/src/chat/segmented-log.ts": "d44ede226af497074e33ff5de97afaab257140361afe13ee7f9dce2753475f71",
+    "vscode-plugin/src/chat/session-checkpoint.ts": "5b3f8bee0d08196720c87f4f4c8797c303a050b0bd7645d2fe221c8e25a94b4d",
+    "vscode-plugin/src/chat/session-file-lock.ts": "79d1cf2d0232a242dba1989f7f4a793f6716a5a7509768f8f41d90e001c34b4e",
+    "vscode-plugin/src/chat/session-file-store.ts": "2af8a951dbabaff2b5d9c84c30da82fe039c66d0b60d276d09c9c384048856d8",
+    "vscode-plugin/src/chat/session-index.ts": "6b8bdbc8874b699775b512649e4a29c32f25d0f1b777e6d953cf67e0d6443d23",
+    "vscode-plugin/src/chat/session-lock.ts": "d3647ed66711580bbc7f2ebed675b3e999830036d04a1ab6ed5346c4122bb7e0",
+    "vscode-plugin/src/chat/session-merge.ts": "abf66e850d0f0128521b9a1fa0d03f6d82b37fae02cc8d2c8605c8760e049f16",
+    "vscode-plugin/src/chat/session-output.ts": "536c4fb30d16ccc91a184bb8adc50b74410cc249cb6355cba68c6e914a19298a",
+    "vscode-plugin/src/chat/session-row-backup.ts": "bc79482586a40f14ba8f742e1621447761b43117e3697163bc7968020b4d8b23",
+    "vscode-plugin/src/chat/session-row-reader.ts": "d2155d251db0a67a18bf9494072342ef2aed609132a739168d5a69f4360d6cd4",
+    "vscode-plugin/src/chat/session-store.ts": "854240e93f6609a9ec5f3d0390ae06fe49905cb4f40d28aea8f2c9e620995258",
+    "vscode-plugin/src/chat/session-title.ts": "9d95075ed456fcbb1d59101bdb7bff909c44c63b7cb9d2580ed99dda706b9878",
+    "vscode-plugin/src/chat/stream-events.ts": "b221c2e989df632e4879754a45d53850e456bda08e52e3c08c10b4b7cb4a418f",
+    "vscode-plugin/src/chat/transcript-pager.ts": "403bef1938a78b4908a587c0834a3c4de355b980a57e8e64c634167df16a7a2b",
+    "vscode-plugin/src/chat/transcript-segments.ts": "1674c5047b07f10cf916d2125d8361faa8a8d3e1078472c9843c59ed84adff4b",
+    "vscode-plugin/src/chat/transcript-window.ts": "727a0ffba5886c8f9e9fecf522a81bad4ce791b15afc20182ba9bb31c1f9c8ec",
+    "vscode-plugin/src/chat/turn-lifecycle.ts": "e04206f6010162e01e567426f94ba6db5df767a464f2a786ba1825a83f44d175",
+    "vscode-plugin/src/chat/webview-channel.ts": "a4f63d6069106b31cb90a8eca06189c247b0762a7a15c364323ced715effcef1",
+    "vscode-plugin/src/chat/webview-hljs.ts": "7cb1a6d8a1842ff1b5e0cc696827b52551e3f383f749d0fc5ae0b95b1cb956f6",
+    "vscode-plugin/src/chat/webview-marked.ts": "2528f7a7e6a6172669c8cb841f382a35b2ce4010f1c98f09141b3fe0ecd16195"
+  },
+  "globalConfigBefore": {
+    ".codex/config.toml": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    ".claude.json": "84c684d023262c46d4f27d95914e1b8fdb84260839a17e9a0ff71532f0479acb",
+    ".claude/settings.json": "7f34fccda3a86a0506e68487d40fe4a5bb60fe337e9e52436c0d5435314326e6",
+    ".vibe/config.toml": "b4c48289e26fd5886313143ed2bccb2da2cb3af558a20df80c1c82998dc7d913"
+  },
+  "claudeRuntimeProfileBefore": "56db1c44190a9abf13b38b30161ff44ac73a16e43a03549e62110cd5b22828f1",
+  "rollout": {
+    "trialHash": "1a6b74aba12459a90d45855eb11436bc83c433aa0d1e2f283cefbcb9904600d9",
+    "payloadHash": "550b1e990c284695d28fa6d06890e15eca5b0804339ceb684fc39802f60a6697",
+    "sourceHash": "55a3bb8196ef9c561c448653b12a79591521ac7b502e73c39deeca532fdff9b6",
+    "selected": {
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "tuples": [
+      {
+        "provider": "codex",
+        "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+        "version": "codex-cli 0.174.0",
+        "artifactHashes": {
+          "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+          "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+          "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+        },
+        "runConfig": {
+          "model": "gpt-6.1-sol",
+          "effort": "high"
+        },
+        "permissionMode": "auto"
+      },
+      {
+        "provider": "codex",
+        "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+        "version": "codex-cli 0.174.0",
+        "artifactHashes": {
+          "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+          "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+          "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+        },
+        "runConfig": {
+          "model": "gpt-6.1-sol",
+          "effort": "high"
+        },
+        "permissionMode": "manual"
+      }
+    ],
+    "fixtureGeneration": "9e7f1af9-d141-4238-b817-1e22c278e088",
+    "harnessNode": "22.22.1",
+    "installedCode": "1.151.1",
+    "installedCodeBinarySha256": "1211cf04b2b83bd76856e971817272d6a2da79458b8eb6702261762e656b2bae",
+    "codeRuntimeQualification": "pending-installed-Code-task",
+    "humanApprovalClaim": false
+  },
+  "binary": {
+    "path": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+    "sha256": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+    "version": "codex-cli 0.174.0",
+    "artifacts": [
+      {
+        "name": "launcher",
+        "path": "/home/subho/.nvm/versions/node/v24.21.0/bin/codex",
+        "kind": "file",
+        "sha256": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b"
+      },
+      {
+        "name": "executable",
+        "path": "/home/subho/.nvm/versions/node/v24.21.0/bin/node",
+        "kind": "file",
+        "sha256": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c"
+      },
+      {
+        "name": "interpreted-package",
+        "path": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex",
+        "kind": "tree",
+        "sha256": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+      }
+    ],
+    "runtimePackageHash": "cd7011b4e50ca0d041b013862c96633cbe210b80cbe0595b200c1cb9c3bfec47",
+    "basis": "complete-native-runtime-closure"
+  },
+  "importedHeldBefore": {
+    "imported": true,
+    "allowed": false,
+    "reason": "held"
+  },
+  "modelCatalogHashes": [
+    "21baee76494648fc951144aa8a559fe5016830c426fbed3a5c5848055e0b93a7",
+    "21baee76494648fc951144aa8a559fe5016830c426fbed3a5c5848055e0b93a7"
+  ],
+  "confirmedOwnedStops": [
+    {
+      "recoveryId": "7f25a5d7-094e-4fcb-b41a-ec92d65625aa",
+      "at": 1797879236040,
+      "ordinals": [
+        2
+      ],
+      "controlEpoch": "b727d807-2ec6-4ee0-b21e-32d20b6dfcf0",
+      "processProofHash": "ffdfd92cf6bc5c8bd2b77028d7360d241272a37cfb3bac69e8205a42caa1b6ed",
+      "processes": [
+        {
+          "ordinal": 2,
+          "receipt": {
+            "pid": 3907,
+            "startedAt": 13609542,
+            "group": true,
+            "cursor": {
+              "sessionId": "mxxmv90k-97xoh5",
+              "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+              "generation": 1,
+              "offset": 1842
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "nativeReceipts": [
+    {
+      "nativeSessionId": "01a299f3-d17d-7bf2-87d5-9739f795c112",
+      "nativeFileHash": "ec889a26335e820f5f85e85909fdfe6060667ff41d0bf3816652411a3c535486",
+      "models": [
+        "gpt-6.1-sol"
+      ],
+      "policyHashes": [
+        "0c3e1e224b367575b1639f2bddd0298dc1afdb05f3de07f0360630890147fad9"
+      ],
+      "policyTypes": [
+        "danger-full-access"
+      ],
+      "canonicalInputHash": "d4fd5737d017e0b9d5f60908e1c03b06946a7c9d54d4f6bb6de10dded9be609c",
+      "matches": [],
+      "queued": [],
+      "terminalHash": "0fbf8c2862ff32d9a73298989fc921bee7a2141d1749c4376f3b5d0d98422dc9"
+    },
+    {
+      "nativeSessionId": "01a299f3-d17d-7bf2-87d5-9739f795c112",
+      "nativeFileHash": "ec889a26335e820f5f85e85909fdfe6060667ff41d0bf3816652411a3c535486",
+      "models": [
+        "gpt-6.1-sol"
+      ],
+      "policyHashes": [
+        "0c3e1e224b367575b1639f2bddd0298dc1afdb05f3de07f0360630890147fad9"
+      ],
+      "policyTypes": [
+        "danger-full-access"
+      ],
+      "canonicalInputHash": "d4fd5737d017e0b9d5f60908e1c03b06946a7c9d54d4f6bb6de10dded9be609c",
+      "matches": [],
+      "queued": [],
+      "terminalHash": "0fbf8c2862ff32d9a73298989fc921bee7a2141d1749c4376f3b5d0d98422dc9"
+    },
+    {
+      "nativeSessionId": "01a299f4-09b2-75b2-a807-cae9503f8518",
+      "nativeFileHash": "2091d7e090ea9f7825e689acaf41e40ccb7004c0989ce37d3bc197db668c4109",
+      "models": [
+        "gpt-6.1-sol"
+      ],
+      "policyHashes": [
+        "0c3e1e224b367575b1639f2bddd0298dc1afdb05f3de07f0360630890147fad9",
+        "0c3e1e224b367575b1639f2bddd0298dc1afdb05f3de07f0360630890147fad9",
+        "0c3e1e224b367575b1639f2bddd0298dc1afdb05f3de07f0360630890147fad9"
+      ],
+      "policyTypes": [
+        "danger-full-access"
+      ],
+      "canonicalInputHash": "d4fd5737d017e0b9d5f60908e1c03b06946a7c9d54d4f6bb6de10dded9be609c",
+      "matches": [
+        2
+      ],
+      "queued": [
+        3
+      ],
+      "markerHash": "ec075fc20ddc7ddf4e92a846e05d1bf99f8f8832d259e5a4569f30f2c8f98a00",
+      "terminalHash": "0fbf8c2862ff32d9a73298989fc921bee7a2141d1749c4376f3b5d0d98422dc9"
+    }
+  ],
+  "failures": [
+    {
+      "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+      "failureClass": "provider-failed",
+      "errorHash": "3bf960b5733debbf7f3fafdb1b1a7e854b7db6674b447ba338a81ed35b7c172d",
+      "at": 1797879236127
+    },
+    {
+      "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+      "failureClass": "provider-failed",
+      "errorHash": "9ec38f926873183290ead990ace34e18f72b831777b3119e7c87fc4411d5445e",
+      "at": 1797879236128
+    },
+    {
+      "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+      "failureClass": "provider-failed",
+      "errorHash": "9ec38f926873183290ead990ace34e18f72b831777b3119e7c87fc4411d5445e",
+      "at": 1797879236164
+    }
+  ],
+  "matrixAssertions": {
+    "action": "restart-session",
+    "ownedStop": true,
+    "liveReattach": true,
+    "explicitRecovery": true,
+    "immutableTerminalHash": "0fbf8c2862ff32d9a73298989fc921bee7a2141d1749c4376f3b5d0d98422dc9",
+    "priorExternalAcceptances": 0,
+    "remoteExactlyOnceClaim": false
+  },
+  "queueSettledBeforeDispose": true,
+  "runtimeAndPayloadUnchanged": true,
+  "importedHeldAfter": {
+    "imported": true,
+    "allowed": false,
+    "reason": "held"
+  },
+  "finalProcesses": [
+    {
+      "receipt": {
+        "pid": 3494,
+        "startedAt": 13608262,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "99820337-a854-4d94-a50e-9f6a0f75671e",
+          "generation": 1,
+          "offset": 179
+        }
+      },
+      "state": "departed"
+    },
+    {
+      "receipt": {
+        "pid": 3907,
+        "startedAt": 13609542,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "qa-outcome-1e644057-1677-401f-99d0-21659503996c",
+          "generation": 1,
+          "offset": 1842
+        }
+      },
+      "state": "departed"
+    },
+    {
+      "receipt": {
+        "pid": 4245,
+        "startedAt": 13609701,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "qa-context-c75583fb-266e-4bf0-ac54-a7ff77c4f175",
+          "generation": 1,
+          "offset": 2158
+        }
+      },
+      "state": "departed"
+    },
+    {
+      "receipt": {
+        "pid": 4650,
+        "startedAt": 13610524,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "qa-outcome-ae296d1c-a80c-43e9-902d-9af575dd5d3a",
+          "generation": 1,
+          "offset": 2736
+        }
+      },
+      "state": "departed"
+    },
+    {
+      "receipt": {
+        "pid": 5141,
+        "startedAt": 13611428,
+        "group": true,
+        "cursor": {
+          "sessionId": "mxxmv90k-97xoh5",
+          "turnId": "8a8568cf-5f8c-4d32-892c-fe1745ed9924",
+          "generation": 1,
+          "offset": 3357
+        }
+      },
+      "state": "departed"
+    }
+  ],
+  "outputHashes": {
+    "mxxmv90k-97xoh5.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mxxmv90k-97xoh5.ndjson": "3002b8dd8dddb8aa9541b7a553dc738cdce60b7badeac2b5746a003039cb707d",
+    "mxxmv90k-97xoh5.pin.1.host-8": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "storageHashes": {
+    "mxxmv90k-97xoh5.head.json": "a60e15179a96235182a1febe42ac3cfcb501725c6aa5b1a4032962ca0f094403",
+    "mxxmv90k-97xoh5.rows.ndjson": "d4cf63a67d78362ce8909143890253aff5acfb5f5c9870cf6c8458d34a5c40f3",
+    "s.head.json": "f9fd330be5b29a6bdff58ec2dad88f50e3f1d9e1b9d8292e8ff191e90ff18000",
+    "s.rows.ndjson": "264ff50d4706ebe3b85b2734a29428ca14146d1c46d9bf3c7fb1607c70f7e557"
+  },
+  "queueHash": "e4e2208c5c6154a0951d663da3cd04a986aba406b4565b8ddaead60128f9f529",
+  "sourcesAfter": {
+    "src/shared/access.ts": "7780385b64a768a5eb48bbc9888c6bff60281a3909248e74bcfcbb987de70959",
+    "src/shared/agent-registry.ts": "7ab045dc9021cd4624aa8d8fbbf77705be8e4ee96d6d1e72e3d9b83e507e5102",
+    "src/shared/agent-steps.ts": "f0a7b3db19a8c0364875d90fd295a246dc73bf104a00224e8b2284639cf6f43e",
+    "src/shared/analyze-types.ts": "625186ca3fe6d52e03919b81edcddcbeffff10e38f2ccee75f2ad4da9347938b",
+    "src/shared/approval-stream.ts": "3cde72d91337cc8b59a926a78d6851a47d517a51e95959ce0e102005fca9c3a5",
+    "src/shared/artifacts.ts": "f9373a69c0e1fbe940fbcb74efa5addf0c9a4a22732c24c4f402d40cc0929863",
+    "src/shared/brainstorm-classes.ts": "6722a5bf513a49ed65ffb008266042c6e6a012d8bd17f324dcd1e169530c2dc3",
+    "src/shared/chat-qa-recovery.ts": "a0a2a415ada000035676d2f37a2d08b0fbebbd6373ecf7692155b4f2a1a39f8e",
+    "src/shared/chat-qa-schema.ts": "c575f4e199b1caaf9b706053daa04964213354fc9482fd17d05a661d0adc0b5e",
+    "src/shared/chat-qa-state.ts": "8f4e7f68483ee0a64fabddc28cb6844c58ba4880f14a6d1c4421d55231ec7579",
+    "src/shared/chat-qa-validation.ts": "f11f2d4dde5ebc3be4563e0f0d8b4a5032712d52da847428bc5852e2c88d03d9",
+    "src/shared/chat-qa.ts": "66c066b8048a03a61db6b05ee2c22909ff4e529357da2aba660c2d86b70c1cfa",
+    "src/shared/classify.ts": "8ff5d303f312342ff158645bd9ff8a18bb144c9379bfac38ba682fd2a02516d6",
+    "src/shared/common-approval.ts": "6375ec2b3e2d4da9dd75f0d5627e39ff7f204212a8861604e479739d13a35f7c",
+    "src/shared/connection-management-wire.ts": "21d770c2c25207ceb009955d05ebf72d9c22f79a3afd8f630b2ea718072f6ead",
+    "src/shared/connection-management.ts": "91420d8952759a0c5c4a1602b9b143979fa211e7b656192bade5bab749a01200",
+    "src/shared/connection-persistence.ts": "1c70e748b0e0b3beab9cb3080a7fb597aa16ad0f015d99b46b74285512b4c750",
+    "src/shared/connection-provider-denial.ts": "3a5b585f245ccec585312fcdd275737239a2d72f92f17a83e1047c3e579b8316",
+    "src/shared/connection-provider.ts": "b6ea16547ce84c5208ec7dba9c73d1f1ba744e91f398ea50362abb0a641e7857",
+    "src/shared/connection-removal.ts": "e8597a68c8bbd87253dc646340c7adf6b43730a92041779641ebc792d486378e",
+    "src/shared/cross-agent.ts": "1f69d31bec5b15ebc88d5cd481c4efbb4bf4aa3d781ba9935b6405fcba16275e",
+    "src/shared/daemon-bundle-release-floor.ts": "da2a0ec89aa8e8280cae67757c8862eb04f1ba3facd7947e1e404dea7549540c",
+    "src/shared/daemon-process-client.ts": "c4b3bf9f2395f954d0cfc2f5b9113166fb805c1a822fbab52eaa0ba767f88d24",
+    "src/shared/daemon-process.ts": "ed2092d64169f413edd1c93fbf2e852ab1c6813e5deb5ac9285ed2aac7be78a2",
+    "src/shared/daemon-run-files.ts": "2f9ee21d877697ac1159c8efe5de66b729cc1d6b56523ac7179589a169455085",
+    "src/shared/daemon-supervisor-protocol.ts": "d8e8f7d6a58f9121cf8f22053597d306d57e1b58b90ad2fad9b58780fa519e99",
+    "src/shared/darwin-lifecycle.ts": "df6cbdb345696db2fcefa2e627af1d02f955b93929f32bd4074c853737fcdd64",
+    "src/shared/db-driver.ts": "c59b8aab25e0a74993f79d3f1b5facdd6cc17b3c039dc0697ce726ff68d7aba6",
+    "src/shared/doc-relations-status.ts": "264d0a7e9be21f86d65c52ae6c1111a5e78b5ef6dde4fc9f09486c3270634149",
+    "src/shared/installation-mutation-gate.ts": "2f2b40c72017c021b9bdf3dba38532083904893e536bc66a211701d34e1bf282",
+    "src/shared/intent-classes.ts": "7da75eceed2f86b058e15c7b55c2c5b6485a5b6d953bb226491ff38bcf3569e2",
+    "src/shared/ipc-client.ts": "c646c7dee0ce5d569513920d5536bbc278dabcbed2b0d79e24d0736a54c5a7f2",
+    "src/shared/ipc-error.ts": "54a7e650775a4105128fb286542eb634a59dd254aab443ca9ce6e34dcda27c95",
+    "src/shared/json-fences.ts": "ad422a5636e8f9d38afc4cdc4a5685d76ccb73885f069d2b8c260482374ebdb0",
+    "src/shared/keystore.ts": "06062733b76ea52dedd95bf2d71376ee385b3ed8cfd157276ac0283285c876de",
+    "src/shared/logger.ts": "4d37ca182c80dbec718286e3eb32c500997697df566d9fff1936a854ca8ce5e5",
+    "src/shared/managed-daemon-installation.ts": "c00d698caf45ebeafb0d7024d9a4f4253f1814437ca62b1d30bad47372dd86c8",
+    "src/shared/managed-release-trust.ts": "97233be6a6b6e093651491009a10a0089a50ed08f42e70be118364d104fb13bc",
+    "src/shared/managed-source-release.ts": "3fe588333c6dcaa4bf9fa9c05e54855caf472195c97c2f827bdcbc77edff0d34",
+    "src/shared/managed-temp-apfs.ts": "ae5bf9ba964073ec0cadae5683b0ea6ddd7bba2c6df5f7647db535bfe0041143",
+    "src/shared/managed-temp-authority.ts": "b7b07894e19a1e9466ab5490cc3d2374c82bece496c44cf9535620e040f8d202",
+    "src/shared/managed-temp-ext4.ts": "ebf7aa967c67fe5889b126f8990b7f59493f7d6bda9c74c15ae4ad7070275647",
+    "src/shared/managed-temp-ipc.ts": "6358a88e4bfed2ebbc5a1038b7ee746b24f110e1c81f66b4ff819ead8e75587a",
+    "src/shared/managed-temp-launch.ts": "ea6d401825e7319300ad3504da9e72c7b9ed61bddeb4b4f19eadac252d9192bb",
+    "src/shared/managed-temp-native.ts": "62ab7a19eb06863a2af042db9df1ff496b9920aed004567fd30b7a10b19c5621",
+    "src/shared/managed-temp-ownership.ts": "28e0c7f58ded3e990157c3a2c3a7c530302d396435518687afd2b46f9b3eb4b3",
+    "src/shared/model-recommender.ts": "230e90a6819496ba10ab60d928649f398d1b1266b4dec4693c42524eaf928ad1",
+    "src/shared/owned-node-runtime.ts": "376e8afeee6ffb5b200d49635c917671785e57ab7176a752d32f24b416cdaa58",
+    "src/shared/paths.ts": "7b22ecc3b2d6ee767840f75f9f2424e033aa641d2d934e534f74f2d108f55776",
+    "src/shared/prisma-schema.ts": "eed2544700a888968c1730bacbe099aa17bf94cd97da2be68f202bd530095982",
+    "src/shared/process-disposal.ts": "cfcc4e84f5c3d81aef03cfdc6b76e2dc3b42e78b0be42412e85247f3db02c0ec",
+    "src/shared/process-group.ts": "93fd95ffabcb3add94f485673c89a6cc6709b21788faab2b0434c8e57f6c11c8",
+    "src/shared/qa-release-approval.ts": "02f9bd3d9e46d1b0a429d3fdc47560e0fb5666e456075317d519e63402c56504",
+    "src/shared/repo-namespaces.ts": "441e4c57575cb3d0637fc071b75e822d2002e1a8ff99659533832f65ab3b847f",
+    "src/shared/resolve-repo-core.ts": "776efd602ed88f33e196242867f4c3045bf8e99a84c40161108bc015f8e6b162",
+    "src/shared/response-validation.ts": "3e15897f3a04c7b52873448eb1e0ac3589f51ca18f5c148c1d884ba3f093b48e",
+    "src/shared/review-stream.ts": "1bf4ab16db85c46f621c980dd936e448c238d169d94732aa772a7ed45cc3f566",
+    "src/shared/scope-classes.ts": "acec53dd1037ab9ddd519023f75ef53c932bb0fead846d6d39db720cd501958c",
+    "src/shared/scratchpad-files.ts": "f98dce0a23cb3d7ba3ba1e0dda539b7dd9d06b400ee5944d1ac31c72ef22c065",
+    "src/shared/scratchpad-identity.ts": "ad97e8e25c2f41860a774c0b73383f87663b209c78e889bafbf1554bb8e8b41e",
+    "src/shared/scratchpad-list.ts": "b8f3437d484d0f3c1cdaeaadf2082482f2eb477d0e0a587f6d7aed48e00c4371",
+    "src/shared/slash-commands.ts": "50705691d7d97c3871c634ac13ad3c8e7a56411e40985be6d213cb5d0ba1bcc0",
+    "src/shared/source-actor-client.ts": "594a3f43de1006b27184acc04b387f0893000fe906dc595607d10d49bee1c990",
+    "src/shared/source-installation.ts": "7c49a14fd65dc756a5fa9e1429a598a4ed80968760dc07f429ceb0f12b6456f1",
+    "src/shared/source-release-compatibility.ts": "2d3a3a724c7661b885d859c7be9ba2c2655690f757712859943de6c4fb4e9e69",
+    "src/shared/source-release-target.ts": "a962e957bae51377d5a6b7cef235d6be4a91a3ffa5f65328ea3df9ca6b9185e7",
+    "src/shared/source-routing.ts": "89105e955b3467695450e5d7939783c924feae4d70ee675b5544aa21559bcc0b",
+    "src/shared/source-update-outcomes.ts": "4fe3377c6fd90d8f7636bd00952287aa01a1ab1513447a0e100c93a99f419165",
+    "src/shared/step-context.ts": "7fa000a61ac47f1cec7e4973d66aea3fa32136c34eac65a70ddf81195a71afca",
+    "src/shared/structured-input.ts": "3840bd12f581ab53350e17c1598b0f70f4efa8078b6e74db66a25a75af2d8834",
+    "src/shared/system-info.ts": "3c27334e2d736cee30335cb41092e77e58bc9d42f3274e11289c7b3bcdbd8ab9",
+    "src/shared/task-progress.ts": "031783f90998b0691968c187df44792319de7087a0da9bd2c75bdfa3eaf54e57",
+    "src/shared/todos.ts": "8417e774c2fc200a459e8075cec1baaf100443a272798e26213cf875312696f2",
+    "src/shared/types.ts": "6fc3825cce6435adabe86b6f5289e811ee29b2b586ee3c1551b9f4e77faef21f",
+    "src/shared/understanding.ts": "9887f8eafe5a0a80bbd54e5532803ba2887af169a6ad823db93c0a5f23dc34be",
+    "src/shared/update-source.ts": "457ce7c6b02f4c818b799b30bc8af43facfcf98c5d5b3b7cf321ac78f530dd34",
+    "src/shared/utf8-stream.ts": "163384738deadb2674f6487dedbfb6315a83c952a779d98b0f770baf75c8a6bc",
+    "src/shared/vibe-adapter.ts": "7c3ce5f3f60c790cd85e3343a1a30e7212093272eb2b16cffee378bbc4d86df0",
+    "src/shared/vibe-config-access.ts": "5cc3417c7d0a2e6130aa6210ab4a6bb071aafe34aae48c6a509c3c14645b344e",
+    "src/shared/wsl-bootstrap-assets.ts": "37730d982c3253260ab4570af62d8502c95102527c36a345080749e95bc0b474",
+    "src/shared/wsl-bootstrap-floors.ts": "de62a150121b3e65a01bb1b2bc9c71357f65f253a061e670ee2fed9446743c27",
+    "src/shared/wsl-bootstrap-policy.ts": "0c7a2b04623cca9bfda6eff81f0255ab91caa067a9f97bdc27d8362eeb886a70",
+    "src/shared/wsl-bootstrap-protocol.ts": "c692ea5cc8ec42eb43613f279587cb64859ef648406c2cb47d70e1cf6f7fa702",
+    "src/shared/wsl-codec.ts": "192947c532ad6f6e68e3c54df821e31ac26d28f498bef98587ca076731ed2bef",
+    "src/shared/wsl-enrollment-coordinator.ts": "c67a021b9375eec1ba7ffaf372fbda4441c21f579c1523c0784ce78600ee0c7f",
+    "src/shared/wsl-enrollment-files.ts": "98cbfc921bc561d91ed9dd35cf062759c1bcf923c5ffab3427e3552fad107391",
+    "src/shared/wsl-enrollment.ts": "755903d39eb160ab5f2da1ee3b53987366049c27737df6a4b9680a80adb0a957",
+    "src/shared/wsl-entry-admission.ts": "b97fc9c3544b826c98b85208ea00cef44acb3e7f6bd8c4ea04f9e2f4b4439c1d",
+    "src/shared/wsl-entry-context.ts": "b449df97f4b57aad16e4481f7fed2e37530be479d248c45463e4f0d013dfaa51",
+    "src/shared/wsl-environment.ts": "331829533c0b0e9e902ecda03dedf4ae9fa3f5e636bea1ea6edc2e05717c51db",
+    "src/shared/wsl-evidence.ts": "8a64f74ca769337a660e88cfae668f0c1578c5c6cf5d029e09d59e23c57e11f6",
+    "src/shared/wsl-floor-store.ts": "e912cf7ab06e99245783cec9c66a016b665c2d8b9a197659049d6fd4079893a8",
+    "src/shared/wsl-host-observation.ts": "55787b97eb5369270b37755a32eba49f3ad913153b970bc41088aa0ad6241e32",
+    "src/shared/wsl-host-profiles.ts": "0aa5ee1c796975bb580763b3632e02c103e5c5d13597971a3e952217f7824a99",
+    "src/shared/wsl-runtime-admission.ts": "d1df14546a2778d2846b29beedfa1f18682958641bff76332eaf877a50a95930",
+    "vscode-plugin/src/chat/__tests__/qa-claude-native-qualification.test.ts": "506b8b083af1885bcb211de7ec5f181965db5f8d0c2fdd51b923194da14d8e44",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-permission.test.ts": "dc2a46482472dc525084f4fef674e4295713389e516127089c6aa5de7d6ffbd9",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-qualification.test.ts": "929b45f1ca64ae20d174540fc8029586093d0611406ef51e939ebf373914157a",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-receipt.test.ts": "b9c10529ac29c8c9ad90d7f222a368908ae59751c83d7c3f81e040746781bb9a",
+    "vscode-plugin/src/chat/__tests__/qa-codex-native-receipt.ts": "57b9da9790cb77090524f05c5351ebc972c630e5e8ad623277afb14edd208ffb",
+    "vscode-plugin/src/chat/__tests__/qa-migrated-queue-fixture.ts": "e096865fd4f5f55851d0be2ee760a736b3e6738bc976c8e4a8fe598ad47278be",
+    "vscode-plugin/src/chat/__tests__/qa-native-namespace-owner.py": "4cc6a5bd74dbff9afa2e2e3eba7fa836420773b0c6cb1f86f6a46465560a74c6",
+    "vscode-plugin/src/chat/__tests__/qa-native-provider-matrix.ts": "e2c561a70c4d33888736b4c1978649b86b03ff009f85ac93f1e6f0e9c8dbcbda",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-child.mjs": "85e2cd4f5e818ea239d5cd130021a2b0e25ecccda828ae2e35042e011f367d95",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts": "c7da0bd2f553996c9413ced53012dbb915da84244f7d4dcae2a0c66248dfcfd2",
+    "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.ts": "d377b442bbf1000531a059cf4645fbc41a36b70d4b5c5434ee9fcb51405b8ece",
+    "vscode-plugin/src/chat/__tests__/qa-native-temp.ts": "125bd19e711573c0dd8f7bd59e6c0b9a5ccbab0fa313cca2321f59bad6b366f1",
+    "vscode-plugin/src/chat/__tests__/qa-queue-fixture.ts": "965761217344c462889b4b036b439705b94871ffd9c85eb144bd8db7db412ed6",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-claude-native.test.ts": "19eda4a9aa941362a831d4441e0ecef38250a98a3cdd88e4d0ad29290d96e4cd",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-codex-native.test.ts": "9ed4e09f6f826158ca81eb19e3558cb0d7406874166e04a2e8bacdc4182c8917",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-native-input.ts": "4c75b165bd72f96c4334691f2ec0a12bbc6fece079aa2e95e93bb08188bdeea3",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-native-matrix.ts": "3722b0cb0d95e1af929c683e5f36463218ca9e8804f42c262065d075080ff299",
+    "vscode-plugin/src/chat/__tests__/qa-rollout-vibe-native.test.ts": "eee23a42e72635af5f845fdf26bc109b23e9fbb8dd95855fb8ff2f8c60c06102",
+    "vscode-plugin/src/chat/__tests__/qa-runtime-layout.test.ts": "e53e125c6ed02ae783572535828e52ddd8e1a2b252cf4812fe03b615c92cd29d",
+    "vscode-plugin/src/chat/__tests__/qa-vibe-native-probe.test.ts": "a6b37de26bd2b5ff8d8c5d988594509381570af0b5a685c6898576253889c5aa",
+    "vscode-plugin/src/chat/__tests__/qa-vibe-native-qualification.test.ts": "05bd9c4465cbb346bdbb4d95f9b2afec1912dbaa278f3840c0735d065c008de6",
+    "vscode-plugin/src/chat/approval-queue.ts": "b01365829ec2c2c1899815c7871351e8491b00698682706af47e525c7944ae8a",
+    "vscode-plugin/src/chat/approval-subscribe.ts": "94c88f75cc0c74ee94f3c32c76c8b08b15d92047bebfb5753753acb7c0a60f3e",
+    "vscode-plugin/src/chat/async-util.ts": "6ee949de5ffe9a8c08ad28003a399b73645fe76f8c0d02e87e99f38e8fc8520c",
+    "vscode-plugin/src/chat/attachment-store.ts": "e7793789487b84ac50398353d98028555d1cfded0d92bdf67e7d234b70aaa119",
+    "vscode-plugin/src/chat/chat-failure.ts": "6b985d766b5a81958f3906f1c00be98353ba024de8eabbe63732c7eb3bcad889",
+    "vscode-plugin/src/chat/chat-lock.ts": "616dbe120d2ec02e059b36e61a028fee6c180d312d0f6bc6090509e08d5c4be8",
+    "vscode-plugin/src/chat/chat-outbox.ts": "9c3303d1896e621581c3d02c6287353b4fd8cf1c0104aaba19cd5d52f021bb91",
+    "vscode-plugin/src/chat/chat-panel.ts": "54d5095c9365520ca3540ed514a74b9d128ecb014e4d13b2e7db1d87480f9a24",
+    "vscode-plugin/src/chat/chat-queue-identity.ts": "d5b6b2e8d5be927a4c62ac35b5983037043f4b31aae44abe60a1d292cf7cbfdc",
+    "vscode-plugin/src/chat/chat-queue-setup.ts": "e5078031169157c4dd43399b36475b73b5da9f679c7075a52b6419517d48d875",
+    "vscode-plugin/src/chat/chat-queue-store.ts": "c1b8b541ae26c112f56a724b91c87ca6dd5d4bafadb40afb7f4eff8ee0aec8ae",
+    "vscode-plugin/src/chat/chat-queue-worker.ts": "023e3d1544e399d42ce363cc5fa3bb059f79ff70cf34852cad63783f3348f457",
+    "vscode-plugin/src/chat/cli-adapter.ts": "46a487049f86b8f1642976e605e259ceb5879a81eb482ab523a3801e0b9ba596",
+    "vscode-plugin/src/chat/companion-reader.ts": "1488e5421f23d58e821df6879266110559a3298e97bcacc195e2a25138ee7662",
+    "vscode-plugin/src/chat/design-tokens.ts": "c9980c501a525e9392f0c56452e4d2a257fffe2ea55d27029cedaf6e5df3f16d",
+    "vscode-plugin/src/chat/diff-highlight.ts": "0d7facdc6bfb8db1a773971cb3283f0c5fb95f17d4e761bbd0e49f59940f22b5",
+    "vscode-plugin/src/chat/diff-sections.ts": "03ba94b5eb95a880f9d29bde56eebe299a94e18d01296866b7e09218e6401227",
+    "vscode-plugin/src/chat/docs-review-client.ts": "6c6196281a8548a060a9d05f667409cff7db52984df4c9e1095d008f1998c528",
+    "vscode-plugin/src/chat/docs-review-comments.ts": "1c91ffa423fbb8cadf6e7d0f6e878fd85ec0325fcb96b73546c8cb0ac4152e5d",
+    "vscode-plugin/src/chat/docs-review-list.ts": "7ec7148f942d16ed8ceb0bd862ff5de49fde7e1dfdca1213bee8dc484b358048",
+    "vscode-plugin/src/chat/docs-review-panel.ts": "19a1930a18635584728bdf346492a20083417e2720b9f6f73f88c06bfc157f97",
+    "vscode-plugin/src/chat/docs-sections.ts": "6eeea93a6872e566b61e6dd0a44680a73a786a1f80cfc3063fa32d98654adaf0",
+    "vscode-plugin/src/chat/edit-governor.ts": "0fc2c64be45141f3b26bdbaeb4f82f2e60404c66994da2b676a37d5f9fd3ad24",
+    "vscode-plugin/src/chat/git-baseline.ts": "c8b98bf0c23e63edb33322037895d4a50f8bdf562b6fab0218d00131f4b1f502",
+    "vscode-plugin/src/chat/group-lock.ts": "16682838c7c9eead3ec1aa785f053f44aa4a8bb53427739d9bfdc19c2df066cc",
+    "vscode-plugin/src/chat/link-markup.ts": "f6c262cc704b49ab7ae09b1fdbabc66ecf6296baea7e8143cf806923120d69bb",
+    "vscode-plugin/src/chat/link-opener.ts": "dedaa1e465c6cc9e75a343941cca3a0183b806f18ee8918c2815b776da4c5bc2",
+    "vscode-plugin/src/chat/markdown-style.ts": "4af9ef508f7635011f4c537326e996c2dee1df5e0d645d118c360ca1e5271416",
+    "vscode-plugin/src/chat/markers.ts": "602e4cc6babdaf8666368bb900aff526596a7857b4e57665cead08d76060db6b",
+    "vscode-plugin/src/chat/ollama-routing.ts": "ff83d6bf0348c2d5649a06f77707600fa34ebeccd3fe3dc3f331b643c384da80",
+    "vscode-plugin/src/chat/project-local-store.ts": "4737e8f8f13a163f8fc797487a27cbb829dabb5893f596582eef2e7ddacf033b",
+    "vscode-plugin/src/chat/protocol-contract.ts": "b225992b74d0530cbbba4aff0b4f12cee1cd93325cf98c903294109240df2745",
+    "vscode-plugin/src/chat/protocol.ts": "7dfd1a2e3d3d89a65b28392bd329d5ccda5bc28f4bff0d7c0daa0b5c45f338dd",
+    "vscode-plugin/src/chat/provider-icons.ts": "db92aeab6a23495090cc29e144813dbbace01cc9b80d1f5199067c9809a21e29",
+    "vscode-plugin/src/chat/qa-attachment-alias-paths.ts": "d413b2de0ae1aa7c85c2da360e3ae018b1e5ca33a8b5478b5901899127896a8e",
+    "vscode-plugin/src/chat/qa-attachment-aliases.ts": "c99dd0c794538a687e2dd559a2ed420c7ccc6870f7b1e5918c91411f906ce074",
+    "vscode-plugin/src/chat/qa-authoring-readiness.ts": "886678732a2b7355cf0b649eae0ee520dd80dcb318ea08945e51893fd67c124b",
+    "vscode-plugin/src/chat/qa-candidate-domain.ts": "279ab5d2a32dce1526e04734c897051b6c575f46c3aff05849667b05acfc79a5",
+    "vscode-plugin/src/chat/qa-cutover-census.ts": "7ddcd9efcd174c568dc46b6722969f70349a757a4db96f54c68627f0cbb1f0ab",
+    "vscode-plugin/src/chat/qa-dispatch-coordinator.ts": "5b806ca84c51e551566aa99ea2f6c6aa8c29bcfb9b9645efe770ca0d5654ef72",
+    "vscode-plugin/src/chat/qa-dispatch-ledger.ts": "87502312465a83926d386520462cbef47bb7f7daa84c1efd1367cd1ef437a524",
+    "vscode-plugin/src/chat/qa-envelope-decoder.ts": "1f19aea11f06889a72a438c56aae4a71d34989625660a067bc0ad1efe7e26827",
+    "vscode-plugin/src/chat/qa-execution-scope.ts": "0e7a1913d106007c42b751d60af0be32626b053046fc99f859153e3a63db2816",
+    "vscode-plugin/src/chat/qa-generation-durable.ts": "52c7a2899ececa0212dc53d46aed954217ce11728952a11c0ab8923903bf2103",
+    "vscode-plugin/src/chat/qa-generation-ownership.ts": "62685084d409fbaeb3ad49a1a8b50accc21e960ab8739870474d837be5b659b9",
+    "vscode-plugin/src/chat/qa-generation-paths.ts": "214d2b435848870b5c27056ec70915803d9c962b3a64cf35a41df0d1bd70d609",
+    "vscode-plugin/src/chat/qa-generation-publication.ts": "b7894742b9ec892857cea764f0342143ccd8ba91f611cb2ae761a8fbeb805b2f",
+    "vscode-plugin/src/chat/qa-generation-selection.ts": "a2990156c88b174a69ef40d1548a94024ee7e005612f121463ead54e52c1bb42",
+    "vscode-plugin/src/chat/qa-generation-stage.ts": "2bad5578f1baa447b57293b2cadb1521152da02395b234979914826ef651b831",
+    "vscode-plugin/src/chat/qa-history-key.ts": "847022c988261b3f8b08eba04ce456b6d281baccb1d94608b876d61971f4a9de",
+    "vscode-plugin/src/chat/qa-host-admission.ts": "987e7597e811ab5c4906cb9486243cce6b2a548709cac7b5c5d6c3651e18a852",
+    "vscode-plugin/src/chat/qa-import-guards.ts": "8ab9999f8ace25cf9aa1812e857fcd060179ba83eed4400b6e8f3629dc7b7cdc",
+    "vscode-plugin/src/chat/qa-legacy-snapshot.ts": "2fba26fe2c5aa7b8d33287b5c95dac905e47a4e0a15b6468f861ebc4900a3e0e",
+    "vscode-plugin/src/chat/qa-migration-files.ts": "5d3982b8d903378ce02d6db8b1d3d9da8afdd7d48c681367389000d5883c1323",
+    "vscode-plugin/src/chat/qa-migration-metadata.ts": "f88c3248227d5008fbb4b0d481ceb41cafa94a2269eb3ac8267945a70d843001",
+    "vscode-plugin/src/chat/qa-migration-recovery.ts": "a64bd80b5b4102c86c5dccc79ad7c324db234181c464beae5cead04c9b063a47",
+    "vscode-plugin/src/chat/qa-migration-ui.ts": "6bac5108afc966f2117c9792f686f5f42f94437addb96517ca56da9de946593a",
+    "vscode-plugin/src/chat/qa-native-child.ts": "c66f02c7d10815884938b868abbaca8e78fe2c859b5db23df292f3f4d98ef9a0",
+    "vscode-plugin/src/chat/qa-native-domain.ts": "7903c078c72c8bad5ba6d4b7c54a858a929719516ee7e1fdeae50aa2d62f392f",
+    "vscode-plugin/src/chat/qa-offline-maintenance.ts": "1849e49f935c556ee6b8957ab1659a4fe4d91ff70523710bcb18ac634befc0c8",
+    "vscode-plugin/src/chat/qa-origin-binding.ts": "6b26125b0f8e3e32a351dc7fc86da19a447f02c6d9d92504b0944ffb6d371106",
+    "vscode-plugin/src/chat/qa-producer-coordinator.ts": "df0abb80f39567eab42f6da9d96ed838da3a4856668defe55db2434f43c11747",
+    "vscode-plugin/src/chat/qa-producer-discard.ts": "32e290b7dcfd6db9504b08d33fe944dfd13becca0aaba68c286719942207c028",
+    "vscode-plugin/src/chat/qa-producer-ledger.ts": "914abee16aab02c0997ff89f717dbd0aa07597c7923e6f775a7f2866e9006a46",
+    "vscode-plugin/src/chat/qa-queue-controls.ts": "41c727c649b46ba63f4e95ddd6286cd14f56166735fb6dd553fc061bff560248",
+    "vscode-plugin/src/chat/qa-queue-gates.ts": "3a3c9ac05c0f0cb512fb9a6bc941f7398c9016eb4c31d550964633a159e92352",
+    "vscode-plugin/src/chat/qa-queue-outcomes.ts": "359da1ee7e3925fb2cb43a23b2ec81329c42d0b8d44f2b7ad21b7bdce9fc17ef",
+    "vscode-plugin/src/chat/qa-queue-schema.ts": "20675fe7736c6a3b44e23bad380eb7c1008766f03dbbfe197047c5cf5ce811d2",
+    "vscode-plugin/src/chat/qa-recovery-actions.ts": "5448cfca71b3c393e492ec29c596ebcc646d207f4cf09d53a648d96bf996e844",
+    "vscode-plugin/src/chat/qa-recovery-bridge.ts": "31f300e1df4115c8e1a874c12a86f63e12adccfb93b978ba39ab5d980dfd5c3d",
+    "vscode-plugin/src/chat/qa-recovery-control.ts": "9c588f19d96c39c70b687336b64bf4346003828f1994303593dce764f752b79b",
+    "vscode-plugin/src/chat/qa-recovery-ledger.ts": "2a6f53b16f17638546ae0ffa7a1e653d7f7e0a530a57eb904211ccf8b5c20096",
+    "vscode-plugin/src/chat/qa-recovery-protocol.ts": "60b9cd59c63b74de13d9c52d06e9c6981c5a5bad103db10c380a77cfa5d778b3",
+    "vscode-plugin/src/chat/qa-recovery-ui.ts": "0e2bd18d939782924b5162af4f37d408d4d535ef99d140c572668178fdd932de",
+    "vscode-plugin/src/chat/qa-release-catalog.ts": "845284c5930561a24cae8b81851d5d33105226f9a02b82f55067f8894eff3078",
+    "vscode-plugin/src/chat/qa-release-files.ts": "dc8f04c99b0a9145738d2dbc6c1f092aa4011ce4cf2c334871a93da0edffef15",
+    "vscode-plugin/src/chat/qa-release-policy.ts": "27b581125bdda3ba2fdb5a8900c397b08d82f86cefdf06f5aa5ddfa8548d8fbc",
+    "vscode-plugin/src/chat/qa-restart-binding.ts": "7ccaa22bd90155b23037cb434f51dc5750ce26caf6d41ac9468f858bf4adfa4d",
+    "vscode-plugin/src/chat/qa-restart-initializer.ts": "73486ce9164f3b2bbd1684713364e209f50ed66c0a03fb88302ecbbc6685a178",
+    "vscode-plugin/src/chat/qa-runtime-layout.ts": "c9b8e708632fadc241d5cd1b62efa9355b5b130f54d36f1b282223e7493ef288",
+    "vscode-plugin/src/chat/qa-runtime-preparation.ts": "dd03765c60ad2949e8fae73b9e687f31ded7426e709b239e7866416b60e613ad",
+    "vscode-plugin/src/chat/qa-session-files.ts": "b9daf7e0c5883594de5e9545ed41662fdf63f1fd6c2ae58fe1f733c016f9894c",
+    "vscode-plugin/src/chat/qa-session-guards.ts": "d3a8dda8d995eacf1f4a9c4a831d8a392c7bb9416febc507f054e5d4225d4cbb",
+    "vscode-plugin/src/chat/qa-session-history.ts": "c998572da4aa1bb0237e79111795ff37e7b062686f90734748c74e7a126d6f6b",
+    "vscode-plugin/src/chat/qa-session-routing.ts": "9e70f1cfbbfc72e7ec71460659e93bb43329624b819dbabe219e9a3fda816cab",
+    "vscode-plugin/src/chat/qa-session-rows.ts": "1aa1995521b5ea0a49a21bd8e4f4a9350b13f4dae4570bcce361db04495249e0",
+    "vscode-plugin/src/chat/qa-session-state.ts": "43a32172ad9e618d0786c430ab162f2d20ef70812f7a8598837af749487dda86",
+    "vscode-plugin/src/chat/qa-session-store.ts": "906814d1bd7c878937a672ac774bb68b35256ea6b057a1a4fdd085dc9fa1ce11",
+    "vscode-plugin/src/chat/qa-source-queues.ts": "71e8c5676e1624e1be82b3f3eda329a89ef7642eaf91a333abaf04e5bd433a99",
+    "vscode-plugin/src/chat/qa-source-recovery.ts": "f313586a70ea7f15e736d15bb447164bf4aee5bc6a7902d61706beff0c407a80",
+    "vscode-plugin/src/chat/qa-source-state.ts": "5204d4ba941a1ad454900a6fbb3095c1784aaf12e5195e58606d957dead5547e",
+    "vscode-plugin/src/chat/qa-storage-inventory.ts": "0c653e7225be6b70af1ad6ca86545709250c0e398f0c7f245d6735d66d441eeb",
+    "vscode-plugin/src/chat/qa-transfer-destination.ts": "c6c412e610ebec3589d127ba13583644bad787247ec2b942b59dc163bdea418e",
+    "vscode-plugin/src/chat/qa-transfer-ledger.ts": "dcaf5b91ae684a13549edcff9f484ab07e0ad1a9bc5abd04f9942fed08830895",
+    "vscode-plugin/src/chat/qa-transfer-preparation.ts": "d898748283ef5b2f0cf7caf29d28994c3cbab02452fe597421004a846c3c0ff0",
+    "vscode-plugin/src/chat/qa-transfer-retention.ts": "750034316fef694cd54da9721fe913ef209267f6cbfc139837db0cabe11d315d",
+    "vscode-plugin/src/chat/qa-widget-client.ts": "6b5a6636954c684a99e394fcc9e0f337023199f55b3227ebc7ebc96f1d39de4e",
+    "vscode-plugin/src/chat/qa-widget-controller.ts": "34fc288e576953dfcc7128d98fb22105587e1c927b7924f15ef18ca1a6173439",
+    "vscode-plugin/src/chat/qa-widget-protocol.ts": "c1538a3b51ec5303c92a3c6540d2091ba95e6ad04478fff942b3a533315b2514",
+    "vscode-plugin/src/chat/qa-widget-renderer.ts": "c717b2608a54cace7651945667a4249739882f391b630b15b0c45abc8ae65ca3",
+    "vscode-plugin/src/chat/render-registry.ts": "cc2a50dd091a8b2b040ef2274591aca0ebb95d6994208c2b52fea51c37e2f30c",
+    "vscode-plugin/src/chat/review-column.ts": "528dce97f5f5f114eea69d6f758bfb28e6963723f273713af31d542fdb86acee",
+    "vscode-plugin/src/chat/review-presenter.ts": "4a19d65abb9c5c133e877318591057f5d0a1f93bd296aa344e332424b6a5d82a",
+    "vscode-plugin/src/chat/row-expand.ts": "16fbc79cdc51f0fd914ae19bab7e1e2aa57099f11110e58a1079916453f87ddf",
+    "vscode-plugin/src/chat/save-gate.ts": "109881fa2faa490b1698db756f9d616541477d7a3c441e18d6e917c46e155a9a",
+    "vscode-plugin/src/chat/scratch-chat-target.ts": "b74258ce9c6b1109b39cdf151757f04f60f7aa01435016f4c46a00703579bb85",
+    "vscode-plugin/src/chat/scratch-host.ts": "87eeb5ca1a71f85e4450d300285a96f06a3d14dfc7f8847e1b4a10335071826c",
+    "vscode-plugin/src/chat/scratch-identity.ts": "ca13d7ca59d5280bce209b6b8c928e632e7687634b6166a0d34cde3883755330",
+    "vscode-plugin/src/chat/scratch-list-client.ts": "6e2b18c9d79dd705b28277658b2bec5d2ed16ed025bcc15d45c7bc5a086746e5",
+    "vscode-plugin/src/chat/scratch-store.ts": "8a4a16dd2f7b0bef573d051d503390c1ee583b012ff7bc5a7f6dfce0e9ca1475",
+    "vscode-plugin/src/chat/segmented-log.ts": "d44ede226af497074e33ff5de97afaab257140361afe13ee7f9dce2753475f71",
+    "vscode-plugin/src/chat/session-checkpoint.ts": "5b3f8bee0d08196720c87f4f4c8797c303a050b0bd7645d2fe221c8e25a94b4d",
+    "vscode-plugin/src/chat/session-file-lock.ts": "79d1cf2d0232a242dba1989f7f4a793f6716a5a7509768f8f41d90e001c34b4e",
+    "vscode-plugin/src/chat/session-file-store.ts": "2af8a951dbabaff2b5d9c84c30da82fe039c66d0b60d276d09c9c384048856d8",
+    "vscode-plugin/src/chat/session-index.ts": "6b8bdbc8874b699775b512649e4a29c32f25d0f1b777e6d953cf67e0d6443d23",
+    "vscode-plugin/src/chat/session-lock.ts": "d3647ed66711580bbc7f2ebed675b3e999830036d04a1ab6ed5346c4122bb7e0",
+    "vscode-plugin/src/chat/session-merge.ts": "abf66e850d0f0128521b9a1fa0d03f6d82b37fae02cc8d2c8605c8760e049f16",
+    "vscode-plugin/src/chat/session-output.ts": "536c4fb30d16ccc91a184bb8adc50b74410cc249cb6355cba68c6e914a19298a",
+    "vscode-plugin/src/chat/session-row-backup.ts": "bc79482586a40f14ba8f742e1621447761b43117e3697163bc7968020b4d8b23",
+    "vscode-plugin/src/chat/session-row-reader.ts": "d2155d251db0a67a18bf9494072342ef2aed609132a739168d5a69f4360d6cd4",
+    "vscode-plugin/src/chat/session-store.ts": "854240e93f6609a9ec5f3d0390ae06fe49905cb4f40d28aea8f2c9e620995258",
+    "vscode-plugin/src/chat/session-title.ts": "9d95075ed456fcbb1d59101bdb7bff909c44c63b7cb9d2580ed99dda706b9878",
+    "vscode-plugin/src/chat/stream-events.ts": "b221c2e989df632e4879754a45d53850e456bda08e52e3c08c10b4b7cb4a418f",
+    "vscode-plugin/src/chat/transcript-pager.ts": "403bef1938a78b4908a587c0834a3c4de355b980a57e8e64c634167df16a7a2b",
+    "vscode-plugin/src/chat/transcript-segments.ts": "1674c5047b07f10cf916d2125d8361faa8a8d3e1078472c9843c59ed84adff4b",
+    "vscode-plugin/src/chat/transcript-window.ts": "727a0ffba5886c8f9e9fecf522a81bad4ce791b15afc20182ba9bb31c1f9c8ec",
+    "vscode-plugin/src/chat/turn-lifecycle.ts": "e04206f6010162e01e567426f94ba6db5df767a464f2a786ba1825a83f44d175",
+    "vscode-plugin/src/chat/webview-channel.ts": "a4f63d6069106b31cb90a8eca06189c247b0762a7a15c364323ced715effcef1",
+    "vscode-plugin/src/chat/webview-hljs.ts": "7cb1a6d8a1842ff1b5e0cc696827b52551e3f383f749d0fc5ae0b95b1cb956f6",
+    "vscode-plugin/src/chat/webview-marked.ts": "2528f7a7e6a6172669c8cb841f382a35b2ce4010f1c98f09141b3fe0ecd16195"
+  },
+  "globalConfigAfter": {
+    ".codex/config.toml": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    ".claude.json": "84c684d023262c46d4f27d95914e1b8fdb84260839a17e9a0ff71532f0479acb",
+    ".claude/settings.json": "7f34fccda3a86a0506e68487d40fe4a5bb60fe337e9e52436c0d5435314326e6",
+    ".vibe/config.toml": "b4c48289e26fd5886313143ed2bccb2da2cb3af558a20df80c1c82998dc7d913"
+  },
+  "claudeRuntimeProfileAfter": "56db1c44190a9abf13b38b30161ff44ac73a16e43a03549e62110cd5b22828f1",
+  "finishedAt": "2026-12-21T18:54:23.259Z"
+}

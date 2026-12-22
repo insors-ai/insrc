@@ -1,0 +1,11 @@
+{
+  "installedRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-Ut6tSa/extensions/insors.insrc-vscode-0.5.24",
+  "payloadHash": "e7f74b0c7605bdf425a1437270ea194bbbecc5dfb78ff027cbfcb7440664cfc9",
+  "vsixSha256": "cd4fdc61c61ce3fa09006595dbd79105950ec640c34d2012b6f41589cfd72a35",
+  "installedManifestIncluded": true,
+  "candidateEnabledOnlyInFreshPrivateGeneration": true,
+  "candidateProductionQualifications": [],
+  "installedProductionDisabled": true,
+  "humanApprovalSupplied": false,
+  "approvalReads": 0
+}

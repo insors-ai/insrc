@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "issue": "ISSUE-7b2ae9c9532c9c36",
+  "parentStory": "STORY-04c4bdff636fc8b9-s1",
+  "task": "t19",
+  "status": "accepted-known-defect-fix-deferred",
+  "authorization": "approve the issue but don't fix it right now. override this validation failure",
+  "authorizedBy": "Subho Ghosh",
+  "authorizedAt": "2026-12-22",
+  "scope": "Only the shared dark-mode ER attribute-text contrast defect diagnosed in ISSUE-7b2ae9c9532c9c36, reproduced on the approved S004 companion. Other instances of that same renderer defect remain deferred under the same issue; different rendering, application UX or functional defects are not covered.",
+  "disposition": "Approve and retain the issue without implementing its fix. Continue T19 with this explicit validation exception.",
+  "notCovered": [
+    "Any functional Q&A or migration failure",
+    "Source/payload/native-tuple mismatch",
+    "Unaccepted missing skipped failed or cancelled required case",
+    "Current performance budget failure",
+    "Human final BUILD approval or production installation/migration"
+  ],
+  "evidence": "docs/epics/present-structured-q-chat-E20261206dd79c329/S004/evidence/T26/companions-9c785bb7-a388-4da5-a900-8cc101997b58/0-dark.png",
+  "implementationChanged": false,
+  "claim": "The readability defect remains present; it is accepted for this qualification, not fixed or passed."
+}

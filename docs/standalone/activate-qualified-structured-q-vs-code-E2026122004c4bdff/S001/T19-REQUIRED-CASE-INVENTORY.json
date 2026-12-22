@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "inventory-prepared-not-yet-qualified",
+  "status": "all-required-local-qualification-complete-with-one-user-accepted-renderer-defect",
   "requiredCases": [
     {
       "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
@@ -12,7 +12,9 @@
           "namedTest": "recovery reference transitions preserve immutable decisions and idempotent recovery identities"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/5-src_shared___tests___chat-qa-recovery.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
@@ -24,7 +26,9 @@
           "namedTest": "normal Q&A transitions preserve v1 semantics alongside authorized recovery"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/5-src_shared___tests___chat-qa-recovery.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
@@ -36,7 +40,9 @@
           "namedTest": "recovery reference transitions preserve immutable decisions and idempotent recovery identities"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/5-src_shared___tests___chat-qa-recovery.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-recovery.test.ts",
@@ -48,7 +54,9 @@
           "namedTest": "recovery reference transitions preserve immutable decisions and idempotent recovery identities"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/5-src_shared___tests___chat-qa-recovery.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-schema.test.ts",
@@ -60,7 +68,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-schema.test.ts: closed request answer and outcome variants enforce structural schema"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/6-src_shared___tests___chat-qa-schema.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-schema.test.ts",
@@ -72,7 +82,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-schema.test.ts: strict public types and JSON Schema share the same wire properties"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/6-src_shared___tests___chat-qa-schema.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-state.test.ts",
@@ -84,7 +96,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-state.test.ts: immutable terminal retries and delivery transitions reject conflicting mutations"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/7-src_shared___tests___chat-qa-state.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-state.test.ts",
@@ -96,7 +110,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/7-src_shared___tests___chat-qa-state.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-state.test.ts",
@@ -108,7 +124,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-state.test.ts: snapshots cannot mutate stored state and refusals leave revisions unchanged"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/7-src_shared___tests___chat-qa-state.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-state.test.ts",
@@ -120,7 +138,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-state.test.ts: trusted admission activation and scoped draft CAS preserve ownership"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/7-src_shared___tests___chat-qa-state.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-validation.test.ts",
@@ -132,7 +152,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-validation.test.ts: canonical JSON preserves source text and produces deterministic ordering"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/8-src_shared___tests___chat-qa-validation.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-validation.test.ts",
@@ -144,7 +166,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/8-src_shared___tests___chat-qa-validation.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-validation.test.ts",
@@ -156,7 +180,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-validation.test.ts: group outcomes validate false alternatives comments and optional omissions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/8-src_shared___tests___chat-qa-validation.test.ts.log"
     },
     {
       "file": "src/shared/__tests__/chat-qa-validation.test.ts",
@@ -168,7 +194,9 @@
           "namedTest": "src/shared/__tests__/chat-qa-validation.test.ts: request semantics reject ambiguous identities bounds and malformed Unicode"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/8-src_shared___tests___chat-qa-validation.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
@@ -180,7 +208,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts: optional QA checkpoint round trips preserve legacy session behavior"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/19-vscode-plugin_src_chat___tests___chat-panel.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
@@ -192,7 +222,9 @@
           "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/24-vscode-plugin_src_chat___tests___chat-queue-setup.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
@@ -204,7 +236,9 @@
           "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/33-vscode-plugin_src_chat___tests___extension-chat-wiring.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
@@ -216,7 +250,9 @@
           "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/34-vscode-plugin_src_chat___tests___merged-session-store.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
@@ -228,7 +264,9 @@
           "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/34-vscode-plugin_src_chat___tests___merged-session-store.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
@@ -240,7 +278,9 @@
           "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/34-vscode-plugin_src_chat___tests___merged-session-store.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
@@ -257,7 +297,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/38-vscode-plugin_src_chat___tests___qa-adapter.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
@@ -269,7 +311,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: QA parser checkpoints stay paired with live resumed and observer cursors"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/38-vscode-plugin_src_chat___tests___qa-adapter.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
@@ -281,7 +325,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: authoring instructions remain opt-in and never reinterpret tool or permission output"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/38-vscode-plugin_src_chat___tests___qa-adapter.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
@@ -293,7 +339,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: item replay deduplicates candidates without suppressing independent prose"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/38-vscode-plugin_src_chat___tests___qa-adapter.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
@@ -305,7 +353,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/38-vscode-plugin_src_chat___tests___qa-adapter.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-attachment-aliases.test.ts",
@@ -317,7 +367,9 @@
           "namedTest": "Alias hash tampering traversal and ownership conflicts are refused"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/40-vscode-plugin_src_chat___tests___qa-attachment-aliases.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-attachment-aliases.test.ts",
@@ -329,7 +381,9 @@
           "namedTest": "Generation attachment alias reads survive fixture source removal"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/40-vscode-plugin_src_chat___tests___qa-attachment-aliases.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
@@ -341,7 +395,9 @@
           "namedTest": "disabled or lost authoring capability preserves supported restoration and recovery"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/41-vscode-plugin_src_chat___tests___qa-authoring-readiness.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-authoring-readiness.test.ts",
@@ -353,7 +409,9 @@
           "namedTest": "production Q&A authoring requires explicit flag and current qualified capabilities"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/41-vscode-plugin_src_chat___tests___qa-authoring-readiness.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
@@ -365,7 +423,9 @@
           "namedTest": "S004 compatibility retains original durable prefix protection and separate corrections"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/43-vscode-plugin_src_chat___tests___qa-cross-story.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-cross-story.test.ts",
@@ -377,7 +437,9 @@
           "namedTest": "S004 integration preserves legacy chat queue selection permission and artifact authority"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/43-vscode-plugin_src_chat___tests___qa-cross-story.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
@@ -389,7 +451,9 @@
           "namedTest": "serialized Q&A dispatch preserves origin binding and verified process completion"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/44-vscode-plugin_src_chat___tests___qa-dispatch-coordinator.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-dispatch-coordinator.test.ts",
@@ -406,7 +470,9 @@
           "namedTest": "disabled or lost authoring capability preserves supported restoration and recovery"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/44-vscode-plugin_src_chat___tests___qa-dispatch-coordinator.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
@@ -418,7 +484,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: every chunk split and checkpoint restore produces equivalent request candidates"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/46-vscode-plugin_src_chat___tests___qa-envelope-decoder.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
@@ -430,7 +498,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: production default preserves legacy output selection and permission behavior"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/46-vscode-plugin_src_chat___tests___qa-envelope-decoder.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
@@ -442,7 +512,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: oversized bodies lines and replay bookkeeping stay bounded"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/46-vscode-plugin_src_chat___tests___qa-envelope-decoder.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts",
@@ -454,7 +526,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts: quoted nested malformed and truncated envelopes remain nonactionable"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/46-vscode-plugin_src_chat___tests___qa-envelope-decoder.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
@@ -466,7 +540,9 @@
           "namedTest": "independent recovery owner races retain occupancy and reject late callbacks"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/47-vscode-plugin_src_chat___tests___qa-execution-crash.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-execution-crash.test.ts",
@@ -478,7 +554,9 @@
           "namedTest": "native recovery execution crash boundaries preserve decisions without duplicate dispatch"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/47-vscode-plugin_src_chat___tests___qa-execution-crash.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-metadata.test.ts",
@@ -490,7 +568,9 @@
           "namedTest": "Generation pointer and journal closed schemas reject forged scope or incomplete chunks"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/48-vscode-plugin_src_chat___tests___qa-generation-metadata.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-metadata.test.ts",
@@ -502,7 +582,9 @@
           "namedTest": "Native per-profile generation layout never falls back to retired source"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/48-vscode-plugin_src_chat___tests___qa-generation-metadata.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
@@ -514,7 +596,9 @@
           "namedTest": "Durable stage precedes source retirement and pointer publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/49-vscode-plugin_src_chat___tests___qa-generation-publication.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
@@ -526,7 +610,9 @@
           "namedTest": "Old open SQLite writers cannot bypass retirement fences"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/49-vscode-plugin_src_chat___tests___qa-generation-publication.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
@@ -538,7 +624,9 @@
           "namedTest": "Durable stage precedes source retirement and pointer publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/49-vscode-plugin_src_chat___tests___qa-generation-publication.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-selection.test.ts",
@@ -550,7 +638,9 @@
           "namedTest": "Host routes only verified generation roots with profile isolation"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/50-vscode-plugin_src_chat___tests___qa-generation-selection.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-selection.test.ts",
@@ -562,7 +652,9 @@
           "namedTest": "Legacy defaults born schema4 and retired-source refusal remain compatible"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/50-vscode-plugin_src_chat___tests___qa-generation-selection.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
@@ -574,7 +666,9 @@
           "namedTest": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/51-vscode-plugin_src_chat___tests___qa-generation-stage.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
@@ -586,7 +680,9 @@
           "namedTest": "Genuine destination birth and schema4 cutover preserve source schema3 provenance"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/51-vscode-plugin_src_chat___tests___qa-generation-stage.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
@@ -598,7 +694,9 @@
           "namedTest": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/51-vscode-plugin_src_chat___tests___qa-generation-stage.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
@@ -610,7 +708,9 @@
           "namedTest": "Supported immutable decisions retain exact bytes and unknown records remain recoverable"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/51-vscode-plugin_src_chat___tests___qa-generation-stage.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
@@ -622,7 +722,9 @@
           "namedTest": "Competing native profile claims and stale imported actions preserve no-overlap custody"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/52-vscode-plugin_src_chat___tests___qa-import-concurrency.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
@@ -634,7 +736,9 @@
           "namedTest": "Unknown attempted work never auto-reattaches retries or gains permissions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/52-vscode-plugin_src_chat___tests___qa-import-concurrency.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
@@ -651,7 +755,9 @@
           "namedTest": "Unknown attempted work never auto-reattaches retries or gains permissions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/53-vscode-plugin_src_chat___tests___qa-import-guards.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
@@ -668,7 +774,9 @@
           "namedTest": "Unknown attempted work never auto-reattaches retries or gains permissions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/53-vscode-plugin_src_chat___tests___qa-import-guards.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
@@ -690,7 +798,9 @@
           "namedTest": "Competing native profile claims and stale imported actions preserve no-overlap custody"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/53-vscode-plugin_src_chat___tests___qa-import-guards.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
@@ -702,7 +812,9 @@
           "namedTest": "Drift unreadable ambiguous cross-owner and missing attachment sources refuse publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/54-vscode-plugin_src_chat___tests___qa-legacy-snapshot.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
@@ -714,7 +826,9 @@
           "namedTest": "Drift unreadable ambiguous cross-owner and missing attachment sources refuse publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/54-vscode-plugin_src_chat___tests___qa-legacy-snapshot.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
@@ -726,7 +840,9 @@
           "namedTest": "Non-repairing schema3 snapshots preserve every required source and reference"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/54-vscode-plugin_src_chat___tests___qa-legacy-snapshot.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
@@ -738,7 +854,9 @@
           "namedTest": "Non-repairing schema3 snapshots preserve every required source and reference"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/54-vscode-plugin_src_chat___tests___qa-legacy-snapshot.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-migration-browser.test.ts",
@@ -750,7 +868,9 @@
           "namedTest": "Migration UX retains composer IME focus drafts and uncertain-delivery recovery"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/55-vscode-plugin_src_chat___tests___qa-migration-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-migration-recovery.test.ts",
@@ -767,7 +887,9 @@
           "namedTest": "Competing native profile claims and stale imported actions preserve no-overlap custody"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/56-vscode-plugin_src_chat___tests___qa-migration-recovery.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
@@ -779,7 +901,9 @@
           "namedTest": "Migration recovery actions reject stale revision selection and duplicate action IDs"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/57-vscode-plugin_src_chat___tests___qa-migration-ui.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
@@ -791,7 +915,9 @@
           "namedTest": "native provider qualification harness enforces serial owned runs and complete evidence"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/58-vscode-plugin_src_chat___tests___qa-native-qualification-harness.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-native-qualification-harness.test.ts",
@@ -803,7 +929,9 @@
           "namedTest": "native qualification timeouts retain actual process ownership until verified closure"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/58-vscode-plugin_src_chat___tests___qa-native-qualification-harness.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
@@ -820,7 +948,9 @@
           "namedTest": "Prepublication abort refuses published used or advanced sources"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/59-vscode-plugin_src_chat___tests___qa-offline-maintenance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
@@ -837,7 +967,9 @@
           "namedTest": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/59-vscode-plugin_src_chat___tests___qa-offline-maintenance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
@@ -854,7 +986,9 @@
           "namedTest": "Cold readers verify exact item mappings and native helper closure"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/59-vscode-plugin_src_chat___tests___qa-offline-maintenance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
@@ -871,7 +1005,9 @@
           "namedTest": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/59-vscode-plugin_src_chat___tests___qa-offline-maintenance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
@@ -883,7 +1019,9 @@
           "namedTest": "Interrupted retirement publication resumes same journal forward"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/59-vscode-plugin_src_chat___tests___qa-offline-maintenance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-preservation-matrix.test.ts",
@@ -895,7 +1033,9 @@
           "namedTest": "Cold readers verify exact item mappings and native helper closure"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/60-vscode-plugin_src_chat___tests___qa-preservation-matrix.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-preservation-matrix.test.ts",
@@ -907,7 +1047,9 @@
           "namedTest": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/60-vscode-plugin_src_chat___tests___qa-preservation-matrix.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
@@ -919,7 +1061,9 @@
           "namedTest": "invalid stalled and replayed candidates retain supported cancellation and recovery"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/61-vscode-plugin_src_chat___tests___qa-producer-coordinator.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-producer-coordinator.test.ts",
@@ -931,7 +1075,9 @@
           "namedTest": "producer proof installs pending Q&A without an eligibility gap"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/61-vscode-plugin_src_chat___tests___qa-producer-coordinator.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
@@ -943,7 +1089,9 @@
           "namedTest": "completed skipped and uncertain heads reconcile queue receipts conservatively"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/62-vscode-plugin_src_chat___tests___qa-queue-outcomes.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-queue-outcomes.test.ts",
@@ -955,7 +1103,9 @@
           "namedTest": "one logical Q&A outcome reconciles unique current attempts without ordinary message replay"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/62-vscode-plugin_src_chat___tests___qa-queue-outcomes.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
@@ -967,7 +1117,9 @@
           "namedTest": "Q&A cutover refuses unproven old hosts and native processes"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/63-vscode-plugin_src_chat___tests___qa-queue-schema.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
@@ -979,7 +1131,9 @@
           "namedTest": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/63-vscode-plugin_src_chat___tests___qa-queue-schema.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
@@ -991,7 +1145,9 @@
           "namedTest": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/63-vscode-plugin_src_chat___tests___qa-queue-schema.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
@@ -1003,7 +1159,9 @@
           "namedTest": "protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/63-vscode-plugin_src_chat___tests___qa-queue-schema.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts",
@@ -1015,7 +1173,9 @@
           "namedTest": "Q&A cutover refuses unproven old hosts and native processes"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/63-vscode-plugin_src_chat___tests___qa-queue-schema.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
@@ -1027,7 +1187,9 @@
           "namedTest": "conflicting recovery commands and stale generations cannot create a second attempt"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/64-vscode-plugin_src_chat___tests___qa-recovery-actions.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-actions.test.ts",
@@ -1039,7 +1201,9 @@
           "namedTest": "explicit retry skip restart and cancellation preserve immutable Q&A outcomes"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/64-vscode-plugin_src_chat___tests___qa-recovery-actions.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-browser.test.ts",
@@ -1051,7 +1215,9 @@
           "namedTest": "recovery icons confirmation and transfer selection preserve accessibility and explicit intent"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/65-vscode-plugin_src_chat___tests___qa-recovery-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
@@ -1063,7 +1229,9 @@
           "namedTest": "recovery control retries retain actual execution occupancy and current ownership"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/66-vscode-plugin_src_chat___tests___qa-recovery-control.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-control.test.ts",
@@ -1075,7 +1243,9 @@
           "namedTest": "scoped status and Stop cannot grant resend or target an unrelated process"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/66-vscode-plugin_src_chat___tests___qa-recovery-control.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
@@ -1087,7 +1257,9 @@
           "namedTest": "host recovery controls and statuses are scoped to current view record and operation"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/67-vscode-plugin_src_chat___tests___qa-recovery-host.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
@@ -1104,7 +1276,9 @@
           "namedTest": "Transactional FIFO capacity6 and independent permissions survive migration"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/67-vscode-plugin_src_chat___tests___qa-recovery-host.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
@@ -1116,7 +1290,9 @@
           "namedTest": "native v2 Q&A input tabs and durable acknowledgement meet reference budgets"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/69-vscode-plugin_src_chat___tests___qa-recovery-performance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-performance.test.ts",
@@ -1128,7 +1304,9 @@
           "namedTest": "recovery activity preserves immediate typing with retained raw latency evidence"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/69-vscode-plugin_src_chat___tests___qa-recovery-performance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
@@ -1140,7 +1318,9 @@
           "namedTest": "targeted recovery controls reject forged oversized and stale metadata"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/70-vscode-plugin_src_chat___tests___qa-recovery-protocol.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-protocol.test.ts",
@@ -1152,7 +1332,9 @@
           "namedTest": "targeted recovery controls reject forged oversized and stale metadata"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/70-vscode-plugin_src_chat___tests___qa-recovery-protocol.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
@@ -1164,7 +1346,9 @@
           "namedTest": "Q&A readers strictly separate v1 v2 and future recovery state"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/71-vscode-plugin_src_chat___tests___qa-recovery-readers.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-readers.test.ts",
@@ -1176,7 +1360,9 @@
           "namedTest": "Q&A readers strictly separate v1 v2 and future recovery state"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/71-vscode-plugin_src_chat___tests___qa-recovery-readers.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-restoration-browser.test.ts",
@@ -1188,7 +1374,9 @@
           "namedTest": "native browser recovery delays retain focus drafts exact counts and current generations"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/72-vscode-plugin_src_chat___tests___qa-recovery-restoration-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-restoration-browser.test.ts",
@@ -1200,7 +1388,9 @@
           "namedTest": "real disk and queue browser recovery restores every actionable failure state"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/72-vscode-plugin_src_chat___tests___qa-recovery-restoration-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-recovery-ui.test.ts",
@@ -1212,7 +1402,9 @@
           "namedTest": "recovery controls preserve readonly answers composer drafts and actionable errors"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/73-vscode-plugin_src_chat___tests___qa-recovery-ui.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-release-catalog.test.ts",
@@ -1224,7 +1416,9 @@
           "namedTest": "Approval overlay leaves qualified application payload byte-identical"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/74-vscode-plugin_src_chat___tests___qa-release-catalog.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-release-catalog.test.ts",
@@ -1236,7 +1430,9 @@
           "namedTest": "Release catalog binds source payload evidence approval and exact native tuple"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/74-vscode-plugin_src_chat___tests___qa-release-catalog.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-release-policy.test.ts",
@@ -1248,7 +1444,9 @@
           "namedTest": "Postreservation freshness loss retains recovery and cannot ordinary-rerun"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/75-vscode-plugin_src_chat___tests___qa-release-policy.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-release-policy.test.ts",
@@ -1260,7 +1458,9 @@
           "namedTest": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/75-vscode-plugin_src_chat___tests___qa-release-policy.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-rollout-browser.test.ts",
@@ -1272,7 +1472,9 @@
           "namedTest": "Real browser migration recovery preserves focus IME drafts accessibility and themed icons"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/76-vscode-plugin_src_chat___tests___qa-rollout-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
@@ -1284,7 +1486,9 @@
           "namedTest": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/77-vscode-plugin_src_chat___tests___qa-rollout-performance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
@@ -1296,7 +1500,9 @@
           "namedTest": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/77-vscode-plugin_src_chat___tests___qa-rollout-performance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
@@ -1308,7 +1514,9 @@
           "namedTest": "Launch-scoped installed artifact preparation detects replaced launcher or package"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/79-vscode-plugin_src_chat___tests___qa-runtime-preparation.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
@@ -1320,7 +1528,9 @@
           "namedTest": "Owned async full-runtime probe stays outside input current and rendering hot paths"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/79-vscode-plugin_src_chat___tests___qa-runtime-preparation.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
@@ -1332,7 +1542,9 @@
           "namedTest": "delayed real file operations preserve retry decline read-only and navigation fences"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/80-vscode-plugin_src_chat___tests___qa-session-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-browser.test.ts",
@@ -1344,7 +1556,9 @@
           "namedTest": "native file-backed widgets restore answers tabs and immutable outcomes across session lifecycle"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/80-vscode-plugin_src_chat___tests___qa-session-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-files.integration.test.ts",
@@ -1356,7 +1570,9 @@
           "namedTest": "native session publication requires real synchronization and existing lock identity"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/82-vscode-plugin_src_chat___tests___qa-session-files.integration.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
@@ -1368,7 +1584,9 @@
           "namedTest": "Q&A acknowledgement follows durable publication and directory synchronization"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/83-vscode-plugin_src_chat___tests___qa-session-files.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-files.test.ts",
@@ -1380,7 +1598,9 @@
           "namedTest": "publication-stage failures distinguish definite refusal from uncertainty"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/83-vscode-plugin_src_chat___tests___qa-session-files.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-gates.test.ts",
@@ -1392,7 +1612,9 @@
           "namedTest": "stale eligibility snapshots cannot bypass a new Q&A gate"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/84-vscode-plugin_src_chat___tests___qa-session-gates.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-gates.test.ts",
@@ -1404,7 +1626,9 @@
           "namedTest": "transactional Q&A gates preserve same-session FIFO and cross-session capacity"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/84-vscode-plugin_src_chat___tests___qa-session-gates.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
@@ -1416,7 +1640,9 @@
           "namedTest": "Q&A retention repair replay and metadata writes preserve state and durability"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/85-vscode-plugin_src_chat___tests___qa-session-guards.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-guards.test.ts",
@@ -1428,7 +1654,9 @@
           "namedTest": "generic stale and forged session saves cannot replace canonical Q&A"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/85-vscode-plugin_src_chat___tests___qa-session-guards.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
@@ -1440,7 +1668,9 @@
           "namedTest": "Q&A transcript references paginate and deduplicate without affecting legacy roles"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/86-vscode-plugin_src_chat___tests___qa-session-history.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-history.test.ts",
@@ -1452,7 +1682,9 @@
           "namedTest": "canonical terminal history and unsupported reference fallback remain nonactionable"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/86-vscode-plugin_src_chat___tests___qa-session-history.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
@@ -1464,7 +1696,9 @@
           "namedTest": "admission anchors are durable idempotent and inert before canonical head publication"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/87-vscode-plugin_src_chat___tests___qa-session-host.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
@@ -1481,7 +1715,9 @@
           "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/87-vscode-plugin_src_chat___tests___qa-session-host.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
@@ -1493,7 +1729,9 @@
           "namedTest": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/87-vscode-plugin_src_chat___tests___qa-session-host.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-performance.test.ts",
@@ -1505,7 +1743,9 @@
           "namedTest": "native durable Q&A input tab and acknowledgement meet reference performance budgets"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/88-vscode-plugin_src_chat___tests___qa-session-performance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
@@ -1517,7 +1757,9 @@
           "namedTest": "independent file writers reject stale views and recover after proven owner exit"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/89-vscode-plugin_src_chat___tests___qa-session-recovery.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
@@ -1529,7 +1771,9 @@
           "namedTest": "native crash boundaries preserve a complete Q&A revision and inseparable terminal intent"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/89-vscode-plugin_src_chat___tests___qa-session-recovery.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-recovery.test.ts",
@@ -1541,7 +1785,9 @@
           "namedTest": "postpublication uncertainty cannot acknowledge or silently reapply a changed mutation"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/89-vscode-plugin_src_chat___tests___qa-session-recovery.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
@@ -1553,7 +1799,9 @@
           "namedTest": "normal chat restoration binds saved Q&A drafts under a fresh owned view"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/90-vscode-plugin_src_chat___tests___qa-session-restoration.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
@@ -1565,7 +1813,9 @@
           "namedTest": "restored outcomes stay fixed and follow-up corrections enter the ordinary message path"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/90-vscode-plugin_src_chat___tests___qa-session-restoration.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-restoration.test.ts",
@@ -1577,7 +1827,9 @@
           "namedTest": "storage-only integration cannot enable authoring provider delivery or permissions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/90-vscode-plugin_src_chat___tests___qa-session-restoration.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
@@ -1589,7 +1841,9 @@
           "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/91-vscode-plugin_src_chat___tests___qa-session-routing.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
@@ -1601,7 +1855,9 @@
           "namedTest": "all session wrappers forward or refuse Q&A capability without generic-save fallback"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/91-vscode-plugin_src_chat___tests___qa-session-routing.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
@@ -1613,7 +1869,9 @@
           "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/91-vscode-plugin_src_chat___tests___qa-session-routing.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
@@ -1625,7 +1883,9 @@
           "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/91-vscode-plugin_src_chat___tests___qa-session-routing.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-routing.test.ts",
@@ -1637,7 +1897,9 @@
           "namedTest": "Q&A physical ownership remains pinned across unsafe roots stale copies and merged histories"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/91-vscode-plugin_src_chat___tests___qa-session-routing.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
@@ -1649,7 +1911,9 @@
           "namedTest": "legacy absent and unsupported corrupt future Q&A states remain distinct and immutable"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/92-vscode-plugin_src_chat___tests___qa-session-state.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-state.test.ts",
@@ -1661,7 +1925,9 @@
           "namedTest": "persisted Q&A validation preserves exact shared semantics and component bounds"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/92-vscode-plugin_src_chat___tests___qa-session-state.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
@@ -1673,7 +1939,9 @@
           "namedTest": "durable Q&A transitions match S001 memory behavior across historical decisions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/93-vscode-plugin_src_chat___tests___qa-session-store.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
@@ -1690,7 +1958,9 @@
           "namedTest": "Host routes only verified generation roots with profile isolation"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/93-vscode-plugin_src_chat___tests___qa-session-store.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
@@ -1702,7 +1972,9 @@
           "namedTest": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/93-vscode-plugin_src_chat___tests___qa-session-store.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
@@ -1714,7 +1986,9 @@
           "namedTest": "Host routes only verified generation roots with profile isolation"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/93-vscode-plugin_src_chat___tests___qa-session-store.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-transfer-crash.test.ts",
@@ -1726,7 +2000,9 @@
           "namedTest": "native recovery transfer crashes preserve messages and destination attachment custody"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/94-vscode-plugin_src_chat___tests___qa-transfer-crash.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-transfer-crash.test.ts",
@@ -1738,7 +2014,9 @@
           "namedTest": "transfer staging pins and cleanup survive source retention races"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/94-vscode-plugin_src_chat___tests___qa-transfer-crash.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
@@ -1750,7 +2028,9 @@
           "namedTest": "failed recovery preparation retains source data and staging custody"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/95-vscode-plugin_src_chat___tests___qa-transfer-destination.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-transfer-destination.test.ts",
@@ -1762,7 +2042,9 @@
           "namedTest": "recovery destination owns durable attachment copies after source deletion"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/95-vscode-plugin_src_chat___tests___qa-transfer-destination.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
@@ -1774,7 +2056,9 @@
           "namedTest": "concurrent source claims and changed selections refuse recovery transfer atomically"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/96-vscode-plugin_src_chat___tests___qa-transfer-ledger.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-transfer-ledger.test.ts",
@@ -1786,7 +2070,9 @@
           "namedTest": "recovery transfer transactions move selected unstarted rows once in original order"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/96-vscode-plugin_src_chat___tests___qa-transfer-ledger.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
@@ -1798,7 +2084,9 @@
           "namedTest": "recovery publication uncertainty retains actual work and identical retry semantics"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/97-vscode-plugin_src_chat___tests___qa-v2-publication.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
@@ -1810,7 +2098,9 @@
           "namedTest": "native v2 recovery publication and v1 migration are atomic and lossless"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/97-vscode-plugin_src_chat___tests___qa-v2-publication.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
@@ -1822,7 +2112,9 @@
           "namedTest": "recovery publication uncertainty retains actual work and identical retry semantics"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/97-vscode-plugin_src_chat___tests___qa-v2-publication.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-publication.test.ts",
@@ -1834,7 +2126,9 @@
           "namedTest": "native v2 recovery publication and v1 migration are atomic and lossless"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/97-vscode-plugin_src_chat___tests___qa-v2-publication.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
@@ -1846,7 +2140,9 @@
           "namedTest": "generic session writes preserve canonical v2 recovery audit"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/98-vscode-plugin_src_chat___tests___qa-v2-wrappers.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
@@ -1858,7 +2154,9 @@
           "namedTest": "generic session writes preserve canonical v2 recovery audit"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/98-vscode-plugin_src_chat___tests___qa-v2-wrappers.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
@@ -1870,7 +2168,9 @@
           "namedTest": "v2 capability routing and retention preserve physical ownership and staging pins"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/98-vscode-plugin_src_chat___tests___qa-v2-wrappers.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-v2-wrappers.test.ts",
@@ -1882,7 +2182,9 @@
           "namedTest": "generic session writes preserve canonical v2 recovery audit"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/98-vscode-plugin_src_chat___tests___qa-v2-wrappers.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
@@ -1894,7 +2196,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: native theme layouts and restrictive CSP preserve icon accessibility and inert text"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/99-vscode-plugin_src_chat___tests___qa-widget-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts",
@@ -1906,7 +2210,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-browser.test.ts: real browser interactions preserve keyboard focus drafts and terminal outcomes"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/99-vscode-plugin_src_chat___tests___qa-widget-browser.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
@@ -1918,7 +2224,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: explicit group outcomes preserve validation immutability and resolution identity"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/100-vscode-plugin_src_chat___tests___qa-widget-controller.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
@@ -1930,7 +2238,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: foreign stale failed and conflicting draft mutations leave records unchanged"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/100-vscode-plugin_src_chat___tests___qa-widget-controller.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
@@ -1942,7 +2252,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: reject and cancel bypass answer completeness without delivery or approval side effects"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/100-vscode-plugin_src_chat___tests___qa-widget-controller.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts",
@@ -1954,7 +2266,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-controller.test.ts: serialized drafts acknowledge committed revisions and deduplicate identical edits"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/100-vscode-plugin_src_chat___tests___qa-widget-controller.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
@@ -1966,7 +2280,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: injected memory QA runs through the existing targeted chat shell"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/101-vscode-plugin_src_chat___tests___qa-widget-integration.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts",
@@ -1978,7 +2294,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-integration.test.ts: production defaults legacy decisions and chat switching remain unchanged"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/101-vscode-plugin_src_chat___tests___qa-widget-integration.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
@@ -1990,7 +2308,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: delayed memory acknowledgements remain truthful without blocking input paint"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/102-vscode-plugin_src_chat___tests___qa-widget-performance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts",
@@ -2002,7 +2322,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-performance.test.ts: trusted maximum size input and tab transitions meet recorded p95 budgets"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/102-vscode-plugin_src_chat___tests___qa-widget-performance.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
@@ -2014,7 +2336,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: maximum QA components fit bounded envelopes without browser runtime validators"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/103-vscode-plugin_src_chat___tests___qa-widget-protocol.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts",
@@ -2026,7 +2350,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-protocol.test.ts: targeted QA wire guards preserve sc3 and reject malformed actions"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/103-vscode-plugin_src_chat___tests___qa-widget-protocol.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
@@ -2038,7 +2364,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: dirty overlays survive delayed lost duplicate and foreign acknowledgements"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/104-vscode-plugin_src_chat___tests___qa-widget-renderer.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
@@ -2050,7 +2378,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: labelled tabs icon actions and escaped text preserve keyboard and theme semantics"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/104-vscode-plugin_src_chat___tests___qa-widget-renderer.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
@@ -2062,7 +2392,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: native QA controls cover all configurations and immutable terminal summaries"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/104-vscode-plugin_src_chat___tests___qa-widget-renderer.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
@@ -2074,7 +2406,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: stable updates preserve composition caret navigation and explicit recovery"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/104-vscode-plugin_src_chat___tests___qa-widget-renderer.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts",
@@ -2086,7 +2420,9 @@
           "namedTest": "vscode-plugin/src/chat/__tests__/qa-widget-renderer.test.ts: submit flushes final edits while reject and cancel fence refused drafts"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/104-vscode-plugin_src_chat___tests___qa-widget-renderer.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
@@ -2098,7 +2434,9 @@
           "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/106-vscode-plugin_src_chat___tests___render-registry.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
@@ -2110,7 +2448,9 @@
           "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/111-vscode-plugin_src_chat___tests___session-lock.test.ts.log"
     },
     {
       "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
@@ -2122,7 +2462,9 @@
           "namedTest": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts"
         }
       ],
-      "status": "awaiting-final-run"
+      "status": "passed",
+      "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+      "log": ".insrc/tmp/test-harness/runs/930de989-68ea-4207-97f9-58ff68c3a6e2/111-vscode-plugin_src_chat___tests___session-lock.test.ts.log"
     }
   ],
   "reportedObligations": [
@@ -2131,169 +2473,316 @@
       "task": "t7",
       "name": "Backend build and extension typecheck pass for the complete S001 source snapshot",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s1",
       "task": "t7",
       "name": "Extension bundle keeps pure QA contracts free of daemon storage and provider imports",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s1",
       "task": "t7",
       "name": "Affected legacy chat and queue regression suites pass without skipped required cases",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s2",
       "task": "t9",
       "name": "S002 backend and extension build typecheck bundle and browser import boundaries pass",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s2",
       "task": "t9",
       "name": "All S002 acceptance and affected S001 legacy regression cases pass without missing or skipped required coverage",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s2",
       "task": "t9",
       "name": "S002 critical self-review and qualification evidence bind the exact source snapshot and approved upstream artifacts",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s3",
       "task": "t12",
       "name": "S003 canonical backend extension builds and browser import boundaries pass",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s3",
       "task": "t12",
       "name": "S003 all required current and affected predecessor cases pass without missing or skipped coverage",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s3",
       "task": "t12",
       "name": "S003 qualification and critical self-review bind exact sources approved artifacts and retained evidence",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t21",
       "name": "Claude native Q&A outcomes and recovery resume the exact originating session",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t21",
       "name": "Claude native interrupted recovery preserves ordering process proof and independent permissions",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t22",
       "name": "Codex native Q&A outcomes and recovery resume the exact originating session",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t22",
       "name": "Codex native interrupted recovery preserves ordering process proof and independent permissions",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t23",
       "name": "Vibe native Q&A outcomes and recovery resume the exact originating session",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t23",
       "name": "Vibe native interrupted recovery preserves ordering process proof and independent permissions",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t26",
       "name": "S004 canonical builds browser boundaries and approved companion sources pass",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified-with-accepted-visual-exception",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ],
+      "acceptedException": "T19-ER-CONTRAST-OVERRIDE.json"
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t26",
       "name": "S004 full frozen-source affected and native qualification has no missing or skipped cases",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "dd79c32976299859-s4",
       "task": "t26",
       "name": "S004 critical review and BUILD handoff bind recovery proofs sources approvals and cleanup",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-OFFLINE-RESULTS.json",
+        "T19-NATIVE-RESULTS.json",
+        "T19-INSTALLED-RESULTS.json",
+        "T19-UPSTREAM-INTEGRITY.json",
+        "T19-SELF-REVIEW.md"
+      ]
     },
     {
       "story": "04c4bdff636fc8b9-s1",
       "task": "t1",
       "name": "Integration manifest preserves unrelated dirty bytes and resolves baseline chat conflicts",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-UPSTREAM-RECONCILIATION.json",
+        "T19-PRESERVATION-FINAL.json"
+      ]
     },
     {
       "story": "04c4bdff636fc8b9-s1",
       "task": "t17",
       "name": "Serial Claude migrated outcomes and interrupted continuation qualify selected production tuple",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "04c4bdff636fc8b9-s1",
       "task": "t17",
       "name": "Serial Codex migrated outcomes and interrupted continuation qualify selected production tuple",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "04c4bdff636fc8b9-s1",
       "task": "t17",
       "name": "Serial Vibe migrated outcomes and interrupted continuation qualify selected production tuple",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-NATIVE-RESULTS.json"
+      ]
     },
     {
       "story": "04c4bdff636fc8b9-s1",
       "task": "t18",
       "name": "Isolated real installed Code candidate restores migrated chats and explicit holds through restart",
       "level": "live",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-INSTALLED-RESULTS.json"
+      ]
     },
     {
       "story": "04c4bdff636fc8b9-s1",
       "task": "t18",
       "name": "VSIX product manifest and candidate authority cannot activate production",
       "level": "smoke",
-      "status": "requires-current-proof"
+      "status": "locally-qualified",
+      "evidence": [
+        "T19-INSTALLED-RESULTS.json"
+      ]
     }
   ],
-  "historical503msWaiver": "S004 exact historical run only; no waiver applied to current measurements"
+  "historical503msWaiver": "S004 exact historical run only; no waiver applied to current measurements",
+  "offlineRun": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+  "counts": {
+    "tests": 1547,
+    "pass": 1544,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 3,
+    "todo": 0
+  },
+  "requiredAutomatedPassed": 171,
+  "unrelatedSkippedCases": [
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "title": "standalone packaged installer enforces public target policy without global Node or adjacent files"
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "title": "IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd"
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "title": "private candidate packaged installer uses the exact official archive independently of public target enablement"
+    }
+  ],
+  "acceptedVisualException": "T19-ER-CONTRAST-OVERRIDE.json"
 }

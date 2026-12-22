@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "actualCodeVersion": "1.151.1",
+  "node": "24.22.3",
+  "electron": "43.8.13",
+  "platform": "linux",
+  "arch": "x64",
+  "executable": "/usr/share/code/code",
+  "executableSha256": "1211cf04b2b83bd76856e971817272d6a2da79458b8eb6702261762e656b2bae",
+  "provider": "vibe",
+  "sourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "actor": "actual-Code-extension-host",
+  "composition": "test-only-native-components-on-verified-published-generation",
+  "productionActivated": false,
+  "humanApprovalSupplied": false,
+  "cases": [
+    {
+      "title": "Vibe native Q&A outcomes and recovery resume the exact originating session",
+      "passed": true
+    },
+    {
+      "title": "Vibe native interrupted recovery preserves ordering process proof and independent permissions",
+      "passed": true
+    }
+  ],
+  "productionPolicyDisabled": true,
+  "currentCase": "Vibe native interrupted recovery preserves ordering process proof and independent permissions"
+}

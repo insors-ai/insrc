@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "status": "passed",
+  "runId": "df679d13-2dd3-4987-863d-084807bf62bc",
+  "sourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "vsixSha256": "e4a4bc113c524f27f09c2746b2474f0db8d00709ce5f25ad610eb9578807fbe6",
+  "fullPayloadFiles": 128,
+  "cases": 2,
+  "realCodeHosts": 2,
+  "modelsInvoked": 0,
+  "screenshotsVisuallyInspected": true,
+  "originalSourcesUnchanged": true,
+  "productionActivated": false,
+  "evidence": "evidence/T19/final-installed/installed-records.json.gz",
+  "actualCodeVersion": "1.151.1",
+  "node": "24.22.3",
+  "electron": "43.8.13",
+  "codeExecutableSha256": "1211cf04b2b83bd76856e971817272d6a2da79458b8eb6702261762e656b2bae"
+}

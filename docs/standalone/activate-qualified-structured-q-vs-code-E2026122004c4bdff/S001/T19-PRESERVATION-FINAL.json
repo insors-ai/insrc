@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "status": "passed",
+  "preexistingDirtyProductInputsUnchanged": [
+    "src/mcp/__tests__/fixtures/tool-surface.golden.json",
+    "src/mcp/__tests__/present-dispatch.test.ts",
+    "src/mcp/__tests__/present-steering.test.ts",
+    "src/mcp/server.ts",
+    "src/prompts/steering-block.md",
+    "src/workflow/__tests__/pending.test.ts",
+    "src/workflow/pending.ts"
+  ],
+  "count": 7,
+  "originalPreservationRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t19-reconcile-dqufmdyp",
+  "qualifiedSourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "fullInputSnapshot": "private verified full-qualified-source.tar.gz retained with package proof",
+  "publicationLimit": "Remote commits do not claim ownership of these preserved unrelated working-tree inputs. The exact qualified bytes are retained privately and bound by the full source manifest."
+}

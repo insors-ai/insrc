@@ -1,0 +1,88 @@
+{
+  "provider": "codex",
+  "status": 0,
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 9295,
+        "exitCode": 0
+      },
+      {
+        "pid": 9294,
+        "exitCode": 0
+      },
+      {
+        "pid": 9293,
+        "exitCode": 0
+      },
+      {
+        "pid": 11328,
+        "exitCode": 0
+      },
+      {
+        "pid": 11294,
+        "exitCode": 0
+      },
+      {
+        "pid": 11316,
+        "exitCode": 0
+      },
+      {
+        "pid": 12788,
+        "exitCode": 0
+      },
+      {
+        "pid": 12811,
+        "exitCode": 0
+      },
+      {
+        "pid": 12789,
+        "exitCode": 0
+      },
+      {
+        "pid": 946,
+        "exitCode": 0
+      },
+      {
+        "pid": 543,
+        "exitCode": -15
+      },
+      {
+        "pid": 542,
+        "exitCode": 0
+      },
+      {
+        "pid": 263,
+        "exitCode": -15
+      },
+      {
+        "pid": 235,
+        "exitCode": 0
+      },
+      {
+        "pid": 291,
+        "exitCode": -15
+      },
+      {
+        "pid": 234,
+        "exitCode": 0
+      },
+      {
+        "pid": 197,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-1Wz6yF/closure.json",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "effectiveFileMs": 1800000,
+    "remainingRunMs": 5217968
+  }
+}

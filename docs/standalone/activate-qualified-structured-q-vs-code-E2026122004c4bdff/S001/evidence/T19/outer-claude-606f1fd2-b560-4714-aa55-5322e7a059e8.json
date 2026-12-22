@@ -1,0 +1,132 @@
+{
+  "provider": "claude",
+  "status": 0,
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 1239,
+        "exitCode": -13
+      },
+      {
+        "pid": 1370,
+        "exitCode": -13
+      },
+      {
+        "pid": 1689,
+        "exitCode": -13
+      },
+      {
+        "pid": 2038,
+        "exitCode": -13
+      },
+      {
+        "pid": 2173,
+        "exitCode": -13
+      },
+      {
+        "pid": 2464,
+        "exitCode": -13
+      },
+      {
+        "pid": 2811,
+        "exitCode": -13
+      },
+      {
+        "pid": 2945,
+        "exitCode": -13
+      },
+      {
+        "pid": 3233,
+        "exitCode": -13
+      },
+      {
+        "pid": 3610,
+        "exitCode": -15
+      },
+      {
+        "pid": 3570,
+        "exitCode": 143
+      },
+      {
+        "pid": 3679,
+        "exitCode": -13
+      },
+      {
+        "pid": 3813,
+        "exitCode": -13
+      },
+      {
+        "pid": 4190,
+        "exitCode": -15
+      },
+      {
+        "pid": 4143,
+        "exitCode": 143
+      },
+      {
+        "pid": 4250,
+        "exitCode": -13
+      },
+      {
+        "pid": 4626,
+        "exitCode": -15
+      },
+      {
+        "pid": 4585,
+        "exitCode": 143
+      },
+      {
+        "pid": 4678,
+        "exitCode": -13
+      },
+      {
+        "pid": 4817,
+        "exitCode": -13
+      },
+      {
+        "pid": 4950,
+        "exitCode": -13
+      },
+      {
+        "pid": 5283,
+        "exitCode": -13
+      },
+      {
+        "pid": 5416,
+        "exitCode": -13
+      },
+      {
+        "pid": 946,
+        "exitCode": 0
+      },
+      {
+        "pid": 263,
+        "exitCode": -15
+      },
+      {
+        "pid": 234,
+        "exitCode": 0
+      },
+      {
+        "pid": 235,
+        "exitCode": 0
+      },
+      {
+        "pid": 197,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-2L4DFT/closure.json",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "effectiveFileMs": 1800000,
+    "remainingRunMs": 5058477
+  }
+}

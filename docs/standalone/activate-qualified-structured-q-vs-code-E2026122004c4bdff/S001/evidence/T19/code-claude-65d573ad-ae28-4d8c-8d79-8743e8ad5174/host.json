@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "actualCodeVersion": "1.151.1",
+  "node": "24.22.3",
+  "electron": "43.8.13",
+  "platform": "linux",
+  "arch": "x64",
+  "executable": "/usr/share/code/code",
+  "executableSha256": "1211cf04b2b83bd76856e971817272d6a2da79458b8eb6702261762e656b2bae",
+  "provider": "claude",
+  "sourceHash": "654e16fc025e7832d8555153636fbf16729eb23a66a444ae7313e94d092314c2",
+  "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "actor": "actual-Code-extension-host",
+  "composition": "test-only-native-components-on-verified-published-generation",
+  "productionActivated": false,
+  "humanApprovalSupplied": false,
+  "cases": [
+    {
+      "title": "Claude native Q&A outcomes and recovery resume the exact originating session",
+      "passed": true
+    },
+    {
+      "title": "Claude native interrupted recovery preserves ordering process proof and independent permissions",
+      "passed": true
+    }
+  ],
+  "productionPolicyDisabled": true,
+  "currentCase": "Claude native interrupted recovery preserves ordering process proof and independent permissions"
+}

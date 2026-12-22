@@ -4,6 +4,8 @@ Status: preparation only. Final T19 qualification and human BUILD approval are p
 
 ## 1. Freeze and human approval
 
+Accepted exception: ISSUE-7b2ae9c9532c9c36 is approved with its fix explicitly deferred. On 2026-12-22 the user overrode only the existing S004 dark ER attribute-text readability finding; see `T19-ER-CONTRAST-OVERRIDE.json`. The defect remains present. This does not waive functional Q&A, migration, native runtime, source/payload integrity, current performance or final human BUILD gates.
+
 Finish the required case inventory, exact Code-host native matrix, installed GUI replay, browser/reference timings, crash/concurrency coverage and critical self-review. Retain every original result, including failed or cancelled history. Current measurements must meet their targets; the historical S004503.7627ms waiver is not applied to new runs.
 
 Use the existing `createQaReleaseCandidate` in `vscode-plugin/src/chat/qa-release-files.ts`. Its product inventory includes complete source/build/test/generator inputs; its application inventory includes every installed file and `.vsixmanifest`. Only the two exact inert envelope files are excluded. Package inputs must match before/after packaging and the final installed payload. Proof files live in a private retained directory, within the512file/1GiB limit. Copy independently owned proof bytes into `qaReleaseEvidenceRoot(candidate)` and verify them; do not replace original evidence or use hardlinks. Each exact native qualification must reference all seven required proof kinds. Qualify only the actually measured platform/architecture/Code/Node/model/effort/permission tuples; a manual permission-denial probe does not qualify manual-mode Q&A authoring.

@@ -1,0 +1,136 @@
+{
+  "provider": "claude",
+  "status": 0,
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 1239,
+        "exitCode": -13
+      },
+      {
+        "pid": 1373,
+        "exitCode": -13
+      },
+      {
+        "pid": 1677,
+        "exitCode": -13
+      },
+      {
+        "pid": 2028,
+        "exitCode": -13
+      },
+      {
+        "pid": 2160,
+        "exitCode": -13
+      },
+      {
+        "pid": 2463,
+        "exitCode": -13
+      },
+      {
+        "pid": 2810,
+        "exitCode": -13
+      },
+      {
+        "pid": 2943,
+        "exitCode": -13
+      },
+      {
+        "pid": 3247,
+        "exitCode": -13
+      },
+      {
+        "pid": 3626,
+        "exitCode": -15
+      },
+      {
+        "pid": 3582,
+        "exitCode": 143
+      },
+      {
+        "pid": 3691,
+        "exitCode": -13
+      },
+      {
+        "pid": 3826,
+        "exitCode": -13
+      },
+      {
+        "pid": 4182,
+        "exitCode": -15
+      },
+      {
+        "pid": 4159,
+        "exitCode": 143
+      },
+      {
+        "pid": 4261,
+        "exitCode": -13
+      },
+      {
+        "pid": 4638,
+        "exitCode": -15
+      },
+      {
+        "pid": 4596,
+        "exitCode": 143
+      },
+      {
+        "pid": 4826,
+        "exitCode": -13
+      },
+      {
+        "pid": 4960,
+        "exitCode": -13
+      },
+      {
+        "pid": 5295,
+        "exitCode": -13
+      },
+      {
+        "pid": 5429,
+        "exitCode": -13
+      },
+      {
+        "pid": 944,
+        "exitCode": 0
+      },
+      {
+        "pid": 543,
+        "exitCode": 0
+      },
+      {
+        "pid": 544,
+        "exitCode": -15
+      },
+      {
+        "pid": 234,
+        "exitCode": 0
+      },
+      {
+        "pid": 263,
+        "exitCode": -15
+      },
+      {
+        "pid": 235,
+        "exitCode": 0
+      },
+      {
+        "pid": 197,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-cekQIK/closure.json",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "effectiveFileMs": 1800000,
+    "remainingRunMs": 5399997
+  }
+}

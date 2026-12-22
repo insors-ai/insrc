@@ -1,0 +1,2271 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 35,
+        "contentHash": "7513d0eee02cbed8f859d8bed947b054aec51f408a392a5c39274158c56fbc3c",
+        "at": "2026-12-22T06:06:42.122Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "04c4bdff636fc8b9",
+    "storyId": "s1",
+    "createdAt": "2026-12-21T07:32:56.707Z",
+    "updatedAt": "2026-12-22T06:06:41.881Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-20T07:31:13.420Z",
+    "epicSlug": "activate-qualified-structured-q-vs-code",
+    "revision": 35
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "14c99b738",
+        "ranAt": "2026-12-21T08:02:51.119Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Integration manifest preserves unrelated dirty bytes and resolves baseline chat conflicts",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T1/PRESERVATION-CHECK-20261221.json verifies all635 dirty inputs against the new PRESERVATION-BASELINE-20261221.json explicitly accepted by user on2026-12-21. STATUS.md retains historical original baseline gap; MERGE-RESUMED.json records actual upstream parents/resolutions. This pass is scoped to the accepted current baseline, not the original655-file snapshot."
+            }
+          },
+          {
+            "name": "Merged queue/session-lock/render-registry/activation behavior retains Q&A contracts",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
+                "title": "Q&A wait-only acquisition never stops or steals a holder on deadline",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
+                "title": "session-lock: a host-only lock (cliPid null) whose hostPid now carries a different identity is replaced as stale",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+                "title": "ISSUE-516707441b5dc636 t6: rendering an older page (its user and done rows) does not end a live running row, which still shows its final duration when its result pairs",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+                "title": "extension.ts constructs createChatPanelHost with the real injected vscode seams + memento store",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+                "title": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
+                "title": "extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-queue-setup.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 599,
+            "titles": [
+              {
+                "title": "process observation distinguishes absence, reuse and unknown identity",
+                "result": "pass"
+              },
+              {
+                "title": "processAliveCheck: calls without an identity argument behave exactly as before (CLI start-tick path and bare path)",
+                "result": "pass"
+              },
+              {
+                "title": "processAliveCheck: identity bound to the same pid decides by identity (absent/different = departed, same = alive)",
+                "result": "pass"
+              },
+              {
+                "title": "processAliveCheck: an identity reader that throws yields alive",
+                "result": "pass"
+              },
+              {
+                "title": "processAliveCheck: an identity bound to a different pid is ignored (legacy path) (ac6)",
+                "result": "pass"
+              },
+              {
+                "title": "owner identity: format/parse round-trips 'linux:<boot>:<ticks>', splits on first '@', malformed -> no identity",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: the repo key hashes the real path of the git top-level of the chat folder, the window key is kept in workspaceState, the store opens under ~/.insrc/chat-queue, engines.vscode is ^1.141.0 and engines.node >=22.13, isAlive combines the pid and start-time checks, and when node:sqlite cannot load the chat is disabled and the notice is shown once",
+                "result": "pass"
+              },
+              {
+                "title": "when the queue cannot be opened the chat is disabled with a notice chosen by cause (node:sqlite cannot load, newer plugin, any other failure), each saying the chat is disabled, shown once",
+                "result": "pass"
+              },
+              {
+                "title": "owner identity capture: a throwing reader yields undefined and one warning",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: hostStartedAt is passed wherever hostPid: process.pid is passed, with the identity-aware isAlive",
+                "result": "pass"
+              },
+              {
+                "title": "owner marker reader: linux reads only stat and boot_id; a kernel thread (empty cmdline) yields its own start marker",
+                "result": "pass"
+              },
+              {
+                "title": "owner marker reader: linux ENOENT and zombie yield undefined; EACCES, blank boot_id and a tick change between reads throw",
+                "result": "pass"
+              },
+              {
+                "title": "owner marker reader: darwin runs ps with TZ=UTC and LC_ALL=C and returns 'darwin-utc:<lstart>'; absent yields undefined; unparsable while present throws",
+                "result": "pass"
+              },
+              {
+                "title": "owner marker reader: other platforms and invalid pids throw",
+                "result": "pass"
+              },
+              {
+                "title": "owner marker reader live: this process and a real kernel thread pid yield linux markers on this host",
+                "result": "pass"
+              },
+              {
+                "title": "owner identity: parse accepts linux: and darwin-utc: markers and rejects a superseded 'darwin:' marker",
+                "result": "pass"
+              },
+              {
+                "title": "processAliveCheck: an identity whose marker kind is rejected behaves as no identity",
+                "result": "pass"
+              },
+              {
+                "title": "owner marker reader: a kernel thread (empty cmdline) yields its own start marker, so a recorded owner identity on that pid reads departed",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1450,
+            "titles": [
+              {
+                "title": "the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works",
+                "result": "pass"
+              },
+              {
+                "title": "the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a marker row appends the same line a restored marker row draws",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "session restore uses stored phase and elapsed time without another provider event",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell binds Stop to a pending run before the provider spawns",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): #insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat",
+                "result": "pass"
+              },
+              {
+                "title": "history run-config restores provider model and effort across sessions and legacy defaults in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "new-session model and effort controls open and apply selections in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the #insrc-newchat button posts new-chat carrying that provider",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter submits and prevents the line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter while a turn is running still submits",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter on an empty box sends nothing and adds no line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter inserts a line at the caret and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter replaces a selection with one line",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Cmd+Enter inserts a line and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Shift+Enter is a new line, never a send",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Shift+Enter does not submit and leaves the browser's line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: an Enter confirming an IME composition does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: the placeholders state the new keys",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the jump button sits outside the transcript and a click returns focus to the prompt",
+                "result": "pass"
+              },
+              {
+                "title": "picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band sits between #insrc-termwrap and #insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: live tool row shows a running chip whose elapsed time advances each second",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: paired result replaces the running chip with the final duration and stops ticking",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: turn end stops a still-running row and replayed rows never show a chip",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: an informational notice during a turn does not end a live running row",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t7: tool-progress corrects a row's elapsed time and shows the description; unknown callId draws nothing",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t7: background task chip on a paired row ticks until completed progress and stops at turn end",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts gates the chat command on insrc.chat.enabled (config read)",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts constructs createChatPanelHost with the real injected vscode seams + memento store",
+                "result": "pass"
+              },
+              {
+                "title": "the chat host + protocol + store modules are vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "package.json contributes the chat command + the insrc.chat.enabled config (default on)",
+                "result": "pass"
+              },
+              {
+                "title": "S006: package.json contributes insrc.chat.diffView (string enum chat|editor, default chat)",
+                "result": "pass"
+              },
+              {
+                "title": "S006: extension.ts reads insrc.chat.diffView (full dotted key) + injects editGovernance seams",
+                "result": "pass"
+              },
+              {
+                "title": "chat wiring: the governance deps carry relPath and no computeDiff, and git is run with the given environment",
+                "result": "pass"
+              },
+              {
+                "title": "S006: the edit-governor module is vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: package.json contributes insrc.chat.lockGroup (boolean, default true, machine scope)",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: extension.ts wires thin seams into createChatGroupLock and attaches it in the one panel adapter",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: the module is vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "S007: package.json contributes the insrc.chat.docsReview command",
+                "result": "pass"
+              },
+              {
+                "title": "S007: extension.ts wires the docs-review host inside the chat gate over the shared client",
+                "result": "pass"
+              },
+              {
+                "title": "S007: the docs-review host + client modules are vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: the chat opens from an editor/title icon, NOT an Activity Bar container",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: the real insrc icon SVGs exist, are non-empty, and ship in the .vsix",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: extension.ts opens the chat as an editor-tab panel + gates the icon, docs-review intact",
+                "result": "pass"
+              },
+              {
+                "title": "the extension passes a file-backed lock registry and the turnLockTimeoutMs setting",
+                "result": "pass"
+              },
+              {
+                "title": "package.json contributes insrc.chat.turnLockTimeoutMs (number, default 600000, minimum 1000)",
+                "result": "pass"
+              },
+              {
+                "title": "the extension builds a session output on ~/.insrc/chat-output, passes it to the provider registry, and reclaims shared assets only through onEvict",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts runs the migration before it builds the file store over join(PATHS.insrc, 'chat-sessions') with the session cap and the onEvict",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: the store is built on ~/.insrc/chat-attachments, the picker and opener are injected, onEvict removes a session's attachments",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: without a queue the chat command, the chat-ready context, the chat tab serializer and the review host's notifyChat are not set up, and with a queue they are",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: package.json lists insrc.chat.open in menus.commandPalette only when insrc.chat.ready",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: a restored chat tab gets the chat's current title, since VS Code keeps the title a tab was saved with",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: the repo-config panel probes mcp.status WITH the selected repo path, so the project-layer .vibe/config.toml counts for vibe",
+                "result": "pass"
+              },
+              {
+                "title": "extension scratch wiring binds native editor browse host and one scoped save refresh",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-new title acquisition end-to-end — prompt cancelled -> no create + unchanged list; prompt answered -> create + list refresh + document open",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-new with a FAILING create still re-sends the list but WITH the error field (the menu must not look healthy after a failed create)",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: ISSUE-3183af2a defect 1 — a FAILING browse refresh does NOT skip opening the new document; a failed open is logged, not silent",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-delete with a FAILING delete still re-sends the list but WITH the delete error field; the panels are still closed/refreshed; a later successful delete clears it (t7 delete-failure surfacing)",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-list error field renders the unavailable row and a later success recovers; host switch cases for all six webview->host messages and both host->webview pushes",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: send-to-chat reveals the chat panel, awaits the ready handshake, then pushes insert-into-input capped at 65,536 UTF-8 bytes; disposed chat drops silently",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 930,
+            "titles": [
+              {
+                "title": "host-only durable Q&A mutations require trusted proofs and preserve delivery transitions",
+                "result": "pass"
+              },
+              {
+                "title": "admission anchors are durable idempotent and inert before canonical head publication",
+                "result": "pass"
+              },
+              {
+                "title": "maximum request anchors and owner revocation preserve host boundaries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 374,
+            "titles": [
+              {
+                "title": "renderRow dispatches to a registered renderer for its kind",
+                "result": "pass"
+              },
+              {
+                "title": "renderRow falls back to line() for an unmapped kind (incl. the reserved 'approval-request')",
+                "result": "pass"
+              },
+              {
+                "title": "the fallback renderer applies the vm cssClass (byte-identical to line(s,cls))",
+                "result": "pass"
+              },
+              {
+                "title": "a renderer that throws is caught and the row falls back to line() (per-row isolation)",
+                "result": "pass"
+              },
+              {
+                "title": "collapsible: default-collapsed wraps with the collapsed class + a ▸ icon-only chevron",
+                "result": "pass"
+              },
+              {
+                "title": "collapsible: clicking the chevron toggles collapsed<->expanded and swaps ▸/▾",
+                "result": "pass"
+              },
+              {
+                "title": "collapsible: defaultCollapsed=false starts expanded with a ▾ chevron",
+                "result": "pass"
+              },
+              {
+                "title": "renderRegistryWebviewSource() is CSP-safe: no import/remote/vscode; innerHTML only via guarded marked",
+                "result": "pass"
+              },
+              {
+                "title": "RENDER_REGISTRY_STYLE clamps the collapsed body to a 3-line preview",
+                "result": "pass"
+              },
+              {
+                "title": "toViewModel maps transcript rows: user/assistant/marker to the right kind + role",
+                "result": "pass"
+              },
+              {
+                "title": "toViewModel maps live events: assistant-delta -> assistant-text (ac2), tool-call -> tool-command (ac3)",
+                "result": "pass"
+              },
+              {
+                "title": "toViewModel is total: an unrecognised event maps to a fallback row",
+                "result": "pass"
+              },
+              {
+                "title": "parity: eval(webview toViewModel) equals host toViewModel for every sample (drift fails build)",
+                "result": "pass"
+              },
+              {
+                "title": "integration: an assistant multi-step turn renders each step's actual text (ac2)",
+                "result": "pass"
+              },
+              {
+                "title": "integration: a command-bearing tool-call renders the command; a command-less one renders the tool name (ac3)",
+                "result": "pass"
+              },
+              {
+                "title": "the tool-command renderer never wraps its content in the collapse primitive (k6 d)",
+                "result": "pass"
+              },
+              {
+                "title": "lc1: appendKeyed renders once per key — a live echo and its replay twin reconcile to one row",
+                "result": "pass"
+              },
+              {
+                "title": "lc1: distinct keys render distinct rows (two identical prompts -> two rows)",
+                "result": "pass"
+              },
+              {
+                "title": "lc1: resetKeys() clears the map so a fresh replay re-renders (restore after a live echo)",
+                "result": "pass"
+              },
+              {
+                "title": "appendKeyed(vm, null) always renders (unkeyed rows are never reconciled)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac1: the user and assistant-text renderers emit distinct role tones",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac2: a >3-line USER message is wrapped in the collapse primitive (default-collapsed); a short one is not",
+                "result": "pass"
+              },
+              {
+                "title": "S003 k6 d: the tool-command renderer stays inline, never wrapped in collapse",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): a top-level JSON value renders as a formatted json code block (via marked)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): markdown renders via marked (heading + list + inline code) as HTML",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): plain prose renders as a paragraph (marked), text preserved",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): malformed JSON does not throw — it renders as markdown text",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): the render source uses marked + sanitizes with guardMd (no unsanitized innerHTML)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 k6 c: inline-diff wraps its body in the collapse primitive with a caption",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish): toViewModel maps a live tool-result event and its replayed twin to the SAME view-model (dual-input)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish): the tool-result renderer shows the command + a separator, and collapses ONLY the output",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish): a command-less tool-result renders no command line and its output",
+                "result": "pass"
+              },
+              {
+                "title": "tool result: a short output is drawn with no chevron and a long one folds",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish) / ISSUE-b1c7c1bc: a LONG assistant row is NEVER default-collapsed — many lines; it has the chevron and the user can fold it",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish) / ISSUE-b1c7c1bc: a LONG assistant row is NEVER default-collapsed — long single line",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish): a short assistant row still renders in full, uncollapsed",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-b1c7c1bc (counterpart): the assistant carve-out does NOT disable collapsing for tool rows",
+                "result": "pass"
+              },
+              {
+                "title": "S004 t6: the 'approval' renderer builds an icon-only approve/deny card via className/textContent",
+                "result": "pass"
+              },
+              {
+                "title": "S004 t6: card buttons invoke the registered decision sink with (requestId, decision)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac1: approving the card adds the resolved (approved) class and REMOVES the actions element",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac1: denying the card adds the resolved (rejected) class and REMOVES the actions element",
+                "result": "pass"
+              },
+              {
+                "title": "S003 t1: toViewModel maps a live permission-outcome event and its replayed twin to the SAME vm (dual-input)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 t1: the permission-outcome renderer draws a non-actionable tool + decided badge chip (green approved)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 t1: a rejected permission-outcome reuses the red deny tint",
+                "result": "pass"
+              },
+              {
+                "title": "S004 t6: an approval card with no decision sink registered does not throw on click",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): marked renders GFM tables (thead/tbody/th/td), ordered lists, and blockquotes",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): a table-only response still renders as a table (marked GFM)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): toViewModel maps a live selection-request event to the card view-model (prompt/options/multi/requestId on meta)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): toViewModel maps a live selection-outcome event and its replayed twin to the SAME vm (dual-input)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): the selection-request renderer draws radio controls for single-select",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): the selection-request renderer draws checkbox controls for multi-select",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): confirm is disabled until >=1 is chosen; a single pick posts exactly one selection-decision with the id",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): single-select — picking a second option replaces the first (radio semantics)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): multi-select — two checkboxes both submit; a zero-chosen confirm posts nothing",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): duplicate option ids still render distinctly (keyed by index) and both are selectable",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): a selection-request card with no decision sink registered does not throw on confirm",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): the selection-outcome renderer draws a non-actionable chip listing the chosen labels",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): a session-restored replay renders the resolved chip; the pending selection-request card does NOT re-surface",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: a tool-result attaches to its tool row — the command is drawn ONCE",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: results pair by command; a command-less result takes the oldest pending row",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: an unpaired tool-result (no pending row) still renders its standalone row",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: a long command collapses via the chevron; a short one stays inline",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: a replayed tool marker + tool-result reconcile to ONE row showing the real command",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: resetKeys drops pending tool rows so a new replay never attaches to a cleared row",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: an id-carrying result pairs ONLY with its call — an Edit result (no tool row) stays standalone",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: a done/error marker settles pending rows so a later turn's result never attaches upstream",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: the stacked-result rule outranks the base .insrc-toolrow rule emitted after it",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-1163888072faa9f2: a user row settles pending rows (cancelled turn, replay) so results never attach across turns",
+                "result": "pass"
+              },
+              {
+                "title": "approval renderer: with position/total and total > 1 the card shows '1 of 3'; without them it renders exactly as before",
+                "result": "pass"
+              },
+              {
+                "title": "registry forgetKeysBefore drops only the r<n> keys below the index; withIsolatedPending runs a render with an empty pending-tool list and restores the live list afterwards",
+                "result": "pass"
+              },
+              {
+                "title": "registry forgetPendingIn drops the pending tool entries whose node is given, and a later result for one renders as its own row",
+                "result": "pass"
+              },
+              {
+                "title": "render registry: a user row with attachments renders a chip per attachment with textContent only, a click calls the open sink with the attachment's id, and a row without attachments renders as today",
+                "result": "pass"
+              },
+              {
+                "title": "toViewModel: a diff row maps to the diff kind in the host and in the webview mirror",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: header, line numbers, signs and classes are drawn from a diff row; 8 lines show until the header or the button is used",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: 8 lines or fewer has no chevron and no button; a binary row, a new file, a deleted file and an omitted count are labelled; a row with replaces or withdrawn appends nothing",
+                "result": "pass"
+              },
+              {
+                "title": "who-row shows span.insrc-when with the formatted time for a user row (span is the FIRST child — left end)",
+                "result": "pass"
+              },
+              {
+                "title": "who-row shows span.insrc-when for an assistant row (span is the LAST child — right end via margin-left:auto)",
+                "result": "pass"
+              },
+              {
+                "title": "NAMED live-row test — a live user-row entry ({role:user,text,at}) via toViewModel renders span.insrc-when (webview user-row path)",
+                "result": "pass"
+              },
+              {
+                "title": "NAMED live-row test — a live assistant-delta TurnEvent (no at) through the delta branch stamps at=now() and renders span.insrc-when",
+                "result": "pass"
+              },
+              {
+                "title": "invalid/empty `at` renders no span.insrc-when and the who-row markup is unchanged (fallback test)",
+                "result": "pass"
+              },
+              {
+                "title": "far-future `at` (e.g. 9999-12-31) renders no span — the future-window bound (d <= now+60s) suppresses it",
+                "result": "pass"
+              },
+              {
+                "title": ".insrc-when CSS present in RENDER_REGISTRY_STYLE, smaller than .insrc-who",
+                "result": "pass"
+              },
+              {
+                "title": "non-message rows (marker / tool-result / permission-outcome / diff) render no time span",
+                "result": "pass"
+              },
+              {
+                "title": "parity: host toViewModel meta.at === webview toViewModel meta.at, including the delta branch",
+                "result": "pass"
+              },
+              {
+                "title": "s1: msgRow assistant label composes PROVIDER/model-lowercased from setRunIdentity (per provider)",
+                "result": "pass"
+              },
+              {
+                "title": "s1: empty model ('') is the CLI default — the label is the bare provider, no trailing '/'",
+                "result": "pass"
+              },
+              {
+                "title": "s1: no run identity yet ('' provider) falls back to the neutral 'assistant' — never the literal 'claude'",
+                "result": "pass"
+              },
+              {
+                "title": "s1: a session-restored replay assistant row and a live assistant-delta row render the SAME composed label (both through msgRow)",
+                "result": "pass"
+              },
+              {
+                "title": "s1: the webview source no longer contains the literal 'claude' who-label and exposes setRunIdentity",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: the running ticker is cleared when no live row runs, a row evicted past the 32-row bound is ended, and a session restore ends every run",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: rendering an older page (its user and done rows) does not end a live running row, which still shows its final duration when its result pairs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1549,
+            "titles": [
+              {
+                "title": "one lease per session; a second acquire waits until the holder's process exits, then is granted",
+                "result": "pass"
+              },
+              {
+                "title": "a lease released without a process grants the waiter; release is idempotent",
+                "result": "pass"
+              },
+              {
+                "title": "past the timeout the holder is stopped (SIGTERM, then SIGKILL after the grace period), its exit is awaited, then the lease is granted",
+                "result": "pass"
+              },
+              {
+                "title": "a process that exits by itself grants the waiter at once, without any stop",
+                "result": "pass"
+              },
+              {
+                "title": "an aborted wait is cancelled without stopping anything, and a newer waiter replaces an older one",
+                "result": "pass"
+              },
+              {
+                "title": "stopProcess reports whether the exit was confirmed",
+                "result": "pass"
+              },
+              {
+                "title": "a lock file from another window is honoured while its pid is alive, and a stale file (dead pid or mismatched start time) is replaced",
+                "result": "pass"
+              },
+              {
+                "title": "on timeout a cross-window holder's group is stopped only when its start time matches",
+                "result": "pass"
+              },
+              {
+                "title": "an unwritable lock directory falls back to memory",
+                "result": "pass"
+              },
+              {
+                "title": "the file-backed lock works with the real default seams (pid liveness, start time, fs)",
+                "result": "pass"
+              },
+              {
+                "title": "runLeased releases the lease on every path unless a process was attached",
+                "result": "pass"
+              },
+              {
+                "title": "a take-over never deletes a lock file another window has re-created meanwhile",
+                "result": "pass"
+              },
+              {
+                "title": "the cross-window wait starts after the in-window grant, and a taken-over starting lease cannot start a second process",
+                "result": "pass"
+              },
+              {
+                "title": "a lease whose process has no pid still removes its lock file on exit",
+                "result": "pass"
+              },
+              {
+                "title": "a failed pid update removes its temp file",
+                "result": "pass"
+              },
+              {
+                "title": "the lock record carries the holder's session file and turn after attach",
+                "result": "pass"
+              },
+              {
+                "title": "the lock file is never rewritten after it is created; holder details live in a sidecar that goes with the lease",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A wait-only acquisition never stops or steals a holder on deadline",
+                "result": "pass"
+              },
+              {
+                "title": "Q&A wait-only file locking fails closed instead of falling back to memory",
+                "result": "pass"
+              },
+              {
+                "title": "session-lock: parseRecord accepts a lock without hostStartedAt (null) and round-trips one with it",
+                "result": "pass"
+              },
+              {
+                "title": "session-lock: a host-only lock (cliPid null) whose hostPid now carries a different identity is replaced as stale",
+                "result": "pass"
+              },
+              {
+                "title": "session-lock: a legacy lock without hostStartedAt keeps the bare-probe behaviour and parses",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "b719aca0c",
+        "ranAt": "2026-12-21T08:18:29.826Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Generation pointer and journal closed schemas reject forged scope or incomplete chunks",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-metadata.test.ts",
+                "title": "generation metadata refuses forged scope, malformed journals and incomplete chunks",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Native per-profile generation layout never falls back to retired source",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-metadata.test.ts",
+                "title": "native generation layout isolates profiles and refuses retired-source fallback",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-generation-metadata.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 604,
+            "titles": [
+              {
+                "title": "generation metadata refuses forged scope, malformed journals and incomplete chunks",
+                "result": "pass"
+              },
+              {
+                "title": "native generation layout isolates profiles and refuses retired-source fallback",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "c31515cf0",
+        "ranAt": "2026-12-21T08:44:25.045Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Non-repairing schema3 snapshots preserve every required source and reference",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+                "title": "non-repairing schema3 snapshots preserve raw sources and reference custody",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+                "title": "retained current previous and pinned output generations verify without source readers",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Drift unreadable ambiguous cross-owner and missing attachment sources refuse publication",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+                "title": "drift, missing assets, ambiguous owners and links refuse safe publication",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+                "title": "foreign native repository and profile sources remain read-only without primary-scope substitution",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-legacy-snapshot.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1345,
+            "titles": [
+              {
+                "title": "non-repairing schema3 snapshots preserve raw sources and reference custody",
+                "result": "pass"
+              },
+              {
+                "title": "foreign native repository and profile sources remain read-only without primary-scope substitution",
+                "result": "pass"
+              },
+              {
+                "title": "retained current previous and pinned output generations verify without source readers",
+                "result": "pass"
+              },
+              {
+                "title": "drift, missing assets, ambiguous owners and links refuse safe publication",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "e2405637f",
+        "ranAt": "2026-12-21T09:11:10.984Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Genuine destination birth and schema4 cutover preserve source schema3 provenance",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+                "title": "genuine destination birth and schema4 cutover preserve source provenance",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Supported immutable decisions retain exact bytes and unknown records remain recoverable",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+                "title": "immutable decisions remain exact and unsupported records retain native recovery custody",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+                "title": "changed snapshot leaves a fenced incomplete stage without publication",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+                "title": "unsupported transcript records remain read-only and block publication readiness",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-generation-stage.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3633,
+            "titles": [
+              {
+                "title": "genuine destination birth and schema4 cutover preserve source provenance",
+                "result": "pass"
+              },
+              {
+                "title": "immutable decisions remain exact and unsupported records retain native recovery custody",
+                "result": "pass"
+              },
+              {
+                "title": "changed snapshot leaves a fenced incomplete stage without publication",
+                "result": "pass"
+              },
+              {
+                "title": "unsupported transcript records remain read-only and block publication readiness",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "d513822de",
+        "ranAt": "2026-12-21T09:21:47.504Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Generation attachment alias reads survive fixture source removal",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-attachment-aliases.test.ts",
+                "title": "generation attachment alias reads survive fixture source removal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Alias hash tampering traversal and ownership conflicts are refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-attachment-aliases.test.ts",
+                "title": "alias hash tampering traversal and ownership conflicts are refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-attachment-aliases.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2445,
+            "titles": [
+              {
+                "title": "generation attachment alias reads survive fixture source removal",
+                "result": "pass"
+              },
+              {
+                "title": "alias hash tampering traversal and ownership conflicts are refused",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "558b84909",
+        "ranAt": "2026-12-21T09:57:24.340Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "All imported execution paths remain held before launch",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+                "title": "all imported execution paths remain held before launch",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+                "title": "imported native Q&A dispatch and restart grants cannot launch or grant permission",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Transactional FIFO capacity6 and independent permissions survive migration",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+                "title": "transactional FIFO capacity6 and independent permissions survive migration",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+                "title": "observational recovery and forged actions cannot mutate delivery or grant approvals",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4066,
+            "titles": [
+              {
+                "title": "all imported execution paths remain held before launch",
+                "result": "pass"
+              },
+              {
+                "title": "transactional FIFO capacity6 and independent permissions survive migration",
+                "result": "pass"
+              },
+              {
+                "title": "imported native Q&A dispatch and restart grants cannot launch or grant permission",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-recovery-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6510,
+            "titles": [
+              {
+                "title": "host recovery controls and statuses are scoped to current view record and operation",
+                "result": "pass"
+              },
+              {
+                "title": "observational recovery and forged actions cannot mutate delivery or grant approvals",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "5d028c93f",
+        "ranAt": "2026-12-21T10:10:56.814Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Durable stage precedes source retirement and pointer publication",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
+                "title": "durable stage precedes source retirement and pointer publication",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
+                "title": "publication refuses live unknown writers damaged guards and changed custody",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Old open SQLite writers cannot bypass retirement fences",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
+                "title": "old open SQLite writers cannot bypass retirement fences",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-generation-publication.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3533,
+            "titles": [
+              {
+                "title": "durable stage precedes source retirement and pointer publication",
+                "result": "pass"
+              },
+              {
+                "title": "old open SQLite writers cannot bypass retirement fences",
+                "result": "pass"
+              },
+              {
+                "title": "publication refuses live unknown writers damaged guards and changed custody",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "03a75a37b",
+        "ranAt": "2026-12-21T11:30:24.942Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Interrupted retirement publication resumes same journal forward",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "interrupted retirement publication resumes same journal forward",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "shared source profiles retain read-only custody without assigning historical execution",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "every physical source queue must remain unchanged at publication and abort",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Prepublication abort refuses published used or advanced sources",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "prepublication abort refuses published used or advanced sources",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "every physical source queue must remain unchanged at publication and abort",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Offline helper refuses active or unknown writers without signalling them",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "offline helper refuses active or unknown writers without signalling them",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 33226,
+            "titles": [
+              {
+                "title": "interrupted retirement publication resumes same journal forward",
+                "result": "pass"
+              },
+              {
+                "title": "prepublication abort refuses published used or advanced sources",
+                "result": "pass"
+              },
+              {
+                "title": "offline helper refuses active or unknown writers without signalling them",
+                "result": "pass"
+              },
+              {
+                "title": "shared source profiles retain read-only custody without assigning historical execution",
+                "result": "pass"
+              },
+              {
+                "title": "every physical source queue must remain unchanged at publication and abort",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "a2ae66962",
+        "ranAt": "2026-12-21T11:52:38.771Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Host routes only verified generation roots with profile isolation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-selection.test.ts",
+                "title": "host routes only verified generation roots with profile isolation",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+                "title": "transactional FIFO capacity6 and independent permissions survive migration",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "uncommitted rows cannot mask damaged committed Q&A transcript prefixes or trigger repair",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+                "title": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Legacy defaults born schema4 and retired-source refusal remain compatible",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-generation-selection.test.ts",
+                "title": "legacy defaults born schema4 and retired-source refusal remain compatible",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-generation-selection.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2456,
+            "titles": [
+              {
+                "title": "host routes only verified generation roots with profile isolation",
+                "result": "pass"
+              },
+              {
+                "title": "legacy defaults born schema4 and retired-source refusal remain compatible",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3924,
+            "titles": [
+              {
+                "title": "all imported execution paths remain held before launch",
+                "result": "pass"
+              },
+              {
+                "title": "transactional FIFO capacity6 and independent permissions survive migration",
+                "result": "pass"
+              },
+              {
+                "title": "imported native Q&A dispatch and restart grants cannot launch or grant permission",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-session-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 716,
+            "titles": [
+              {
+                "title": "uncommitted rows cannot mask damaged committed Q&A transcript prefixes or trigger repair",
+                "result": "pass"
+              },
+              {
+                "title": "durable Q&A transitions match S001 memory behavior across historical decisions",
+                "result": "pass"
+              },
+              {
+                "title": "file-backed drafts and terminal mutations enforce current ownership revision and immutable outcomes",
+                "result": "pass"
+              },
+              {
+                "title": "independent response budget and committed-row integrity hold at the file boundary",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "c5a748647",
+        "ranAt": "2026-12-21T12:35:15.697Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Migration recovery actions reject stale revision selection and duplicate action IDs",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-migration-recovery.test.ts",
+                "title": "migration recovery actions reject stale revision selection and duplicate action IDs",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+                "title": "migration controls keep explicit selections and scoped confirmations without touching the composer",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Migration UX retains composer IME focus drafts and uncertain-delivery recovery",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-migration-browser.test.ts",
+                "title": "migration UX retains composer IME focus drafts and uncertain-delivery recovery",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-migration-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2460,
+            "titles": [
+              {
+                "title": "migration UX retains composer IME focus drafts and uncertain-delivery recovery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-migration-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1962,
+            "titles": [
+              {
+                "title": "migration recovery actions reject stale revision selection and duplicate action IDs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 597,
+            "titles": [
+              {
+                "title": "migration controls keep explicit selections and scoped confirmations without touching the composer",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t11",
+        "commit": "805c21ac9",
+        "ranAt": "2026-12-21T12:49:53.420Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Release catalog binds source payload evidence approval and exact native tuple",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-release-catalog.test.ts",
+                "title": "Release catalog binds source payload evidence approval and exact native tuple",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Approval overlay leaves qualified application payload byte-identical",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-release-catalog.test.ts",
+                "title": "Approval overlay leaves qualified application payload byte-identical",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-release-catalog.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 785,
+            "titles": [
+              {
+                "title": "Release catalog binds source payload evidence approval and exact native tuple",
+                "result": "pass"
+              },
+              {
+                "title": "Approval overlay leaves qualified application payload byte-identical",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t12",
+        "commit": "3cde47b2d",
+        "ranAt": "2026-12-21T13:25:51.719Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Launch-scoped installed artifact preparation detects replaced launcher or package",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
+                "title": "Launch-scoped installed artifact preparation detects replaced launcher or package",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Owned async full-runtime probe stays outside input current and rendering hot paths",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
+                "title": "Owned async full-runtime probe stays outside input current and rendering hot paths",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-runtime-preparation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6974,
+            "titles": [
+              {
+                "title": "Launch-scoped installed artifact preparation detects replaced launcher or package",
+                "result": "pass"
+              },
+              {
+                "title": "Owned async full-runtime probe stays outside input current and rendering hot paths",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t13",
+        "commit": "8536fb5a6",
+        "ranAt": "2026-12-21T14:24:24.836Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-release-policy.test.ts",
+                "title": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Postreservation freshness loss retains recovery and cannot ordinary-rerun",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-release-policy.test.ts",
+                "title": "Postreservation freshness loss retains recovery and cannot ordinary-rerun",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-release-policy.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4738,
+            "titles": [
+              {
+                "title": "Qualified installed generation enables authoring and unsupported selection stays ordinary before reservation",
+                "result": "pass"
+              },
+              {
+                "title": "Postreservation freshness loss retains recovery and cannot ordinary-rerun",
+                "result": "pass"
+              },
+              {
+                "title": "Native runtime closure admits only declared link targets and measures hardlinked bytes",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t14",
+        "commit": "617597f17",
+        "ranAt": "2026-12-21T16:43:13.392Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-preservation-matrix.test.ts",
+                "title": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "interrupted retirement publication resumes same journal forward",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "prepublication abort refuses published used or advanced sources",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Cold readers verify exact item mappings and native helper closure",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-preservation-matrix.test.ts",
+                "title": "Cold readers verify exact item mappings and native helper closure",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+                "title": "offline helper refuses active or unknown writers without signalling them",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-offline-maintenance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 43676,
+            "titles": [
+              {
+                "title": "interrupted retirement publication resumes same journal forward",
+                "result": "pass"
+              },
+              {
+                "title": "prepublication abort refuses published used or advanced sources",
+                "result": "pass"
+              },
+              {
+                "title": "offline helper refuses active or unknown writers without signalling them",
+                "result": "pass"
+              },
+              {
+                "title": "shared source profiles retain read-only custody without assigning historical execution",
+                "result": "pass"
+              },
+              {
+                "title": "every physical source queue must remain unchanged at publication and abort",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-preservation-matrix.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 254677,
+            "titles": [
+              {
+                "title": "Reached-boundary SIGKILL and I/O matrix retains snapshots and reconciles publication",
+                "result": "pass"
+              },
+              {
+                "title": "Cold readers verify exact item mappings and native helper closure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t15",
+        "commit": "d648c97d7",
+        "ranAt": "2026-12-21T17:19:18.079Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Competing native profile claims and stale imported actions preserve no-overlap custody",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
+                "title": "Competing native profile claims and stale imported actions preserve no-overlap custody",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+                "title": "transactional FIFO capacity6 and independent permissions survive migration",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-migration-recovery.test.ts",
+                "title": "migration recovery actions reject stale revision selection and duplicate action IDs",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Unknown attempted work never auto-reattaches retries or gains permissions",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
+                "title": "Unknown attempted work never auto-reattaches retries or gains permissions",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+                "title": "all imported execution paths remain held before launch",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+                "title": "imported native Q&A dispatch and restart grants cannot launch or grant permission",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-import-concurrency.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8094,
+            "titles": [
+              {
+                "title": "Competing native profile claims and stale imported actions preserve no-overlap custody",
+                "result": "pass"
+              },
+              {
+                "title": "Unknown attempted work never auto-reattaches retries or gains permissions",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-import-guards.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3902,
+            "titles": [
+              {
+                "title": "all imported execution paths remain held before launch",
+                "result": "pass"
+              },
+              {
+                "title": "transactional FIFO capacity6 and independent permissions survive migration",
+                "result": "pass"
+              },
+              {
+                "title": "imported native Q&A dispatch and restart grants cannot launch or grant permission",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-migration-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2052,
+            "titles": [
+              {
+                "title": "migration recovery actions reject stale revision selection and duplicate action IDs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t16",
+        "commit": "8e7f0dc4e",
+        "ranAt": "2026-12-21T17:41:18.820Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Real browser migration recovery preserves focus IME drafts accessibility and themed icons",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-rollout-browser.test.ts",
+                "title": "Real browser migration recovery preserves focus IME drafts accessibility and themed icons",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
+                "title": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
+                "title": "Migrated browser holds and faults retain dirty text while owned runtime probes run",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-rollout-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3128,
+            "titles": [
+              {
+                "title": "Real browser migration recovery preserves focus IME drafts accessibility and themed icons",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-rollout-performance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 75177,
+            "titles": [
+              {
+                "title": "Fresh100-edit40-tab p95 meets100150500ms budgets with runtime probes and holds",
+                "result": "pass"
+              },
+              {
+                "title": "Migrated browser holds and faults retain dirty text while owned runtime probes run",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t17",
+        "commit": "808c96ec1",
+        "ranAt": "2026-12-22T05:13:26.276Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Serial Claude migrated outcomes and interrupted continuation qualify selected production tuple",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T17-NATIVE-EVIDENCE.json and T17-NATIVE-QUALIFICATION.md. Fresh serial native runs c50afa61-e894-4b07-a77e-fdf6ed37e932 (Vibe) and 24708ce8-c2e7-46a3-b6fc-a10915d11e2f (Claude/Codex), retained losslessly under evidence/T17/envfix-*. Each provider passed its outer test and both exact native inner cases, all 8 scenario records complete with 31 actual CLI calls, rootExitCode0 and waitpidECHILD. Main Q&A auto-mode tuple; manual probe proves independent denial only. Matching source/payload digests across all24 records. Source commit808c96ec1. These explicit-opt-in live tests cannot be rerun without the builder's actual CLI session opt-in/payload environment."
+            }
+          },
+          {
+            "name": "Serial Codex migrated outcomes and interrupted continuation qualify selected production tuple",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T17-NATIVE-EVIDENCE.json and T17-NATIVE-QUALIFICATION.md. Fresh serial native runs c50afa61-e894-4b07-a77e-fdf6ed37e932 (Vibe) and 24708ce8-c2e7-46a3-b6fc-a10915d11e2f (Claude/Codex), retained losslessly under evidence/T17/envfix-*. Each provider passed its outer test and both exact native inner cases, all 8 scenario records complete with 31 actual CLI calls, rootExitCode0 and waitpidECHILD. Main Q&A auto-mode tuple; manual probe proves independent denial only. Matching source/payload digests across all24 records. Source commit808c96ec1. These explicit-opt-in live tests cannot be rerun without the builder's actual CLI session opt-in/payload environment."
+            }
+          },
+          {
+            "name": "Serial Vibe migrated outcomes and interrupted continuation qualify selected production tuple",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T17-NATIVE-EVIDENCE.json and T17-NATIVE-QUALIFICATION.md. Fresh serial native runs c50afa61-e894-4b07-a77e-fdf6ed37e932 (Vibe) and 24708ce8-c2e7-46a3-b6fc-a10915d11e2f (Claude/Codex), retained losslessly under evidence/T17/envfix-*. Each provider passed its outer test and both exact native inner cases, all 8 scenario records complete with 31 actual CLI calls, rootExitCode0 and waitpidECHILD. Main Q&A auto-mode tuple; manual probe proves independent denial only. Matching source/payload digests across all24 records. Source commit808c96ec1. These explicit-opt-in live tests cannot be rerun without the builder's actual CLI session opt-in/payload environment."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t18",
+        "commit": "39985c98b",
+        "ranAt": "2026-12-22T06:06:41.881Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Isolated real installed Code candidate restores migrated chats and explicit holds through restart",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Fresh canonical437795de-daee-4b7f-8d4a-f78b1f155b4d passed5/5selected cases (3packaging regressions+2installed), zero fail/skip/cancel. Exact actualCode1.151.1 Node24.22.3 GUI, dark first/light clean restart, supported Q&A draft/history/attachment bytes/explicitskip/uncertainhold/recovery. Complete4258file product/source/generator inventory captured before+after actual package command and unchanged through both Code hosts; exact new VSIX ca5c82d7bddce466db064fca753db403382fd44d02432205362ed69808be9499, installed128file payload9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d. Positive native root0/ECHILD, coordinatorconfirmedClosed. docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T18-INSTALLED-EVIDENCE.json indexes lossless evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/; T18-INSTALLED-CODE.md explains prior refused/historical proof. Commit39985c98b fixes source freshness finding; oldT17VSIX is not reused. Zero vendor model turns in Code; final Node24native outcome remainsT19."
+            }
+          },
+          {
+            "name": "VSIX product manifest and candidate authority cannot activate production",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Same fresh canonical437795de, actual newlybuilt source-boundVSIX. Full sources passed to candidate trial (not a single policy file), installed manifest included, zero production qualifications/approvalReads/humanApproval, private candidate only. Fixed installer packaging emits deterministic regular USTAR members, timestamp/permission changes reproduce exactbytes, content mutation changesarchive and verificationrefuses. Threeactual packaging regressions passed, fresh host+webview typechecks/packagebundle passed. Fullsourcehash33806f589d02faedab654c80342ad380c3867ac7ef5a0956564f94e0216edeb4. Evidence docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T18-INSTALLED-EVIDENCE.json. Laterfullsource/payload/generator changes require repackage+requalification."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

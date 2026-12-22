@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "all-reviewed-fixture-corrections-pass-focused-replay",
+  "status": "final-local-qualification-complete-with-accepted-deferred-renderer-defect",
   "scope": "Existing T19 qualification; no product permission or migration guard weakened",
   "earlierRun": "b993ce62-cf43-448e-ba7b-a0481402cdd8",
   "currentRun": "c4bfa971-4302-42fc-aa6b-61d9c0060725",
@@ -18,19 +18,22 @@
     "The nested-workspace schema case never initializes the Git repository whose shared repo identity it asserts. Initialize its private fixture before sibling registration.",
     "Malformed source recovery case sends a new forwarded command after host disposal. Arrange command acceptance before disposal, then verify the disposed host drains that accepted work."
   ],
-  "unacceptedFailuresRemain": true,
+  "unacceptedFailuresRemain": false,
   "focusedRuns": [
     "93911f89-fed4-4f74-8af4-af94992340f0",
     "9c785bb7-a388-4da5-a900-8cc101997b58"
   ],
-  "finalFrozenSweep": "not-yet-run",
+  "finalFrozenSweep": "930de989-68ea-4207-97f9-58ff68c3a6e2",
   "additionalCorrections": [
     "Theme exact ID inventory lists existing readonly/save notices and composer wrapper.",
     "Companion approval accepts approved or completed lifecycle, still requiring exact current approval revision and content hash."
   ],
   "blockingFinding": {
     "issue": "ISSUE-7b2ae9c9532c9c36",
-    "status": "pending-human-approval",
-    "reason": "Fresh companion automated replay passed, but visual inspection shows unreadable dark ER attribute values."
-  }
+    "status": "approved-fix-deferred-validation-exception-authorized",
+    "reason": "Fresh companion automated replay passed, but visual inspection shows unreadable dark ER attribute values.",
+    "override": "T19-ER-CONTRAST-OVERRIDE.json"
+  },
+  "finalInstalledRun": "df679d13-2dd3-4987-863d-084807bf62bc",
+  "finalCodeNativeRun": "a896bac1-0b49-4c23-ba05-eda989f07323"
 }

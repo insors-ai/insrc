@@ -1,0 +1,43 @@
+{
+  "namespaceInitPid": 1,
+  "rootExitCode": 0,
+  "adopted": [
+    {
+      "pid": 16,
+      "exitCode": 0
+    },
+    {
+      "pid": 18,
+      "exitCode": 0
+    },
+    {
+      "pid": 24,
+      "exitCode": 0
+    },
+    {
+      "pid": 138,
+      "exitCode": 0
+    },
+    {
+      "pid": 146,
+      "exitCode": 0
+    },
+    {
+      "pid": 148,
+      "exitCode": 0
+    },
+    {
+      "pid": 23,
+      "exitCode": 0
+    },
+    {
+      "pid": 14,
+      "exitCode": 0
+    },
+    {
+      "pid": 13,
+      "exitCode": 0
+    }
+  ],
+  "waitpidECHILD": true
+}

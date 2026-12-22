@@ -1,0 +1,1357 @@
+{
+  "plan": {
+    "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru",
+    "data": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru/user-data",
+    "extensions": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru/extensions",
+    "home": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru/private-home",
+    "installed": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru/extensions/insors.insrc-vscode-0.5.24",
+    "input": {
+      "insrcHome": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home",
+      "workspaceRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/workspace",
+      "globalStorageRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/profile"
+    },
+    "paths": {
+      "chatHome": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea",
+      "queuePath": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea/chat-queue/29b7a3eec6512186.sqlite",
+      "globalSessions": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea/chat-sessions/global",
+      "workspaceSessions": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea/chat-sessions/workspaces/29b7a3eec6512186",
+      "profileSessions": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea/chat-sessions/profiles/da41a582f235668a/29b7a3eec6512186",
+      "attachmentRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea/chat-attachments",
+      "sessionLocks": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea/chat-locks",
+      "fileLocks": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-generations/29b7a3eec6512186/8730be48-c9ba-4365-a1b3-22feaf9cbaea/chat-file-locks",
+      "activePointer": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/home/chat-queue/29b7a3eec6512186.active.json"
+    },
+    "generationId": "8730be48-c9ba-4365-a1b3-22feaf9cbaea",
+    "queueIdentity": {
+      "dev": 66305,
+      "ino": 89012472
+    },
+    "sourceHead": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/rollout-browser-PUfqj4/qa-candidate-kpNsQq/workspace/.insrc/chat-sessions/s.head.json",
+    "initialQueueMessages": 2,
+    "sourceHeadSha256": "fb1ec6a692e40fb37a1e541764b74261f28043a102c03a63ca32e380a1cdd84d",
+    "originalAttachmentSha256": "3d1f57c984978ef98a18378c8166c1cb8ede02c03eeb6aee7e2f121dfeee3e56",
+    "vsix": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t17-package-jsh7mz1b/candidate.vsix",
+    "vsixSha256": "cd4fdc61c61ce3fa09006595dbd79105950ec640c34d2012b6f41589cfd72a35",
+    "payloadHash": "e7f74b0c7605bdf425a1437270ea194bbbecc5dfb78ff027cbfcb7440664cfc9",
+    "qaDraft": "Canonical Q&A draft retained through installed restart 日本語",
+    "qaChatTitle": "Persisted Q&A draft",
+    "nativeTuples": {
+      "claude": [
+        {
+          "provider": "claude",
+          "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+          "version": "2.1.353 (Claude Code)",
+          "artifactHashes": {
+            "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+            "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+          },
+          "runConfig": {
+            "model": "claude-sonnet-5-5",
+            "effort": "high"
+          },
+          "permissionMode": "auto"
+        },
+        {
+          "provider": "claude",
+          "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+          "version": "2.1.353 (Claude Code)",
+          "artifactHashes": {
+            "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+            "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+          },
+          "runConfig": {
+            "model": "claude-sonnet-5-5",
+            "effort": "high"
+          },
+          "permissionMode": "manual"
+        }
+      ],
+      "codex": [
+        {
+          "provider": "codex",
+          "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+          "version": "codex-cli 0.174.0",
+          "artifactHashes": {
+            "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+            "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+            "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+          },
+          "runConfig": {
+            "model": "gpt-6.1-sol",
+            "effort": "high"
+          },
+          "permissionMode": "auto"
+        },
+        {
+          "provider": "codex",
+          "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+          "version": "codex-cli 0.174.0",
+          "artifactHashes": {
+            "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+            "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+            "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+          },
+          "runConfig": {
+            "model": "gpt-6.1-sol",
+            "effort": "high"
+          },
+          "permissionMode": "manual"
+        }
+      ],
+      "vibe": [
+        {
+          "provider": "vibe",
+          "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+          "version": "vibe 3.2.2",
+          "artifactHashes": {
+            "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+            "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+            "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+            "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+            "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+            "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+          },
+          "runConfig": {
+            "model": "zai-glm-5-3",
+            "effort": "high"
+          },
+          "permissionMode": "auto"
+        },
+        {
+          "provider": "vibe",
+          "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+          "version": "vibe 3.2.2",
+          "artifactHashes": {
+            "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+            "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+            "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+            "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+            "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+            "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+          },
+          "runConfig": {
+            "model": "zai-glm-5-3",
+            "effort": "high"
+          },
+          "permissionMode": "manual"
+        }
+      ]
+    }
+  },
+  "observations": [
+    {
+      "passed": true,
+      "phase": "first",
+      "vscode": "1.151.1",
+      "node": "24.22.3",
+      "electron": "43.8.13",
+      "platform": "linux",
+      "arch": "x64",
+      "installedPath": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru/extensions/insors.insrc-vscode-0.5.24",
+      "productionActivation": false,
+      "checks": {
+        "actualInstalledExtensionActivated": true,
+        "publishedGenerationRestored": true,
+        "canonicalQaDraftRestored": true,
+        "unknownLegacyDraftMetadataRetained": true,
+        "attachmentsVisible": true,
+        "attachmentAliasBytesVerified": true,
+        "sourceBytesUnchanged": true,
+        "attemptedRowHeld": true,
+        "explicitSkipPersisted": true,
+        "cancelledResendHasNoSend": true,
+        "independentManualHeadRetained": true,
+        "newProviderCalls": 0,
+        "installedAuthoringDisabled": true,
+        "icons": [
+          {
+            "label": "Resume selected queued messages in a new chat",
+            "title": "Resume selected queued messages in a new chat",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Skip selected queued messages",
+            "title": "Skip selected queued messages",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Refresh upgrade status",
+            "title": "Refresh upgrade status",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Continue in an independent new chat",
+            "title": "Continue in an independent new chat",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy selected recovery text",
+            "title": "Copy selected recovery text",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy approved offline maintenance or forward-resume command",
+            "title": "Copy approved offline maintenance or forward-resume command",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Open recovered chat",
+            "title": "Open recovered chat",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy recovery message 7",
+            "title": "Copy recovery message 7",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Skip held message 7",
+            "title": "Skip held message 7",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Review resend of uncertain message 7",
+            "title": "Review resend of uncertain message 7",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "title": "Copy retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "title": "Export retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "title": "Copy retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "title": "Export retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "title": "Copy retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "title": "Export retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "title": "Copy retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "title": "Export retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "title": "Copy retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "title": "Export retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "title": "Copy retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "title": "Export retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "title": "Copy retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "title": "Export retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "title": "Copy retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "title": "Export retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Copy retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "title": "Copy retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          },
+          {
+            "label": "Export retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "title": "Export retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "text": "",
+            "color": "rgb(204, 204, 204)",
+            "stroke": "rgb(204, 204, 204)"
+          }
+        ]
+      },
+      "nativeTuples": [
+        {
+          "provider": "claude",
+          "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+          "artifactHashes": {
+            "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+            "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+          },
+          "version": "2.1.353 (Claude Code)",
+          "runConfig": {
+            "model": "claude-sonnet-5-5",
+            "effort": "high"
+          }
+        },
+        {
+          "provider": "codex",
+          "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+          "artifactHashes": {
+            "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+            "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+            "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+          },
+          "version": "codex-cli 0.174.0",
+          "runConfig": {
+            "model": "gpt-6.1-sol",
+            "effort": "high"
+          }
+        },
+        {
+          "provider": "vibe",
+          "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+          "artifactHashes": {
+            "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+            "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+            "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+            "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+            "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+            "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+          },
+          "version": "vibe 3.2.2",
+          "runConfig": {
+            "model": "zai-glm-5-3",
+            "effort": "high"
+          }
+        }
+      ],
+      "heads": [
+        {
+          "id": "chat",
+          "mode": "manual"
+        },
+        {
+          "id": "s",
+          "draft": "unsent",
+          "mode": "manual"
+        },
+        {
+          "id": "recovery-18637210-09a6-495e-b53b-a9e8c427074e",
+          "mode": "manual"
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "phase": "restart",
+      "vscode": "1.151.1",
+      "node": "24.22.3",
+      "electron": "43.8.13",
+      "platform": "linux",
+      "arch": "x64",
+      "installedPath": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru/extensions/insors.insrc-vscode-0.5.24",
+      "productionActivation": false,
+      "checks": {
+        "actualInstalledExtensionActivated": true,
+        "publishedGenerationRestored": true,
+        "canonicalQaDraftRestored": true,
+        "unknownLegacyDraftMetadataRetained": true,
+        "attachmentsVisible": true,
+        "attachmentAliasBytesVerified": true,
+        "sourceBytesUnchanged": true,
+        "attemptedRowHeld": true,
+        "explicitSkipPersisted": true,
+        "cancelledResendHasNoSend": true,
+        "independentManualHeadRetained": true,
+        "newProviderCalls": 0,
+        "installedAuthoringDisabled": true,
+        "icons": [
+          {
+            "label": "Resume selected queued messages in a new chat",
+            "title": "Resume selected queued messages in a new chat",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Skip selected queued messages",
+            "title": "Skip selected queued messages",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Refresh upgrade status",
+            "title": "Refresh upgrade status",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Continue in an independent new chat",
+            "title": "Continue in an independent new chat",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy selected recovery text",
+            "title": "Copy selected recovery text",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy approved offline maintenance or forward-resume command",
+            "title": "Copy approved offline maintenance or forward-resume command",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Open recovered chat",
+            "title": "Open recovered chat",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy recovery message 7",
+            "title": "Copy recovery message 7",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Skip held message 7",
+            "title": "Skip held message 7",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Review resend of uncertain message 7",
+            "title": "Review resend of uncertain message 7",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "title": "Copy retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "title": "Export retained source item 0f429d3b01f3ab4ed7cf2c2ad99a7ae3c3c35589ba5bbce1ede84241e22f4bac",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "title": "Copy retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "title": "Export retained source item 1ecf39669921c0b6813cab67f621ef203e4ed7f19589dc99b80afb08c83f1121",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "title": "Copy retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "title": "Export retained source item 4bd250b5523574dabacfb0662d8c21aed34fc56562ce6f70651a402799f53567",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "title": "Copy retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "title": "Export retained source item 5177fafc95d3d720472e57199cc0a1661c2bb4868240800eda11ef455f51a2b7",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "title": "Copy retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "title": "Export retained source item 6983034aa43df4854e6527dc627ed17b9bf949912d590b47ff4b6dae58347a8c",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "title": "Copy retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "title": "Export retained source item 76f47382726cbabdd502e8604c4ad057d4bad4024444ceda49c3db00ad2624fc",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "title": "Copy retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "title": "Export retained source item 79f1633d0f511e7eb9ecf52c8f29c52aa3c2ddb0891f8493c115a855dbddc636",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "title": "Copy retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "title": "Export retained source item ca9932dec1d5f094cd4dd1f6b6fb0cd9d1bf22bcea1b2ec4b1b58b686e4f6e39",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Copy retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "title": "Copy retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          },
+          {
+            "label": "Export retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "title": "Export retained source item df06bcae6168b98acc4116e6106de4c05317ac5d456ffb152a85aba3eb982f03",
+            "text": "",
+            "color": "rgb(59, 59, 59)",
+            "stroke": "rgb(59, 59, 59)"
+          }
+        ]
+      },
+      "nativeTuples": [
+        {
+          "provider": "claude",
+          "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
+          "artifactHashes": {
+            "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+            "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+          },
+          "version": "2.1.353 (Claude Code)",
+          "runConfig": {
+            "model": "claude-sonnet-5-5",
+            "effort": "high"
+          }
+        },
+        {
+          "provider": "codex",
+          "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
+          "artifactHashes": {
+            "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+            "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+            "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
+          },
+          "version": "codex-cli 0.174.0",
+          "runConfig": {
+            "model": "gpt-6.1-sol",
+            "effort": "high"
+          }
+        },
+        {
+          "provider": "vibe",
+          "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
+          "artifactHashes": {
+            "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
+            "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+            "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
+            "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
+            "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
+            "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+          },
+          "version": "vibe 3.2.2",
+          "runConfig": {
+            "model": "zai-glm-5-3",
+            "effort": "high"
+          }
+        }
+      ],
+      "heads": [
+        {
+          "id": "chat",
+          "mode": "manual"
+        },
+        {
+          "id": "s",
+          "draft": "unsent",
+          "mode": "manual"
+        },
+        {
+          "id": "recovery-18637210-09a6-495e-b53b-a9e8c427074e",
+          "mode": "manual"
+        }
+      ]
+    }
+  ],
+  "payload": [
+    {
+      "path": ".vsixmanifest",
+      "bytes": 2825,
+      "sha256": "2e561864d50f3b8056f520e9853c7e99265078ebf1cdbdacbc234b10fa637310"
+    },
+    {
+      "path": "LICENSE.txt",
+      "bytes": 1066,
+      "sha256": "2dc5963f8dc61e4b553b326974fb36a17121832be85c30cc4b2a07b7b9150e2e"
+    },
+    {
+      "path": "assets/insrc-daemon-install.sh",
+      "bytes": 55836,
+      "sha256": "1d75db1256aace6178dd94986ba40296c92ba294758bacdca2218c8c02d08a71"
+    },
+    {
+      "path": "assets/node-runtime-policy.json",
+      "bytes": 1645,
+      "sha256": "c0295edcef14b47fc6d4606b1694df932a197b291e746328ec8adc8864ca79e5"
+    },
+    {
+      "path": "assets/steering-block.md",
+      "bytes": 30013,
+      "sha256": "84f450608235c62c7018e6ae8ceb26322a109a389fb80cb73511ea868cbed08b"
+    },
+    {
+      "path": "changelog.md",
+      "bytes": 7402,
+      "sha256": "666b1b0f6004e54d0fa75496c906212ad28dce299bec77a78e0585ff5db7cd47"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/native-browser-restoration.json",
+      "bytes": 824,
+      "sha256": "ef4c14af27bc84d0535bbd9b27bfe20b6ef93070bd53802c8075f49507830e79"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/native-browser-retries.json",
+      "bytes": 699,
+      "sha256": "4bf51676a5499745cad3e64d8368d2cff9f3a9a8fdae8b57aa0cbc7e1914a12e"
+    },
+    {
+      "path": "docs/epics/present-structured-q-chat-E20261206dd79c329/S003/evidence/native-crash-boundaries.json",
+      "bytes": 16201,
+      "sha256": "7af7d4710e450fec1f968853d81c38e64ba5cd11e539fb8271829dae8aac3817"
+    },
+    {
+      "path": "gen-webview-libs.mjs",
+      "bytes": 4375,
+      "sha256": "6614e2ba64d3bd3a07c640473cd8c975a51eb1aa4a784dbe60951ac023a01ad5"
+    },
+    {
+      "path": "icon.png",
+      "bytes": 16443,
+      "sha256": "ddd53482a6eff05bbd65d4907b04885e9255ab704e85dcd33088fe51c12d88dd"
+    },
+    {
+      "path": "media/connections-icon-dark.svg",
+      "bytes": 278,
+      "sha256": "156c869eb89f36a1a52e04761ea31fdf0846dc3414d14e822067c8c338321579"
+    },
+    {
+      "path": "media/connections-icon.svg",
+      "bytes": 278,
+      "sha256": "906740fece600ce9bb10456432eb63d4ccb8eabef4bdecaa5fe497c0e8d4d586"
+    },
+    {
+      "path": "media/datasources/README.md",
+      "bytes": 1327,
+      "sha256": "80f166b4d44f9c091259ea15751c1a402282a59bb0ab8fa7dfc98633e0b9f94c"
+    },
+    {
+      "path": "media/datasources/apache-2.0-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "media/datasources/apachearrow.svg",
+      "bytes": 198,
+      "sha256": "ad07fa0b330acdc12dfa8e08973d8902fd06af0f5cbb29f34aad068e120ad825"
+    },
+    {
+      "path": "media/datasources/apacheavro.svg",
+      "bytes": 868,
+      "sha256": "367cc4cbf3161316dc9beba7f0c5d7d2ee8f68bc05787ed0c04f4dc149371543"
+    },
+    {
+      "path": "media/datasources/apachecassandra.svg",
+      "bytes": 4398,
+      "sha256": "d13ce7537c308b71b8254a2dc879c3781d3358074c02a621b89d70ead36af5ce"
+    },
+    {
+      "path": "media/datasources/apacheparquet.svg",
+      "bytes": 1881,
+      "sha256": "6ab5025044fab7e92b6845f212fe1125109cda39ac8b64514389a7e0480f47c6"
+    },
+    {
+      "path": "media/datasources/clickhouse.svg",
+      "bytes": 246,
+      "sha256": "9fa7c12613763111ca26bbc1fe10994960028bc3da9faf47247de231a0b27589"
+    },
+    {
+      "path": "media/datasources/cockroachlabs.svg",
+      "bytes": 896,
+      "sha256": "f7cb07444e7a4c0a93546a974b42fea77dda63c1e669061647c179673b7cd35e"
+    },
+    {
+      "path": "media/datasources/csv.svg",
+      "bytes": 421,
+      "sha256": "d9ae79508947257e90fa245ecffb550bab7837a6561da27841a701514003dd2c"
+    },
+    {
+      "path": "media/datasources/devicon-LICENSE.txt",
+      "bytes": 1072,
+      "sha256": "121194741d4a915b9f5890fdd6dd95121f9b1f816517c792358d72d7c838d664"
+    },
+    {
+      "path": "media/datasources/dynamodb.svg",
+      "bytes": 2584,
+      "sha256": "91f337c176f2d6f2bb26274d1aac7cb5cebcbca84869271261cc18c9f69b3ea4"
+    },
+    {
+      "path": "media/datasources/etcd.svg",
+      "bytes": 1514,
+      "sha256": "547451df94e413731a7d45f6d62bce98d4085e9a9c8462570c0f43d744054e44"
+    },
+    {
+      "path": "media/datasources/excel.svg",
+      "bytes": 1644,
+      "sha256": "eb813b25b79444c6af9f77048129bf21705df600d5fe56ea932712de277e1955"
+    },
+    {
+      "path": "media/datasources/json_official.svg",
+      "bytes": 996,
+      "sha256": "8ac70c2cb5df7b319a278667836bd91e48c92d39ea59b50ee90257bb6cfdb22c"
+    },
+    {
+      "path": "media/datasources/keydb.svg",
+      "bytes": 3986,
+      "sha256": "52fa5a7addd82a5c09ea222f36ca8c44fc2e49e429d7033e25b70a5c56cf0c32"
+    },
+    {
+      "path": "media/datasources/logos-LICENSE.txt",
+      "bytes": 6555,
+      "sha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673"
+    },
+    {
+      "path": "media/datasources/mariadb.svg",
+      "bytes": 1373,
+      "sha256": "477435746bb2024048c7b71529f615fb70d7e679618f37bac49f78fd07e67dfe"
+    },
+    {
+      "path": "media/datasources/memcached.svg",
+      "bytes": 3748,
+      "sha256": "4b8dbfce52441072e0f13f9691971c351333638f71c5e878e7acf78440fb44ff"
+    },
+    {
+      "path": "media/datasources/microsoftsqlserver.svg",
+      "bytes": 12102,
+      "sha256": "f52b63cb5ff8c17efc079ae93eb7e2f1a04ca34eb736310c3576b19c0b9db21d"
+    },
+    {
+      "path": "media/datasources/mongodb.svg",
+      "bytes": 527,
+      "sha256": "6698757ee85997e8167b2eacaff8395d6987954185488f2e90b88ef387fec6c7"
+    },
+    {
+      "path": "media/datasources/mysql.svg",
+      "bytes": 3625,
+      "sha256": "67c144cc3e44ad14062a3f20ebe29c5e7eeb2c2c9c0f43cf48d87fe6291a8b2d"
+    },
+    {
+      "path": "media/datasources/natsdotio.svg",
+      "bytes": 272,
+      "sha256": "01d7c0dbc74b250b3ea7e30186fed0d353d5632a254669f5219b525bfb61ff12"
+    },
+    {
+      "path": "media/datasources/oracle.svg",
+      "bytes": 1244,
+      "sha256": "6afd3872d2ecb9a619fc10048b6a18bc3b948dfd7c97d1a694af26c6a7153cbf"
+    },
+    {
+      "path": "media/datasources/postgresql.svg",
+      "bytes": 5205,
+      "sha256": "c8ccadbd88c9312c2ad3734c4861b31d3485ce179ee91d64793143f83cfa745c"
+    },
+    {
+      "path": "media/datasources/redis.svg",
+      "bytes": 738,
+      "sha256": "428b86deb14c8bdacdcdf75987fe454f367bcd078a7e4ae3f84de29aa5bdf136"
+    },
+    {
+      "path": "media/datasources/simple-icons-LICENSE.txt",
+      "bytes": 6569,
+      "sha256": "9046848b63a5c92bff14e4accca80bd987e0623b74adf9226ce5198d312b79d5"
+    },
+    {
+      "path": "media/datasources/sources.json",
+      "bytes": 14054,
+      "sha256": "a1b86e1f37cff6b94ea0f5850b1f4fc6fe572f640bda6e12f89c2e31a70c00b4"
+    },
+    {
+      "path": "media/datasources/sqlite.svg",
+      "bytes": 1420,
+      "sha256": "71d4153bc9661dfe6b92dad70f737ec2b6c7c839311e502b4ca66fe664fe12b6"
+    },
+    {
+      "path": "media/datasources/text.svg",
+      "bytes": 421,
+      "sha256": "b8f380ee5bf76befed8c6fdae524f0c6a99a8370a14effb566dedebc878f4cbc"
+    },
+    {
+      "path": "media/datasources/valkey.svg",
+      "bytes": 1452,
+      "sha256": "eb3ff18e355a1bcd8fead43019cc9dd69618dda16f472bb67767c85425177f72"
+    },
+    {
+      "path": "media/datasources/vscode-icons-LICENSE.txt",
+      "bytes": 1087,
+      "sha256": "6871eaa1f7a51fbc5f482bec82c3d30a0c61b6889865a03f998c2be9860bdb20"
+    },
+    {
+      "path": "media/insrc-delivery-icon-dark.svg",
+      "bytes": 18977,
+      "sha256": "a84dc24201af06d80e7ef904ea0b7c9c01dd9ea23468af1f6e4c57cabbf3f171"
+    },
+    {
+      "path": "media/insrc-delivery-icon.svg",
+      "bytes": 19628,
+      "sha256": "bdb82b74210ef756e8a357284806cef32c16f43eca3af32e5439352d1b78ffaf"
+    },
+    {
+      "path": "media/insrc-icon-dark.svg",
+      "bytes": 12735,
+      "sha256": "9494db2f2ad722fa653e805a636d47d4f8364b48d7efe58d441f44550bde0ffc"
+    },
+    {
+      "path": "media/insrc-icon.svg",
+      "bytes": 13415,
+      "sha256": "b2098f8c74b0e7400327993e609fed8ceac88b650d02f560a7a0bef0ddd9f005"
+    },
+    {
+      "path": "media/insrc-review-icon-dark.svg",
+      "bytes": 13417,
+      "sha256": "e0cb5f655d2c02e473156b4d2baaf26a4cd771ebb9fa5ac792b6abf6a076fb74"
+    },
+    {
+      "path": "media/insrc-review-icon.svg",
+      "bytes": 14068,
+      "sha256": "92dbc2f49b1d0f25b6cc79b5dd5a07e0d1246669ee27e86f84a30c4bb97af622"
+    },
+    {
+      "path": "media/providers/claude.svg",
+      "bytes": 2063,
+      "sha256": "a4298bb74a553c34a7abfb14680855ebb4d8981c8bb251e249cbaf6d07c39646"
+    },
+    {
+      "path": "media/providers/codex.svg",
+      "bytes": 3887,
+      "sha256": "ff2304919736d4c5ed97b55cafd29fca00c0c4aacd5ddcd5bffb583eb333e194"
+    },
+    {
+      "path": "media/providers/vibe.svg",
+      "bytes": 449,
+      "sha256": "27dfacc99ac229826bab3fb84c5467affbe76582449288e0deb982a6962f3183"
+    },
+    {
+      "path": "out/extension.js",
+      "bytes": 2965687,
+      "sha256": "12024bcc3cecd54cf32e46b666db992e17e6e6705897dbc6feaf7931bebee29a"
+    },
+    {
+      "path": "out/package.json",
+      "bytes": 25,
+      "sha256": "8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a"
+    },
+    {
+      "path": "out/qa-maintenance.js",
+      "bytes": 854327,
+      "sha256": "b25cb76e4dfddc565e74b9ad3626c650951a1e1c5a9bde7a40514f8d40d79c23"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_AMS-Regular-CYEKBG2K.woff",
+      "bytes": 33516,
+      "sha256": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_AMS-Regular-JKX5W2C4.ttf",
+      "bytes": 63632,
+      "sha256": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_AMS-Regular-U6PRYMIZ.woff2",
+      "bytes": 28076,
+      "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Caligraphic-Bold-5QL5CMTE.woff2",
+      "bytes": 6912,
+      "sha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Caligraphic-Bold-WZ3QSGD3.woff",
+      "bytes": 7716,
+      "sha256": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Caligraphic-Bold-ZTS3R3HK.ttf",
+      "bytes": 12368,
+      "sha256": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Caligraphic-Regular-3LKEU76G.woff",
+      "bytes": 7656,
+      "sha256": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Caligraphic-Regular-A7XRTZ5Q.ttf",
+      "bytes": 12344,
+      "sha256": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Caligraphic-Regular-KX5MEWCF.woff2",
+      "bytes": 6908,
+      "sha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Fraktur-Bold-2QVFK6NQ.woff2",
+      "bytes": 11348,
+      "sha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Fraktur-Bold-T4SWXBMT.woff",
+      "bytes": 13296,
+      "sha256": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Fraktur-Bold-WGHVTYOR.ttf",
+      "bytes": 19584,
+      "sha256": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Fraktur-Regular-2PEIFJSJ.woff2",
+      "bytes": 11316,
+      "sha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Fraktur-Regular-5U4OPH2X.ttf",
+      "bytes": 19572,
+      "sha256": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Fraktur-Regular-PQMHCIK6.woff",
+      "bytes": 13208,
+      "sha256": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Bold-2GA4IZIN.woff",
+      "bytes": 29912,
+      "sha256": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Bold-W5FBVCZM.ttf",
+      "bytes": 51336,
+      "sha256": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Bold-YP5VVQRP.woff2",
+      "bytes": 25324,
+      "sha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-BoldItalic-4P4C7HJH.woff",
+      "bytes": 19412,
+      "sha256": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-BoldItalic-N4V3DX7S.woff2",
+      "bytes": 16780,
+      "sha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-BoldItalic-ODMLBJJQ.ttf",
+      "bytes": 32968,
+      "sha256": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Italic-I43T2HSR.ttf",
+      "bytes": 33580,
+      "sha256": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Italic-RELBIK7M.woff2",
+      "bytes": 16988,
+      "sha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Italic-SASNQFN2.woff",
+      "bytes": 19676,
+      "sha256": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Regular-ARRPAO67.woff2",
+      "bytes": 26272,
+      "sha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Regular-P5I74A2A.woff",
+      "bytes": 30772,
+      "sha256": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Main-Regular-W74P5G27.ttf",
+      "bytes": 53580,
+      "sha256": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Math-BoldItalic-6EBV3DK5.woff",
+      "bytes": 18668,
+      "sha256": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Math-BoldItalic-K4WTGH3J.woff2",
+      "bytes": 16400,
+      "sha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Math-BoldItalic-VB447A4D.ttf",
+      "bytes": 31196,
+      "sha256": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Math-Italic-6KGCHLFN.woff2",
+      "bytes": 16440,
+      "sha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Math-Italic-KKK3USB2.woff",
+      "bytes": 18748,
+      "sha256": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Math-Italic-SON4MRCA.ttf",
+      "bytes": 31308,
+      "sha256": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Bold-RRNVJFFW.woff2",
+      "bytes": 12216,
+      "sha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Bold-STQ6RXC7.ttf",
+      "bytes": 24504,
+      "sha256": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Bold-X5M5EMOD.woff",
+      "bytes": 14408,
+      "sha256": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Italic-HMPFTM52.woff2",
+      "bytes": 12028,
+      "sha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Italic-PSN4QKYX.woff",
+      "bytes": 14112,
+      "sha256": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Italic-WTBAZBGY.ttf",
+      "bytes": 22364,
+      "sha256": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Regular-2TL3USAE.ttf",
+      "bytes": 19436,
+      "sha256": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Regular-OQCII6EP.woff",
+      "bytes": 12316,
+      "sha256": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_SansSerif-Regular-XIQ62X4E.woff2",
+      "bytes": 10344,
+      "sha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Script-Regular-72OLXYNA.ttf",
+      "bytes": 16648,
+      "sha256": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Script-Regular-A5IFOEBS.woff",
+      "bytes": 10588,
+      "sha256": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Script-Regular-APUWIHLP.woff2",
+      "bytes": 9644,
+      "sha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size1-Regular-4HRHTS65.woff",
+      "bytes": 6496,
+      "sha256": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size1-Regular-5LRUTBFT.woff2",
+      "bytes": 5468,
+      "sha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size1-Regular-7K6AASVL.ttf",
+      "bytes": 12228,
+      "sha256": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size2-Regular-222HN3GT.ttf",
+      "bytes": 11508,
+      "sha256": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size2-Regular-K5ZHAIS6.woff",
+      "bytes": 6188,
+      "sha256": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size2-Regular-LELKET5D.woff2",
+      "bytes": 5208,
+      "sha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size3-Regular-TLFPAHDE.woff",
+      "bytes": 4420,
+      "sha256": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size3-Regular-UFCO6WCA.ttf",
+      "bytes": 7588,
+      "sha256": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size3-Regular-WQRQ47UD.woff2",
+      "bytes": 3624,
+      "sha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size4-Regular-7PGNVPQK.ttf",
+      "bytes": 10364,
+      "sha256": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size4-Regular-CDMV7U5C.woff2",
+      "bytes": 4928,
+      "sha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Size4-Regular-PKMWZHNC.woff",
+      "bytes": 5980,
+      "sha256": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Typewriter-Regular-3F5K6SQ6.ttf",
+      "bytes": 27556,
+      "sha256": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Typewriter-Regular-MJMFSK64.woff",
+      "bytes": 16028,
+      "sha256": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7"
+    },
+    {
+      "path": "out/scratch-editor/assets/KaTeX_Typewriter-Regular-VBYJ4NRC.woff2",
+      "bytes": 13568,
+      "sha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b"
+    },
+    {
+      "path": "out/scratch-editor/dependency-provenance.json",
+      "bytes": 3928,
+      "sha256": "260119471496613055ae031accdcc049f6e9691b1baebbe0dd3e468163acfdc4"
+    },
+    {
+      "path": "out/scratch-editor/editor.css",
+      "bytes": 87949,
+      "sha256": "115cb8fa8fc2864ba5c38819a45dddd58cbe564d02cb536ff68c622cbcccad1b"
+    },
+    {
+      "path": "out/scratch-editor/editor.js",
+      "bytes": 2998568,
+      "sha256": "733a2468d627f657f5286ea877220f91d9645986af559a5fc0cac37a26c6cdaa"
+    },
+    {
+      "path": "out/scratch-editor/find-worker.js",
+      "bytes": 5609,
+      "sha256": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    {
+      "path": "out/scratch-editor/milkdown-components.LICENSE",
+      "bytes": 1081,
+      "sha256": "a9d856fd85b6598d7e894ce064a35921f2fb9bb4d903b905dd8d7b639e05422f"
+    },
+    {
+      "path": "out/scratch-editor/validator.js",
+      "bytes": 1170437,
+      "sha256": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a"
+    },
+    {
+      "path": "out/scratch-validation-host-worker.js",
+      "bytes": 413037,
+      "sha256": "5a4daf72f2d02855ba2fa72b21dc0e0b77e4e857b1c8544f2dc62a34217bcf8e"
+    },
+    {
+      "path": "out/uninstall.js",
+      "bytes": 61112,
+      "sha256": "820f8b806b4cc76102485d93d00af1b44e6fc1e6fc5cb5922aa2327d414ba303"
+    },
+    {
+      "path": "out/vibe-session-worker.js",
+      "bytes": 19713,
+      "sha256": "3c1741164fe07026fbb9e20de8a06d9c0d42ed57893385c1a3251b5199cc1fee"
+    },
+    {
+      "path": "package.json",
+      "bytes": 27192,
+      "sha256": "8e4aec6e7d449ed1682961a6992f1159b446f1883ac737e3553dde450c36bd60"
+    },
+    {
+      "path": "readme.md",
+      "bytes": 6129,
+      "sha256": "b7269670f58f2cc8dc01286737f9086cf661edceb5a41351275635a1e1299814"
+    },
+    {
+      "path": "tsconfig.delivery-contract.json",
+      "bytes": 112,
+      "sha256": "be2b5087ae00b8856245be78e76a834460dbe852c60b9e44cd3f1edd7366f500"
+    }
+  ],
+  "productionActivation": false,
+  "retainedRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-lKz8Ru"
+}

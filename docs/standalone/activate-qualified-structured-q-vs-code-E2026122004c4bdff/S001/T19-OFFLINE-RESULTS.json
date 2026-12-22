@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+  "files": 123,
+  "requiredAutomatedCases": 171,
+  "counts": {
+    "tests": 1547,
+    "pass": 1544,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 3,
+    "todo": 0
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "acceptedVisualException": "T19-ER-CONTRAST-OVERRIDE.json",
+  "unrelatedSkippedCases": [
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "title": "standalone packaged installer enforces public target policy without global Node or adjacent files"
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "title": "IDE-composed MCP registration executes the official owned runtime wrapper and preserves caller cwd"
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "title": "private candidate packaged installer uses the exact official archive independently of public target enablement"
+    }
+  ],
+  "noUnacceptedRequiredFailure": true
+}

@@ -1,14 +1,17 @@
 {
   "version": 1,
-  "status": "prepared-not-run",
+  "status": "completed",
   "files": [
     "scripts/__tests__/node-runtime-packaging.test.ts",
+    "scripts/__tests__/test-harness-commands.test.ts",
+    "src/cli/services/__tests__/owned-runtime.test.ts",
     "src/daemon/__tests__/qa-release-approval.test.ts",
     "src/daemon/threads/__tests__/method-class.test.ts",
     "src/shared/__tests__/chat-qa-recovery.test.ts",
     "src/shared/__tests__/chat-qa-schema.test.ts",
     "src/shared/__tests__/chat-qa-state.test.ts",
     "src/shared/__tests__/chat-qa-validation.test.ts",
+    "src/shared/__tests__/source-installation.test.ts",
     "vscode-plugin/src/chat/__tests__/approval-queue.test.ts",
     "vscode-plugin/src/chat/__tests__/approval-subscribe.test.ts",
     "vscode-plugin/src/chat/__tests__/attachment-store.test.ts",
@@ -123,7 +126,7 @@
     "vscode-plugin/src/chat/__tests__/transcript-window.test.ts",
     "vscode-plugin/src/chat/__tests__/turn-lifecycle.test.ts"
   ],
-  "pattern": "^(?!standalone packaged installer bootstraps|IDE-composed MCP registration).*",
+  "pattern": "^(?!(?:standalone packaged installer|IDE-composed MCP registration|private candidate packaged installer)).*",
   "excludedLiveWrappers": [
     "qa-claude-native-qualification.test.ts",
     "qa-codex-native-permission.test.ts",
@@ -137,5 +140,7 @@
     "qa-vibe-native-qualification.test.ts"
   ],
   "nativeProof": "Actual Code matrix reuses the same six named native case bodies; actual GUI installed cases run separately. No opt-in disabled wrapper counts as a pass.",
-  "packagingScope": "Three unit packaging regressions selected; unrelated official-archive bootstrap integration requires its separate archive fixture and is not selected."
+  "packagingScope": "Three unit packaging regressions selected; three unrelated official-archive integration cases are not selected because their separate pinned archive fixture is unavailable.",
+  "runId": "930de989-68ea-4207-97f9-58ff68c3a6e2",
+  "results": "T19-OFFLINE-RESULTS.json"
 }

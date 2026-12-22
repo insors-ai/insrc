@@ -1,0 +1,31 @@
+{
+  "provider": "codex",
+  "nativeOnly": true,
+  "nativeBudgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000
+  },
+  "cases": [
+    {
+      "title": "Codex native Q&A outcomes and recovery resume the exact originating session",
+      "status": 0,
+      "closure": {
+        "namespaceInitPid": 1,
+        "rootExitCode": 0,
+        "adopted": [],
+        "waitpidECHILD": true
+      },
+      "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-s2USWz/closure.json",
+      "budgets": {
+        "observerMs": 600000,
+        "closureMs": 15000,
+        "fileMs": 1800000,
+        "runMs": 5400000,
+        "effectiveFileMs": 1800000,
+        "remainingRunMs": 5399817
+      }
+    }
+  ]
+}
